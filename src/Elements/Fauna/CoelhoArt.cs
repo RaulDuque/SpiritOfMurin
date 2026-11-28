@@ -38,6 +38,15 @@ public static class CoelhoArt
         R(r, -6, -1, 12, 3, Shadow);
         float bx = -5 - stretch / 2 - wide / 2, by = -7 + lift + low;
         float bw = 10 + stretch + wide, bh = 7 - low * 0.5f;
+        if (r is IModeloDaFauna desenho)
+        {
+            var m = desenho.Modelo;
+            float escalaX = bw / 10f, escalaY = bh / 7f;
+            m.Corpo.Pintar(r,m.Pal,s,dy:lift,sx:escalaX,sy:escalaY,flash:r.HitFlash*3);
+            var orelhas = r.Brain.EarsUp ? m.Detalhe : m.Terceira;
+            orelhas.Pintar(r,m.Pal,s,dy:lift,sx:escalaX,sy:escalaY);
+            return;
+        }
         R(r, bx - 1, by - 1, bw + 2, bh + 2, Outline);
         R(r, bx, by, bw, bh, Fur); R(r, bx, by + bh - 2, bw, 2, Belly); R(r, bx + (s > 0 ? 0 : bw - 2), by + 1, 2, 2, FurLight);
         float hx = s > 0 ? bx + bw - 3 : bx - 4, hy = by - 3 + low * 0.5f;
@@ -73,7 +82,7 @@ public static class CoelhoArt
         float w = Mathf.Round(10 * (1 - k)), h = Mathf.Round(6 * (1 - k));
         Vector2 at = hole * k + new Vector2(0, -3 * (1 - k));
         R(r, hole.X - 4, hole.Y - 1, 8, 3, new Color(0.13f, 0.1f, 0.07f, 0.9f)); // the burrow's mouth
-        if (w >= 1 && h >= 1) { R(r, at.X - w / 2 - 1, at.Y - h - 1, w + 2, h + 2, Outline); R(r, at.X - w / 2, at.Y - h, w, h, Fur); }
+        if (w >= 1 && h >= 1) { R(r, at.X - w / 2 - 1, at.Y - h - 1, w + 2, h + 2, Outline); R(r, at.X - w / 2, at.Y - h, w, h, r is IModeloDaFauna desenho ? desenho.Modelo.Pal[2] : Fur); }
         for (int i = 0; i < 4; i++)
         {
             float a = i * 1.6f, d = 3 + k * 7;

@@ -72,23 +72,33 @@ public static class JavaliArt
         float fx = -s * Mathf.Round(FaunaSettings.Current.BoarFlinchPx * fk), fy = Mathf.Round(fk);
         R(b, -14, -2, 28, 5, Shadow);
         float scrape = warn ? Mathf.Round(Mathf.Sin(t * 22) * 3) : 0;
-        R(b, fx - 9 * s - 1 + (s < 0 ? -2 : 0) - scrape * s, -5, 3, 5, Dark); R(b, fx - 5 * s - 1, -5, 3, 5, Dark);
-        R(b, fx + 5 * s - 1, -5 - bob, 3, 5, Dark); R(b, fx + 9 * s - 1 + (s < 0 ? -2 : 0), -5, 3, 5, Dark);
-        for (int pass = 0; pass < 2; pass++)
-            for (int i = 0; i < 24; i++)
-            {
-                float x = -12 + i, h = 9 + Mathf.Min(i, 16) * 0.25f - fy;
-                float bx = fx + (s > 0 ? x : -x - 1), top = -5 - h + bob;
-                if (pass == 0) R(b, bx - 1, top - 1, 3, h + 2, Outline);
-                else { R(b, bx, top, 1, h, Fur); R(b, bx, top, 1, 2, i % 3 == 0 ? Dark : FurHi); }
-            }
         float hx = fx + (s > 0 ? 11 : -19), hy = -14 + headDrop + bob + shake + fy;
-        R(b, hx - 1, hy - 1, 10, 9, Outline); R(b, hx, hy, 8, 7, Fur);
-        float sx = s > 0 ? hx + 7 : hx - 3;
-        R(b, sx - 1, hy + 2, 6, 5, Outline); R(b, sx, hy + 3, 4, 3, Snout);
-        R(b, sx + 1, hy + 1, 2, 3, Tusk);
-        R(b, s > 0 ? hx + 4 : hx + 2, hy + 2, 2, 1, warn || charge ? EyeAngry : Eye);
-        R(b, s > 0 ? hx + 1 : hx + 5, hy - 2, 2, 2, Dark); // ear
+        if (b is IModeloDaFauna desenho)
+        {
+            var m = desenho.Modelo;
+            m.Terceira.Pintar(b,m.Pal,s,fx,passo:-scrape*s);
+            m.Corpo.Pintar(b,m.Pal,s,fx,bob+fy);
+            m.Detalhe.Pintar(b,m.Pal,s,fx,headDrop+bob+shake+fy,bravo:warn||charge);
+        }
+        else
+        {
+            R(b, fx - 9 * s - 1 + (s < 0 ? -2 : 0) - scrape * s, -5, 3, 5, Dark); R(b, fx - 5 * s - 1, -5, 3, 5, Dark);
+            R(b, fx + 5 * s - 1, -5 - bob, 3, 5, Dark); R(b, fx + 9 * s - 1 + (s < 0 ? -2 : 0), -5, 3, 5, Dark);
+            for (int pass = 0; pass < 2; pass++)
+                for (int i = 0; i < 24; i++)
+                {
+                    float x = -12 + i, h = 9 + Mathf.Min(i, 16) * 0.25f - fy;
+                    float bx = fx + (s > 0 ? x : -x - 1), top = -5 - h + bob;
+                    if (pass == 0) R(b, bx - 1, top - 1, 3, h + 2, Outline);
+                    else { R(b, bx, top, 1, h, Fur); R(b, bx, top, 1, 2, i % 3 == 0 ? Dark : FurHi); }
+                }
+            R(b, hx - 1, hy - 1, 10, 9, Outline); R(b, hx, hy, 8, 7, Fur);
+            float sx = s > 0 ? hx + 7 : hx - 3;
+            R(b, sx - 1, hy + 2, 6, 5, Outline); R(b, sx, hy + 3, 4, 3, Snout);
+            R(b, sx + 1, hy + 1, 2, 3, Tusk);
+            R(b, s > 0 ? hx + 4 : hx + 2, hy + 2, 2, 1, warn || charge ? EyeAngry : Eye);
+            R(b, s > 0 ? hx + 1 : hx + 5, hy - 2, 2, 2, Dark); // ear
+        }
         Dust(b, st, s, t);
         if (dazed)
             for (int i = 0; i < 3; i++)
