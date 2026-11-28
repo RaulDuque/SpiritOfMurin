@@ -34,7 +34,7 @@ Uma família tem **um comportamento** e **várias aparências**. Um elemento nov
 | Roupa (T18) | `PlainsGame.Equipment.cs` (`Wearing`, defesa e peso pelo `EquipRules`) | `src/Elements/Roupas/<Nome>Art.cs` (`TunicaVerdeArt`, `TunicaViajanteArt`) | `assets/data/equipamento/roupas/<id>.json` |
 | Capacete (T18) | o mesmo (espaço `cabeca`) | `src/Elements/Capacetes/<Nome>Art.cs` (`ChapeuBambuArt`); quanto do cabelo cobre: `HairCover` | `assets/data/equipamento/capacetes/<id>.json` |
 | Item / erva / material | `ItemCatalog`, `Inventory`, receitas | `ItemIcons.cs` | `plains_items.json` |
-| Animal | cérebro (`RabbitBrain`, `BoarBrain`, `PheasantFlockBrain`) + corpo (`Rabbit`, `Boar`, `Pheasant`/`PheasantFlock`) | `src/Elements/Fauna/CoelhoArt.cs`, `JavaliArt.cs`, `FaisaoArt.cs` (T08a); a pegada em `PegadaArt.cs` (T07); variantes de desenho do Atlas em `src/Elements/Atlas/` | `RabbitTuning.tres`, `BoarTuning.tres`, `plains_progression.json` (`creatures`), `plains_fauna.json` (pegadas, leitura do combate) |
+| Animal | cérebro (`RabbitBrain`, `BoarBrain`, `PheasantFlockBrain`, `ViperBrain`, `TurtleBrain`) + corpo (`Rabbit`, `Boar`, `Pheasant`/`PheasantFlock`, `Viper`/`ViperNest`, `Turtle`) | `src/Elements/Fauna/CoelhoArt.cs`, `JavaliArt.cs`, `FaisaoArt.cs` (T08a), `ViboraArt.cs`, `TartarugaArt.cs` (T08b); a pegada em `PegadaArt.cs` (T07); variantes de desenho do Atlas em `src/Elements/Atlas/` | `RabbitTuning.tres`, `BoarTuning.tres`, `plains_progression.json` (`creatures`), `plains_fauna.json` (pegadas, leitura do combate) |
 | Inimigo humano / chefe | `ValeFighter` (estados, guarda, golpe) | `src/Combat/FighterArt.cs` | `assets/data/vale_combat.json` |
 | Técnica | `TechniqueData` / `TechniqueSet` (custo, estado, números) | o efeito no `Player` e no `KiWave` | `assets/data/combat_techniques.json` |
 | Interface | uma classe por painel (ver §5) | a própria classe | — |
@@ -86,6 +86,9 @@ As famílias que já existiam antes do padrão (animais, lutadores, itens, técn
 4. **Sem dados, a arte desenha o original.** O Vale usa as mesmas artes sem JSON. Assim, uma variante nova da Planície não muda o prólogo.
 5. **Um elemento só é "jogável"** quando carrega, aparece na situação prevista e responde à interação descrita, com um teste que prova isso. Sem isso, ele é **planejamento**: uma ficha e uma tarefa em `user-docs/tasks/`.
 6. **Prévia antes de jogar:** abra a cena de inspeção (`src/Dev/Inspecao.tscn`, ou `-- --elemento=<id>`) e confira o elemento inteiro, trabalhado, caindo e esgotado.
+   Para a fauna (T08b), a tecla **F** abre a vista de fauna (1 faisão · 2 víbora · 3 tartaruga). Nas páginas da víbora e da
+   tartaruga, o encontro roda em laço com os tempos reais. ↑ ↓ escolhem um número (a curva, o casco, os tempos), ← →
+   mudam ao vivo, **S** grava no JSON e **L** relê. Uma edição feita direto no JSON também aparece sozinha.
 
 ## 5. Interface organizada por responsabilidade
 
