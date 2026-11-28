@@ -61,6 +61,8 @@ Documentação de cada sessão de trabalho para o criador revisar: o que foi dec
 | 2026-11-28 | [2026-11-28-t18-prancha-equipamento.html](2026-11-28-t18-prancha-equipamento.html) | Prancha das decisões da T18: túnica de viajante, chapéu de bambu e sabre sobre o protagonista (pixels do jogo, tamanho real e ampliado, frente/costas/perfil; as três maneiras de o chapéu encontrar o coque; cor, cinza e silhueta) |
 | 2026-11-28 | [2026-11-28-t18-equipamento.md](2026-11-28-t18-equipamento.md) | T18: protagonista em camadas (idêntico ao aprovado, 0 px); espada, faca e sabre por dados; túnica de viajante e chapéu de bambu com defesa e peso; trouxa de viajante; bolsa veste, compara e marca; Meia-Lua descoberta com o sabre; Inspeção troca as peças nas 8 direções; `/create arma`, `roupa`, `capacete` jogáveis; mapa de testes com todos os itens; guia com três exemplos de edição |
 | 2026-11-28 | [prompts/16-t18-equipamento.md](prompts/16-t18-equipamento.md) | Pedido do criador para a T18, as respostas das decisões e o pedido do mapa de testes (texto integral) |
+| 2026-11-28 | [2026-11-28-mapa-de-testes.md](2026-11-28-mapa-de-testes.md) | Mapa de testes na tela inicial com tudo lado a lado (itens, elementos em 3 estados, artes sem dados, animais, personagem); as 10 árvores do pacote Arvores-Murim só no mapa (`so_teste`); registro automático das artes |
+| 2026-11-28 | [prompts/17-mapa-de-testes-arvores.md](prompts/17-mapa-de-testes-arvores.md) | Pedido do criador para o mapa de testes e as árvores do pacote (texto integral) |
 
 ## Prompts de imagem do criador
 

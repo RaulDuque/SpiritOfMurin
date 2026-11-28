@@ -50,7 +50,10 @@ no jogo"**. Ligue a ficha na tarefa e no `user-docs/tasks/README.md`.
    - Mantenha a assinatura `Draw(CanvasItem, ElementDef?, in ElementPose)` e os estados (em pé com progresso,
      caindo, esgotado).
    - Comente no topo da classe **onde mexer** em cada parte (forma, paleta, animação).
-   - Registre a classe em `ElementArts` (`src/Elements/ElementArt.cs`).
+   - O registro é automático (2026-11-28): a classe `<Nome>Art` entra em `ElementArts` com o id `nome` em snake_case
+     (`SalgueiroBosqueArt` → `salgueiro_bosque`). Não precisa mais de linha em `src/Elements/ElementArt.cs`.
+   - Para só experimentar antes de liberar no mundo: `"so_teste": true` no JSON (e `habitats` vazio). Ele aparece no
+     **mapa de testes** (tela inicial → "Mapa de testes") e na Inspeção.
 3. **Itens novos** (materiais, ferramenta):
    - entrada em `assets/data/plains/plains_items.json`;
    - `case "<id>":` em `src/Game/ItemIcons.cs`;

@@ -64,6 +64,18 @@ src/Dev/Inspecao.tscn         prévia de qualquer elemento no tamanho real
 
 As famílias que já existiam antes do padrão (animais, lutadores, itens, técnicas, interface) continuam nas pastas atuais. O [INDICE.md](INDICE.md) diz onde cada uma está e qual tarefa vai organizá-la. **A migração é por partes:** só se move um elemento quando uma entrega mexer nele, para não arriscar o que já funciona.
 
+## 3b. Registro automático e mapa de testes (2026-11-28)
+
+- **Toda classe `<Nome>Art` concreta** derivada de `ElementArt` entra sozinha no registro (`ElementArts`). O id dela é o nome
+  da classe sem "Art", em minúsculas com `_`: `SalgueiroBosqueArt` → `salgueiro_bosque`. As artes antigas mantêm os ids
+  publicados (`pinheiro`, `salgueiro`, `bambu`, `arbusto`, `rocha`).
+- **`"so_teste": true`** no JSON de um elemento: ele aparece no mapa de testes e na Inspeção, mas o mundo nunca o gera. O
+  `ElementosCheck` aceita um elemento assim sem `habitats`.
+- **Mapa de testes** (tela inicial → "Mapa de testes", ou Painel → "Mapa de testes"): uma área de capim limpo a oeste da
+  clareira com tudo lado a lado e com o nome. Lá ficam todos os itens, todos os elementos (também os `so_teste`) inteiros,
+  meio trabalhados e esgotados, as artes ainda sem JSON, o coelho e o javali parados e o personagem em cada conjunto. A lista
+  sai dos próprios arquivos e classes (`src/Plains/PlainsGame.TestMap.cs`).
+
 ## 4. Regras ao criar ou mudar
 
 1. **Variante ou edição?**
