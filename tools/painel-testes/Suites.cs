@@ -94,6 +94,19 @@ public static class Suites
                 ("persiste2", "T08a: Continuar traz o mesmo bando, o mesmo raro e a ave abatida como carcaça (rode depois de 'persiste')."),
                 ("oldsave", "T08a: a jornada de antes do Ki carrega e o mundo tem o bando dos Campos das Tocas.") })
                 l.Add(new("Faisões (T08a)", $"{ph}, semente {s}", faisao, new[] { $"--phase={ph}", $"--seed={s}", "--prefs=user://teste_faisao_prefs.json" }, About: about));
+        const string riacho = "res://tests/integration/RiachoCheck.tscn";
+        foreach (int s in seeds)
+            foreach (var (ph, about) in new[] {
+                ("habitat", "T08b: pedra quente com víbora junto ao riacho e tartaruga na margem úmida, perto do início; de dia aparecem, à noite se escondem."),
+                ("vibora", "T08b: andando, o capim mexe a ~64 px; o S (aviso, 0,6 s) e o bote; morde quem fica na linha; sair da linha depois de fixada faz errar; a volta à pedra é a abertura; pele e glândula uma vez cada."),
+                ("veneno", "T08b: a mordida envenena (8 s, contando no HUD) e drena Vida e Ki; a Raiz Amarga pela bolsa neutraliza e ainda cura (os dois efeitos escritos); nova mordida envenena de novo e renova até o teto de 20 s."),
+                ("tartaruga", "T08b: anda devagar; andando perto, ela se recolhe; golpe de frente no casco fechado resvala (90% segurado), de lado entra inteiro; espia depois de 2,5 s quieta e o golpe entra; carne e casco uma vez cada."),
+                ("erva", "T08b: a Musgo-Antigo se recolhe se você chega andando; agachado, E colhe a Erva de Água uma vez, sem matar; a carcaça depois não tem erva."),
+                ("raro", "T08b: Víbora Jade e Musgo-Antigo sorteadas por indivíduo (lugar + semente), ~5%, fixas; a carcaça da Jade dá a Glândula de Jade."),
+                ("persiste", "T08b: sair do bloco e voltar mantém a carcaça da víbora só com o que não foi tirado; grava a jornada com o veneno restante."),
+                ("persiste2", "T08b: Continuar traz a carcaça sem duplicar partes e o veneno que restava (rode depois de 'persiste')."),
+                ("oldsave", "T08b: a jornada de antes do Ki carrega, sem veneno, e o mundo tem a víbora e a tartaruga do riacho.") })
+                l.Add(new("Víbora e tartaruga (T08b)", $"{ph}, semente {s}", riacho, new[] { $"--phase={ph}", $"--seed={s}", "--prefs=user://teste_riacho_prefs.json" }, About: about));
         const string equip = "res://tests/integration/EquipCheck.tscn", eqEv = "res://production/qa/evidence/2026-11-28_t18-equipamento";
         const string eqPrefs = "--prefs=user://teste_equip_prefs.json";
         l.Add(new("Equipamento (T18)", "retrato", equip, new[] { "--phase=retrato", $"--ref={eqEv}/antes", eqPrefs }, About: "T18: o protagonista padrão idêntico ao aprovado, pixel por pixel: 12 poses × 8 direções × espada, faca, machado, picareta e mãos vazias."));

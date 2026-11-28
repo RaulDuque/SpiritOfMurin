@@ -67,6 +67,12 @@ foreach ($sd in 20261126, 777) {
     & $godot --path . --windowed --resolution 1280x720 --screen $screen res://tests/integration/FaisaoCheck.tscn -- "--phase=$phase" "--seed=$sd" '--prefs=user://teste_faisao_prefs.json' @slow; if ($LASTEXITCODE -ne 0) { $fail++ }
   }
 }
+# T08b: the creek's viper and turtle (both seeds): habitat, the strike and its opening, the venom and the Raiz Amarga, the shell, the calm herb, the rare ones, persistence, a journey from before
+foreach ($sd in 20261126, 777) {
+  foreach ($phase in 'habitat', 'vibora', 'veneno', 'tartaruga', 'erva', 'raro', 'persiste', 'persiste2', 'oldsave') {
+    & $godot --path . --windowed --resolution 1280x720 --screen $screen res://tests/integration/RiachoCheck.tscn -- "--phase=$phase" "--seed=$sd" '--prefs=user://teste_riacho_prefs.json' @slow; if ($LASTEXITCODE -ne 0) { $fail++ }
+  }
+}
 # T18: the swordsman's look (identical to the approved one), the approved set, the sabre, every piece of equipment, then the game (both seeds) and a journey from before
 $eq = 'res://production/qa/evidence/2026-11-28_t18-equipamento'
 & $godot --path . --windowed --resolution 1280x720 --screen $screen res://tests/integration/EquipCheck.tscn -- '--phase=retrato' "--ref=$eq/antes" '--prefs=user://teste_equip_prefs.json' @slow; if ($LASTEXITCODE -ne 0) { $fail++ }
