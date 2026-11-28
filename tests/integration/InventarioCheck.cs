@@ -323,7 +323,8 @@ public partial class InventarioCheck : Node
                 foreach (var off in new[] { Vector2.Zero, new Vector2(0, 8), new Vector2(0, -8), new Vector2(8, 0), new Vector2(-8, 0) })
                 {
                     await Teleport(pr.Herb.Lerp(pr.Track, k) + off); await Frames(8); // let the body settle (a rock's base may push it)
-                    if (P.GlobalPosition.DistanceTo(pr.Herb) <= reach - 5 && P.GlobalPosition.DistanceTo(pr.Track) <= reach - 5 && _g.Interactables().Count >= 2 && _g.Interactables().Any(n => n is Pickup) && _g.Interactables().Any(n => n is TrackPrint)) { found = pr; break; }
+                    if (P.GlobalPosition.DistanceTo(pr.Herb) <= reach - 5 && P.GlobalPosition.DistanceTo(pr.Track) <= reach - 5 && _g.Interactables().Count >= 2 && _g.Interactables().Any(n => n is Pickup) && _g.Interactables().Any(n => n is TrackPrint)
+                        && !GetTree().GetNodesInGroup("creatures").OfType<SpiritOfMurin.Creatures.IHittable>().Any(h => h.GlobalPosition.DistanceTo(P.GlobalPosition) < 80)) { found = pr; break; } // a quiet spot: no animal pushing the body about
                 }
             if (found != null) break;
         }
