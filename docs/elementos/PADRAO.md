@@ -34,7 +34,7 @@ Uma família tem **um comportamento** e **várias aparências**. Um elemento nov
 | Roupa (T18) | `PlainsGame.Equipment.cs` (`Wearing`, defesa e peso pelo `EquipRules`) | `src/Elements/Roupas/<Nome>Art.cs` (`TunicaVerdeArt`, `TunicaViajanteArt`) | `assets/data/equipamento/roupas/<id>.json` |
 | Capacete (T18) | o mesmo (espaço `cabeca`) | `src/Elements/Capacetes/<Nome>Art.cs` (`ChapeuBambuArt`); quanto do cabelo cobre: `HairCover` | `assets/data/equipamento/capacetes/<id>.json` |
 | Item / erva / material | `ItemCatalog`, `Inventory`, receitas | `ItemIcons.cs` | `plains_items.json` |
-| Animal | cérebro (`RabbitBrain`, `BoarBrain`) + corpo (`Rabbit`, `Boar`) | `src/Elements/Fauna/CoelhoArt.cs`, `JavaliArt.cs`; a pegada em `PegadaArt.cs` (T07) | `RabbitTuning.tres`, `BoarTuning.tres`, `plains_progression.json` (`creatures`), `plains_fauna.json` (pegadas, leitura do combate) |
+| Animal | cérebro (`RabbitBrain`, `BoarBrain`, `PheasantFlockBrain`) + corpo (`Rabbit`, `Boar`, `Pheasant`/`PheasantFlock`) | `src/Elements/Fauna/CoelhoArt.cs`, `JavaliArt.cs`, `FaisaoArt.cs` (T08a); a pegada em `PegadaArt.cs` (T07); variantes de desenho do Atlas em `src/Elements/Atlas/` | `RabbitTuning.tres`, `BoarTuning.tres`, `plains_progression.json` (`creatures`), `plains_fauna.json` (pegadas, leitura do combate) |
 | Inimigo humano / chefe | `ValeFighter` (estados, guarda, golpe) | `src/Combat/FighterArt.cs` | `assets/data/vale_combat.json` |
 | Técnica | `TechniqueData` / `TechniqueSet` (custo, estado, números) | o efeito no `Player` e no `KiWave` | `assets/data/combat_techniques.json` |
 | Interface | uma classe por painel (ver §5) | a própria classe | — |
