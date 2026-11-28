@@ -82,6 +82,18 @@ public static class Suites
                 ("oldsave", "T07: a jornada de antes do Ki (fixture) carrega; nenhum javali no mapa; faixa completa por padrão."),
                 ("trilhas", "T07: as trilhas geradas da clareira continuam as mesmas e não somem.") })
                 l.Add(new("Combate e fauna (T07)", $"{ph}, semente {s}", fauna, new[] { $"--phase={ph}", $"--seed={s}", "--prefs=user://teste_fauna_prefs.json" }, About: about));
+        const string faisao = "res://tests/integration/FaisaoCheck.tscn";
+        foreach (int s in seeds)
+            foreach (var (ph, about) in new[] {
+                ("grupo", "T08a: um bando de 3–5 faisões nos Campos das Tocas perto do início, de dia; de longe ele continua bicando; à noite não aparece."),
+                ("fuga", "T08a: andando, o sentinela percebe a ~92 px e ergue o pescoço; os outros bicam durante o sinal (0,7 s), correm (0,45 s) e voam para as árvores; agachado não assusta."),
+                ("foco", "T08a: faisão no chão aceita foco (nome e nível); voando ou fora do alcance o foco acaba; os bandos do céu nunca entram no foco."),
+                ("caca", "T08a: um corte de sabre derruba a ave; a carcaça dá penas (à mão) e carne de ave, uma vez cada."),
+                ("raro", "T08a: o Cauda-de-Fogo é sorteado por bando (lugar + semente), fixo; a carcaça dele dá as penas raras."),
+                ("persiste", "T08a: sair do bloco e voltar mantém o bando e o raro; abate uma ave e medita."),
+                ("persiste2", "T08a: Continuar traz o mesmo bando, o mesmo raro e a ave abatida como carcaça (rode depois de 'persiste')."),
+                ("oldsave", "T08a: a jornada de antes do Ki carrega e o mundo tem o bando dos Campos das Tocas.") })
+                l.Add(new("Faisões (T08a)", $"{ph}, semente {s}", faisao, new[] { $"--phase={ph}", $"--seed={s}", "--prefs=user://teste_faisao_prefs.json" }, About: about));
         const string equip = "res://tests/integration/EquipCheck.tscn", eqEv = "res://production/qa/evidence/2026-11-28_t18-equipamento";
         const string eqPrefs = "--prefs=user://teste_equip_prefs.json";
         l.Add(new("Equipamento (T18)", "retrato", equip, new[] { "--phase=retrato", $"--ref={eqEv}/antes", eqPrefs }, About: "T18: o protagonista padrão idêntico ao aprovado, pixel por pixel: 12 poses × 8 direções × espada, faca, machado, picareta e mãos vazias."));
