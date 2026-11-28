@@ -64,6 +64,23 @@ public partial class PlainsGame
         public override void _Draw() => FaisaoArt.Draw(this, Pose);
     }
 
+    /// <summary>T08b: a viper (with its grass) or a turtle frozen in a pose (the test map's showcase).</summary>
+    public sealed partial class StillCreek : Node2D
+    {
+        /// <summary>The viper's pose, or null.</summary>
+        public ViboraPose? Viper;
+        /// <summary>The turtle's pose, or null.</summary>
+        public TartarugaPose? Turtle;
+        /// <summary>True to draw the stirring grass with the viper.</summary>
+        public bool Grass;
+        /// <inheritdoc />
+        public override void _Draw()
+        {
+            if (Viper is { } v) { ViboraArt.Draw(this, v); if (Grass) ViboraArt.Capim(this, 0.12f, true); }
+            if (Turtle is { } t) TartarugaArt.Draw(this, t);
+        }
+    }
+
     private Node2D LabelAt(string text, Vector2 at)
     {
         var holder = new Node2D { Position = at, ZIndex = 20 };
@@ -186,7 +203,7 @@ public partial class PlainsGame
         // 3. the animals, standing still: the rabbit and the boar, every drawing variant (any class derived from them,
         // like the creator's Atlas), the Atlas wolves in each pose, and the pheasant (common and Cauda-de-Fogo) in each state
         y += SectionGap;
-        Title("ANIMAIS (parados) — desenho: src/Elements/Fauna/ e src/Elements/Atlas/ · números: RabbitTuning.tres, BoarTuning.tres, plains_faisao.json", new Vector2(o.X + 240, y - 40));
+        Title("ANIMAIS (parados) — desenho: src/Elements/Fauna/ e src/Elements/Atlas/ · números: RabbitTuning.tres, BoarTuning.tres, plains_faisao.json, plains_vibora.json, plains_tartaruga.json", new Vector2(o.X + 240, y - 40));
         var kinds = typeof(Rabbit).Assembly.GetTypes()
             .Where(t => !t.IsAbstract && (typeof(Rabbit).IsAssignableFrom(t) || typeof(Boar).IsAssignableFrom(t)) && t.GetConstructor(System.Type.EmptyTypes) != null)
             .OrderBy(t => typeof(Boar).IsAssignableFrom(t) ? 1 : 0).ThenBy(t => t == typeof(Rabbit) || t == typeof(Boar) ? 0 : 1).ThenBy(t => t.Name).ToList();
@@ -220,6 +237,24 @@ public partial class PlainsGame
                 World.Objects.AddChild(LabelAt((row == 1 ? "Cauda-de-Fogo\n" : "Faisão\n") + fases[i].ToString().ToLowerInvariant(), at + new Vector2(0, 8)));
             }
         y += 60;
+        // T08b: the viper (common and Jade) and the turtle (common and Musgo-Antigo) in each state
+        var vfases = new[] { ViboraFase.Aquecendo, ViboraFase.Alerta, ViboraFase.Enrolada, ViboraFase.Bote, ViboraFase.Voltando };
+        for (int row = 0; row < 2; row++)
+            for (int i = 0; i < vfases.Length; i++)
+            {
+                var at = new Vector2(o.X + 40 + i * 60, y + 60 + row * 50);
+                World.Objects.AddChild(new StillCreek { Viper = new ViboraPose { Fase = vfases[i], Lado = 1, Bote = 1, T = 0.1f, Jade = row == 1, Curva = ViperSettings.Current.Curve.ToCurva() }, Grass = vfases[i] == ViboraFase.Alerta, Position = at, Name = $"Mapa_vibora_{row}_{i}" });
+                World.Objects.AddChild(LabelAt((row == 1 ? "Víbora Jade\n" : "Víbora\n") + vfases[i].ToString().ToLowerInvariant(), at + new Vector2(0, 8)));
+            }
+        var tfases = new[] { TartarugaFase.Andando, TartarugaFase.Parada, TartarugaFase.Recolhida, TartarugaFase.Espiando };
+        for (int row = 0; row < 2; row++)
+            for (int i = 0; i < tfases.Length; i++)
+            {
+                var at = new Vector2(o.X + 360 + i * 60, y + 60 + row * 50);
+                World.Objects.AddChild(new StillCreek { Turtle = new TartarugaPose { Fase = tfases[i], Lado = 1, Pescoco = 0.5f, MusgoAntigo = row == 1, Casco = TurtleSettings.Current.Shell.ToCasco() }, Position = at, Name = $"Mapa_tartaruga_{row}_{i}" });
+                World.Objects.AddChild(LabelAt((row == 1 ? "Musgo-Antigo\n" : "Tartaruga\n") + tfases[i].ToString().ToLowerInvariant(), at + new Vector2(0, 8)));
+            }
+        y += 110;
 
         // 4. the swordsman in each look
         y += 90;
