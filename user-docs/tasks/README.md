@@ -1,10 +1,11 @@
 # Tarefas do SpiritOfMurin — ponto de retomada
 
-*Atualizado em 2026-11-28, no fim da T08a. Leia isto primeiro ao voltar ao projeto, de qualquer sessão ou ferramenta.*
+*Atualizado em 2026-11-28, no fim da T08b. Leia isto primeiro ao voltar ao projeto, de qualquer sessão ou ferramenta.*
 
 **Em 1 minuto:**
-- **Em andamento:** a **[T08](T08-fauna-expandida-chefes.md)**. A sub-entrega **T08a (faisões)** terminou em 2026-11-28.
-- **Próximo prompt a mandar:** o da T08 (seção "Prompt pronto para executar") com a próxima sub-entrega que você escolher (T08b víbora e tartaruga, T08f lobos…).
+- **Em andamento:** a **[T08](T08-fauna-expandida-chefes.md)**. As sub-entregas **T08a (faisões)** e **T08b (víbora e tartaruga)** terminaram em 2026-11-28.
+- **Próxima sub-entrega: T08c — Gafanhoto-Lâmina e Louva-a-Deus Jade** (treino de aparo). Você pediu para seguir pelas restantes, uma de cada vez: T08c → T08d (raposa) → T08e (cervos) → T08f (lobos) → T08g (falcão) → T08i (raros restantes).
+- **Próximo prompt a mandar:** o da T08 (seção "Prompt pronto para executar") com `T08c`.
 - **O que você pode testar agora:** a seção "Pronto" abaixo. Tudo abre pelo **PainelDeTestes.exe → Jogar** (ou **Inspeção** para ver os elementos).
 - **O que depende de você:** a seção "Decisões abertas".
 
@@ -17,7 +18,7 @@ Cada tarefa tem um id estável (T01, T02…). As que têm trabalho suficiente ga
 | ✓ | ~~[T06](T06-inventario-ficha-hud.md) — bolsa, ficha, HUD, escolha de interação~~ | pronta em 2026-11-27 |
 | ✓ | ~~[T07](T07-combate-rastreamento-fauna.md) — combate, rastreamento, javali e coelho~~ | pronta em 2026-11-28 |
 | ✓ | ~~[T18](T18-equipamento-visual.md) — armas, roupas, capacetes~~ | pronta em 2026-11-28 |
-| 4 | **[T08](T08-fauna-expandida-chefes.md) — fauna nova, elites e chefes** (sub-entregas T08a–T08j; **T08a ✓**) | Depende do vocabulário de combate da T07 |
+| 4 | **[T08](T08-fauna-expandida-chefes.md) — fauna nova, elites e chefes** (sub-entregas T08a–T08j; **T08a ✓ · T08b ✓ · próxima: T08c**) | Depende do vocabulário de combate da T07 |
 | 5 | **[T09](T09-clima-e-agua.md) — clima, lagos, peixes e patos** | Depende da T07 (avisos legíveis na chuva) |
 | 6 | **[T10](T10-escavacao-cavernas-dungeons.md) → [T11](T11-primeira-caverna.md) → [T12](T12-primeira-dungeon.md) — pá, caverna, dungeon** | Usa as ferramentas e o estado persistente da T05 |
 | 7 | **[T13](T13-reinos-cultivo-nivel10.md) — nível 10, reinos e missão de avanço** | Precisa da ficha da T06 |
@@ -41,6 +42,7 @@ Cada tarefa tem um id estável (T01, T02…). As que têm trabalho suficiente ga
 | **T07** | **Javali: aparo, investida e contra-ataque distintos; faixa da investida (Esc → Modo de assistência: completa/curta/desligada); barra "atual/máximo" junto ao animal; Lâmina atravessa o couro com metade do dano. Coelho: agacha antes de fugir, mergulha na toca. Pegadas frescas pelo caminho real (90 s); exame mais preciso com Rastreamento; javali no mapa só depois de visto ou rastreado; Disparo de Ki se desfaz no fim do alcance** | [t07-combate-fauna](../relatorios/2026-11-28-t07-combate-fauna.md) | roteiro curto no relatório |
 | **T18** | **Equipamento trocável: espada, faca e sabre com números próprios; túnica de viajante e chapéu de bambu (defesa e peso no Vigor); trouxa de viajante sob o pinheiro; bolsa compara e marca o que está em uso; técnica Meia-Lua descoberta com o sabre; Inspeção troca as peças e gira nas 8 direções; `/create arma`, `roupa`, `capacete` jogáveis** | [t18-equipamento](../relatorios/2026-11-28-t18-equipamento.md) | Painel → Jogar → trouxa ao norte da clareira; Painel → Inspeção |
 | **T08a** | **Faisões nos Campos das Tocas: bando de 3–5 de dia, sentinela que ergue o pescoço, corrida e voo para as árvores; foco no chão (nome e nível), nunca nos bandos do céu; caça com Penas e Carne de Ave; Faisão Cauda-de-Fogo raro (por bando). Também: as 10 árvores Arvores-Murim no mundo; Dez-Árvores, rochas e variantes de animais do Atlas no mapa de testes** | [t08a-faisoes](../relatorios/2026-11-28-t08a-faisoes.md) | Painel → Jogar → a noroeste da clareira, nos arbustos das tocas |
+| **T08b** | **Víbora da Grama na pedra quente do riacho: o capim mexe, enrola em S, bote curto (sair da linha escapa), volta à pedra é a abertura; veneno que drena Vida e Ki com tempo no HUD, renova até 20 s e a Raiz Amarga neutraliza (e ainda cura). Tartaruga de Riacho na margem: recolhe-se, casco fechado segura o golpe de frente, espia e abre. Víbora Jade e Musgo-Antigo (erva colhida com calma). Inspeção (F) altera a curva, o casco e os tempos e grava no JSON** | [t08b-vibora-tartaruga](../relatorios/2026-11-28-t08b-vibora-tartaruga.md) | Painel → Jogar → leste até o riacho: víbora 12 passos ao norte, tartaruga 9 ao sul |
 | — | Padrão de elementos, cena de Inspeção e comando `/create` | [como criar e editar](../relatorios/2026-11-27-como-criar-e-editar-elementos.md) | Painel → Inspeção; `/create arvore "…"` |
 
 ## Parcial (existe, mas falta algo): detalhes em [conciliacao-2026-11-27.md](conciliacao-2026-11-27.md)

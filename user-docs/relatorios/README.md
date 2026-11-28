@@ -66,6 +66,9 @@ Documentação de cada sessão de trabalho para o criador revisar: o que foi dec
 | 2026-11-28 | [2026-11-28-t08a-prancha-faisao.html](2026-11-28-t08a-prancha-faisao.html) | Prancha da T08a: o faisão no tamanho do jogo e ampliado (bicando, sentinela, corrida, decolagem, voo), o pássaro ambiental ao lado e as duas cores do Cauda-de-Fogo |
 | 2026-11-28 | [2026-11-28-t08a-faisoes.md](2026-11-28-t08a-faisoes.md) | T08a: bando de faisões nos Campos das Tocas (sentinela → corrida → voo), foco no chão, caça com Penas e Carne de Ave, Cauda-de-Fogo sorteado por bando; as árvores Arvores-Murim no mundo; Dez-Árvores, rochas e variantes do Atlas no mapa de testes; vista de fauna na Inspeção |
 | 2026-11-28 | [prompts/18-t08a-faisoes.md](prompts/18-t08a-faisoes.md) | Pedido do criador para a T08a, as árvores, o Atlas e os lobos (texto integral) |
+| 2026-11-28 | [2026-11-28-t08b-prancha-vibora-tartaruga.html](2026-11-28-t08b-prancha-vibora-tartaruga.html) | Prancha da T08b: víbora (na pedra, capim mexe, S, bote, volta) e tartaruga (andando, recolhida, golpe no casco, espiando) no tamanho do jogo; Víbora Jade, Musgo-Antigo e a colheita calma da erva |
+| 2026-11-28 | [2026-11-28-t08b-vibora-tartaruga.md](2026-11-28-t08b-vibora-tartaruga.md) | T08b: Víbora da Grama (capim → S → bote curto → volta à pedra como abertura) e veneno de Vida e Ki com teto e Raiz Amarga; Tartaruga de Riacho (casco fechado segura o golpe de frente, espia e abre); Víbora Jade e Musgo-Antigo (erva colhida com calma); Inspeção edita curva, casco e tempos |
+| 2026-11-28 | [prompts/19-t08b-vibora-tartaruga.md](prompts/19-t08b-vibora-tartaruga.md) | Pedido do criador para a T08b e para seguir pelas outras criaturas (texto integral) |
 
 ## Prompts de imagem do criador
 

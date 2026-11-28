@@ -1,6 +1,6 @@
 # T08 — Fauna expandida, inimigos humanos, elites e chefes
 
-**Estado:** em andamento — **T08a pronta (2026-11-28)**, relatório [2026-11-28-t08a-faisoes](../relatorios/2026-11-28-t08a-faisoes.md); decisões do faisão em `design/gdd/fauna-faisao.md` · **Frente:** B (parte 2) · **Depende de:** T07 (e T09 para patos e tartarugas de lago) · **Origem:** pedido 14 item 6.B (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`), `user-docs/futuro-do game/minahvisao.md`, `gpt.md` e `opiniao-claude.md`
+**Estado:** em andamento — **T08a pronta (2026-11-28)**, relatório [2026-11-28-t08a-faisoes](../relatorios/2026-11-28-t08a-faisoes.md), decisões em `design/gdd/fauna-faisao.md` · **T08b pronta (2026-11-28)**, relatório [2026-11-28-t08b-vibora-tartaruga](../relatorios/2026-11-28-t08b-vibora-tartaruga.md), decisões em `design/gdd/fauna-vibora-tartaruga.md` · **Próxima: T08c** (Gafanhoto-Lâmina e Louva-a-Deus Jade). O criador pediu (2026-11-28) para seguir pelas sub-entregas restantes, uma de cada vez: T08c → T08d → T08e → T08f → T08g → T08i (T08h espera a T09; T08j espera a T14) · **Frente:** B (parte 2) · **Depende de:** T07 (e T09 para patos e tartarugas de lago) · **Origem:** pedido 14 item 6.B (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`), `user-docs/futuro-do game/minahvisao.md`, `gpt.md` e `opiniao-claude.md`
 
 > As fichas abaixo são **ideias do criador e das conversas registradas em `user-docs/futuro-do game/`**, copiadas para não se perderem. Não são decisões fechadas: números, horários e níveis são propostas iniciais. O que for decidido vai para um GDD em `design/gdd/` e passa a ser a fonte única.
 
@@ -24,10 +24,10 @@ Fichas por espécie (abaixo), o sistema comum que elas exigem e a ordem de entre
 - **Grupo:** manada/alcateia/bando com líder, papéis (fugir, defender, cercar) e sorteio por grupo.
 - **Percepção entre espécies:** predador → presa (lobo e falcão caçam coelho e filhote de cervo; bando de faisões fugindo denuncia predador).
 - **Horário** (usa `DayNight.Phase`): espécies e variantes elegíveis por período.
-- **Status de veneno** (víbora) com duração visível; renovação até um teto.
+- ~~**Status de veneno** (víbora) com duração visível; renovação até um teto.~~ — feito na T08b (`src/Combat/Poison.cs`).
 - **Raridade:** sorteio por indivíduo, por manada ou por alcateia, gravado no save; caçar e voltar em outro ciclo de repovoamento pode gerar novo encontro.
 - **Ave interagível × bando ambiental** (seção própria abaixo).
-- **Proficiências novas:** Extração (glândulas, quitina), Qinggong básico e arremesso de pedra, citadas em `gpt.md`.
+- **Proficiências novas:** Extração (glândulas, quitina), Qinggong básico e arremesso de pedra, citadas em `gpt.md`. *(T08b: ainda não existem; a Glândula de Veneno sai pelo Preparo de Caça e fica guardada para a Extração e a Alquimia.)*
 
 ## Fichas das espécies
 
@@ -132,8 +132,8 @@ Formato: **Habitat · Horário · Reação ao jogador · Com outras espécies ·
 | Id | Conteúdo | Depende de |
 |---|---|---|
 | ~~T08a~~ ✓ | ~~Faisões + regra ave interagível × bando ambiental~~ — pronta em 2026-11-28 (`design/gdd/fauna-faisao.md`) | T07 |
-| T08b | Víbora (status de veneno, Raiz Amarga como antídoto) e tartaruga do riacho | T07 |
-| T08c | Gafanhoto-Lâmina e Louva-a-Deus Jade (treino de aparo) | T07 |
+| ~~T08b~~ ✓ | ~~Víbora (status de veneno, Raiz Amarga como antídoto) e tartaruga do riacho~~ — pronta em 2026-11-28 (`design/gdd/fauna-vibora-tartaruga.md`) | T07 |
+| **T08c** ← próxima | Gafanhoto-Lâmina e Louva-a-Deus Jade (treino de aparo) | T07 |
 | T08d | Raposa + percepção predador → presa (raposa e coelho) | T08a |
 | T08e | Cervos em manada com defensores; Cervo de Cristal; Bosque do Orvalho | T08d |
 | T08f | Lobos em alcateia, Alfa e Alfa Carmesim; Espinhaço dos Lobos | T08e |
@@ -157,7 +157,7 @@ Formato: **Habitat · Horário · Reação ao jogador · Com outras espécies ·
    (`src/Elements/Atlas/`), só no mapa de testes por enquanto.
 2. **Raposa e pato** não estão nas fichas antigas: materiais e variante rara? (propor e mostrar numa prancha).
 3. **Lobos à noite:** a alcateia só existe à noite (A), fica mais agressiva à noite (B, recomendado) ou ignora o horário (C)?
-4. **Veneno:** drena Vida (A), Ki (B) ou ambos (C, `gpt.md`)? Recomendado: Vida no começo.
+4. ~~**Veneno:** drena Vida (A), Ki (B) ou ambos (C)?~~ — **decidido (2026-11-28): C, Vida e Ki** (o Ki também para de se recuperar enquanto dura; nunca baixa a Vida abaixo de 1). Prancha da víbora e da tartaruga aprovada; erva da Musgo-Antigo colhida com calma, como na prancha (`design/gdd/fauna-vibora-tartaruga.md`).
 5. **Primeiro inimigo humano da Planície:** discípulo errante com lança (A, recomendado), bandido de estrada (B) ou caçador furtivo (C)?
 6. **Chefe da área:** o Alfa Carmesim é o chefe (raro, opcional) ou existe um chefe garantido separado?
 
