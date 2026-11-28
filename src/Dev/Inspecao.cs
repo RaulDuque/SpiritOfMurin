@@ -19,9 +19,12 @@ namespace SpiritOfMurin.Dev;
 /// step, Ki, Reforço) · Q / E turn the big figure through the eight directions · Space plays the pose (the cut runs,
 /// the legs walk). The row below shows the eight directions in the same pose.</item>
 /// <item>F (T08a): the fauna view — the pheasant, common and Cauda-de-Fogo, in each state (pecking, walking, the sentinel,
-/// running, taking off, flying), enlarged, with the files that draw it and the data that times its flight.</item>
+/// running, taking off, flying), enlarged, with the files that draw it and the data that times its flight. T08b: 1 / 2 / 3
+/// pick the page (faisão, víbora, tartaruga); on the viper's and the turtle's pages ↑ / ↓ pick a number (the viper's
+/// curve, the shell's shape, the strike's and the recovery's times), ← / → change it live, S writes it to the JSON and L
+/// reads the JSON again (an edit made in the file also shows by itself). See <c>InspecaoFauna.cs</c>.</item>
 /// </list>
-/// Command line (also <c>--fauna</c>): <c>-- --elemento=pinheiro --estado=meio --arma=sabre --roupa=tunica_viajante --capacete=chapeu_bambu
+/// Command line (also <c>--fauna</c>, <c>--fauna=vibora</c>, <c>--fauna=tartaruga</c>): <c>-- --elemento=pinheiro --estado=meio --arma=sabre --roupa=tunica_viajante --capacete=chapeu_bambu
 /// --pose=corte2 --dir=3 --shot=user://x.png</c> opens straight on it (and saves a picture).
 /// </summary>
 public partial class Inspecao : Node2D
@@ -52,6 +55,7 @@ public partial class Inspecao : Node2D
     private float _playT;
     private Player _big = null!;
     private FaunaView? _fauna;
+    private int _faunaPage;
 
     /// <summary>The poses of the swordsman's preview: name and the frozen state.</summary>
     private static readonly (string Name, Player.PoseShot Pose)[] Poses =
@@ -107,7 +111,9 @@ public partial class Inspecao : Node2D
             if (a.StartsWith("--dir=") && int.TryParse(a["--dir=".Length..], out int dd)) _dir = Mathf.PosMod(dd, 8);
         }
         Show();
-        if (OS.GetCmdlineUserArgs().Contains("--fauna")) ToggleFauna();
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--fauna=")) _faunaPage = Mathf.Max(0, System.Array.IndexOf(FaunaView.Pages, a["--fauna=".Length..]));
+        if (OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--fauna"))) ToggleFauna();
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--shot=")) _ = Shot(a["--shot=".Length..]);
     }
@@ -168,42 +174,8 @@ public partial class Inspecao : Node2D
     private void ToggleFauna()
     {
         if (_fauna != null) { _fauna.QueueFree(); _fauna = null; return; }
-        _fauna = new FaunaView { ZIndex = 60 };
+        _fauna = new FaunaView { ZIndex = 60, Page = _faunaPage };
         AddChild(_fauna);
-    }
-
-    /// <summary>The pheasant in each state, common and Cauda-de-Fogo, at ×3, with where to edit each part.</summary>
-    private sealed partial class FaunaView : Node2D
-    {
-        private float _t;
-        public override void _Process(double delta) { _t += (float)delta; QueueRedraw(); }
-        public override void _Draw()
-        {
-            DrawRect(new Rect2(0, 0, 640, 360), new Color("#56703f"));
-            var font = ThemeDB.FallbackFont;
-            void Text(string t, Vector2 at, int size = 8, string col = "#ece5d0")
-            {
-                DrawStringOutline(font, at, t, HorizontalAlignment.Left, -1, size, 3, new Color("#16140f"));
-                DrawString(font, at, t, HorizontalAlignment.Left, -1, size, new Color(col));
-            }
-            Text("FAUNA — Faisão (T08a) · F volta aos elementos", new Vector2(10, 16), 11, "#ffd166");
-            var fases = new (FaisaoFase F, string Name, float H)[] { (FaisaoFase.Bicando, "bicando", 0), (FaisaoFase.Andando, "andando", 0), (FaisaoFase.Sentinela, "sentinela", 0),
-                (FaisaoFase.Correndo, "correndo", 0), (FaisaoFase.Decolando, "decolando", 6), (FaisaoFase.Voando, "voando", 10) };
-            for (int row = 0; row < 2; row++)
-                for (int i = 0; i < fases.Length; i++)
-                {
-                    var at = new Vector2(55 + i * 100, 120 + row * 110);
-                    DrawSetTransform(at, 0, Vector2.One * 3);
-                    FaisaoArt.Draw(this, new FaisaoPose { Fase = fases[i].F, Lado = 1, T = _t, Altura = fases[i].H, CaudaDeFogo = row == 1 });
-                    DrawSetTransform(Vector2.Zero, 0, Vector2.One);
-                    Text(fases[i].Name, at + new Vector2(-18, 18), 8);
-                }
-            Text("comum", new Vector2(10, 70), 9, "#a6f2e2"); Text("Cauda-de-Fogo (raro)", new Vector2(10, 180), 9, "#a6f2e2");
-            Text("penacho e cabeça: src/Elements/Fauna/FaisaoArt.cs → Cabeca · asas: Asas · sombra: Sombra · cores: no topo", new Vector2(10, 300), 8);
-            Text("tempo de fuga (sinal, corrida, voo), distância de alerta, tamanho do bando, chance do raro: assets/data/plains/plains_faisao.json", new Vector2(10, 314), 8);
-            Text("comportamento: src/Creatures/PheasantFlockBrain.cs · bando e ave: src/Creatures/Pheasant.cs · onde nasce: pheasant_flock_chance em plains_worldgen.json", new Vector2(10, 328), 8);
-            Text("na Planície: o raro é sorteado por BANDO (lugar + semente) — mapa de testes ou Inspeção para vê-lo sem procurar", new Vector2(10, 342), 8);
-        }
     }
 
     private IEnumerable<CharacterBody2D> Bodies() { if (_walker != null) yield return _walker; }
@@ -217,7 +189,9 @@ public partial class Inspecao : Node2D
             if (mb.ButtonIndex == MouseButton.WheelDown) _cam.Zoom /= 1.15f;
             _cam.Zoom = _cam.Zoom.Clamp(Vector2.One, Vector2.One * 6);
         }
-        if (ev is not InputEventKey { Pressed: true, Echo: false } k) return;
+        if (ev is not InputEventKey { Pressed: true } k) return;
+        if (_fauna != null && _fauna.Key(k.PhysicalKeycode, k.Echo)) { _faunaPage = _fauna.Page; return; } // T08b: the fauna view's own keys
+        if (k.Echo) return;
         switch (k.PhysicalKeycode)
         {
             case Key.Right: _i = (_i + 1) % Mathf.Max(1, _defs.Count); Show(); break;
