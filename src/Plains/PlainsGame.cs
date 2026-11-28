@@ -403,6 +403,7 @@ public partial class PlainsGame : Node2D, IMapSource
         World.RabbitTuning = RabbitTuning ?? new RabbitTuning();
         World.BoarTuning = BoarTuning ?? new BoarTuning();
         World.Progression = Data;
+        World.Hour = () => Sky?.Hour ?? -1; // T08a: the pheasants feed by day
         Ambient = AmbientSettings.Load();
         Wind.Def = Ambient.Wind;
         World.Ambient = Ambient;
@@ -883,7 +884,7 @@ public partial class PlainsGame : Node2D, IMapSource
         if (Focused == who) Focused = null;
         int xp = HarvestRules.HuntXp(Data, who.Kind, who.Level, Stats.Level);
         string name = Data.Creatures.TryGetValue(who.Kind, out var c) ? c.Name : who.Kind;
-        Hud.Toast(Bindings.F($"{name} (Nv {who.Level}) abatido. [use] na carcaça: pele e carne ([ki] esfola com Ki)."));
+        Hud.Toast(who.Kind == "pheasant" ? Bindings.F($"{name} (Nv {who.Level}) abatido. [use] na carcaça: penas e carne.") : Bindings.F($"{name} (Nv {who.Level}) abatido. [use] na carcaça: pele e carne ([ki] esfola com Ki)."));
         GainXp(xp, $"caça Nv {who.Level}");
     }
 
@@ -1024,7 +1025,7 @@ public partial class PlainsGame : Node2D, IMapSource
         Pickup { ItemId: "grama_sangue" } => "erva",
         Pickup { ItemId: "raiz_amarga" } => "raiz",
         Pickup p => Catalog.Get(p.ItemId).Name.ToLowerInvariant(),
-        Carcass c => c.IsBoar ? "carcaça de javali" : "carcaça de coelho",
+        Carcass c => c.Kind switch { "boar" => "carcaça de javali", "pheasant" => c.Rare ? "carcaça de Faisão Cauda-de-Fogo" : "carcaça de faisão", _ => "carcaça de coelho" },
         TrackPrint => "pegada",
         Campfire => "fogueira",
         MeditationMat => "esteira",
@@ -1063,7 +1064,7 @@ public partial class PlainsGame : Node2D, IMapSource
         return best;
     }
 
-    private static string PartName(string part) => part switch { "hide" => "a pele", "meat" => "a carne", _ => "as presas" };
+    private static string PartName(string part) => part switch { "hide" => "a pele", "meat" => "a carne", "feathers" => "as penas", _ => "as presas" };
 
     private void UpdatePrompt()
     {
@@ -1080,7 +1081,7 @@ public partial class PlainsGame : Node2D, IMapSource
         {
             Pickup { ItemId: "moedas" } => Bindings.F("[use] · pegar a bolsinha de moedas"),
             Pickup p => Bindings.F("[use]") + $" · pegar {Catalog.Get(p.ItemId == "grama_sangue" ? HarvestRules.HerbItem(Data, Skills.Grade("erboristeria")) : p.ItemId).Name}",
-            Carcass c => !Blade ? "precisa de uma lâmina na mão" : Bindings.F($"[use] · tirar {PartName(c.Parts[0])}" + (c.Parts[0] != "meat" ? " · [ki] com Ki" : "")),
+            Carcass c => !Blade && c.Parts[0] != "feathers" ? "precisa de uma lâmina na mão" : Bindings.F($"[use] · tirar {PartName(c.Parts[0])}" + (c.Parts[0] is not ("meat" or "feathers") ? " · [ki] com Ki" : "")),
             TrackPrint => Bindings.F("[use] · examinar a pegada"),
             Campfire => Bindings.F("[use] · assar carne"),
             MeditationMat => Bindings.F("[use] · meditar (grava a jornada)"),
@@ -1146,8 +1147,8 @@ public partial class PlainsGame : Node2D, IMapSource
 
     private bool TakePart(Carcass c, bool withKi)
     {
-        if (!Blade) { Hud.Toast("Sem lâmina não dá para aproveitar a caça."); return false; }
-        string part = c.Parts[0], kind = c.IsBoar ? "boar" : "rabbit";
+        string part = c.Parts[0], kind = c.Kind;
+        if (!Blade && part != "feathers") { Hud.Toast("Sem lâmina não dá para aproveitar a caça."); return false; } // T08a: feathers come off by hand
         if (!World.State.MarkPartTaken(c.CreatureId, part)) { c.Parts.RemoveAt(0); return false; }
         c.Parts.RemoveAt(0);
         switch (part)
@@ -1167,10 +1168,17 @@ public partial class PlainsGame : Node2D, IMapSource
             case "meat":
             {
                 int n = HarvestRules.MeatCount(Data, Skills.Grade("preparo"));
-                AddItem(c.IsBoar ? "carne_rija" : "carne_macia", n);
+                AddItem(kind switch { "boar" => "carne_rija", "pheasant" => "carne_ave", _ => "carne_macia" }, n);
                 if (Data.Secondary.TryGetValue(kind, out var sec) && HarvestRules.HasSecondary(SeedInUse, c.CreatureId, Stats.SecondaryChance))
                 { Hud.Toast("Sorte: um tendão inteiro."); AddItem(sec); }
                 Practice("preparo", c.CreatureId);
+                break;
+            }
+            case "feathers": // T08a: the pheasant's feathers, once per carcass (the Cauda-de-Fogo's are the rare ones)
+            {
+                var ps = PheasantSettings.Current;
+                AddItem(c.Rare ? "penas_cauda_de_fogo" : "penas_faisao", c.Rare ? ps.RareFeathers : ps.Feathers);
+                if (c.Rare) Hud.Toast("Penas de Cauda-de-Fogo: valem muito na primeira vila.", important: true);
                 break;
             }
             default:

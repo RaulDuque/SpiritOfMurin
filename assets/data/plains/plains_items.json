@@ -51,6 +51,10 @@
     "tendao":             { "category": "material", "name": "Tendão", "description": "Material secundário da caça. Serve de cordão (arcos e costura, mais adiante)." },
     "tira_amarracao":     { "category": "material", "name": "Tira de Amarração", "description": "Tira de pele para amarrar. Material da bolsa." },
     "bolsa_simples":      { "category": "equipamento", "name": "Bolsa Simples", "description": "Presa na cintura: deixa uma erva à mão.", "passive": "Tecla H usa a melhor erva da bolsa sem abrir o inventário." },
+    "penas_faisao":       { "category": "material", "name": "Penas de Faisão", "description": "Penas de voo, cobre e creme. Para flechas e dardos; vendem-se na primeira vila (T15)." },
+    "penas_cauda_de_fogo": { "category": "material", "name": "Penas de Cauda-de-Fogo", "description": "Raras, vermelho-vinho: leques e flechas finas. Valem muito na primeira vila (T15)." },
+    "carne_ave":          { "category": "material", "name": "Carne de Ave", "description": "Carne crua de faisão. Asse na fogueira para recuperar vigor." },
+    "carne_ave_assada":   { "category": "consumivel", "name": "Carne de Ave Assada", "description": "Leve e saborosa: recupera vigor na hora.", "vigor_now": 20 },
     "trouxa_viajante":    { "category": "material", "name": "Trouxa de Viajante", "description": "Uma trouxa de linho amarrada, esquecida sob o pinheiro da margem (T18). Ao pegar, o que tem dentro vai para a bolsa." }
   },
   "recipes": [
@@ -65,6 +69,7 @@
     { "id": "chapeu_bambu", "output": "chapeu_bambu", "count": 1, "inputs": { "vara_bambu": 3, "tira_amarracao": 1 } },
     { "id": "bolsa_couro", "output": "bolsa_simples", "count": 1, "inputs": { "couro_comum": 1, "tira_amarracao": 1 } },
     { "id": "assar_macia", "output": "carne_macia_assada", "count": 1, "inputs": { "carne_macia": 1 }, "station": "fogueira" },
+    { "id": "assar_ave", "output": "carne_ave_assada", "count": 1, "inputs": { "carne_ave": 1 }, "station": "fogueira" },
     { "id": "assar_rija", "output": "carne_rija_assada", "count": 1, "inputs": { "carne_rija": 1 }, "station": "fogueira" }
   ]
 }

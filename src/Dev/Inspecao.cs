@@ -18,8 +18,10 @@ namespace SpiritOfMurin.Dev;
 /// <item>The swordsman (T18): Tab the weapon · R the robe · C the hat · Z the pose (rest, walk, the three cuts, thrust,
 /// step, Ki, Reforço) · Q / E turn the big figure through the eight directions · Space plays the pose (the cut runs,
 /// the legs walk). The row below shows the eight directions in the same pose.</item>
+/// <item>F (T08a): the fauna view — the pheasant, common and Cauda-de-Fogo, in each state (pecking, walking, the sentinel,
+/// running, taking off, flying), enlarged, with the files that draw it and the data that times its flight.</item>
 /// </list>
-/// Command line: <c>-- --elemento=pinheiro --estado=meio --arma=sabre --roupa=tunica_viajante --capacete=chapeu_bambu
+/// Command line (also <c>--fauna</c>): <c>-- --elemento=pinheiro --estado=meio --arma=sabre --roupa=tunica_viajante --capacete=chapeu_bambu
 /// --pose=corte2 --dir=3 --shot=user://x.png</c> opens straight on it (and saves a picture).
 /// </summary>
 public partial class Inspecao : Node2D
@@ -49,6 +51,7 @@ public partial class Inspecao : Node2D
     private bool _play;
     private float _playT;
     private Player _big = null!;
+    private FaunaView? _fauna;
 
     /// <summary>The poses of the swordsman's preview: name and the frozen state.</summary>
     private static readonly (string Name, Player.PoseShot Pose)[] Poses =
@@ -104,6 +107,7 @@ public partial class Inspecao : Node2D
             if (a.StartsWith("--dir=") && int.TryParse(a["--dir=".Length..], out int dd)) _dir = Mathf.PosMod(dd, 8);
         }
         Show();
+        if (OS.GetCmdlineUserArgs().Contains("--fauna")) ToggleFauna();
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--shot=")) _ = Shot(a["--shot=".Length..]);
     }
@@ -160,6 +164,48 @@ public partial class Inspecao : Node2D
         }
     }
 
+    // the fauna view (T08a): over everything, the pheasant in every state
+    private void ToggleFauna()
+    {
+        if (_fauna != null) { _fauna.QueueFree(); _fauna = null; return; }
+        _fauna = new FaunaView { ZIndex = 60 };
+        AddChild(_fauna);
+    }
+
+    /// <summary>The pheasant in each state, common and Cauda-de-Fogo, at ×3, with where to edit each part.</summary>
+    private sealed partial class FaunaView : Node2D
+    {
+        private float _t;
+        public override void _Process(double delta) { _t += (float)delta; QueueRedraw(); }
+        public override void _Draw()
+        {
+            DrawRect(new Rect2(0, 0, 640, 360), new Color("#56703f"));
+            var font = ThemeDB.FallbackFont;
+            void Text(string t, Vector2 at, int size = 8, string col = "#ece5d0")
+            {
+                DrawStringOutline(font, at, t, HorizontalAlignment.Left, -1, size, 3, new Color("#16140f"));
+                DrawString(font, at, t, HorizontalAlignment.Left, -1, size, new Color(col));
+            }
+            Text("FAUNA — Faisão (T08a) · F volta aos elementos", new Vector2(10, 16), 11, "#ffd166");
+            var fases = new (FaisaoFase F, string Name, float H)[] { (FaisaoFase.Bicando, "bicando", 0), (FaisaoFase.Andando, "andando", 0), (FaisaoFase.Sentinela, "sentinela", 0),
+                (FaisaoFase.Correndo, "correndo", 0), (FaisaoFase.Decolando, "decolando", 6), (FaisaoFase.Voando, "voando", 10) };
+            for (int row = 0; row < 2; row++)
+                for (int i = 0; i < fases.Length; i++)
+                {
+                    var at = new Vector2(55 + i * 100, 120 + row * 110);
+                    DrawSetTransform(at, 0, Vector2.One * 3);
+                    FaisaoArt.Draw(this, new FaisaoPose { Fase = fases[i].F, Lado = 1, T = _t, Altura = fases[i].H, CaudaDeFogo = row == 1 });
+                    DrawSetTransform(Vector2.Zero, 0, Vector2.One);
+                    Text(fases[i].Name, at + new Vector2(-18, 18), 8);
+                }
+            Text("comum", new Vector2(10, 70), 9, "#a6f2e2"); Text("Cauda-de-Fogo (raro)", new Vector2(10, 180), 9, "#a6f2e2");
+            Text("penacho e cabeça: src/Elements/Fauna/FaisaoArt.cs → Cabeca · asas: Asas · sombra: Sombra · cores: no topo", new Vector2(10, 300), 8);
+            Text("tempo de fuga (sinal, corrida, voo), distância de alerta, tamanho do bando, chance do raro: assets/data/plains/plains_faisao.json", new Vector2(10, 314), 8);
+            Text("comportamento: src/Creatures/PheasantFlockBrain.cs · bando e ave: src/Creatures/Pheasant.cs · onde nasce: pheasant_flock_chance em plains_worldgen.json", new Vector2(10, 328), 8);
+            Text("na Planície: o raro é sorteado por BANDO (lugar + semente) — mapa de testes ou Inspeção para vê-lo sem procurar", new Vector2(10, 342), 8);
+        }
+    }
+
     private IEnumerable<CharacterBody2D> Bodies() { if (_walker != null) yield return _walker; }
 
     /// <inheritdoc />
@@ -185,6 +231,7 @@ public partial class Inspecao : Node2D
             case Key.Q: _dir = (_dir + 7) % 8; Show(); break;
             case Key.E: _dir = (_dir + 1) % 8; Show(); break;
             case Key.Space: _play = !_play; _playT = 0; Show(); break;
+            case Key.F: ToggleFauna(); break;
             case Key.G: _gust = !_gust; Show(); break;
             case Key.J: foreach (var e in _shown) if (e.Def.Workable) e.Strike(e.Def.Tools[0], 1, e.Position + new Vector2(-20, 0)); break;
             case Key.A: StartWalker(); break;

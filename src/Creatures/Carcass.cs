@@ -15,6 +15,13 @@ public partial class Carcass : Node2D
     /// <summary>True for a boar (drawn bigger and darker), false for a rabbit.</summary>
     public bool IsBoar { get; set; }
 
+    private string? _kind;
+    /// <summary>The animal it was ("rabbit", "boar", "pheasant"; T08a): what its parts give and how it is drawn.</summary>
+    public string Kind { get => _kind ?? (IsBoar ? "boar" : "rabbit"); set => _kind = value; }
+
+    /// <summary>T08a: true for the rare Faisão Cauda-de-Fogo (its feathers are the rare ones).</summary>
+    public bool Rare { get; set; }
+
     /// <summary>Item ids the carcass yields, in the order they are taken.</summary>
     public List<string> Parts { get; set; } = new();
 
@@ -26,6 +33,15 @@ public partial class Carcass : Node2D
     /// <inheritdoc />
     public override void _Draw()
     {
+        if (Kind == "pheasant")
+        {
+            // a pheasant on its side, wings loose, a few feathers around (T08a)
+            R(-6, -1, 12, 2, new Color(Blood, 0.45f));
+            var tail = Rare ? Elements.FaisaoArt.FogoCauda : Elements.FaisaoArt.Cauda;
+            R(-12, -5, 22, 6, Outline); R(-5, -4, 10, 4, Elements.FaisaoArt.Corpo); R(-11, -3, 7, 2, tail); R(5, -3, 3, 2, Elements.FaisaoArt.Cabeca_);
+            R(-2, -5, 5, 1, Elements.FaisaoArt.Dorso); R(7, 0, 2, 1, tail); R(-9, 1, 2, 1, Elements.FaisaoArt.CorpoLuz);
+            return;
+        }
         R(-10, -1, 20, 3, new Color(Blood, 0.55f));
         if (IsBoar)
         {

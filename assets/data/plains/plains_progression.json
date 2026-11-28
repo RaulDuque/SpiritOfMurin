@@ -14,7 +14,7 @@
   "xp_growth": 1.5,
   "points_per_level": 2,
   "xp": {
-    "hunt_per_level": { "rabbit": 6, "boar": 9 },
+    "hunt_per_level": { "rabbit": 6, "boar": 9, "pheasant": 5 },
     "first_craft": 5,
     "trail_examined": 3,
     "herb_harvested": 1,
@@ -72,7 +72,8 @@
   "herb_quality": ["grama_sangue_q0", "grama_sangue_q1", "grama_sangue_q2", "grama_sangue_q3"],
   "creatures": {
     "rabbit": { "name": "Coelho de Campo", "temper": "Arisco",      "min_level": 1, "max_level": 2, "hearing_per_level": 0.12, "speed_per_level": 0.08, "health_per_level": 0, "damage_per_level": 0 },
-    "boar":   { "name": "Javali da Mata",  "temper": "Territorial", "min_level": 3, "max_level": 5, "hearing_per_level": 0.0,  "speed_per_level": 0.06, "health_per_level": 1, "damage_per_level": 0.5 }
+    "boar":   { "name": "Javali da Mata",  "temper": "Territorial", "min_level": 3, "max_level": 5, "hearing_per_level": 0.0,  "speed_per_level": 0.06, "health_per_level": 1, "damage_per_level": 0.5 },
+    "pheasant": { "name": "Faisão", "temper": "Assustadiço", "min_level": 1, "max_level": 3, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 }
   },
   "secondary": { "rabbit": "tendao", "boar": "tendao", "herb": "extra", "flint": "extra" }
 }

@@ -92,6 +92,8 @@ public sealed class PlainsGenSettings
     public Dictionary<string, HabitatChances> PerHabitat { get; set; } = new();
     /// <summary>Chance of a Grama Sangue-de-Coelho beside each boulder.</summary>
     public float HerbNearBoulder { get; set; } = 0.75f;
+    /// <summary>T08a: chance of a pheasant flock on an empty grass tile beside the bushy ground (Campos das Tocas).</summary>
+    public float PheasantFlockChance { get; set; }
     /// <summary>Chance of a Raiz Amarga in each rooted patch.</summary>
     public float RootInRooted { get; set; } = 0.8f;
     /// <summary>Chance that an animal away from the start leaves a trail of prints.</summary>

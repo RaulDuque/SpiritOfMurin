@@ -36,7 +36,15 @@ public static class ItemIcons
                 }
             case "raiz_amarga":
                 O(-4, -4, 8, 9); R(-1, -4, 3, 3, "#5f8f4a"); R(-2, -1, 4, 3, "#a87a4a"); R(-1, 2, 2, 2, "#8a6a3a"); R(1, 3, 2, 2, "#8a6a3a"); R(-3, 0, 1, 2, "#8a6a3a"); break;
-            case "carne_macia": case "carne_rija": case "carne_macia_assada": case "carne_rija_assada":
+            case "penas_faisao": case "penas_cauda_de_fogo": // T08a: two long feathers, the shaft and the barbs
+                {
+                    string f = id == "penas_cauda_de_fogo" ? "#b03a5a" : "#b07444", d = id == "penas_cauda_de_fogo" ? "#7a2e48" : "#6e4a30";
+                    O(-5, -6, 4, 12); O(1, -5, 4, 11);
+                    R(-5, -6, 4, 12, f); R(-4, -6, 1, 12, "#e6dcc4"); R(-5, -2, 4, 1, d); R(-5, 2, 4, 1, d);
+                    R(1, -5, 4, 11, f); R(2, -5, 1, 11, "#e6dcc4"); R(1, -1, 4, 1, d); R(1, 3, 4, 1, d);
+                    break;
+                }
+            case "carne_macia": case "carne_rija": case "carne_macia_assada": case "carne_rija_assada": case "carne_ave": case "carne_ave_assada":
                 {
                     bool roast = id.EndsWith("assada"), tough = id.Contains("rija");
                     string flesh = roast ? (tough ? "#7a3f22" : "#9a5a2c") : tough ? "#a8383a" : "#d8606a", fat = roast ? "#c8904a" : "#f0c8b8";

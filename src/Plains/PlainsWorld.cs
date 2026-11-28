@@ -203,6 +203,12 @@ public partial class PlainsWorld : Node2D
     /// <summary>Parts a carcass yields, by animal kind, each taken once: hide (Esfolar), meat (Preparo de Caça) and, for the boar, tusks.</summary>
     public static List<string> PartsOf(bool boar) => boar ? new() { "hide", "meat", "tusks" } : new() { "hide", "meat" };
 
+    /// <summary>Parts by animal kind (T08a): the pheasant gives feathers and bird meat.</summary>
+    public static List<string> PartsOf(string kind) => kind switch { "pheasant" => new() { "feathers", "meat" }, "boar" => PartsOf(true), _ => PartsOf(false) };
+
+    /// <summary>The hour of the day (the pheasants feed by day); null = always day (checks without a sky).</summary>
+    public System.Func<float>? Hour { get; set; }
+
     /// <summary>The level of the animal with that id (fixed for the seed).</summary>
     public int LevelOf(string kind, string creatureId) => Progression == null ? (kind == "boar" ? 3 : 1) : HarvestRules.CreatureLevel(Progression, Gen.Seed, kind, creatureId);
 
@@ -225,6 +231,8 @@ public partial class PlainsWorld : Node2D
                 return new Campfire { Position = f.Position, Name = "Campfire" };
             case FeatureKind.MeditationMat:
                 return new MeditationMat { Position = f.Position, Name = "MeditationMat", ZIndex = -4 };
+            case FeatureKind.PheasantFlock: // T08a: a flock of pheasants on the open ground
+                return new PheasantFlock { FlockId = f.Id, World = this, Target = Player, Position = f.Position, Name = Safe(f.Id) };
             case FeatureKind.Burrow:
                 return Creature($"rabbit@{f.Tile.X},{f.Tile.Y}", false, f);
             case FeatureKind.Boar:
@@ -255,12 +263,16 @@ public partial class PlainsWorld : Node2D
         return n;
     }
 
+    /// <summary>An animal the world did not spawn itself fell (a pheasant of a flock, T08a): the same carcass, state and event as any other.</summary>
+    public void Fell(IHittable who, Vector2 at) => OnDied(who, at);
+
     private void OnDied(IHittable who, Vector2 at)
     {
         State.MarkDead(who.CreatureId, at);
         var node = (Node2D)who;
         bool boar = who is Boar;
-        var carcass = new Carcass { CreatureId = who.CreatureId, IsBoar = boar, Parts = PartsOf(boar), Position = at, Name = Safe(who.CreatureId) + "_carcass" };
+        var carcass = new Carcass { CreatureId = who.CreatureId, IsBoar = boar, Kind = who.Kind, Rare = who is Pheasant { Rare: true }, Parts = PartsOf(who.Kind), Position = at, Name = Safe(who.CreatureId) + "_carcass" };
+        if (who is Pheasant { Flock: { } flock }) flock.Own(carcass); // it goes with its flock when the block unloads
         // the carcass belongs to the same chunk as the animal did
         foreach (var ch in _chunks.Values)
             if (ch.Nodes.Remove(node)) { ch.Nodes.Add(carcass); break; }

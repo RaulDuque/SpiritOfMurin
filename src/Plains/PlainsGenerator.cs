@@ -11,7 +11,7 @@ public enum TileKind { Grass, Bank, Water, Ford, BushGrass, Mud }
 public enum Habitat { Grass, Bank, Water, Bushes, Mud }
 
 /// <summary>The kinds of generated objects.</summary>
-public enum FeatureKind { Flint, Branch, Pine, Boulder, Bush, Burrow, Rooted, Herb, Root, Boar, Track, Campfire, MeditationMat, CoinPouch, Bamboo, Bundle }
+public enum FeatureKind { Flint, Branch, Pine, Boulder, Bush, Burrow, Rooted, Herb, Root, Boar, Track, Campfire, MeditationMat, CoinPouch, Bamboo, Bundle, PheasantFlock }
 
 /// <summary>
 /// One generated object. <see cref="Id"/> is stable for a seed: the same kind on the same tile
@@ -211,6 +211,7 @@ public sealed class PlainsGenerator
         var b = new Vector2I(Mathf.RoundToInt(BushAnchor.X), Mathf.RoundToInt(BushAnchor.Y));
         Force(b.X, b.Y, FeatureKind.Burrow, mid);
         Force(b.X + 3, b.Y + 1, FeatureKind.Burrow, mid);
+        Force(b.X + 3, b.Y + 1, FeatureKind.PheasantFlock, new Vector2(16, -6)); // T08a: a flock in the Campos das Tocas by the start (an already fixed tile)
         Force(b.X - 2, b.Y - 2, FeatureKind.Bush, new Vector2(16, 26));
         Force(b.X + 1, b.Y - 2, FeatureKind.Bush, new Vector2(16, 26));
         Force(b.X - 3, b.Y + 2, FeatureKind.Boulder, new Vector2(10, 26));
@@ -259,6 +260,9 @@ public sealed class PlainsGenerator
             // bamboo: its own roll, only where nothing else stands (the seeds keep everything they had)
             if (Rand01(tx, ty, 40) < ch.Bamboo)
                 yield return new Feature($"bamboo@{tx},{ty}", FeatureKind.Bamboo, new Vector2I(tx, ty), origin + new Vector2(10 + Rand01(tx, ty, 41) * 12, 18 + Rand01(tx, ty, 42) * 10), variation);
+            // T08a: a flock of pheasants, its own roll, only on open grass beside the bushy ground (the Campos das Tocas)
+            else if (tile == TileKind.Grass && Rand01(tx, ty, 61) < Settings.PheasantFlockChance && NearBushes(tx, ty))
+                yield return new Feature($"pheasantflock@{tx},{ty}", FeatureKind.PheasantFlock, new Vector2I(tx, ty), origin + new Vector2(16, 18), variation);
             yield break;
         }
         var pos = origin + new Vector2(6 + Rand01(tx, ty, 11) * 14, 14 + Rand01(tx, ty, 12) * 14);
@@ -269,6 +273,15 @@ public sealed class PlainsGenerator
             yield return new Feature($"herb@{tx},{ty}", FeatureKind.Herb, new Vector2I(tx, ty), pos + new Vector2(15, 3), variation);
         if (k == FeatureKind.Rooted && Rand01(tx, ty, 14) < Settings.RootInRooted)
             yield return new Feature($"root@{tx},{ty}", FeatureKind.Root, new Vector2I(tx, ty), pos + new Vector2(3, -2), variation);
+    }
+
+    /// <summary>True when a bushy tile (the burrows' ground) lies within 2 tiles: the Campos das Tocas (T08a).</summary>
+    public bool NearBushes(int tx, int ty)
+    {
+        for (int dy = -2; dy <= 2; dy++)
+            for (int dx = -2; dx <= 2; dx++)
+                if (TileAt(tx + dx, ty + dy) == TileKind.BushGrass) return true;
+        return false;
     }
 
     /// <summary>True for the tiles of the guaranteed places (the clearing's pines, bushes, campfire…): they stay as they are.</summary>
