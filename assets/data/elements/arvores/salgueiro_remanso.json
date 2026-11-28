@@ -3,8 +3,10 @@
   "name": "Salgueiro do Remanso",
   "family": "arvore",
   "art": "salgueiro_bosque",
-  "so_teste": true,
-  "habitats": {},
+  "habitats": {
+    "bank": 0.3,
+    "grass": 0.03
+  },
   "base_half_width": 8,
   "base_height": 11,
   "depleted_half_width": 5,

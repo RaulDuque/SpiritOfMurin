@@ -3,8 +3,11 @@
   "name": "Pinheiro da Agulha Azul",
   "family": "arvore",
   "art": "pinheiro_bosque",
-  "so_teste": true,
-  "habitats": {},
+  "habitats": {
+    "grass": 0.2,
+    "bushes": 0.12,
+    "bank": 0.1
+  },
   "base_half_width": 7,
   "base_height": 11,
   "depleted_half_width": 4,
