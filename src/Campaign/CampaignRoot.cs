@@ -70,6 +70,7 @@ public partial class CampaignRoot : Node
         var opts = new List<PlainsHud.Row>();
         if (Saved != null) opts.Add(new PlainsHud.Row(false, "continue", Describe(Saved), "", true));
         opts.Add(new PlainsHud.Row(false, "new", "Novo jogo", "", true));
+        opts.Add(new PlainsHud.Row(false, "testmap", "Mapa de testes (tudo lado a lado)", "", true)); // 2026-11-28: its own journey file
         string msg = SaveStatus == SaveStatus.Damaged ? "A jornada salva estava danificada e não pôde ser carregada. Comece uma nova." : "";
         TitleHud.Visible = true;
         TitleHud.ShowTitle(opts, msg, "SpiritOfMurin");
@@ -98,6 +99,7 @@ public partial class CampaignRoot : Node
                     "Começar uma nova jornada? A jornada salva será apagada.", "Novo jogo");
                 break;
             case "new": NewGame(); break;
+            case "testmap": StartTestMap(); break;
             case "keep": ShowTitle(); break;
             case "erase": SaveGame.Erase(SavePath); Saved = null; NewGame(); break;
         }
@@ -144,6 +146,17 @@ public partial class CampaignRoot : Node
         Plains = GD.Load<PackedScene>("res://src/Plains/Plains.tscn").Instantiate<PlainsGame>();
         Plains.SavePath = SavePath; Plains.ShowIntro = ShowIntro;
         Plains.Start = PlainsGame.StartMode.Awaken; Plains.AwakenFrom = vale;
+        AddChild(Plains);
+    }
+
+    /// <summary>The test map: the Planície with everything side by side, in its own journey file (the creator's journey is not touched).</summary>
+    public void StartTestMap()
+    {
+        TitleHud.ShowTitle(null); TitleHud.Visible = false;
+        SaveGame.Erase(PlainsGame.TestMapSave);
+        Plains = GD.Load<PackedScene>("res://src/Plains/Plains.tscn").Instantiate<PlainsGame>();
+        Plains.SavePath = PlainsGame.TestMapSave; Plains.ShowIntro = false; Plains.TestMap = true;
+        Plains.Seed = PlainsGame.TestMapSeed; Plains.Start = PlainsGame.StartMode.New;
         AddChild(Plains);
     }
 

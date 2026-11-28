@@ -229,7 +229,7 @@ public sealed class Painel : Form
         if (scene.Length > 0) { psi.ArgumentList.Add("--resolution"); psi.ArgumentList.Add(scene == TestMapScene ? "1280x720" : "1280x960"); psi.ArgumentList.Add(scene); }
         if (scene == TestMapScene) { psi.ArgumentList.Add("--"); psi.ArgumentList.Add("--mapa-testes"); }
         _game = Process.Start(psi); _gameScene = scene;
-        Log(scene.Contains("Inspecao") ? "Inspeção aberta." : scene == TestMapScene ? "Mapa de testes aberto: tudo na bolsa (I) e um mostruário ao sul da fogueira. Usa user://teste_mapa.json; a sua jornada não muda."
+        Log(scene.Contains("Inspecao") ? "Inspeção aberta." : scene == TestMapScene ? "Mapa de testes aberto: tudo lado a lado com o nome numa área a oeste da clareira (itens, elementos em 3 estados, artes sem dados, animais, personagem) e tudo na bolsa. Usa user://teste_mapa.json; a sua jornada não muda."
             : scene.Length > 0 ? "Vitrine aberta." : "Jogo aberto (a sua jornada normal).");
     }
 

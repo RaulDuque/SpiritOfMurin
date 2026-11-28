@@ -95,7 +95,8 @@ public static class Suites
                 ("salvar", "T18: veste o conjunto e medita (a jornada é gravada com o equipamento)."),
                 ("continuar", "T18: Continuar traz o sabre na mão, a túnica e o chapéu, marcados na bolsa (rode depois de 'salvar').") })
                 l.Add(new("Equipamento (T18)", $"{ph}, semente {s}", equip, new[] { $"--phase={ph}", $"--seed={s}", eqPrefs }, About: about));
-        l.Add(new("Equipamento (T18)", "mapa", equip, new[] { "--phase=mapa", eqPrefs }, About: "Mapa de testes: todos os itens do catálogo na bolsa, o mostruário com cada arma, roupa, chapéu e ferramenta no chão, E pega; arquivo próprio."));
+        l.Add(new("Equipamento (T18)", "mapa", equip, new[] { "--phase=mapa", eqPrefs }, About: "Mapa de testes: todos os itens no chão e na bolsa, todos os elementos (também os so_teste, como as árvores do pacote Arvores-Murim) em 3 estados, artes sem dados, animais e o personagem; arquivo próprio."));
+        l.Add(new("Equipamento (T18)", "titulo", equip, new[] { "--phase=titulo", eqPrefs }, About: "A tela inicial oferece 'Mapa de testes' e o teclado o abre, num arquivo próprio."));
         l.Add(new("Equipamento (T18)", "oldsave", equip, new[] { "--phase=oldsave", eqPrefs }, About: "T18: a jornada de antes do Ki (fixture) volta com a túnica verde, sem chapéu e com a faca na mão."));
         if (quick) return l;
         foreach (var ph in new[] { "full", "sealed", "resume2", "resume3", "migrate", "migrate2" })

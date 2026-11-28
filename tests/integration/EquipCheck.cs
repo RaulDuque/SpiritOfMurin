@@ -103,7 +103,7 @@ public partial class EquipCheck : Node2D
         if (Godot.FileAccess.FileExists(Prefs.Path)) DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(Prefs.Path)); // the tests' preferences, fresh
         Bindings.Init(); Assist.Reload(); Aim.Reload(); Aim.UseForSession(false);
         Assist.Areas = false; // the blade's area is not part of the look
-        bool game = _phase is "bolsa" or "combate" or "salvar" or "continuar" or "oldsave" or "video" or "mapa";
+        bool game = _phase is "bolsa" or "combate" or "salvar" or "continuar" or "oldsave" or "video" or "mapa" or "titulo";
         if (!game)
         {
             RenderingServer.SetDefaultClearColor(Ground);
@@ -113,7 +113,7 @@ public partial class EquipCheck : Node2D
         _ = Guard(_phase switch
         {
             "prancha" => Board(), "sabre" => SabrePhase(), "conjunto" => SetPhase(), "catalogo" => CatalogPhase(),
-            "bolsa" => BagPhase(), "combate" => CombatPhase(), "salvar" => SavePhase(), "continuar" => ResumePhase(), "oldsave" => OldSavePhase(), "video" => VideoPhase(), "mapa" => TestMapPhase(),
+            "bolsa" => BagPhase(), "combate" => CombatPhase(), "salvar" => SavePhase(), "continuar" => ResumePhase(), "oldsave" => OldSavePhase(), "video" => VideoPhase(), "mapa" => TestMapPhase(), "titulo" => TitlePhase(),
             "retrato" => Portrait(),
             _ => Unknown(),
         });

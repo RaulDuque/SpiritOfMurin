@@ -295,15 +295,35 @@ public partial class EquipCheck
         var want = _g.Catalog.Items.Values.Where(d => !d.Base && d.Id is not ("trouxa_viajante" or "moedas")).Select(d => d.Id).ToList();
         var missing = want.Where(id => _g.Inventory.Count(id) <= 0).ToList();
         Check($"every item of the catalogue is in the bag ({want.Count} items, read from the catalogue)", want.Count > 0 && missing.Count == 0, missing.Count == 0 ? "" : "faltam: " + string.Join(", ", missing));
-        var shown = _g.World.Objects.GetChildren().OfType<Pickup>().Where(p => p.IconItem.Length > 0).ToList();
-        int pieces = _g.Catalog.Items.Values.Count(d => !d.Base && (d.Weapon != null || d.Wear != null || d.Tool != null));
-        Check($"the showcase lays one of each weapon, robe, hat and tool ({pieces})", shown.Count == pieces && new[] { "sabre_ferro", "tunica_viajante", "chapeu_bambu", "faca_pedra" }.All(id => shown.Any(p => p.ItemId == id)), string.Join(",", shown.Select(p => p.ItemId)));
+        var shown = _g.World.Objects.GetChildren().OfType<Pickup>().Where(p => p.IconItem.Length > 0).Select(p => p.ItemId).ToHashSet();
+        var notShown = want.Where(id => !shown.Contains(id)).ToList();
+        Check($"every item lies on the ground with its name ({shown.Count})", notShown.Count == 0, notShown.Count == 0 ? "" : "faltam: " + string.Join(", ", notShown));
+        var cat = ElementCatalog.Load();
+        var placed = _g.World.Objects.GetChildren().OfType<WorldElement>().Where(e => e.PlaceId.StartsWith("mapa#")).ToList();
+        var noEl = cat.All.Keys.Where(id => !placed.Any(e => e.Def.Id == id)).ToList();
+        Check($"every element file stands in the square, also the 'so_teste' ones ({cat.All.Count} files, {cat.All.Values.Count(d => d.SoTeste)} só teste)", noEl.Count == 0, noEl.Count == 0 ? "" : "faltam: " + string.Join(", ", noEl));
+        var lua = placed.Where(e => e.Def.Id == "salgueiro_lua_rosa").Select(e => e.Work).OrderBy(w => w).ToList();
+        Check("…each worked element in three states (whole, half, used up): the Salgueiro da Lua Rosa", lua.Count == 3 && lua[0] == 0 && lua[2] > 0, string.Join(", ", lua));
+        Check("the creator's new trees draw with their own art (salgueiro_bosque, pinheiro_bosque, auto-registered)", ElementArts.Has("salgueiro_bosque") && ElementArts.Has("pinheiro_bosque") && placed.Any(e => e.Def.Art == "pinheiro_bosque"));
+        Check("…and the world never places them (so_teste)", cat.Family("arvore").All(d => !d.SoTeste) && cat.InGame.All(d => !d.SoTeste));
+        var unused = ElementArts.Ids.Where(a => !cat.All.Values.Any(d => d.Art == a)).ToList();
+        Check($"drawings with no file are shown too ({unused.Count}: {string.Join(", ", unused)})", unused.All(a => placed.Any(e => e.Def.Art == a && e.Def.Family == "sem dados")));
+        Check("a rabbit and a boar stand still, and the swordsman in each look", _g.World.Objects.GetNodeOrNull("Mapa_coelho") != null && _g.World.Objects.GetNodeOrNull("Mapa_javali") != null && _g.World.Objects.GetChildren().OfType<Player>().Count(p => p.Name.ToString().StartsWith("Mapa_manequim")) >= 6);
         Check("the weapons' playable techniques come known (the Meia-Lua)", _g.KnownWeaponTechs.Contains("meia_lua"));
-        var hat = shown.First(p => p.ItemId == "chapeu_bambu");
+        // pictures of each section (the game's own viewport)
+        await Shot("08-mapa-itens");
+        foreach (var (id, name) in new[] { ("salgueiro_nascente", "09-mapa-salgueiros-novos"), ("pinheiro_primeira_neve", "10-mapa-pinheiros-novos"), ("pinheiro", "11-mapa-elementos-do-jogo") })
+        {
+            var e = placed.FirstOrDefault(x => x.Def.Id == id);
+            if (e != null) { await Teleport(e.GlobalPosition + new Vector2(110, 40)); await PhysFrames(10); await Shot(name); }
+        }
+        var rab = _g.World.Objects.GetNodeOrNull<Node2D>("Mapa_coelho");
+        if (rab != null) { await Teleport(rab.GlobalPosition + new Vector2(150, 30)); await PhysFrames(10); await Shot("12-mapa-animais-e-personagem"); }
+        // E picks an item of the showcase
+        var hat = _g.World.Objects.GetChildren().OfType<Pickup>().First(p => p.ItemId == "chapeu_bambu");
         await Teleport(hat.GlobalPosition + new Vector2(0, 8));
-        await Shot("08-mapa-de-testes");
         int before = _g.Inventory.Count("chapeu_bambu");
-        for (int i = 0; i < 6 && IsInstanceValid(hat) && !hat.IsQueuedForDeletion(); i++) { if (_g.Interactables().FirstOrDefault() == hat) { await Tap(Key.E); break; } await Wheel(); }
+        for (int i = 0; i < 8 && IsInstanceValid(hat) && !hat.IsQueuedForDeletion(); i++) { if (_g.Interactables().FirstOrDefault() == hat) { await Tap(Key.E); break; } await Wheel(); }
         Check("E picks a piece of the showcase", _g.Inventory.Count("chapeu_bambu") == before + 1, $"{before} → {_g.Inventory.Count("chapeu_bambu")}");
         Check("the test map writes nowhere but its own file", _g.SavePath == SavePath);
     }
@@ -313,5 +333,26 @@ public partial class EquipCheck
         var at = GetViewport().GetVisibleRect().Size / 2;
         Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.WheelDown, Pressed = true, Position = at, GlobalPosition = at, Factor = 1 }); await Flush(); await PhysFrames(1);
         Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.WheelDown, Pressed = false, Position = at, GlobalPosition = at }); await Flush(); await PhysFrames(3);
+    }
+    // ------------------------------------------------------------------ titulo (the game's title opens the test map)
+    /// <summary>The title of the game offers "Mapa de testes" and the keys open it (its own file; the creator's journey is never read here).</summary>
+    private async Task TitlePhase()
+    {
+        SaveGame.Erase(SavePath);
+        var root = GD.Load<PackedScene>("res://src/Campaign/Campaign.tscn").Instantiate<Campaign.CampaignRoot>();
+        root.SavePath = SavePath; root.ShowIntro = false;
+        AddChild(root);
+        await PhysFrames(10);
+        var rows = root.TitleHud.TitleRows;
+        int at = rows.FindIndex(r => r.Id == "testmap");
+        Check("the title offers 'Mapa de testes'", root.TitleHud.TitleOpen && at >= 0, string.Join(", ", rows.Select(r => r.Text)));
+        if (at < 0) return;
+        for (int i = root.TitleHud.TitleSelected; i < at; i++) await Tap(Key.S);
+        await Tap(Key.E);
+        await PhysFrames(40);
+        var plains = root.Plains;
+        Check("E on it opens the Planície as the test map, in its own file", plains != null && plains.TestMap && plains.SavePath == PlainsGame.TestMapSave && plains.Inventory.Count("sabre_ferro") == 1,
+            plains == null ? "não abriu" : $"{plains.SavePath}, sabre {plains.Inventory.Count("sabre_ferro")}");
+        await Shot("13-titulo-mapa-de-testes");
     }
 }

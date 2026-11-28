@@ -1,17 +1,28 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using SpiritOfMurin.Characters;
+using SpiritOfMurin.Creatures;
+using SpiritOfMurin.Elements;
 using SpiritOfMurin.Items;
 using SpiritOfMurin.Save;
 
 namespace SpiritOfMurin.Plains;
 
 /// <summary>
-/// The test map (pedido do criador, 2026-11-28, junto da T18): the Planície opened with <c>-- --mapa-testes</c> (Painel →
-/// "Mapa de testes"). A fresh journey every time, in its own file (<see cref="TestMapSave"/>, never the creator's journey),
-/// with every item of the catalogue in the bag and a showcase south of the campfire: one of each weapon, robe, hat and tool on
-/// the ground, named, to pick up with E. The weapons' playable techniques come known, so their look shows at once.
-/// What goes in comes from the catalogue itself (<c>plains_items.json</c> and <c>assets/data/equipamento/</c>): a new piece
-/// made with <c>/create</c> appears here with no list to update.
+/// The test map (pedido do criador, 2026-11-28): the Planície with a fenced-off square of clean grass west of the clearing,
+/// where everything of the game stands side by side with its name, to see manual edits at once. It opens from the title
+/// ("Mapa de testes"), from the Painel or with <c>-- --mapa-testes</c>; a fresh journey of its own every time
+/// (<see cref="TestMapSave"/>, never the creator's journey).
+/// <list type="bullet">
+/// <item><b>Itens:</b> every item of the catalogue on the ground, in rows by the bag's tab (E picks it up); all of them in the bag too;</item>
+/// <item><b>Elementos:</b> every element file of <c>assets/data/elements</c> — also the ones marked <c>"so_teste": true</c>,
+/// which the world never places — standing whole, half worked and used up;</item>
+/// <item><b>Artes sem dados:</b> every element drawing (<c>&lt;Nome&gt;Art</c>) that no file uses yet, drawn with no data;</item>
+/// <item><b>Animais:</b> a rabbit and a boar standing still; <b>Personagem:</b> the swordsman in each look.</item>
+/// </list>
+/// Everything comes from the files and classes themselves: a new item, element file or drawing appears here with no list
+/// to update. The square's place and spacing are the constants below.
 /// </summary>
 public partial class PlainsGame
 {
@@ -27,11 +38,24 @@ public partial class PlainsGame
     /// <summary>How many of each kind the test map puts in the bag: pieces and tools, things to use, materials.</summary>
     private const int MapPieces = 1, MapUsables = 5, MapMaterials = 10, MapCoins = 100;
 
-    /// <summary>Showcase layout: pieces per row and the spacing (px), from a spot south-west of the campfire.</summary>
-    private const int ShowcasePerRow = 5;
-    private static readonly Vector2 ShowcaseStep = new(52, 42), ShowcaseFrom = new(-110, 46);
+    /// <summary>The fenced-off square, in tiles: west and north corner, width and height (west of the clearing, away from the creek).</summary>
+    private static readonly Rect2I TestArea = new(-46, -14, 37, 72);
 
-    /// <summary>A name split at the space nearest its middle, so two neighbours in the showcase do not overlap.</summary>
+    /// <summary>Spacing (px): items in a row, element columns (whole, half, used up), element rows, the gap between sections.</summary>
+    private const float ItemStep = 34, ElementCol = 70, ElementRow = 160, SectionGap = 80;
+    private const int ItemsPerRow = 14, ElementsPerRow = 3;
+
+    private Vector2 TestAreaPixel(float tx, float ty) => new(tx * Gen.Settings.TileSize, ty * Gen.Settings.TileSize);
+
+    // before the first chunk: the square becomes plain grass with nothing on it (tiles the generator already fixed are left alone)
+    private void StampTestArea()
+    {
+        for (int ty = TestArea.Position.Y; ty < TestArea.End.Y; ty++)
+            for (int tx = TestArea.Position.X; tx < TestArea.End.X; tx++)
+                if (!Gen.IsForced(new Vector2I(tx, ty))) Gen.AddStamp(new Vector2I(tx, ty), TileKind.Grass);
+    }
+
+    /// <summary>A name split at the space nearest its middle, so two neighbours do not overlap.</summary>
     public static string TwoLines(string name)
     {
         int mid = name.Length / 2, best = -1;
@@ -39,9 +63,45 @@ public partial class PlainsGame
         return best < 0 ? name : name[..best] + "\n" + name[(best + 1)..];
     }
 
-    // fills the bag and lays the showcase (called once the journey has started)
+    /// <summary>A name drawn centred under (or over) a point of the showcase, with the dark outline the HUD uses.</summary>
+    public sealed partial class MapLabel : Node2D
+    {
+        /// <summary>The text (one or more lines).</summary>
+        public string Text = "";
+        /// <summary>Font size (px) and colour.</summary>
+        public int Size = 6;
+        /// <summary>The text colour.</summary>
+        public Color Ink = new("#ece5d0");
+
+        /// <inheritdoc />
+        public override void _Draw()
+        {
+            var font = ThemeDB.FallbackFont;
+            string[] lines = Text.Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                float w = font.GetStringSize(lines[i], HorizontalAlignment.Left, -1, Size).X;
+                var at = new Vector2(-w / 2, (i + 1) * (Size + 2));
+                DrawStringOutline(font, at, lines[i], HorizontalAlignment.Left, -1, Size, 3, new Color("#16140f"));
+                DrawString(font, at, lines[i], HorizontalAlignment.Left, -1, Size, Ink);
+            }
+        }
+    }
+
+    private static MapLabel Tag(string text, Vector2 at, int size = 6, float width = 60, string color = "#ece5d0") =>
+        new() { Text = text, Position = at, Size = size, Ink = new Color(color), ZIndex = 20 };
+
+    private void Title(string text, Vector2 at)
+    {
+        var holder = new Node2D { Position = at, ZIndex = 20, Name = "Mapa_titulo_" + World.Objects.GetChildCount() };
+        holder.AddChild(Tag(text, Vector2.Zero, 9, 520, "#ffd166"));
+        World.Objects.AddChild(holder);
+    }
+
+    // fills the bag and lays everything out in the square (called once the journey has started)
     private void SetupTestMap()
     {
+        // the bag: everything
         foreach (var d in Catalog.Items.Values.OrderBy(d => d.Id, System.StringComparer.Ordinal))
         {
             if (d.Base || d.Id is "trouxa_viajante" or "moedas") continue;
@@ -50,23 +110,98 @@ public partial class PlainsGame
         }
         ReceiveCoins(MapCoins);
         foreach (var t in WeaponTechs.Values.Where(t => t.Playable)) KnownWeaponTechs.Add(t.Id);
-        var shown = Catalog.Items.Values.Where(d => !d.Base && (d.Weapon != null || d.Wear != null || d.Tool != null)).OrderBy(d => d.Wear != null ? 1 : 0).ThenBy(d => d.Id, System.StringComparer.Ordinal).ToList();
-        var camp = World.Objects.GetChildren().OfType<Campfire>().FirstOrDefault();
-        Vector2 origin = (camp?.GlobalPosition ?? Player.GlobalPosition) + ShowcaseFrom;
-        for (int i = 0; i < shown.Count; i++)
+
+        Vector2 o = TestAreaPixel(TestArea.Position.X + 3, TestArea.Position.Y + 4);
+        float y = o.Y;
+
+        // 1. the items, by the bag's tab
+        Title("ITENS (E pega) — dados: assets/data/plains/plains_items.json e assets/data/equipamento/ · ícones: src/Game/ItemIcons.cs", new Vector2(o.X + 240, y - 20));
+        foreach (var tab in BagRules.Tabs.Where(t => t.Id is not ("tudo" or "fabricacao")))
         {
-            var d = shown[i];
-            var at = origin + new Vector2(i % ShowcasePerRow * ShowcaseStep.X, i / ShowcasePerRow * ShowcaseStep.Y);
-            var p = new Pickup { FeatureId = $"mapa#{d.Id}", ItemId = d.Id, Kind = FeatureKind.Bundle, IconItem = d.Id, Position = at, Name = $"Mapa_{d.Id}" };
-            var label = new Label { Text = TwoLines(d.Name), Position = new Vector2(-26, -36), Size = new Vector2(52, 18), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, ZIndex = 10 };
-            label.AddThemeFontSizeOverride("font_size", 6);
-            label.AddThemeColorOverride("font_color", new Color("#ece5d0"));
-            label.AddThemeColorOverride("font_outline_color", new Color("#16140f"));
-            label.AddThemeConstantOverride("outline_size", 2);
-            p.AddChild(label);
-            World.Objects.AddChild(p);
+            var items = Catalog.Items.Values.Where(d => !d.Base && d.Id is not ("trouxa_viajante" or "moedas") && BagRules.InTab(d, tab.Id)).OrderBy(d => d.Id, System.StringComparer.Ordinal).ToList();
+            if (items.Count == 0) continue;
+            y += 18;
+            var head = new Node2D { Position = new Vector2(o.X - 6, y), Name = $"Mapa_aba_{tab.Id}" };
+            head.AddChild(Tag(tab.Name, new Vector2(30, -14), 7, 80, "#a6f2e2"));
+            World.Objects.AddChild(head);
+            for (int i = 0; i < items.Count; i++)
+            {
+                var d = items[i];
+                var at = new Vector2(o.X + 80 + i % ItemsPerRow * ItemStep, y + i / ItemsPerRow * 40);
+                var p = new Pickup { FeatureId = $"mapa#{d.Id}", ItemId = d.Id, Kind = FeatureKind.Bundle, IconItem = d.Id, Position = at, Name = $"Mapa_{d.Id}" };
+                p.AddChild(Tag(TwoLines(d.Name), new Vector2(0, -36), 5, ItemStep));
+                World.Objects.AddChild(p);
+            }
+            y += Mathf.Ceil(items.Count / (float)ItemsPerRow) * 40;
         }
+
+        // 2. the elements: every file (also "so_teste"), whole, half worked, used up
+        y += SectionGap;
+        Title("ELEMENTOS (inteiro · meio · esgotado) — dados: assets/data/elements/<família>/<id>.json · desenho: src/Elements/", new Vector2(o.X + 240, y - 40));
+        var defs = Elements?.All.Values.OrderBy(d => d.Family).ThenBy(d => d.SoTeste).ThenBy(d => d.Id, System.StringComparer.Ordinal).ToList() ?? new List<ElementDef>();
+        var used = new HashSet<string>(defs.Select(d => d.Art));
+        // the drawings no file uses yet, with no data (decorative)
+        foreach (var art in ElementArts.Ids.Where(a => !used.Contains(a)).OrderBy(a => a, System.StringComparer.Ordinal))
+            defs.Add(new ElementDef { Id = art, Name = $"{art} (sem dados)", Family = "sem dados", Art = art });
+        for (int i = 0; i < defs.Count; i++)
+        {
+            var d = defs[i];
+            float cx = o.X + 40 + i % ElementsPerRow * (ElementCol * 3 + 70), cy = y + 60 + i / ElementsPerRow * ElementRow;
+            var states = d.Workable ? new[] { (0f, "inteiro"), (d.Toughness * 0.5f, "meio"), (d.Toughness, "esgotado") } : new[] { (0f, "") };
+            for (int k = 0; k < states.Length; k++)
+            {
+                var e = new WorldElement { Def = d, PlaceId = $"mapa#{d.Id}#{k}", Variation = 101 + i * 37, Work = states[k].Item1, Position = new Vector2(cx + k * ElementCol, cy + 70), Name = $"Mapa_el_{d.Id}_{k}" };
+                World.Objects.AddChild(e);
+            }
+            var label = new Node2D { Position = new Vector2(cx + ElementCol, cy + 80), ZIndex = 20, Name = $"Mapa_el_nome_{d.Id}" };
+            string extra = d.SoTeste ? " · só teste" : d.Family == "sem dados" ? "" : $" · {d.Family}";
+            label.AddChild(Tag($"{d.Name}\n{d.Id} · arte {d.Art}{extra}", Vector2.Zero, 6, 190, d.SoTeste ? "#ffd166" : "#ece5d0"));
+            World.Objects.AddChild(label);
+        }
+        y += Mathf.Ceil(defs.Count / (float)ElementsPerRow) * ElementRow + 40;
+
+        // 3. the animals, standing still
+        y += SectionGap;
+        Title("ANIMAIS (parados) — desenho: src/Elements/Fauna/ · números: RabbitTuning.tres, BoarTuning.tres, plains_progression.json", new Vector2(o.X + 240, y - 40));
+        var rabbit = new Rabbit { CreatureId = "mapa#coelho", Level = 1, Tuning = World.RabbitTuning, Target = Player, BurrowAt = new Vector2(o.X + 60, y + 10), Variation = 7, Position = new Vector2(o.X + 60, y + 10), Name = "Mapa_coelho" };
+        var boar = new Boar { CreatureId = "mapa#javali", Level = 1, Tuning = World.BoarTuning, Target = Player, HomeAt = new Vector2(o.X + 160, y + 10), Variation = 7, Position = new Vector2(o.X + 160, y + 10), Name = "Mapa_javali" };
+        foreach (var (n, name) in new (Node2D, string)[] { (rabbit, "Coelho"), (boar, "Javali") })
+        {
+            n.ProcessMode = ProcessModeEnum.Disabled; // drawn, but it neither moves nor attacks
+            World.Objects.AddChild(n);
+            var l = new Node2D { Position = n.Position + new Vector2(0, 14), ZIndex = 20 };
+            l.AddChild(Tag(name, Vector2.Zero, 7, 80)); World.Objects.AddChild(l);
+        }
+
+        // 4. the swordsman in each look
+        y += 90;
+        Title("PERSONAGEM — desenho: src/Elements/Corpo, Roupas, Armas, Capacetes · Painel → Inspeção gira e anima", new Vector2(o.X + 240, y - 40));
+        List<(string Name, Player.Weapon W, string? Art, string Robe, string? Hat)> looks = new (string Name, Player.Weapon W, string? Art, string Robe, string? Hat)[]
+        {
+            ("padrão", Player.Weapon.Sword, "espada", RoupaArts.Default, null),
+            ("conjunto", Player.Weapon.Sword, "sabre_ferro", "tunica_viajante", "chapeu_bambu"),
+        }.Concat(RoupaArts.Ids.Where(r => r != RoupaArts.Default && r != "tunica_viajante").Select(r => (r, Player.Weapon.Sword, (string?)"espada", r, (string?)null)))
+         .Concat(CapaceteArts.Ids.Where(h => h != "chapeu_bambu" && !h.StartsWith("prancha_")).Select(h => (h, Player.Weapon.Sword, (string?)"espada", RoupaArts.Default, (string?)h))).ToList();
+        var scene = GD.Load<PackedScene>("res://src/Player/Player.tscn");
+        for (int i = 0; i < looks.Count; i++)
+            foreach (var (dir, k) in new[] { (Vector2.Down, 0), (Vector2.Up, 1), (Vector2.Right, 2) })
+            {
+                var m = scene.Instantiate<Player>();
+                m.GetNode<Camera2D>("Camera").Enabled = false;
+                m.Position = new Vector2(o.X + 40 + i * 150 + k * 40, y + 30); m.InputLocked = true; m.CollisionLayer = 0; m.CollisionMask = 0; m.StartWeapon = looks[i].W;
+                m.Name = $"Mapa_manequim_{i}_{k}";
+                World.Objects.AddChild(m);
+                m.Equipped = looks[i].W; m.WeaponArt = looks[i].Art; m.Outfit = looks[i].Robe; m.Hat = looks[i].Hat;
+                m.FreezePose(dir, new Player.PoseShot(Player.ActionKind.None, 0, 0, 0, false, 0.9f, false));
+                if (k == 1) { var l = new Node2D { Position = m.Position + new Vector2(0, 14), ZIndex = 20 }; l.AddChild(Tag(looks[i].Name, Vector2.Zero, 7, 120)); World.Objects.AddChild(l); }
+            }
+
+        // the player starts at the square's entrance, facing the items
+        Spot = o + new Vector2(-20, -10);
+        Player.GlobalPosition = Spot;
+        World.UpdateAround(Player.GlobalPosition);
+        Player.GetNode<Camera2D>("Camera").ResetSmoothing();
         RefreshRows(); RefreshQuickBar(); RefreshHands();
-        Hud.Toast(Game.Bindings.F("Mapa de testes: tudo na bolsa ([inventory]) e um mostruário ao sul da fogueira (E pega). Este mapa usa um arquivo próprio: a sua jornada não muda."), important: true);
+        Hud.Toast(Game.Bindings.F("Mapa de testes: tudo lado a lado com o nome — itens (E pega), elementos em 3 estados, artes sem dados, animais e o personagem. Tudo também na bolsa ([inventory]). Arquivo próprio: a sua jornada não muda."), important: true);
     }
 }

@@ -74,6 +74,7 @@ foreach ($sd in 20261126, 777) {
   }
 }
 & $godot --path . --windowed --resolution 1280x720 --screen $screen res://tests/integration/EquipCheck.tscn -- '--phase=mapa' '--prefs=user://teste_equip_prefs.json' @slow; if ($LASTEXITCODE -ne 0) { $fail++ }
+& $godot --path . --windowed --resolution 1280x720 --screen $screen res://tests/integration/EquipCheck.tscn -- '--phase=titulo' '--prefs=user://teste_equip_prefs.json' @slow; if ($LASTEXITCODE -ne 0) { $fail++ }
 & $godot --path . --windowed --resolution 1280x720 --screen $screen res://tests/integration/EquipCheck.tscn -- '--phase=oldsave' '--prefs=user://teste_equip_prefs.json' @slow; if ($LASTEXITCODE -ne 0) { $fail++ }
 if ($SoPrologo) { if ($fail -eq 0) { Write-Host "Prologo: todos os testes passaram." } else { Write-Host "$fail execucao(oes) com falha." }; exit $fail }
 & $godot --path . --windowed --resolution 1280x720 --screen $screen res://tests/unit/UnitRunner.tscn; if ($LASTEXITCODE -ne 0) { $fail++ }

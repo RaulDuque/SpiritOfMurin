@@ -396,6 +396,7 @@ public partial class PlainsGame : Node2D, IMapSource
         Started = true;
         SeedInUse = d?.Seed ?? ResolveSeed(Seed);
         Gen = new PlainsGenerator(SeedInUse, PlainsGenSettings.Load());
+        if (TestMap) StampTestArea(); // the test map's square of clean grass, before any chunk is made
         var state = new WorldState();
         World.Objects = GetNode<Node2D>("World/Objects");
         World.Player = Player;
