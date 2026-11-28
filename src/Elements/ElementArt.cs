@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace SpiritOfMurin.Elements;
@@ -53,17 +54,47 @@ public abstract class ElementArt
     public static int Hv(int variation) => (int)((((uint)variation * 2654435761u) >> 7) % 97u);
 }
 
-/// <summary>The art classes by id. A new look is a new class registered here (the <c>/create</c> command does it).</summary>
+/// <summary>
+/// The art classes by id. The ones listed here keep their published ids; any other concrete <c>&lt;Nome&gt;Art</c> class
+/// derived from <see cref="ElementArt"/> is found on its own (2026-11-28): its id is the class name without "Art", in
+/// snake_case (<c>SalgueiroBosqueArt</c> → <c>salgueiro_bosque</c>). So a new drawing needs no line here.
+/// </summary>
 public static class ElementArts
 {
-    private static readonly Dictionary<string, ElementArt> Arts = new()
+    private static readonly Dictionary<string, ElementArt> Arts = Discover(new()
     {
         ["pinheiro"] = new PinheiroArt(),
         ["salgueiro"] = new SalgueiroArt(), // /create arvore (pedido 14)
         ["bambu"] = new BambuArt(),
         ["arbusto"] = new ArbustoArt(),
         ["rocha"] = new RochaArt(),
-    };
+    });
+
+    /// <summary>The id a class name gives: <c>SalgueiroBosqueArt</c> → <c>salgueiro_bosque</c>.</summary>
+    public static string IdOf(System.Type t)
+    {
+        string n = t.Name.EndsWith("Art") ? t.Name[..^3] : t.Name;
+        var sb = new System.Text.StringBuilder();
+        for (int i = 0; i < n.Length; i++)
+        {
+            if (i > 0 && char.IsUpper(n[i])) sb.Append('_');
+            sb.Append(char.ToLowerInvariant(n[i]));
+        }
+        return sb.ToString();
+    }
+
+    // adds every concrete ElementArt class not listed yet (by its class-name id)
+    private static Dictionary<string, ElementArt> Discover(Dictionary<string, ElementArt> listed)
+    {
+        var known = new HashSet<System.Type>(listed.Values.Select(a => a.GetType()));
+        foreach (var t in typeof(ElementArt).Assembly.GetTypes())
+        {
+            if (t.IsAbstract || !typeof(ElementArt).IsAssignableFrom(t) || known.Contains(t) || t.GetConstructor(System.Type.EmptyTypes) == null) continue;
+            string id = IdOf(t);
+            if (!listed.ContainsKey(id)) listed[id] = (ElementArt)System.Activator.CreateInstance(t)!;
+        }
+        return listed;
+    }
 
     /// <summary>The art with that id (the pine when unknown, so a typo still draws something).</summary>
     public static ElementArt Get(string id) => Arts.TryGetValue(id, out var a) ? a : Arts["pinheiro"];

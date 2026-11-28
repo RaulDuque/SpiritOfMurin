@@ -45,6 +45,11 @@ public sealed class ElementDef
     public string Id { get; set; } = "";
     /// <summary>Name shown to the player.</summary>
     public string Name { get; set; } = "";
+    /// <summary>
+    /// True for an element only for the test map (2026-11-28): the world's generator never places it, the test map and the
+    /// Inspeção show it. Use it to try a new drawing before it goes into the game; remove it (and give it habitats) to release it.
+    /// </summary>
+    public bool SoTeste { get; set; }
     /// <summary>Family: "arvore", "rocha", "bambu", "arbusto".</summary>
     public string Family { get; set; } = "";
     /// <summary>Art id (which drawing class).</summary>
@@ -114,7 +119,10 @@ public sealed class ElementCatalog
     }
 
     /// <summary>The elements of a family, in id order (stable).</summary>
-    public List<ElementDef> Family(string family) => All.Values.Where(e => e.Family == family).OrderBy(e => e.Id, System.StringComparer.Ordinal).ToList();
+    public List<ElementDef> Family(string family) => All.Values.Where(e => e.Family == family && !e.SoTeste).OrderBy(e => e.Id, System.StringComparer.Ordinal).ToList();
+
+    /// <summary>The elements that go into the world (those marked <see cref="ElementDef.SoTeste"/> stay out).</summary>
+    public IEnumerable<ElementDef> InGame => All.Values.Where(e => !e.SoTeste);
 
     /// <summary>
     /// Picks the element of <paramref name="family"/> for a habitat with a roll in [0, 1) (fixed by the seed and the

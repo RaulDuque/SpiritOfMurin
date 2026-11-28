@@ -6,6 +6,7 @@ Cada `.json` desta pasta (e das subpastas) é um elemento: uma árvore, uma roch
 |---|---|
 | `id` | nome estável (igual ao nome do arquivo). Nunca renomeie um id já publicado |
 | `name` | nome mostrado ao jogador |
+| `so_teste` | `true` = só no **mapa de testes** (e na Inspeção): o gerador do mundo nunca o põe. Bom para experimentar um desenho novo antes de liberá-lo; para liberar, apague a chave e dê `habitats` |
 | `family` | `arvore`, `rocha`, `bambu` ou `arbusto` (decide o comportamento compartilhado) |
 | `art` | qual desenho usar (`pinheiro`, `rocha`, `bambu`, `arbusto`…: classe `<Nome>Art` em `src/Elements/`) |
 | `habitats` | onde o gerador põe este elemento e com que peso dentro da família: `grass` (relva), `bank` (margem), `bushes` (arbustos), `mud` (lamaçal) |

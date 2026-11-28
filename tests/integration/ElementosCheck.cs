@@ -81,7 +81,8 @@ public partial class ElementosCheck : Node2D
             if (d == null) { Check($"{idFromFile}: loads", false, file); continue; }
             Check($"{d.Id}: the id matches the file name (stable id)", d.Id == idFromFile, file);
             Check($"{d.Id}: its art '{d.Art}' exists", ElementArts.Has(d.Art));
-            Check($"{d.Id}: grows somewhere (habitats)", d.Habitats.Values.Any(w => w > 0));
+            if (d.SoTeste) Check($"{d.Id}: só no mapa de testes (so_teste) — fora do mundo de propósito", ElementArts.Has(d.Art), $"arte '{d.Art}'");
+            else Check($"{d.Id}: grows somewhere (habitats)", d.Habitats.Values.Any(w => w > 0));
             var e = new WorldElement { Def = d, PlaceId = $"teste#{d.Id}", Variation = 7, Position = new Vector2(x, 200) };
             AddChild(e); x += 70;
             await Frames(2);
@@ -124,9 +125,9 @@ public partial class ElementosCheck : Node2D
             await Frames(25);
         }
         var cat = ElementCatalog.Load();
-        foreach (var fam in cat.All.Values.Select(d => d.Family).Distinct())
+        foreach (var fam in cat.InGame.Select(d => d.Family).Distinct())
             Check($"family '{fam}' appears around the start (seed {_seed})", seen.Values.Any(v => v.Family == fam), string.Join(", ", seen.Where(kv => kv.Value.Family == fam).Select(kv => kv.Key)));
-        foreach (var d in cat.All.Values.Where(d => d.Workable))
+        foreach (var d in cat.InGame.Where(d => d.Workable))
         {
             if (!seen.TryGetValue(d.Id, out var v)) { Check($"{d.Id}: found in the world around the start", false, "não apareceu nas voltas"); continue; }
             var tile = g.Gen.TileOfPixel(v.At);
