@@ -39,11 +39,11 @@ public partial class PlainsGame
     private const int MapPieces = 1, MapUsables = 5, MapMaterials = 10, MapCoins = 100;
 
     /// <summary>The fenced-off square, in tiles: west and north corner, width and height (west of the clearing, away from the creek).</summary>
-    private static readonly Rect2I TestArea = new(-46, -14, 37, 72);
+    private static readonly Rect2I TestArea = new(-48, -14, 39, 104);
 
     /// <summary>Spacing (px): items in a row, element columns (whole, half, used up), element rows, the gap between sections.</summary>
     private const float ItemStep = 34, ElementCol = 70, ElementRow = 160, SectionGap = 80;
-    private const int ItemsPerRow = 14, ElementsPerRow = 3;
+    private const int ItemsPerRow = 14, ElementsPerRow = 4;
 
     private Vector2 TestAreaPixel(float tx, float ty) => new(tx * Gen.Settings.TileSize, ty * Gen.Settings.TileSize);
 
@@ -54,6 +54,29 @@ public partial class PlainsGame
             for (int tx = TestArea.Position.X; tx < TestArea.End.X; tx++)
                 if (!Gen.IsForced(new Vector2I(tx, ty))) Gen.AddStamp(new Vector2I(tx, ty), TileKind.Grass);
     }
+
+    /// <summary>A pheasant frozen in a pose (the test map's showcase; the flocks in the world move on their own).</summary>
+    public sealed partial class StillPheasant : Node2D
+    {
+        /// <summary>The pose shown.</summary>
+        public FaisaoPose Pose;
+        /// <inheritdoc />
+        public override void _Draw() => FaisaoArt.Draw(this, Pose);
+    }
+
+    private Node2D LabelAt(string text, Vector2 at)
+    {
+        var holder = new Node2D { Position = at, ZIndex = 20 };
+        holder.AddChild(Tag(text, Vector2.Zero, 6, 90));
+        return holder;
+    }
+
+    /// <summary>A class name in words: <c>CoelhoMeiaLuaArt</c> → "Coelho Meia Lua"; the base classes keep the game's names.</summary>
+    private static string AnimalName(string cls) => cls switch
+    {
+        "Rabbit" => "Coelho de Campo", "Boar" => "Javali da Mata",
+        _ => string.Concat((cls.EndsWith("Art") ? cls[..^3] : cls).Select((c, i) => i > 0 && char.IsUpper(c) ? " " + c : c.ToString())),
+    };
 
     /// <summary>A name split at the space nearest its middle, so two neighbours do not overlap.</summary>
     public static string TwoLines(string name)
@@ -160,18 +183,43 @@ public partial class PlainsGame
         }
         y += Mathf.Ceil(defs.Count / (float)ElementsPerRow) * ElementRow + 40;
 
-        // 3. the animals, standing still
+        // 3. the animals, standing still: the rabbit and the boar, every drawing variant (any class derived from them,
+        // like the creator's Atlas), the Atlas wolves in each pose, and the pheasant (common and Cauda-de-Fogo) in each state
         y += SectionGap;
-        Title("ANIMAIS (parados) — desenho: src/Elements/Fauna/ · números: RabbitTuning.tres, BoarTuning.tres, plains_progression.json", new Vector2(o.X + 240, y - 40));
-        var rabbit = new Rabbit { CreatureId = "mapa#coelho", Level = 1, Tuning = World.RabbitTuning, Target = Player, BurrowAt = new Vector2(o.X + 60, y + 10), Variation = 7, Position = new Vector2(o.X + 60, y + 10), Name = "Mapa_coelho" };
-        var boar = new Boar { CreatureId = "mapa#javali", Level = 1, Tuning = World.BoarTuning, Target = Player, HomeAt = new Vector2(o.X + 160, y + 10), Variation = 7, Position = new Vector2(o.X + 160, y + 10), Name = "Mapa_javali" };
-        foreach (var (n, name) in new (Node2D, string)[] { (rabbit, "Coelho"), (boar, "Javali") })
+        Title("ANIMAIS (parados) — desenho: src/Elements/Fauna/ e src/Elements/Atlas/ · números: RabbitTuning.tres, BoarTuning.tres, plains_faisao.json", new Vector2(o.X + 240, y - 40));
+        var kinds = typeof(Rabbit).Assembly.GetTypes()
+            .Where(t => !t.IsAbstract && (typeof(Rabbit).IsAssignableFrom(t) || typeof(Boar).IsAssignableFrom(t)) && t.GetConstructor(System.Type.EmptyTypes) != null)
+            .OrderBy(t => typeof(Boar).IsAssignableFrom(t) ? 1 : 0).ThenBy(t => t == typeof(Rabbit) || t == typeof(Boar) ? 0 : 1).ThenBy(t => t.Name).ToList();
+        for (int i = 0; i < kinds.Count; i++)
         {
-            n.ProcessMode = ProcessModeEnum.Disabled; // drawn, but it neither moves nor attacks
+            var at = new Vector2(o.X + 40 + i * 64, y + 10);
+            var n = (Node2D)System.Activator.CreateInstance(kinds[i])!;
+            if (n is Rabbit r) { r.CreatureId = $"mapa#{kinds[i].Name}"; r.Level = 1; r.Tuning = World.RabbitTuning; r.Target = Player; r.BurrowAt = at; }
+            if (n is Boar bo) { bo.CreatureId = $"mapa#{kinds[i].Name}"; bo.Level = 3; bo.Tuning = World.BoarTuning; bo.Target = Player; bo.HomeAt = at; }
+            n.Position = at; n.Name = $"Mapa_{kinds[i].Name}"; n.ProcessMode = ProcessModeEnum.Disabled; // drawn, but it neither moves nor attacks
             World.Objects.AddChild(n);
-            var l = new Node2D { Position = n.Position + new Vector2(0, 14), ZIndex = 20 };
-            l.AddChild(Tag(name, Vector2.Zero, 7, 80)); World.Objects.AddChild(l);
+            World.Objects.AddChild(LabelAt(TwoLines(AnimalName(kinds[i].Name)), at + new Vector2(0, 14)));
         }
+        var wolves = typeof(LoboDoAtlas).Assembly.GetTypes().Where(t => !t.IsAbstract && typeof(LoboDoAtlas).IsAssignableFrom(t)).OrderBy(t => t.Name).ToList();
+        y += 60;
+        for (int i = 0; i < wolves.Count; i++)
+        {
+            var at = new Vector2(o.X + 40 + i * 90, y + 10);
+            var w = (LoboDoAtlas)System.Activator.CreateInstance(wolves[i])!;
+            w.Position = at; w.Pose = (LoboDoAtlas.PoseLobo)(i % 5); w.Name = $"Mapa_{wolves[i].Name}";
+            World.Objects.AddChild(w);
+            World.Objects.AddChild(LabelAt(TwoLines(AnimalName(wolves[i].Name)) + $"\n({w.Pose})", at + new Vector2(0, 14)));
+        }
+        y += 60;
+        var fases = new[] { FaisaoFase.Bicando, FaisaoFase.Andando, FaisaoFase.Sentinela, FaisaoFase.Correndo, FaisaoFase.Decolando, FaisaoFase.Voando };
+        for (int row = 0; row < 2; row++)
+            for (int i = 0; i < fases.Length; i++)
+            {
+                var at = new Vector2(o.X + 40 + i * 60, y + 10 + row * 50);
+                World.Objects.AddChild(new StillPheasant { Pose = new FaisaoPose { Fase = fases[i], Lado = 1, Altura = fases[i] == FaisaoFase.Voando ? 14 : fases[i] == FaisaoFase.Decolando ? 5 : 0, CaudaDeFogo = row == 1 }, Position = at, Name = $"Mapa_faisao_{row}_{i}" });
+                World.Objects.AddChild(LabelAt((row == 1 ? "Cauda-de-Fogo\n" : "Faisão\n") + fases[i].ToString().ToLowerInvariant(), at + new Vector2(0, 8)));
+            }
+        y += 60;
 
         // 4. the swordsman in each look
         y += 90;

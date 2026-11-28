@@ -308,7 +308,7 @@ public partial class EquipCheck
         Check("…and the world never places them (so_teste)", cat.Family("arvore").All(d => !d.SoTeste) && cat.InGame.All(d => !d.SoTeste));
         var unused = ElementArts.Ids.Where(a => !cat.All.Values.Any(d => d.Art == a)).ToList();
         Check($"drawings with no file are shown too ({unused.Count}: {string.Join(", ", unused)})", unused.All(a => placed.Any(e => e.Def.Art == a && e.Def.Family == "sem dados")));
-        Check("a rabbit and a boar stand still, and the swordsman in each look", _g.World.Objects.GetNodeOrNull("Mapa_coelho") != null && _g.World.Objects.GetNodeOrNull("Mapa_javali") != null && _g.World.Objects.GetChildren().OfType<Player>().Count(p => p.Name.ToString().StartsWith("Mapa_manequim")) >= 6);
+        Check("a rabbit and a boar stand still, and the swordsman in each look", _g.World.Objects.GetNodeOrNull("Mapa_Rabbit") != null && _g.World.Objects.GetNodeOrNull("Mapa_Boar") != null && _g.World.Objects.GetChildren().OfType<Player>().Count(p => p.Name.ToString().StartsWith("Mapa_manequim")) >= 6);
         Check("the weapons' playable techniques come known (the Meia-Lua)", _g.KnownWeaponTechs.Contains("meia_lua"));
         // pictures of each section (the game's own viewport)
         await Shot("08-mapa-itens");
@@ -317,7 +317,7 @@ public partial class EquipCheck
             var e = placed.FirstOrDefault(x => x.Def.Id == id);
             if (e != null) { await Teleport(e.GlobalPosition + new Vector2(110, 40)); await PhysFrames(10); await Shot(name); }
         }
-        var rab = _g.World.Objects.GetNodeOrNull<Node2D>("Mapa_coelho");
+        var rab = _g.World.Objects.GetNodeOrNull<Node2D>("Mapa_Rabbit");
         if (rab != null) { await Teleport(rab.GlobalPosition + new Vector2(150, 30)); await PhysFrames(10); await Shot("12-mapa-animais-e-personagem"); }
         // E picks an item of the showcase
         var hat = _g.World.Objects.GetChildren().OfType<Pickup>().First(p => p.ItemId == "chapeu_bambu");
