@@ -9,7 +9,7 @@ namespace SpiritOfMurin.Creatures;
 /// charges in a straight line, then recovers — the opening. Behaviour in <see cref="BoarBrain"/>; the
 /// charge's damage lands only when the boar's body actually reaches the player.
 /// </summary>
-public partial class Boar : CharacterBody2D, IHittable
+public partial class Boar : CharacterBody2D, IHittable, IDirectionalHit
 {
     /// <summary>Tuning (BoarTuning.tres).</summary>
     public BoarTuning Tuning { get; set; } = new();

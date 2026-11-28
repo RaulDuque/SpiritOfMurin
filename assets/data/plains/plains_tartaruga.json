@@ -1,0 +1,40 @@
+{
+  "_doc": {
+    "about": "Tartaruga de Riacho da Planície (T08b). Lido por src/Creatures/TurtleBrain.cs (TurtleSettings). Desenho: src/Elements/Fauna/TartarugaArt.cs. Decisões: design/gdd/fauna-vibora-tartaruga.md. A Inspeção (tecla F) altera o casco e os tempos e grava neste arquivo.",
+    "day_from / day_to": "horas em que ela anda pela margem; fora delas fica no fundo do riacho (não aparece)",
+    "walk_speed / wander_radius": "o passo lento (px/s) e até onde ela vagueia em volta do seu lugar na margem (px)",
+    "threat_still / threat_sneak / threat_walk / threat_loud": "distância (px) em que ela se sente ameaçada por você parado, agachado (Shift), andando ou lutando, e se recolhe",
+    "react_seconds": "quanto tempo a ameaça precisa durar para ela se recolher (ela reage num instante; um golpe a recolhe na hora, depois do dano)",
+    "withdraw_seconds": "quanto tempo ela espera recolhida (sem nova ameaça) antes de espiar",
+    "peek_seconds": "quanto tempo o pescoço leva para sair inteiro ao espiar; depois ela volta a andar",
+    "front_half_angle": "metade do ângulo (graus) da frente da tartaruga: um golpe vindo dessa frente, com o casco fechado, é reduzido",
+    "front_reduction": "fração do dano que o casco FECHADO (recolhida) segura de frente (0.9 = 90%). Aberto (andando, espiando) não segura nada; de lado e por trás também não",
+    "health": "golpes de força 1 que ela aguenta",
+    "body_radius": "raio do corpo para o golpe (px)",
+    "rare_chance": "chance de a tartaruga ser uma Musgo-Antigo. Unidade do sorteio: o INDIVÍDUO (o lugar dela na margem, com a semente)",
+    "herb_reach": "a que distância (px) dá para colher a erva da Musgo-Antigo, agachado e com ela sem se recolher",
+    "shell": "a forma do casco no desenho (px): largura, altura (do domo) e placas (2 a 4 na fileira de cima)"
+  },
+  "day_from": 6,
+  "day_to": 19,
+  "walk_speed": 6,
+  "wander_radius": 30,
+  "threat_still": 12,
+  "threat_sneak": 18,
+  "threat_walk": 56,
+  "threat_loud": 80,
+  "react_seconds": 0.3,
+  "withdraw_seconds": 2.5,
+  "peek_seconds": 1.2,
+  "front_half_angle": 70,
+  "front_reduction": 0.9,
+  "health": 3,
+  "body_radius": 9,
+  "rare_chance": 0.05,
+  "herb_reach": 28,
+  "shell": {
+    "largura": 14,
+    "altura": 8,
+    "placas": 3
+  }
+}

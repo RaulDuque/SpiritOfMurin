@@ -396,6 +396,23 @@ public partial class PlainsHud : CanvasLayer
     /// <summary>Shows or hides the full Vida as if the mouse were over the bar (checks).</summary>
     public void InspectLife(bool on) { _lifeHover = on; UpdateLifeTip(); }
 
+    private float _poison, _poisonMax = 20;
+    private Label? _poisonLabel;
+    /// <summary>The venom's colour (T08b): a sickly yellow-green, outside the enemies' red-ochre.</summary>
+    public static readonly Color PoisonC = new("#9ab83a"), PoisonHi = new("#cce07a");
+    /// <summary>The venom's text now ("Veneno 12 s"), or "" (checks).</summary>
+    public string PoisonText => _poisonLabel?.Text ?? "";
+
+    /// <summary>T08b: the venom's time left (0 hides it): a label beside the Vida and a bar that empties; the Vida bar turns green while it lasts.</summary>
+    public void SetPoison(float seconds, float max)
+    {
+        if (Mathf.IsEqualApprox(seconds, _poison) && Mathf.IsEqualApprox(max, _poisonMax)) return;
+        _poison = seconds; _poisonMax = Mathf.Max(0.1f, max);
+        if (_poisonLabel == null) { _poisonLabel = MakeLabel(8, PoisonHi); _poisonLabel.Position = new Vector2(152, 0); _root.AddChild(_poisonLabel); }
+        _poisonLabel.Text = seconds > 0 ? $"Veneno {Mathf.CeilToInt(seconds)} s" : "";
+        _bars.QueueRedraw();
+    }
+
     /// <summary>Updates vigor and Ki.</summary>
     public void SetEnergy(float vigor, float maxVigor, float ki, float maxKi)
     {
@@ -593,7 +610,8 @@ public partial class PlainsHud : CanvasLayer
         const float x = 10, w = 82;
         _bars.DrawRect(new Rect2(4, 2, 210, 52), new Color(12 / 255f, 14 / 255f, 11 / 255f, 0.72f));
         float k = _max <= 0 ? 0 : Mathf.Clamp(_health / _max, 0, 1);
-        Bar(x, 5, w, 5, k, LifeBack, Life, LifeHi);
+        Bar(x, 5, w, 5, k, LifeBack, _poison > 0 ? PoisonC.Darkened(0.35f) : Life, _poison > 0 ? PoisonC : LifeHi); // T08b: green while poisoned
+        if (_poison > 0) Bar(152, 11, 56, 2, _poison / _poisonMax, LifeBack, PoisonC, PoisonHi);
         if (_pending > 0.05f && _max > 0)
         {
             float fill = Mathf.Round(w * k), extra = Mathf.Round(w * Mathf.Clamp((_health + _pending) / _max, 0, 1)) - fill;

@@ -204,7 +204,25 @@ public partial class PlainsWorld : Node2D
     public static List<string> PartsOf(bool boar) => boar ? new() { "hide", "meat", "tusks" } : new() { "hide", "meat" };
 
     /// <summary>Parts by animal kind (T08a): the pheasant gives feathers and bird meat.</summary>
-    public static List<string> PartsOf(string kind) => kind switch { "pheasant" => new() { "feathers", "meat" }, "boar" => PartsOf(true), _ => PartsOf(false) };
+    public static List<string> PartsOf(string kind) => kind switch
+    {
+        "pheasant" => new() { "feathers", "meat" },
+        "viper" => new() { "hide", "gland" }, // T08b: Pele de Cobra (Esfolar) and the venom gland (Preparo de Caça)
+        "turtle" => new() { "meat", "shell" }, // T08b: Carne de Tartaruga and the shell (by hand)
+        "boar" => PartsOf(true),
+        _ => PartsOf(false),
+    };
+
+    /// <summary>Parts by kind and variant (T08b): the Musgo-Antigo also gives its herb, unless it was picked alive.</summary>
+    public static List<string> PartsOf(string kind, bool rare)
+    {
+        var parts = PartsOf(kind);
+        if (kind == "turtle" && rare) parts.Add("herb");
+        return parts;
+    }
+
+    /// <summary>Lets the game hook a creature this world did not spawn itself (a flock's bird, a stone's viper).</summary>
+    public void Announce(Node n) => CreatureSpawned?.Invoke(n);
 
     /// <summary>The hour of the day (the pheasants feed by day); null = always day (checks without a sky).</summary>
     public System.Func<float>? Hour { get; set; }
@@ -233,6 +251,10 @@ public partial class PlainsWorld : Node2D
                 return new MeditationMat { Position = f.Position, Name = "MeditationMat", ZIndex = -4 };
             case FeatureKind.PheasantFlock: // T08a: a flock of pheasants on the open ground
                 return new PheasantFlock { FlockId = f.Id, World = this, Target = Player, Position = f.Position, Name = Safe(f.Id) };
+            case FeatureKind.ViperStone: // T08b: a hot stone by the creek with its viper
+                return new ViperNest { PlaceId = f.Id, World = this, Target = Player, Position = f.Position, Name = Safe(f.Id) };
+            case FeatureKind.Turtle: // T08b: a turtle on the wet bank
+                return MakeTurtle(f);
             case FeatureKind.Burrow:
                 return Creature($"rabbit@{f.Tile.X},{f.Tile.Y}", false, f);
             case FeatureKind.Boar:
@@ -263,6 +285,22 @@ public partial class PlainsWorld : Node2D
         return n;
     }
 
+    // T08b: the turtle (or its carcass): the Musgo-Antigo is drawn per individual; a herb picked alive is a part already taken
+    private Node? MakeTurtle(Feature f)
+    {
+        string id = $"turtle@{f.Tile.X},{f.Tile.Y}";
+        bool rare = TurtleBrain.IsRare(TurtleSettings.Current, Gen.Seed, id);
+        if (State.CarcassAt(id) is { } at)
+        {
+            var parts = PartsOf("turtle", rare).FindAll(p => !State.IsPartTaken(id, p));
+            return parts.Count == 0 ? null : new Carcass { CreatureId = id, Kind = "turtle", Rare = rare, Parts = parts, Position = at, Name = Safe(id) + "_carcass" };
+        }
+        var t = new Turtle { CreatureId = id, World = this, Target = Player, HomeAt = f.Position, Variation = f.Variation, Rare = rare, HerbPicked = State.IsPartTaken(id, "herb"), Level = LevelOf("turtle", id), Position = f.Position, Name = Safe(id) };
+        t.Died += OnDied;
+        CreatureSpawned?.Invoke(t);
+        return t;
+    }
+
     /// <summary>An animal the world did not spawn itself fell (a pheasant of a flock, T08a): the same carcass, state and event as any other.</summary>
     public void Fell(IHittable who, Vector2 at) => OnDied(who, at);
 
@@ -271,8 +309,11 @@ public partial class PlainsWorld : Node2D
         State.MarkDead(who.CreatureId, at);
         var node = (Node2D)who;
         bool boar = who is Boar;
-        var carcass = new Carcass { CreatureId = who.CreatureId, IsBoar = boar, Kind = who.Kind, Rare = who is Pheasant { Rare: true }, Parts = PartsOf(who.Kind), Position = at, Name = Safe(who.CreatureId) + "_carcass" };
+        bool rare = who is Pheasant { Rare: true } or Viper { Rare: true } or Turtle { Rare: true };
+        var parts = PartsOf(who.Kind, rare).FindAll(p => !State.IsPartTaken(who.CreatureId, p)); // T08b: a herb picked alive stays picked
+        var carcass = new Carcass { CreatureId = who.CreatureId, IsBoar = boar, Kind = who.Kind, Rare = rare, Parts = parts, Position = at, Name = Safe(who.CreatureId) + "_carcass" };
         if (who is Pheasant { Flock: { } flock }) flock.Own(carcass); // it goes with its flock when the block unloads
+        if (who is Viper { Nest: { } nest }) nest.Own(carcass); // T08b: with its stone
         // the carcass belongs to the same chunk as the animal did
         foreach (var ch in _chunks.Values)
             if (ch.Nodes.Remove(node)) { ch.Nodes.Add(carcass); break; }

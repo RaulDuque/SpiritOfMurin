@@ -474,6 +474,7 @@ public partial class PlainsGame : Node2D, IMapSource
             Player.Vigor = Mathf.Clamp(d.Vigor, 0, Player.MaxVigor);
             Ki = Mathf.Clamp(d.Ki, 0, Stats.MaxKi);
         }
+        RestoreCreek(d); // T08b
         RestoreEquipment(d); // T18: what is worn, the practice and the weapon techniques (older journeys: the green tunic, bare head)
         Player.GlobalPosition = Spot;
         Player.InputLocked = false;
@@ -549,6 +550,7 @@ public partial class PlainsGame : Node2D, IMapSource
             {
                 Player.GlobalPosition = Spot;
                 Player.Revive();
+                CureVenom(); // T08b: waking at the mat, the venom is gone
                 Player.InputLocked = Hud.AnyPanelOpen;
                 Hud.Toast("Você volta a si junto à esteira de meditação.");
             }
@@ -561,6 +563,7 @@ public partial class PlainsGame : Node2D, IMapSource
             if (!_rising && _riseClock > 1.2f && wants && !Hud.AnyPanelOpen) { _rising = true; Sfx?.Play("breath"); }
             if (_rising) { Player.Lying = Mathf.Max(0, Player.Lying - dt / 0.9f); if (Player.Lying <= 0) { _rising = false; Hud.Toast("Você se levanta. Mãos vazias."); } }
         }
+        UpdateVenom(dt); // T08b
         Hud.SetHealth(Player.Health, Player.MaxHealth, Player.PendingRegen);
         Hud.SetEnergy(Player.Vigor, Player.MaxVigor, Ki, Stats.MaxKi);
         Hud.SetCharge(Player.ChargeInvested, Player.ChargeCost);
@@ -833,6 +836,8 @@ public partial class PlainsGame : Node2D, IMapSource
             b.Deflected += OnDeflected;
             b.HitPlayer += _ => { Sfx?.Play("hurt"); Hud.Toast("A investida acertou!"); };
         }
+        if (n is Viper v) v.Bit += OnViperBit; // T08b: the venom
+        if (n is Turtle t) t.Deflected += OnShellDeflected; // T08b: the closed shell
     }
 
     private ulong _deflectToastAt;
@@ -884,7 +889,13 @@ public partial class PlainsGame : Node2D, IMapSource
         if (Focused == who) Focused = null;
         int xp = HarvestRules.HuntXp(Data, who.Kind, who.Level, Stats.Level);
         string name = Data.Creatures.TryGetValue(who.Kind, out var c) ? c.Name : who.Kind;
-        Hud.Toast(who.Kind == "pheasant" ? Bindings.F($"{name} (Nv {who.Level}) abatido. [use] na carcaça: penas e carne.") : Bindings.F($"{name} (Nv {who.Level}) abatido. [use] na carcaça: pele e carne ([ki] esfola com Ki)."));
+        Hud.Toast(who.Kind switch
+        {
+            "pheasant" => Bindings.F($"{name} (Nv {who.Level}) abatido. [use] na carcaça: penas e carne."),
+            "viper" => Bindings.F($"{name} (Nv {who.Level}) abatida. [use] na carcaça: pele e glândula de veneno."),
+            "turtle" => Bindings.F($"{name} (Nv {who.Level}) abatida. [use] na carcaça: carne e casco."),
+            _ => Bindings.F($"{name} (Nv {who.Level}) abatido. [use] na carcaça: pele e carne ([ki] esfola com Ki)."),
+        });
         GainXp(xp, $"caça Nv {who.Level}");
     }
 
@@ -902,7 +913,7 @@ public partial class PlainsGame : Node2D, IMapSource
             if (h is Boar bb && !bb.Brain.Vulnerable && Player.RollReinforceBreak() && bb.BreakGuard(Tech.Data.KiReinforce.Full.Stagger))
                 Hud.Toast("O golpe reforçado rompe a defesa do javali!");
             var r = Player.ResolveStrike(damage, melee: true); // Reforço, FOR, critical
-            var res = h is Boar hb ? hb.ReceiveHitFrom(r.Amount, origin) : h.ReceiveHit(r.Amount);
+            var res = h is IDirectionalHit dh ? dh.ReceiveHitFrom(r.Amount, origin) : h.ReceiveHit(r.Amount); // the boar's hide, the turtle's shell (T08b)
             if (res is HitResult.Damaged or HitResult.Killed) { Numbers.Dealt(h.GlobalPosition + new Vector2(0, -h.BodyRadius - 14), r); Sfx?.Play("hit"); }
         }
         // the world's elements (pedido 14, Entrega 5): a tree, a rock, a bamboo clump within the blade's arc
@@ -999,6 +1010,7 @@ public partial class PlainsGame : Node2D, IMapSource
         var found = new List<(Node2D N, float Score)>();
         foreach (var n in World.Objects.GetChildren())
         {
+            if (n is Turtle tt) { if (!tt.IsQueuedForDeletion() && HerbInReach(tt)) found.Add((tt, tt.GlobalPosition.DistanceTo(Player.GlobalPosition))); continue; } // T08b: the Musgo-Antigo's herb
             if (n is not (Pickup or Carcass or TrackPrint or Campfire or MeditationMat) || n.IsQueuedForDeletion()) continue;
             var nd = (Node2D)n;
             float reach = n is Campfire or MeditationMat ? InteractRadius + 12 : InteractRadius;
@@ -1025,7 +1037,13 @@ public partial class PlainsGame : Node2D, IMapSource
         Pickup { ItemId: "grama_sangue" } => "erva",
         Pickup { ItemId: "raiz_amarga" } => "raiz",
         Pickup p => Catalog.Get(p.ItemId).Name.ToLowerInvariant(),
-        Carcass c => c.Kind switch { "boar" => "carcaça de javali", "pheasant" => c.Rare ? "carcaça de Faisão Cauda-de-Fogo" : "carcaça de faisão", _ => "carcaça de coelho" },
+        Carcass c => c.Kind switch
+        {
+            "boar" => "carcaça de javali", "pheasant" => c.Rare ? "carcaça de Faisão Cauda-de-Fogo" : "carcaça de faisão",
+            "viper" => c.Rare ? "carcaça de Víbora Jade" : "carcaça de víbora", "turtle" => c.Rare ? "carcaça de Tartaruga Musgo-Antigo" : "carcaça de tartaruga",
+            _ => "carcaça de coelho",
+        },
+        Turtle => "erva no casco",
         TrackPrint => "pegada",
         Campfire => "fogueira",
         MeditationMat => "esteira",
@@ -1064,7 +1082,10 @@ public partial class PlainsGame : Node2D, IMapSource
         return best;
     }
 
-    private static string PartName(string part) => part switch { "hide" => "a pele", "meat" => "a carne", "feathers" => "as penas", _ => "as presas" };
+    private static string PartName(string part) => part switch { "hide" => "a pele", "meat" => "a carne", "feathers" => "as penas", "gland" => "a glândula de veneno", "shell" => "o casco", "herb" => "a erva", _ => "as presas" };
+
+    /// <summary>T08b: the parts that come off by hand (no blade needed): the pheasant's feathers, the turtle's shell and herb.</summary>
+    public static bool ByHand(string part) => part is "feathers" or "shell" or "herb";
 
     private void UpdatePrompt()
     {
@@ -1081,7 +1102,8 @@ public partial class PlainsGame : Node2D, IMapSource
         {
             Pickup { ItemId: "moedas" } => Bindings.F("[use] · pegar a bolsinha de moedas"),
             Pickup p => Bindings.F("[use]") + $" · pegar {Catalog.Get(p.ItemId == "grama_sangue" ? HarvestRules.HerbItem(Data, Skills.Grade("erboristeria")) : p.ItemId).Name}",
-            Carcass c => !Blade && c.Parts[0] != "feathers" ? "precisa de uma lâmina na mão" : Bindings.F($"[use] · tirar {PartName(c.Parts[0])}" + (c.Parts[0] is not ("meat" or "feathers") ? " · [ki] com Ki" : "")),
+            Carcass c => !Blade && !ByHand(c.Parts[0]) ? "precisa de uma lâmina na mão" : Bindings.F($"[use] · tirar {PartName(c.Parts[0])}" + (c.Parts[0] is "hide" or "tusks" ? " · [ki] com Ki" : "")),
+            Turtle tu => HerbPrompt(tu),
             TrackPrint => Bindings.F("[use] · examinar a pegada"),
             Campfire => Bindings.F("[use] · assar carne"),
             MeditationMat => Bindings.F("[use] · meditar (grava a jornada)"),
@@ -1117,6 +1139,7 @@ public partial class PlainsGame : Node2D, IMapSource
         {
             case Pickup p: return withKi ? false : TakePickup(p);
             case Carcass c: return TakePart(c, withKi);
+            case Turtle tu when !withKi: return PickHerb(tu); // T08b
             case TrackPrint t when !withKi: return Examine(t);
             case Campfire when !withKi: return Cook();
             case MeditationMat m when !withKi: return Meditate(m);
@@ -1148,7 +1171,7 @@ public partial class PlainsGame : Node2D, IMapSource
     private bool TakePart(Carcass c, bool withKi)
     {
         string part = c.Parts[0], kind = c.Kind;
-        if (!Blade && part != "feathers") { Hud.Toast("Sem lâmina não dá para aproveitar a caça."); return false; } // T08a: feathers come off by hand
+        if (!Blade && !ByHand(part)) { Hud.Toast("Sem lâmina não dá para aproveitar a caça."); return false; } // T08a/T08b: feathers, shell and herb come off by hand
         if (!World.State.MarkPartTaken(c.CreatureId, part)) { c.Parts.RemoveAt(0); return false; }
         c.Parts.RemoveAt(0);
         switch (part)
@@ -1168,7 +1191,7 @@ public partial class PlainsGame : Node2D, IMapSource
             case "meat":
             {
                 int n = HarvestRules.MeatCount(Data, Skills.Grade("preparo"));
-                AddItem(kind switch { "boar" => "carne_rija", "pheasant" => "carne_ave", _ => "carne_macia" }, n);
+                AddItem(kind switch { "boar" => "carne_rija", "pheasant" => "carne_ave", "turtle" => "carne_tartaruga", _ => "carne_macia" }, n);
                 if (Data.Secondary.TryGetValue(kind, out var sec) && HarvestRules.HasSecondary(SeedInUse, c.CreatureId, Stats.SecondaryChance))
                 { Hud.Toast("Sorte: um tendão inteiro."); AddItem(sec); }
                 Practice("preparo", c.CreatureId);
@@ -1181,6 +1204,19 @@ public partial class PlainsGame : Node2D, IMapSource
                 if (c.Rare) Hud.Toast("Penas de Cauda-de-Fogo: valem muito na primeira vila.", important: true);
                 break;
             }
+            case "gland": // T08b: the viper's venom gland (Preparo de Caça; Extração and Alquimia do not exist yet)
+                AddItem(c.Rare ? "glandula_jade" : "glandula_veneno");
+                Practice("preparo", c.CreatureId);
+                if (c.Rare) Hud.Toast("Glândula de Jade: base de antídotos e de revestir lâminas, mais adiante.", important: true);
+                break;
+            case "shell": // T08b: the turtle's shell, by hand
+                AddItem(c.Rare ? "casco_espiritual" : "carapaca_rachada");
+                if (c.Rare) Hud.Toast("Casco Espiritual: as ervas do musgo ainda vivem nele.", important: true);
+                break;
+            case "herb": // T08b: the Musgo-Antigo's herb, if it was not picked alive
+                AddItem("erva_agua");
+                Practice("erboristeria", c.CreatureId + "#erva");
+                break;
             default:
             {
                 int g = Skills.Grade("esfolar");
@@ -1282,6 +1318,7 @@ public partial class PlainsGame : Node2D, IMapSource
             Explored = Explored.Select(c => new[] { c.X, c.Y }).ToList(), SeenAnimals = SeenAnimals.OrderBy(a => a).ToList(), Markers = MapMarkers.Select(m => new[] { m.X, m.Y }).ToList(), Clues = Clues.ToList(), Coins = Wallet.Coins,
         };
         SnapshotEquipment(save); // T18
+        SnapshotCreek(save); // T08b: the venom left
         return save;
     }
 
@@ -1326,6 +1363,7 @@ public partial class PlainsGame : Node2D, IMapSource
         if (d.RegenAmount > 0) parts.Add($"+{d.RegenAmount * (d.Medicine ? Stats.MedicinePotency : 1):0.0} Vida em {d.RegenSeconds:0} s");
         if (d.HealNow > 0) parts.Add($"+{d.HealNow * (d.Medicine ? Stats.MedicinePotency : 1):0.0} Vida na hora");
         if (d.VigorNow > 0) parts.Add($"+{HarvestRules.CookedVigor(Data, d.VigorNow, Skills.Grade("preparo")):0} vigor");
+        if (d.Antidote) parts.Add("neutraliza o veneno da víbora"); // T08b
         if (d.Passive.Length > 0) parts.Add(d.Passive);
         return parts.Count == 0 ? "" : "Efeito: " + string.Join(", ", parts) + ".";
     }
@@ -1461,13 +1499,16 @@ public partial class PlainsGame : Node2D, IMapSource
         }
         if (!d.Usable) { Hud.Toast($"{d.Name}: {d.Description}"); return false; }
         bool heals = d.RegenAmount > 0 || d.HealNow > 0;
-        if (heals && Player.Health + Player.PendingRegen >= Player.MaxHealth) { Hud.Toast("A Vida já está cheia."); return false; }
+        bool cures = d.Antidote && Venom.Active; // T08b: the Raiz Amarga is worth using at full Vida when poisoned
+        if (d.Antidote && !heals && !cures) { Hud.Toast("Não há veneno para neutralizar."); return false; }
+        if (heals && !cures && Player.Health + Player.PendingRegen >= Player.MaxHealth) { Hud.Toast("A Vida já está cheia."); return false; }
         if (!heals && d.VigorNow > 0 && Player.Vigor >= Player.MaxVigor - 0.5f) { Hud.Toast("O vigor já está cheio."); return false; }
         Inventory.Remove(id);
         float pot = d.Medicine ? Stats.MedicinePotency : 1f;
         if (d.HealNow > 0) Player.Heal(d.HealNow * pot);
         if (d.RegenAmount > 0) Player.AddRegen(d.RegenAmount * pot, d.RegenSeconds);
         if (d.VigorNow > 0) Player.RestoreVigor(HarvestRules.CookedVigor(Data, d.VigorNow, Skills.Grade("preparo")));
+        if (cures && CureVenom()) Hud.Toast("O amargor corta o veneno: neutralizado.", important: true);
         Hud.Toast($"Usou {d.Name}. {Effect(d)}   (resta {Inventory.Count(id)})");
         return true;
     }

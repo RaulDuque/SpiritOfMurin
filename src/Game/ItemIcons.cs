@@ -36,6 +36,23 @@ public static class ItemIcons
                 }
             case "raiz_amarga":
                 O(-4, -4, 8, 9); R(-1, -4, 3, 3, "#5f8f4a"); R(-2, -1, 4, 3, "#a87a4a"); R(-1, 2, 2, 2, "#8a6a3a"); R(1, 3, 2, 2, "#8a6a3a"); R(-3, 0, 1, 2, "#8a6a3a"); break;
+            case "pele_cobra": // T08b: a coiled strip of scaled skin
+                O(-6, -4, 12, 8); R(-6, -4, 12, 8, "#6e7438"); R(-5, -3, 2, 2, "#3a3e1c"); R(-1, -1, 2, 2, "#3a3e1c"); R(3, -3, 2, 2, "#3a3e1c"); R(-6, 2, 12, 2, "#c8bc80"); break;
+            case "glandula_veneno": case "glandula_jade": // T08b: a small sac with a drop
+                {
+                    string g = id == "glandula_jade" ? "#2fa878" : "#9ab83a";
+                    O(-4, -4, 8, 8); R(-4, -3, 8, 6, g); R(-3, -4, 6, 1, g); R(-2, -2, 2, 2, "#e8f0c0"); R(1, 4, 2, 2, g); break;
+                }
+            case "carapaca_rachada": case "casco_espiritual": // T08b: the shell, cracked or mossy
+                {
+                    bool spirit = id == "casco_espiritual";
+                    O(-6, -4, 12, 8); R(-6, -3, 12, 6, "#5e5a34"); R(-5, -4, 10, 1, "#86804a"); R(-2, -3, 1, 6, "#3c3a22"); R(2, -3, 1, 6, "#3c3a22"); R(-6, 2, 12, 1, "#7a6a40");
+                    if (spirit) { R(-5, -3, 3, 2, "#4e7a3a"); R(3, -2, 3, 2, "#4e7a3a"); R(0, -6, 1, 2, "#5a9a6a"); R(-1, -7, 3, 1, "#bff0d8"); }
+                    else { R(0, -3, 1, 2, "#16140f"); R(1, -1, 1, 2, "#16140f"); }
+                    break;
+                }
+            case "erva_agua": // T08b: the spirit herb, pale jade leaves
+                O(-4, -5, 8, 10); R(0, -2, 1, 7, "#5a9a6a"); R(-3, -3, 3, 2, "#bff0d8"); R(1, -5, 3, 2, "#bff0d8"); R(-2, 1, 2, 2, "#8ad8b0"); R(1, 0, 3, 2, "#8ad8b0"); break;
             case "penas_faisao": case "penas_cauda_de_fogo": // T08a: two long feathers, the shaft and the barbs
                 {
                     string f = id == "penas_cauda_de_fogo" ? "#b03a5a" : "#b07444", d = id == "penas_cauda_de_fogo" ? "#7a2e48" : "#6e4a30";
@@ -44,7 +61,7 @@ public static class ItemIcons
                     R(1, -5, 4, 11, f); R(2, -5, 1, 11, "#e6dcc4"); R(1, -1, 4, 1, d); R(1, 3, 4, 1, d);
                     break;
                 }
-            case "carne_macia": case "carne_rija": case "carne_macia_assada": case "carne_rija_assada": case "carne_ave": case "carne_ave_assada":
+            case "carne_macia": case "carne_rija": case "carne_macia_assada": case "carne_rija_assada": case "carne_ave": case "carne_ave_assada": case "carne_tartaruga": case "carne_tartaruga_assada":
                 {
                     bool roast = id.EndsWith("assada"), tough = id.Contains("rija");
                     string flesh = roast ? (tough ? "#7a3f22" : "#9a5a2c") : tough ? "#a8383a" : "#d8606a", fat = roast ? "#c8904a" : "#f0c8b8";

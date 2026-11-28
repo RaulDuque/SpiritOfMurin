@@ -111,8 +111,10 @@ public sealed class ItemDef
     public bool QuickSlot { get; set; }
     /// <summary>Permanent effect of carrying the item (text), or empty.</summary>
     public string Passive { get; set; } = "";
+    /// <summary>T08b: true when using it neutralizes the viper's venom (the Raiz Amarga).</summary>
+    public bool Antidote { get; set; }
     /// <summary>True when using the item does something (it is then consumed).</summary>
-    public bool Usable => RegenAmount > 0 || HealNow > 0 || VigorNow > 0;
+    public bool Usable => RegenAmount > 0 || HealNow > 0 || VigorNow > 0 || Antidote;
 }
 
 /// <summary>A crafting recipe: materials consumed once, item produced.</summary>

@@ -14,6 +14,8 @@
     "anchor_*": "garantia do início: um campo de arbustos e um lamaçal centrados a esta distância e ângulo (graus, 0 = leste, 90 = sul) do despertar",
     "per_habitat": "probabilidade por tile de cada objeto em cada habitat",
     "herb_near_boulder": "chance de uma Grama Sangue-de-Coelho junto a cada pedra",
+    "viper_stone_chance": "T08b: chance de uma pedra quente com uma Víbora da Grama num ladrilho vazio da margem ou do capim a até 2,5 ladrilhos da margem (as Pedras do Riacho); sorteio próprio",
+    "turtle_chance": "T08b: chance de uma Tartaruga de Riacho num ladrilho vazio da margem; sorteio próprio",
     "pheasant_flock_chance": "T08a: chance de um bando de faisões num ladrilho de capim vazio a até 2 ladrilhos do capim com arbustos (Campos das Tocas); sorteio próprio, não muda o resto das sementes",
     "root_in_rooted": "chance de uma Raiz Amarga em cada terra revirada",
     "trail_*": "pegadas: chance de um animal longe do início deixar trilha, comprimento mínimo e máximo (tiles) e distância entre pegadas (px). O coelho e o javali garantidos sempre têm trilha saindo da clareira"
@@ -49,6 +51,8 @@
   },
   "herb_near_boulder": 0.75,
   "pheasant_flock_chance": 0.012,
+  "viper_stone_chance": 0.015,
+  "turtle_chance": 0.02,
   "root_in_rooted": 0.8,
   "trail_chance": 0.6,
   "trail_min_tiles": 4.0,

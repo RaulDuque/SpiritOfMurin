@@ -14,7 +14,7 @@
   "xp_growth": 1.5,
   "points_per_level": 2,
   "xp": {
-    "hunt_per_level": { "rabbit": 6, "boar": 9, "pheasant": 5 },
+    "hunt_per_level": { "rabbit": 6, "boar": 9, "pheasant": 5, "viper": 7, "turtle": 4 },
     "first_craft": 5,
     "trail_examined": 3,
     "herb_harvested": 1,
@@ -64,7 +64,8 @@
   "grade_names": ["Bruto", "Iniciante", "Adepto", "Mestre"],
   "hides": {
     "rabbit": ["pele_rasgada", "pele_comum", "pele_fina", "pele_fina"],
-    "boar":   ["couro_rasgado", "couro_comum", "couro_grosso", "couro_grosso"]
+    "boar":   ["couro_rasgado", "couro_comum", "couro_grosso", "couro_grosso"],
+    "viper": ["pele_cobra", "pele_cobra", "pele_cobra", "pele_cobra"]
   },
   "spiritual": { "boar": { "part": "presas", "item": "presa_espiritual" } },
   "meat_extra_grade": 2,
@@ -73,7 +74,9 @@
   "creatures": {
     "rabbit": { "name": "Coelho de Campo", "temper": "Arisco",      "min_level": 1, "max_level": 2, "hearing_per_level": 0.12, "speed_per_level": 0.08, "health_per_level": 0, "damage_per_level": 0 },
     "boar":   { "name": "Javali da Mata",  "temper": "Territorial", "min_level": 3, "max_level": 5, "hearing_per_level": 0.0,  "speed_per_level": 0.06, "health_per_level": 1, "damage_per_level": 0.5 },
-    "pheasant": { "name": "Faisão", "temper": "Assustadiço", "min_level": 1, "max_level": 3, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 }
+    "pheasant": { "name": "Faisão", "temper": "Assustadiço", "min_level": 1, "max_level": 3, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 },
+    "viper": { "name": "Víbora da Grama", "temper": "Territorial", "min_level": 2, "max_level": 4, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 },
+    "turtle": { "name": "Tartaruga de Riacho", "temper": "Pacífica", "min_level": 1, "max_level": 3, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 }
   },
   "secondary": { "rabbit": "tendao", "boar": "tendao", "herb": "extra", "flint": "extra" }
 }

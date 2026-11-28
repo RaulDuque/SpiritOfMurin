@@ -94,6 +94,10 @@ public sealed class PlainsGenSettings
     public float HerbNearBoulder { get; set; } = 0.75f;
     /// <summary>T08a: chance of a pheasant flock on an empty grass tile beside the bushy ground (Campos das Tocas).</summary>
     public float PheasantFlockChance { get; set; }
+    /// <summary>T08b: chance of a hot stone with a viper on a free tile of the bank or the grass beside it (its own roll).</summary>
+    public float ViperStoneChance { get; set; }
+    /// <summary>T08b: chance of a turtle on a free tile of the bank (its own roll).</summary>
+    public float TurtleChance { get; set; }
     /// <summary>Chance of a Raiz Amarga in each rooted patch.</summary>
     public float RootInRooted { get; set; } = 0.8f;
     /// <summary>Chance that an animal away from the start leaves a trail of prints.</summary>

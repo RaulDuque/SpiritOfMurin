@@ -609,6 +609,9 @@ public partial class Player : CharacterBody2D
     /// <summary>True while hurt-invulnerable.</summary>
     public bool Invulnerable => _invulnerable > 0;
 
+    /// <summary>Takes Vida with no hit (the venom, T08b): no flash, no push, no invulnerability; never below 0.</summary>
+    public void DrainHealth(float amount) { if (amount > 0) Health = Mathf.Max(0, Health - amount); }
+
     /// <summary>Restores Vida at once (up to the maximum).</summary>
     public void Heal(float amount) => Health = Mathf.Min(MaxHealth, Health + amount);
 

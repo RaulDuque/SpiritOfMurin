@@ -33,6 +33,17 @@ public partial class Carcass : Node2D
     /// <inheritdoc />
     public override void _Draw()
     {
+        if (Kind == "viper") // T08b: limp on the ground, the same drawing as the live one
+        {
+            R(-8, -1, 16, 2, new Color(Blood, 0.4f));
+            Elements.ViboraArt.Draw(this, new Elements.ViboraPose { Fase = Elements.ViboraFase.Morta, Lado = 1, Jade = Rare, Curva = ViperSettings.Current.Curve.ToCurva() });
+            return;
+        }
+        if (Kind == "turtle") // T08b: on its back
+        {
+            Elements.TartarugaArt.Draw(this, new Elements.TartarugaPose { Fase = Elements.TartarugaFase.Morta, Lado = 1, MusgoAntigo = Rare, Casco = TurtleSettings.Current.Shell.ToCasco() });
+            return;
+        }
         if (Kind == "pheasant")
         {
             // a pheasant on its side, wings loose, a few feathers around (T08a)
