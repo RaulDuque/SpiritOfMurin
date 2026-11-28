@@ -112,8 +112,12 @@ public partial class AmbientCheck : Node
         if (grass != null)
         {
             var who = grass.Player; grass.Player = null; // the wind alone (no parting around the body)
+            // nor around the animals (a creek turtle or viper may sit in that grass, T08b): out of the group while measuring
+            var animals = GetTree().GetNodesInGroup("creatures").ToList();
+            foreach (var a in animals) a.RemoveFromGroup("creatures");
             Wind.T = calm; grass.QueueRedraw(); await Flush(); await Frames(2); float bendCalm = grass.MaxBend;
             Wind.T = peak; grass.QueueRedraw(); await Flush(); await Frames(2); float bendGust = grass.MaxBend;
+            foreach (var a in animals) if (IsInstanceValid(a)) a.AddToGroup("creatures");
             Check("a gust bends the grass more than the calm", bendGust > bendCalm + 0.8f, $"calma {bendCalm:0.0}, rajada {bendGust:0.0}");
             grass.Player = who;
         }

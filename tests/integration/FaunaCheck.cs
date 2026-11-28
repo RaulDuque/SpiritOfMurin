@@ -595,7 +595,8 @@ public partial class FaunaCheck : Node
         await Open(FixtureJourney());
         Check("the fixture journey (no T07 fields) loads: level 4, the knife, weakened Ki shot", _g.Started && _g.Stats.Level == 4 && _g.Tech.State("ki_wave") == TechniqueState.Weakened,
             $"nível {_g.Stats.Level}, disparo {_g.Tech.State("ki_wave")}");
-        Check("no animals seen yet: no boar on the map", _g.SeenAnimals.Count == 0, $"{_g.SeenAnimals.Count}");
+        // the map shows a boar only once seen or tracked; another animal seen right by the spot (a creek turtle, T08b) puts no boar there
+        Check("no boar seen yet: no boar on the map", !_g.SeenAnimals.Any(a => a.StartsWith("boar@")), $"vistos: [{string.Join(", ", _g.SeenAnimals)}]");
         Check("strip preference defaults to full", Assist.Strip == 0, $"{Assist.Strip}");
         Finish();
     }
