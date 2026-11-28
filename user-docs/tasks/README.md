@@ -1,10 +1,10 @@
 # Tarefas do SpiritOfMurin — ponto de retomada
 
-*Atualizado em 2026-11-28, no fim da T18. Leia isto primeiro ao voltar ao projeto, de qualquer sessão ou ferramenta.*
+*Atualizado em 2026-11-28, no fim da T08a. Leia isto primeiro ao voltar ao projeto, de qualquer sessão ou ferramenta.*
 
 **Em 1 minuto:**
-- **Em andamento:** nenhuma. A T18 terminou (2026-11-28).
-- **Próximo prompt a mandar:** o da **[T08](T08-fauna-expandida-chefes.md)** (fauna nova, elites e chefes), na seção "Prompt pronto para executar". Copie e cole numa sessão nova.
+- **Em andamento:** a **[T08](T08-fauna-expandida-chefes.md)**. A sub-entrega **T08a (faisões)** terminou em 2026-11-28.
+- **Próximo prompt a mandar:** o da T08 (seção "Prompt pronto para executar") com a próxima sub-entrega que você escolher (T08b víbora e tartaruga, T08f lobos…).
 - **O que você pode testar agora:** a seção "Pronto" abaixo. Tudo abre pelo **PainelDeTestes.exe → Jogar** (ou **Inspeção** para ver os elementos).
 - **O que depende de você:** a seção "Decisões abertas".
 
@@ -17,7 +17,7 @@ Cada tarefa tem um id estável (T01, T02…). As que têm trabalho suficiente ga
 | ✓ | ~~[T06](T06-inventario-ficha-hud.md) — bolsa, ficha, HUD, escolha de interação~~ | pronta em 2026-11-27 |
 | ✓ | ~~[T07](T07-combate-rastreamento-fauna.md) — combate, rastreamento, javali e coelho~~ | pronta em 2026-11-28 |
 | ✓ | ~~[T18](T18-equipamento-visual.md) — armas, roupas, capacetes~~ | pronta em 2026-11-28 |
-| 4 | **[T08](T08-fauna-expandida-chefes.md) — fauna nova, elites e chefes** (sub-entregas T08a–T08j) | Depende do vocabulário de combate da T07 |
+| 4 | **[T08](T08-fauna-expandida-chefes.md) — fauna nova, elites e chefes** (sub-entregas T08a–T08j; **T08a ✓**) | Depende do vocabulário de combate da T07 |
 | 5 | **[T09](T09-clima-e-agua.md) — clima, lagos, peixes e patos** | Depende da T07 (avisos legíveis na chuva) |
 | 6 | **[T10](T10-escavacao-cavernas-dungeons.md) → [T11](T11-primeira-caverna.md) → [T12](T12-primeira-dungeon.md) — pá, caverna, dungeon** | Usa as ferramentas e o estado persistente da T05 |
 | 7 | **[T13](T13-reinos-cultivo-nivel10.md) — nível 10, reinos e missão de avanço** | Precisa da ficha da T06 |
@@ -40,6 +40,7 @@ Cada tarefa tem um id estável (T01, T02…). As que têm trabalho suficiente ga
 | **T06** | **Bolsa com abas, Fabricação com "tenho X de Y", comparação em golpes, 8 atalhos (1-6, Q, R) + H, ficha com "+" e prévia da arma, "Vida 60% · 6/10" ao passar o mouse, alvo do E com anel e lista (roda troca), rodapé contextual, ganhos sobre a cabeça** | [t06-bolsa-ficha-hud](../relatorios/2026-11-27-t06-bolsa-ficha-hud.md) | roteiro curto no relatório |
 | **T07** | **Javali: aparo, investida e contra-ataque distintos; faixa da investida (Esc → Modo de assistência: completa/curta/desligada); barra "atual/máximo" junto ao animal; Lâmina atravessa o couro com metade do dano. Coelho: agacha antes de fugir, mergulha na toca. Pegadas frescas pelo caminho real (90 s); exame mais preciso com Rastreamento; javali no mapa só depois de visto ou rastreado; Disparo de Ki se desfaz no fim do alcance** | [t07-combate-fauna](../relatorios/2026-11-28-t07-combate-fauna.md) | roteiro curto no relatório |
 | **T18** | **Equipamento trocável: espada, faca e sabre com números próprios; túnica de viajante e chapéu de bambu (defesa e peso no Vigor); trouxa de viajante sob o pinheiro; bolsa compara e marca o que está em uso; técnica Meia-Lua descoberta com o sabre; Inspeção troca as peças e gira nas 8 direções; `/create arma`, `roupa`, `capacete` jogáveis** | [t18-equipamento](../relatorios/2026-11-28-t18-equipamento.md) | Painel → Jogar → trouxa ao norte da clareira; Painel → Inspeção |
+| **T08a** | **Faisões nos Campos das Tocas: bando de 3–5 de dia, sentinela que ergue o pescoço, corrida e voo para as árvores; foco no chão (nome e nível), nunca nos bandos do céu; caça com Penas e Carne de Ave; Faisão Cauda-de-Fogo raro (por bando). Também: as 10 árvores Arvores-Murim no mundo; Dez-Árvores, rochas e variantes de animais do Atlas no mapa de testes** | [t08a-faisoes](../relatorios/2026-11-28-t08a-faisoes.md) | Painel → Jogar → a noroeste da clareira, nos arbustos das tocas |
 | — | Padrão de elementos, cena de Inspeção e comando `/create` | [como criar e editar](../relatorios/2026-11-27-como-criar-e-editar-elementos.md) | Painel → Inspeção; `/create arvore "…"` |
 
 ## Parcial (existe, mas falta algo): detalhes em [conciliacao-2026-11-27.md](conciliacao-2026-11-27.md)
@@ -86,3 +87,4 @@ Para elementos que precisam de aprovação visual antes do código (fauna nova, 
 | T06 | 2026-11-27 | ver o relatório da T06 |
 | T07 | 2026-11-28 | ver o relatório da T07 |
 | T18 | 2026-11-28 | ver o relatório da T18 |
+| T08a | 2026-11-28 | ver o relatório da T08a |

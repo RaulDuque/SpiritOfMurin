@@ -63,6 +63,9 @@ Documentação de cada sessão de trabalho para o criador revisar: o que foi dec
 | 2026-11-28 | [prompts/16-t18-equipamento.md](prompts/16-t18-equipamento.md) | Pedido do criador para a T18, as respostas das decisões e o pedido do mapa de testes (texto integral) |
 | 2026-11-28 | [2026-11-28-mapa-de-testes.md](2026-11-28-mapa-de-testes.md) | Mapa de testes na tela inicial com tudo lado a lado (itens, elementos em 3 estados, artes sem dados, animais, personagem); as 10 árvores do pacote Arvores-Murim só no mapa (`so_teste`); registro automático das artes |
 | 2026-11-28 | [prompts/17-mapa-de-testes-arvores.md](prompts/17-mapa-de-testes-arvores.md) | Pedido do criador para o mapa de testes e as árvores do pacote (texto integral) |
+| 2026-11-28 | [2026-11-28-t08a-prancha-faisao.html](2026-11-28-t08a-prancha-faisao.html) | Prancha da T08a: o faisão no tamanho do jogo e ampliado (bicando, sentinela, corrida, decolagem, voo), o pássaro ambiental ao lado e as duas cores do Cauda-de-Fogo |
+| 2026-11-28 | [2026-11-28-t08a-faisoes.md](2026-11-28-t08a-faisoes.md) | T08a: bando de faisões nos Campos das Tocas (sentinela → corrida → voo), foco no chão, caça com Penas e Carne de Ave, Cauda-de-Fogo sorteado por bando; as árvores Arvores-Murim no mundo; Dez-Árvores, rochas e variantes do Atlas no mapa de testes; vista de fauna na Inspeção |
+| 2026-11-28 | [prompts/18-t08a-faisoes.md](prompts/18-t08a-faisoes.md) | Pedido do criador para a T08a, as árvores, o Atlas e os lobos (texto integral) |
 
 ## Prompts de imagem do criador
 

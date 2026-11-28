@@ -1,6 +1,6 @@
 # T08 — Fauna expandida, inimigos humanos, elites e chefes
 
-**Estado:** planejada · **Frente:** B (parte 2) · **Depende de:** T07 (e T09 para patos e tartarugas de lago) · **Origem:** pedido 14 item 6.B (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`), `user-docs/futuro-do game/minahvisao.md`, `gpt.md` e `opiniao-claude.md`
+**Estado:** em andamento — **T08a pronta (2026-11-28)**, relatório [2026-11-28-t08a-faisoes](../relatorios/2026-11-28-t08a-faisoes.md); decisões do faisão em `design/gdd/fauna-faisao.md` · **Frente:** B (parte 2) · **Depende de:** T07 (e T09 para patos e tartarugas de lago) · **Origem:** pedido 14 item 6.B (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`), `user-docs/futuro-do game/minahvisao.md`, `gpt.md` e `opiniao-claude.md`
 
 > As fichas abaixo são **ideias do criador e das conversas registradas em `user-docs/futuro-do game/`**, copiadas para não se perderem. Não são decisões fechadas: números, horários e níveis são propostas iniciais. O que for decidido vai para um GDD em `design/gdd/` e passa a ser a fonte única.
 
@@ -131,7 +131,7 @@ Formato: **Habitat · Horário · Reação ao jogador · Com outras espécies ·
 
 | Id | Conteúdo | Depende de |
 |---|---|---|
-| T08a | Faisões + regra ave interagível × bando ambiental | T07 |
+| ~~T08a~~ ✓ | ~~Faisões + regra ave interagível × bando ambiental~~ — pronta em 2026-11-28 (`design/gdd/fauna-faisao.md`) | T07 |
 | T08b | Víbora (status de veneno, Raiz Amarga como antídoto) e tartaruga do riacho | T07 |
 | T08c | Gafanhoto-Lâmina e Louva-a-Deus Jade (treino de aparo) | T07 |
 | T08d | Raposa + percepção predador → presa (raposa e coelho) | T08a |
@@ -151,7 +151,10 @@ Formato: **Habitat · Horário · Reação ao jogador · Com outras espécies ·
 
 ## Decisões abertas (do criador)
 
-1. **Ordem das espécies:** começar por faisões (A, recomendado: reaproveita os pássaros), por víbora/tartaruga (B) ou por lobos (C, mais impacto e mais risco)?
+1. ~~**Ordem das espécies**~~ — **decidido (2026-11-28): faisões primeiro (T08a)**. Cor do Faisão Cauda-de-Fogo: A, vinho-brasa.
+   O criador já descreveu os **lobos** (para a T08f): aparecem à noite, agressivos, atacam em grupo de 2 a 5 coelhos, javalis
+   e o jogador; derrotados podem dar Dentes de Lobo e, esfolados, Pele de Lobo. Os desenhos (5 lobos) estão no pacote Atlas
+   (`src/Elements/Atlas/`), só no mapa de testes por enquanto.
 2. **Raposa e pato** não estão nas fichas antigas: materiais e variante rara? (propor e mostrar numa prancha).
 3. **Lobos à noite:** a alcateia só existe à noite (A), fica mais agressiva à noite (B, recomendado) ou ignora o horário (C)?
 4. **Veneno:** drena Vida (A), Ki (B) ou ambos (C, `gpt.md`)? Recomendado: Vida no começo.
