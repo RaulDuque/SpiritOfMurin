@@ -129,9 +129,37 @@ public partial class RiachoCheck
     private Carcass? CarcassOf(string id) => _g.World.Objects.GetChildren().OfType<Carcass>().FirstOrDefault(c => c.CreatureId == id && !c.IsQueuedForDeletion());
 
     // goes to a viper's stone (west of it, on dry ground) and waits for it to be built; returns the viper
+    // true when nothing solid (trees, rocks, bushes) stands on the way from a to b (three parallel rays, the body's width)
+    private bool ClearLine(Vector2 a, Vector2 b)
+    {
+        var space = GetViewport().World2D.DirectSpaceState;
+        Vector2 side = (b - a).Normalized().Orthogonal() * 6;
+        foreach (var o in new[] { Vector2.Zero, side, -side })
+        {
+            var q = PhysicsRayQueryParameters2D.Create(a + o, b + o, 1);
+            q.Exclude = new Godot.Collections.Array<Rid> { P.GetRid() };
+            if (space.IntersectRay(q).Count > 0) return false;
+        }
+        return true;
+    }
+
+    /// <summary>The way the viper test walks in (unit vector from the stone toward the swordsman's start), with a clear line.</summary>
+    private Vector2 _in = Vector2.Left;
+
     private async Task<Viper?> GoToViper(Feature f, float back = 120)
     {
         await Teleport(f.Position + new Vector2(DrySide(f) * back, 0));
+        await Phys(4);
+        // a straight, unobstructed approach: from the dry side, then the north, the south, the diagonals
+        foreach (var d in new[] { new Vector2(DrySide(f), 0), Vector2.Up, Vector2.Down, new Vector2(DrySide(f), -1).Normalized(), new Vector2(DrySide(f), 1).Normalized() })
+        {
+            var from = f.Position + d * back;
+            var tile = _g.Gen.TileOfPixel(from);
+            if (_g.Gen.TileAt(tile.X, tile.Y) == TileKind.Water || !ClearLine(from, f.Position + d * 10)) continue;
+            _in = d;
+            await Teleport(from);
+            break;
+        }
         await Phys(10);
         var nest = NestAt(f.Position);
         for (int i = 0; i < 30 && (nest == null || nest.Viper == null || !IsInstanceValid(nest.Viper) || !nest.Viper.IsInsideTree()); i++) { await Phys(1); nest = NestAt(f.Position); }
@@ -173,6 +201,9 @@ public partial class RiachoCheck
         }
         return t.GlobalPosition - fwd * dist;
     }
+
+    // a step across the approach line (out of the strike's line)
+    private Key SideKey() => Mathf.Abs(_in.X) >= Mathf.Abs(_in.Y) ? Key.W : Key.A;
 
     // ------------------------------------------------------------------ habitat
 
@@ -248,14 +279,14 @@ public partial class RiachoCheck
         for (int i = 0; i < 240 && !(v.Brain.State == ViperState.Basking && v.Brain.RestLeft <= 0); i++) await Phys(1);
         Check("…and only alarms again once home and rested", v.Brain.State == ViperState.Basking && v.Brain.Strikes == 1);
         // stepping out of the line once it is fixed: the strike misses
-        await WalkUntil(v.GlobalPosition + new Vector2(-90, 0), () => P.GlobalPosition.DistanceTo(v.Brain.Home) >= 85, 120);
+        await WalkUntil(v.Brain.Home + _in * 90, () => P.GlobalPosition.DistanceTo(v.Brain.Home) >= 85, 120);
         await Phys(20);
         float hp1 = P.Health; int bites1 = _g.Venom.Bites; float drained1 = _g.VenomTaken.Health;
         for (int i = 0; i < 400 && !(v.Brain.State == ViperState.Basking && v.Brain.RestLeft <= 0); i++) await Phys(1); // it relaxes on its stone first
         await WalkUntil(v.GlobalPosition, () => P.GlobalPosition.DistanceTo(v.Brain.Home) <= 22, 160);
         for (int i = 0; i < 120 && !v.Brain.LineLocked; i++) await Phys(1);
         bool locked = v.Brain.LineLocked && v.Brain.State == ViperState.Coiled;
-        await Hold(Key.W, 10); // out of the line
+        await Hold(SideKey(), 10); // out of the line
         for (int i = 0; i < 60 && v.Brain.Strikes < 2; i++) await Phys(1);
         await Shot("07-saiu-da-linha");
         await Phys(15);
@@ -277,7 +308,7 @@ public partial class RiachoCheck
         var c = CarcassOf(id);
         Check("the viper falls: a carcass with skin and gland", c != null && c.Parts.SequenceEqual(new[] { "hide", "gland" }), c == null ? "none" : string.Join(",", c.Parts));
         if (c == null) return;
-        await Teleport(c.GlobalPosition + new Vector2(-10, 0));
+        await Teleport(c.GlobalPosition + new Vector2(-3, 0));
         int skin0 = _g.Inventory.Count("pele_cobra"), gl0 = _g.Inventory.Count("glandula_veneno") + _g.Inventory.Count("glandula_jade");
         _g.TryInteract(false); await Phys(2);
         _g.TryInteract(false); await Phys(2);
@@ -397,7 +428,7 @@ public partial class RiachoCheck
         var c = CarcassOf(id);
         Check("the turtle falls: a carcass with meat and shell", c != null && c.Parts.SequenceEqual(new[] { "meat", "shell" }), c == null ? "none" : string.Join(",", c.Parts));
         if (c == null) return;
-        await Teleport(c.GlobalPosition + new Vector2(-10, 0));
+        await Teleport(c.GlobalPosition + new Vector2(-3, 0));
         await Shot("23-carcaca-tartaruga");
         int m0 = _g.Inventory.Count("carne_tartaruga"), s0 = _g.Inventory.Count("carapaca_rachada");
         _g.TryInteract(false); await Phys(2); _g.TryInteract(false); await Phys(2);
@@ -455,7 +486,7 @@ public partial class RiachoCheck
         Check("its carcass has meat and shell, no herb (already picked)", c != null && c.Parts.SequenceEqual(new[] { "meat", "shell" }), c == null ? "none" : string.Join(",", c.Parts));
         if (c != null)
         {
-            await Teleport(c.GlobalPosition + new Vector2(-10, 0));
+            await Teleport(c.GlobalPosition + new Vector2(-3, 0));
             _g.TryInteract(false); await Phys(2); _g.TryInteract(false); await Phys(2);
             Check("the Musgo-Antigo's shell is the Casco Espiritual", _g.Inventory.Count("casco_espiritual") == 1 && _g.Inventory.Count("erva_agua") == 1);
         }
@@ -491,7 +522,7 @@ public partial class RiachoCheck
         }
         await Phys(10);
         var c = CarcassOf(id);
-        if (c != null) { await Teleport(c.GlobalPosition + new Vector2(-10, 0)); _g.TryInteract(false); await Phys(2); _g.TryInteract(false); await Phys(2); }
+        if (c != null) { await Teleport(c.GlobalPosition + new Vector2(-3, 0)); _g.TryInteract(false); await Phys(2); _g.TryInteract(false); await Phys(2); }
         Check("the Jade's carcass gives the Glândula de Jade", _g.Inventory.Count("glandula_jade") == 1 && _g.Inventory.Count("glandula_veneno") == 0, $"carcass {(c == null ? "none" : string.Join(",", c.Parts))}");
     }
 
@@ -517,7 +548,7 @@ public partial class RiachoCheck
         await Phys(10);
         var c = CarcassOf(id);
         if (c == null) { Check("NOT ASSESSED: the viper did not fall", false); return; }
-        await Teleport(c.GlobalPosition + new Vector2(-10, 0));
+        await Teleport(c.GlobalPosition + new Vector2(-3, 0));
         _g.TryInteract(false); await Phys(4); // the skin only
         Check("the viper's carcass: the skin taken, the gland left", CarcassOf(id) is { } c1 && c1.Parts.SequenceEqual(new[] { "gland" }));
         // leave the block and come back
@@ -574,7 +605,7 @@ public partial class RiachoCheck
             await Phys(90); // watching it bask
             await WalkUntil(v.GlobalPosition, () => P.GlobalPosition.DistanceTo(v.Brain.Home) <= 22, 200);
             for (int i = 0; i < 120 && !v.Brain.LineLocked; i++) await Phys(1);
-            await Hold(Key.W, 10); // out of the line
+            await Hold(SideKey(), 10); // out of the line
             for (int i = 0; i < 40 && v.Brain.State != ViperState.Return; i++) await Phys(1);
             await WalkUntil(v.GlobalPosition, () => !IsInstanceValid(v) || P.GlobalPosition.DistanceTo(v.GlobalPosition) <= 16, 40);
             await Cut(v); // the opening
