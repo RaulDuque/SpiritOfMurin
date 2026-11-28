@@ -268,7 +268,7 @@ public sealed class PlainsGenerator
             else if (tile == TileKind.Grass && Rand01(tx, ty, 61) < Settings.PheasantFlockChance && NearBushes(tx, ty))
                 yield return new Feature($"pheasantflock@{tx},{ty}", FeatureKind.PheasantFlock, new Vector2I(tx, ty), origin + new Vector2(16, 18), variation);
             // T08b: a hot stone with a viper by the creek (the Pedras do Riacho: the bank and the grass right beside it)
-            else if (tile is TileKind.Bank or TileKind.Grass && NearCreek(tx, ty, 2.5f) && Rand01(tx, ty, 62) < Settings.ViperStoneChance)
+            else if (tile is TileKind.Bank or TileKind.Grass && NearCreek(tx, ty, 2.5f) && StartDistance(tx, ty) >= Settings.ViperMinStartTiles && Rand01(tx, ty, 62) < Settings.ViperStoneChance)
                 yield return new Feature($"viperstone@{tx},{ty}", FeatureKind.ViperStone, new Vector2I(tx, ty), origin + new Vector2(16, 20), variation);
             // T08b: a turtle on the wet bank
             else if (tile == TileKind.Bank && Rand01(tx, ty, 63) < Settings.TurtleChance)

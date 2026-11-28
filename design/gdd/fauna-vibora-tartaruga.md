@@ -26,7 +26,8 @@ Dois encontros no riacho que já existe, que se distinguem só de olhar.
 ### 3.1 Onde e quando
 
 - **Víbora:** numa pedra quente (`viperstone`) em ladrilho vazio da **margem** ou do **capim a até 2,5 ladrilhos da
-  margem**, as Pedras do Riacho (`viper_stone_chance`).
+  margem**, as Pedras do Riacho (`viper_stone_chance`), a pelo menos `viper_min_start_tiles` (8) do lugar onde o jogador
+  acorda. Assim não há veneno ao lado da clareira.
   - Há uma garantida a **12 ladrilhos ao norte do início**, na margem oeste (um ladrilho fixo novo).
   - Fica na pedra das `day_from` às `day_to` horas. Fora disso, esconde-se sob a pedra: não aparece e não morde.
   - Perto do meio-dia (`noon_from`–`noon_to`) percebe de mais longe (`noon_alert_mult`).
@@ -167,7 +168,7 @@ Chegue **agachado (Shift)**, sem golpear. Se a Musgo-Antigo não se recolher at�
 | `rare_chance` | 0,05 | 0–1 | Musgo-Antigo |
 | `shell.*` | 14 / 8 / 3 | — | o desenho do casco |
 
-**`plains_worldgen.json`:** `viper_stone_chance` 0,015 e `turtle_chance` 0,02.
+**`plains_worldgen.json`:** `viper_stone_chance` 0,015, `viper_min_start_tiles` 8 e `turtle_chance` 0,02.
 
 ## 8. Acceptance Criteria (`tests/integration/RiachoCheck.cs`, sementes 20261126 e 777)
 

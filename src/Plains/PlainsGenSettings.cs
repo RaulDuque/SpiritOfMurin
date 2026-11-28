@@ -96,6 +96,8 @@ public sealed class PlainsGenSettings
     public float PheasantFlockChance { get; set; }
     /// <summary>T08b: chance of a hot stone with a viper on a free tile of the bank or the grass beside it (its own roll).</summary>
     public float ViperStoneChance { get; set; }
+    /// <summary>T08b: the drawn vipers keep at least this many tiles from the waking spot (no venom right by the clearing).</summary>
+    public float ViperMinStartTiles { get; set; } = 8;
     /// <summary>T08b: chance of a turtle on a free tile of the bank (its own roll).</summary>
     public float TurtleChance { get; set; }
     /// <summary>Chance of a Raiz Amarga in each rooted patch.</summary>
