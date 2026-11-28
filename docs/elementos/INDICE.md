@@ -16,6 +16,7 @@
 | Rocha com veio (`rocha_quartzo`) | `RochaArt.cs` (veio, rachaduras, cascalho) | `rochas/rocha_quartzo.json` | `WorldElement` + `ResourceRules` | `habitats` + feature `boulder` | no padrão | — |
 | Rocha enferrujada (`rocha_ferro`) — criada com `/create rocha` | `RochaArt.cs` (manchas `look.rust`) | `rochas/rocha_ferro.json` | `WorldElement` + `ResourceRules` | `habitats` (lamaçal, relva, margem) | no padrão | — |
 | Salgueiro de margem (`salgueiro`) — criado com `/create arvore` | `src/Elements/Flora/SalgueiroArt.cs` | `arvores/salgueiro.json` | `WorldElement` | `habitats` (margem) + feature `pine` | no padrão | — |
+| Árvores do pacote Arvores-Murim (5 salgueiros, 5 pinheiros: `salgueiro_nascente` … `pinheiro_dois_cumes`) | `src/Elements/Flora/ArvoreDoBosqueArt.cs` + `BosqueModelos.cs` (desenhos), `SalgueiroBosqueArt.cs`, `PinheiroBosqueArt.cs` | `assets/data/elements/arvores/<id>.json` (`"so_teste": true`, `look.variante` 1–5) | `WorldElement` | **só no mapa de testes** (o mundo não gera) | — |
 | Touceira de bambu (`bambu_verde`) | `src/Elements/Flora/BambuArt.cs` | `bambus/bambu_verde.json` | `WorldElement` | feature `bamboo` (`plains_worldgen.json`) + `habitats` | no padrão | — |
 | Arbusto (`arbusto`) | `src/Elements/Flora/ArbustoArt.cs` | `arbustos/arbusto.json` | `WorldElement` (contato) | feature `bush` | no padrão | — |
 | Capim alto | `src/Plains/Ambient.cs` (`GrassSway`) | `plains_ambient.json` (`tall_grass`) | o mesmo | por tile de relva | parcial | T17 |
