@@ -100,6 +100,10 @@ public sealed class PlainsGenSettings
     public float ViperMinStartTiles { get; set; } = 8;
     /// <summary>T08b: chance of a turtle on a free tile of the bank (its own roll).</summary>
     public float TurtleChance { get; set; }
+    /// <summary>T08c: chance of a tuft with a Gafanhoto-Lâmina on a free tile of the bushes' tall grass (its own roll).</summary>
+    public float GrasshopperChance { get; set; }
+    /// <summary>T08c: the drawn grasshoppers keep at least this many tiles from the waking spot.</summary>
+    public float GrasshopperMinStartTiles { get; set; } = 9;
     /// <summary>Chance of a Raiz Amarga in each rooted patch.</summary>
     public float RootInRooted { get; set; } = 0.8f;
     /// <summary>Chance that an animal away from the start leaves a trail of prints.</summary>

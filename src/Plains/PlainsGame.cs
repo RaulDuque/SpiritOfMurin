@@ -432,6 +432,15 @@ public partial class PlainsGame : Node2D, IMapSource
         Panels = new GamePanels(Hud, Player, this, MapZoomDefault);
         Hud.RowClicked += OnRowClicked;
         Player.DashNeedsShift = true;
+        // T08c: the Aparo (only the Louva-a-Deus Jade's blades are parryable in this version)
+        var fs = FaunaSettings.Current;
+        Player.ParryWindow = fs.ParryWindow; Player.ParryRecovery = fs.ParryRecovery; Player.ParryVigorCost = fs.ParryVigorCost; Player.ParryArcDegrees = fs.ParryArcDegrees;
+        Player.Parried += _ =>
+        {
+            Sfx?.Play("parry");
+            ulong now = Time.GetTicksMsec();
+            if (now - _parryToastAt > 2500 || _parryToastAt == 0) { _parryToastAt = now; Hud.Toast("Aparado! A lâmina segura o golpe."); }
+        };
         Player.Fainted += () => { _faintTimer = 2.2f; Player.InputLocked = true; Hud.Overlay("Você desmaiou…", 1.4f); };
         Spot = Gen.StartPixel;
         Ki = Stats.MaxKi;
@@ -838,9 +847,11 @@ public partial class PlainsGame : Node2D, IMapSource
         }
         if (n is Viper v) v.Bit += OnViperBit; // T08b: the venom
         if (n is Turtle t) t.Deflected += OnShellDeflected; // T08b: the closed shell
+        if (n is Grasshopper g) g.Landed += _ => { Sfx?.Play("hurt"); Hud.Toast("O gafanhoto pousou em cima de você! Saia da linha quando as lâminas brilharem."); }; // T08c
+        if (n is Mantis m) m.Struck += (_, k) => { Sfx?.Play("hurt"); if (k == 1) Hud.Toast(Bindings.F("O louva-a-deus golpeou. Com a lâmina na mão, [parry] apara de frente.")); }; // T08c
     }
 
-    private ulong _deflectToastAt;
+    private ulong _deflectToastAt, _parryToastAt;
 
     /// <summary>The fresh prints the animals leave (T07).</summary>
     public FreshTracks Tracks { get; private set; } = null!;
@@ -894,6 +905,8 @@ public partial class PlainsGame : Node2D, IMapSource
             "pheasant" => Bindings.F($"{name} (Nv {who.Level}) abatido. [use] na carcaça: penas e carne."),
             "viper" => Bindings.F($"{name} (Nv {who.Level}) abatida. [use] na carcaça: pele e glândula de veneno."),
             "turtle" => Bindings.F($"{name} (Nv {who.Level}) abatida. [use] na carcaça: carne e casco."),
+            "grasshopper" => Bindings.F($"{name} (Nv {who.Level}) abatido. [use] na carcaça: quitina (com lâmina) e a pata serrilhada (à mão)."),
+            "mantis" => Bindings.F($"{name} (Nv {who.Level}) abatido! [use] na carcaça: quitina de jade e lâmina de jade."),
             _ => Bindings.F($"{name} (Nv {who.Level}) abatido. [use] na carcaça: pele e carne ([ki] esfola com Ki)."),
         });
         GainXp(xp, $"caça Nv {who.Level}");
@@ -1041,6 +1054,7 @@ public partial class PlainsGame : Node2D, IMapSource
         {
             "boar" => "carcaça de javali", "pheasant" => c.Rare ? "carcaça de Faisão Cauda-de-Fogo" : "carcaça de faisão",
             "viper" => c.Rare ? "carcaça de Víbora Jade" : "carcaça de víbora", "turtle" => c.Rare ? "carcaça de Tartaruga Musgo-Antigo" : "carcaça de tartaruga",
+            "grasshopper" => "carcaça de gafanhoto", "mantis" => "carcaça de Louva-a-Deus Jade",
             _ => "carcaça de coelho",
         },
         Turtle => "erva no casco",
@@ -1082,10 +1096,10 @@ public partial class PlainsGame : Node2D, IMapSource
         return best;
     }
 
-    private static string PartName(string part) => part switch { "hide" => "a pele", "meat" => "a carne", "feathers" => "as penas", "gland" => "a glândula de veneno", "shell" => "o casco", "herb" => "a erva", _ => "as presas" };
+    private static string PartName(string part) => part switch { "hide" => "a pele", "meat" => "a carne", "feathers" => "as penas", "gland" => "a glândula de veneno", "shell" => "o casco", "herb" => "a erva", "chitin" => "a quitina", "leg" => "a pata serrilhada", "jadeblade" => "a lâmina de jade", _ => "as presas" };
 
-    /// <summary>T08b: the parts that come off by hand (no blade needed): the pheasant's feathers, the turtle's shell and herb.</summary>
-    public static bool ByHand(string part) => part is "feathers" or "shell" or "herb";
+    /// <summary>T08b: the parts that come off by hand (no blade needed): the pheasant's feathers, the turtle's shell and herb; T08c: the grasshopper's leg and the mantis's blade.</summary>
+    public static bool ByHand(string part) => part is "feathers" or "shell" or "herb" or "leg" or "jadeblade";
 
     private void UpdatePrompt()
     {
@@ -1216,6 +1230,19 @@ public partial class PlainsGame : Node2D, IMapSource
             case "herb": // T08b: the Musgo-Antigo's herb, if it was not picked alive
                 AddItem("erva_agua");
                 Practice("erboristeria", c.CreatureId + "#erva");
+                break;
+            case "chitin": // T08c: the chitin, with a blade (Esfolar; the Extração does not exist yet)
+                AddItem(kind == "mantis" ? "quitina_jade" : "quitina_leve");
+                Practice("esfolar", c.CreatureId);
+                if (kind == "mantis") Hud.Toast("Quitina de Jade: leve e dura, guardada para mais adiante.", important: true);
+                break;
+            case "leg": // T08c: the serrated leg comes off by hand — an improvised blade (equip it from the bag)
+                AddItem("pata_serrilhada");
+                Hud.Toast(Bindings.F("Pata Serrilhada: uma lâmina improvisada. Equipe pela bolsa ([inventory])."));
+                break;
+            case "jadeblade": // T08c: the mantis's blade, by hand
+                AddItem("lamina_jade");
+                Hud.Toast("Lâmina de Jade: o braço do louva-a-deus, guardado para mais adiante.", important: true);
                 break;
             default:
             {

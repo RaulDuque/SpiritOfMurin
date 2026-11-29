@@ -17,6 +17,8 @@
     "viper_stone_chance": "T08b: chance de uma pedra quente com uma Víbora da Grama num ladrilho vazio da margem ou do capim a até 2,5 ladrilhos da margem (as Pedras do Riacho); sorteio próprio",
     "viper_min_start_tiles": "T08b: as víboras sorteadas ficam a pelo menos esta distância (ladrilhos) do lugar onde você acorda, para não haver veneno ao lado da clareira",
     "turtle_chance": "T08b: chance de uma Tartaruga de Riacho num ladrilho vazio da margem; sorteio próprio",
+    "grasshopper_chance": "T08c: chance de um tufo de capim alto com um Gafanhoto-Lâmina (ou, 5% das vezes, um Louva-a-Deus Jade) num ladrilho vazio do capim dos arbustos; sorteio próprio",
+    "grasshopper_min_start_tiles": "T08c: os gafanhotos sorteados ficam a pelo menos esta distância (ladrilhos) do lugar onde você acorda. Há também um garantido do outro lado dos Campos das Tocas",
     "pheasant_flock_chance": "T08a: chance de um bando de faisões num ladrilho de capim vazio a até 2 ladrilhos do capim com arbustos (Campos das Tocas); sorteio próprio, não muda o resto das sementes",
     "root_in_rooted": "chance de uma Raiz Amarga em cada terra revirada",
     "trail_*": "pegadas: chance de um animal longe do início deixar trilha, comprimento mínimo e máximo (tiles) e distância entre pegadas (px). O coelho e o javali garantidos sempre têm trilha saindo da clareira"
@@ -55,6 +57,8 @@
   "viper_stone_chance": 0.015,
   "viper_min_start_tiles": 8,
   "turtle_chance": 0.02,
+  "grasshopper_chance": 0.03,
+  "grasshopper_min_start_tiles": 9,
   "root_in_rooted": 0.8,
   "trail_chance": 0.6,
   "trail_min_tiles": 4.0,

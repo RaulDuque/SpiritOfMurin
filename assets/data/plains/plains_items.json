@@ -64,6 +64,9 @@
     "carapaca_rachada":   { "category": "material", "name": "Carapaça Rachada", "description": "O casco da tartaruga, solto à mão. Guardado para um escudo improvisado, mais adiante." },
     "casco_espiritual":   { "category": "material", "name": "Casco Espiritual", "description": "O casco da Musgo-Antigo, com as ervas do musgo ainda vivas. Material raro." },
     "erva_agua":          { "category": "material", "name": "Erva de Água", "description": "Erva espiritual do casco da Tartaruga Musgo-Antigo, colhida com calma ou da carcaça. Para preparos, mais adiante." },
+    "quitina_leve":       { "category": "material", "name": "Quitina Leve", "description": "Placa verde e leve do Gafanhoto-Lâmina. Guardada para armaduras leves; a Extração, quando existir, tira mais dela.", "onde": "Carcaça do Gafanhoto-Lâmina: E com uma lâmina na mão (conta para Esfolar). Os gafanhotos vivem nos tufos altos do capim dos arbustos e defendem o tufo nas horas quentes." },
+    "quitina_jade":       { "category": "material", "name": "Quitina de Jade", "description": "Placa verde-jade do raro Louva-a-Deus Jade: leve e dura. Material raro, guardado para mais adiante.", "onde": "Carcaça do Louva-a-Deus Jade (1 em 20 tufos de gafanhoto): E com uma lâmina na mão (conta para Esfolar)." },
+    "lamina_jade":        { "category": "material", "name": "Lâmina de Jade", "description": "O braço serrilhado do Louva-a-Deus Jade. Guardado para uma arma, mais adiante.", "onde": "Carcaça do Louva-a-Deus Jade: E à mão, depois da quitina." },
     "trouxa_viajante":    { "category": "material", "name": "Trouxa de Viajante", "description": "Uma trouxa de linho amarrada, esquecida sob o pinheiro da margem (T18). Ao pegar, o que tem dentro vai para a bolsa." }
   },
   "recipes": [

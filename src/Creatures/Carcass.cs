@@ -44,6 +44,16 @@ public partial class Carcass : Node2D
             Elements.TartarugaArt.Draw(this, new Elements.TartarugaPose { Fase = Elements.TartarugaFase.Morta, Lado = 1, MusgoAntigo = Rare, Casco = TurtleSettings.Current.Shell.ToCasco() });
             return;
         }
+        if (Kind == "grasshopper") // T08c: on its back, legs up
+        {
+            Elements.GafanhotoArt.Draw(this, new Elements.GafanhotoPose { Fase = Elements.GafanhotoFase.Morto, Lado = 1, Forma = GrasshopperSettings.Current.Shape.ToForma() });
+            return;
+        }
+        if (Kind == "mantis") // T08c: lying on its side
+        {
+            Elements.LouvaDeusArt.Draw(this, new Elements.LouvaPose { Fase = Elements.LouvaFase.Morto, Lado = 1, Forma = GrasshopperSettings.Current.MantisShape.ToForma() });
+            return;
+        }
         if (Kind == "pheasant")
         {
             // a pheasant on its side, wings loose, a few feathers around (T08a)

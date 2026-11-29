@@ -14,7 +14,7 @@
   "xp_growth": 1.5,
   "points_per_level": 2,
   "xp": {
-    "hunt_per_level": { "rabbit": 6, "boar": 9, "pheasant": 5, "viper": 7, "turtle": 4 },
+    "hunt_per_level": { "rabbit": 6, "boar": 9, "pheasant": 5, "viper": 7, "turtle": 4, "grasshopper": 6, "mantis": 12 },
     "first_craft": 5,
     "trail_examined": 3,
     "herb_harvested": 1,
@@ -76,7 +76,9 @@
     "boar":   { "name": "Javali da Mata",  "temper": "Territorial", "min_level": 3, "max_level": 5, "hearing_per_level": 0.0,  "speed_per_level": 0.06, "health_per_level": 1, "damage_per_level": 0.5 },
     "pheasant": { "name": "Faisão", "temper": "Assustadiço", "min_level": 1, "max_level": 3, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 },
     "viper": { "name": "Víbora da Grama", "temper": "Territorial", "min_level": 2, "max_level": 4, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 },
-    "turtle": { "name": "Tartaruga de Riacho", "temper": "Pacífica", "min_level": 1, "max_level": 3, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 }
+    "turtle": { "name": "Tartaruga de Riacho", "temper": "Pacífica", "min_level": 1, "max_level": 3, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 },
+    "grasshopper": { "name": "Gafanhoto-Lâmina", "temper": "Territorial", "min_level": 2, "max_level": 4, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 },
+    "mantis": { "name": "Louva-a-Deus Jade", "temper": "Defensivo", "min_level": 3, "max_level": 4, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 }
   },
   "secondary": { "rabbit": "tendao", "boar": "tendao", "herb": "extra", "flint": "extra" }
 }

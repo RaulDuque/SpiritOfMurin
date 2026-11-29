@@ -11,7 +11,7 @@ public enum TileKind { Grass, Bank, Water, Ford, BushGrass, Mud }
 public enum Habitat { Grass, Bank, Water, Bushes, Mud }
 
 /// <summary>The kinds of generated objects.</summary>
-public enum FeatureKind { Flint, Branch, Pine, Boulder, Bush, Burrow, Rooted, Herb, Root, Boar, Track, Campfire, MeditationMat, CoinPouch, Bamboo, Bundle, PheasantFlock, ViperStone, Turtle }
+public enum FeatureKind { Flint, Branch, Pine, Boulder, Bush, Burrow, Rooted, Herb, Root, Boar, Track, Campfire, MeditationMat, CoinPouch, Bamboo, Bundle, PheasantFlock, ViperStone, Turtle, Grasshopper }
 
 /// <summary>
 /// One generated object. <see cref="Id"/> is stable for a seed: the same kind on the same tile
@@ -220,6 +220,10 @@ public sealed class PlainsGenerator
         Force(b.X + 1, b.Y - 2, FeatureKind.Bush, new Vector2(16, 26));
         Force(b.X - 3, b.Y + 2, FeatureKind.Boulder, new Vector2(10, 26));
         Force(b.X - 3, b.Y + 2, FeatureKind.Herb, new Vector2(26, 28));
+        // T08c: a tuft with its Gafanhoto-Lâmina on the far side of the Campos das Tocas, away from the clearing (one new fixed tile)
+        var gh = GrasshopperTile(b);
+        Force(gh.X, gh.Y, FeatureKind.Grasshopper, new Vector2(16, 22));
+        GuaranteedGrasshopper = gh;
         var m = new Vector2I(Mathf.RoundToInt(MudAnchor.X), Mathf.RoundToInt(MudAnchor.Y));
         Force(m.X, m.Y, FeatureKind.Boar, mid);
         Force(m.X + 2, m.Y + 1, FeatureKind.Rooted, mid);
@@ -227,6 +231,26 @@ public sealed class PlainsGenerator
         Force(m.X - 2, m.Y + 2, FeatureKind.Rooted, mid);
         Force(m.X - 2, m.Y + 2, FeatureKind.Root, new Vector2(12, 22));
         Force(m.X + 1, m.Y - 2, FeatureKind.Rooted, mid);
+    }
+
+    /// <summary>
+    /// T08c: the guaranteed grasshopper's tile: 4 tiles past the bushes' anchor, on the line from the waking spot (the far
+    /// side of the Campos das Tocas), moved one tile along until it is free of the start's other fixed places.
+    /// </summary>
+    public Vector2I GrasshopperTile(Vector2I bushAnchor) => FreeTileAlong(bushAnchor);
+
+    /// <summary>T08c: the tile of the guaranteed grasshopper's tuft (the campaign's natural way to meet one).</summary>
+    public Vector2I GuaranteedGrasshopper { get; private set; }
+
+    private Vector2I FreeTileAlong(Vector2I bushAnchor)
+    {
+        Vector2 dir = new Vector2(bushAnchor.X, bushAnchor.Y).Normalized();
+        for (int k = 4; k < 9; k++)
+        {
+            var t = new Vector2I(bushAnchor.X + Mathf.RoundToInt(dir.X * k), bushAnchor.Y + Mathf.RoundToInt(dir.Y * k));
+            if (!_forced.ContainsKey(t) && !_stampTiles.ContainsKey(t)) return t;
+        }
+        return new Vector2I(bushAnchor.X + Mathf.RoundToInt(dir.X * 9), bushAnchor.Y + Mathf.RoundToInt(dir.Y * 9));
     }
 
     private static string Short(FeatureKind k) => k.ToString().ToLowerInvariant();
@@ -273,6 +297,9 @@ public sealed class PlainsGenerator
             // T08b: a turtle on the wet bank
             else if (tile == TileKind.Bank && Rand01(tx, ty, 63) < Settings.TurtleChance)
                 yield return new Feature($"turtle@{tx},{ty}", FeatureKind.Turtle, new Vector2I(tx, ty), origin + new Vector2(16, 20), variation);
+            // T08c: a tuft of tall grass with its Gafanhoto-Lâmina, in the bushes' tall grass, away from the waking spot
+            else if (tile == TileKind.BushGrass && StartDistance(tx, ty) >= Settings.GrasshopperMinStartTiles && Rand01(tx, ty, 64) < Settings.GrasshopperChance)
+                yield return new Feature($"grasshopper@{tx},{ty}", FeatureKind.Grasshopper, new Vector2I(tx, ty), origin + new Vector2(16, 22), variation);
             yield break;
         }
         var pos = origin + new Vector2(6 + Rand01(tx, ty, 11) * 14, 14 + Rand01(tx, ty, 12) * 14);
