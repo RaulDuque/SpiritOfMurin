@@ -65,12 +65,12 @@ public partial class FreshTracks : Node
     {
         foreach (var n in GetTree().GetNodesInGroup("creatures"))
         {
-            if (n is not (Rabbit or Boar) || n is not IHittable h || !h.CanBeHit) continue;
+            if (n is not (Rabbit or Boar or Fox) || n is not IHittable h || !h.CanBeHit) continue;
             if (n is Rabbit r && !r.Brain.Visible) continue;
             var body = (Node2D)n;
             bool hoof = n is Boar;
             if (!_steppers.TryGetValue(h.CreatureId, out var st))
-                _steppers[h.CreatureId] = st = new TrackStepper(hoof ? Settings.TrackSpacingBoar : Settings.TrackSpacingRabbit);
+                _steppers[h.CreatureId] = st = new TrackStepper(hoof ? Settings.TrackSpacingBoar : n is Fox ? Settings.TrackSpacingFox : Settings.TrackSpacingRabbit);
             if (st.Step(body.GlobalPosition) is not { } step) continue;
             Leave(h.CreatureId, st.Count, step.At, step.Dir);
         }

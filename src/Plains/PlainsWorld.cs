@@ -211,6 +211,7 @@ public partial class PlainsWorld : Node2D
         "turtle" => new() { "meat", "shell" }, // T08b: Carne de Tartaruga and the shell (by hand)
         "grasshopper" => new() { "chitin", "leg" }, // T08c: Quitina Leve (Esfolar) and the Pata Serrilhada (by hand)
         "mantis" => new() { "chitin", "jadeblade" }, // T08c: Quitina de Jade (Esfolar) and the Lâmina de Jade (by hand)
+        "fox" => new() { "hide", "meat", "teeth", "tail" }, // T08d: Pele de Raposa (Esfolar, by grade), Carne de Raposa (Preparo), Dentes and Cauda
         "boar" => PartsOf(true),
         _ => PartsOf(false),
     };
@@ -257,6 +258,8 @@ public partial class PlainsWorld : Node2D
                 return new ViperNest { PlaceId = f.Id, World = this, Target = Player, Position = f.Position, Name = Safe(f.Id) };
             case FeatureKind.Turtle: // T08b: a turtle on the wet bank
                 return MakeTurtle(f);
+            case FeatureKind.Fox: // T08d: a Raposa Ruiva's den on the edge of the bushes
+                return MakeFox(f);
             case FeatureKind.Grasshopper: // T08c: a tuft of tall grass with its Gafanhoto-Lâmina (or, rarely, a Louva-a-Deus Jade)
                 return new GrasshopperTuft { PlaceId = f.Id, World = this, Target = Player, Position = f.Position, Name = Safe(f.Id) };
             case FeatureKind.Burrow:
@@ -305,6 +308,22 @@ public partial class PlainsWorld : Node2D
         return t;
     }
 
+    // T08d: the fox of a den (or its carcass): the Raposa Prateada is drawn per individual (the den's id)
+    private Node? MakeFox(Feature f)
+    {
+        string id = $"fox@{f.Tile.X},{f.Tile.Y}";
+        bool rare = FoxBrain.IsRare(FoxSettings.Current, Gen.Seed, id);
+        if (State.CarcassAt(id) is { } at)
+        {
+            var parts = PartsOf("fox").FindAll(p => !State.IsPartTaken(id, p));
+            return parts.Count == 0 ? null : new Carcass { CreatureId = id, Kind = "fox", Rare = rare, Parts = parts, Position = at, Name = Safe(id) + "_carcass" };
+        }
+        var fox = new Fox { CreatureId = id, World = this, Target = Player, HomeAt = f.Position, Rare = rare, Level = LevelOf("fox", id), Position = f.Position, Name = Safe(id) };
+        fox.Died += OnDied;
+        CreatureSpawned?.Invoke(fox);
+        return fox;
+    }
+
     /// <summary>An animal the world did not spawn itself fell (a pheasant of a flock, T08a): the same carcass, state and event as any other.</summary>
     public void Fell(IHittable who, Vector2 at) => OnDied(who, at);
 
@@ -313,7 +332,7 @@ public partial class PlainsWorld : Node2D
         State.MarkDead(who.CreatureId, at);
         var node = (Node2D)who;
         bool boar = who is Boar;
-        bool rare = who is Pheasant { Rare: true } or Viper { Rare: true } or Turtle { Rare: true } or Mantis;
+        bool rare = who is Pheasant { Rare: true } or Viper { Rare: true } or Turtle { Rare: true } or Mantis or Fox { Rare: true };
         var parts = PartsOf(who.Kind, rare).FindAll(p => !State.IsPartTaken(who.CreatureId, p)); // T08b: a herb picked alive stays picked
         var carcass = new Carcass { CreatureId = who.CreatureId, IsBoar = boar, Kind = who.Kind, Rare = rare, Parts = parts, Position = at, Name = Safe(who.CreatureId) + "_carcass" };
         if (who is Pheasant { Flock: { } flock }) flock.Own(carcass); // it goes with its flock when the block unloads

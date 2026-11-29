@@ -19,6 +19,8 @@ public sealed class FaunaSettings
     public float TrackSpacingRabbit { get; set; } = 14;
     /// <summary>Px between a boar's fresh prints.</summary>
     public float TrackSpacingBoar { get; set; } = 20;
+    /// <summary>T08d: px between a fox's fresh prints.</summary>
+    public float TrackSpacingFox { get; set; } = 16;
     /// <summary>Most fresh prints at once.</summary>
     public int TrackMax { get; set; } = 220;
     /// <summary>Full width (degrees) of the direction hint per Rastreamento grade 0-3.</summary>

@@ -104,6 +104,12 @@ public sealed class PlainsGenSettings
     public float GrasshopperChance { get; set; }
     /// <summary>T08c: the drawn grasshoppers keep at least this many tiles from the waking spot.</summary>
     public float GrasshopperMinStartTiles { get; set; } = 9;
+    /// <summary>T08d: chance of a fox's den on an open grass tile beside the bushes (its own roll).</summary>
+    public float FoxChance { get; set; }
+    /// <summary>T08d: two dens are never closer than this (tiles): the limit of foxes near each other.</summary>
+    public float FoxSpacingTiles { get; set; } = 10;
+    /// <summary>T08d: the drawn dens keep at least this many tiles from the waking spot.</summary>
+    public float FoxMinStartTiles { get; set; } = 10;
     /// <summary>Chance of a Raiz Amarga in each rooted patch.</summary>
     public float RootInRooted { get; set; } = 0.8f;
     /// <summary>Chance that an animal away from the start leaves a trail of prints.</summary>

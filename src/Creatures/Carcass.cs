@@ -44,6 +44,12 @@ public partial class Carcass : Node2D
             Elements.TartarugaArt.Draw(this, new Elements.TartarugaPose { Fase = Elements.TartarugaFase.Morta, Lado = 1, MusgoAntigo = Rare, Casco = TurtleSettings.Current.Shell.ToCasco() });
             return;
         }
+        if (Kind == "fox") // T08d: on its side, the tail out
+        {
+            R(-8, -1, 16, 2, new Color(Blood, 0.45f));
+            Elements.RaposaArt.Draw(this, new Elements.RaposaPose { Fase = Elements.RaposaFase.Morta, Lado = 1, Prateada = Rare, Forma = FoxSettings.Current.Shape.ToForma() });
+            return;
+        }
         if (Kind == "grasshopper") // T08c: on its back, legs up
         {
             Elements.GafanhotoArt.Draw(this, new Elements.GafanhotoPose { Fase = Elements.GafanhotoFase.Morto, Lado = 1, Forma = GrasshopperSettings.Current.Shape.ToForma() });

@@ -103,7 +103,18 @@ public partial class Rabbit : CharacterBody2D, IHittable
         _time += dt; _hitFlash = Mathf.Max(0, _hitFlash - dt); _dive = Mathf.Max(0, _dive - dt);
         if (Brain.State == RabbitState.Dead) return;
         Vector2 player = Target?.GlobalPosition ?? new Vector2(1e6f, 1e6f);
-        Velocity = Brain.Update(dt, GlobalPosition, player, HearRadius);
+        // T08d: a hunting fox is a threat too — it hears a stalking fox only very close, a running one from far; the
+        // nearest threat (by how far inside its hearing it is) is the one it runs from, the same way it runs from you
+        var (threat, hear) = (player, HearRadius);
+        float best = HearRadius > 0 ? GlobalPosition.DistanceTo(player) / HearRadius : float.MaxValue;
+        foreach (var n in GetTree().GetNodesInGroup("foxes"))
+        {
+            if (n is not Fox f || !f.Brain.Hunting) continue;
+            float r = f.Brain.State == FoxState.Stalk ? FoxSettings.Current.RabbitHearStalk : FoxSettings.Current.RabbitHearChase;
+            float k = GlobalPosition.DistanceTo(f.GlobalPosition) / Mathf.Max(1, r);
+            if (k < best) { best = k; threat = f.GlobalPosition; hear = r; }
+        }
+        Velocity = Brain.Update(dt, GlobalPosition, threat, hear);
         MoveAndSlide();
         // into the burrow: a short dive instead of vanishing (T07)
         if (_wasVisible && !Brain.Visible && Brain.State == RabbitState.Hidden) { _dive = FaunaSettings.Current.RabbitDiveSeconds; Dived = true; }
@@ -120,6 +131,17 @@ public partial class Rabbit : CharacterBody2D, IHittable
         if (r == HitResult.Killed) Died?.Invoke(this, GlobalPosition);
         else if (r == HitResult.Damaged) _hitFlash = 0.2f;
         return r;
+    }
+
+    /// <summary>T08d: true when a fox caught it (no hunting XP for the player; its carcass is the one chance to take its parts).</summary>
+    public bool CaughtByFox { get; private set; }
+
+    /// <summary>T08d: a fox reached it in the open: it dies once (the world keeps it dead and leaves one carcass). False when it was already safe in its burrow or dead.</summary>
+    public bool CatchByFox()
+    {
+        if (!Brain.Visible) return false;
+        CaughtByFox = true;
+        return ReceiveHit(1000) == HitResult.Killed;
     }
 
     /// <inheritdoc />

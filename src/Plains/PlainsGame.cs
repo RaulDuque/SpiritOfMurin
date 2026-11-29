@@ -848,6 +848,7 @@ public partial class PlainsGame : Node2D, IMapSource
         if (n is Viper v) v.Bit += OnViperBit; // T08b: the venom
         if (n is Turtle t) t.Deflected += OnShellDeflected; // T08b: the closed shell
         if (n is Grasshopper g) g.Landed += _ => { Sfx?.Play("hurt"); Hud.Toast("O gafanhoto pousou em cima de você! Saia da linha quando as lâminas brilharem."); }; // T08c
+        if (n is Fox fx) fx.Caught += (f, _) => { if (f.GlobalPosition.DistanceTo(Player.GlobalPosition) < 360) Hud.Toast("A raposa pegou o coelho."); }; // T08d
         if (n is Mantis m) m.Struck += (_, k) => { Sfx?.Play("hurt"); if (k == 1) Hud.Toast(Bindings.F("O louva-a-deus golpeou. Com a lâmina na mão, [parry] apara de frente.")); }; // T08c
     }
 
@@ -898,6 +899,7 @@ public partial class PlainsGame : Node2D, IMapSource
     private void OnCreatureDied(IHittable who, Vector2 at)
     {
         if (Focused == who) Focused = null;
+        if (who is Rabbit { CaughtByFox: true }) return; // T08d: a fox's catch — no hunting XP; its carcass stays for whoever comes
         int xp = HarvestRules.HuntXp(Data, who.Kind, who.Level, Stats.Level);
         string name = Data.Creatures.TryGetValue(who.Kind, out var c) ? c.Name : who.Kind;
         Hud.Toast(who.Kind switch
@@ -907,6 +909,7 @@ public partial class PlainsGame : Node2D, IMapSource
             "turtle" => Bindings.F($"{name} (Nv {who.Level}) abatida. [use] na carcaça: carne e casco."),
             "grasshopper" => Bindings.F($"{name} (Nv {who.Level}) abatido. [use] na carcaça: quitina (com lâmina) e a pata serrilhada (à mão)."),
             "mantis" => Bindings.F($"{name} (Nv {who.Level}) abatido! [use] na carcaça: quitina de jade e lâmina de jade."),
+            "fox" => Bindings.F($"{(who is Fox { Rare: true } ? "Raposa Prateada" : name)} (Nv {who.Level}) abatida. [use] na carcaça: pele, carne, dentes e cauda."),
             _ => Bindings.F($"{name} (Nv {who.Level}) abatido. [use] na carcaça: pele e carne ([ki] esfola com Ki)."),
         });
         GainXp(xp, $"caça Nv {who.Level}");
@@ -1004,7 +1007,7 @@ public partial class PlainsGame : Node2D, IMapSource
     public string Describe(IHittable h)
     {
         var c = Data.Creatures.TryGetValue(h.Kind, out var d) ? d : new CreatureDef { Name = h.Kind };
-        return $"{c.Name} · Nv {h.Level} · {c.Temper}";
+        return $"{(h is Fox { Rare: true } ? "Raposa Prateada" : c.Name)} · Nv {h.Level} · {c.Temper}";
     }
 
     private void UpdateFocus()
@@ -1055,6 +1058,7 @@ public partial class PlainsGame : Node2D, IMapSource
             "boar" => "carcaça de javali", "pheasant" => c.Rare ? "carcaça de Faisão Cauda-de-Fogo" : "carcaça de faisão",
             "viper" => c.Rare ? "carcaça de Víbora Jade" : "carcaça de víbora", "turtle" => c.Rare ? "carcaça de Tartaruga Musgo-Antigo" : "carcaça de tartaruga",
             "grasshopper" => "carcaça de gafanhoto", "mantis" => "carcaça de Louva-a-Deus Jade",
+            "fox" => c.Rare ? "carcaça de Raposa Prateada" : "carcaça de raposa",
             _ => "carcaça de coelho",
         },
         Turtle => "erva no casco",
@@ -1096,10 +1100,10 @@ public partial class PlainsGame : Node2D, IMapSource
         return best;
     }
 
-    private static string PartName(string part) => part switch { "hide" => "a pele", "meat" => "a carne", "feathers" => "as penas", "gland" => "a glândula de veneno", "shell" => "o casco", "herb" => "a erva", "chitin" => "a quitina", "leg" => "a pata serrilhada", "jadeblade" => "a lâmina de jade", _ => "as presas" };
+    private static string PartName(string part) => part switch { "hide" => "a pele", "meat" => "a carne", "feathers" => "as penas", "gland" => "a glândula de veneno", "shell" => "o casco", "herb" => "a erva", "chitin" => "a quitina", "leg" => "a pata serrilhada", "jadeblade" => "a lâmina de jade", "teeth" => "os dentes", "tail" => "a cauda", _ => "as presas" };
 
     /// <summary>T08b: the parts that come off by hand (no blade needed): the pheasant's feathers, the turtle's shell and herb; T08c: the grasshopper's leg and the mantis's blade.</summary>
-    public static bool ByHand(string part) => part is "feathers" or "shell" or "herb" or "leg" or "jadeblade";
+    public static bool ByHand(string part) => part is "feathers" or "shell" or "herb" or "leg" or "jadeblade" or "tail";
 
     private void UpdatePrompt()
     {
@@ -1195,7 +1199,7 @@ public partial class PlainsGame : Node2D, IMapSource
                 int g = Skills.Grade("esfolar");
                 if (withKi && g < 1) Hud.Toast("Esfolar Bruto: ainda não sabe guiar o Ki pela lâmina (precisa de Iniciante).");
                 else if (withKi && Ki < Data.Base.KiPreserveCost) Hud.Toast($"Ki insuficiente ({Data.Base.KiPreserveCost:0} para preservar).");
-                var h = HarvestRules.Skin(Data, kind, g, withKi, Ki);
+                var h = HarvestRules.Skin(Data, kind == "fox" && c.Rare ? "fox_silver" : kind, g, withKi, Ki); // T08d: the Prateada's coat
                 Ki -= h.KiSpent;
                 if (h.KiSpent > 0) Hud.Toast($"Um fio de Ki guia a lâmina (−{h.KiSpent:0} Ki): o material sai um grau acima.");
                 AddItem(h.Item);
@@ -1205,7 +1209,7 @@ public partial class PlainsGame : Node2D, IMapSource
             case "meat":
             {
                 int n = HarvestRules.MeatCount(Data, Skills.Grade("preparo"));
-                AddItem(kind switch { "boar" => "carne_rija", "pheasant" => "carne_ave", "turtle" => "carne_tartaruga", _ => "carne_macia" }, n);
+                AddItem(kind switch { "boar" => "carne_rija", "pheasant" => "carne_ave", "turtle" => "carne_tartaruga", "fox" => "carne_raposa", _ => "carne_macia" }, n);
                 if (Data.Secondary.TryGetValue(kind, out var sec) && HarvestRules.HasSecondary(SeedInUse, c.CreatureId, Stats.SecondaryChance))
                 { Hud.Toast("Sorte: um tendão inteiro."); AddItem(sec); }
                 Practice("preparo", c.CreatureId);
@@ -1239,6 +1243,14 @@ public partial class PlainsGame : Node2D, IMapSource
             case "leg": // T08c: the serrated leg comes off by hand — an improvised blade (equip it from the bag)
                 AddItem("pata_serrilhada");
                 Hud.Toast(Bindings.F("Pata Serrilhada: uma lâmina improvisada. Equipe pela bolsa ([inventory])."));
+                break;
+            case "teeth": // T08d: the fox's teeth, with a blade (Preparo de Caça)
+                AddItem("dentes_raposa");
+                Practice("preparo", c.CreatureId + "#dentes");
+                break;
+            case "tail": // T08d: the fox's tail, by hand
+                AddItem(c.Rare ? "cauda_raposa_prateada" : "cauda_raposa");
+                if (c.Rare) Hud.Toast("Cauda de Raposa Prateada: escura, de ponta branca. Rara.", important: true);
                 break;
             case "jadeblade": // T08c: the mantis's blade, by hand
                 AddItem("lamina_jade");
@@ -1275,9 +1287,19 @@ public partial class PlainsGame : Node2D, IMapSource
         LastTrackSector = sector; LastTrackPrint = t;
         World.Objects.AddChild(new TrackHint { Sector = sector, Life = FaunaSettings.Current.TrackHintSeconds, GlobalPosition = t.GlobalPosition });
         string age = t.Fresh ? (t.Age < 20 ? " Frescas: o animal passou agora há pouco." : $" Deixadas há uns {Mathf.RoundToInt(t.Age / 10f) * 10} segundos.") : "";
-        string text = $"{(boar ? "Pegadas de casco, fundas" : "Pegadas pequenas, de coelho")}.{age} Levam {TrackingRules.Words(sector, g)}.";
+        bool fox = t.FoxPaw; // T08d
+        string kindName = boar ? "javali" : fox ? "raposa" : "coelho", kindId = boar ? "boar" : fox ? "fox" : "rabbit";
+        string first = boar ? "Pegadas de casco, fundas" : fox ? "Pegadas de raposa: quatro dedos e uma almofada, uma atrás da outra, em linha" : "Pegadas pequenas, de coelho";
+        string text = $"{first}.{age} Levam {TrackingRules.Words(sector, g)}.";
         if (g >= 1) text += $" O rastro termina a uns {Mathf.RoundToInt(at.DistanceTo(t.GlobalPosition) / 32f)} passos.";
-        if (g >= 2) text += $" Pela marca: {(boar ? "javali" : "coelho")} de Nv {World.LevelOf(boar ? "boar" : "rabbit", t.CreatureId)}.";
+        if (g >= 2) text += $" Pela marca: {kindName} de Nv {World.LevelOf(kindId, t.CreatureId)}.";
+        // Adepto: a fox's trail that runs over a rabbit's says it was hunting; Mestre: and whether it got the rabbit
+        if (fox && g >= 2 && target is Fox fx)
+        {
+            if (fx.Brain.PreyId.Length > 0) text += " Ela segue um coelho agora.";
+            else if (g >= 3 && fx.Brain.Outcomes["caught"] > 0) text += " Ela já pegou um coelho por aqui.";
+            else if (g >= 3 && fx.Brain.Outcomes["burrow"] > 0) text += " Um coelho escapou dela pela toca.";
+        }
         if (World.State.CarcassAt(t.CreatureId) != null) text += " (O animal já foi caçado.)";
         Hud.Toast(text);
         AddClue("rastro-" + t.TrailId, text, t.GlobalPosition, t.GlobalPosition + t.Dir * 200);

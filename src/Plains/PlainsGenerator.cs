@@ -11,7 +11,7 @@ public enum TileKind { Grass, Bank, Water, Ford, BushGrass, Mud }
 public enum Habitat { Grass, Bank, Water, Bushes, Mud }
 
 /// <summary>The kinds of generated objects.</summary>
-public enum FeatureKind { Flint, Branch, Pine, Boulder, Bush, Burrow, Rooted, Herb, Root, Boar, Track, Campfire, MeditationMat, CoinPouch, Bamboo, Bundle, PheasantFlock, ViperStone, Turtle, Grasshopper }
+public enum FeatureKind { Flint, Branch, Pine, Boulder, Bush, Burrow, Rooted, Herb, Root, Boar, Track, Campfire, MeditationMat, CoinPouch, Bamboo, Bundle, PheasantFlock, ViperStone, Turtle, Grasshopper, Fox }
 
 /// <summary>
 /// One generated object. <see cref="Id"/> is stable for a seed: the same kind on the same tile
@@ -224,6 +224,14 @@ public sealed class PlainsGenerator
         var gh = GrasshopperTile(b);
         Force(gh.X, gh.Y, FeatureKind.Grasshopper, new Vector2(16, 22));
         GuaranteedGrasshopper = gh;
+        // T08d: a fox's den between the two bushes of the Campos das Tocas, and the burrow of the rabbit it hunts a few
+        // tiles out (the start's own burrows are spared): new fixed tiles, free of the other guaranteed places
+        var den = FirstFree(new Vector2I(b.X - 1, b.Y - 2), new Vector2I(b.X - 1, b.Y - 1), new Vector2I(b.X, b.Y - 3), new Vector2I(b.X - 2, b.Y - 3));
+        Force(den.X, den.Y, FeatureKind.Fox, new Vector2(16, 22));
+        GuaranteedFox = den;
+        var prey = FirstFree(new Vector2I(den.X, den.Y - 4), new Vector2I(den.X + 3, den.Y - 4), new Vector2I(den.X - 3, den.Y - 4), new Vector2I(den.X - 4, den.Y));
+        Force(prey.X, prey.Y, FeatureKind.Burrow, mid);
+        FoxBurrowTile = prey;
         var m = new Vector2I(Mathf.RoundToInt(MudAnchor.X), Mathf.RoundToInt(MudAnchor.Y));
         Force(m.X, m.Y, FeatureKind.Boar, mid);
         Force(m.X + 2, m.Y + 1, FeatureKind.Rooted, mid);
@@ -241,6 +249,43 @@ public sealed class PlainsGenerator
 
     /// <summary>T08c: the tile of the guaranteed grasshopper's tuft (the campaign's natural way to meet one).</summary>
     public Vector2I GuaranteedGrasshopper { get; private set; }
+
+    /// <summary>T08d: the guaranteed fox's den (between the two bushes of the Campos das Tocas).</summary>
+    public Vector2I GuaranteedFox { get; private set; }
+
+    /// <summary>T08d: the burrow placed for the guaranteed fox to hunt (the start's other burrows are spared).</summary>
+    public Vector2I FoxBurrowTile { get; private set; }
+
+    // the first tile of the list not taken by another fixed place
+    private Vector2I FirstFree(params Vector2I[] tiles)
+    {
+        foreach (var t in tiles) if (!_forced.ContainsKey(t) && !_stampTiles.ContainsKey(t)) return t;
+        return tiles[^1] + new Vector2I(0, -1);
+    }
+
+    /// <summary>
+    /// T08d: a fox's den on this tile? Open grass beside the bushes (the edge of the Campos das Tocas), far enough from the
+    /// start, its own roll (<c>fox_chance</c>) — and the strongest such tile within <c>fox_spacing_tiles</c>, so foxes stay
+    /// few and apart (the same answer from any block: it only reads the seed).
+    /// </summary>
+    public bool IsFoxDen(int tx, int ty)
+    {
+        if (!FoxCandidate(tx, ty)) return false;
+        int r = Mathf.Max(1, Mathf.RoundToInt(Settings.FoxSpacingTiles));
+        float mine = Rand01(tx, ty, 66);
+        for (int dy = -r; dy <= r; dy++)
+            for (int dx = -r; dx <= r; dx++)
+            {
+                if (dx == 0 && dy == 0 || !FoxCandidate(tx + dx, ty + dy)) continue;
+                float theirs = Rand01(tx + dx, ty + dy, 66);
+                if (theirs > mine || theirs == mine && (dx > 0 || dx == 0 && dy > 0)) return false;
+            }
+        return true;
+    }
+
+    private bool FoxCandidate(int tx, int ty) =>
+        Rand01(tx, ty, 65) < Settings.FoxChance && !_forced.ContainsKey(new Vector2I(tx, ty)) && TileAt(tx, ty) == TileKind.Grass
+        && StartDistance(tx, ty) >= Settings.FoxMinStartTiles && NearBushes(tx, ty);
 
     private Vector2I FreeTileAlong(Vector2I bushAnchor)
     {
@@ -300,6 +345,9 @@ public sealed class PlainsGenerator
             // T08c: a tuft of tall grass with its Gafanhoto-Lâmina, in the bushes' tall grass, away from the waking spot
             else if (tile == TileKind.BushGrass && StartDistance(tx, ty) >= Settings.GrasshopperMinStartTiles && Rand01(tx, ty, 64) < Settings.GrasshopperChance)
                 yield return new Feature($"grasshopper@{tx},{ty}", FeatureKind.Grasshopper, new Vector2I(tx, ty), origin + new Vector2(16, 22), variation);
+            // T08d: a fox's den on the edge between the open grass, the burrows and the bushes (few and apart)
+            else if (IsFoxDen(tx, ty))
+                yield return new Feature($"fox@{tx},{ty}", FeatureKind.Fox, new Vector2I(tx, ty), origin + new Vector2(16, 22), variation);
             yield break;
         }
         var pos = origin + new Vector2(6 + Rand01(tx, ty, 11) * 14, 14 + Rand01(tx, ty, 12) * 14);
