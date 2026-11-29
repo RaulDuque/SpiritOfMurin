@@ -107,6 +107,22 @@ public static class Suites
                 ("persiste2", "T08b: Continuar traz a carcaça sem duplicar partes e o veneno que restava (rode depois de 'persiste')."),
                 ("oldsave", "T08b: a jornada de antes do Ki carrega, sem veneno, e o mundo tem a víbora e a tartaruga do riacho.") })
                 l.Add(new("Víbora e tartaruga (T08b)", $"{ph}, semente {s}", riacho, new[] { $"--phase={ph}", $"--seed={s}", "--prefs=user://teste_riacho_prefs.json" }, About: about));
+        const string insetos = "res://tests/integration/InsetosCheck.tscn";
+        foreach (int s in seeds)
+            foreach (var (ph, about) in new[] {
+                ("habitat", "T08c: tufos com gafanhoto no capim dos arbustos, longe da clareira, e um garantido além dos Campos das Tocas; a clareira e os encontros anteriores continuam lá."),
+                ("gafanhoto", "T08c: andando, ele dobra as patas a ~72 px; o ponto fixa depois de 70% do aviso (brilho); a sombra segue a linha do salto; o pouso acerta uma vez quem ficou na linha. Assistência desligada."),
+                ("erra", "T08c: sair da linha depois de fixado o ponto faz o pouso errar; ele cai de lado (a abertura) e o contra-ataque entra. Cada corte registra o alvo, o atingido, a distância e a direção."),
+                ("diagonal", "T08c: a mesma leitura chegando na diagonal do jogo e saindo pela outra diagonal."),
+                ("volta", "T08c: depois de um salto, saindo do território, ele volta ao tufo em saltinhos."),
+                ("louva", "T08c: Louva-a-Deus Jade real (tufo raro): guarda, preparo, 1º golpe com contato próprio, pausa de 0,6 s, 2º golpe com contato próprio, abertura (o corte entra)."),
+                ("aparo", "T08c: o Aparo (U) na hora segura os dois golpes (sem perder Vida, empurra meio passo, abertura mais longa); cedo demais não segura e gasta vigor; um passo na pausa esquiva o 2º."),
+                ("coleta", "T08c: carcaça do gafanhoto: Quitina Leve com lâmina (Esfolar) e Pata Serrilhada à mão, uma vez cada; junto de uma erva, o E oferece as duas; a pata vai para a mão como lâmina."),
+                ("raro", "T08c: 5% por indivíduo, fixo; o tufo raro sempre vira o louva-a-deus; a carcaça dá a Quitina de Jade e a Lâmina de Jade."),
+                ("persiste", "T08c: sair do bloco e voltar mantém a carcaça só com o que não foi tirado e o raro continua raro; grava a jornada."),
+                ("persiste2", "T08c: Continuar traz a carcaça sem duplicar e o mesmo raro (rode depois de 'persiste')."),
+                ("oldsave", "T08c: a jornada de antes do Ki carrega, com os tufos e os insetos, e com a tecla do Aparo.") })
+                l.Add(new("Gafanhoto e louva-a-deus (T08c)", $"{ph}, semente {s}", insetos, new[] { $"--phase={ph}", $"--seed={s}", "--prefs=user://teste_insetos_prefs.json" }, About: about));
         const string equip = "res://tests/integration/EquipCheck.tscn", eqEv = "res://production/qa/evidence/2026-11-28_t18-equipamento";
         const string eqPrefs = "--prefs=user://teste_equip_prefs.json";
         l.Add(new("Equipamento (T18)", "retrato", equip, new[] { "--phase=retrato", $"--ref={eqEv}/antes", eqPrefs }, About: "T18: o protagonista padrão idêntico ao aprovado, pixel por pixel: 12 poses × 8 direções × espada, faca, machado, picareta e mãos vazias."));
