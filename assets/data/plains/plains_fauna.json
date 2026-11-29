@@ -12,7 +12,10 @@
     "lamina_through_factor": "fração do dano do Passo da Lâmina Silenciosa que atravessa o couro durante o aviso e a investida (decisão do criador: metade)",
     "near_bar_seconds": "por quanto tempo a barra junto ao animal continua depois que o combate acaba",
     "combat_radius": "a que distância (px) um javali em aviso, investida ou recomposição conta como combate (mostra a barra junto)",
-    "seen_radius": "a que distância (px) um animal visto entra no mapa"
+    "seen_radius": "a que distância (px) um animal visto entra no mapa",
+    "parry_window / parry_recovery": "T08c, o Aparo (tecla U ou botão do meio): quanto tempo a lâmina erguida segura um golpe depois do toque, e quanto tempo o corpo fica preso depois. Só as lâminas do Louva-a-Deus Jade são aparáveis nesta versão",
+    "parry_vigor_cost": "vigor que o aparo gasta; volta inteiro quando ele segura um golpe (errar o tempo é que custa)",
+    "parry_arc_degrees": "largura total (graus) à frente do personagem que o aparo cobre"
   },
   "track_seconds": 90,
   "track_spacing_rabbit": 14,
@@ -27,5 +30,9 @@
   "lamina_through_factor": 0.5,
   "near_bar_seconds": 3,
   "combat_radius": 220,
-  "seen_radius": 180
+  "seen_radius": 180,
+  "parry_window": 0.18,
+  "parry_recovery": 0.22,
+  "parry_vigor_cost": 6,
+  "parry_arc_degrees": 120
 }

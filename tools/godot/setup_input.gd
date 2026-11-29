@@ -28,6 +28,7 @@ func _init() -> void:
 		"move_right": [key(KEY_D), key(KEY_RIGHT)],
 		"cut": [key(KEY_J), mouse(MOUSE_BUTTON_LEFT)],
 		"step": [key(KEY_L), mouse(MOUSE_BUTTON_RIGHT)],
+		"parry": [key(KEY_U), mouse(MOUSE_BUTTON_MIDDLE)], # T08c: the Aparo (blade raised in front; the Planície turns it on)
 		"ki": [key(KEY_K)],
 		"lock": [key(KEY_SPACE)],
 		"use": [key(KEY_E)],

@@ -15,7 +15,40 @@ namespace SpiritOfMurin.Characters;
 public partial class Player : CharacterBody2D
 {
     /// <summary>What the body is doing right now.</summary>
-    public enum ActionKind { None, Cut, Step, Thrust, Ki, Side, Dash, Recoil }
+    public enum ActionKind { None, Cut, Step, Thrust, Ki, Side, Dash, Recoil, Parry }
+
+    // ---- the parry (T08c): a short window with the blade raised in front; a strike marked as parryable that meets it
+    // from the front is held. Off (0) unless the region sets the numbers (the Planície, from plains_fauna.json → parry).
+    /// <summary>Seconds the parry holds after the press (0 = no parry here).</summary>
+    public float ParryWindow { get; set; }
+    /// <summary>Seconds after the window before the body is free again.</summary>
+    public float ParryRecovery { get; set; }
+    /// <summary>Vigor the parry costs; given back when it holds a strike.</summary>
+    public float ParryVigorCost { get; set; }
+    /// <summary>Full width (degrees) in front of the facing a parry covers.</summary>
+    public float ParryArcDegrees { get; set; } = 120;
+    /// <summary>Raised when a parry held a strike coming from that point (world).</summary>
+    public event Action<Vector2>? Parried;
+    private float _parryFlash;
+
+    /// <summary>True while the parry's window is open.</summary>
+    public bool ParryOpen => _act is { Kind: ActionKind.Parry } p && p.T <= ParryWindow;
+
+    /// <summary>
+    /// A parryable strike from <paramref name="from"/> (world) reaches the body: true when the parry's window is open and
+    /// the strike comes from the front (within <see cref="ParryArcDegrees"/>). Then it is held: the vigor comes back, a
+    /// flash shows on the blade and <see cref="Parried"/> is raised.
+    /// </summary>
+    public bool TryParry(Vector2 from)
+    {
+        if (!ParryOpen || Health <= 0) return false;
+        Vector2 v = from - GlobalPosition;
+        if (v.LengthSquared() > 0.01f && Mathf.Abs(Mathf.RadToDeg(Facing.AngleTo(v))) > ParryArcDegrees / 2) return false;
+        if (MaxVigor > 0) Vigor = Mathf.Min(MaxVigor, Vigor + ParryVigorCost);
+        _parryFlash = 0.25f;
+        Parried?.Invoke(from);
+        return true;
+    }
 
     /// <summary>A ki shot leaving the hand: where from, which way, how far and fast, its damage, and whether it is the Silent Blade Step.</summary>
     public readonly record struct KiShot(Vector2 Origin, Vector2 Dir, float Range, float Speed, int Damage, bool Lamina, float Stagger, bool Breaks = false, float Charge = 0);
@@ -145,7 +178,7 @@ public partial class Player : CharacterBody2D
         _act = s.Kind == ActionKind.None ? null : new Act
         {
             Kind = s.Kind, N = Mathf.Max(1, s.CutN), Startup = 0.1f, Active = 0.1f, Recovery = 0.1f, CancelAt = 0.3f,
-            T = s.Kind is ActionKind.Step or ActionKind.Side or ActionKind.Dash or ActionKind.Recoil ? 0.1f * Mathf.Clamp(s.Progress, 0, 0.99f) : 0.1f + 0.1f * Mathf.Clamp(s.Progress, 0, 1),
+            T = s.Kind is ActionKind.Step or ActionKind.Side or ActionKind.Dash or ActionKind.Recoil or ActionKind.Parry ? 0.1f * Mathf.Clamp(s.Progress, 0, 0.99f) : 0.1f + 0.1f * Mathf.Clamp(s.Progress, 0, 1),
             Live = true, Fired = true,
         };
         QueueRedraw();
@@ -368,6 +401,14 @@ public partial class Player : CharacterBody2D
     /// <summary>Asks for a ki shot (K). It waits in the buffer like a cut or a step.</summary>
     public void RequestKi() { if (!InputLocked && Health > 0 && Lying <= 0) _buffer = (ActionKind.Ki, Tuning.BufferTime); }
 
+    /// <summary>Asks for a parry (T08c; the Aparo key). It waits in the buffer like a cut; empty hands cannot parry.</summary>
+    public void RequestParry()
+    {
+        if (InputLocked || Health <= 0 || Lying > 0 || ParryWindow <= 0) return;
+        if (Equipped == Weapon.None) { EmptyHanded?.Invoke(); return; }
+        _buffer = (ActionKind.Parry, Tuning.BufferTime);
+    }
+
     private readonly List<(ActionKind Kind, float T0)> _hist = new();
     private float _evade;
 
@@ -542,7 +583,7 @@ public partial class Player : CharacterBody2D
         public bool Live, Lamina, Fired, Reinforced, Wide;
         public float Reach, Radius, A0, A1;
         public Node2D? Orbit;
-        public float Duration => Kind is ActionKind.Step or ActionKind.Side or ActionKind.Dash or ActionKind.Recoil ? Startup : Startup + Active + Recovery;
+        public float Duration => Kind is ActionKind.Step or ActionKind.Side or ActionKind.Dash or ActionKind.Recoil or ActionKind.Parry ? Startup : Startup + Active + Recovery;
     }
 
     private sealed class Slash { public Vector2 World; public float Angle, Length, Life, Max; public bool Reinforced; }
@@ -633,6 +674,7 @@ public partial class Player : CharacterBody2D
         _time += dt;
         _invulnerable = Mathf.Max(0, _invulnerable - dt);
         _evade = Mathf.Max(0, _evade - dt);
+        _parryFlash = Mathf.Max(0, _parryFlash - dt);
         if (MaxKi > 0 && _charge != ChargeState.Charging) Ki = Mathf.Min(MaxKi, Ki + KiRegen * dt);
         _hurtFlash = Mathf.Max(0, _hurtFlash - dt);
         if (_regenLeft > 0 && Health > 0)
@@ -663,6 +705,7 @@ public partial class Player : CharacterBody2D
             else _buffer = (ActionKind.Cut, Tuning.BufferTime);
         }
         else if (Input.IsActionJustPressed("step")) _buffer = (ActionKind.Step, Tuning.BufferTime);
+        else if (ParryWindow > 0 && InputMap.HasAction("parry") && Input.IsActionJustPressed("parry")) RequestParry();
         if (_charge != ChargeState.None) UpdateCharge(dt, locked);
         if (_reinforcing) UpdateReinforce(dt, locked);
         if (_buffer is { } b) _buffer = b.Time - dt > 0 ? (b.Kind, b.Time - dt) : null;
@@ -755,6 +798,17 @@ public partial class Player : CharacterBody2D
     private void Start(ActionKind kind, Vector2 move)
     {
         if (OnWater == Plains.WaterState.Swim) return; // swimming: no cut, no step, no Ki
+        if (kind == ActionKind.Parry)
+        {
+            if (!SpendVigor(ParryVigorCost)) return;
+            var tg = LockTarget?.Invoke();
+            if (tg != null && IsInstanceValid(tg) && (tg.GlobalPosition - GlobalPosition).LengthSquared() > 1) Facing = (tg.GlobalPosition - GlobalPosition).Normalized();
+            else if (move != Vector2.Zero) Facing = move.Normalized();
+            _act = new Act { Kind = ActionKind.Parry, Startup = ParryWindow + ParryRecovery, CancelAt = ParryWindow + ParryRecovery };
+            _hist.Add((ActionKind.Parry, _time)); if (_hist.Count > 6) _hist.RemoveAt(0);
+            ActionStarted?.Invoke(kind, 0);
+            return;
+        }
         var rel = Rel(move);
         var target = LockTarget?.Invoke();
         if (target != null && !IsInstanceValid(target)) target = null;
@@ -987,6 +1041,14 @@ public partial class Player : CharacterBody2D
         if (_invulnerable <= 0 || Mathf.PosMod(_time, 0.12f) < 0.08f) DrawFighter();
         if (OnWater == Plains.WaterState.Swim) DrawSwimWater();
         if (_hurtFlash > 0) DrawRect(new Rect2(-8, -40, 16, 40), new Color(0.75f, 0.2f, 0.15f, _hurtFlash));
+        // the parry (T08c): a short pale arc in front while the window is open; a bright flash when it holds a strike
+        if (ParryOpen || _parryFlash > 0)
+        {
+            Vector2 c = new(0, -18);
+            float ang = Facing.Angle(), half = Mathf.DegToRad(ParryArcDegrees / 2 * 0.6f);
+            Color col = _parryFlash > 0 ? new Color(1, 1, 0.9f, Mathf.Min(1, _parryFlash * 5)) : new Color(Learn, 0.7f);
+            DrawArc(c, 16, ang - half, ang + half, 10, col, _parryFlash > 0 ? 3 : 1);
+        }
         foreach (var s in _slashes)
         {
             Vector2 c = s.World - GlobalPosition;
@@ -1099,6 +1161,12 @@ public partial class Player : CharacterBody2D
         {
             f.Hand = new Vector2(x + fx * 12, sy + 3 + fy * 8);
             f.Tip = f.Hand + new Vector2(fx * 22, fy * 15) * len;
+        }
+        else if (_act is { Kind: ActionKind.Parry })
+        {
+            // the blade raised across the body, in front: upright in profile, level from the front and the back (T08c)
+            f.Hand = new Vector2(x + fx * 9, sy + 5 + fy * 3);
+            f.Tip = f.Hand + new Vector2(nx * 14 + fx * 2, -12 * Mathf.Abs(fx) - 4 * Mathf.Abs(fy)) * len;
         }
         else if (_act is { Kind: ActionKind.Ki })
         {

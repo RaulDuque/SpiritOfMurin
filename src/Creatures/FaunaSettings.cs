@@ -41,6 +41,14 @@ public sealed class FaunaSettings
     public float CombatRadius { get; set; } = 220;
     /// <summary>Px within which an animal seen goes on the map.</summary>
     public float SeenRadius { get; set; } = 180;
+    /// <summary>T08c: seconds the swordsman's parry holds after the press (the Aparo key; 0 turns it off).</summary>
+    public float ParryWindow { get; set; } = 0.18f;
+    /// <summary>T08c: seconds after the window before the body is free again.</summary>
+    public float ParryRecovery { get; set; } = 0.22f;
+    /// <summary>T08c: vigor a parry costs (given back when it holds a strike).</summary>
+    public float ParryVigorCost { get; set; } = 6;
+    /// <summary>T08c: full width (degrees) in front of the facing a parry covers.</summary>
+    public float ParryArcDegrees { get; set; } = 120;
 
     private static FaunaSettings? _current;
     /// <summary>The settings in use (read once).</summary>
