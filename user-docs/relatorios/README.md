@@ -69,6 +69,7 @@ Documentação de cada sessão de trabalho para o criador revisar: o que foi dec
 | 2026-11-28 | [2026-11-28-t08b-prancha-vibora-tartaruga.html](2026-11-28-t08b-prancha-vibora-tartaruga.html) | Prancha da T08b: víbora (na pedra, capim mexe, S, bote, volta) e tartaruga (andando, recolhida, golpe no casco, espiando) no tamanho do jogo; Víbora Jade, Musgo-Antigo e a colheita calma da erva |
 | 2026-11-28 | [2026-11-28-t08b-vibora-tartaruga.md](2026-11-28-t08b-vibora-tartaruga.md) | T08b: Víbora da Grama (capim → S → bote curto → volta à pedra como abertura) e veneno de Vida e Ki com teto e Raiz Amarga; Tartaruga de Riacho (casco fechado segura o golpe de frente, espia e abre); Víbora Jade e Musgo-Antigo (erva colhida com calma); Inspeção edita curva, casco e tempos |
 | 2026-11-28 | [prompts/19-t08b-vibora-tartaruga.md](prompts/19-t08b-vibora-tartaruga.md) | Pedido do criador para a T08b e para seguir pelas outras criaturas (texto integral) |
+| 2026-11-29 | [2026-11-29-referencias-do-criador.md](2026-11-29-referencias-do-criador.md) | Referências do criador em `user-docs/assets`: personagem base do ChatGPT em `personagembase/`, Gemini e Grok removidos, pacotes Atlas-Rochas-e-Fauna (não integrado) e Arvores-Murim (original) |
 
 ## Prompts de imagem do criador
 
