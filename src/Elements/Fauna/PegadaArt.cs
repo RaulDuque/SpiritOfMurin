@@ -26,7 +26,15 @@ public static class PegadaArt
         bool glow = t.Glow != 0;
         if (glow) R(t, new Vector2(-6, -5), 12, 10, new Color(Shine, (0.35f + 0.25f * Mathf.Sin(time * 6)) * 0.5f));
         Color c = glow ? Shine : new Color(Mark, fade), light = glow ? Shine : new Color(MarkLight, fade);
-        if (t.Hoof)
+        if (t.FoxPaw)
+        {
+            // T08d: the fox — an oval pad and four small toes ahead of it, the prints falling one after the other in a line
+            R(t, -Vector2.One, 2, 2, c);
+            Vector2 tip = t.Dir * 3f, side = new Vector2(-t.Dir.Y, t.Dir.X);
+            R(t, tip + side * 1.2f, 1, 1, c); R(t, tip - side * 1.2f, 1, 1, c);
+            R(t, tip * 1.2f + side * 0.4f + t.Dir, 1, 1, light); R(t, tip * 1.2f - side * 0.4f + t.Dir, 1, 1, light);
+        }
+        else if (t.Hoof)
         {
             R(t, -s + f - Vector2.One, 2, 3, c); R(t, s + f - Vector2.One, 2, 3, c);
             R(t, -s - f - Vector2.One, 2, 2, light); R(t, s - f - Vector2.One, 2, 2, light);

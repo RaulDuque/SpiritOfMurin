@@ -48,6 +48,28 @@ public static class ItemIcons
                     string g = id == "quitina_jade" ? "#3fae7e" : "#7c9a46", d = id == "quitina_jade" ? "#1f6e4c" : "#4f6630";
                     O(-5, -4, 10, 7); R(-5, -3, 10, 6, g); R(-4, -4, 8, 1, g); R(-5, 2, 10, 1, d); R(-3, -2, 6, 1, id == "quitina_jade" ? "#92e6be" : "#a8be68"); R(-1, -3, 1, 5, d); break;
                 }
+            case "pele_raposa_rasgada": case "pele_raposa": case "pele_raposa_fina": case "pele_prateada_rasgada": case "pele_prateada": // T08d: a stretched pelt, red or silver, cream belly; rags for the torn one
+                {
+                    bool silver = id.StartsWith("pele_prateada"), torn = id.EndsWith("rasgada");
+                    string fur = silver ? "#8e8c88" : id == "pele_raposa_fina" ? "#d8702e" : "#c8642a", dark = silver ? "#4e4c4a" : "#94461e";
+                    O(-6, -4, 12, 9); R(-5, -4, 10, 9, fur); R(-6, -3, 1, 2, dark); R(5, -3, 1, 2, dark); R(-6, 3, 1, 2, dark); R(5, 3, 1, 2, dark);
+                    R(-2, -1, 4, 4, "#f0e2c8"); if (torn) { R(-3, -4, 1, 2, "#2a2118"); R(2, 2, 2, 1, "#2a2118"); }
+                    break;
+                }
+            case "carne_raposa": case "carne_raposa_assada": // T08d: a lean cut
+                {
+                    bool roast = id.EndsWith("assada");
+                    O(-5, -3, 10, 7); R(-5, -3, 10, 7, roast ? "#8a4a26" : "#b84a46"); R(-4, -2, 3, 1, roast ? "#c8904a" : "#f0c8b8"); R(2, 1, 2, 2, roast ? "#6a3618" : "#8a2e2e");
+                    break;
+                }
+            case "dentes_raposa": // T08d: two thin fangs on a strip of gum
+                O(-4, -4, 8, 8); R(-4, -4, 8, 2, "#8a3e3a"); R(-3, -2, 1, 5, "#ece4d0"); R(2, -2, 1, 5, "#ece4d0"); R(-1, -2, 2, 2, "#ece4d0"); break;
+            case "cauda_raposa": case "cauda_raposa_prateada": // T08d: the bushy tail, pale tip
+                {
+                    bool silver = id == "cauda_raposa_prateada";
+                    O(-6, -3, 12, 6); R(-6, -1, 3, 2, silver ? "#4e4c4a" : "#94461e"); R(-3, -3, 6, 6, silver ? "#5a5856" : "#c8642a"); R(3, -2, 3, 4, silver ? "#ffffff" : "#f6f1e4");
+                    break;
+                }
             case "pele_cobra": // T08b: a coiled strip of scaled skin
                 O(-6, -4, 12, 8); R(-6, -4, 12, 8, "#6e7438"); R(-5, -3, 2, 2, "#3a3e1c"); R(-1, -1, 2, 2, "#3a3e1c"); R(3, -3, 2, 2, "#3a3e1c"); R(-6, 2, 12, 2, "#c8bc80"); break;
             case "glandula_veneno": case "glandula_jade": // T08b: a small sac with a drop

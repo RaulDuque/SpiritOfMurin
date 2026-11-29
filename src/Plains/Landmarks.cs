@@ -21,6 +21,8 @@ public partial class TrackPrint : Node2D
     public Vector2 Dir { get; set; } = Vector2.Right;
     /// <summary>True for hoof prints (boar), false for paw prints (rabbit).</summary>
     public bool Hoof => CreatureId.StartsWith("boar");
+    /// <summary>T08d: a fox's paw (four toes and a pad, in a single line).</summary>
+    public bool FoxPaw => CreatureId.StartsWith("fox");
     /// <summary>Seconds of shine left (0 = none); &lt;0 shines for good.</summary>
     public float Glow { get; set; }
 
