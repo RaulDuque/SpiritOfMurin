@@ -15,7 +15,13 @@ arquivo pode ser de outra tarefa.
 Se nenhum arquivo mudou (a sessão foi só conversa), responda que não há o que
 subir. Nunca crie commit vazio.
 
-## 1. Compilar e testar
+## 1. Compilar (e testar só quando o criador pedir)
+
+**Regra do criador (2026-11-30):** quem decide quando testar é ele. Numa entrega
+comum, rode só `dotnet build` (0 erros), não crie nem execute testes, fases,
+baterias, percursos ou vídeos de validação, e não abra o jogo para conferir. No
+relatório: "Implementado. Testes aguardam solicitação do criador." O resto desta
+seção vale **só quando ele pedir uma rodada de testes**.
 
 Use o Godot .NET de `engine.path` no `project.yaml`, chamado aqui de `$GODOT`.
 Rode, sem janela:
@@ -31,11 +37,10 @@ Rode, sem janela:
 **Teste de interface:** rode também com janela no monitor 2, com
 `--windowed --resolution 1280x720 --screen 1`.
 
-**Protocolos (regra do criador, 2026-11-29; `CLAUDE.md` → "Protocolos de teste"):**
-- **Exclusivo (padrão):** só o que a entrega mexeu ou criou:
+**Protocolos (`CLAUDE.md` → "Protocolos de teste"; os dois só quando o criador pedir):**
+- **Exclusivo:** só o que a entrega mexeu ou criou:
   `PainelDeTestes.exe --auto --so=<grupo>[,<grupo>]` (unidade sempre junto).
-- **Total:** `PainelDeTestes.exe --auto` ou `tools/godot/testes-janela.ps1`, só
-  quando o criador pedir.
+- **Total:** `PainelDeTestes.exe --auto` ou `tools/godot/testes-janela.ps1`.
 
 **Antes de abrir janelas,** confira se há um Godot do criador aberto
 (`tasklist`). As janelas roubam o foco do teclado. Se houver, pergunte se pode
@@ -51,7 +56,7 @@ rodar agora ou se deve esperar.
 
 - Atualize ou crie `user-docs/relatorios/<data>-<tema>.md`, com:
   - o que ficou pronto;
-  - os testes e seus resultados;
+  - os testes e seus resultados (sem rodada pedida: "Implementado. Testes aguardam solicitação do criador.");
   - o que foi observado jogando × o que foi verificado com testes controlados;
   - as limitações.
 - Guarde o pedido do criador em `user-docs/relatorios/prompts/NN-<tema>.md`, com o texto integral.

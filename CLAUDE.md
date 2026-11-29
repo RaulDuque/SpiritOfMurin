@@ -67,8 +67,8 @@ See `docs/COLLABORATIVE-DESIGN-PRINCIPLE.md` for full protocol and examples.
 
 Ao concluir cada entrega que altere arquivos do projeto:
 
-1. Rode a compilação e os testes aplicáveis. Se houver uma falha causada pela
-   entrega, corrija e teste novamente.
+1. Rode a compilação (`dotnet build`, 0 erros). **Testes só quando o criador
+   pedir** (ver "Protocolos de teste" abaixo).
 2. Atualize o relatório da entrega em `user-docs/relatorios/` e o índice
    `README.md` dessa pasta.
 3. Revise o `git diff` e o `git status`. Inclua no commit os arquivos da tarefa,
@@ -78,7 +78,7 @@ Ao concluir cada entrega que altere arquivos do projeto:
    para o repositório `RaulDuque/SpiritOfMurin`. **Esta instrução autoriza o
    commit e o push de cada entrega, sem pedir confirmação novamente.**
 5. Confirme que o commit chegou à branch remota. Na resposta final, informe a
-   branch, o link do commit, o link do relatório e o resultado dos testes. Se o
+   branch, o link do commit, o link do relatório e a situação dos testes. Se o
    push falhar, informe o motivo e o hash do commit local para que o envio possa
    ser retomado.
 
@@ -93,11 +93,18 @@ por arquivo e `git diff --staged` revisado antes de cada commit.
 > **First session?** Say "make me a game" (`/prototype`), or run `/start` to begin
 > the guided onboarding flow.
 
-## Protocolos de teste (regra do criador, 2026-11-29)
+## Protocolos de teste (regra do criador, 2026-11-29; revista em 2026-11-30)
 
 O objetivo é gastar tokens criando, não retestando o que já foi feito e testado.
 
-- **Protocolo Exclusivo (o padrão de toda entrega):** teste só o que a entrega
+**Quem decide quando testar é o criador (2026-11-30).** Numa entrega, não crie nem
+execute testes, fases de QA, baterias, repetições, percursos automáticos, vídeos
+de validação, nem abra o jogo para conferir: só compile (`dotnet build`), faça os
+commits e o push. No relatório escreva: "Implementado. Testes aguardam solicitação
+do criador." Os testes e os botões que já existem ficam como estão. Os dois
+protocolos abaixo valem **só quando o criador pedir expressamente**.
+
+- **Protocolo Exclusivo:** teste só o que a entrega
   mexeu ou criou. `dotnet build`, os testes de unidade e as fases de integração
   dos sistemas tocados (as novas e as dos arquivos alterados), com janela no
   monitor 2: `PainelDeTestes.exe --auto --so=<grupo>[,<grupo>]` (o grupo é o nome
@@ -105,7 +112,6 @@ O objetivo é gastar tokens criando, não retestando o que já foi feito e testa
   sistema compartilhado (Player, PlainsGame, gerador do mundo, save), inclua os
   grupos que dependem dele. Repita isoladamente só o que falhar.
 - **Protocolo Total:** a bateria do jogo inteiro (`PainelDeTestes.exe --auto`).
-  Só quando o criador pedir.
 
 O relatório diz qual protocolo rodou, a revisão testada e o que ficou de fora.
 
