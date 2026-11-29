@@ -105,6 +105,18 @@ public partial class PlainsGame
         }
     }
 
+    /// <summary>T08d: a burrow's mound and hole on the ground (the test map's fox encounter; the world draws its own in the ground).</summary>
+    public sealed partial class StillBurrow : Node2D
+    {
+        private static readonly Color Mound = new("#6b5a3e"), Hole = new("#16140f");
+        /// <inheritdoc />
+        public override void _Draw()
+        {
+            DrawRect(new Rect2(-9, -5, 18, 7), Mound); DrawRect(new Rect2(-7, -7, 14, 3), Mound);
+            DrawRect(new Rect2(-5, -4, 10, 5), Hole); DrawRect(new Rect2(-3, -5, 6, 1), Hole);
+        }
+    }
+
     private Node2D LabelAt(string text, Vector2 at)
     {
         var holder = new Node2D { Position = at, ZIndex = 20 };
@@ -329,6 +341,25 @@ public partial class PlainsGame
             World.Objects.AddChild(LabelAt("Louva-a-Deus Jade\n" + lfases[i].Name, at + new Vector2(0, 8)));
         }
         y += 170;
+        // T08d: the fox's hunt, live — a burrow with its rabbit, the fox's den across open grass, bushes between them, room
+        // to watch from afar or to walk in and break it up (the fox is active at any hour here)
+        y += 40;
+        Title("ENCONTRO AO VIVO: raposa e coelho — fique parado para ver a caça, chegue com Shift ou corra até ela · plains_raposa.json", new Vector2(o.X + 240, y - 10));
+        Vector2 den = new(o.X + 60, y + 130), hole = new(o.X + 400, y + 120);
+        World.Objects.AddChild(new StillBurrow { Position = hole, ZIndex = -4, Name = "Mapa_toca_raposa" });
+        var bush = Elements?.Family("arbusto").FirstOrDefault();
+        if (bush != null)
+            foreach (var (bp, k) in new[] { (new Vector2(o.X + 200, y + 95), 0), (new Vector2(o.X + 250, y + 165), 1), (new Vector2(o.X + 130, y + 70), 2), (new Vector2(o.X + 320, y + 60), 3) })
+                World.Objects.AddChild(new WorldElement { Def = bush, PlaceId = $"mapa#arbusto_raposa#{k}", Variation = 11 + k * 29, Position = bp, Name = $"Mapa_arbusto_raposa_{k}", Movers = () => GetTree().GetNodesInGroup("creatures").OfType<CharacterBody2D>().Append(Player) });
+        var rabbit = new Rabbit { CreatureId = "mapa#coelho_da_raposa", Level = 1, Tuning = World.RabbitTuning, Target = Player, BurrowAt = hole, Variation = 7, Position = hole + new Vector2(-40, -10), Name = "Mapa_coelho_raposa" };
+        rabbit.Died += World.Fell;
+        World.Objects.AddChild(rabbit);
+        var foxNode = new Fox { CreatureId = "mapa#raposa", World = World, Target = Player, HomeAt = den, Level = 3, AlwaysActive = true, Position = den, Name = "Mapa_raposa" };
+        foxNode.Died += World.Fell;
+        World.Objects.AddChild(foxNode);
+        World.Objects.AddChild(LabelAt("toca da raposa", den + new Vector2(0, 12)));
+        World.Objects.AddChild(LabelAt("toca do coelho", hole + new Vector2(0, 10)));
+        y += 230;
 
         // 4. the swordsman in each look
         y += 90;

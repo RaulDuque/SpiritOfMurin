@@ -20,14 +20,14 @@ public partial class Inspecao
     public sealed partial class FaunaView : Node2D
     {
         /// <summary>The pages, by name (<c>--fauna=vibora</c>, <c>--fauna=gafanhoto</c>, <c>--fauna=louva</c>).</summary>
-        public static readonly string[] Pages = { "faisao", "vibora", "tartaruga", "gafanhoto", "louva" };
+        public static readonly string[] Pages = { "faisao", "vibora", "tartaruga", "gafanhoto", "louva", "raposa" };
         /// <summary>The page shown.</summary>
         public int Page;
 
         private float _t, _watch;
         private int _sel;
         private string _note = "";
-        private ulong _viperStamp, _turtleStamp, _hopperStamp;
+        private ulong _viperStamp, _turtleStamp, _hopperStamp, _foxStamp;
 
         /// <summary>One editable number: its name on screen, its JSON path, the step and its limits.</summary>
         private sealed record Knob(string Name, string Path, float Step, float Min, float Max);
@@ -62,8 +62,18 @@ public partial class Inspecao
             new("2º golpe: alcance (px)", "mantis.strike2_reach", 1, 8, 60), new("abertura (s)", "mantis.open_seconds", 0.1f, 0.2f, 4),
         };
 
-        private Knob[] Knobs => Page switch { 1 => ViperKnobs, 2 => TurtleKnobs, 3 => HopperKnobs, _ => MantisKnobs };
-        private string Path => Page switch { 1 => ViperSettings.DefaultPath, 2 => TurtleSettings.DefaultPath, _ => GrasshopperSettings.DefaultPath };
+        // T08d: the fox — the shape (snout, ears, tail, legs) and the times, distances and speeds of the hunt and the flight
+        private static readonly Knob[] FoxKnobs =
+        {
+            new("focinho", "shape.focinho", 1, 2, 8), new("orelhas", "shape.orelha", 1, 2, 7), new("cauda: comprimento", "shape.cauda", 1, 6, 18),
+            new("cauda: grossura", "shape.cauda_grossura", 1, 2, 6), new("corpo", "shape.corpo", 1, 10, 20), new("pernas", "shape.perna", 1, 3, 7),
+            new("percebe o coelho (px)", "prey_sense", 10, 60, 320), new("percebe você andando (px)", "notice_walk", 10, 40, 320), new("foge a (px)", "flee_at", 5, 30, 200),
+            new("espreita (px/s)", "stalk_speed", 2, 8, 80), new("persegue (px/s)", "chase_speed", 5, 60, 240), new("foge (px/s)", "flee_speed", 5, 60, 240),
+            new("território (px)", "territory_radius", 10, 80, 480), new("desiste após (s)", "chase_give_up_seconds", 0.25f, 0.5f, 10), new("fareja (s)", "sniff_seconds", 0.25f, 0.25f, 8),
+        };
+
+        private Knob[] Knobs => Page switch { 1 => ViperKnobs, 2 => TurtleKnobs, 3 => HopperKnobs, 5 => FoxKnobs, _ => MantisKnobs };
+        private string Path => Page switch { 1 => ViperSettings.DefaultPath, 2 => TurtleSettings.DefaultPath, 5 => FoxSettings.DefaultPath, _ => GrasshopperSettings.DefaultPath };
 
         /// <inheritdoc />
         public override void _Ready()
@@ -71,6 +81,7 @@ public partial class Inspecao
             _viperStamp = Godot.FileAccess.GetModifiedTime(ViperSettings.DefaultPath);
             _turtleStamp = Godot.FileAccess.GetModifiedTime(TurtleSettings.DefaultPath);
             _hopperStamp = Godot.FileAccess.GetModifiedTime(GrasshopperSettings.DefaultPath);
+            _foxStamp = Godot.FileAccess.GetModifiedTime(FoxSettings.DefaultPath);
         }
 
         /// <inheritdoc />
@@ -85,6 +96,8 @@ public partial class Inspecao
                 if (v != _viperStamp) { _viperStamp = v; ViperSettings.Reload(); _note = "plains_vibora.json mudou: relido."; }
                 if (t != _turtleStamp) { _turtleStamp = t; TurtleSettings.Reload(); _note = "plains_tartaruga.json mudou: relido."; }
                 if (g != _hopperStamp) { _hopperStamp = g; GrasshopperSettings.Reload(); _note = "plains_gafanhoto.json mudou: relido."; }
+                ulong fx = Godot.FileAccess.GetModifiedTime(FoxSettings.DefaultPath);
+                if (fx != _foxStamp) { _foxStamp = fx; FoxSettings.Reload(); _note = "plains_raposa.json mudou: relido."; }
             }
             QueueRedraw();
         }
@@ -99,6 +112,7 @@ public partial class Inspecao
                 case Godot.Key.Key3 when !echo: Page = 2; _sel = 0; return true;
                 case Godot.Key.Key4 when !echo: Page = 3; _sel = 0; return true;
                 case Godot.Key.Key5 when !echo: Page = 4; _sel = 0; return true;
+                case Godot.Key.Key6 when !echo: Page = 5; _sel = 0; return true;
             }
             if (Page == 0) return k is not (Godot.Key.F or Godot.Key.Escape);
             switch (k)
@@ -109,7 +123,7 @@ public partial class Inspecao
                 case Godot.Key.Right: Change(+1); return true;
                 case Godot.Key.S when !echo: Save(); return true;
                 case Godot.Key.L when !echo:
-                    if (Page == 1) ViperSettings.Reload(); else if (Page == 2) TurtleSettings.Reload(); else GrasshopperSettings.Reload();
+                    if (Page == 1) ViperSettings.Reload(); else if (Page == 2) TurtleSettings.Reload(); else if (Page == 5) FoxSettings.Reload(); else GrasshopperSettings.Reload();
                     _note = "Lido de novo do JSON."; return true;
                 case Godot.Key.F or Godot.Key.Escape: return false;
             }
@@ -127,9 +141,13 @@ public partial class Inspecao
 
         private float Get(string path)
         {
-            var v = ViperSettings.Current; var t = TurtleSettings.Current; var g = GrasshopperSettings.Current; var m = g.Mantis;
+            var v = ViperSettings.Current; var t = TurtleSettings.Current; var g = GrasshopperSettings.Current; var m = g.Mantis; var fs = FoxSettings.Current;
             return path switch
             {
+                "shape.focinho" when Page == 5 => fs.Shape.Focinho, "shape.orelha" when Page == 5 => fs.Shape.Orelha, "shape.cauda" when Page == 5 => fs.Shape.Cauda,
+                "shape.cauda_grossura" when Page == 5 => fs.Shape.CaudaGrossura, "shape.corpo" when Page == 5 => fs.Shape.Corpo, "shape.perna" when Page == 5 => fs.Shape.Perna,
+                "prey_sense" => fs.PreySense, "notice_walk" => fs.NoticeWalk, "flee_at" => fs.FleeAt, "stalk_speed" => fs.StalkSpeed, "chase_speed" => fs.ChaseSpeed,
+                "flee_speed" => fs.FleeSpeed, "territory_radius" when Page == 5 => fs.TerritoryRadius, "chase_give_up_seconds" => fs.ChaseGiveUpSeconds, "sniff_seconds" => fs.SniffSeconds,
                 "curve.comprimento" => v.Curve.Comprimento, "curve.onda" => v.Curve.Onda, "curve.ondas" => v.Curve.Ondas, "curve.altura_s" => v.Curve.AlturaS,
                 "curve.cabeca" => v.Curve.Cabeca, "curve.alcance" => v.Curve.Alcance, "curve.grossura" => v.Curve.Grossura,
                 "stir_seconds" => v.StirSeconds, "warn_seconds" => v.WarnSeconds, "strike_seconds" => v.StrikeSeconds, "recover_seconds" => v.RecoverSeconds, "return_speed" => v.ReturnSpeed,
@@ -147,7 +165,19 @@ public partial class Inspecao
 
         private void Set(string path, float x)
         {
-            var v = ViperSettings.Current; var t = TurtleSettings.Current; var g = GrasshopperSettings.Current; var m = g.Mantis;
+            var v = ViperSettings.Current; var t = TurtleSettings.Current; var g = GrasshopperSettings.Current; var m = g.Mantis; var fs = FoxSettings.Current;
+            if (Page == 5)
+            {
+                switch (path)
+                {
+                    case "shape.focinho": fs.Shape.Focinho = x; break; case "shape.orelha": fs.Shape.Orelha = x; break; case "shape.cauda": fs.Shape.Cauda = x; break;
+                    case "shape.cauda_grossura": fs.Shape.CaudaGrossura = x; break; case "shape.corpo": fs.Shape.Corpo = x; break; case "shape.perna": fs.Shape.Perna = x; break;
+                    case "prey_sense": fs.PreySense = x; break; case "notice_walk": fs.NoticeWalk = x; break; case "flee_at": fs.FleeAt = x; break;
+                    case "stalk_speed": fs.StalkSpeed = x; break; case "chase_speed": fs.ChaseSpeed = x; break; case "flee_speed": fs.FleeSpeed = x; break;
+                    case "territory_radius": fs.TerritoryRadius = x; break; case "chase_give_up_seconds": fs.ChaseGiveUpSeconds = x; break; case "sniff_seconds": fs.SniffSeconds = x; break;
+                }
+                return;
+            }
             switch (path)
             {
                 case "curve.comprimento": v.Curve.Comprimento = x; break; case "curve.onda": v.Curve.Onda = x; break; case "curve.ondas": v.Curve.Ondas = x; break;
@@ -191,7 +221,7 @@ public partial class Inspecao
             f.StoreString(root.ToJsonString(opts) + "\n");
             f.Close();
             ulong stamp = Godot.FileAccess.GetModifiedTime(file);
-            if (Page == 1) _viperStamp = stamp; else if (Page == 2) _turtleStamp = stamp; else _hopperStamp = stamp;
+            if (Page == 1) _viperStamp = stamp; else if (Page == 2) _turtleStamp = stamp; else if (Page == 5) _foxStamp = stamp; else _hopperStamp = stamp;
             _note = $"Gravado em {file.Replace("res://", "")}.";
             return true;
         }
@@ -207,13 +237,14 @@ public partial class Inspecao
         public override void _Draw()
         {
             DrawRect(new Rect2(0, 0, 640, 360), new Color(Page == 2 ? "#4c6440" : Page >= 3 ? "#4c5a3e" : "#56703f"));
-            Text("1 faisão · 2 víbora · 3 tartaruga · 4 gafanhoto · 5 louva-a-deus · F volta", new Vector2(330, 16), 8, "#a39e8c");
+            Text("1 faisão · 2 víbora · 3 tartaruga · 4 gafanhoto · 5 louva · 6 raposa · F volta", new Vector2(330, 16), 8, "#a39e8c");
             switch (Page)
             {
                 case 1: DrawViper(); break;
                 case 2: DrawTurtle(); break;
                 case 3: DrawHopper(); break;
                 case 4: DrawMantis(); break;
+                case 5: DrawFox(); break;
                 default: DrawPheasant(); break;
             }
         }
@@ -432,6 +463,56 @@ public partial class Inspecao
             Text("lâminas de cada fase: src/Elements/Fauna/LouvaDeusArt.cs → Bracos · pescoço: Pescoco · asas da guarda: Asas · cores: no topo", new Vector2(10, 318), 7);
             Text("alcance de cada golpe, preparo, pausa, abertura, aparo: plains_gafanhoto.json → mantis · comportamento: src/Creatures/MantisBrain.cs", new Vector2(10, 330), 7);
             Text("o Aparo (U ou botão do meio) segura os dois golpes de frente: plains_fauna.json → parry_*", new Vector2(10, 342), 7);
+            Text(_note, new Vector2(10, 354), 7, "#ffd166");
+        }
+
+        /// <summary>The fox's loop: sitting 1.2 s → listening → rising → stalking → the chase → the brake at the burrow → sniffing → the flight.</summary>
+        public static (FoxState State, float K) FoxLoop(FoxSettings s, float t)
+        {
+            float[] d = { 1.2f, s.ListenSeconds, s.OrientSeconds, 1.6f, 1.0f, s.BrakeSeconds, 1.2f, 1.2f };
+            FoxState[] st = { FoxState.Rest, FoxState.Listen, FoxState.Orient, FoxState.Stalk, FoxState.Chase, FoxState.Brake, FoxState.Sniff, FoxState.Flee };
+            float total = 0; foreach (var x in d) total += x;
+            float u = Mathf.PosMod(t, total);
+            for (int i = 0; i < d.Length; i++) { if (u < d[i]) return (st[i], u / Mathf.Max(0.001f, d[i])); u -= d[i]; }
+            return (FoxState.Rest, 0);
+        }
+
+        private void DrawFox()
+        {
+            var s = FoxSettings.Current;
+            Text("FAUNA — Raposa Ruiva (T08d) e a Prateada (rara)", new Vector2(10, 16), 11, "#ffd166");
+            var (st, k) = FoxLoop(s, _t);
+            // where it is along the loop (×3): it creeps, runs, brakes, sniffs and runs off the other way
+            float x = st switch { FoxState.Stalk => 12 * k, FoxState.Chase => 12 + 30 * k, FoxState.Brake => 42, FoxState.Sniff => 42, FoxState.Flee => 42 - 40 * k, _ => 0 };
+            Vector2 facing = st == FoxState.Flee ? Vector2.Left : Vector2.Right;
+            float flick = st == FoxState.Chase ? Mathf.Sin(_t * 3) : st == FoxState.Flee ? (Mathf.PosMod(_t, 0.7f) < 0.35f ? 1 : -1) : 0;
+            for (int row = 0; row < 2; row++)
+            {
+                var at = new Vector2(60 + x * 3, 110 + row * 85);
+                DrawSetTransform(at, 0, Vector2.One * 3);
+                RaposaArt.Draw(this, Fox.PoseOf(st, facing, _t, flick, st == FoxState.Listen ? 1 : Mathf.Sin(_t * 0.9f) * 0.8f, st is FoxState.Stalk or FoxState.Chase or FoxState.Flee, row == 1));
+                DrawSetTransform(Vector2.Zero, 0, Vector2.One);
+                Text(row == 0 ? "Raposa Ruiva" : "Raposa Prateada (5%, rara)", new Vector2(10, at.Y - 50), 9, "#a6f2e2");
+            }
+            string now = st switch
+            {
+                FoxState.Rest => "sentada, as orelhas girando", FoxState.Listen => "ESCUTA: orelhas para o coelho", FoxState.Orient => "levanta e se orienta",
+                FoxState.Stalk => "espreita: baixa e devagar", FoxState.Chase => "PERSEGUE: a cauda marca as viradas", FoxState.Brake => "freia na toca: o coelho chegou primeiro",
+                FoxState.Sniff => "fareja o último ponto", FoxState.Flee => "FOGE de você em zigue-zague, cauda baixa", _ => "",
+            };
+            Text($"agora: {now}", new Vector2(10, 238), 9, st is FoxState.Chase or FoxState.Flee ? "#ff9a7a" : "#ece5d0");
+            var poses = new[] { RaposaFase.Sentada, RaposaFase.Escutando, RaposaFase.Deitada, RaposaFase.EmPe, RaposaFase.Espreitando, RaposaFase.Correndo, RaposaFase.Freando, RaposaFase.Farejando, RaposaFase.Fugindo, RaposaFase.Comendo };
+            for (int i = 0; i < poses.Length; i++)
+            {
+                DrawSetTransform(new Vector2(22 + i * 34, 280), 0, Vector2.One);
+                RaposaArt.Draw(this, new RaposaPose { Fase = poses[i], Lado = 1, T = _t, Orelhas = poses[i] == RaposaFase.Escutando ? -1 : 0, Forma = s.Shape.ToForma() });
+                DrawSetTransform(Vector2.Zero, 0, Vector2.One);
+            }
+            Text("tamanho do jogo ↑ (sentada, escutando, dormindo, em pé, espreitando, correndo, freando, farejando, fugindo, comendo)", new Vector2(10, 298), 7, "#a39e8c");
+            DrawKnobs(new Vector2(372, 40));
+            Text("focinho: src/Elements/Fauna/RaposaArt.cs → Cabeca · orelhas: Orelhas · cauda: Cauda · pernas: Pernas · postura: Postura · pelagem, ponta da cauda, patas: cores no topo", new Vector2(10, 318), 7);
+            Text("percepção, velocidades, território, horários, desistência: assets/data/plains/plains_raposa.json · comportamento: src/Creatures/FoxBrain.cs · corpo: Fox.cs", new Vector2(10, 330), 7);
+            Text("na Planície: tocas na borda dos arbustos (fox_chance, fox_spacing_tiles em plains_worldgen.json); uma garantida nos Campos das Tocas", new Vector2(10, 342), 7);
             Text(_note, new Vector2(10, 354), 7, "#ffd166");
         }
 
