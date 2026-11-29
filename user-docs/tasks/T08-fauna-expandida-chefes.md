@@ -1,6 +1,6 @@
 # T08 — Fauna expandida, inimigos humanos, elites e chefes
 
-**Estado:** em andamento — **T08a pronta (2026-11-28)**, relatório [2026-11-28-t08a-faisoes](../relatorios/2026-11-28-t08a-faisoes.md), decisões em `design/gdd/fauna-faisao.md` · **T08b pronta (2026-11-28)**, relatório [2026-11-28-t08b-vibora-tartaruga](../relatorios/2026-11-28-t08b-vibora-tartaruga.md), decisões em `design/gdd/fauna-vibora-tartaruga.md` · **T08c pronta (2026-11-29)**, relatório [2026-11-29-t08c-gafanhoto-louva-deus](../relatorios/2026-11-29-t08c-gafanhoto-louva-deus.md), decisões em `design/gdd/fauna-gafanhoto-louva.md` · **Próxima: T08d** (Raposa e a interação com o coelho). O criador pediu (2026-11-28) para seguir pelas sub-entregas restantes, uma de cada vez: T08c → T08d → T08e → T08f → T08g → T08i (T08h espera a T09; T08j espera a T14) · **Frente:** B (parte 2) · **Depende de:** T07 (e T09 para patos e tartarugas de lago) · **Origem:** pedido 14 item 6.B (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`), `user-docs/futuro-do game/minahvisao.md`, `gpt.md` e `opiniao-claude.md`
+**Estado:** em andamento — **T08a pronta (2026-11-28)**, relatório [2026-11-28-t08a-faisoes](../relatorios/2026-11-28-t08a-faisoes.md), decisões em `design/gdd/fauna-faisao.md` · **T08b pronta (2026-11-28)**, relatório [2026-11-28-t08b-vibora-tartaruga](../relatorios/2026-11-28-t08b-vibora-tartaruga.md), decisões em `design/gdd/fauna-vibora-tartaruga.md` · **T08c pronta (2026-11-29)**, relatório [2026-11-29-t08c-gafanhoto-louva-deus](../relatorios/2026-11-29-t08c-gafanhoto-louva-deus.md), decisões em `design/gdd/fauna-gafanhoto-louva.md` · **T08d implementada (2026-11-30)**, relatório [2026-11-30-t08d-raposa](../relatorios/2026-11-30-t08d-raposa.md), decisões em `design/gdd/fauna-raposa.md` (testes aguardam o criador) · **Próxima: T08e** (cervos em manada). O criador pediu (2026-11-28) para seguir pelas sub-entregas restantes, uma de cada vez: T08c → T08d → T08e → T08f → T08g → T08i (T08h espera a T09; T08j espera a T14) · **Frente:** B (parte 2) · **Depende de:** T07 (e T09 para patos e tartarugas de lago) · **Origem:** pedido 14 item 6.B (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`), `user-docs/futuro-do game/minahvisao.md`, `gpt.md` e `opiniao-claude.md`
 
 > As fichas abaixo são **ideias do criador e das conversas registradas em `user-docs/futuro-do game/`**, copiadas para não se perderem. Não são decisões fechadas: números, horários e níveis são propostas iniciais. O que for decidido vai para um GDD em `design/gdd/` e passa a ser a fonte única.
 
@@ -46,7 +46,7 @@ Formato: **Habitat · Horário · Reação ao jogador · Com outras espécies ·
 - Pelagem negra ou branca; o Alfa é maior e sempre tem pigmentos vermelhos. **Alfa Carmesim** (1% por alcateia): manchas vermelhas naturais visíveis antes do combate, mais agressivo, Presa Sangrenta e Couro Rúnico (exige Esfolar Mestre, extração espiritual).
 - Nível: lobos 5–8; Alfa 8–10. Elite natural da área.
 
-**Raposa ruiva** *(ideia do pedido 14 e do exemplo do `/create`; não está nas fichas antigas)*
+**Raposa ruiva** *(ideia do pedido 14 e do exemplo do `/create`; não está nas fichas antigas)* — *feita na T08d; decisões em `design/gdd/fauna-raposa.md` (pele por grau, carne, dentes e cauda; Raposa Prateada 5% por indivíduo)*
 - Habitat: borda dos arbustos e das tocas. Horário: amanhecer e entardecer.
 - Jogador: observa de longe e foge para os arbustos; não ataca.
 - Outras espécies: caça coelhos (disputa a mesma toca que o jogador vigia).
@@ -135,8 +135,8 @@ Formato: **Habitat · Horário · Reação ao jogador · Com outras espécies ·
 | ~~T08a~~ ✓ | ~~Faisões + regra ave interagível × bando ambiental~~ — pronta em 2026-11-28 (`design/gdd/fauna-faisao.md`) | T07 |
 | ~~T08b~~ ✓ | ~~Víbora (status de veneno, Raiz Amarga como antídoto) e tartaruga do riacho~~ — pronta em 2026-11-28 (`design/gdd/fauna-vibora-tartaruga.md`) | T07 |
 | ~~T08c~~ ✓ | ~~Gafanhoto-Lâmina e Louva-a-Deus Jade (treino de aparo)~~ — pronta em 2026-11-29 (`design/gdd/fauna-gafanhoto-louva.md`) | T07 |
-| **T08d** ← próxima | Raposa + percepção predador → presa (raposa e coelho) | T08a |
-| T08e | Cervos em manada com defensores; Cervo de Cristal; Bosque do Orvalho | T08d |
+| ~~T08d~~ ✓ | ~~Raposa + percepção predador → presa (raposa e coelho)~~ — implementada em 2026-11-30, testes aguardam o criador (`design/gdd/fauna-raposa.md`) | T08a |
+| **T08e** ← próxima | Cervos em manada com defensores; Cervo de Cristal; Bosque do Orvalho | T08d |
 | T08f | Lobos em alcateia, Alfa e Alfa Carmesim; Espinhaço dos Lobos | T08e |
 | T08g | Falcão-de-Vento e Asas-de-Nuvem | T08a, T08d |
 | T08h | Patos | T09 (lagos) |
@@ -156,7 +156,7 @@ Formato: **Habitat · Horário · Reação ao jogador · Com outras espécies ·
    O criador já descreveu os **lobos** (para a T08f): aparecem à noite, agressivos, atacam em grupo de 2 a 5 coelhos, javalis
    e o jogador; derrotados podem dar Dentes de Lobo e, esfolados, Pele de Lobo. Os desenhos (5 lobos) estão no pacote Atlas
    (`src/Elements/Atlas/`), só no mapa de testes por enquanto.
-2. **Raposa e pato** não estão nas fichas antigas: materiais e variante rara? (propor e mostrar numa prancha).
+2. ~~**Raposa**~~ — decidido (2026-11-30): Pele (qualidade pelo grau do Esfolar), Carne, Dentes e Cauda; Raposa Prateada 5% por indivíduo. **Pato:** materiais e variante rara ainda abertos (T08h).
 3. **Lobos à noite:** a alcateia só existe à noite (A), fica mais agressiva à noite (B, recomendado) ou ignora o horário (C)?
 4. ~~**Veneno:** drena Vida (A), Ki (B) ou ambos (C)?~~ — **decidido (2026-11-28): C, Vida e Ki** (o Ki também para de se recuperar enquanto dura; nunca baixa a Vida abaixo de 1). Prancha da víbora e da tartaruga aprovada; erva da Musgo-Antigo colhida com calma, como na prancha (`design/gdd/fauna-vibora-tartaruga.md`).
 5. **Primeiro inimigo humano da Planície:** discípulo errante com lança (A, recomendado), bandido de estrada (B) ou caçador furtivo (C)?
@@ -196,6 +196,6 @@ Regras:
 - Habitat, horário, níveis, materiais e taxas raras em assets/data/; sorteio de variante por indivíduo/manada/alcateia, gravado no save.
 - Testes com saves isolados (user://teste_*.json), sementes 20261126 e 777, a jornada antiga tests/fixtures/saves/jornada_antes_do_ki.json, janela no monitor 2; inclua no PainelDeTestes (tools/painel-testes/Suites.cs) e em tools/godot/testes-janela.ps1.
 - Evidências só do viewport do jogo, em production/qa/evidence/<data>_fauna-<espécie>/. Nunca capture a área de trabalho.
-- Termine todas as partes da sub-entrega e rode, uma vez no fim, o Protocolo Exclusivo (CLAUDE.md → "Protocolos de teste"): `PainelDeTestes.exe --auto --so=<grupo da sub-entrega>` mais os grupos dos sistemas que ela alterou. A bateria total só se eu pedir.
+- Testes só quando eu pedir (CLAUDE.md → "Protocolos de teste"): compile, faça os commits e o push, e escreva no relatório "Implementado. Testes aguardam solicitação do criador."
 - Feche seguindo o CLAUDE.md: dotnet build, testes, relatório em user-docs/relatorios/ + índice, commits atômicos, push para origin. Atualize a sub-entrega em user-docs/tasks/README.md com links.
 ```

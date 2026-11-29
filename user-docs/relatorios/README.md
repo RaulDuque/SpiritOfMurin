@@ -74,6 +74,9 @@ Documentação de cada sessão de trabalho para o criador revisar: o que foi dec
 | 2026-11-29 | [2026-11-29-t08c-prancha-pata-serrilhada.html](2026-11-29-t08c-prancha-pata-serrilhada.html) | Prancha da Pata Serrilhada como arma (aprovada): na mão do espadachim ao lado da faca de pedra, os ícones novos da bolsa e os números |
 | 2026-11-29 | [2026-11-29-t08c-gafanhoto-louva-deus.md](2026-11-29-t08c-gafanhoto-louva-deus.md) | T08c: Gafanhoto-Lâmina (dobra, ponto fixado, salto com sombra, pouso que acerta uma vez, queda que abre; volta ao tufo); Louva-a-Deus Jade (dois golpes com a pausa da pata recolhida, abertura); o Aparo (U ou botão do meio); Quitina e Pata Serrilhada equipável; Inspeção F → 4 e 5; bateria, vídeos e roteiro |
 | 2026-11-29 | [prompts/20-t08c-gafanhoto-louva-deus.md](prompts/20-t08c-gafanhoto-louva-deus.md) | Pedido do criador para a T08c e as quatro respostas (texto integral) |
+| 2026-11-30 | [2026-11-30-t08d-prancha-raposa.html](2026-11-30-t08d-prancha-raposa.html) | Prancha de criação da raposa (feita das definições de arte, sem abrir o jogo): 12 poses ao lado do coelho, de arbustos e da toca, na escala da partida e ampliada; modos cor/cinza/silhueta; controles para editar forma e cores e copiar os valores |
+| 2026-11-30 | [2026-11-30-t08d-raposa.md](2026-11-30-t08d-raposa.md) | T08d: Raposa Ruiva (escuta, espreita, persegue um coelho real; freia na toca, captura ou foge de você); arbustos que tremem na passagem; pegadas de raposa; pele por grau, carne, dentes, cauda; Raposa Prateada; Inspeção F → 6; encontro no Mapa de testes; regra nova: testes só quando o criador pedir. *Testes aguardam o criador* |
+| 2026-11-30 | [prompts/21-t08d-raposa.md](prompts/21-t08d-raposa.md) | Pedido do criador para a T08d e as duas respostas (texto integral) |
 
 ## Prompts de imagem do criador
 

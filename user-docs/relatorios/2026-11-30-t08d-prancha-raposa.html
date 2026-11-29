@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T08d — prancha da raposa</title>
+<style>
+:root{--bg:#1b1914;--ink:#ece5d0;--dim:#a39e8c;--jade:#6fd8d2;--card:#26231c}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+header{padding:14px 20px;border-bottom:1px solid #3a3528;position:sticky;top:0;background:var(--bg);z-index:5}
+h1{font-size:20px;margin:0 0 6px} h2{font-size:18px;margin:24px 20px 6px;color:var(--jade)}
+p,li{color:var(--dim);max-width:1100px} p{margin:4px 20px} ul{margin:4px 20px}
+select,input,button,textarea{background:#3a3528;color:var(--ink);border:1px solid #5a5240;padding:3px 6px;font:inherit;border-radius:4px}
+.bar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.grid{display:flex;flex-wrap:wrap;gap:12px;padding:10px 20px}
+.cell{background:var(--card);border:1px solid #3a3528;border-radius:6px;padding:8px}
+.cap{font-size:12px;color:var(--dim);text-align:center;max-width:300px;margin-top:4px}
+canvas{image-rendering:pixelated;display:block;border:1px solid #000}
+.edit{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 18px;padding:10px 20px;max-width:1100px}
+.edit label{display:flex;justify-content:space-between;gap:8px;color:var(--dim)}
+textarea{width:min(1060px,95%);height:150px;margin:6px 20px;font:12px/1.4 Consolas,monospace}
+code{color:#ffd166}
+</style></head><body>
+<header><h1>T08d — Prancha: Raposa Ruiva, coelho, arbusto e toca</h1>
+<div>Desenhada a partir das definições de arte do jogo (<code>RaposaArt.cs</code>, <code>CoelhoArt.cs</code>, <code>ArbustoArt.cs</code>), sem abrir o jogo. Cada célula tem 80 × 56 px do jogo sobre o chão da Planície.</div>
+<div class="bar"><label>Tamanho: <select id="scale"><option value="1">Tamanho real (×1)</option><option value="2">Janela 1280×720 (×2)</option><option value="5" selected>Ampliado ×5</option></select></label>
+<label>Modo: <select id="mode"><option value="cor">Cor</option><option value="cinza">Escala de cinza</option><option value="silhueta">Silhueta (o que está na frente em cinza)</option></select></label>
+<label>Lado: <select id="lado"><option value="1">olhando para a direita</option><option value="-1">para a esquerda</option></select></label>
+<label><input type="checkbox" id="anim"> animar (passada, cauda, respiração)</label></div></header>
+
+<h2>1. As poses que mudam a leitura</h2>
+<p>Da esquerda para a direita e de cima para baixo: sentada com a cauda nas patas; escutando (orelhas viradas para um ruído atrás); dormindo fora do horário; em pé observando você; espreitando um coelho que pasta; correndo atrás dele; correndo e marcando a virada com a cauda; freando diante da toca; farejando o último ponto; fugindo em zigue-zague, de cauda baixa; meio escondida entre dois arbustos (as orelhas e a ponta da cauda denunciam); comendo a presa.</p>
+<div class="grid" id="poses"></div>
+
+<h2>2. Na escala da partida, lado a lado</h2>
+<p>Raposa (≈ 26 × 14 px com a cauda), coelho (≈ 14 × 12), arbusto (≈ 26 × 20) e a toca. O protagonista tem ≈ 20 × 45.</p>
+<div class="grid" id="escala"></div>
+
+<h2>3. Editar e escolher (os valores vão para os arquivos abaixo)</h2>
+<div class="edit" id="edit"></div>
+<p>Copie o bloco abaixo: a forma vai em <code>assets/data/plains/plains_raposa.json</code> → <code>shape</code>; as cores, no topo de <code>src/Elements/Fauna/RaposaArt.cs</code>.</p>
+<textarea id="out" readonly></textarea>
+<ul style="margin-bottom:40px">
+<li><b>Alongar o focinho, engrossar a cauda, orelhas, pernas, corpo:</b> <code>plains_raposa.json</code> → <code>shape</code> (ou Inspeção → F → 6). Desenho do focinho em <code>RaposaArt.Cabeca</code>, das orelhas em <code>Orelhas</code>, da cauda em <code>Cauda</code>, das pernas em <code>Pernas</code>, da postura de cada fase em <code>Postura</code>.</li>
+<li><b>Pelagem, ponta da cauda, patas:</b> constantes <code>Pelo</code>, <code>PeloEscuro</code>, <code>PeloLuz</code>, <code>Peito</code>, <code>PontaCauda</code>, <code>Patas</code> no topo de <code>RaposaArt.cs</code>.</li>
+<li>Para abrir no Windows: dois cliques neste arquivo.</li></ul>
+<script>
+// ---------------------------------------------------------------- Godot-like drawing (MathF.Round rounds half to even)
+const RE=v=>{const f=Math.floor(v),d=v-f;if(d>0.5)return f+1;if(d<0.5)return f;return f%2===0?f:f+1;};
+const sin=Math.sin,cos=Math.cos,PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function col(h,a){if(typeof h!=="string")return h;if(a===undefined)return h;const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`;}
+class PP{constructor(){this.ops=[]}
+ rect(x,y,w,h,c){this.ops.push([RE(x),RE(y),w,h,c])}
+ line(x0f,y0f,x1f,y1f,c,w=1){let x0=RE(x0f),y0=RE(y0f),x1=RE(x1f),y1=RE(y1f);const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let err=dx+dy;
+  for(let n=0;n<200;n++){this.rect(x0-(w>>1),y0-(w>>1),w,w,c);if(x0===x1&&y0===y1)break;const e2=2*err;if(e2>=dy){err+=dy;x0+=sx}if(e2<=dx){err+=dx;y0+=sy}}}
+ flush(g,outline,tint){for(const[x,y,w,h]of this.ops){g.fill(x-1,y-1,w+2,h+2,outline)}for(const[x,y,w,h,c]of this.ops)g.fill(x,y,w,h,tint||c);this.ops=[]}}
+// a drawing target: fill(x,y,w,h,color) on a layer, offset to the figure's origin
+class G{constructor(ctx,ox,oy,layer){this.c=ctx;this.ox=ox;this.oy=oy;this.layer=layer}
+ fill(x,y,w,h,c){this.c.fillStyle=paint(c,this.layer);this.c.fillRect(this.ox+x,this.oy+y,w,h)}}
+let MODE="cor";
+function paint(c,layer){if(MODE==="cor")return c;if(MODE==="silhueta")return layer==="fig"?"#000":layer==="front"?"#9a9a9a":"#e0e0e0";
+ const m=/^#(..)(..)(..)$/.exec(c);let r,gg,b,a=1;if(m){r=parseInt(m[1],16);gg=parseInt(m[2],16);b=parseInt(m[3],16)}else{const q=c.match(/[\d.]+/g).map(Number);[r,gg,b,a]=q}
+ const v=Math.round(.299*r+.587*gg+.114*b);return `rgba(${v},${v},${v},${a})`}
+
+// ---------------------------------------------------------------- RaposaArt (port of src/Elements/Fauna/RaposaArt.cs)
+const C={Contorno:"#16140f",Pelo:"#c8642a",PeloEscuro:"#94461e",PeloLuz:"#e08a48",Peito:"#f0e2c8",PontaCauda:"#f6f1e4",Patas:"#2a1a12",Olho:"#16140f",Nariz:"#1a1210"};
+const SOMBRA="rgba(8,10,8,0.35)",POEIRA="rgba(199,184,143,0.75)";
+const FORMA={Corpo:14,Focinho:4,Orelha:4,Cauda:11,CaudaGrossura:4,Perna:5};
+function R(pp,s,x,y,w,h,c){w=Math.max(1,RE(w));h=Math.max(1,RE(h));pp.rect(s>0?x:-RE(x)-w,y,w,h,c)}
+function D(g,s,x,y,c){g.fill(s>0?RE(x):-RE(x)-1,RE(y),1,1,c)}
+function postura(p,k){const L=k.Corpo,leg=k.Perna,top=-(leg+4);
+ switch(p.fase){
+ case"Espreitando":{const t=top+3;return{X:-L/2,Len:L,Top:t,H:4,Head:[L/2-1,t-1],down:false,Root:[-L/2,t+1],Ang:0}}
+ case"Correndo":case"Fugindo":{const t=top+1,len=L+3,bob=RE(sin(p.T*18));return{X:-len/2,Len:len,Top:t+bob,H:4,Head:[len/2-1,t-3+bob],down:false,Root:[-len/2,t+1+bob],Ang:p.fase==="Fugindo"?-35:8+22*clamp(p.Cauda,-1,1)}}
+ case"Freando":{const t=top+1;return{X:-L/2-1,Len:L,Top:t,H:4,Head:[L/2-2,t-5],down:false,Root:[-L/2-1,t+2],Ang:40}}
+ case"Farejando":case"Comendo":return{X:-L/2,Len:L,Top:top,H:4,Head:[L/2,top+3],down:true,Root:[-L/2,top+1],Ang:25};
+ default:return{X:-L/2,Len:L,Top:top,H:4,Head:[L/2-1,top-4],down:false,Root:[-L/2,top+1],Ang:-25}}}
+function raposa(g,p){const pp=new PP(),k=FORMA,s=p.lado<0?-1:1;g.fill(-12,-1,24,3,SOMBRA);
+ if(p.fase==="Sentada"||p.fase==="Escutando")return sentada(g,pp,p,k,s);
+ if(p.fase==="Deitada")return deitada(g,pp,p,k,s);
+ const b=postura(p,k),sink=RE(clamp(p.Capim||0,0,1)*3);
+ pernas(pp,p,k,b,s,true);
+ cauda(pp,b.Root,b.Ang,k,s,p.T,p.fase==="Correndo"||p.fase==="Fugindo");
+ R(pp,s,b.X,b.Top+sink,b.Len,b.H-sink*0.3,C.Pelo);R(pp,s,b.X,b.Top+sink,b.Len,1,C.PeloEscuro);
+ R(pp,s,b.X+b.Len*0.55,b.Top+b.H-1+sink*0.7,b.Len*0.45,1,C.Peito);
+ pernas(pp,p,k,b,s,false);cabeca(pp,b,k,s,p);pp.flush(g,C.Contorno);detalhes(g,b,k,s,p);
+ if(p.fase==="Freando")for(let i=0;i<4;i++)D(g,s,b.X+b.Len+3+i*2,-1-(i%2),POEIRA)}
+function cabeca(pp,b,k,s,p){const[hx,hy]=b.Head;
+ if(b.down){pp.line(s*(b.X+b.Len-2),b.Top+1,s*(hx+1),hy,C.Pelo,3);R(pp,s,hx,hy,4,3,C.Pelo);R(pp,s,hx+2,hy+3,2,Math.max(1,k.Focinho-1),C.Pelo);orelhas(pp,[hx,hy],k,s,p);return}
+ R(pp,s,hx,hy,5,4,C.Pelo);R(pp,s,hx+5,hy+1,k.Focinho,2,C.Pelo);R(pp,s,hx+2,hy+3,3+k.Focinho*0.5,1,C.Peito);R(pp,s,hx-1,hy+2,2,4,C.Pelo);orelhas(pp,[hx,hy],k,s,p)}
+function orelhas(pp,h,k,s,p){const lean=p.fase==="Fugindo"?-3:p.fase==="Espreitando"?1:p.fase==="Correndo"?-1:RE(clamp(p.Orelhas||0,-1,1)*2);
+ const hgt=p.fase==="Fugindo"?Math.max(2,k.Orelha-2):k.Orelha;
+ for(let e=0;e<2;e++){const ex=h[0]+(e===0?0.5:3),ey=h[1],c=e===0?C.PeloEscuro:C.Pelo;
+  for(let i=0;i<hgt;i++){const w=Math.max(1,2-Math.floor(i*2/hgt)),x=ex+RE(lean*i/Math.max(1,hgt));R(pp,s,x,ey-1-i,w,1,i>=hgt-1?C.Patas:c)}}}
+function cauda(pp,root,angle,k,s,t,running){const n=Math.trunc(k.Cauda),a0=angle*PI/180;
+ for(let i=0;i<=n;i++){const q=i/n,a=a0+(running?0.15*sin(t*12+q*2):-0.25*q);const x=root[0]-cos(a)*i,y=root[1]-sin(a)*i;
+  const w=RE(1+(k.CaudaGrossura-1)*sin(PI*Math.min(1,q*1.25)));const c=q>0.78?C.PontaCauda:q<0.2?C.PeloEscuro:C.Pelo;R(pp,s,x,y-w/2,1,Math.max(1,w),c)}}
+function pernas(pp,p,k,b,s,far){const y0=b.Top+b.H-1,front=b.X+b.Len-3,back=b.X+2,off=far?1:0,c=far?C.Patas:C.PeloEscuro;
+ switch(p.fase){
+ case"Correndo":case"Fugindo":{const g=sin(p.T*18+(far?1.2:0));pp.line(s*(front+off),y0,s*(front+off+3*g+1),0,c);pp.line(s*(back+off),y0,s*(back+off-3*g-1),0,c);break}
+ case"Freando":pp.line(s*(front+off),y0,s*(front+off+4),0,c);pp.line(s*(back+off),y0,s*(back+off+1),0,c);break;
+ case"Espreitando":{const g=sin(p.T*5+(far?PI:0));pp.line(s*(front+off),y0,s*(front+off+RE(g)),0,c);pp.line(s*(back+off),y0,s*(back+off-RE(g)),0,c);break}
+ default:{const g=p.fase==="Andando"?RE(1.5*sin(p.T*9+(far?PI:0))):0;pp.line(s*(front+off),y0,s*(front+off+g),0,c);pp.line(s*(back+off),y0,s*(back+off-g),0,c)}}}
+function sentada(g,pp,p,k,s){const leg=k.Perna;
+ R(pp,s,-5,-6,8,6,C.Pelo);R(pp,s,-5,-6,8,1,C.PeloEscuro);R(pp,s,1,-leg-8,5,leg+4,C.Pelo);R(pp,s,3,-leg-7,3,leg+2,C.Peito);
+ pp.line(s*4,-4,s*4,0,C.PeloEscuro);pp.line(s*6,-4,s*6,0,C.Patas);
+ for(let i=0;i<=Math.trunc(k.Cauda);i++){const q=i/k.Cauda,x=-6+i*1.2,w=RE(1+(k.CaudaGrossura-2)*sin(PI*q));R(pp,s,x,-1-w,1,w+1,q>0.78?C.PontaCauda:C.Pelo)}
+ const b={X:-5,Len:8,Top:-leg-8,H:4,Head:[2,-leg-12],down:false};cabeca(pp,b,k,s,p);pp.flush(g,C.Contorno);detalhes(g,b,k,s,p)}
+function deitada(g,pp,p,k,s){const br=RE(Math.max(0,sin(p.T*1.6)));
+ for(let y=0;y<6;y++){const w=7-Math.abs(y-3)*(y<3?0.9:0.5);R(pp,s,-w,-6-br+y,w*2,1,y===0?C.PeloEscuro:C.Pelo)}
+ R(pp,s,2,-5,4,3,C.Pelo);R(pp,s,3,-8,1,2,C.Patas);R(pp,s,5,-8,1,2,C.Patas);
+ for(let i=0;i<9;i++)R(pp,s,-6+i*1.4,-2-(i>5?1:0),1,2,i>6?C.PontaCauda:C.PeloLuz);pp.flush(g,C.Contorno)}
+function detalhes(g,b,k,s,p){const[hx,hy]=b.Head;
+ if(b.down){D(g,s,hx+2,hy+2+k.Focinho,C.Nariz);D(g,s,hx+2,hy+1,C.Olho);return}
+ D(g,s,hx+3,hy+1,C.Olho);D(g,s,hx+4+k.Focinho,hy+1,C.Nariz);D(g,s,b.X+2,b.Top+1,C.PeloLuz);D(g,s,b.X+b.Len*0.5,b.Top+1,C.PeloLuz)}
+
+// ---------------------------------------------------------------- CoelhoArt (base drawing), ArbustoArt, the burrow, the ground
+const RB={Outline:"#16140f",Fur:"#8a7a5e",FurLight:"#b8a98a",Belly:"#d8ccb0",EarIn:"#c99a8a",Eye:"#16140f",Shadow:"rgba(8,10,8,0.35)"};
+function coelho(g,st,s,t){const r=(x,y,w,h,c)=>g.fill(RE(x),RE(y),w,h,c);const running=st==="run",crouch=st==="alert",stretch=running?3:0,low=crouch?2:0,wide=crouch?1:0;
+ r(-6,-1,12,3,RB.Shadow);const bx=-5-stretch/2-wide/2,by=-7+low,bw=10+stretch+wide,bh=7-low*0.5;
+ r(bx-1,by-1,bw+2,bh+2,RB.Outline);r(bx,by,bw,bh,RB.Fur);r(bx,by+bh-2,bw,2,RB.Belly);r(bx+(s>0?0:bw-2),by+1,2,2,RB.FurLight);
+ const hx=s>0?bx+bw-3:bx-4,hy=by-3+low*0.5;r(hx-1,hy-1,8,7,RB.Outline);r(hx,hy,6,5,RB.Fur);r(hx+(s>0?4:1),hy+1,1,1,RB.Eye);
+ if(st!=="graze"){const e=s>0?hx+1:hx+2;r(e-1,hy-7,4,7,RB.Outline);r(e+1,hy-8,4,8,RB.Outline);r(e,hy-6,2,6,RB.Fur);r(e+2,hy-7,2,7,RB.FurLight);r(s>0?e+2:e,hy-6,1,4,RB.EarIn)}
+ else{const ex=s>0?hx-4:hx+4;r(ex-1,hy-1,8,4,RB.Outline);r(ex,hy,6,2,RB.Fur);r(ex+1,hy,3,1,RB.EarIn)}
+ r(s>0?bx-2:bx+bw,by+1,2,2,RB.Belly)}
+const LEAF=["#2f4a2c","#456a3a","#5f8a4a","#7a3a32","#efe4c8"],LOBES=[[-6,-9,7],[6,-9,7],[0,-14,8]];
+const Hv=v=>Number(((BigInt(v>>>0)*2654435761n)>>7n)%97n);
+function arbusto(g,variation,time,bend){const f=(x,y,w,h,c)=>g.fill(RE(x),RE(y),w,h,c);const hv=Hv(variation);f(-13,-4,26,5,"rgba(8,10,8,0.32)");
+ const sway=Math.round(sin(time*1.1+hv)*0.6);const bl=Math.hypot(bend[0],bend[1]);const lean=clamp(bend[0],-6,6),dip=clamp(bl*0.4,0,3),part=clamp(bl*0.8,0,4);
+ const lobes=LOBES.map(([lx,ly,r],i)=>[lx+(i===0?-part:i===1?part:0)+RE(lean*(i===2?1:0.6))+(i===2?sway:0),ly+(i===2?dip:dip*0.5),r]);
+ for(let pass=0;pass<2;pass++)for(const[lx,ly,r]of lobes)for(let yy=-r;yy<=r;yy++){const w=RE(Math.sqrt(Math.max(0,r*r-yy*yy)));
+  if(pass===0){f(lx-w-1,ly+yy-1,w*2+2,3,"#16140f");continue}f(lx-w,ly+yy,w*2,1,yy<-r/3?LEAF[2]:yy<r/3?LEAF[1]:LEAF[0])}
+ const bx=RE(lean*0.6);if(hv%3===0){f(-3+bx,-10,2,2,LEAF[3]);f(4+bx,-13,2,2,LEAF[3])}else if(hv%4===1){f(-5+bx,-12,1,1,LEAF[4]);f(2+bx,-16,1,1,LEAF[4]);f(6+bx,-8,1,1,LEAF[4])}}
+function toca(g){g.fill(-9,-5,18,7,"#6b5a3e");g.fill(-7,-7,14,3,"#6b5a3e");g.fill(-5,-4,10,5,"#16140f");g.fill(-3,-5,6,1,"#16140f")}
+function chao(g,W,H,seed){g.fill(0,0,W,H,"#4c5a3e");for(let i=0;i<14;i++){const x=(i*37+seed*13)%W,y=(i*23+seed*7)%H;g.fill(x,y,1,3,"#65774c");g.fill(x+2,y+1,1,2,"#3d4a33");g.fill(x-2,y+1,1,2,"#65774c")}}
+
+// ---------------------------------------------------------------- the cells
+const W=80,H=56;
+const CELLS=[
+ {n:"sentada, a cauda nas patas",bg:[["arb",-26,40,3]],fox:[44,46,{fase:"Sentada"}]},
+ {n:"escutando: orelhas viradas para trás",fox:[40,46,{fase:"Escutando",Orelhas:-1}]},
+ {n:"dormindo (fora do horário)",fox:[40,46,{fase:"Deitada"}]},
+ {n:"em pé, observando você",fox:[38,46,{fase:"EmPe"}]},
+ {n:"espreitando um coelho",fox:[26,46,{fase:"Espreitando"}],coelho:[62,46,"graze"]},
+ {n:"correndo atrás dele",fox:[24,44,{fase:"Correndo",Cauda:0}],coelho:[62,44,"run"]},
+ {n:"correndo: a cauda marca a virada",fox:[40,46,{fase:"Correndo",Cauda:1}]},
+ {n:"freando diante da toca",toca:[66,47],fox:[38,46,{fase:"Freando"}]},
+ {n:"farejando o último ponto",fox:[38,46,{fase:"Farejando"}]},
+ {n:"fugindo: cauda baixa, orelhas para trás",fox:[40,46,{fase:"Fugindo"}]},
+ {n:"entre dois arbustos: orelhas e cauda à vista",fox:[40,43,{fase:"Escutando",Orelhas:1}],front:[["arb",28,48,5],["arb",54,48,8]]},
+ {n:"comendo a presa",fox:[38,46,{fase:"Comendo"}]},
+];
+function drawCell(ctx,cell,t,lado,seed){
+ const bgG=new G(ctx,0,0,"bg");chao(bgG,W,H,seed);
+ for(const[,x,y,v]of(cell.bg||[]))arbusto(new G(ctx,x+40,y,"bg"),v,t,[0,0]);
+ if(cell.toca)toca(new G(ctx,lado>0?cell.toca[0]:W-cell.toca[0],cell.toca[1],"bg"));
+ if(cell.coelho){const[x,y,st]=cell.coelho;coelho(new G(ctx,lado>0?x:W-x,y,"fig"),st,lado,t)}
+ if(cell.fox){const[x,y,pose]=cell.fox;const xx=lado>0?x:W-x;raposa(new G(ctx,xx,y,"fig"),Object.assign({lado,T:t,Cauda:0,Orelhas:0},pose))}
+ for(const[,x,y,v]of(cell.front||[]))arbusto(new G(ctx,lado>0?x:W-x,y,"front"),v,t,[0,0])}
+function render(){MODE=mode.value;const k=+scale.value,lado=+document.getElementById("lado").value,t=anim.checked?performance.now()/1000:0.2;
+ poses.innerHTML="";CELLS.forEach((cell,i)=>{const box=document.createElement("div");box.className="cell";const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  drawCell(cv.getContext("2d"),cell,t,lado,i);const big=document.createElement("canvas");big.width=W*k;big.height=H*k;const g=big.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,W*k,H*k);
+  box.appendChild(big);const cap=document.createElement("div");cap.className="cap";cap.textContent=cell.n;box.appendChild(cap);poses.appendChild(box)});
+ escala.innerHTML="";const SW=240,SH=56,cv=document.createElement("canvas");cv.width=SW;cv.height=SH;const c=cv.getContext("2d");chao(new G(c,0,0,"bg"),SW,SH,3);
+ toca(new G(c,206,47,"bg"));arbusto(new G(c,160,48,"bg"),5,t,[0,0]);coelho(new G(c,112,46,"fig"),"graze",lado,t);raposa(new G(c,48,46,"fig"),{fase:"EmPe",lado,T:t,Cauda:0,Orelhas:0});
+ for(const kk of[1,2,4]){const b=document.createElement("canvas");b.width=SW*kk;b.height=SH*kk;const g=b.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,SW*kk,SH*kk);const box=document.createElement("div");box.className="cell";box.appendChild(b);const cap=document.createElement("div");cap.className="cap";cap.textContent=kk===1?"tamanho real":`×${kk}`;box.appendChild(cap);escala.appendChild(box)}
+ out.value=`"shape": ${JSON.stringify({corpo:FORMA.Corpo,focinho:FORMA.Focinho,orelha:FORMA.Orelha,cauda:FORMA.Cauda,cauda_grossura:FORMA.CaudaGrossura,perna:FORMA.Perna})}\n\n// src/Elements/Fauna/RaposaArt.cs, no topo:\n`+
+  Object.entries(C).map(([n,v])=>`${n} = new("${v}")`).join(", ")}
+// the editing controls
+const NUM=[["Corpo","corpo",10,20],["Focinho","focinho",2,7],["Orelha","orelha",2,7],["Cauda","cauda",6,16],["CaudaGrossura","cauda (grossura)",2,6],["Perna","pernas",3,7]];
+for(const[key,label,min,max]of NUM){const l=document.createElement("label");l.innerHTML=`${label} <span><input type="range" min="${min}" max="${max}" value="${FORMA[key]}"> <b>${FORMA[key]}</b></span>`;
+ const inp=l.querySelector("input"),b=l.querySelector("b");inp.oninput=()=>{FORMA[key]=+inp.value;b.textContent=inp.value;render()};edit.appendChild(l)}
+for(const key of["Pelo","PeloEscuro","PeloLuz","Peito","PontaCauda","Patas"]){const l=document.createElement("label");l.innerHTML=`${key} <input type="color" value="${C[key]}">`;
+ const inp=l.querySelector("input");inp.oninput=()=>{C[key]=inp.value;render()};edit.appendChild(l)}
+scale.onchange=mode.onchange=document.getElementById("lado").onchange=render;
+let raf=0;anim.onchange=()=>{cancelAnimationFrame(raf);const loop=()=>{render();if(anim.checked)raf=requestAnimationFrame(loop)};loop()};
+render();
+</script></body></html>
