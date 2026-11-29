@@ -35,7 +35,12 @@ O Godot C# não troca o código com o jogo rodando. Por isso o painel reabre em 
 
 **Seus dados:** os testes usam saves e preferências próprios (`user://teste_*.json`). A sua jornada e as suas teclas não são tocadas.
 
-**Linha de comando:** `PainelDeTestes.exe --auto [--sem-janela] [--rapido]` roda sozinho, escreve o relatório e fecha.
+**Linha de comando:** `PainelDeTestes.exe --auto [--sem-janela] [--rapido] [--so=<grupo>,<grupo>]` roda sozinho, escreve o relatório e fecha.
+
+**Os dois protocolos** (regra de 2026-11-29, `CLAUDE.md` → "Protocolos de teste"):
+- **Exclusivo** (o de cada entrega): `PainelDeTestes.exe --auto --so=T08c` roda só os grupos cujo nome contém `T08c`, mais
+  os testes de unidade. Vários grupos: `--so=T08c,Faisões,Técnicas`.
+- **Total** (quando você pedir): `PainelDeTestes.exe --auto`, o jogo inteiro (≈ 20 min).
 
 **Gerar o .exe de novo** (depois de mudar o código em `tools/painel-testes/`):
 

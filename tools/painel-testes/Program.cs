@@ -115,11 +115,15 @@ public sealed class Painel : Form
         Log("Com janela, você assiste o jogo se jogar sozinho no monitor escolhido. No fim, o relatório abre no navegador.");
         // linha de comando: PainelDeTestes.exe --auto [--sem-janela] [--rapido] roda sozinho e fecha (o relatório fica na pasta)
         var args = Environment.GetCommandLineArgs();
+        // Protocolo Exclusivo (pedido do criador, 2026-11-29): --so=T08c,Faisões roda só os grupos cujo nome contém um desses
+        // textos, mais os testes de unidade. Sem --so é o Protocolo Total (o jogo inteiro).
+        _only = args.FirstOrDefault(a => a.StartsWith("--so="))?["--so=".Length..].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? Array.Empty<string>();
         if (args.Contains("--auto"))
             Shown += async (_, _) => { _noOpen = true; await RunAll(window: !args.Contains("--sem-janela"), quick: args.Contains("--rapido")); Close(); };
     }
 
     private bool _noOpen;
+    private string[] _only = Array.Empty<string>();
 
     // ------------------------------------------------------------------ setup
     private static string? FindProject()
@@ -279,6 +283,8 @@ public sealed class Painel : Form
         if (!await Build()) { Log("Os testes não rodaram: corrija o erro de compilação."); return; }
         int[] seeds = _seeds.SelectedIndex switch { 0 => new[] { 20261126 }, 1 => new[] { 777 }, _ => new[] { 20261126, 777 } };
         var suites = Suites.Build(seeds, quick);
+        if (_only.Length > 0) suites = suites.Where(s => s.Group == "Unidade" || _only.Any(o => s.Group.Contains(o, StringComparison.OrdinalIgnoreCase))).ToList();
+        Log(_only.Length > 0 ? $"Protocolo Exclusivo: só {string.Join(", ", _only)} (e os testes de unidade)." : "Protocolo Total: o jogo inteiro.");
         int screen = _monitor.SelectedIndex; // Godot numbers screens from 0
         bool slow = _slow.Checked;
         string stamp = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
