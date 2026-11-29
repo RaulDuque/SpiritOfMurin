@@ -164,10 +164,15 @@ public partial class FaisaoCheck
         f = StartFlock()!;
         await Teleport(f.Sentinel!.GlobalPosition + new Vector2(-150, 0));
         await WalkUntil(f.Sentinel.GlobalPosition, () => P.GlobalPosition.DistanceTo(f.Sentinel!.GlobalPosition) <= PheasantSettings.Current.AlertSneak + 2, sneak: true);
+        // T08c: a grasshopper's tuft may stand beside the flock, and Space focuses the nearest animal: the others step aside here
+        var aside = GetTree().GetNodesInGroup("creatures").OfType<Node2D>().Where(n => n is not Pheasant && n.GlobalPosition.DistanceTo(P.GlobalPosition) < _g.FocusRadius * 1.5f).ToList();
+        foreach (var n in aside) { n.ProcessMode = ProcessModeEnum.Disabled; n.Visible = false; n.RemoveFromGroup("creatures"); }
+        GD.Print($"foco: postos de lado [{string.Join(", ", aside.Select(n => n is IHittable h ? h.CreatureId : (string)n.Name))}]");
         await Tap(Key.Space); await Phys(3);
         bool had = _g.Focused is Pheasant;
+        string first = _g.Focused?.CreatureId ?? "nada";
         await Teleport(f.GlobalPosition + new Vector2(-_g.FocusRadius * 1.6f, 0)); await Phys(6);
-        Check("out of reach the focus ends too", had && _g.Focused == null);
+        Check("out of reach the focus ends too", had && _g.Focused == null, $"focado primeiro: {first}; depois: {_g.Focused?.CreatureId ?? "nada"}");
     }
 
     private async Task HuntPhase()

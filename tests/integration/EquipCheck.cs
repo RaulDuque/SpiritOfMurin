@@ -326,8 +326,9 @@ public partial class EquipCheck : Node2D
                 }
             }
             else problems.Add($"pasta '{folder}' (use armas, roupas ou capacetes)");
-            bool gotten = d.Base || bundle.Contains(d.Id) || cat.Recipes.Any(r => r.Output == d.Id) || d.Onde.Contains("prólogo");
-            if (!gotten) problems.Add("nenhuma receita nem a trouxa dão esta peça");
+            // T08c: a piece may also come off a carcass (the Pata Serrilhada): its "onde" names the carcass
+            bool gotten = d.Base || bundle.Contains(d.Id) || cat.Recipes.Any(r => r.Output == d.Id) || d.Onde.Contains("prólogo") || d.Onde.StartsWith("Carcaça");
+            if (!gotten) problems.Add("nenhuma receita, nem a trouxa, nem uma carcaça dão esta peça");
             if (!cat.Items.ContainsKey(d.Id)) problems.Add("não entrou no catálogo da bolsa");
             // the icon: its own picture, not the plain bundle of unknown ids
             var pair = new IconPair { Id = d.Id, Position = new Vector2(500, 10) };

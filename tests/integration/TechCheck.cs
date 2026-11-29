@@ -170,6 +170,15 @@ public partial class TechCheck : Node
     }
 
     // ------------------------------------------------------------------ sealed, then weakened, in the Planície
+    // T08c: the grasshoppers' tufts may stand by the boar or the rabbits; Space focuses the nearest animal and a shot stops on
+    // the first one in its path, so the other animals near the one measured step aside (logged)
+    private void Aside(Node2D keep, float radius = 220)
+    {
+        var aside = GetTree().GetNodesInGroup("creatures").OfType<Node2D>().Where(n => n != keep && n.GlobalPosition.DistanceTo(keep.GlobalPosition) < radius).ToList();
+        foreach (var n in aside) { n.ProcessMode = ProcessModeEnum.Disabled; n.Visible = false; n.RemoveFromGroup("creatures"); }
+        GD.Print($"sealed: perto de {(keep is IHittable k ? k.CreatureId : (string)keep.Name)}, postos de lado [{string.Join(", ", aside.Select(n => n is IHittable h ? h.CreatureId : (string)n.Name))}]");
+    }
+
     private async Task Sealed()
     {
         await Frames(20);
@@ -184,6 +193,7 @@ public partial class TechCheck : Node
         // L to the side of a focused animal: refused, the plain step happens
         var boar = _g.World.Objects.GetChildren().OfType<Boar>().OrderBy(b => b.GlobalPosition.DistanceTo(P.GlobalPosition)).First();
         await Teleport(boar.HomeAt + new Vector2(-130, 0), Vector2.Right);
+        Aside(boar);
         await Tap(Key.Space);
         Check("Space focuses the boar", _g.Focused is Boar, _g.Hud.FocusText);
         var focused = (Node2D)_g.Focused!;
@@ -238,6 +248,7 @@ public partial class TechCheck : Node
         var r2 = _g.World.Objects.GetChildren().OfType<Rabbit>().Where(r => r.Brain.Visible).OrderBy(r => r.GlobalPosition.DistanceTo(P.GlobalPosition)).First();
         P.Ki = P.MaxKi; P.Vigor = P.MaxVigor;
         await Teleport(r2.GlobalPosition + new Vector2(-70, 0), Vector2.Right);
+        Aside(r2, 120);
         string r2id = r2.CreatureId;
         bool landed = false; float landedAt = 0;
         void Ended(KiWave w, bool hit) { if (hit) { landed = true; landedAt = w.Went; } }
@@ -259,10 +270,22 @@ public partial class TechCheck : Node
         P.Ki = P.MaxKi; P.Vigor = P.MaxVigor;
         boar = _g.World.Objects.GetChildren().OfType<Boar>().OrderBy(b => b.GlobalPosition.DistanceTo(P.GlobalPosition)).First();
         await Teleport(boar.GlobalPosition + new Vector2(-60, 0), Vector2.Right);
+        Aside(boar);
         await Tap(Key.Space);
         float sq = P.Ki, sv = P.Vigor; Vector2 s0 = P.GlobalPosition - boar.GlobalPosition;
-        await Chord(Key.W, Key.L); await Frames(20);
-        Vector2 s1 = P.GlobalPosition - boar.GlobalPosition;
+        Vector2 b0 = boar.GlobalPosition; float h0 = P.Health;
+        // measured as the side step ends, around where the boar is then (a boar that charges right after would skew it)
+        Vector2 s1 = s0; bool started = false;
+        Press(Key.W, true); await Flush(); await Frames(1);
+        Press(Key.L, true); await Flush();
+        for (int i = 0; i < 40; i++)
+        {
+            await Frames(1);
+            if (P.Current == Player.ActionKind.Side) { started = true; s1 = P.GlobalPosition - boar.GlobalPosition; }
+            else if (started) { s1 = P.GlobalPosition - boar.GlobalPosition; break; }
+        }
+        Press(Key.L, false); Press(Key.W, false); await Flush(); await Frames(5);
+        GD.Print($"sealed: passo lateral em volta de {boar.CreatureId} (foco {(_g.Focused as IHittable)?.CreatureId}); javali {b0} → {boar.GlobalPosition} ({boar.Brain.State}); jogador {s0} → {s1} do javali; Vida {h0:0.0} → {P.Health:0.0}");
         float sideArc = Mathf.Abs(Mathf.RadToDeg(s0.AngleTo(s1)));
         Measure("enfraquecido_passo_lateral_graus", sideArc); Measure("enfraquecido_passo_lateral_ki", sq - P.Ki); Measure("enfraquecido_passo_lateral_vigor", sv - P.Vigor);
         Check("weakened side step: less ground (about 55°), 15 Ki + 12 vigor", sideArc > 40 && sideArc < 70 && Mathf.IsEqualApprox(sq - P.Ki, 15, 1) && Mathf.IsEqualApprox(sv - P.Vigor, 12, 1), $"{sideArc:0}°, Ki −{sq - P.Ki:0}, vigor −{sv - P.Vigor:0}");
