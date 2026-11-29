@@ -81,6 +81,28 @@ public partial class PlainsGame
         }
     }
 
+    /// <summary>T08c: a grasshopper (with its tuft when asked) or a mantis frozen in a pose (the test map's showcase).</summary>
+    public sealed partial class StillInsect : Node2D
+    {
+        /// <summary>The grasshopper's pose, or null.</summary>
+        public GafanhotoPose? Hopper;
+        /// <summary>The mantis's pose, or null.</summary>
+        public LouvaPose? Mantis;
+        /// <summary>True to draw the grasshopper in its tuft.</summary>
+        public bool Tuft;
+        /// <inheritdoc />
+        public override void _Draw()
+        {
+            if (Hopper is { } g)
+            {
+                if (Tuft) GafanhotoArt.Touceira(this, 0, false);
+                GafanhotoArt.Draw(this, g);
+                if (Tuft) GafanhotoArt.Touceira(this, 0, true);
+            }
+            if (Mantis is { } m) LouvaDeusArt.Draw(this, m);
+        }
+    }
+
     private Node2D LabelAt(string text, Vector2 at)
     {
         var holder = new Node2D { Position = at, ZIndex = 20 };
@@ -203,7 +225,7 @@ public partial class PlainsGame
         // 3. the animals, standing still: the rabbit and the boar, every drawing variant (any class derived from them,
         // like the creator's Atlas), the Atlas wolves in each pose, and the pheasant (common and Cauda-de-Fogo) in each state
         y += SectionGap;
-        Title("ANIMAIS (parados) — desenho: src/Elements/Fauna/ e src/Elements/Atlas/ · números: RabbitTuning.tres, BoarTuning.tres, plains_faisao.json, plains_vibora.json, plains_tartaruga.json", new Vector2(o.X + 240, y - 40));
+        Title("ANIMAIS (parados) — desenho: src/Elements/Fauna/ e src/Elements/Atlas/ · números: RabbitTuning.tres, BoarTuning.tres, plains_faisao.json, plains_vibora.json, plains_tartaruga.json, plains_gafanhoto.json", new Vector2(o.X + 240, y - 40));
         var kinds = typeof(Rabbit).Assembly.GetTypes()
             .Where(t => !t.IsAbstract && (typeof(Rabbit).IsAssignableFrom(t) || typeof(Boar).IsAssignableFrom(t)) && t.GetConstructor(System.Type.EmptyTypes) != null)
             .OrderBy(t => typeof(Boar).IsAssignableFrom(t) ? 1 : 0).ThenBy(t => t == typeof(Rabbit) || t == typeof(Boar) ? 0 : 1).ThenBy(t => t.Name).ToList();
@@ -255,6 +277,24 @@ public partial class PlainsGame
                 World.Objects.AddChild(LabelAt((row == 1 ? "Musgo-Antigo\n" : "Tartaruga\n") + tfases[i].ToString().ToLowerInvariant(), at + new Vector2(0, 8)));
             }
         y += 110;
+        // T08c: the Gafanhoto-Lâmina (in its tuft, folding, the spot fixed, in the air, landing, tipped over) and the
+        // Louva-a-Deus Jade (guard, 1st strike, the pause, 2nd strike, the opening), side by side to compare
+        var gfases = new (GafanhotoFase F, string Name, float Dobra, bool Fixo, float H)[] { (GafanhotoFase.Repouso, "no tufo", 0, false, 0), (GafanhotoFase.Preparando, "dobra as patas", 0.5f, false, 0),
+            (GafanhotoFase.Preparando, "ponto fixado", 1, true, 0), (GafanhotoFase.Saltando, "no ar", 1, false, 12), (GafanhotoFase.Pousando, "pousando", 0, false, 0), (GafanhotoFase.Desequilibrado, "errou", 0, false, 0) };
+        for (int i = 0; i < gfases.Length; i++)
+        {
+            var at = new Vector2(o.X + 40 + i * 60, y + 60);
+            World.Objects.AddChild(new StillInsect { Hopper = new GafanhotoPose { Fase = gfases[i].F, Lado = 1, Dobra = gfases[i].Dobra, Fixo = gfases[i].Fixo, Altura = gfases[i].H, T = 0.1f, Forma = GrasshopperSettings.Current.Shape.ToForma() }, Tuft = i == 0, Position = at, Name = $"Mapa_gafanhoto_{i}" });
+            World.Objects.AddChild(LabelAt("Gafanhoto\n" + gfases[i].Name, at + new Vector2(0, 8)));
+        }
+        var lfases = new (LouvaFase F, string Name, float G)[] { (LouvaFase.Guarda, "guarda alta", 0), (LouvaFase.Golpe1, "1º golpe", 1), (LouvaFase.Pausa, "pausa", 0), (LouvaFase.Golpe2, "2º golpe", 1), (LouvaFase.Aberta, "abertura", 0) };
+        for (int i = 0; i < lfases.Length; i++)
+        {
+            var at = new Vector2(o.X + 40 + i * 60, y + 120);
+            World.Objects.AddChild(new StillInsect { Mantis = new LouvaPose { Fase = lfases[i].F, Lado = 1, Golpe = lfases[i].G, Forma = GrasshopperSettings.Current.MantisShape.ToForma() }, Position = at, Name = $"Mapa_louva_{i}" });
+            World.Objects.AddChild(LabelAt("Louva-a-Deus Jade\n" + lfases[i].Name, at + new Vector2(0, 8)));
+        }
+        y += 170;
 
         // 4. the swordsman in each look
         y += 90;
@@ -263,6 +303,7 @@ public partial class PlainsGame
         {
             ("padrão", Player.Weapon.Sword, "espada", RoupaArts.Default, null),
             ("conjunto", Player.Weapon.Sword, "sabre_ferro", "tunica_viajante", "chapeu_bambu"),
+            ("pata serrilhada", Player.Weapon.Knife, "pata_serrilhada", RoupaArts.Default, null), // T08c
         }.Concat(RoupaArts.Ids.Where(r => r != RoupaArts.Default && r != "tunica_viajante").Select(r => (r, Player.Weapon.Sword, (string?)"espada", r, (string?)null)))
          .Concat(CapaceteArts.Ids.Where(h => h != "chapeu_bambu" && !h.StartsWith("prancha_")).Select(h => (h, Player.Weapon.Sword, (string?)"espada", RoupaArts.Default, (string?)h))).ToList();
         var scene = GD.Load<PackedScene>("res://src/Player/Player.tscn");

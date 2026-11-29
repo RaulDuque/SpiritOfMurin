@@ -323,6 +323,10 @@ public partial class EquipCheck
         var vib = _g.World.Objects.GetNodeOrNull<Node2D>("Mapa_vibora_0_0");
         Check("the test map shows the viper and the turtle, common and rare, in each state (T08b)", vib != null && _g.World.Objects.GetNodeOrNull<Node2D>("Mapa_vibora_1_4") != null && _g.World.Objects.GetNodeOrNull<Node2D>("Mapa_tartaruga_1_3") != null);
         if (vib != null) { await Teleport(vib.GlobalPosition + new Vector2(270, 30)); await PhysFrames(10); await Shot("14-mapa-vibora-e-tartaruga"); }
+        // T08c: the grasshopper (in its tuft … tipped over) and the mantis (guard … the opening), side by side
+        var gaf = _g.World.Objects.GetNodeOrNull<Node2D>("Mapa_gafanhoto_0");
+        Check("the test map shows the grasshopper and the Louva-a-Deus Jade in each state, side by side (T08c)", gaf != null && _g.World.Objects.GetNodeOrNull<Node2D>("Mapa_gafanhoto_5") != null && _g.World.Objects.GetNodeOrNull<Node2D>("Mapa_louva_4") != null);
+        if (gaf != null) { await Teleport(gaf.GlobalPosition + new Vector2(150, 40)); await PhysFrames(10); await Shot("15-mapa-gafanhoto-e-louva"); }
         // E picks an item of the showcase
         var hat = _g.World.Objects.GetChildren().OfType<Pickup>().First(p => p.ItemId == "chapeu_bambu");
         await Teleport(hat.GlobalPosition + new Vector2(0, 8));

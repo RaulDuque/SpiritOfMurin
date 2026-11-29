@@ -11,22 +11,23 @@ namespace SpiritOfMurin.Dev;
 public partial class Inspecao
 {
     /// <summary>
-    /// The fauna view (T08a, T08b): one page per species, the drawing at ×3 and at the game's size, in every state, with the
-    /// files to edit. On the viper's and the turtle's pages the encounter plays in a loop with its real times and the numbers
-    /// can be changed live: ↑ / ↓ pick one, ← / → change it, <b>S</b> writes them to the JSON, <b>L</b> reads the JSON again
-    /// (an edit made in the file shows by itself, checked twice a second). 1 / 2 / 3 change the page.
+    /// The fauna view (T08a, T08b, T08c): one page per species, the drawing big and at the game's size, in every state, with
+    /// the files to edit. On the viper's, the turtle's, the grasshopper's and the mantis's pages the encounter plays in a loop
+    /// with its real times and the numbers can be changed live: ↑ / ↓ pick one, ← / → change it, <b>S</b> writes them to the
+    /// JSON, <b>L</b> reads the JSON again (an edit made in the file shows by itself, checked twice a second).
+    /// 1 / 2 / 3 / 4 / 5 change the page.
     /// </summary>
     public sealed partial class FaunaView : Node2D
     {
-        /// <summary>The pages, by name (<c>--fauna=vibora</c>).</summary>
-        public static readonly string[] Pages = { "faisao", "vibora", "tartaruga" };
+        /// <summary>The pages, by name (<c>--fauna=vibora</c>, <c>--fauna=gafanhoto</c>, <c>--fauna=louva</c>).</summary>
+        public static readonly string[] Pages = { "faisao", "vibora", "tartaruga", "gafanhoto", "louva" };
         /// <summary>The page shown.</summary>
         public int Page;
 
         private float _t, _watch;
         private int _sel;
         private string _note = "";
-        private ulong _viperStamp, _turtleStamp;
+        private ulong _viperStamp, _turtleStamp, _hopperStamp;
 
         /// <summary>One editable number: its name on screen, its JSON path, the step and its limits.</summary>
         private sealed record Knob(string Name, string Path, float Step, float Min, float Max);
@@ -45,14 +46,31 @@ public partial class Inspecao
             new("tempo: recolhida (s)", "withdraw_seconds", 0.1f, 0.3f, 8), new("tempo: espiando (s)", "peek_seconds", 0.1f, 0.2f, 4), new("casco fechado segura (fração)", "front_reduction", 0.05f, 0, 1),
         };
 
-        private Knob[] Knobs => Page == 1 ? ViperKnobs : TurtleKnobs;
-        private string Path => Page == 1 ? ViperSettings.DefaultPath : TurtleSettings.DefaultPath;
+        private static readonly Knob[] HopperKnobs =
+        {
+            new("corpo: comprimento", "shape.comprimento", 1, 8, 20), new("patas: coxa", "shape.coxa", 1, 2, 10), new("patas: lâmina", "shape.lamina", 1, 2, 10),
+            new("patas: joelho ao dobrar", "shape.joelho", 1, 0, 8), new("sombra: largura", "shape.sombra", 1, 4, 20), new("tempo: dobra as patas (s)", "fold_seconds", 0.05f, 0.1f, 2),
+            new("aviso: cabeça segue (fração)", "track_fraction", 0.05f, 0, 1), new("salto: tempo no ar (s)", "jump_seconds", 0.05f, 0.2f, 2), new("salto: altura (px)", "jump_height", 1, 2, 40),
+            new("salto: alcance (px)", "jump_max", 5, 30, 200), new("errou: caído (s)", "stagger_seconds", 0.1f, 0.2f, 4), new("território (px)", "territory_radius", 5, 40, 300),
+        };
+
+        private static readonly Knob[] MantisKnobs =
+        {
+            new("pescoço: altura", "mantis_shape.pescoco", 1, 4, 14), new("braço: coxa", "mantis_shape.braco", 1, 3, 9), new("braço: lâmina", "mantis_shape.lamina", 1, 3, 10),
+            new("asas na guarda", "mantis_shape.asa", 1, 0, 12), new("tempo: preparo do 1º (s)", "mantis.windup_seconds", 0.05f, 0.1f, 2), new("1º golpe: contato (s)", "mantis.strike1_active", 0.02f, 0.04f, 0.5f),
+            new("1º golpe: alcance (px)", "mantis.strike1_reach", 1, 8, 50), new("pausa (s)", "mantis.pause_seconds", 0.05f, 0.1f, 2), new("2º golpe: contato (s)", "mantis.strike2_active", 0.02f, 0.04f, 0.5f),
+            new("2º golpe: alcance (px)", "mantis.strike2_reach", 1, 8, 60), new("abertura (s)", "mantis.open_seconds", 0.1f, 0.2f, 4),
+        };
+
+        private Knob[] Knobs => Page switch { 1 => ViperKnobs, 2 => TurtleKnobs, 3 => HopperKnobs, _ => MantisKnobs };
+        private string Path => Page switch { 1 => ViperSettings.DefaultPath, 2 => TurtleSettings.DefaultPath, _ => GrasshopperSettings.DefaultPath };
 
         /// <inheritdoc />
         public override void _Ready()
         {
             _viperStamp = Godot.FileAccess.GetModifiedTime(ViperSettings.DefaultPath);
             _turtleStamp = Godot.FileAccess.GetModifiedTime(TurtleSettings.DefaultPath);
+            _hopperStamp = Godot.FileAccess.GetModifiedTime(GrasshopperSettings.DefaultPath);
         }
 
         /// <inheritdoc />
@@ -63,9 +81,10 @@ public partial class Inspecao
             {
                 _watch = 0;
                 // an edit made in the JSON shows by itself
-                ulong v = Godot.FileAccess.GetModifiedTime(ViperSettings.DefaultPath), t = Godot.FileAccess.GetModifiedTime(TurtleSettings.DefaultPath);
+                ulong v = Godot.FileAccess.GetModifiedTime(ViperSettings.DefaultPath), t = Godot.FileAccess.GetModifiedTime(TurtleSettings.DefaultPath), g = Godot.FileAccess.GetModifiedTime(GrasshopperSettings.DefaultPath);
                 if (v != _viperStamp) { _viperStamp = v; ViperSettings.Reload(); _note = "plains_vibora.json mudou: relido."; }
                 if (t != _turtleStamp) { _turtleStamp = t; TurtleSettings.Reload(); _note = "plains_tartaruga.json mudou: relido."; }
+                if (g != _hopperStamp) { _hopperStamp = g; GrasshopperSettings.Reload(); _note = "plains_gafanhoto.json mudou: relido."; }
             }
             QueueRedraw();
         }
@@ -78,6 +97,8 @@ public partial class Inspecao
                 case Godot.Key.Key1 when !echo: Page = 0; _sel = 0; return true;
                 case Godot.Key.Key2 when !echo: Page = 1; _sel = 0; return true;
                 case Godot.Key.Key3 when !echo: Page = 2; _sel = 0; return true;
+                case Godot.Key.Key4 when !echo: Page = 3; _sel = 0; return true;
+                case Godot.Key.Key5 when !echo: Page = 4; _sel = 0; return true;
             }
             if (Page == 0) return k is not (Godot.Key.F or Godot.Key.Escape);
             switch (k)
@@ -88,7 +109,7 @@ public partial class Inspecao
                 case Godot.Key.Right: Change(+1); return true;
                 case Godot.Key.S when !echo: Save(); return true;
                 case Godot.Key.L when !echo:
-                    if (Page == 1) ViperSettings.Reload(); else TurtleSettings.Reload();
+                    if (Page == 1) ViperSettings.Reload(); else if (Page == 2) TurtleSettings.Reload(); else GrasshopperSettings.Reload();
                     _note = "Lido de novo do JSON."; return true;
                 case Godot.Key.F or Godot.Key.Escape: return false;
             }
@@ -106,7 +127,7 @@ public partial class Inspecao
 
         private float Get(string path)
         {
-            var v = ViperSettings.Current; var t = TurtleSettings.Current;
+            var v = ViperSettings.Current; var t = TurtleSettings.Current; var g = GrasshopperSettings.Current; var m = g.Mantis;
             return path switch
             {
                 "curve.comprimento" => v.Curve.Comprimento, "curve.onda" => v.Curve.Onda, "curve.ondas" => v.Curve.Ondas, "curve.altura_s" => v.Curve.AlturaS,
@@ -114,13 +135,19 @@ public partial class Inspecao
                 "stir_seconds" => v.StirSeconds, "warn_seconds" => v.WarnSeconds, "strike_seconds" => v.StrikeSeconds, "recover_seconds" => v.RecoverSeconds, "return_speed" => v.ReturnSpeed,
                 "shell.largura" => t.Shell.Largura, "shell.altura" => t.Shell.Altura, "shell.placas" => t.Shell.Placas,
                 "withdraw_seconds" => t.WithdrawSeconds, "peek_seconds" => t.PeekSeconds, "front_reduction" => t.FrontReduction,
+                "shape.comprimento" => g.Shape.Comprimento, "shape.coxa" => g.Shape.Coxa, "shape.lamina" => g.Shape.Lamina, "shape.joelho" => g.Shape.Joelho, "shape.sombra" => g.Shape.Sombra,
+                "fold_seconds" => g.FoldSeconds, "track_fraction" => g.TrackFraction, "jump_seconds" => g.JumpSeconds, "jump_height" => g.JumpHeight, "jump_max" => g.JumpMax,
+                "stagger_seconds" => g.StaggerSeconds, "territory_radius" => g.TerritoryRadius,
+                "mantis_shape.pescoco" => g.MantisShape.Pescoco, "mantis_shape.braco" => g.MantisShape.Braco, "mantis_shape.lamina" => g.MantisShape.Lamina, "mantis_shape.asa" => g.MantisShape.Asa,
+                "mantis.windup_seconds" => m.WindupSeconds, "mantis.strike1_active" => m.Strike1Active, "mantis.strike1_reach" => m.Strike1Reach, "mantis.pause_seconds" => m.PauseSeconds,
+                "mantis.strike2_active" => m.Strike2Active, "mantis.strike2_reach" => m.Strike2Reach, "mantis.open_seconds" => m.OpenSeconds,
                 _ => 0,
             };
         }
 
         private void Set(string path, float x)
         {
-            var v = ViperSettings.Current; var t = TurtleSettings.Current;
+            var v = ViperSettings.Current; var t = TurtleSettings.Current; var g = GrasshopperSettings.Current; var m = g.Mantis;
             switch (path)
             {
                 case "curve.comprimento": v.Curve.Comprimento = x; break; case "curve.onda": v.Curve.Onda = x; break; case "curve.ondas": v.Curve.Ondas = x; break;
@@ -130,8 +157,19 @@ public partial class Inspecao
                 case "recover_seconds": v.RecoverSeconds = x; break; case "return_speed": v.ReturnSpeed = x; break;
                 case "shell.largura": t.Shell.Largura = x; break; case "shell.altura": t.Shell.Altura = x; break; case "shell.placas": t.Shell.Placas = Mathf.RoundToInt(x); break;
                 case "withdraw_seconds": t.WithdrawSeconds = x; break; case "peek_seconds": t.PeekSeconds = x; break; case "front_reduction": t.FrontReduction = x; break;
+                case "shape.comprimento": g.Shape.Comprimento = x; break; case "shape.coxa": g.Shape.Coxa = x; break; case "shape.lamina": g.Shape.Lamina = x; break;
+                case "shape.joelho": g.Shape.Joelho = x; break; case "shape.sombra": g.Shape.Sombra = x; break;
+                case "fold_seconds": g.FoldSeconds = x; break; case "track_fraction": g.TrackFraction = x; break; case "jump_seconds": g.JumpSeconds = x; break;
+                case "jump_height": g.JumpHeight = x; break; case "jump_max": g.JumpMax = x; break; case "stagger_seconds": g.StaggerSeconds = x; break; case "territory_radius": g.TerritoryRadius = x; break;
+                case "mantis_shape.pescoco": g.MantisShape.Pescoco = x; break; case "mantis_shape.braco": g.MantisShape.Braco = x; break;
+                case "mantis_shape.lamina": g.MantisShape.Lamina = x; break; case "mantis_shape.asa": g.MantisShape.Asa = x; break;
+                case "mantis.windup_seconds": m.WindupSeconds = x; break; case "mantis.strike1_active": m.Strike1Active = x; break; case "mantis.strike1_reach": m.Strike1Reach = x; break;
+                case "mantis.pause_seconds": m.PauseSeconds = x; break; case "mantis.strike2_active": m.Strike2Active = x; break; case "mantis.strike2_reach": m.Strike2Reach = x; break;
+                case "mantis.open_seconds": m.OpenSeconds = x; break;
             }
         }
+
+        private static readonly HashSet<string> Whole = new() { "shell.placas" };
 
         /// <summary>Writes the page's numbers into its JSON, keeping everything else in the file (the <c>_doc</c> included).</summary>
         public bool Save()
@@ -145,14 +183,15 @@ public partial class Inspecao
                 int dot = key.IndexOf('.');
                 if (dot > 0) { at = root[key[..dot]] as JsonObject ?? new JsonObject(); root[key[..dot]] = at; key = key[(dot + 1)..]; }
                 float x = Get(k.Path);
-                at[key] = k.Path == "shell.placas" ? JsonValue.Create(Mathf.RoundToInt(x)) : JsonValue.Create(System.Math.Round((double)x, 3));
+                at[key] = Whole.Contains(k.Path) ? JsonValue.Create(Mathf.RoundToInt(x)) : JsonValue.Create(System.Math.Round((double)x, 3));
             }
             var opts = new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
             using var f = Godot.FileAccess.Open(file, Godot.FileAccess.ModeFlags.Write);
             if (f == null) { _note = "Não consegui gravar o JSON (arquivo só de leitura?)."; return false; }
             f.StoreString(root.ToJsonString(opts) + "\n");
             f.Close();
-            if (Page == 1) _viperStamp = Godot.FileAccess.GetModifiedTime(file); else _turtleStamp = Godot.FileAccess.GetModifiedTime(file);
+            ulong stamp = Godot.FileAccess.GetModifiedTime(file);
+            if (Page == 1) _viperStamp = stamp; else if (Page == 2) _turtleStamp = stamp; else _hopperStamp = stamp;
             _note = $"Gravado em {file.Replace("res://", "")}.";
             return true;
         }
@@ -167,12 +206,14 @@ public partial class Inspecao
         /// <inheritdoc />
         public override void _Draw()
         {
-            DrawRect(new Rect2(0, 0, 640, 360), new Color(Page == 2 ? "#4c6440" : "#56703f"));
-            Text("1 faisão · 2 víbora · 3 tartaruga · F volta aos elementos", new Vector2(360, 16), 8, "#a39e8c");
+            DrawRect(new Rect2(0, 0, 640, 360), new Color(Page == 2 ? "#4c6440" : Page >= 3 ? "#4c5a3e" : "#56703f"));
+            Text("1 faisão · 2 víbora · 3 tartaruga · 4 gafanhoto · 5 louva-a-deus · F volta", new Vector2(330, 16), 8, "#a39e8c");
             switch (Page)
             {
                 case 1: DrawViper(); break;
                 case 2: DrawTurtle(); break;
+                case 3: DrawHopper(); break;
+                case 4: DrawMantis(); break;
                 default: DrawPheasant(); break;
             }
         }
@@ -283,6 +324,114 @@ public partial class Inspecao
             DrawKnobs(new Vector2(372, 40));
             Text("casco: src/Elements/Fauna/TartarugaArt.cs → Casco · cabeça: Cabeca · patas: Pernas · musgo e erva: Musgo · cores: no topo", new Vector2(10, 330), 7);
             Text("números (casco, recolhida, espiando, redução frontal, erva): assets/data/plains/plains_tartaruga.json · comportamento: src/Creatures/TurtleBrain.cs", new Vector2(10, 342), 7);
+            Text(_note, new Vector2(10, 354), 7, "#ffd166");
+        }
+
+        /// <summary>
+        /// The grasshopper's loop with its real times: at rest 1 s → folding (the tell; the spot fixed after the track
+        /// fraction) → the jump → tipped over (the opening) → two hops back. K is 0–1 inside the state.
+        /// </summary>
+        public static (GrasshopperState State, float K) HopperLoop(GrasshopperSettings s, float t)
+        {
+            float[] d = { 1f, s.FoldSeconds, s.JumpSeconds, s.StaggerSeconds, s.HopSeconds * 2 };
+            GrasshopperState[] st = { GrasshopperState.Rest, GrasshopperState.Fold, GrasshopperState.Jump, GrasshopperState.Stagger, GrasshopperState.Return };
+            float total = 0; foreach (var x in d) total += x;
+            float u = Mathf.PosMod(t, total);
+            for (int i = 0; i < d.Length; i++) { if (u < d[i]) return (st[i], u / Mathf.Max(0.001f, d[i])); u -= d[i]; }
+            return (GrasshopperState.Rest, 0);
+        }
+
+        private void DrawHopper()
+        {
+            var s = GrasshopperSettings.Current;
+            Text("FAUNA — Gafanhoto-Lâmina (T08c)", new Vector2(10, 16), 11, "#ffd166");
+            var (st, k) = HopperLoop(s, _t);
+            // the loop at ×2: from the tuft (left) to the landing (right) and the hops back; the shadow on the ground line
+            Vector2 tuft = new(40, 170);
+            const float Dist = 75; // local px of the jump drawn here (×2)
+            float x = st switch { GrasshopperState.Jump => Dist * k, GrasshopperState.Stagger => Dist, GrasshopperState.Return => Dist * (1 - k), _ => 0 };
+            float h = st == GrasshopperState.Jump ? 4 * s.JumpHeight * k * (1 - k) : st == GrasshopperState.Return ? 4 * s.JumpHeight * 0.3f * Mathf.PosMod(k * 2, 1) * (1 - Mathf.PosMod(k * 2, 1)) : 0;
+            float fold = st == GrasshopperState.Fold ? Mathf.Clamp(k / Mathf.Max(0.01f, s.TrackFraction), 0, 1) : 0;
+            bool fixedSpot = st == GrasshopperState.Jump || st == GrasshopperState.Fold && k >= s.TrackFraction;
+            DrawSetTransform(tuft, 0, Vector2.One * 2);
+            GafanhotoArt.Touceira(this, st == GrasshopperState.Fold ? Mathf.Round(Mathf.Sin(_t * 20)) : 0, false);
+            DrawSetTransform(tuft + new Vector2(x * 2, 0), 0, Vector2.One * 2);
+            GafanhotoArt.Draw(this, Grasshopper.PoseOf(st, st == GrasshopperState.Return ? Vector2.Left : Vector2.Right, _t, fold, fixedSpot, h));
+            DrawSetTransform(Vector2.Zero, 0, Vector2.One);
+            if (st is GrasshopperState.Rest or GrasshopperState.Fold) { DrawSetTransform(tuft, 0, Vector2.One * 2); GafanhotoArt.Touceira(this, 0, true); DrawSetTransform(Vector2.Zero, 0, Vector2.One); }
+            Text("comum", new Vector2(10, 70), 9, "#a6f2e2");
+            string now = st switch
+            {
+                GrasshopperState.Fold => fixedSpot ? "PONTO FIXADO (brilho nas lâminas): saia da linha" : "dobra as patas (a cabeça ainda segue você)",
+                GrasshopperState.Jump => "no ar: a sombra mostra a linha do salto",
+                GrasshopperState.Stagger => "errou: caído de lado (a abertura)",
+                GrasshopperState.Return => "volta ao tufo em saltinhos",
+                _ => "no tufo",
+            };
+            Text($"agora: {now}", new Vector2(10, 222), 9, st == GrasshopperState.Fold && fixedSpot ? "#ff9a7a" : "#ece5d0");
+            // every pose at the game's size
+            var poses = new (GrasshopperState S, float F, bool Fx, float H)[] { (GrasshopperState.Rest, 0, false, 0), (GrasshopperState.Fold, 0.5f, false, 0), (GrasshopperState.Fold, 1, true, 0),
+                (GrasshopperState.Jump, 1, true, 12), (GrasshopperState.Settle, 0, false, 0), (GrasshopperState.Stagger, 0, false, 0), (GrasshopperState.Dead, 0, false, 0) };
+            for (int i = 0; i < poses.Length; i++)
+            {
+                DrawSetTransform(new Vector2(24 + i * 36, 268), 0, Vector2.One);
+                GafanhotoArt.Draw(this, Grasshopper.PoseOf(poses[i].S, Vector2.Right, _t, poses[i].F, poses[i].Fx, poses[i].H));
+                DrawSetTransform(Vector2.Zero, 0, Vector2.One);
+            }
+            Text("tamanho do jogo ↑ (repouso, dobra, fixado, no ar, pouso, errou, abatido)", new Vector2(10, 288), 7, "#a39e8c");
+            DrawKnobs(new Vector2(372, 40));
+            Text("patas e lâminas: src/Elements/Fauna/GafanhotoArt.cs → Pernas, Lamina · sombra do salto: Sombra · asas: Asas · tufo: Touceira · cores: no topo", new Vector2(10, 318), 7);
+            Text("tempos, salto, território, alerta: assets/data/plains/plains_gafanhoto.json · comportamento: src/Creatures/GrasshopperBrain.cs · corpo: Grasshopper.cs", new Vector2(10, 330), 7);
+            Text("na Planície: tufos do capim dos arbustos (grasshopper_chance em plains_worldgen.json); 5% deles são o Louva-a-Deus Jade (página 5)", new Vector2(10, 342), 7);
+            Text(_note, new Vector2(10, 354), 7, "#ffd166");
+        }
+
+        /// <summary>The mantis's loop with its real times: guard 1 s → windup → 1st strike → the pause → 2nd strike → the opening.</summary>
+        public static (MantisState State, float K) MantisLoop(MantisSettings s, float t)
+        {
+            float[] d = { 1f, s.WindupSeconds, s.Strike1Out + s.Strike1Active, s.PauseSeconds, s.Strike2Out + s.Strike2Active, s.OpenSeconds };
+            MantisState[] st = { MantisState.Guard, MantisState.Windup, MantisState.Strike1, MantisState.Pause, MantisState.Strike2, MantisState.Open };
+            float total = 0; foreach (var x in d) total += x;
+            float u = Mathf.PosMod(t, total);
+            for (int i = 0; i < d.Length; i++) { if (u < d[i]) return (st[i], u); u -= d[i]; }
+            return (MantisState.Guard, 0);
+        }
+
+        private void DrawMantis()
+        {
+            var g = GrasshopperSettings.Current; var s = g.Mantis;
+            Text("FAUNA — Louva-a-Deus Jade (T08c, o raro do gafanhoto)", new Vector2(10, 16), 11, "#ffd166");
+            var (st, u) = MantisLoop(s, _t);
+            float outK = st == MantisState.Strike1 ? Mathf.Clamp(u / Mathf.Max(0.01f, s.Strike1Out), 0, 1) : st == MantisState.Strike2 ? Mathf.Clamp(u / Mathf.Max(0.01f, s.Strike2Out), 0, 1) : 0;
+            bool live = st == MantisState.Strike1 ? u >= s.Strike1Out : st == MantisState.Strike2 && u >= s.Strike2Out;
+            var at = new Vector2(110, 175);
+            DrawSetTransform(at, 0, Vector2.One * 4);
+            LouvaDeusArt.Draw(this, Mantis.PoseOf(st, Vector2.Right, _t, outK));
+            DrawSetTransform(Vector2.Zero, 0, Vector2.One);
+            if (live) // the contact: the strike's reach, at the game's scale ×4
+            {
+                float reach = st == MantisState.Strike2 ? s.Strike2Reach : s.Strike1Reach;
+                DrawLine(at + new Vector2(0, -20), at + new Vector2(reach * 4, -20), new Color("#ff9a7a"), 2);
+                Text($"CONTATO ({reach:0} px)", at + new Vector2(reach * 4 - 50, -26), 8, "#ff9a7a");
+            }
+            string now = st switch
+            {
+                MantisState.Windup => "preparo: a lâmina vai sair", MantisState.Strike1 => "1º GOLPE", MantisState.Pause => "PAUSA: pata recolhida atrás da cabeça — vem o 2º",
+                MantisState.Strike2 => "2º GOLPE (mais longo)", MantisState.Open => "ABERTURA: postura baixa, entre agora", _ => "guarda alta",
+            };
+            Text($"agora: {now}", new Vector2(10, 222), 9, st is MantisState.Strike1 or MantisState.Strike2 ? "#ff9a7a" : st == MantisState.Open ? "#a6f2e2" : "#ece5d0");
+            var poses = new (MantisState S, float O)[] { (MantisState.Guard, 0), (MantisState.Strike1, 1), (MantisState.Pause, 0), (MantisState.Strike2, 1), (MantisState.Open, 0), (MantisState.Dead, 0) };
+            for (int i = 0; i < poses.Length; i++)
+            {
+                DrawSetTransform(new Vector2(24 + i * 44, 268), 0, Vector2.One);
+                LouvaDeusArt.Draw(this, Mantis.PoseOf(poses[i].S, Vector2.Right, _t, poses[i].O));
+                DrawSetTransform(Vector2.Zero, 0, Vector2.One);
+            }
+            Text("tamanho do jogo ↑ (guarda, 1º golpe, pausa, 2º golpe, abertura, abatido)", new Vector2(10, 288), 7, "#a39e8c");
+            DrawKnobs(new Vector2(372, 40));
+            Text("lâminas de cada fase: src/Elements/Fauna/LouvaDeusArt.cs → Bracos · pescoço: Pescoco · asas da guarda: Asas · cores: no topo", new Vector2(10, 318), 7);
+            Text("alcance de cada golpe, preparo, pausa, abertura, aparo: plains_gafanhoto.json → mantis · comportamento: src/Creatures/MantisBrain.cs", new Vector2(10, 330), 7);
+            Text("o Aparo (U ou botão do meio) segura os dois golpes de frente: plains_fauna.json → parry_*", new Vector2(10, 342), 7);
             Text(_note, new Vector2(10, 354), 7, "#ffd166");
         }
 
