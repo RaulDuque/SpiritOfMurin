@@ -89,3 +89,25 @@ A aba passa a cobrir também a primeira fileira de cabelo da testa. Os olhos (li
 regra dos chapéus do protagonista, a aba fica nivelada, com no máximo 16 px, e não cobre os olhos. Quanto do cabelo
 desaparece sob o chapéu é o `HairCover` da mesma classe: hoje `CabecaArt.BandRows`, que esconde coque e faixa (decisão 3
 do criador).
+
+### d) A Pata Serrilhada (T08c): mais dentes, mais longa
+
+Arquivo `src/Elements/Armas/PataSerrilhadaArt.cs`. Em `InHand`, o fio claro é a linha de 2 px da mão até a ponta, os dentes
+são os pixels escuros a cada 2 px no lado do corte (`i += 2`) e o joelho verde é o quadrado de 3 × 3 na mão:
+
+```csharp
+public override float Length => 0.5f;        // a faca é 0.4, a espada 1
+for (int i = 3; i < n - 1; i += 2)            // troque por i += 1: dentes em todos os pixels
+```
+
+Como no sabre, o comprimento é só desenho; o alcance do golpe fica em `assets/data/equipamento/armas/pata_serrilhada.json`
+(`"reach": 25`). O ícone da bolsa é o caso `pata_serrilhada` em `src/Game/ItemIcons.cs`.
+
+## 3. O Aparo (T08c)
+
+O Aparo (tecla **U** ou o **botão do meio**; troca em Esc → Controles) ergue a lâmina na frente do corpo por um instante.
+Não muda as camadas: na pose de aparo, a mão vai à frente do peito e a arma fica de pé no perfil e deitada de frente e de
+costas (`Player.Pose`, ramo `ActionKind.Parry`). Por cima, um arco claro mostra a janela aberta e um clarão marca o golpe
+segurado (`Player._Draw`). Os números ficam em `assets/data/plains/plains_fauna.json`: `parry_window` (quanto tempo segura),
+`parry_recovery`, `parry_vigor_cost` (gasto quando erra; devolvido quando segura) e `parry_arc_degrees` (a largura na
+frente). Nesta versão só as lâminas do Louva-a-Deus Jade são aparáveis; o prólogo não liga o Aparo.
