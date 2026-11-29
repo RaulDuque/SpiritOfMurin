@@ -42,8 +42,15 @@ public partial class WorldElement : StaticBody2D
     public float MaxBend { get; private set; }
 
     private float _time, _fallT, _flash, _sinceHit = 99, _fallSide = 1;
-    private Vector2 _bend, _bendVel;
+    private Vector2 _bend, _bendVel, _rustleDir = Vector2.Right;
+    private float _rustle;
     private CollisionShape2D? _shape;
+
+    /// <summary>T08d: seconds left of the rustle a passing body gives a bush (the quiver and the leaves; 0 = none).</summary>
+    public float Rustle => _rustle;
+
+    /// <summary>T08d: how long a bush keeps rustling after a body crosses it, and how fast and wide its leaves quiver.</summary>
+    public const float RustleSeconds = 0.45f, QuiverSpeed = 45f, QuiverPx = 1.5f;
 
     /// <summary>Spring of the bush leaves: stiffness and damping.</summary>
     public const float BendStiffness = 60f, BendDamping = 9f;
@@ -123,11 +130,28 @@ public partial class WorldElement : StaticBody2D
                 float k = 1 - dist / Def.ContactRadius;
                 // along the way the body goes, a little away from it
                 target += (b.Velocity.Normalized() * 5f + (d.LengthSquared() > 0.01f ? -d.Normalized() * 2f : Vector2.Zero)) * k;
+                // T08d: a quick quiver across its way (the wind only sways slowly) and a few leaves thrown its way
+                Vector2 way = b.Velocity.Normalized();
+                target += new Vector2(-way.Y, way.X) * Mathf.Sin(_time * QuiverSpeed) * QuiverPx * k;
+                _rustle = RustleSeconds; _rustleDir = way;
             }
+        _rustle = Mathf.Max(0, _rustle - dt);
         target = target.LimitLength(6);
         Vector2 acc = (target - _bend) * BendStiffness - _bendVel * BendDamping;
         _bendVel += acc * dt; _bend += _bendVel * dt;
         MaxBend = Mathf.Max(MaxBend, _bend.Length());
+    }
+
+    // T08d: three leaves thrown out along the way the body went, fading — the bush says who went through and where to
+    private void DrawRustle()
+    {
+        float k = 1 - _rustle / RustleSeconds; // 0 → 1
+        var leaf = ArbustoArt.Leaf[2];
+        for (int i = 0; i < 3; i++)
+        {
+            Vector2 at = new Vector2((i - 1) * 4, -14 + i * 3) + _rustleDir * (6 + k * 10 + i * 2) + new Vector2(0, k * 5);
+            DrawRect(new Rect2(Mathf.Round(at.X), Mathf.Round(at.Y), 1, 1), new Color(leaf, 1 - k));
+        }
     }
 
     /// <inheritdoc />
@@ -139,6 +163,7 @@ public partial class WorldElement : StaticBody2D
             State = State, FallT = Mathf.Clamp(_fallT, 0, 1), FallSide = _fallSide, Bend = _bend, Flash = _flash, SinceHit = _sinceHit,
         };
         ElementArts.Get(Def.Art).Draw(this, Def, pose);
+        if (_rustle > 0) DrawRustle();
         if (State == ElementState.Standing && Def.Workable && Work > 0 && _sinceHit < BarSeconds) DrawProgress(pose.Progress);
     }
 
