@@ -1,0 +1,16 @@
+{
+  "id": "rocha_seixos_do_remanso",
+  "name": "Seixos do Remanso",
+  "family": "rocha",
+  "art": "rocha_seixos_do_remanso",
+  "habitats": {
+    "grass": 2.0,
+    "bank": 2.0,
+    "bushes": 2.0,
+    "mud": 2.0
+  },
+  "base_half_width": 14,
+  "base_height": 13,
+  "toughness": 0,
+  "veined": false
+}

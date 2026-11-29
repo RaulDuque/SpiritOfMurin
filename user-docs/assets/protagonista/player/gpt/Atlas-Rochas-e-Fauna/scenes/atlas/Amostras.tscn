@@ -1,0 +1,259 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Elements/Atlas/AmostrasDoVale.cs" id="atlas"]
+[ext_resource type="PackedScene" path="res://scenes/atlas/javali_cerdas_de_cobre.tscn" id="a0"]
+[ext_resource type="PackedScene" path="res://scenes/atlas/javali_presa_de_marfim.tscn" id="a1"]
+[ext_resource type="PackedScene" path="res://scenes/atlas/javali_dorso_de_cinza.tscn" id="a2"]
+[ext_resource type="PackedScene" path="res://scenes/atlas/coelho_pingo_de_neve.tscn" id="a3"]
+[ext_resource type="PackedScene" path="res://scenes/atlas/coelho_orelha_de_cha.tscn" id="a4"]
+[ext_resource type="PackedScene" path="res://scenes/atlas/coelho_meia_lua.tscn" id="a5"]
+[ext_resource type="PackedScene" path="res://scenes/atlas/coelho_pata_de_mel.tscn" id="a6"]
+[ext_resource type="PackedScene" path="res://scenes/atlas/lobo_manto_da_bruma.tscn" id="a7"]
+[ext_resource type="PackedScene" path="res://scenes/atlas/lobo_luar_branco.tscn" id="a8"]
+[ext_resource type="PackedScene" path="res://scenes/atlas/lobo_brasa_do_poente.tscn" id="a9"]
+[ext_resource type="PackedScene" path="res://scenes/atlas/lobo_sombra_de_ebano.tscn" id="a10"]
+[ext_resource type="PackedScene" path="res://scenes/atlas/lobo_guardiao_da_geada.tscn" id="a11"]
+
+[node name="AmostrasDoVale" type="Node2D"]
+script = ExtResource("atlas")
+
+[node name="Nome0" type="Label" parent="."]
+offset_left = 0.0
+offset_right = 128.0
+offset_top = 47.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Seixos do Remanso"
+horizontal_alignment = 1
+
+[node name="Nome1" type="Label" parent="."]
+offset_left = 128.0
+offset_right = 256.0
+offset_top = 47.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Dente da Serra"
+horizontal_alignment = 1
+
+[node name="Nome2" type="Label" parent="."]
+offset_left = 256.0
+offset_right = 384.0
+offset_top = 47.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Geodo da Lua"
+horizontal_alignment = 1
+
+[node name="Nome3" type="Label" parent="."]
+offset_left = 384.0
+offset_right = 512.0
+offset_top = 47.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Porta do Vento"
+horizontal_alignment = 1
+
+[node name="Nome4" type="Label" parent="."]
+offset_left = 512.0
+offset_right = 640.0
+offset_top = 47.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Colmeia de Basalto"
+horizontal_alignment = 1
+
+[node name="Nome5" type="Label" parent="."]
+offset_left = 0.0
+offset_right = 128.0
+offset_top = 112.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Laje das Marés"
+horizontal_alignment = 1
+
+[node name="Nome6" type="Label" parent="."]
+offset_left = 128.0
+offset_right = 256.0
+offset_top = 112.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Coração de Ferrugem"
+horizontal_alignment = 1
+
+[node name="Nome7" type="Label" parent="."]
+offset_left = 256.0
+offset_right = 384.0
+offset_top = 112.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Altar de Musgo"
+horizontal_alignment = 1
+
+[node name="Nome8" type="Label" parent="."]
+offset_left = 384.0
+offset_right = 512.0
+offset_top = 112.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Espiral do Tempo"
+horizontal_alignment = 1
+
+[node name="Nome9" type="Label" parent="."]
+offset_left = 512.0
+offset_right = 640.0
+offset_top = 112.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Gêmeas do Trovão"
+horizontal_alignment = 1
+
+[node name="Animal10" parent="." instance=ExtResource("a0")]
+position = Vector2(64,177)
+process_mode = 4
+
+[node name="Nome10" type="Label" parent="."]
+offset_left = 0.0
+offset_right = 128.0
+offset_top = 181.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Cerdas de Cobre"
+horizontal_alignment = 1
+
+[node name="Animal11" parent="." instance=ExtResource("a1")]
+position = Vector2(192,177)
+process_mode = 4
+
+[node name="Nome11" type="Label" parent="."]
+offset_left = 128.0
+offset_right = 256.0
+offset_top = 181.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Presa de Marfim"
+horizontal_alignment = 1
+
+[node name="Animal12" parent="." instance=ExtResource("a2")]
+position = Vector2(320,177)
+process_mode = 4
+
+[node name="Nome12" type="Label" parent="."]
+offset_left = 256.0
+offset_right = 384.0
+offset_top = 181.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Dorso de Cinza"
+horizontal_alignment = 1
+
+[node name="Animal13" parent="." instance=ExtResource("a3")]
+position = Vector2(64,243)
+process_mode = 4
+
+[node name="Nome13" type="Label" parent="."]
+offset_left = 0.0
+offset_right = 128.0
+offset_top = 247.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Pingo de Neve"
+horizontal_alignment = 1
+
+[node name="Animal14" parent="." instance=ExtResource("a4")]
+position = Vector2(192,243)
+process_mode = 4
+
+[node name="Nome14" type="Label" parent="."]
+offset_left = 128.0
+offset_right = 256.0
+offset_top = 247.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Orelha de Chá"
+horizontal_alignment = 1
+
+[node name="Animal15" parent="." instance=ExtResource("a5")]
+position = Vector2(320,243)
+process_mode = 4
+
+[node name="Nome15" type="Label" parent="."]
+offset_left = 256.0
+offset_right = 384.0
+offset_top = 247.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Meia-Lua"
+horizontal_alignment = 1
+
+[node name="Animal16" parent="." instance=ExtResource("a6")]
+position = Vector2(448,243)
+process_mode = 4
+
+[node name="Nome16" type="Label" parent="."]
+offset_left = 384.0
+offset_right = 512.0
+offset_top = 247.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Pata de Mel"
+horizontal_alignment = 1
+
+[node name="Animal17" parent="." instance=ExtResource("a7")]
+position = Vector2(64,314)
+
+[node name="Nome17" type="Label" parent="."]
+offset_left = 0.0
+offset_right = 128.0
+offset_top = 318.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Manto da Bruma"
+horizontal_alignment = 1
+
+[node name="Animal18" parent="." instance=ExtResource("a8")]
+position = Vector2(192,314)
+
+[node name="Nome18" type="Label" parent="."]
+offset_left = 128.0
+offset_right = 256.0
+offset_top = 318.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Luar Branco"
+horizontal_alignment = 1
+
+[node name="Animal19" parent="." instance=ExtResource("a9")]
+position = Vector2(320,314)
+
+[node name="Nome19" type="Label" parent="."]
+offset_left = 256.0
+offset_right = 384.0
+offset_top = 318.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Brasa do Poente"
+horizontal_alignment = 1
+
+[node name="Animal20" parent="." instance=ExtResource("a10")]
+position = Vector2(448,314)
+
+[node name="Nome20" type="Label" parent="."]
+offset_left = 384.0
+offset_right = 512.0
+offset_top = 318.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Sombra de Ébano"
+horizontal_alignment = 1
+
+[node name="Animal21" parent="." instance=ExtResource("a11")]
+position = Vector2(576,314)
+
+[node name="Nome21" type="Label" parent="."]
+offset_left = 512.0
+offset_right = 640.0
+offset_top = 318.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.09,0.14,0.12,1)
+text = "Guardião da Geada"
+horizontal_alignment = 1
