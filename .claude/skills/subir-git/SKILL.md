@@ -29,8 +29,13 @@ Rode, sem janela:
 | `res://tests/integration/JourneyCheck.tscn -- --phase=new --seed=N`, depois `--phase=resume` | se a mudança toca progressão, inventário ou salvamento |
 
 **Teste de interface:** rode também com janela no monitor 2, com
-`--windowed --resolution 1280x720 --screen 1`, ou com
-`tools/godot/testes-janela.ps1`.
+`--windowed --resolution 1280x720 --screen 1`.
+
+**Protocolos (regra do criador, 2026-11-29; `CLAUDE.md` → "Protocolos de teste"):**
+- **Exclusivo (padrão):** só o que a entrega mexeu ou criou:
+  `PainelDeTestes.exe --auto --so=<grupo>[,<grupo>]` (unidade sempre junto).
+- **Total:** `PainelDeTestes.exe --auto` ou `tools/godot/testes-janela.ps1`, só
+  quando o criador pedir.
 
 **Antes de abrir janelas,** confira se há um Godot do criador aberto
 (`tasklist`). As janelas roubam o foco do teclado. Se houver, pergunte se pode

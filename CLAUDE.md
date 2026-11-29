@@ -93,6 +93,22 @@ por arquivo e `git diff --staged` revisado antes de cada commit.
 > **First session?** Say "make me a game" (`/prototype`), or run `/start` to begin
 > the guided onboarding flow.
 
+## Protocolos de teste (regra do criador, 2026-11-29)
+
+O objetivo é gastar tokens criando, não retestando o que já foi feito e testado.
+
+- **Protocolo Exclusivo (o padrão de toda entrega):** teste só o que a entrega
+  mexeu ou criou. `dotnet build`, os testes de unidade e as fases de integração
+  dos sistemas tocados (as novas e as dos arquivos alterados), com janela no
+  monitor 2: `PainelDeTestes.exe --auto --so=<grupo>[,<grupo>]` (o grupo é o nome
+  da linha no Painel, por exemplo `T08c`, `Faisões`). Se a entrega mexe num
+  sistema compartilhado (Player, PlainsGame, gerador do mundo, save), inclua os
+  grupos que dependem dele. Repita isoladamente só o que falhar.
+- **Protocolo Total:** a bateria do jogo inteiro (`PainelDeTestes.exe --auto`).
+  Só quando o criador pedir.
+
+O relatório diz qual protocolo rodou, a revisão testada e o que ficou de fora.
+
 ## Elementos do jogo (regra do criador, pedido 14, 2026-11-27)
 
 Todo elemento (pedra, árvore, animal, arma, ferramenta, roupa, técnica, item, painel) tem um **id estável** e
