@@ -36,6 +36,18 @@ public static class ItemIcons
                 }
             case "raiz_amarga":
                 O(-4, -4, 8, 9); R(-1, -4, 3, 3, "#5f8f4a"); R(-2, -1, 4, 3, "#a87a4a"); R(-1, 2, 2, 2, "#8a6a3a"); R(1, 3, 2, 2, "#8a6a3a"); R(-3, 0, 1, 2, "#8a6a3a"); break;
+            case "pata_serrilhada": case "lamina_jade": // T08c: the serrated leg — green knee, pale toothed blade (jade for the mantis's)
+                {
+                    bool jade = id == "lamina_jade";
+                    O(-6, -2, 13, 4); R(-6, -2, 3, 4, jade ? "#3fae7e" : "#7c9a46"); R(-6, 1, 3, 1, jade ? "#1f6e4c" : "#4f6630");
+                    R(-3, -1, 10, 2, jade ? "#e6f4e4" : "#e2dab0"); R(-2, 0, 1, 1, "#3a3424"); R(0, 0, 1, 1, "#3a3424"); R(2, 0, 1, 1, "#3a3424"); R(4, 0, 1, 1, "#3a3424"); R(6, -1, 1, 1, "#3a3424");
+                    break;
+                }
+            case "quitina_leve": case "quitina_jade": // T08c: a curved plate of chitin with a pale rim
+                {
+                    string g = id == "quitina_jade" ? "#3fae7e" : "#7c9a46", d = id == "quitina_jade" ? "#1f6e4c" : "#4f6630";
+                    O(-5, -4, 10, 7); R(-5, -3, 10, 6, g); R(-4, -4, 8, 1, g); R(-5, 2, 10, 1, d); R(-3, -2, 6, 1, id == "quitina_jade" ? "#92e6be" : "#a8be68"); R(-1, -3, 1, 5, d); break;
+                }
             case "pele_cobra": // T08b: a coiled strip of scaled skin
                 O(-6, -4, 12, 8); R(-6, -4, 12, 8, "#6e7438"); R(-5, -3, 2, 2, "#3a3e1c"); R(-1, -1, 2, 2, "#3a3e1c"); R(3, -3, 2, 2, "#3a3e1c"); R(-6, 2, 12, 2, "#c8bc80"); break;
             case "glandula_veneno": case "glandula_jade": // T08b: a small sac with a drop

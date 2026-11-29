@@ -52,6 +52,7 @@ public static class ArmaArts
         ["espada"] = new EspadaArt(),
         ["faca_pedra"] = new FacaPedraArt(),
         ["sabre_ferro"] = new SabreFerroArt(),
+        ["pata_serrilhada"] = new PataSerrilhadaArt(), // T08c: the grasshopper's serrated leg
         ["machado"] = new FerramentaArmaArt("machado"),
         ["picareta"] = new FerramentaArmaArt("picareta"),
     };

@@ -1,0 +1,9 @@
+{
+  "id": "pata_serrilhada",
+  "name": "Pata Serrilhada",
+  "description": "A pata de trás do Gafanhoto-Lâmina: quitina clara com dentes escuros, segura pelo joelho. Uma lâmina improvisada, um pouco mais longa que a faca de pedra. Esfola e corta bambu.",
+  "onde": "Carcaça do Gafanhoto-Lâmina, à mão (E), no capim alto dos arbustos.",
+  "equip": "knife",
+  "tool": { "kind": "faca", "power": 1 },
+  "weapon": { "art": "pata_serrilhada", "kind": "curta", "reach": 25, "damage": 1, "chain": 2, "startup": 0.05, "active": 0.08, "recovery": 0.16, "cancel_at": 0.12, "lunge": 4 }
+}
