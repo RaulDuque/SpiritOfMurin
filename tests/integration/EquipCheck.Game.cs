@@ -327,6 +327,12 @@ public partial class EquipCheck
         var gaf = _g.World.Objects.GetNodeOrNull<Node2D>("Mapa_gafanhoto_0");
         Check("the test map shows the grasshopper and the Louva-a-Deus Jade in each state, side by side (T08c)", gaf != null && _g.World.Objects.GetNodeOrNull<Node2D>("Mapa_gafanhoto_5") != null && _g.World.Objects.GetNodeOrNull<Node2D>("Mapa_louva_4") != null);
         if (gaf != null) { await Teleport(gaf.GlobalPosition + new Vector2(150, 40)); await PhysFrames(10); await Shot("15-mapa-gafanhoto-e-louva"); }
+        // the swordsman of the test map: level 100, every technique known and full, all in the Livro
+        string[] techs = { "thrust", "ki_wave", "side_step", "dash", "lamina", "ki_charge", "ki_reinforce" };
+        var plenas = _g.Book.Where(b => b.State == "Plena").Select(b => b.Name).ToList();
+        Check($"the test map's swordsman is level {_g.Stats.Level} with {_g.Stats.Points} points, every technique full and in the Livro ({plenas.Count}: {string.Join(", ", plenas)})",
+            _g.Stats.Level == PlainsGame.TestMapLevel && techs.All(t => _g.Tech.State(t) == Combat.TechniqueState.Full && _g.Book.Any(b => b.Tech == t && b.State == "Plena")));
+        _g.ToggleBook(); await PhysFrames(4); await Shot("16-mapa-livro-nivel-100"); _g.ToggleBook(); await PhysFrames(2);
         // E picks an item of the showcase
         var hat = _g.World.Objects.GetChildren().OfType<Pickup>().First(p => p.ItemId == "chapeu_bambu");
         await Teleport(hat.GlobalPosition + new Vector2(0, 8));

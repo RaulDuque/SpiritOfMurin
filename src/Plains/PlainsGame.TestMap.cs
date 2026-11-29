@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using SpiritOfMurin.Characters;
+using SpiritOfMurin.Combat;
 using SpiritOfMurin.Creatures;
 using SpiritOfMurin.Elements;
 using SpiritOfMurin.Items;
 using SpiritOfMurin.Save;
+using SpiritOfMurin.Vale;
 
 namespace SpiritOfMurin.Plains;
 
@@ -160,6 +162,37 @@ public partial class PlainsGame
         World.Objects.AddChild(holder);
     }
 
+    /// <summary>The test map's character level (pedido do criador, 2026-11-29: to try everything at once).</summary>
+    public const int TestMapLevel = 100;
+
+    /// <summary>
+    /// The test map's swordsman (pedido do criador, 2026-11-29): level <see cref="TestMapLevel"/> with the points of every
+    /// level to spend, full Vida, vigor and Ki, and every technique known and full, listed in the Livro — the prologue's,
+    /// the secret ones and the weapons' playable ones. Only in the test map's own journey.
+    /// </summary>
+    private void MasterEverything()
+    {
+        Stats.Restore(TestMapLevel, 0, (TestMapLevel - 1) * Data.PointsPerLevel, 0, Stats.Attributes);
+        TechniquesReturned = true; // nothing to give back: everything is full already
+        (string Id, string Kind, string Key)[] techs =
+        {
+            ("thrust", "técnica", "corte após um passo à frente"), ("ki_wave", "técnica", "K"), ("side_step", "técnica", "L + lado do alvo (com alvo travado)"),
+            ("dash", "técnica", "Shift + direção + L"), ("lamina", "combinação", "passo lateral → corte → Ki"), ("ki_charge", "técnica", "segurar Ki, soltar"),
+            ("ki_reinforce", "técnica", "modificador + corte"),
+        };
+        foreach (var (id, kind, key) in techs)
+        {
+            Tech.Set(id, TechniqueState.Full);
+            var had = Book.FirstOrDefault(b => b.Tech == id);
+            if (had != null) { had.State = "Plena"; continue; }
+            Book.Add(new BookEntry { Name = Tech.Data.Get(id).Name, Kind = kind, Key = key, Where = "Mapa de testes: conhecida desde o começo.", Tech = id, State = "Plena" });
+        }
+        foreach (var t in WeaponTechs.Values.Where(t => t.Playable && !Book.Any(b => b.Name == t.Name)))
+            Book.Add(new BookEntry { Name = t.Name, Kind = "técnica da arma", Key = "o 3º corte do combo, com a arma dela", Where = $"Mapa de testes: conhecida desde o começo. {t.Description}", State = "Plena" });
+        ApplyStats(fill: true);
+        Ki = Stats.MaxKi;
+    }
+
     // fills the bag and lays everything out in the square (called once the journey has started)
     private void SetupTestMap()
     {
@@ -172,6 +205,7 @@ public partial class PlainsGame
         }
         ReceiveCoins(MapCoins);
         foreach (var t in WeaponTechs.Values.Where(t => t.Playable)) KnownWeaponTechs.Add(t.Id);
+        MasterEverything();
 
         Vector2 o = TestAreaPixel(TestArea.Position.X + 3, TestArea.Position.Y + 4);
         float y = o.Y;
