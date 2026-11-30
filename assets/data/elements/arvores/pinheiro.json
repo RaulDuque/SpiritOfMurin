@@ -3,7 +3,7 @@
   "name": "Pinheiro",
   "family": "arvore",
   "art": "pinheiro",
-  "habitats": { "grass": 1.0, "bushes": 0.6, "bank": 0.5 },
+  "habitats": { "encosta": 1.0, "grass": 1.0, "bushes": 0.6, "bank": 0.5 },
   "base_half_width": 7, "base_height": 11,
   "depleted_half_width": 4, "depleted_height": 5,
   "toughness": 6,

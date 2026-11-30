@@ -4,6 +4,7 @@
   "family": "arvore",
   "art": "pinheiro_bosque",
   "habitats": {
+    "encosta": 0.3,
     "orvalho": 0.25,
     "grass": 0.2,
     "bushes": 0.12,

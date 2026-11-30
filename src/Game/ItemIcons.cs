@@ -56,6 +56,34 @@ public static class ItemIcons
                     R(-2, -1, 4, 4, "#f0e2c8"); if (torn) { R(-3, -4, 1, 2, "#2a2118"); R(2, 2, 2, 1, "#2a2118"); }
                     break;
                 }
+            case "couro_resistente_rasgado": case "couro_resistente": case "couro_resistente_intacto": case "couro_runico": // T08f: a thick grey hide; holes in the torn one; crimson rune-stripes on the runic one
+                {
+                    bool runic = id == "couro_runico";
+                    string fur = runic ? "#2a1f26" : id == "couro_resistente_intacto" ? "#6a7080" : "#555b68", dark = runic ? "#140f13" : "#30343e";
+                    O(-6, -4, 12, 9); R(-5, -4, 10, 9, fur); R(-6, -3, 1, 2, dark); R(5, -3, 1, 2, dark); R(-6, 3, 1, 2, dark); R(5, 3, 1, 2, dark);
+                    R(-3, 0, 6, 3, runic ? "#4a3640" : "#9aa0ac");
+                    if (id == "couro_resistente_rasgado") { R(-3, -3, 1, 2, "#16140f"); R(2, 1, 2, 1, "#16140f"); }
+                    if (runic) { R(-4, -3, 1, 5, "#b4202c"); R(-1, -4, 1, 3, "#e2463a"); R(2, -3, 1, 5, "#b4202c"); R(-2, 2, 4, 1, "#b4202c"); }
+                    break;
+                }
+            case "carne_lobo": case "carne_lobo_assada": // T08f: a dark, sinewy cut
+                {
+                    bool roast = id.EndsWith("assada");
+                    O(-5, -3, 10, 7); R(-5, -3, 10, 7, roast ? "#6a3a20" : "#86302e"); R(-4, -2, 2, 1, roast ? "#b0803e" : "#d8a090"); R(1, -1, 3, 1, roast ? "#4a2410" : "#5a1c1c"); R(-2, 1, 4, 1, roast ? "#b0803e" : "#d8a090");
+                    break;
+                }
+            case "presas_lobo": case "presa_sangrenta": // T08f: two long curved fangs (the blood one stained red)
+                {
+                    bool blood = id == "presa_sangrenta";
+                    string fang = "#ece4d0", tip = blood ? "#b4202c" : "#c8bc9a";
+                    O(-4, -5, 8, 10); R(-3, -5, 2, 6, fang); R(-2, 1, 1, 2, tip); R(1, -5, 2, 6, fang); R(2, 1, 1, 2, tip);
+                    if (blood) { R(-3, -5, 2, 2, "#b4202c"); R(1, -4, 1, 2, "#e2463a"); }
+                    break;
+                }
+            case "ossos": // T08f: two crossed bones
+                O(-5, -4, 10, 8); R(-5, -4, 2, 2, "#e2dcc4"); R(-3, -2, 6, 2, "#e2dcc4"); R(3, 0, 2, 2, "#e2dcc4"); R(3, -4, 2, 2, "#c8c0a4"); R(-5, 0, 2, 2, "#c8c0a4"); break;
+            case "agulha_osso": // T08f: a thin bone needle with its eye
+                O(-1, -6, 2, 12); R(-1, -6, 2, 11, "#e2dcc4"); R(-1, -5, 1, 1, "#16140f"); R(0, 4, 1, 2, "#a8a28a"); break;
             case "couro_macio_rasgado": case "couro_macio": case "couro_macio_intacto": // T08e: a soft tan hide, pale belly; holes in the torn one, a sheen on the whole one
                 {
                     string tan = id == "couro_macio_intacto" ? "#b07a48" : "#9a6a3e", dark = "#6e4a2a";
