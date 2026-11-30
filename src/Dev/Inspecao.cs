@@ -27,9 +27,11 @@ namespace SpiritOfMurin.Dev;
 /// doe, the fawn, the stag and the Cervo de Cristal in their loops and poses (grazing, the alert, the flight, the defence, the
 /// warning, the charge, the opening), with the shape and the herd's numbers (<c>InspecaoCervo.cs</c>). T08f: 8 the wolves — black, grey, the alpha and the Alfa Carmesim in their loops and poses
 /// (rest, sniff, the alert and the howl, the ring, the crouch with the red !, the bite, the opening, the retreat), with the
-/// shape and the pack's numbers (<c>InspecaoLobo.cs</c>). See <c>InspecaoFauna.cs</c>.</item>
+/// shape and the pack's numbers (<c>InspecaoLobo.cs</c>). T08g: 9 the hawks — the Falcão-de-Vento
+/// and the Asas-de-Nuvem in their loop (circling with the shadow, the screech with the !, the dive, the opening on the ground,
+/// the climb), with the shape and the hunt's numbers (<c>InspecaoFalcao.cs</c>). See <c>InspecaoFauna.cs</c>.</item>
 /// </list>
-/// Command line (also <c>--fauna</c>, <c>--fauna=vibora</c>, <c>--fauna=tartaruga</c>, <c>--fauna=gafanhoto</c>, <c>--fauna=louva</c>, <c>--fauna=raposa</c>, <c>--fauna=cervo</c>, <c>--fauna=lobo</c>): <c>-- --elemento=pinheiro --estado=meio --arma=sabre --roupa=tunica_viajante --capacete=chapeu_bambu
+/// Command line (also <c>--fauna</c>, <c>--fauna=vibora</c>, <c>--fauna=tartaruga</c>, <c>--fauna=gafanhoto</c>, <c>--fauna=louva</c>, <c>--fauna=raposa</c>, <c>--fauna=cervo</c>, <c>--fauna=lobo</c>, <c>--fauna=falcao</c>): <c>-- --elemento=pinheiro --estado=meio --arma=sabre --roupa=tunica_viajante --capacete=chapeu_bambu
 /// --pose=corte2 --dir=3 --shot=user://x.png</c> opens straight on it (and saves a picture).
 /// </summary>
 public partial class Inspecao : Node2D

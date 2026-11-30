@@ -41,7 +41,7 @@ public partial class PlainsGame
     private const int MapPieces = 1, MapUsables = 5, MapMaterials = 10, MapCoins = 100;
 
     /// <summary>The fenced-off square, in tiles: west and north corner, width and height (west of the clearing, away from the creek).</summary>
-    private static readonly Rect2I TestArea = new(-48, -14, 39, 156); // T08e/T08f: taller, for the deer and the wolves
+    private static readonly Rect2I TestArea = new(-48, -14, 39, 178); // T08e/T08f/T08g: taller, for the deer, the wolves and the hawk
 
     /// <summary>Spacing (px): items in a row, element columns (whole, half, used up), element rows, the gap between sections.</summary>
     private const float ItemStep = 34, ElementCol = 70, ElementRow = 160, SectionGap = 80;
@@ -167,6 +167,37 @@ public partial class PlainsGame
         {
             var p = Pose; p.T = _t; p.Forma = WolfSettings.Current.Shape.ToForma(); p.Aviso = Mathf.PosMod(_t, 1); p.Marca = true;
             LoboArt.Draw(this, p);
+        }
+    }
+
+    /// <summary>
+    /// T08g: a hawk frozen in a pose with its shadow (the test map's showcase), animated in place and redrawn from
+    /// <c>plains_falcao.json</c> as soon as the file changes (the colours of <c>FalcaoArt.cs</c> after a build).
+    /// </summary>
+    public sealed partial class StillHawk : Node2D
+    {
+        /// <summary>Who and what (the height too).</summary>
+        public FalcaoPose Pose;
+        private float _t, _watch;
+        private static ulong _stamp;
+        /// <inheritdoc />
+        public override void _Process(double delta)
+        {
+            _t += (float)delta; _watch += (float)delta;
+            if (_watch > 0.5f)
+            {
+                _watch = 0;
+                ulong m = Godot.FileAccess.GetModifiedTime(HawkSettings.DefaultPath);
+                if (_stamp == 0) _stamp = m;
+                else if (m != _stamp) { _stamp = m; HawkSettings.Reload(); }
+            }
+            QueueRedraw();
+        }
+        /// <inheritdoc />
+        public override void _Draw()
+        {
+            var p = Pose; p.T = _t; p.Forma = HawkSettings.Current.Shape.ToForma(); p.Aviso = Mathf.PosMod(_t, 1); p.Marca = true;
+            FalcaoArt.Draw(this, p);
         }
     }
 
@@ -486,6 +517,27 @@ public partial class PlainsGame
         World.Objects.AddChild(pack);
         World.Objects.AddChild(LabelAt("toca da alcateia", denAt + new Vector2(0, 60)));
         y += 460;
+
+        // T08g: the two hawks in their poses (each with its shadow), then a live Falcão Asas-de-Nuvem circling over open grass,
+        // day at any hour: stand in the open and it dives at you; wait for it on the ground after the dive
+        y += 40;
+        Title("FALCÕES — Falcão-de-Vento e Asas-de-Nuvem · desenho: src/Elements/Fauna/FalcaoArt.cs · forma: plains_falcao.json → shape (redesenha ao salvar)", new Vector2(o.X + 240, y - 10));
+        var hawkPoses = new (FalcaoFase F, float H, string Name)[] { (FalcaoFase.Planando, 40, "voo circular"), (FalcaoFase.Guinchando, 40, "guincho (!)"), (FalcaoFase.Mergulho, 18, "rasante"), (FalcaoFase.Pousado, 0, "no chão (abertura)"), (FalcaoFase.Subindo, 14, "subindo") };
+        for (int r = 0; r < 2; r++)
+            for (int i = 0; i < hawkPoses.Length; i++)
+            {
+                var at = new Vector2(o.X + 50 + i * 90, y + 80 + r * 80);
+                World.Objects.AddChild(new StillHawk { Pose = new FalcaoPose { Fase = hawkPoses[i].F, Lado = 1, Altura = hawkPoses[i].H, AsasDeNuvem = r == 1 }, Position = at, Name = $"Mapa_falcao_{r}_{i}" });
+                if (i == 0 || r == 0) World.Objects.AddChild(LabelAt(i == 0 ? (r == 1 ? "Asas-de-Nuvem" : "Falcão-de-Vento") + "\n" + hawkPoses[i].Name : hawkPoses[i].Name, at + new Vector2(0, 8)));
+            }
+        y += 220;
+        Title("AO VIVO: Falcão Asas-de-Nuvem — fique em campo aberto: ele guincha (!) e mergulha; saia do ponto e acerte-o no chão · plains_falcao.json", new Vector2(o.X + 240, y - 10));
+        Vector2 sky = new(o.X + 520, y + 200);
+        var hawkNode = new Hawk { CreatureId = "hawk@mapa", World = World, Target = Player, HomeAt = sky, Rare = true, AlwaysDay = true, Level = 5, Name = "Mapa_falcao" };
+        hawkNode.Died += World.Fell;
+        World.Objects.AddChild(hawkNode);
+        World.Objects.AddChild(LabelAt("centro do território do falcão", sky + new Vector2(0, 14)));
+        y += 420;
 
         // 4. the swordsman in each look
         y += 90;
