@@ -26,7 +26,16 @@ public static class PegadaArt
         bool glow = t.Glow != 0;
         if (glow) R(t, new Vector2(-6, -5), 12, 10, new Color(Shine, (0.35f + 0.25f * Mathf.Sin(time * 6)) * 0.5f));
         Color c = glow ? Shine : new Color(Mark, fade), light = glow ? Shine : new Color(MarkLight, fade);
-        if (t.WolfPaw)
+        if (t.HawkMark)
+        {
+            // T08g: three claw scratches raked the way it dived, and a fallen feather beside them (a tuft of fur when it took the prey)
+            Vector2 side = new Vector2(-t.Dir.Y, t.Dir.X);
+            for (int i = -1; i <= 1; i++) for (int k = 0; k < 3; k++) R(t, side * (i * 2) + t.Dir * k - Vector2.One, 1, 1, c);
+            Color feather = glow ? Shine : new Color(new Color("#7a5a3c"), fade), quill = glow ? Shine : new Color(new Color("#e8dcc0"), fade);
+            R(t, side * 5 - t.Dir * 2, 3, 1, feather); R(t, side * 5 - t.Dir * 2 + new Vector2(0, 1), 3, 1, quill);
+            if (t.Deep) R(t, -side * 4 + t.Dir, 2, 2, glow ? Shine : new Color(new Color("#9a8a6a"), fade));
+        }
+        else if (t.WolfPaw)
         {
             // T08f: the wolf — an oval pad and four toes with claw points, wider than the fox's; the alpha's bigger and darker
             float k = t.Big ? 1.5f : 1f;

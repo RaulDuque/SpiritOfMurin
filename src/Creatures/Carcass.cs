@@ -53,6 +53,12 @@ public partial class Carcass : Node2D
             Elements.RaposaArt.Draw(this, new Elements.RaposaPose { Fase = Elements.RaposaFase.Morta, Lado = 1, Prateada = Rare, Forma = FoxSettings.Current.Shape.ToForma() });
             return;
         }
+        if (Kind == "hawk") // T08g: on the ground, wings spread flat
+        {
+            R(-8, -1, 16, 2, new Color(Blood, 0.4f));
+            Elements.FalcaoArt.Ave(this, new Elements.FalcaoPose { Fase = Elements.FalcaoFase.Morto, Lado = 1, AsasDeNuvem = Rare, Forma = HawkSettings.Current.Shape.ToForma() });
+            return;
+        }
         if (Kind is "wolf" or "wolf_alpha") // T08f: on its side, the tail out
         {
             R(-10, -1, 20, 2, new Color(Blood, 0.45f));

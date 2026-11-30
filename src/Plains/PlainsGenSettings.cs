@@ -170,6 +170,12 @@ public sealed class PlainsGenSettings
     public GroveSettings Grove { get; set; } = new();
     /// <summary>T08f: the Encosta Cinzenta, the wolves' territory.</summary>
     public DenSettings WolfDen { get; set; } = new();
+    /// <summary>T08g: chance of a hawk's hunting territory centred on an open grass tile (its own roll).</summary>
+    public float HawkChance { get; set; }
+    /// <summary>T08g: two territories are never closer than this (tiles).</summary>
+    public float HawkSpacingTiles { get; set; } = 18;
+    /// <summary>T08g: the drawn territories keep at least this many tiles from the waking spot.</summary>
+    public float HawkMinStartTiles { get; set; } = 10;
     /// <summary>T08d: chance of a fox's den on an open grass tile beside the bushes (its own roll).</summary>
     public float FoxChance { get; set; }
     /// <summary>T08d: two dens are never closer than this (tiles): the limit of foxes near each other.</summary>

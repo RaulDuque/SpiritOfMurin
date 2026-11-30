@@ -11,7 +11,7 @@ public enum TileKind { Grass, Bank, Water, Ford, BushGrass, Mud }
 public enum Habitat { Grass, Bank, Water, Bushes, Mud }
 
 /// <summary>The kinds of generated objects.</summary>
-public enum FeatureKind { Flint, Branch, Pine, Boulder, Bush, Burrow, Rooted, Herb, Root, Boar, Track, Campfire, MeditationMat, CoinPouch, Bamboo, Bundle, PheasantFlock, ViperStone, Turtle, Grasshopper, Fox, AncientTree, DewFlowers, DeerHerd, WolfPack, Bones, ClawMarks }
+public enum FeatureKind { Flint, Branch, Pine, Boulder, Bush, Burrow, Rooted, Herb, Root, Boar, Track, Campfire, MeditationMat, CoinPouch, Bamboo, Bundle, PheasantFlock, ViperStone, Turtle, Grasshopper, Fox, AncientTree, DewFlowers, DeerHerd, WolfPack, Bones, ClawMarks, Hawk }
 
 /// <summary>
 /// One generated object. <see cref="Id"/> is stable for a seed: the same kind on the same tile
@@ -212,6 +212,8 @@ public sealed partial class PlainsGenerator
         Force(b.X, b.Y, FeatureKind.Burrow, mid);
         Force(b.X + 3, b.Y + 1, FeatureKind.Burrow, mid);
         Force(b.X + 3, b.Y + 1, FeatureKind.PheasantFlock, new Vector2(16, -6)); // T08a: a flock in the Campos das Tocas by the start (an already fixed tile)
+        Force(b.X + 3, b.Y + 1, FeatureKind.Hawk, new Vector2(16, 0)); // T08g: the Falcão-de-Vento circling over the Campos das Tocas (the same fixed tile: nothing changes on the ground)
+        GuaranteedHawk = new Vector2I(b.X + 3, b.Y + 1);
         // T08b: a hot stone with its viper on the creek's bank north of the start, and a turtle on the wet bank to the south
         // (one new fixed tile each: the old seeds lose whatever random object stood on those two tiles)
         Force(BankTile(-12) - 1, -12, FeatureKind.ViperStone, new Vector2(16, 20));
@@ -249,6 +251,33 @@ public sealed partial class PlainsGenerator
 
     /// <summary>T08c: the tile of the guaranteed grasshopper's tuft (the campaign's natural way to meet one).</summary>
     public Vector2I GuaranteedGrasshopper { get; private set; }
+
+    /// <summary>T08g: the tile of the guaranteed hawk's territory (over the Campos das Tocas).</summary>
+    public Vector2I GuaranteedHawk { get; private set; }
+
+    /// <summary>
+    /// T08g: the centre of a hawk's hunting territory on this tile? Open grass, far enough from the start, out of the grove and
+    /// the wolves' slope, its own roll (<c>hawk_chance</c>), the strongest within <c>hawk_spacing_tiles</c> (few and apart). It
+    /// adds the hawk to the tile and takes nothing from it, so no seed loses what it had.
+    /// </summary>
+    public bool IsHawkTerritory(int tx, int ty)
+    {
+        if (!HawkCandidate(tx, ty)) return false;
+        int r = Mathf.Max(1, Mathf.RoundToInt(Settings.HawkSpacingTiles));
+        float mine = Rand01(tx, ty, 171);
+        for (int dy = -r; dy <= r; dy++)
+            for (int dx = -r; dx <= r; dx++)
+            {
+                if (dx == 0 && dy == 0 || !HawkCandidate(tx + dx, ty + dy)) continue;
+                float theirs = Rand01(tx + dx, ty + dy, 171);
+                if (theirs > mine || theirs == mine && (dx > 0 || dx == 0 && dy > 0)) return false;
+            }
+        return new Vector2(tx - GuaranteedHawk.X, ty - GuaranteedHawk.Y).Length() > r; // the guaranteed one counts too
+    }
+
+    private bool HawkCandidate(int tx, int ty) =>
+        Rand01(tx, ty, 170) < Settings.HawkChance && !_forced.ContainsKey(new Vector2I(tx, ty)) && TileAt(tx, ty) == TileKind.Grass
+        && StartDistance(tx, ty) >= Settings.HawkMinStartTiles && !InGrove(tx, ty) && !InDen(tx, ty);
 
     /// <summary>T08d: the guaranteed fox's den (between the two bushes of the Campos das Tocas).</summary>
     public Vector2I GuaranteedFox { get; private set; }
@@ -328,6 +357,8 @@ public sealed partial class PlainsGenerator
             foreach (var g in DenFeatures(tx, ty, origin, variation)) yield return g;
             yield break;
         }
+        // T08g: a hawk's territory is added on top of whatever the tile has (it lives in the air)
+        if (IsHawkTerritory(tx, ty)) yield return new Feature($"hawk@{tx},{ty}", FeatureKind.Hawk, new Vector2I(tx, ty), origin + new Vector2(16, 16), variation);
         var tile = TileAt(tx, ty);
         if (!IsWalkableGround(tile) || tile == TileKind.Ford || StartDistance(tx, ty) < Settings.ClearingRadius) yield break;
         var ch = Settings.For(HabitatOf(tile));

@@ -223,6 +223,7 @@ public partial class PlainsWorld : Node2D
         "fox" => new() { "hide", "meat", "teeth", "tail" }, // T08d: Pele de Raposa (Esfolar, by grade), Carne de Raposa (Preparo), Dentes and Cauda
         "deer" or "deer_fawn" => new() { "hide", "meat" }, // T08e: Couro Macio (Esfolar, by grade; the fawn's a grade lower) and Carne de Cervo
         "deer_stag" => new() { "hide", "meat", "antlers" }, // T08e: and the antlers (Preparo de Caça)
+        "hawk" => new() { "flight", "talons", "meat" }, // T08g: Penas de Voo (Esfolar), Garras (Preparo de Caça), Carne de Ave
         "wolf" or "wolf_alpha" => new() { "hide", "meat", "fangs" }, // T08f: Couro Resistente (Esfolar, by grade), Carne de Lobo, Presas de Lobo
         "boar" => PartsOf(true),
         _ => PartsOf(false),
@@ -234,6 +235,7 @@ public partial class PlainsWorld : Node2D
         var parts = PartsOf(kind);
         if (kind == "turtle" && rare) parts.Add("herb");
         if (kind is "deer" or "deer_stag" && rare) { parts.Remove("antlers"); parts.Add("crystal"); } // T08e: the Cervo de Cristal's antlers (Esfolar)
+        if (kind == "hawk" && rare) parts.Insert(1, "plume"); // T08g: the Asas-de-Nuvem's Pluma Leve
         if (kind == "wolf_alpha" && rare) { parts.Remove("fangs"); parts.Add("bloodfang"); } // T08f: the Alfa Carmesim's Presa Sangrenta (its hide is the Couro Rúnico)
         return parts;
     }
@@ -258,6 +260,8 @@ public partial class PlainsWorld : Node2D
                 return MakeElement(f);
             case FeatureKind.DewFlowers: // T08e: the Bosque do Orvalho's flowers (decor)
                 return new DewFlowers { Variation = f.Variation, Hour = Hour, Position = f.Position, ZIndex = -3, Name = Safe(f.Id) };
+            case FeatureKind.Hawk: // T08g: a Falcão-de-Vento's hunting territory (or its carcass)
+                return MakeHawk(f);
             case FeatureKind.Bones or FeatureKind.ClawMarks: // T08f: the signs of the wolves' territory (decor)
                 return new DenSign { Claws = f.Kind == FeatureKind.ClawMarks, Variation = f.Variation, Position = f.Position, ZIndex = f.Kind == FeatureKind.Bones ? -3 : 0, Name = Safe(f.Id) };
             case FeatureKind.WolfPack: // T08f: the pack of the Encosta Cinzenta (one node, like the herd)
@@ -348,6 +352,22 @@ public partial class PlainsWorld : Node2D
         return fox;
     }
 
+    // T08g: the hawk of a territory (or its carcass): the Asas-de-Nuvem is drawn per territory
+    private Node? MakeHawk(Feature f)
+    {
+        string id = $"hawk@{f.Tile.X},{f.Tile.Y}";
+        bool rare = Hawk.IsRare(Gen.Seed, id);
+        if (State.CarcassAt(id) is { } at)
+        {
+            var parts = PartsOf("hawk", rare).FindAll(p => !State.IsPartTaken(id, p));
+            return parts.Count == 0 ? null : new Carcass { CreatureId = id, Kind = "hawk", Rare = rare, Parts = parts, Position = at, Name = Safe(id) + "_carcass" };
+        }
+        var h = new Hawk { CreatureId = id, World = this, Target = Player, HomeAt = f.Position, Rare = rare, Level = LevelOf("hawk", id), Name = Safe(id) };
+        h.Died += OnDied;
+        CreatureSpawned?.Invoke(h);
+        return h;
+    }
+
     /// <summary>An animal the world did not spawn itself fell (a pheasant of a flock, T08a): the same carcass, state and event as any other.</summary>
     public void Fell(IHittable who, Vector2 at) => OnDied(who, at);
 
@@ -356,7 +376,7 @@ public partial class PlainsWorld : Node2D
         State.MarkDead(who.CreatureId, at);
         var node = (Node2D)who;
         bool boar = who is Boar;
-        bool rare = who is Pheasant { Rare: true } or Viper { Rare: true } or Turtle { Rare: true } or Mantis or Fox { Rare: true } or Deer { Rare: true } or Wolf { Rare: true };
+        bool rare = who is Pheasant { Rare: true } or Viper { Rare: true } or Turtle { Rare: true } or Mantis or Fox { Rare: true } or Deer { Rare: true } or Wolf { Rare: true } or Hawk { Rare: true };
         string kind = who is Deer deer ? deer.CarcassKind : who.Kind; // T08e: the doe, the fawn and the stag leave different parts
         var parts = PartsOf(kind, rare).FindAll(p => !State.IsPartTaken(who.CreatureId, p)); // T08b: a herb picked alive stays picked
         var carcass = new Carcass { CreatureId = who.CreatureId, IsBoar = boar, Kind = kind, Rare = rare, Parts = parts, Position = at, Name = Safe(who.CreatureId).Replace('#', '_') + "_carcass" };
