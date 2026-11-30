@@ -19,6 +19,46 @@ teste"), as entregas são só compiladas e os testes rodam **quando você pedir*
 - [ ] [auto] Uma jornada antiga que minerou `rocha_ferro` ou `rocha_quartzo` continua igual.
 - [ ] [olho] Os desenhos e as raridades dos 12 materiais nos 3 tamanhos (Mapa de testes e Inspeção).
 
+**T09 — água, vegetação, lagos, peixes e clima** ([relatório](../relatorios/2026-11-30-t09-clima-e-agua.md); grupos novos
+para o Painel quando você pedir: `T09-agua`, `T09-lagos`, `T09-clima`)
+- **A — água e vegetação**
+  - [ ] [auto] No vau e na beira rasa do lago, a velocidade é `shallow_speed` (0,6), **uma vez só**. Nadando é
+    `swim_speed`. Andar sobre a água com Shift continua gastando 10 Ki/s. A esquiva continua igual.
+  - [ ] [auto] Parado no raso, nenhuma ondinha nova. Andando, uma a cada `splash_interval`. Um cervo cruzando o vau deixa
+    uma sequência. O falcão no alto não respinga. Com uma manada no vau, o total não passa de `max_ripples`.
+  - [ ] [auto] Os bichos terrestres não entram na água funda do lago (`WaterLayer`).
+  - [ ] [auto] O golpe de espada e o de faca cortam o capim só dentro do arco e do alcance reais da lâmina (`CutCount`).
+    Ervas, árvores e bambus continuam com as regras deles.
+  - [ ] [auto] O capim deita para o lado do movimento e volta em `return_seconds`. O coelho abre uma faixa menor que a sua.
+    O disparo de Ki empurra capim e arbustos.
+  - [ ] [olho] A correnteza do riacho atravessa a divisa entre blocos sem emenda. O lago está mais calmo que o riacho.
+  - [ ] [olho] As margens diagonais e os encontros lama/areia/relva ficam inclinados, não em escada. Pés, troncos, bases de
+    rocha, sombra das aves e a ponte do Vale como antes.
+- **B — lagos e peixes**
+  - [ ] [auto] Os lagos são puros: o mesmo ladrilho dá o mesmo resultado gerado em blocos diferentes e em ordens
+    diferentes. Sementes 20261126 (lago em (−60, −15)) e 777 (em (64, 29)).
+  - [ ] [auto] Nenhum lago a menos de 3 blocos da clareira, tocando o riacho, o bosque, a encosta ou o quadrado do Mapa de
+    testes.
+  - [ ] [auto] Jornada antiga (`tests/fixtures/saves/jornada_antes_do_ki.json`): nenhum lago nos blocos explorados ou
+    tocados. O que ela minerou continua igual. `lake_blocked` gravado e mantido ao continuar.
+  - [ ] [auto] Os peixes nunca saem da água, fogem quando você entra no lago e voltam `return_seconds` depois.
+  - [ ] [olho] O lago no mapa (M) e no minimapa: azul próprio só onde foi explorado, e o nome "lago". Os juncos, as
+    enseadas e a clareira com vista. Os peixes sob a superfície.
+- **C — clima**
+  - [ ] [auto] A mesma semente e o mesmo tempo dão o mesmo clima. As proporções em muitos trechos ficam perto de 70/25/5.
+    As transições levam `transition_seconds`, com a chuva crescendo sem saltos.
+  - [ ] [auto] Meditar na chuva, fechar e continuar volta no mesmo clima e no mesmo tempo restante (`weather_time`). As
+    poças também (`wetness`).
+  - [ ] [auto] Na tempestade, o trovão vem `distância ÷ sound_px_per_second` depois do clarão. O relâmpago nunca tira Vida.
+    A fogueira continua acesa.
+  - [ ] [auto] Na chuva forte, o coelho ouve a uma distância menor e fica mais tempo na toca. Os pássaros somem antes da
+    tempestade. O javali não muda. No lamaçal, as pegadas novas ficam fundas e as antigas somem mais rápido.
+  - [ ] [olho] À noite com chuva forte, a faixa da investida, o "!", o corpo do bicho, a barra de vida e o pulso do Mestre
+    continuam legíveis. O clarão não esconde as barras do HUD.
+  - [ ] [olho] Os sons do trovão (perto e longe) e o vento mais forte na chuva.
+- **Minérios** (separado da aprovação da fauna, como acima): nada mudou neles nesta entrega. A comparação com o pacote
+  está no relatório.
+
 ## Verificado em 2026-11-30
 
 Tudo o que estava nesta lista antes destas duas entregas foi verificado em 2026-11-30. O relatório está em

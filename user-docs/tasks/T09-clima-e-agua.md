@@ -1,6 +1,6 @@
 # T09 — Clima e corpos d'água
 
-**Estado:** planejada · **Frente:** C · **Depende de:** T07 (leitura dos avisos) · **Origem:** pedido 14 item 6.C (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`), pedido 10 Entrega 4 (`prompts/10-campanha-inicial.md`), `user-docs/futuro-do game/gpt.md` (Pedras do Riacho, tartarugas, ciclo de horário)
+**Estado:** **implementada e compilada em 2026-11-30** (entregas A, B e C), relatório [2026-11-30-t09-clima-e-agua](../relatorios/2026-11-30-t09-clima-e-agua.md), design [`design/gdd/clima-e-agua.md`](../../design/gdd/clima-e-agua.md). Testes aguardam o criador ([testes-pendentes](testes-pendentes.md) → T09). **Ficou parcial:** névoa nas bordas na chuva forte (item 7), som próprio de chuva (hoje o vento sobe), lagos ligados ao riacho, pesca. **Decisões tomadas pelo padrão seguro até você responder:** raio só luz e som (1A), pesos 70/25/5 (2), fogueira acesa (3A), 1 lago a cada 6×6 blocos e a 3 blocos da clareira (4), peixes só ambiente (5A), Vale sem clima (6). Próxima: [T08h](proximos-prompts.md#t08h--patos-no-lago) · **Frente:** C · **Depende de:** T07 (leitura dos avisos) · **Origem:** pedido 14 item 6.C (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`), pedido 10 Entrega 4 (`prompts/10-campanha-inicial.md`), `user-docs/futuro-do game/gpt.md` (Pedras do Riacho, tartarugas, ciclo de horário)
 
 ## Objetivo do jogador
 
@@ -79,6 +79,9 @@ Fonte: `user-docs/relatorios/2026-11-27-ambientacao.md`; código em `src/Plains/
 4. Jogar pelo Painel → Jogar e esperar uma mudança de clima natural (anotar o tempo).
 
 ## Prompt pronto para executar
+
+*Executado em 2026-11-30 (o pedido usado está em `user-docs/relatorios/prompts/26-t09-clima-e-agua.md`). O texto abaixo
+fica como histórico; os próximos estão em [proximos-prompts.md](proximos-prompts.md).*
 
 ```text
 Tarefa T09 do SpiritOfMurin — Clima e corpos d'água.
