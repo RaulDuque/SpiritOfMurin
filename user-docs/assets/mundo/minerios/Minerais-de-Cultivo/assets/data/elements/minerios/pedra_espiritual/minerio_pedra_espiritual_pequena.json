@@ -1,0 +1,33 @@
+{
+  "id": "minerio_pedra_espiritual_pequena",
+  "name": "Semente de Qi",
+  "family": "rocha",
+  "art": "veio_pedra_espiritual_pequena",
+  "habitats": {
+    "orvalho": 0.25,
+    "encosta": 0.15
+  },
+  "base_half_width": 5,
+  "base_height": 4,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 8,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "O Qi condensado endurece a rocha: precisa de uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "fragmento_espiritual",
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "bonus": [],
+  "xp": 6,
+  "look": {
+    "vein": "#50d8bc"
+  }
+}

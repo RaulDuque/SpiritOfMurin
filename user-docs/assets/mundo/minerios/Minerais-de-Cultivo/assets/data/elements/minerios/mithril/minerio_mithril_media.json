@@ -1,0 +1,37 @@
+{
+  "id": "minerio_mithril_media",
+  "name": "Asa Recolhida",
+  "family": "rocha",
+  "art": "veio_mithril_media",
+  "habitats": {
+    "encosta": 0.14
+  },
+  "base_half_width": 9,
+  "base_height": 8,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 14,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "O metal celeste exige uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "minerio_mithril",
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "bonus": [],
+  "xp": 11,
+  "look": {
+    "vein": "#a5dfdf"
+  }
+}

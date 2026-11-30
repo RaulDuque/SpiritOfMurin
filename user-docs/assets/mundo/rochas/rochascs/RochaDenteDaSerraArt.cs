@@ -1,0 +1,48 @@
+using Godot;
+namespace SpiritOfMurin.Elements;
+
+public sealed class RochaDenteDaSerraArt : RochaTalhadaArt
+{
+    internal override PixelForma Forma { get; } = new(-15, -39,
+            ".......................a",
+            "......................aca",
+            ".....................accca",
+            ".....................aecca",
+            "....................aebccca",
+            "...................aeebbcca",
+            "..................aceebbbca",
+            ".................aceeebbbca",
+            "................aceeebbbba",
+            "................aeeeebbbca",
+            "...............aeeeeebbbca",
+            "..............aceeeeebbbca",
+            ".............aceeeeecbbbca",
+            "............aceeeeeecbbbca",
+            "...........aceeeddeebbbbca",
+            "...........aeeeeeeecbbbca",
+            "..........aceeeeeeecbbbca",
+            ".........aceeeeeeeecbbbca",
+            ".........afeeeeeeeccbbbca",
+            "........acfeeeeeeeccbbbca",
+            "........afeeeeeeeecbbbbca",
+            "........afeeeeeeeecbbbca",
+            ".......acfeeeeeeeccbbbca",
+            ".......afeeeeeeeeccbbbca",
+            ".......afeeeeeeecccbbbca",
+            "......acfeeeeeeccccbbbca",
+            "......afeeeeeeccccbbbbca",
+            "......afeeeeecccccbbbcca",
+            ".....acfeeeccccddcbbbca",
+            ".....afeeeccccccccbbbca",
+            ".....afeecccccccccbbbca",
+            "....acfeccccccccccbbcca",
+            "....afaacccccccccbbbca",
+            "...ffeeeeeeccccccbbcca",
+            "..feeeeeeeeeaccccbbca",
+            ".feeeeeeeebbbbcddbcca",
+            ".accffeecbbbbbccccca",
+            ".acccccccbbbbbacccca",
+            "aaccccccbbbbbbaaaaa",
+            "..aaaaaaaaaba");
+    internal override Color[] Paleta { get; } = new Color[] { new("#242635"), new("#485064"), new("#647388"), new("#8999a7"), new("#aab9bd"), new("#dfe5d1"), new("#cda2db"), new("#8e633e"), new("#e4d6b0"), new("#faf1d6") };
+}

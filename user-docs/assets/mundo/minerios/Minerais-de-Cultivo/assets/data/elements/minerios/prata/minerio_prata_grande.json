@@ -1,0 +1,45 @@
+{
+  "id": "minerio_prata_grande",
+  "name": "Eclipse Partido",
+  "family": "rocha",
+  "art": "veio_prata_grande",
+  "habitats": {
+    "encosta": 0.3
+  },
+  "base_half_width": 17,
+  "base_height": 14,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 13,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "O veio de prata exige uma picareta resistente.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 2,
+      "max": 3
+    },
+    {
+      "item": "minerio_prata",
+      "min": 3,
+      "max": 4
+    }
+  ],
+  "bonus": [
+    {
+      "item": "minerio_prata",
+      "chance": 0.15,
+      "per_sor": 0.03,
+      "cap": 0.5,
+      "count": 1
+    }
+  ],
+  "xp": 10,
+  "look": {
+    "vein": "#c0ccdc"
+  }
+}

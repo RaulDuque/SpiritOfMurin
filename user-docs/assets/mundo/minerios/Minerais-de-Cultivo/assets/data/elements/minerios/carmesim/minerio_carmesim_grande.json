@@ -1,0 +1,45 @@
+{
+  "id": "minerio_carmesim_grande",
+  "name": "Coroa do Dragão",
+  "family": "rocha",
+  "art": "veio_carmesim_grande",
+  "habitats": {
+    "encosta": 0.08
+  },
+  "base_half_width": 16,
+  "base_height": 11,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 22,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "O veio profundo de ferro-carmesim exige uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 2,
+      "max": 3
+    },
+    {
+      "item": "minerio_carmesim",
+      "min": 3,
+      "max": 4
+    }
+  ],
+  "bonus": [
+    {
+      "item": "minerio_carmesim",
+      "chance": 0.12,
+      "per_sor": 0.03,
+      "cap": 0.45,
+      "count": 1
+    }
+  ],
+  "xp": 18,
+  "look": {
+    "vein": "#e5415b"
+  }
+}

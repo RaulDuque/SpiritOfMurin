@@ -1,0 +1,48 @@
+{
+  "id": "minerio_ferro_grande",
+  "name": "Cemitério de Gumes",
+  "family": "rocha",
+  "art": "veio_ferro_grande",
+  "habitats": {
+    "encosta": 0.045,
+    "mud": 0.09,
+    "grass": 0.045,
+    "bank": 0.03
+  },
+  "base_half_width": 23,
+  "base_height": 17,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 11,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "O veio de ferro maciço exige uma boa picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 2,
+      "max": 3
+    },
+    {
+      "item": "minerio_ferro",
+      "min": 3,
+      "max": 4
+    }
+  ],
+  "bonus": [
+    {
+      "item": "minerio_ferro",
+      "chance": 0.15,
+      "per_sor": 0.03,
+      "cap": 0.5,
+      "count": 1
+    }
+  ],
+  "xp": 8,
+  "look": {
+    "vein": "#a0b4bd"
+  }
+}

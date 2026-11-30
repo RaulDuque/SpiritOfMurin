@@ -1,0 +1,44 @@
+{
+  "id": "rocha_quartzo_pequena",
+  "name": "Dente de Névoa",
+  "family": "rocha",
+  "art": "jazida_quartzo_pequena",
+  "habitats": {
+    "encosta": 0.15,
+    "grass": 0.5,
+    "bank": 0.6,
+    "bushes": 0.4,
+    "mud": 0.3
+  },
+  "base_half_width": 7,
+  "base_height": 7,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 2,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "A rocha é dura demais para isso: precisa de uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "bonus": [
+    {
+      "item": "quartzo",
+      "chance": 0.08,
+      "per_sor": 0.04,
+      "cap": 0.6,
+      "count": 1
+    }
+  ],
+  "xp": 1,
+  "look": {
+    "vein": "#e6efe8"
+  }
+}

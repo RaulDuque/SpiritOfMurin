@@ -1,0 +1,41 @@
+{
+  "id": "rocha_ferro",
+  "name": "Costela Ferrugínea",
+  "family": "rocha",
+  "art": "jazida_ferro_media",
+  "habitats": {
+    "encosta": 0.105,
+    "mud": 0.21,
+    "grass": 0.105,
+    "bank": 0.07
+  },
+  "base_half_width": 12,
+  "base_height": 13,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 7,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "O ferro deixa a rocha dura demais para isso: precisa de uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "minerio_ferro",
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "bonus": [],
+  "xp": 4,
+  "look": {
+    "vein": "#c0642e",
+    "rust": "#8a4a2a"
+  }
+}

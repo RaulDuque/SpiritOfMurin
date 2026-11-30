@@ -1,0 +1,38 @@
+{
+  "id": "rocha_cinabrio_pequena",
+  "name": "Pingo Escarlate",
+  "family": "rocha",
+  "art": "jazida_cinabrio_pequena",
+  "habitats": {
+    "encosta": 0.1,
+    "grass": 0.02
+  },
+  "base_half_width": 7,
+  "base_height": 7,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 4,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "Uma picareta pode abrir esse veio.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "minerio_cinabrio",
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "bonus": [],
+  "xp": 2,
+  "look": {
+    "vein": "#c65045"
+  }
+}

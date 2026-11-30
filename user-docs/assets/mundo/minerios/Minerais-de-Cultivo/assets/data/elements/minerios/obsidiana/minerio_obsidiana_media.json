@@ -1,0 +1,37 @@
+{
+  "id": "minerio_obsidiana_media",
+  "name": "Pilares do Silêncio",
+  "family": "rocha",
+  "art": "veio_obsidiana_media",
+  "habitats": {
+    "encosta": 0.2
+  },
+  "base_half_width": 12,
+  "base_height": 9,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 13,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "A obsidiana é rígida demais: precisa de uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "obsidiana",
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "bonus": [],
+  "xp": 9,
+  "look": {
+    "vein": "#a087c1"
+  }
+}

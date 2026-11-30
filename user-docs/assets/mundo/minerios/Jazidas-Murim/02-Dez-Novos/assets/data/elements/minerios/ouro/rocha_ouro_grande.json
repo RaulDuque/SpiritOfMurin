@@ -1,0 +1,38 @@
+{
+  "id": "rocha_ouro_grande",
+  "name": "Tesouro da Encosta",
+  "family": "rocha",
+  "art": "jazida_ouro_grande",
+  "habitats": {
+    "encosta": 0.03,
+    "grass": 0.006
+  },
+  "base_half_width": 19,
+  "base_height": 16,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 11,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "Uma picareta pode abrir esse veio.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 2,
+      "max": 4
+    },
+    {
+      "item": "minerio_ouro",
+      "min": 2,
+      "max": 4
+    }
+  ],
+  "bonus": [],
+  "xp": 7,
+  "look": {
+    "vein": "#ddaa43"
+  }
+}

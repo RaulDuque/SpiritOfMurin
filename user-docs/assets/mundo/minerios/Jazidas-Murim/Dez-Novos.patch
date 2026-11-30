@@ -1,0 +1,2597 @@
+diff --git a/assets/data/elements/minerios/ametista/rocha_ametista.json b/assets/data/elements/minerios/ametista/rocha_ametista.json
+new file mode 100644
+index 0000000..220c177
+--- /dev/null
++++ b/assets/data/elements/minerios/ametista/rocha_ametista.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_ametista",
++  "name": "Flor da Gruta",
++  "family": "rocha",
++  "art": "jazida_ametista_media",
++  "habitats": {
++    "encosta": 0.07,
++    "grass": 0.014
++  },
++  "base_half_width": 12,
++  "base_height": 13,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 7,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 2
++    },
++    {
++      "item": "minerio_ametista",
++      "min": 1,
++      "max": 2
++    }
++  ],
++  "bonus": [],
++  "xp": 4,
++  "look": {
++    "vein": "#ae83c2"
++  }
++}
+diff --git a/assets/data/elements/minerios/ametista/rocha_ametista_grande.json b/assets/data/elements/minerios/ametista/rocha_ametista_grande.json
+new file mode 100644
+index 0000000..32d8c64
+--- /dev/null
++++ b/assets/data/elements/minerios/ametista/rocha_ametista_grande.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_ametista_grande",
++  "name": "Trono de Ametista",
++  "family": "rocha",
++  "art": "jazida_ametista_grande",
++  "habitats": {
++    "encosta": 0.03,
++    "grass": 0.006
++  },
++  "base_half_width": 19,
++  "base_height": 16,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 11,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 2,
++      "max": 4
++    },
++    {
++      "item": "minerio_ametista",
++      "min": 2,
++      "max": 4
++    }
++  ],
++  "bonus": [],
++  "xp": 7,
++  "look": {
++    "vein": "#ae83c2"
++  }
++}
+diff --git a/assets/data/elements/minerios/ametista/rocha_ametista_pequena.json b/assets/data/elements/minerios/ametista/rocha_ametista_pequena.json
+new file mode 100644
+index 0000000..86ca39d
+--- /dev/null
++++ b/assets/data/elements/minerios/ametista/rocha_ametista_pequena.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_ametista_pequena",
++  "name": "Ponta Violeta",
++  "family": "rocha",
++  "art": "jazida_ametista_pequena",
++  "habitats": {
++    "encosta": 0.1,
++    "grass": 0.02
++  },
++  "base_half_width": 7,
++  "base_height": 7,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 4,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 1
++    },
++    {
++      "item": "minerio_ametista",
++      "min": 1,
++      "max": 1
++    }
++  ],
++  "bonus": [],
++  "xp": 2,
++  "look": {
++    "vein": "#ae83c2"
++  }
++}
+diff --git a/assets/data/elements/minerios/carvao/rocha_carvao.json b/assets/data/elements/minerios/carvao/rocha_carvao.json
+new file mode 100644
+index 0000000..8cfa20c
+--- /dev/null
++++ b/assets/data/elements/minerios/carvao/rocha_carvao.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_carvao",
++  "name": "Folha de Antracito",
++  "family": "rocha",
++  "art": "jazida_carvao_media",
++  "habitats": {
++    "encosta": 0.07,
++    "grass": 0.014
++  },
++  "base_half_width": 12,
++  "base_height": 13,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 7,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 2
++    },
++    {
++      "item": "minerio_carvao",
++      "min": 1,
++      "max": 2
++    }
++  ],
++  "bonus": [],
++  "xp": 4,
++  "look": {
++    "vein": "#393c4b"
++  }
++}
+diff --git a/assets/data/elements/minerios/carvao/rocha_carvao_grande.json b/assets/data/elements/minerios/carvao/rocha_carvao_grande.json
+new file mode 100644
+index 0000000..0026e71
+--- /dev/null
++++ b/assets/data/elements/minerios/carvao/rocha_carvao_grande.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_carvao_grande",
++  "name": "Leito da Fornalha",
++  "family": "rocha",
++  "art": "jazida_carvao_grande",
++  "habitats": {
++    "encosta": 0.03,
++    "grass": 0.006
++  },
++  "base_half_width": 19,
++  "base_height": 16,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 11,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 2,
++      "max": 4
++    },
++    {
++      "item": "minerio_carvao",
++      "min": 2,
++      "max": 4
++    }
++  ],
++  "bonus": [],
++  "xp": 7,
++  "look": {
++    "vein": "#393c4b"
++  }
++}
+diff --git a/assets/data/elements/minerios/carvao/rocha_carvao_pequena.json b/assets/data/elements/minerios/carvao/rocha_carvao_pequena.json
+new file mode 100644
+index 0000000..07dab89
+--- /dev/null
++++ b/assets/data/elements/minerios/carvao/rocha_carvao_pequena.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_carvao_pequena",
++  "name": "Lasca de Fuligem",
++  "family": "rocha",
++  "art": "jazida_carvao_pequena",
++  "habitats": {
++    "encosta": 0.1,
++    "grass": 0.02
++  },
++  "base_half_width": 7,
++  "base_height": 7,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 4,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 1
++    },
++    {
++      "item": "minerio_carvao",
++      "min": 1,
++      "max": 1
++    }
++  ],
++  "bonus": [],
++  "xp": 2,
++  "look": {
++    "vein": "#393c4b"
++  }
++}
+diff --git a/assets/data/elements/minerios/chumbo/rocha_chumbo.json b/assets/data/elements/minerios/chumbo/rocha_chumbo.json
+new file mode 100644
+index 0000000..763c179
+--- /dev/null
++++ b/assets/data/elements/minerios/chumbo/rocha_chumbo.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_chumbo",
++  "name": "Degrau de Galena",
++  "family": "rocha",
++  "art": "jazida_chumbo_media",
++  "habitats": {
++    "encosta": 0.07,
++    "grass": 0.014
++  },
++  "base_half_width": 12,
++  "base_height": 13,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 7,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 2
++    },
++    {
++      "item": "minerio_chumbo",
++      "min": 1,
++      "max": 2
++    }
++  ],
++  "bonus": [],
++  "xp": 4,
++  "look": {
++    "vein": "#838ba3"
++  }
++}
+diff --git a/assets/data/elements/minerios/chumbo/rocha_chumbo_grande.json b/assets/data/elements/minerios/chumbo/rocha_chumbo_grande.json
+new file mode 100644
+index 0000000..35167e9
+--- /dev/null
++++ b/assets/data/elements/minerios/chumbo/rocha_chumbo_grande.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_chumbo_grande",
++  "name": "Bastião de Galena",
++  "family": "rocha",
++  "art": "jazida_chumbo_grande",
++  "habitats": {
++    "encosta": 0.03,
++    "grass": 0.006
++  },
++  "base_half_width": 19,
++  "base_height": 16,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 11,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 2,
++      "max": 4
++    },
++    {
++      "item": "minerio_chumbo",
++      "min": 2,
++      "max": 4
++    }
++  ],
++  "bonus": [],
++  "xp": 7,
++  "look": {
++    "vein": "#838ba3"
++  }
++}
+diff --git a/assets/data/elements/minerios/chumbo/rocha_chumbo_pequena.json b/assets/data/elements/minerios/chumbo/rocha_chumbo_pequena.json
+new file mode 100644
+index 0000000..bc151ea
+--- /dev/null
++++ b/assets/data/elements/minerios/chumbo/rocha_chumbo_pequena.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_chumbo_pequena",
++  "name": "Dado de Chumbo",
++  "family": "rocha",
++  "art": "jazida_chumbo_pequena",
++  "habitats": {
++    "encosta": 0.1,
++    "grass": 0.02
++  },
++  "base_half_width": 7,
++  "base_height": 7,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 4,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 1
++    },
++    {
++      "item": "minerio_chumbo",
++      "min": 1,
++      "max": 1
++    }
++  ],
++  "bonus": [],
++  "xp": 2,
++  "look": {
++    "vein": "#838ba3"
++  }
++}
+diff --git a/assets/data/elements/minerios/cinabrio/rocha_cinabrio.json b/assets/data/elements/minerios/cinabrio/rocha_cinabrio.json
+new file mode 100644
+index 0000000..d8adab8
+--- /dev/null
++++ b/assets/data/elements/minerios/cinabrio/rocha_cinabrio.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_cinabrio",
++  "name": "Ramo Vermelho",
++  "family": "rocha",
++  "art": "jazida_cinabrio_media",
++  "habitats": {
++    "encosta": 0.07,
++    "grass": 0.014
++  },
++  "base_half_width": 12,
++  "base_height": 13,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 7,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 2
++    },
++    {
++      "item": "minerio_cinabrio",
++      "min": 1,
++      "max": 2
++    }
++  ],
++  "bonus": [],
++  "xp": 4,
++  "look": {
++    "vein": "#c65045"
++  }
++}
+diff --git a/assets/data/elements/minerios/cinabrio/rocha_cinabrio_grande.json b/assets/data/elements/minerios/cinabrio/rocha_cinabrio_grande.json
+new file mode 100644
+index 0000000..7568fac
+--- /dev/null
++++ b/assets/data/elements/minerios/cinabrio/rocha_cinabrio_grande.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_cinabrio_grande",
++  "name": "Lacre da Montanha",
++  "family": "rocha",
++  "art": "jazida_cinabrio_grande",
++  "habitats": {
++    "encosta": 0.03,
++    "grass": 0.006
++  },
++  "base_half_width": 19,
++  "base_height": 16,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 11,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 2,
++      "max": 4
++    },
++    {
++      "item": "minerio_cinabrio",
++      "min": 2,
++      "max": 4
++    }
++  ],
++  "bonus": [],
++  "xp": 7,
++  "look": {
++    "vein": "#c65045"
++  }
++}
+diff --git a/assets/data/elements/minerios/cinabrio/rocha_cinabrio_pequena.json b/assets/data/elements/minerios/cinabrio/rocha_cinabrio_pequena.json
+new file mode 100644
+index 0000000..0f3e2ae
+--- /dev/null
++++ b/assets/data/elements/minerios/cinabrio/rocha_cinabrio_pequena.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_cinabrio_pequena",
++  "name": "Pingo Escarlate",
++  "family": "rocha",
++  "art": "jazida_cinabrio_pequena",
++  "habitats": {
++    "encosta": 0.1,
++    "grass": 0.02
++  },
++  "base_half_width": 7,
++  "base_height": 7,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 4,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 1
++    },
++    {
++      "item": "minerio_cinabrio",
++      "min": 1,
++      "max": 1
++    }
++  ],
++  "bonus": [],
++  "xp": 2,
++  "look": {
++    "vein": "#c65045"
++  }
++}
+diff --git a/assets/data/elements/minerios/cobre/rocha_cobre.json b/assets/data/elements/minerios/cobre/rocha_cobre.json
+new file mode 100644
+index 0000000..8af6121
+--- /dev/null
++++ b/assets/data/elements/minerios/cobre/rocha_cobre.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_cobre",
++  "name": "Malha de Azinhavre",
++  "family": "rocha",
++  "art": "jazida_cobre_media",
++  "habitats": {
++    "encosta": 0.07,
++    "grass": 0.014
++  },
++  "base_half_width": 12,
++  "base_height": 13,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 7,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 2
++    },
++    {
++      "item": "minerio_cobre",
++      "min": 1,
++      "max": 2
++    }
++  ],
++  "bonus": [],
++  "xp": 4,
++  "look": {
++    "vein": "#c48255"
++  }
++}
+diff --git a/assets/data/elements/minerios/cobre/rocha_cobre_grande.json b/assets/data/elements/minerios/cobre/rocha_cobre_grande.json
+new file mode 100644
+index 0000000..b18872b
+--- /dev/null
++++ b/assets/data/elements/minerios/cobre/rocha_cobre_grande.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_cobre_grande",
++  "name": "Muralha do Caldeireiro",
++  "family": "rocha",
++  "art": "jazida_cobre_grande",
++  "habitats": {
++    "encosta": 0.03,
++    "grass": 0.006
++  },
++  "base_half_width": 19,
++  "base_height": 16,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 11,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 2,
++      "max": 4
++    },
++    {
++      "item": "minerio_cobre",
++      "min": 2,
++      "max": 4
++    }
++  ],
++  "bonus": [],
++  "xp": 7,
++  "look": {
++    "vein": "#c48255"
++  }
++}
+diff --git a/assets/data/elements/minerios/cobre/rocha_cobre_pequena.json b/assets/data/elements/minerios/cobre/rocha_cobre_pequena.json
+new file mode 100644
+index 0000000..508509b
+--- /dev/null
++++ b/assets/data/elements/minerios/cobre/rocha_cobre_pequena.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_cobre_pequena",
++  "name": "Gota de Cobre",
++  "family": "rocha",
++  "art": "jazida_cobre_pequena",
++  "habitats": {
++    "encosta": 0.1,
++    "grass": 0.02
++  },
++  "base_half_width": 7,
++  "base_height": 7,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 4,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 1
++    },
++    {
++      "item": "minerio_cobre",
++      "min": 1,
++      "max": 1
++    }
++  ],
++  "bonus": [],
++  "xp": 2,
++  "look": {
++    "vein": "#c48255"
++  }
++}
+diff --git a/assets/data/elements/minerios/estanho/rocha_estanho.json b/assets/data/elements/minerios/estanho/rocha_estanho.json
+new file mode 100644
+index 0000000..f452992
+--- /dev/null
++++ b/assets/data/elements/minerios/estanho/rocha_estanho.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_estanho",
++  "name": "Seixo Salpicado",
++  "family": "rocha",
++  "art": "jazida_estanho_media",
++  "habitats": {
++    "encosta": 0.07,
++    "grass": 0.014
++  },
++  "base_half_width": 12,
++  "base_height": 13,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 7,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 2
++    },
++    {
++      "item": "minerio_estanho",
++      "min": 1,
++      "max": 2
++    }
++  ],
++  "bonus": [],
++  "xp": 4,
++  "look": {
++    "vein": "#aa816b"
++  }
++}
+diff --git a/assets/data/elements/minerios/estanho/rocha_estanho_grande.json b/assets/data/elements/minerios/estanho/rocha_estanho_grande.json
+new file mode 100644
+index 0000000..7b6248a
+--- /dev/null
++++ b/assets/data/elements/minerios/estanho/rocha_estanho_grande.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_estanho_grande",
++  "name": "Ninho de Cassiterita",
++  "family": "rocha",
++  "art": "jazida_estanho_grande",
++  "habitats": {
++    "encosta": 0.03,
++    "grass": 0.006
++  },
++  "base_half_width": 19,
++  "base_height": 16,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 11,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 2,
++      "max": 4
++    },
++    {
++      "item": "minerio_estanho",
++      "min": 2,
++      "max": 4
++    }
++  ],
++  "bonus": [],
++  "xp": 7,
++  "look": {
++    "vein": "#aa816b"
++  }
++}
+diff --git a/assets/data/elements/minerios/estanho/rocha_estanho_pequena.json b/assets/data/elements/minerios/estanho/rocha_estanho_pequena.json
+new file mode 100644
+index 0000000..bcbce9c
+--- /dev/null
++++ b/assets/data/elements/minerios/estanho/rocha_estanho_pequena.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_estanho_pequena",
++  "name": "Grão Pardo",
++  "family": "rocha",
++  "art": "jazida_estanho_pequena",
++  "habitats": {
++    "encosta": 0.1,
++    "grass": 0.02
++  },
++  "base_half_width": 7,
++  "base_height": 7,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 4,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 1
++    },
++    {
++      "item": "minerio_estanho",
++      "min": 1,
++      "max": 1
++    }
++  ],
++  "bonus": [],
++  "xp": 2,
++  "look": {
++    "vein": "#aa816b"
++  }
++}
+diff --git a/assets/data/elements/minerios/jade/rocha_jade.json b/assets/data/elements/minerios/jade/rocha_jade.json
+new file mode 100644
+index 0000000..4f8b58b
+--- /dev/null
++++ b/assets/data/elements/minerios/jade/rocha_jade.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_jade",
++  "name": "Lente do Vale",
++  "family": "rocha",
++  "art": "jazida_jade_media",
++  "habitats": {
++    "encosta": 0.07,
++    "grass": 0.014
++  },
++  "base_half_width": 12,
++  "base_height": 13,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 7,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 2
++    },
++    {
++      "item": "minerio_jade",
++      "min": 1,
++      "max": 2
++    }
++  ],
++  "bonus": [],
++  "xp": 4,
++  "look": {
++    "vein": "#70aa80"
++  }
++}
+diff --git a/assets/data/elements/minerios/jade/rocha_jade_grande.json b/assets/data/elements/minerios/jade/rocha_jade_grande.json
+new file mode 100644
+index 0000000..e479508
+--- /dev/null
++++ b/assets/data/elements/minerios/jade/rocha_jade_grande.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_jade_grande",
++  "name": "Coração do Bosque",
++  "family": "rocha",
++  "art": "jazida_jade_grande",
++  "habitats": {
++    "encosta": 0.03,
++    "grass": 0.006
++  },
++  "base_half_width": 19,
++  "base_height": 16,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 11,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 2,
++      "max": 4
++    },
++    {
++      "item": "minerio_jade",
++      "min": 2,
++      "max": 4
++    }
++  ],
++  "bonus": [],
++  "xp": 7,
++  "look": {
++    "vein": "#70aa80"
++  }
++}
+diff --git a/assets/data/elements/minerios/jade/rocha_jade_pequena.json b/assets/data/elements/minerios/jade/rocha_jade_pequena.json
+new file mode 100644
+index 0000000..08035ac
+--- /dev/null
++++ b/assets/data/elements/minerios/jade/rocha_jade_pequena.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_jade_pequena",
++  "name": "Olho de Jade",
++  "family": "rocha",
++  "art": "jazida_jade_pequena",
++  "habitats": {
++    "encosta": 0.1,
++    "grass": 0.02
++  },
++  "base_half_width": 7,
++  "base_height": 7,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 4,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 1
++    },
++    {
++      "item": "minerio_jade",
++      "min": 1,
++      "max": 1
++    }
++  ],
++  "bonus": [],
++  "xp": 2,
++  "look": {
++    "vein": "#70aa80"
++  }
++}
+diff --git a/assets/data/elements/minerios/ouro/rocha_ouro.json b/assets/data/elements/minerios/ouro/rocha_ouro.json
+new file mode 100644
+index 0000000..b748dc3
+--- /dev/null
++++ b/assets/data/elements/minerios/ouro/rocha_ouro.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_ouro",
++  "name": "Bolsa Dourada",
++  "family": "rocha",
++  "art": "jazida_ouro_media",
++  "habitats": {
++    "encosta": 0.07,
++    "grass": 0.014
++  },
++  "base_half_width": 12,
++  "base_height": 13,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 7,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 2
++    },
++    {
++      "item": "minerio_ouro",
++      "min": 1,
++      "max": 2
++    }
++  ],
++  "bonus": [],
++  "xp": 4,
++  "look": {
++    "vein": "#ddaa43"
++  }
++}
+diff --git a/assets/data/elements/minerios/ouro/rocha_ouro_grande.json b/assets/data/elements/minerios/ouro/rocha_ouro_grande.json
+new file mode 100644
+index 0000000..6840da8
+--- /dev/null
++++ b/assets/data/elements/minerios/ouro/rocha_ouro_grande.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_ouro_grande",
++  "name": "Tesouro da Encosta",
++  "family": "rocha",
++  "art": "jazida_ouro_grande",
++  "habitats": {
++    "encosta": 0.03,
++    "grass": 0.006
++  },
++  "base_half_width": 19,
++  "base_height": 16,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 11,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 2,
++      "max": 4
++    },
++    {
++      "item": "minerio_ouro",
++      "min": 2,
++      "max": 4
++    }
++  ],
++  "bonus": [],
++  "xp": 7,
++  "look": {
++    "vein": "#ddaa43"
++  }
++}
+diff --git a/assets/data/elements/minerios/ouro/rocha_ouro_pequena.json b/assets/data/elements/minerios/ouro/rocha_ouro_pequena.json
+new file mode 100644
+index 0000000..c6435c3
+--- /dev/null
++++ b/assets/data/elements/minerios/ouro/rocha_ouro_pequena.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_ouro_pequena",
++  "name": "Pepita do Riacho",
++  "family": "rocha",
++  "art": "jazida_ouro_pequena",
++  "habitats": {
++    "encosta": 0.1,
++    "grass": 0.02
++  },
++  "base_half_width": 7,
++  "base_height": 7,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 4,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 1
++    },
++    {
++      "item": "minerio_ouro",
++      "min": 1,
++      "max": 1
++    }
++  ],
++  "bonus": [],
++  "xp": 2,
++  "look": {
++    "vein": "#ddaa43"
++  }
++}
+diff --git a/assets/data/elements/minerios/prata/rocha_prata.json b/assets/data/elements/minerios/prata/rocha_prata.json
+new file mode 100644
+index 0000000..7f917fd
+--- /dev/null
++++ b/assets/data/elements/minerios/prata/rocha_prata.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_prata",
++  "name": "Trama de Prata",
++  "family": "rocha",
++  "art": "jazida_prata_media",
++  "habitats": {
++    "encosta": 0.07,
++    "grass": 0.014
++  },
++  "base_half_width": 12,
++  "base_height": 13,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 7,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 2
++    },
++    {
++      "item": "minerio_prata",
++      "min": 1,
++      "max": 2
++    }
++  ],
++  "bonus": [],
++  "xp": 4,
++  "look": {
++    "vein": "#bfccd5"
++  }
++}
+diff --git a/assets/data/elements/minerios/prata/rocha_prata_grande.json b/assets/data/elements/minerios/prata/rocha_prata_grande.json
+new file mode 100644
+index 0000000..e92ee8c
+--- /dev/null
++++ b/assets/data/elements/minerios/prata/rocha_prata_grande.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_prata_grande",
++  "name": "Manto Lunar",
++  "family": "rocha",
++  "art": "jazida_prata_grande",
++  "habitats": {
++    "encosta": 0.03,
++    "grass": 0.006
++  },
++  "base_half_width": 19,
++  "base_height": 16,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 11,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 2,
++      "max": 4
++    },
++    {
++      "item": "minerio_prata",
++      "min": 2,
++      "max": 4
++    }
++  ],
++  "bonus": [],
++  "xp": 7,
++  "look": {
++    "vein": "#bfccd5"
++  }
++}
+diff --git a/assets/data/elements/minerios/prata/rocha_prata_pequena.json b/assets/data/elements/minerios/prata/rocha_prata_pequena.json
+new file mode 100644
+index 0000000..5bf33ce
+--- /dev/null
++++ b/assets/data/elements/minerios/prata/rocha_prata_pequena.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_prata_pequena",
++  "name": "Fio da Lua",
++  "family": "rocha",
++  "art": "jazida_prata_pequena",
++  "habitats": {
++    "encosta": 0.1,
++    "grass": 0.02
++  },
++  "base_half_width": 7,
++  "base_height": 7,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 4,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 1
++    },
++    {
++      "item": "minerio_prata",
++      "min": 1,
++      "max": 1
++    }
++  ],
++  "bonus": [],
++  "xp": 2,
++  "look": {
++    "vein": "#bfccd5"
++  }
++}
+diff --git a/assets/data/elements/minerios/zinco/rocha_zinco.json b/assets/data/elements/minerios/zinco/rocha_zinco.json
+new file mode 100644
+index 0000000..fb54b61
+--- /dev/null
++++ b/assets/data/elements/minerios/zinco/rocha_zinco.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_zinco",
++  "name": "Escama de Mel",
++  "family": "rocha",
++  "art": "jazida_zinco_media",
++  "habitats": {
++    "encosta": 0.07,
++    "grass": 0.014
++  },
++  "base_half_width": 12,
++  "base_height": 13,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 7,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 2
++    },
++    {
++      "item": "minerio_zinco",
++      "min": 1,
++      "max": 2
++    }
++  ],
++  "bonus": [],
++  "xp": 4,
++  "look": {
++    "vein": "#c5914d"
++  }
++}
+diff --git a/assets/data/elements/minerios/zinco/rocha_zinco_grande.json b/assets/data/elements/minerios/zinco/rocha_zinco_grande.json
+new file mode 100644
+index 0000000..f2e996f
+--- /dev/null
++++ b/assets/data/elements/minerios/zinco/rocha_zinco_grande.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_zinco_grande",
++  "name": "Escudo de Esfalerita",
++  "family": "rocha",
++  "art": "jazida_zinco_grande",
++  "habitats": {
++    "encosta": 0.03,
++    "grass": 0.006
++  },
++  "base_half_width": 19,
++  "base_height": 16,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 11,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 2,
++      "max": 4
++    },
++    {
++      "item": "minerio_zinco",
++      "min": 2,
++      "max": 4
++    }
++  ],
++  "bonus": [],
++  "xp": 7,
++  "look": {
++    "vein": "#c5914d"
++  }
++}
+diff --git a/assets/data/elements/minerios/zinco/rocha_zinco_pequena.json b/assets/data/elements/minerios/zinco/rocha_zinco_pequena.json
+new file mode 100644
+index 0000000..d3a2acf
+--- /dev/null
++++ b/assets/data/elements/minerios/zinco/rocha_zinco_pequena.json
+@@ -0,0 +1,38 @@
++{
++  "id": "rocha_zinco_pequena",
++  "name": "Gomo de Âmbar",
++  "family": "rocha",
++  "art": "jazida_zinco_pequena",
++  "habitats": {
++    "encosta": 0.1,
++    "grass": 0.02
++  },
++  "base_half_width": 7,
++  "base_height": 7,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 4,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "Uma picareta pode abrir esse veio.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 1
++    },
++    {
++      "item": "minerio_zinco",
++      "min": 1,
++      "max": 1
++    }
++  ],
++  "bonus": [],
++  "xp": 2,
++  "look": {
++    "vein": "#c5914d"
++  }
++}
+diff --git a/assets/data/plains/plains_items.json b/assets/data/plains/plains_items.json
+index c4ed7de..83a51d9 100644
+--- a/assets/data/plains/plains_items.json
++++ b/assets/data/plains/plains_items.json
+@@ -28,6 +28,16 @@
+     "resina":             { "category": "material", "name": "Resina de Pinho", "description": "Seiva grossa que escorre do corte. Material raro (cola e tochas, mais adiante)." },
+     "pedra_bruta":        { "category": "material", "name": "Pedra Bruta", "description": "Pedaço de rocha que dá para polir. Material de lâminas de pedra." },
+     "quartzo":            { "category": "material", "name": "Cristal de Quartzo", "description": "Achado no veio da rocha. Material raro (catalisador e venda, mais adiante)." },
++    "minerio_cobre": {"category": "material", "name": "Cobre", "description": "Amostra de cobre extraída de uma jazida com picareta."},
++    "minerio_estanho": {"category": "material", "name": "Estanho", "description": "Amostra de estanho extraída de uma jazida com picareta."},
++    "minerio_prata": {"category": "material", "name": "Prata", "description": "Amostra de prata extraída de uma jazida com picareta."},
++    "minerio_ouro": {"category": "material", "name": "Ouro", "description": "Amostra de ouro extraída de uma jazida com picareta."},
++    "minerio_chumbo": {"category": "material", "name": "Chumbo", "description": "Amostra de chumbo extraída de uma jazida com picareta."},
++    "minerio_zinco": {"category": "material", "name": "Zinco", "description": "Amostra de zinco extraída de uma jazida com picareta."},
++    "minerio_carvao": {"category": "material", "name": "Carvão", "description": "Amostra de carvão extraída de uma jazida com picareta."},
++    "minerio_jade": {"category": "material", "name": "Jade", "description": "Amostra de jade extraída de uma jazida com picareta."},
++    "minerio_ametista": {"category": "material", "name": "Ametista", "description": "Amostra de ametista extraída de uma jazida com picareta."},
++    "minerio_cinabrio": {"category": "material", "name": "Cinábrio", "description": "Amostra de cinábrio extraída de uma jazida com picareta."},
+     "minerio_ferro":      { "category": "material", "name": "Minério de Ferro", "description": "Pedra pesada, manchada de ferrugem, tirada do veio. Material de forja, mais adiante." },
+     "vara_bambu":         { "category": "material", "name": "Vara de Bambu", "description": "Haste reta e leve. Material de cabo." },
+     "casca_salgueiro":    { "category": "consumivel", "name": "Casca de Salgueiro", "description": "Tira de casca amarga da margem. Mascada, alivia a dor na hora.", "heal_now": 1, "medicine": true, "quick_slot": true },
+diff --git a/src/Elements/Minerios/ametista/JazidaAmetistaGrandeArt.cs b/src/Elements/Minerios/ametista/JazidaAmetistaGrandeArt.cs
+new file mode 100644
+index 0000000..728d260
+--- /dev/null
++++ b/src/Elements/Minerios/ametista/JazidaAmetistaGrandeArt.cs
+@@ -0,0 +1,54 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Trono de Ametista. Origem no centro da base.</summary>
++public sealed class JazidaAmetistaGrandeArt : JazidaArt
++{
++    public JazidaAmetistaGrandeArt() : base(
++        new string[] { "#25262a", "#3c3844", "#514856", "#7e7776", "#a9a396", "#735988", "#ae83c2", "#e1c1e6" },
++        "...............................a............................",
++        "..............................ahaa..........................",
++        "............................aafhffaa........................",
++        "...........................afggghfffa.......................",
++        "..........................aggggghfffa.......................",
++        "..........................aggggghfffa.......................",
++        "..........................aggggghfffa......a................",
++        ".................a........aggggghfffaaa...aha...............",
++        "................aha.......aggggfhffacccaaafhfaa.............",
++        "...............afhfaa....aggggghfffaccdcafgghffa............",
++        "..............afgghffa...aggggghfffaeddagggfhffa............",
++        ".............agggghffa..aaggggghfffadddagggfhfa.............",
++        ".............agggghffa.adaggggghfffaddagggghffa.............",
++        ".............agggghfffacdaggggghfffaddagggghffaaa...........",
++        "..............agggghffaddaggggghfffaddagggfhfaddca..........",
++        "..............agggghffadeaggggghfffadagggghffadcbca.........",
++        ".......a......agggghffaedaggggghfffadagggghffadbbca.........",
++        "......aha.....agggghffaedaggggghfffadagggfhfadcbbbbb........",
++        ".....afhfaa.aaaggggghffadagggghfffadagggghffacbbbbca........",
++        "....afgghffacccagggghffaaggggghfffadagggghffabbbbbbca.......",
++        "...agggghfffaeeagggghffaaggggghfffadaggghffabbbbbbbca.a.....",
++        "....agggghffaddagggghffaaggggghfffadgggghffabbbbbbbbcaha....",
++        "....agggghfffadagggghffaaggggghfffaagggghffabbbbbbbbafhfaa..",
++        ".....agggghffadafgggghffaggggghfffaaggghfffabbbbbbbafgfhffa.",
++        "....aafgggghffadagggghffaggggghfffagggghffabbbbbbbagggfhfa..",
++        "....adaggggfhffaagggghffaggggghfffagggghffabbbbbbagggfhfa...",
++        "...adeafgggghffaagggghffaggggghfffaggghfffabbbbbagggfhffa...",
++        "...adedaggggfhffaggggfhfagggghffffgggghffabbbbbbgggghffa....",
++        "..adedddaggggfhfafgggfhfggggghfffagggghffabbbbbgggghffa.....",
++        "..aeddddafgggfhffagggghaggggghfffaggghfffabbaaaggghffaa.....",
++        "..dddddddaggggfhfaggggfaggggghfffgggghffabbaeaggghffaaa.....",
++        "..accddddafgggfffaaafgfaggggghffaggggfffabaeaggghffadddbb...",
++        ".acccccdddaaafgfaabbaaaagggggfffaaafgfaabaeaggghfffadddbca..",
++        ".acccccccbbccaaabbbddeeaaaffgfaacccaaabbaceggghfffadddbbba..",
++        ".accccccccccbbccbaddedddddaaaadbccbbcbbacegggggffaddddbbbdd.",
++        ".acccccccccccccbadeedddddbbdddbbbcbbccbaeaaafgfaaddddbbbbba.",
++        "accccccccccccccadedddddddddddbbbbaccccadddddaaaddddcbbbbbbca",
++        "acccccccccccccbddddddddddddbbbbbbbddccacccddddddccbbbbbbbbba",
++        ".accccccddcccddccccdddddddbbbbbbbbbddcacbbcccdcbbbcbbbbbbbba",
++        "..aaccccccccccacccccbbdbbbcbbbbbbbbcccacccccbbccccbbbbbbbbb.",
++        "....acccccccccacccccccccccbbbbbbbbaaaabbcccbbccccbbbbbbbbba.",
++        ".....acccccccacccccccccccbbbbbbbbba..accccccccccccbbbbbbbba.",
++        "......aaaaaaaaaccccccccccccbbbbbbba...aaccccddcccccbbbbbbba.",
++        "...............aacccccccccccbccaa.......aaccccccccccbcccaa..",
++        ".................aaaaaaaaaaaaaa...........aaaaaaaaaaaaaa...."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/ametista/JazidaAmetistaMediaArt.cs b/src/Elements/Minerios/ametista/JazidaAmetistaMediaArt.cs
+new file mode 100644
+index 0000000..7a07578
+--- /dev/null
++++ b/src/Elements/Minerios/ametista/JazidaAmetistaMediaArt.cs
+@@ -0,0 +1,43 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Flor da Gruta. Origem no centro da base.</summary>
++public sealed class JazidaAmetistaMediaArt : JazidaArt
++{
++    public JazidaAmetistaMediaArt() : base(
++        new string[] { "#25262a", "#3c3844", "#514856", "#7e7776", "#a9a396", "#735988", "#ae83c2", "#e1c1e6" },
++        "......................a...............",
++        ".....................aha..............",
++        "....................afhfaa............",
++        "...................afgghffa...........",
++        "..................agggghffa...........",
++        "..................agggghffa...........",
++        ".................aagggfhffa...........",
++        ".........a...aaaacaggghffa............",
++        "........ahadddbbdagggghffa............",
++        "........ahfaddeeeagggghffa............",
++        ".......agghfaddddagggghffaa...........",
++        "......aggghfaddddagggghffada...a......",
++        "......aggghffadddagggghffacba.aha.....",
++        ".....adaggghfadddaggghffadbba.ahfa....",
++        "....addaggghfaddagggghffacbbbagfhfa...",
++        "...addeafggghfadagggghffabbbaggfha....",
++        "...adeddaggghfadagggghffabbaggfhfa....",
++        "..adedddagggfhfaagggghffabbagghfa.....",
++        "..dddddddaggghfaagggghffabagghfa......",
++        "..accddddagggfhaaggghffabaggghfa......",
++        "..accccccafggfhagggghffabggghfab......",
++        ".accccccccagggfagggghffaagghfaaa......",
++        ".accccccccaafgaaggggfffagghffaeeaa....",
++        ".accccccccccaacaaafgfaaggggfaedddcaa..",
++        ".accccccccccccccccaaabaafgaadddddddba.",
++        "accccccccccccccccccbbbbbaaedddddddbba.",
++        "acccccddcccddbbcccbbbbbbaedddddddcbbba",
++        ".aaccccccccccccccccbbbbbdddddddddbbbba",
++        "...accccddccccccccccbbbbacccdcbbbbbbba",
++        "....accccccccccccccccbbacccccbccbbbbba",
++        ".....aacccccccccccccccbacccccccbbbbbb.",
++        ".......aaaaaaaaaaaaaaaaacccccddcbbbbb.",
++        "........................aaccccccbbbca.",
++        "..........................aaaaaaabaa.."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/ametista/JazidaAmetistaPequenaArt.cs b/src/Elements/Minerios/ametista/JazidaAmetistaPequenaArt.cs
+new file mode 100644
+index 0000000..95c5804
+--- /dev/null
++++ b/src/Elements/Minerios/ametista/JazidaAmetistaPequenaArt.cs
+@@ -0,0 +1,25 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Ponta Violeta. Origem no centro da base.</summary>
++public sealed class JazidaAmetistaPequenaArt : JazidaArt
++{
++    public JazidaAmetistaPequenaArt() : base(
++        new string[] { "#25262a", "#3c3844", "#514856", "#7e7776", "#a9a396", "#735988", "#ae83c2", "#e1c1e6" },
++        "...............a........",
++        "..............aha.......",
++        "..............ahfa......",
++        "...........aaagghfa.....",
++        "........dddeaggfhfa.....",
++        "......adeeedagghfacaa...",
++        "....aaeedddaggghfaddba..",
++        "...aeedddddagghfadcbbba.",
++        "...eddddddagggffacbbbbb.",
++        "..ddddddddaafgaabbbbbbbb",
++        "..accddccdcdaabcbbbbbbbb",
++        ".accbbcccccbbcbbbbbbbbba",
++        ".acccccccddccbbbbbbbbbba",
++        "aaccccccccccccbbbbbbbbba",
++        "..aaaccccccccccbbbbbcaaa",
++        ".....aaaaaaaaaaabaaaa..."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/carvao/JazidaCarvaoGrandeArt.cs b/src/Elements/Minerios/carvao/JazidaCarvaoGrandeArt.cs
+new file mode 100644
+index 0000000..4d2a21f
+--- /dev/null
++++ b/src/Elements/Minerios/carvao/JazidaCarvaoGrandeArt.cs
+@@ -0,0 +1,47 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Leito da Fornalha. Origem no centro da base.</summary>
++public sealed class JazidaCarvaoGrandeArt : JazidaArt
++{
++    public JazidaCarvaoGrandeArt() : base(
++        new string[] { "#25262a", "#393739", "#4c4643", "#7b766a", "#a7a290", "#252431", "#393c4b", "#8a909a" },
++        "..........................aaaa.............................",
++        "....................aaaaaaccccaa...........................",
++        ".................aaacccccccccddca..........................",
++        "................addddddddeeeddddcaa........................",
++        "...............adddddeeeedddddddddcaa......................",
++        "..............adddeeedddddddddddddbbca.....................",
++        ".............acddedddddddddddddddddbbcaa...................",
++        ".............addeddddddddddddddddddddddca..................",
++        "............addeddddddddddddddddddddddcbca.................",
++        "...........addedddddddddddddddddddddddbbca.................",
++        "..........acddeddddddddddddddddddddddcbbbca................",
++        ".........acddeddddddddddddddddddddddcbbbbca..aaaa..........",
++        "........acddedddddddddddddddddddddddbbbbbaaaacccdaa........",
++        "........addedddddddddddddddddddddddbbbbbaddddeeeddca.......",
++        ".......acdeddddddddddddddddddddddddbbbbbddeeedddddddf......",
++        ".......adedddddddddddddbddddddddddbbbbbadeddddddfffggaa....",
++        ".......ddddddddddddddddddddddddcbbfbbbaddedddddffggffbba...",
++        ".......accddddddddddddddddddfffffgggffcdeddffffggffdddba...",
++        "......acccccccdddddddbbdfffggggggfffgggfffgggggffddddbfba..",
++        "......affffcddcccddddddffggfffffbbbbaffgggffffffddfffggba..",
++        "......agggggfffffffffffggffbbccbbbbbfdedfddddddddffggffbba.",
++        "......afffffgggggggggggffbccccfffffgggffdddddffffggffbbbba.",
++        ".....acaaaeeefffffffffffccfffggggggfffgggfffgggggffbfbbbbb.",
++        ".....aaeeffffdddaacccccccffggfffffbddbbffgggfffffffggbbbbba",
++        ".....aeddgggggfffffffffffggffbbbbbfaaaddddfddddffggffbbbbbb",
++        "....aedddfffffgggggggggggffcfffffgggffaadddffffggffbbbbbbbb",
++        "...acedddddddddffffffffffffggggggfffgggfffgggggffbbbbfbbbbb",
++        "..acebbffffddddddbbbcacffggfffffdddbbffgggffffffcfffggbbbbb",
++        "..aedbbgggggfffffffffffggffadeeddddfddddfbbbccccffggffbbbba",
++        ".adddddfffffgggggggggggffcadefffffgggffdbbbbffffggffbbbbbba",
++        ".acccddddddccfffffffffffcfffggggggfffgggfffgggggffbbbbbbbba",
++        ".accccccffffbcbbbbbbbbacffggfffffddddbffgggffffffbbbbbbbbba",
++        ".accccccgggggfffffffffffggffcccccdbbbcbbbfbbbbcccbbbbbbbcca",
++        "acccccccfffffgggggggggggffcccccccccccbbbbbbbbacccbbbbbccaa.",
++        "accccccccccccbffffffff..fcccccccccccbbbbbbbbbacccbbbccaa...",
++        ".aacccccccddccbbbbbbba..aaccccccccccccbbbbbbbaaaaaaaaa.....",
++        "...aaccccccccccbcccaa.....aacccccccccccbccaa...............",
++        ".....aaaaaaaaaaaaaa.........aaaaaaaaaaaaaa................."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/carvao/JazidaCarvaoMediaArt.cs b/src/Elements/Minerios/carvao/JazidaCarvaoMediaArt.cs
+new file mode 100644
+index 0000000..6c2a122
+--- /dev/null
++++ b/src/Elements/Minerios/carvao/JazidaCarvaoMediaArt.cs
+@@ -0,0 +1,37 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Folha de Antracito. Origem no centro da base.</summary>
++public sealed class JazidaCarvaoMediaArt : JazidaArt
++{
++    public JazidaCarvaoMediaArt() : base(
++        new string[] { "#25262a", "#393739", "#4c4643", "#7b766a", "#a7a290", "#252431", "#393c4b", "#8a909a" },
++        "......................aaa............",
++        "..................aaaaccdaa..........",
++        "...............dddddddeeddda.........",
++        "..............ddddeeeeddddddaa.......",
++        ".............dddeeddddddbbddddaa.....",
++        "............addeddddddddddddddddd....",
++        "...........addeddddddddddddddddcba...",
++        "..........addeddddddbbddddddddddba...",
++        ".........addedddddddddddddddddcbbba..",
++        "........addebbdddddddddddddddcbbbba..",
++        "........adeddddddddddddddddddbbbbbba.",
++        ".......adeddddddddddddddddddcbbbbbba.",
++        ".......dddddddddddddbbdddcbbbbbbbbbba",
++        ".......accdddbbddddddddccbcbbbbbbbbba",
++        ".......accccccddddddccccbcddbbbbfbbbb",
++        "......aaaddccccccdcccbbbccfffffggbbbb",
++        "....dddeeaaccccccccbbcfffggggggffbbbb",
++        "...ddffffdcaaccccccccffggfffffbbbbbbb",
++        "..adegggggfffffffffffggffbbbbbbbfbbba",
++        ".adedfffffgggggggggggffcbbfffffggbbba",
++        ".aedddddddcffffffffffffffggggggffbbba",
++        ".ddbbffffbbbbbaccccccffggfffffbbbbbba",
++        ".acccgggggfffffffffffggffbbbbbbbbccaa",
++        "accccfffffgggggggggggffcccbbbbbccaa..",
++        "acccccccbbbfffffffffffcccccbcccaa....",
++        "accccccccbbbbbaaaaaaaaaaaaaaaaa......",
++        ".aaccccccbbbca.......................",
++        "...aaaaaaabaa........................"
++    ) { }
++}
+diff --git a/src/Elements/Minerios/carvao/JazidaCarvaoPequenaArt.cs b/src/Elements/Minerios/carvao/JazidaCarvaoPequenaArt.cs
+new file mode 100644
+index 0000000..ff9556a
+--- /dev/null
++++ b/src/Elements/Minerios/carvao/JazidaCarvaoPequenaArt.cs
+@@ -0,0 +1,22 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Lasca de Fuligem. Origem no centro da base.</summary>
++public sealed class JazidaCarvaoPequenaArt : JazidaArt
++{
++    public JazidaCarvaoPequenaArt() : base(
++        new string[] { "#25262a", "#393739", "#4c4643", "#7b766a", "#a7a290", "#252431", "#393c4b", "#8a909a" },
++        "...........aaaaa........",
++        "........dddeeedcaaa.....",
++        "......addeeddddddccaa...",
++        "....aaeeddddddddddddba..",
++        "...aeeddddddddddddcbbba.",
++        "...edddddddddddddcbbbbb.",
++        "..ddffffdddddccbbbbbbbbb",
++        "..acgggggfffffffffffbbbb",
++        ".accfffffgggggggggggbbba",
++        ".accccccccffffffffffbbba",
++        "aaccddccccddccbbbbbbbbba",
++        "..aaaccccccccccbbbbbcaaa",
++        ".....aaaaaaaaaaabaaaa..."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/chumbo/JazidaChumboGrandeArt.cs b/src/Elements/Minerios/chumbo/JazidaChumboGrandeArt.cs
+new file mode 100644
+index 0000000..d543a20
+--- /dev/null
++++ b/src/Elements/Minerios/chumbo/JazidaChumboGrandeArt.cs
+@@ -0,0 +1,47 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Bastião de Galena. Origem no centro da base.</summary>
++public sealed class JazidaChumboGrandeArt : JazidaArt
++{
++    public JazidaChumboGrandeArt() : base(
++        new string[] { "#25262a", "#383d46", "#4b505a", "#7a7c79", "#a7a698", "#535a71", "#838ba3", "#bfcbdb" },
++        "...................................aaaa.....................",
++        ".............................aaaaaaccccaa...................",
++        "..........................aaacccccccccdcca..................",
++        ".........................fddddddddeeeddddcaa................",
++        "........................fhfdddeeeedddddddddcaa..............",
++        ".......................hhhhheeddddddddddddddcbb.............",
++        "......................affgffddddfdddddddddddddcaa...........",
++        "......................affgffdddfhfddddddddddddddca..........",
++        ".....................addfgffddhhhhhddddddddddddcbca.........",
++        "....................addedfddddffgffddddddddddddbbca.........",
++        "...................acddeddddddffgffdddddddddddcbbbca........",
++        "............aafa..acdfeddddddddfgffdddddddddddbbbbca........",
++        "........aaaacfhfaacdfhfdddddddddfddddddddddddbbbbbbca.......",
++        ".......addddhhhhhcahhhhfddddddddddddddddddddbbbbbbbca.......",
++        ".......ddeeeffgffddffgfhfdddddfddfdfddddddddbbbbbbbbca......",
++        "......adedddffgffddffhhhhhdddfhffhfhfddddddbbbbbbbbbca......",
++        ".....addeddddfgffdddfffgffdhhhhhhhhhhhhdcbbbbbbbbbbbbca.....",
++        "....abbedddddhfhhhdddffgffdfffgffffffffcbbbbbbbbbbbbbca.....",
++        "....adeddddddffgffddbbfgffdfffgffffffffbcbbbbbbbbbbbbba.....",
++        "...adedddddddffgffddbbbfccdddfgffffffffcbbbbbbbbbbbbbba.....",
++        "...adeddddddddfgffdbbbbbaccfcdfccfcfbbccbbbbbbbbbbbbfba.....",
++        "..adeddddddddddfdddbbbbbacfhfcccbbbcccbbbbbbbbbaaaafhfa.....",
++        "..aeddddddddddddddbbbbbbbhhhhhccccccccbbbbbbfaaeehhhhhh.....",
++        "..dddddddddddddddbbbbbbbbffgffccddccccbbbbbfhfeddfffgff.....",
++        "..accdddddddddfcbbbbbbbafhfgffcccccccbbbbhhhhhhhdfffgfffa...",
++        ".acccccddddddfhfbbbbdddhhhhhfhfccccccbbbbfffgfffdddfgfffca..",
++        ".accccccccdchhhhhbbddeeffghhhhhhhcccfbbbafffgfffddddfdbbba..",
++        ".accccccccccffgffaddeddffgfffgfffccfhfbacedfgfffddddddbbbca.",
++        ".accccccccccffgffdeeddddfgfffgfffhhhhhhhedddfddddddddbbbbba.",
++        "accccccccccccfgffedddddddfddfgffffffgfffdddddddddddcbbbbbbca",
++        "accccccccccbbffdeddddddddddbbfbbbfffgfffccddddddccbbbbbbbbba",
++        ".accccccccccfhffcccdfdddddbbbbbbbbbfgfffcccccdcbbbcbbbbbbbba",
++        "..aaccccccchhhfhfccfhfdbbbcbbbbbbbbcfcacccccccccccbbbbbbbbb.",
++        "....accccccffhhhhhhhhhhhcddbbbbbbbaaaacccccccccccbbbbbbbbba.",
++        ".....acccccffffgffffgfffdbbbbbbbbba..accccccccccccbbbbbbbba.",
++        "......aaaaaafffgffffgfffcccbbbbbbba...aacccccccccccbbbbbbba.",
++        "...............gffcfgfffccccbccaa.......aaccccccccccbcccaa..",
++        ".................aaafaaaaaaaaaa...........aaaaaaaaaaaaaa...."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/chumbo/JazidaChumboMediaArt.cs b/src/Elements/Minerios/chumbo/JazidaChumboMediaArt.cs
+new file mode 100644
+index 0000000..e37ef2b
+--- /dev/null
++++ b/src/Elements/Minerios/chumbo/JazidaChumboMediaArt.cs
+@@ -0,0 +1,37 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Degrau de Galena. Origem no centro da base.</summary>
++public sealed class JazidaChumboMediaArt : JazidaArt
++{
++    public JazidaChumboMediaArt() : base(
++        new string[] { "#25262a", "#383d46", "#4b505a", "#7a7c79", "#a7a698", "#535a71", "#838ba3", "#bfcbdb" },
++        ".................aaa..................",
++        ".............aaaaccdaa................",
++        "..........dddddddeeddda...............",
++        ".........ddddeeeeddddddaa.............",
++        "........ddfeeddddddddddddaa...........",
++        ".......adfhfddddddddfdfdddda..........",
++        "......adhhhhhddddddfhfhfddcba.........",
++        ".....adfffgffdddddhhhhhhhdbba.........",
++        "....adfhffgffdddddffffgffcbbba........",
++        "...adhhhhhgffddddfhfffgffbbbba........",
++        "...adffgfffddddhhhhhhfgffbbbbba.......",
++        "..adeffgffdddddfffgffffcbbbbbba.......",
++        "..ddddffhfdddddfffgfffcbbbbbbbba......",
++        "..acchhhhhhhdddddfgfffbbbbbbbbba......",
++        "..accfffgfffdddcfhfbccbbbbbbbbbb......",
++        ".acccfffgfffdcchhhhhcbbbbbbbbafa......",
++        ".acccddfgfffccbffgffcbbbbbbddfhfaa....",
++        ".accfcccfcccddcffgffbbbbbbdhhhhhhhaa..",
++        ".acfhfccccccccccfgffbbbbbadfffgfffdba.",
++        "ahhhhhhhcccccccccfcbbbbbadefffgfffbba.",
++        "afffgfffccccccccccbbbbbbaedddfgfffbbba",
++        ".fffgfffcccccccccccbbbbbddddddfcbbbbba",
++        "...fgfffccccccccccccbbbbacccdcbbbbbbba",
++        "....fddccddccccccccccbbacccccbccbbbbba",
++        ".....aacccccccccccccddbacccccccbbbbbb.",
++        ".......aaaaaaaaaaaaaaaaaccccccccbbbbb.",
++        "........................aaccccccbbbca.",
++        "..........................aaaaaaabaa.."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/chumbo/JazidaChumboPequenaArt.cs b/src/Elements/Minerios/chumbo/JazidaChumboPequenaArt.cs
+new file mode 100644
+index 0000000..53e0405
+--- /dev/null
++++ b/src/Elements/Minerios/chumbo/JazidaChumboPequenaArt.cs
+@@ -0,0 +1,22 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Dado de Chumbo. Origem no centro da base.</summary>
++public sealed class JazidaChumboPequenaArt : JazidaArt
++{
++    public JazidaChumboPequenaArt() : base(
++        new string[] { "#25262a", "#383d46", "#4b505a", "#7a7c79", "#a7a698", "#535a71", "#838ba3", "#bfcbdb" },
++        "...........aaaaa........",
++        "........dddeeedcaaa.....",
++        "......adeeedddfddccaa...",
++        "....aaeedddddfhfddddba..",
++        "...aeeddddddhhhhhdcbbba.",
++        "...eddddddddffgffcbbbbb.",
++        "..ddddddddddffgffbbbbbbb",
++        "..accccccdcfffgffbbbbbbb",
++        ".accccccccfhfffbbbbbbbba",
++        ".acccccchhhhhhhbbbbbbbba",
++        "aaccccccfffgfffbbbbbbbba",
++        "..aaacccfffgfffbbbbbcaaa",
++        ".....aaaaafgfffabaaaa..."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/cinabrio/JazidaCinabrioGrandeArt.cs b/src/Elements/Minerios/cinabrio/JazidaCinabrioGrandeArt.cs
+new file mode 100644
+index 0000000..f472243
+--- /dev/null
++++ b/src/Elements/Minerios/cinabrio/JazidaCinabrioGrandeArt.cs
+@@ -0,0 +1,47 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Lacre da Montanha. Origem no centro da base.</summary>
++public sealed class JazidaCinabrioGrandeArt : JazidaArt
++{
++    public JazidaCinabrioGrandeArt() : base(
++        new string[] { "#25262a", "#433c3e", "#5e4f4d", "#867b71", "#ada593", "#8c3b3b", "#c65045", "#ee9b77" },
++        "..........................aaaa.............................",
++        "....................aaaaaaccccaa...........................",
++        ".................aaacccccccccdcca..........................",
++        "................addddddddeeeddddcaa........................",
++        "...............adddddeeeedddddddddcaa......................",
++        "..............adddeeedbbddbbddddddddca.....................",
++        ".............acddebbdddddddddddddddddcaa...................",
++        ".............addeddddddddddddddbbddddddca..................",
++        "............addeddddddddddddddddddddddcbca.................",
++        "...........addedddddddddddddddddddddddbbca.................",
++        "..........acddedddddddbbddddbbdddddddcbbbca................",
++        ".........acddeddddddddddddddddddddddcbbbbca..aaaa..........",
++        "........acddedddddddddddddddddddddddbbbbbaaaacccbba........",
++        "........addedddddddddddddddddddddddbbbbbadddgdeeddca.......",
++        ".......acdedddddddddddddddddddddgddbbbbbddggeddddddda......",
++        ".......adeddddddddddddddddddddggddbbbbbadgddddddddddgaa....",
++        ".......dddddddddddddgddddddddgddbbbbbbadgeddggggggddgdda...",
++        ".......accddddddddggddddddddgccbbbbbbacbggggffffffghhggg...",
++        "......acccccdddddgddddddddccgcbcgbbbbaghhffgdddddddffffba..",
++        "......acccccccccgfggggggggghhbggbbbgggffdgddddddddddgbbba..",
++        "......acccccccccggfffffffffffggggggffdedgdddggggggddgbbbga.",
++        "......acccaaaaghhcggcccbbbccgcffffbadeddggggffffffghhgggba.",
++        ".....acaagggggffcgccccccccbbgbbbgbbaedghhffgdddddddffffbbb.",
++        ".....aaeeffffdddgfggggggggghhbggbbbgggffdgdddbbdddbbgbbbbba",
++        ".....aedddddddddggfffffffffffggggggffaddgdddggggggbbgbbgbbb",
++        "....aeddddddddghhdggacccccccgbffffeeedaaggggffffffghhggbbbb",
++        "...acedddgggggffdgbbaccccccbgbdgeeddddghhffdddcbbbbffffbbbb",
++        "..aceddddffffdddgfggggggggghhggedddgggffgdbccbbccbbgbbbbbbb",
++        "..aeddbbddddddddggfffffffffffggggggffddgdbbggggggbbgbbbbbba",
++        ".addddddddddddghhggbbcacccagedffffdddddggggffffffghhggbbbba",
++        ".acccddddgggggffgbbbbbacccdgdddddddddghhffbbbccbbbffffbbbba",
++        ".accccccdffffcbgfggggggggghhbcddddgggffbbbbbbbccbbbbbbbbbba",
++        ".acccccccccccbbggfffffffffffggggggffbcbbbbbbbbcccbbbbbbbcca",
++        "acccccccbbccbghhbbbbbaaaaacccffffccccbbbbbbbbaccccbbbbccaa.",
++        "accbbcccgggggffbbbbbba..acccccccccddbbbbbbbbbacccccbccaa...",
++        ".aacccccffffccbbbbbbba..aacccccccddcccbbbbbbbaaaaaaaaa.....",
++        "...aaccccccccccbcccaa.....aacccccccccccbccaa...............",
++        ".....aaaaaaaaaaaaaa.........aaaaaaaaaaaaaa................."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/cinabrio/JazidaCinabrioMediaArt.cs b/src/Elements/Minerios/cinabrio/JazidaCinabrioMediaArt.cs
+new file mode 100644
+index 0000000..85ae996
+--- /dev/null
++++ b/src/Elements/Minerios/cinabrio/JazidaCinabrioMediaArt.cs
+@@ -0,0 +1,37 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Ramo Vermelho. Origem no centro da base.</summary>
++public sealed class JazidaCinabrioMediaArt : JazidaArt
++{
++    public JazidaCinabrioMediaArt() : base(
++        new string[] { "#25262a", "#433c3e", "#5e4f4d", "#867b71", "#ada593", "#8c3b3b", "#c65045", "#ee9b77" },
++        "......................aaa............",
++        "..................aaaaccdaa..........",
++        "...............dddddddeeddda.........",
++        "..............ddddeeeeddddddaa.......",
++        ".............dddeeddddddddddddaa.....",
++        "............addedddddddddddddddda....",
++        "...........addeddddddddddddddddcba...",
++        "..........addedddddddddddddddddbba...",
++        ".........addedddddddddddddddddcbbba..",
++        "........addedddddddddddddddddcbbbba..",
++        "........adeddddddddddddddbbddbbbbbba.",
++        ".......adedddddddddddddddddbbbbbbbba.",
++        ".......dbbdddddddddddddddcbcgbbbbbbba",
++        ".......accdddddddddddddccbggbbbbbbbba",
++        ".......abbccccddgbbdcddcbgcbbbbbbbbbb",
++        "......aaacccccggcdcccbbbgcbbbbbbbbbbb",
++        "....dddeeaaddgcccccbbcccgcgbbbbbbbbbb",
++        "...ddeedddcagfggggggggghhgbbbbbggbbbb",
++        "..abbdddddddggfffffffffffggggggffbbba",
++        ".adeddddddghhgcccccdddgcbbffffbbbbbba",
++        ".aeddgggggffbbacccccccgbbbbbbbbbbbbba",
++        ".ddddffffbgfggggggggghhcbbbbbggbbbbba",
++        ".accbbcbbbggfffffffffffggggggffbbccaa",
++        "acccccbcghhbbbaccccccddcffffbbbccaa..",
++        "accgggggffbbbbcccccccbbccccbcccaa....",
++        "accffffccbbbbbaaaaaaaaaaaaaaaaa......",
++        ".aaccccccbbbca.......................",
++        "...aaaaaaabaa........................"
++    ) { }
++}
+diff --git a/src/Elements/Minerios/cinabrio/JazidaCinabrioPequenaArt.cs b/src/Elements/Minerios/cinabrio/JazidaCinabrioPequenaArt.cs
+new file mode 100644
+index 0000000..9dd09fb
+--- /dev/null
++++ b/src/Elements/Minerios/cinabrio/JazidaCinabrioPequenaArt.cs
+@@ -0,0 +1,22 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Pingo Escarlate. Origem no centro da base.</summary>
++public sealed class JazidaCinabrioPequenaArt : JazidaArt
++{
++    public JazidaCinabrioPequenaArt() : base(
++        new string[] { "#25262a", "#433c3e", "#5e4f4d", "#867b71", "#ada593", "#8c3b3b", "#c65045", "#ee9b77" },
++        "...........aaaaa........",
++        "........dddeeedcaaa.....",
++        "......adeeeddddddccaa...",
++        "....aaeeddddddddgdddba..",
++        "...aeeddddddddggddcbbba.",
++        "...edddddddddgdddcbbbbb.",
++        "..ddddddddddgfgggggggbbb",
++        "..accccbbddcggfffffffbbb",
++        ".addccccccghhcbbbbbbbbba",
++        ".acccgggggffddbbbbbbbbba",
++        "aabbcffffcccccbbbbbbbbba",
++        "..aaaccccccccccbbbbbcaaa",
++        ".....aaaaaaaaaaabaaaa..."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/cobre/JazidaCobreGrandeArt.cs b/src/Elements/Minerios/cobre/JazidaCobreGrandeArt.cs
+new file mode 100644
+index 0000000..a391d10
+--- /dev/null
++++ b/src/Elements/Minerios/cobre/JazidaCobreGrandeArt.cs
+@@ -0,0 +1,47 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Muralha do Caldeireiro. Origem no centro da base.</summary>
++public sealed class JazidaCobreGrandeArt : JazidaArt
++{
++    public JazidaCobreGrandeArt() : base(
++        new string[] { "#25262a", "#3e3e3d", "#55534a", "#807e6f", "#aaa792", "#367c70", "#c48255", "#e8b283" },
++        "..........................aaaa.............................",
++        "....................aaaaaaccccaa...........................",
++        ".................aaaccccddcdddcca..........................",
++        "................addddddddeeeddddcaa........................",
++        "...............adddddeeeedddddddddcaa......................",
++        "..............adddeeeddddddddddddddcca.....................",
++        ".............acddedddddddddddddddddddcaa...................",
++        ".............addeddddddddddddddddddddddca..................",
++        "............addeddddddddddddddddddddddcbca.................",
++        "...........addedddddddddbbddddddddddddbbca.................",
++        "..........acddeddddddddbbddddddbbddddcbbbbb................",
++        ".........acddeddddbbddddddddddddddddcbbbbca..aaaa..........",
++        "........acddedddddddddddddddbbddddddbbbbbaaaacccdaa........",
++        "........addddddddddddddddddddddgdddbbbbbaddddeeeddbb.......",
++        ".......acdeddddddddddddddddddggddddbbbbbddegeddddddga......",
++        ".......adeddddddbbddddddddddgbddddbbbbbadggddddddddggga....",
++        ".......dddddddddddddddddddbgdddcbbbbbbadgedddddddghhffgg...",
++        ".......accdddddddddgdddddddgdccbgbbbbacgedddddgggffddgba...",
++        "......acccccccdddggddddddfhhgggggggggadgdddgggffddddgbbba..",
++        "......acccccccccgdddddddggfffffffffffghhgggffdddddddgggba..",
++        "......acggggfddgccccdcggfcbbgccbbbbbadffffddddddddghhffbba.",
++        "......acffffggdgggggggffbbccggbbbbbadeddgddddddgggffbbbbba.",
++        ".....acaaaeeefhhfffffcccccfhhgggggggggddggddgggffgdbbbbbbb.",
++        ".....aaeeeddddfdagcccccccggfffffffffffghhgggffdddgggbbbbgba",
++        ".....aeddggggfddgddacccggfccbbbbbbaaaagffffddddghhffbbggbbb",
++        "....aedddffffggdgggggggffgccbbbdgdeeegaaddddgggffbbbbgbbbbb",
++        "...aceddddddddfhhfffffcfhhgggggggggddgddagggffddbbbbgbbbbbb",
++        "..acedddddddddgfdbbbcaggfffffffffffghhgggffgcbbccbbbgggbbbb",
++        "..aeddggggfddgddbbbbggfccccageedddddffffdgbbccccbbghhffbbba",
++        ".addddffffggdgggggggffacccadgdddddddddddgbbbaccgggffbbbbbba",
++        ".acccddddddfhhfffffgbbacccfhhgggggggggbbgbbbgggffbbbbbbbbba",
++        ".acccddcdcbbfcbbbgbbbbaccggfffffffffffghhgggffccbbbbbbbbbba",
++        ".acccccccggggfbbgbbbbbcggfccccccbbbbbcbffffbbbcccbbbbbbbcca",
++        "accccccccffffggbgggggggffacccccccccccbbbbbbbbaccccbbbbccaa.",
++        "acccccddcccccbfhhfffff..acccccccccddbbbbbbbbbacccccbccaa...",
++        ".aacccccccccccbfbbbbba..aacccccdbbccccbbbbbbbaaaaaaaaa.....",
++        "...aaccccccccccbcccaa.....aacccccccccccbccaa...............",
++        ".....aaaaaaaaaaaaaa.........aaaaaaaaaaaaaa................."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/cobre/JazidaCobreMediaArt.cs b/src/Elements/Minerios/cobre/JazidaCobreMediaArt.cs
+new file mode 100644
+index 0000000..5d20fd9
+--- /dev/null
++++ b/src/Elements/Minerios/cobre/JazidaCobreMediaArt.cs
+@@ -0,0 +1,37 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Malha de Azinhavre. Origem no centro da base.</summary>
++public sealed class JazidaCobreMediaArt : JazidaArt
++{
++    public JazidaCobreMediaArt() : base(
++        new string[] { "#25262a", "#3e3e3d", "#55534a", "#807e6f", "#aaa792", "#367c70", "#c48255", "#e8b283" },
++        "......................aaa............",
++        "..................aaaaccdaa..........",
++        "...............dddddddeeddda.........",
++        "..............ddddeeeeddddddaa.......",
++        ".............dddeeddddddddddbbaa.....",
++        "............addedddddddddddddddda....",
++        "...........addedddddddddddddddddda...",
++        "..........addedddddddddddddddddbba...",
++        ".........addedddddddbbddddddbbbbbba..",
++        "........addedddddddddddddddddcbbbba..",
++        "........adeddddddddddddddddddbbbbbba.",
++        ".......adeddddddddddddddddddcgbbbbba.",
++        ".......ddddddddddddddddddcbggbbbbbbba",
++        ".......accdddddddddddddccbgbbbbbbbbba",
++        ".......accccccddddddcccddgcbbbbbbbbbb",
++        "......aaacbbcccccgcccbbbcgbbgbbbbbbbb",
++        "....dddeeaaccccggccbbccfhhggggggggbbb",
++        "...ddeedddcaacgcccccccggffffffffffbbb",
++        "..adedggggfdbgcccccbggfcgbbbbbbbbbbba",
++        ".adeddffffggbgggggggffbcgbbbbbbbbbbba",
++        ".aedddbbddcfhhfffffcccfhhggggggggbbba",
++        ".dddddddcbbbfgaccccccggffffffffffbbba",
++        ".acccggggfbbgbaccccggfccddbbbbbbbccaa",
++        "accccffffggbgggggggffcccccbbbbbccaa..",
++        "acccccccbbfhhfffffbbcccccccbcccaa....",
++        "acccccccddbfbbaaaaaaaaaaaaaaaaa......",
++        ".aaccccccbbbca.......................",
++        "...aaaaaaabaa........................"
++    ) { }
++}
+diff --git a/src/Elements/Minerios/cobre/JazidaCobrePequenaArt.cs b/src/Elements/Minerios/cobre/JazidaCobrePequenaArt.cs
+new file mode 100644
+index 0000000..95e3dac
+--- /dev/null
++++ b/src/Elements/Minerios/cobre/JazidaCobrePequenaArt.cs
+@@ -0,0 +1,22 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Gota de Cobre. Origem no centro da base.</summary>
++public sealed class JazidaCobrePequenaArt : JazidaArt
++{
++    public JazidaCobrePequenaArt() : base(
++        new string[] { "#25262a", "#3e3e3d", "#55534a", "#807e6f", "#aaa792", "#367c70", "#c48255", "#e8b283" },
++        "...........aaaaa........",
++        "........dddeeedcaaa.....",
++        "......adeeeddddddccaa...",
++        "....aaeeddddddddddddba..",
++        "...aeeddddddddddgdcbbba.",
++        "...eddddddddddggdbbbbbb.",
++        "..dddddddddddgcbbbbbbbbb",
++        "..accggggfccgbbcbbbggbbb",
++        ".abbcffffggbgggggggffbba",
++        ".accccccddfhhfffffbbbbba",
++        "aacccccccccfcbbbbbbbbbba",
++        "..aaaccccccccccbbbbbcaaa",
++        ".....aaaaaaaaaaabaaaa..."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/estanho/JazidaEstanhoGrandeArt.cs b/src/Elements/Minerios/estanho/JazidaEstanhoGrandeArt.cs
+new file mode 100644
+index 0000000..02412a7
+--- /dev/null
++++ b/src/Elements/Minerios/estanho/JazidaEstanhoGrandeArt.cs
+@@ -0,0 +1,47 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Ninho de Cassiterita. Origem no centro da base.</summary>
++public sealed class JazidaEstanhoGrandeArt : JazidaArt
++{
++    public JazidaEstanhoGrandeArt() : base(
++        new string[] { "#25262a", "#464141", "#635751", "#898073", "#afa895", "#62453c", "#aa816b", "#dec7a7" },
++        "...................................aafh.....................",
++        ".............................aaaaaacfhggf...................",
++        "..........................aaaccccccfggggfa..................",
++        ".........................addddddddeegffffdha................",
++        "........................adddddeeeedddfdddhggfa..............",
++        ".......................adddeeeddddddddddggggcfa.............",
++        "......................acddeddddddddddddddgfffhfaa...........",
++        "......................addedddddddddddddddfdfhggffa..........",
++        ".....................addedddddddddddddddddfggggfbca.........",
++        "....................addedddddddddddddddddddgffffbca.........",
++        "...................adddeddddddddddhdddddddddfdcbbbca........",
++        "............aaaa..acddeddddddddddhggfddhdddddcbbbbca........",
++        "........aaaacccdaacddeddddddddddggggddhggfdddbbbbbbca.......",
++        ".......addddeeefdcadedddddddhddfhgffdggggdddbbbbbbbca.......",
++        ".......ddeeeddfhfddadddddddhggfhgfffddgffdddbbbbbbbbca......",
++        "......adeddddfhggffdaaddddggggggghfdddfbdddbbbbbbbbbca......",
++        ".....addedddfggggfddddaddddgffgfhggfddddcbbbbbbbbbbbbca.....",
++        "....acdedddddgffffdddbaddddfdddggggdddccbbbbbbbbbbbbbca.....",
++        "....adedddddddhdddddbbbadddddddbgffccccbcbbbbbbbbbbbbba.....",
++        "...adedddddddhggfdddbbbaccddddddfcccccbcbbbbbbbbbbbbbba.....",
++        "...adeddddddggggdddbbbbbaccccdcccddbbbccbbbbbbbbbbbbbba.....",
++        "..adeddddddddgffdddbbbbbacccccccbbbccccbbbbbbbbaaaabbba.....",
++        "..aedddddddddffhfdbbfbbbbccccccccccchcbbbbbbaaaeeedaaba.....",
++        "..ddddhddddddfhggfffhfbbbaccccccccchggfbbbbaeeeddddddaa.....",
++        "..acchggfdddfggggffhggffaaacccccccggggbbbbaedddddddddddda...",
++        ".accggggdddddgffffggggffehdaaccccccgffbbbaeddddddddfdddbca..",
++        ".acccgffccdcccfbbbgffffhhggfdaaccccfbbbbacedddddddfhfdbbba..",
++        ".acccfhggfccbbccbadfefhggggddddbcccccbbacedddddddfhggffbbbb.",
++        ".acccggggccccccbadeefggggffdddbbbcccccbaedddddddfggggfbbbba.",
++        "acccccgffccccccadedfhfffffdddbbbbaccccaddddddddddgffffbbbbca",
++        "acccccfcccccccbdedfhggffdddbbbbbbbccccacccddddddccfbbbbbbbba",
++        ".acccccccccddcaccfggggfdddbbbbbbbbbcccaccccccdcbbbcbbbbbbbba",
++        "..aaccccccccccacccgffffbbbcbbbbbbbbcddacccccccccccbbbbbbbbb.",
++        "....acccccccccaccccfccccccbbbbbbbbaaaacccccccccccbbbbbbbbba.",
++        ".....accddcccacccccccccccbbbbbbbbba..accccccccccccbbbbbbbba.",
++        "......aaaaaaaaaccccccccccccbbbbbbba...aacccccccccccbbbbbbba.",
++        "...............aacccccccccccbccaa.......aaccccccccccbcccaa..",
++        ".................aaaaaaaaaaaaaa...........aaaaaaaaaaaaaa...."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/estanho/JazidaEstanhoMediaArt.cs b/src/Elements/Minerios/estanho/JazidaEstanhoMediaArt.cs
+new file mode 100644
+index 0000000..664142c
+--- /dev/null
++++ b/src/Elements/Minerios/estanho/JazidaEstanhoMediaArt.cs
+@@ -0,0 +1,37 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Seixo Salpicado. Origem no centro da base.</summary>
++public sealed class JazidaEstanhoMediaArt : JazidaArt
++{
++    public JazidaEstanhoMediaArt() : base(
++        new string[] { "#25262a", "#464141", "#635751", "#898073", "#afa895", "#62453c", "#aa816b", "#dec7a7" },
++        ".................aaa..................",
++        ".............aaaaccdaa................",
++        "..........dddddddeeddda...............",
++        ".........ddddeeehddddddaa.............",
++        "........dddeeddhggfddddddhg...........",
++        ".......addedddggggddddddgggg..........",
++        "......addedddddgffdddddddgffa.........",
++        ".....addeddddddfdddddddddfbba.........",
++        "....hfdeddhddddddddddddddcbbba........",
++        "...hggffdhggfdddddhdddddcbbbba........",
++        "...gggfdggggdddddhhgfdddbbbbbba.......",
++        "..gffffddgffddddghggfgfcbbbbbba.......",
++        "..dfdddddfddddddggggggcbbbbbbbba......",
++        "..accddddddddddddgffffbbbbbbbbba......",
++        "..acccfccddddddccfcfccbbbbbbbbbb......",
++        ".acccfhfcddcdcccbbbccbbbbbbbbaaa......",
++        ".accfhggffddccbbcccccbbbbbbdddeeaa....",
++        ".acfggggfdcccbbcccccbbbbbbddeedddcaa..",
++        ".accgfhffccccccccccbbbbbbadedddddddba.",
++        "acccchggfccccccccccbbbbbadedddddddbba.",
++        "acccggggccccccccccbbbbbbaedddddddcbbba",
++        ".aaccgffcccccccccccbbbbbdddddddcbbbbba",
++        "...acfccccccccccccccbbbbacccdcbbbbbbba",
++        "....accccccccccccccccbbacccccbccbbbbba",
++        ".....aacccccccccccccccbacccccccbbbbbb.",
++        ".......aaaaaaaaaaaaaaaaaccccccccbbbbb.",
++        "........................aaccccccbbbca.",
++        "..........................aaaaaaabaa.."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/estanho/JazidaEstanhoPequenaArt.cs b/src/Elements/Minerios/estanho/JazidaEstanhoPequenaArt.cs
+new file mode 100644
+index 0000000..4c0e84a
+--- /dev/null
++++ b/src/Elements/Minerios/estanho/JazidaEstanhoPequenaArt.cs
+@@ -0,0 +1,22 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Grão Pardo. Origem no centro da base.</summary>
++public sealed class JazidaEstanhoPequenaArt : JazidaArt
++{
++    public JazidaEstanhoPequenaArt() : base(
++        new string[] { "#25262a", "#464141", "#635751", "#898073", "#afa895", "#62453c", "#aa816b", "#dec7a7" },
++        "...........aaaah........",
++        "........ddfeeehggfa.....",
++        "......adefhfdggggccaa...",
++        "....aaeefhggffgffdddba..",
++        "...aeedfggggfdfdddcbbba.",
++        "...eddddhffffddddcbbbbb.",
++        "..dddddhggfddccbbbbbbbbb",
++        "..acccggggdccbbcbbbbbbbb",
++        ".addbccgffcbbcbbbbbbbbba",
++        ".acccccfcccccbbbbbbbbbba",
++        "aaccccccccccccbbbbbbbbba",
++        "..aaaccccccccccbbbbbcaaa",
++        ".....aaaaaaaaaaabaaaa..."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/jade/JazidaJadeGrandeArt.cs b/src/Elements/Minerios/jade/JazidaJadeGrandeArt.cs
+new file mode 100644
+index 0000000..dadffc6
+--- /dev/null
++++ b/src/Elements/Minerios/jade/JazidaJadeGrandeArt.cs
+@@ -0,0 +1,47 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Coração do Bosque. Origem no centro da base.</summary>
++public sealed class JazidaJadeGrandeArt : JazidaArt
++{
++    public JazidaJadeGrandeArt() : base(
++        new string[] { "#25262a", "#38423f", "#4b594e", "#7a8271", "#a7a994", "#386751", "#70aa80", "#c2d6a3" },
++        "...................................aaaa.....................",
++        ".............................aaaaaaccccaa...................",
++        "..........................aaacccbbccccdcca..................",
++        ".........................addddddddeeedddffgg................",
++        "........................adddddeeeedddddfggffff..............",
++        ".......................adddeeeddddddddfgffffggf.............",
++        "......................acddeddddddddddddddfggffffa...........",
++        "......................addedfddddddddddddfgfffffffa..........",
++        ".....................adffggfdddddddddddddfgffffcbca.........",
++        "....................adfggffffdddddddddddddddfddbbca.........",
++        "...................acfgffffdddddddddddddddddddfbbbca........",
++        "............aaaa..acdffgffddddddddddddddddffggfbbbca........",
++        "........aaaacccdaacdfggffffddddddddddddddfggffffbbbca.......",
++        ".......addddeeeddcafgffffdddddddddddddddfgffffffbbbca.......",
++        ".......ddeeedddddddaddfdddddddddddddddddfgffffbbbbbbca......",
++        "......adedddddddddffggfddddddddddddddfdddddfbbbbbbbbca......",
++        ".....addeddddddddfggffffbbdddddddffggfddcbbbbbbbbbbbbca.....",
++        "....acdeddddddddfgffffadddddddddfggffffcbbbbbbbbbbbbbca.....",
++        "....adeddddddddddddfbbbadddddddfgffffccbcbbbbbbbbbbbbba.....",
++        "...adeddddddddddddddbbbaccdddddddcfcccbcbbbbbbbbbbbbbba.....",
++        "...adedddddddddddddbbbbbaccccdcccccbbbccbbbbbbbbbbbbbba.....",
++        "..adeddddddddddddddbbbbbacccccccbbbccccbbbbbbbbaaaabbba.....",
++        "..aeddddddddddddddbbbbbbbcccccccccccccbbbbbbaaaeeedaaba.....",
++        "..dddddddddddddddbbbbbbbbaccccccccfcccbbbbbaeeedddddfaa.....",
++        "..accddddfdddddcbbbbbbbaaaacccffggfccbbbbbaedddfffggfggfa...",
++        ".acddffggfdddcccbbbbdddeeedaafggffffcbbbbaeffggfggfffffffa..",
++        ".accfggffffcccbbbbbddeedddddffffffccbbbfacfggffgfffffffbba..",
++        ".acfgffffcccbbccbaddeddddffggfdfcccffggfcfgffffddfddfdbbbca.",
++        ".accccfccccccccbadeeddfffggffffbbcfggffffdddfdddddfddbbbbba.",
++        "accccccccccccccadedddfgfgffffbbbbfgffffdddddddffggfcbbbbbbca",
++        "acccccccccddccbdedddfgfffffbbbbbbbccfcacccdddfggffffbbbbbbba",
++        ".accccccccccccaccccddddfddbbbbbbbbbcccacccccfgffffcbbbbbbbba",
++        "..aacccccccfccaccccbbcdbbbcbbbbbbbbcccaccccccccfccbbbbbbbbb.",
++        "....accffggfccacccccccccccbbbbbbbbaaaacccccccbbccbbbbbbbbba.",
++        ".....afggffffacccccccccccbbbbbbbbba..accccccccccccbbbbbbbba.",
++        "......gffffaaaaccccccccccccbbbbbbba...aacccccccccccbbbbbbba.",
++        "...............aacccccccccccbccaa.......aaccccccccccbcccaa..",
++        ".................aaaaaaaaaaaaaa...........aaaaaaaaaaaaaa...."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/jade/JazidaJadeMediaArt.cs b/src/Elements/Minerios/jade/JazidaJadeMediaArt.cs
+new file mode 100644
+index 0000000..f194bcb
+--- /dev/null
++++ b/src/Elements/Minerios/jade/JazidaJadeMediaArt.cs
+@@ -0,0 +1,37 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Lente do Vale. Origem no centro da base.</summary>
++public sealed class JazidaJadeMediaArt : JazidaArt
++{
++    public JazidaJadeMediaArt() : base(
++        new string[] { "#25262a", "#38423f", "#4b594e", "#7a8271", "#a7a994", "#386751", "#70aa80", "#c2d6a3" },
++        ".................aaa..................",
++        ".............aaaaccdaa................",
++        "..........dbbddddeeddda...............",
++        ".........ddddeeeeddddddaa.............",
++        "........dddeeddddddddddddaa...........",
++        ".......addedddbbddddddbbddda..........",
++        "......addeddddddddddddddddcba.........",
++        ".....addedddddddddddddddddbba.........",
++        "....addedddddddddddddddddcbbba........",
++        "...addedddddddddddddddddcbbbba........",
++        "...adeddddddddddddddbbddbbbbbba.......",
++        "..adeddddddddddfdddddddcbbbbbba.......",
++        "..dddddddddffggfddddcbcbbbbbbbba......",
++        "..accdddddfggffffdccbcbbbbbbbbba......",
++        "..accccccfgffffccccbccbbbbbbbbbf......",
++        ".accccccccccfcccbbbccbbbbbbffggf......",
++        ".accccccccccccbbcccccbbbbbfggffffa....",
++        ".accccfcccccccccccccbbbbbfgffffddcaa..",
++        ".affggfccccccccccccbbbbbbaffggfddddba.",
++        "afggffffccfccccccfcbbbbbafggffffddbba.",
++        "fgffffffggfccffggfbbbbbbfgffffdddcbbba",
++        ".aafcfggfffffggffffbbbbbdddfdddcbbbbba",
++        "...afgffffcffggffcccbbbffcccdcbbbbbbba",
++        "....accfccfggffffcbfffggfccccbccbbbbba",
++        ".....aaccfgffffcccffggffffcccccbbbbbb.",
++        ".......aaaaafaaaaffgffffccccccccbbbbb.",
++        "........................aaccccccbbbca.",
++        "..........................aaaaaaabaa.."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/jade/JazidaJadePequenaArt.cs b/src/Elements/Minerios/jade/JazidaJadePequenaArt.cs
+new file mode 100644
+index 0000000..bf26a0c
+--- /dev/null
++++ b/src/Elements/Minerios/jade/JazidaJadePequenaArt.cs
+@@ -0,0 +1,22 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Olho de Jade. Origem no centro da base.</summary>
++public sealed class JazidaJadePequenaArt : JazidaArt
++{
++    public JazidaJadePequenaArt() : base(
++        new string[] { "#25262a", "#38423f", "#4b594e", "#7a8271", "#a7a994", "#386751", "#70aa80", "#c2d6a3" },
++        "...........aaaaa........",
++        "........dddeeedcaaa.....",
++        "......adeeeddddddcbbf...",
++        "....aaeeddddddddffggfa..",
++        "...aeedddddddddfggffffa.",
++        "...eddfdddddddfgffffbbb.",
++        "..ffggfddddddccbbfbbbbbb",
++        "..ggffffcdcccbbcbbbbbbbb",
++        ".gffffcccfcbbcbbbbbbbbba",
++        ".acfcffggfcccbbbbbbbbbba",
++        "aaccfggffffcccbbbbbbbbba",
++        "..afgffffccccccbbbbbcaaa",
++        ".....afaaaaaaaaabaaaa..."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/ouro/JazidaOuroGrandeArt.cs b/src/Elements/Minerios/ouro/JazidaOuroGrandeArt.cs
+new file mode 100644
+index 0000000..114bcc4
+--- /dev/null
++++ b/src/Elements/Minerios/ouro/JazidaOuroGrandeArt.cs
+@@ -0,0 +1,47 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Tesouro da Encosta. Origem no centro da base.</summary>
++public sealed class JazidaOuroGrandeArt : JazidaArt
++{
++    public JazidaOuroGrandeArt() : base(
++        new string[] { "#25262a", "#3f3e41", "#575352", "#827e74", "#aba795", "#997431", "#ddaa43", "#ffe192" },
++        "..........................aaaa.............................",
++        "....................aaaaaaccccaa...........................",
++        ".................aaacccccccccdcca..........................",
++        "................addddddddeeebbddcaa........................",
++        "...............adddddeeeeddddfddddcaa......................",
++        "..............adddeeedddddddfhfddddcca.....................",
++        ".............acddedddddddddfhggffddhdcaa...................",
++        ".............addeddddhddddfggggfddhggfdca..................",
++        "............addeddddhggfdddgffffdggggdcbca.................",
++        "...........addeddddggggdddddfdddddgffdbbca.................",
++        "..........acddfdddddgffhddddddddddfddcbbbca................",
++        ".........acddfhfddddfdhggfdddhddddddcbbbbca..aaaa..........",
++        "........acddfhggffdddggggddfhggfddddbbbbbaaaacdddaa........",
++        "........addfggggfdddddgffdfhfggddddbbbbbaddbbeeeddca.......",
++        ".......acdedgffffdddddfddfhggffddddbbbbbddeeedddhddda......",
++        ".......adedddfddddddfdddfggggfddddbbbbbadedddddhggfddaa....",
++        ".......ddddddhdddddfhfdddgffffdcbbbbbbaddeddddggggddddda...",
++        ".......accddhggfddfhggffddfhggfbbbbbbacdeddddddgffddddba...",
++        "......acfccggggddfggggfdddggggbcbbbbbadedddddddfhddddbbba..",
++        "......afhfccgffccdgffffdcccgffcbbbbbadeddddddddhggfddbbba..",
++        "......fhggfffccfcccfdcccccbfbccbbbbbadedddddddggggddbbbbba.",
++        "......ggggfaaafhfccccccbbbccccbbbbbadedddfdddbbgffddbbbbba.",
++        ".....agffffeefhggffccccddccccbbbbbbaedddfhfddddffddbbbbbbb.",
++        ".....aafeeddfggggfcccccddccccbbbbbbddddfhggffddfhfbbbbbbbba",
++        ".....aeddddddgffffdacccccccddbbbbbaaaafggggfddfhggffbbbbbbb",
++        "....aeddddddddfdddbchcccccccbbbdddeeedhgffffdfggggfbbbbbbbb",
++        "...acedddddddddddbbhggfccccbbbdbbedddhggfacdccgffffbbbbbbbb",
++        "..aceddddddddddddbggggccccccaddeddddggggddbccbbfcbbbbbbbbbb",
++        "..aeddddddddddddbbbgffcccccadeeddddddgffdbbbccccbbbbbbbbbba",
++        ".addddddddddddcbbbbfbcacccadeddddddddfddbbbbacccbbbbbbbbbba",
++        ".acccddddddccbbbbbbbbbacccdeddddddddddbbbbbbbccbbbbbbbbbbba",
++        ".accccccdchbbcbbbbbbbbacbbccccdddddddbbbbbbbbbccbbbbbbbbbba",
++        ".accccccchggfbbbbbbbbbcccacccccccdbbbcbbbbbbbbcccbbbbbbbcca",
++        "acccccccggggbbbbbbbbbaaaaacccccccccccbbbbbbbbaccccbbbbccaa.",
++        "accccccccgffcbbbbbbbba..acccccccccccbbbbbbbbbacccccbccaa...",
++        ".aaccccccfccccbbbbbbba..aaccccccccccccbbbbbbbaaaaaaaaa.....",
++        "...aaccccccccccbcccaa.....aacccccccccccbccaa...............",
++        ".....aaaaaaaaaaaaaa.........aaaaaaaaaaaaaa................."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/ouro/JazidaOuroMediaArt.cs b/src/Elements/Minerios/ouro/JazidaOuroMediaArt.cs
+new file mode 100644
+index 0000000..4438642
+--- /dev/null
++++ b/src/Elements/Minerios/ouro/JazidaOuroMediaArt.cs
+@@ -0,0 +1,37 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Bolsa Dourada. Origem no centro da base.</summary>
++public sealed class JazidaOuroMediaArt : JazidaArt
++{
++    public JazidaOuroMediaArt() : base(
++        new string[] { "#25262a", "#3f3e41", "#575352", "#827e74", "#aba795", "#997431", "#ddaa43", "#ffe192" },
++        "......................aaa............",
++        "..................aaaaccdaa..........",
++        "...............ggffdddeeddda.........",
++        "..............gggfeeeeddddddaa.......",
++        ".............gffffddddddddddddaa.....",
++        "............adfedddddddddddddddda....",
++        "...........addeddddhdddddddddddcba...",
++        "..........addeddddhggfddddddhddbba...",
++        ".........addeddddggggddddddhggfbbba..",
++        "........addeddddddgffdddddggggbbbba..",
++        "........adedddddddfddddddddgffbbbbba.",
++        ".......adeddddddddddddbbdddfcbbbbbba.",
++        ".......ddddddddddhdddddddcbcbbbbbbbba",
++        ".......accddddddhggfdddccbcbbbbbbbbba",
++        ".......fccccccdggggbccccbccbbbbbbbbbb",
++        "......fhfcccccccgffccbbbccbbbbbbbbbbb",
++        "....dfhggffcccccfccbbcccccbbbbbbbbbbb",
++        "...dfgghgfcaacbbcccccccddbbbbbbbbbbbb",
++        "..adeghggfddbaccccccccccbbbbbbbbbbbba",
++        ".adedggggddbbaccccccccccbbbbbbbbbbbba",
++        ".aehddgffdcbbbacchcccccbbbbbbbbbbbbba",
++        ".dhggffdcbbbbbachggfcccddbbbbbbbbbbba",
++        ".ggggdcbbbbbbbaggggccccccbbbhbbbbddaa",
++        "acgffcbccbbbbbacgffcccccccbhggfccaa..",
++        "acfcccccbbbbbbbbfcccccccccggggcaa....",
++        "accccccccbbbbbaaaaaaaaaaaaagffa......",
++        ".aaccccccbbbca.......................",
++        "...aaaaaaabaa........................"
++    ) { }
++}
+diff --git a/src/Elements/Minerios/ouro/JazidaOuroPequenaArt.cs b/src/Elements/Minerios/ouro/JazidaOuroPequenaArt.cs
+new file mode 100644
+index 0000000..c33f4ec
+--- /dev/null
++++ b/src/Elements/Minerios/ouro/JazidaOuroPequenaArt.cs
+@@ -0,0 +1,22 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Pepita do Riacho. Origem no centro da base.</summary>
++public sealed class JazidaOuroPequenaArt : JazidaArt
++{
++    public JazidaOuroPequenaArt() : base(
++        new string[] { "#25262a", "#3f3e41", "#575352", "#827e74", "#aba795", "#997431", "#ddaa43", "#ffe192" },
++        "...........aaaaa........",
++        "........ddfeeedcaaf.....",
++        "......adefhfdddddfhgg...",
++        "....aaehfhggffddfggggf..",
++        "...aeehggfggfddddgffffa.",
++        "...edggggffffddddcfbbbb.",
++        "..ddddgfffdddccbbbbbbbbb",
++        "..acccfccdcccbbddbbbbbbb",
++        ".acccccccccbbcbbbbbbbbba",
++        ".acccddccccccbbbbbbbbbba",
++        "aaccccccccccccbbbbbbbbba",
++        "..aaaccccccccccbbbbbcaaa",
++        ".....aaaaaaaaaaabaaaa..."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/prata/JazidaPrataGrandeArt.cs b/src/Elements/Minerios/prata/JazidaPrataGrandeArt.cs
+new file mode 100644
+index 0000000..6ddab25
+--- /dev/null
++++ b/src/Elements/Minerios/prata/JazidaPrataGrandeArt.cs
+@@ -0,0 +1,47 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Manto Lunar. Origem no centro da base.</summary>
++public sealed class JazidaPrataGrandeArt : JazidaArt
++{
++    public JazidaPrataGrandeArt() : base(
++        new string[] { "#25262a", "#353c45", "#464f59", "#777b78", "#a5a597", "#727d8e", "#bfccd5", "#f8f5e3" },
++        "...................................aaaa.....................",
++        ".............................aaaaaaccccaa...................",
++        "..........................aaacccddccccdcca..................",
++        ".........................addddddddeeeddddcaa................",
++        "........................adddddeeeedddddddddcaa..............",
++        ".......................adddeeeddddddddddddddcca.............",
++        "......................acddedddddddddddddddddddbba...........",
++        "......................addeddddddddddddbbddbbddddca..........",
++        ".....................addeddddddddddddddddddddddddca.........",
++        "....................addeddddbbdddddddddddddddddbbca.........",
++        "...................adddedddbbdddddddddbbddddddcbbbca........",
++        "............aaaa..acddedddddddbbdddddddddddddcbbbbca........",
++        "........aaaacccdaacddedddddddddddddddddddddddbbbbbgga.......",
++        ".......addddeeeddcadedddddddgdddddddddddddddbbbbbgbca.......",
++        ".......ddeeedddddddaddddddggddddddddddddgdddbbbbgbbbca......",
++        "......adedddddddddddaadddgddddddddddddggdddbbbbbgbbbca......",
++        ".....addedddddddddddddadgddddddddddddgddfgggggghhggbbgg.....",
++        "....acdeddddddddgddddbadgddddddgddddgdcggffffffffffbgca.....",
++        "....adedddddddggddddbbghhddddggddddcgggfcbbgbbbbbbbgbba.....",
++        "...adedddddddgddggggggfffggggddgggghhffcbggbbbbbbbbgbbg.....",
++        "...adeddddddgfggfffffbbbacffgggfffffbbccgbbfgggggghhgga.....",
++        "..adeddddbbbggfddddgbbbbaccgcfgcbbbccccgbbggffffffffffa.....",
++        "..aedgggggghhddddggbbbbbbghhggccccccccbgggfbaaaeeegaaba.....",
++        "..dddfffffffddddgbbggggggfffgggcccgggghhffbaeeedddgddag.....",
++        "..accddddddddddgfggfffffaagccffgggfffffgbbfgggggghhgggbba...",
++        ".acccccddddddccggfgbdddeeegaacgcfcccddgbbggffffffffffddbca..",
++        ".accccccgggggghhggbddeedghhdggacccccbbgggfgdddddddgdddbbba..",
++        ".accccccfffffffgbaggggggfffgggdbcgggghhffgddddddddgdddbbbca.",
++        ".accccccccccccgfggfffffdddgdffgggfffffbgedfgggggghhggbbbbba.",
++        "acccccccccccccggfegdddddddgddbbfbaccccgddggffffffffffbbbbbca",
++        "accccccgggggghhdggddddddghhbbbbbbbccccgggfddddddccbbbbbbbbba",
++        ".acccccfffffffagccggggggfffgggbbbgggghhffccccdcbbbcbbbbbbbba",
++        "..aaccccccccccgfggfffffbbbcbffgggfffffacccccccccddbbbbbbbbb.",
++        "....acccccccccggfcbbccccccbbbbbfbbaaaacccccccccccbbbbbbbbba.",
++        ".....acgggggghhccccccccccbbbbbbbbba..accccccccccccbbbbbbbba.",
++        "......afffffffaccccccccccddbbbbbbba...aacccccccccccbbbbbbba.",
++        "...............aacccccccccccbccaa.......aaccccccccccbcccaa..",
++        ".................aaaaaaaaaaaaaa...........aaaaaaaaaaaaaa...."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/prata/JazidaPrataMediaArt.cs b/src/Elements/Minerios/prata/JazidaPrataMediaArt.cs
+new file mode 100644
+index 0000000..58cd91d
+--- /dev/null
++++ b/src/Elements/Minerios/prata/JazidaPrataMediaArt.cs
+@@ -0,0 +1,37 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Trama de Prata. Origem no centro da base.</summary>
++public sealed class JazidaPrataMediaArt : JazidaArt
++{
++    public JazidaPrataMediaArt() : base(
++        new string[] { "#25262a", "#353c45", "#464f59", "#777b78", "#a5a597", "#727d8e", "#bfccd5", "#f8f5e3" },
++        ".................aaa..................",
++        ".............aaaaccdaa................",
++        "..........dddddddeeddda...............",
++        ".........ddddeeeeddddddaa.............",
++        "........dddeeddddddddddddaa...........",
++        ".......addedddddddddddddddda..........",
++        "......addeddddddddddddddddcba.........",
++        ".....addedddddddddddddddddbba.........",
++        "....addedddddddddddddddddcbbba........",
++        "...addedddddddddddddddddcbbbba........",
++        "...adeddddddddddddddddddbbbbbba.......",
++        "..abbddddddddddddddddddddbbgbba.......",
++        "..ddddbbddddddddddddcbcbbggbbbba......",
++        "..accdddddddddddddccbcbbgbbbbbba......",
++        "..accccccddddddccccbccbgbbbbbbbb......",
++        ".acccbbcccccdccgbbbccbbgbbbbbgaa......",
++        ".acccccccccccggbcccddghhbbbggddeaa....",
++        ".accbbccccccgccggggggfffgggdeeggdcaa..",
++        ".acccccccccgfggfffffbbbbbffgggffbddba.",
++        "accccccccccggfcccgcbbbbbagedfdddddbba.",
++        "acccgggggghhcccggcbbbbbghhdddddddcbbba",
++        ".aacfffffffcccgccggggggfffgggddcggbbba",
++        "...acccccccccgfggfffffbbaccffgggffbbba",
++        "....accccccccggfcccccbbaccbbcbfcbbbbba",
++        ".....agggggghhccccccccbacccbbccbbbbbb.",
++        ".......ffffffaaaaaaaaaaaccccccccbbbbb.",
++        "........................aaccccccbbbca.",
++        "..........................aaaaaaabaa.."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/prata/JazidaPrataPequenaArt.cs b/src/Elements/Minerios/prata/JazidaPrataPequenaArt.cs
+new file mode 100644
+index 0000000..51af43a
+--- /dev/null
++++ b/src/Elements/Minerios/prata/JazidaPrataPequenaArt.cs
+@@ -0,0 +1,22 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Fio da Lua. Origem no centro da base.</summary>
++public sealed class JazidaPrataPequenaArt : JazidaArt
++{
++    public JazidaPrataPequenaArt() : base(
++        new string[] { "#25262a", "#353c45", "#464f59", "#777b78", "#a5a597", "#727d8e", "#bfccd5", "#f8f5e3" },
++        "...........aaaaa........",
++        "........dddeeedcaaa.....",
++        "......adeeedddbbdccaa...",
++        "....aaeedddbbdddddddba..",
++        "...aeedddddddddgddcbbba.",
++        "...edddddddddggddcbbbbb.",
++        "..ddddddddddgccgggggbbbb",
++        "..accccccdcgfggfffffbbbb",
++        ".acccccccccggfbbbbbbbbba",
++        ".accgggggghhcbbbbbbbbbba",
++        "aaccfffffffcccbbbbbbbbba",
++        "..aaaccccccccccbbbbbcaaa",
++        ".....aaaaaaaaaaabaaaa..."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/zinco/JazidaZincoGrandeArt.cs b/src/Elements/Minerios/zinco/JazidaZincoGrandeArt.cs
+new file mode 100644
+index 0000000..4b67dac
+--- /dev/null
++++ b/src/Elements/Minerios/zinco/JazidaZincoGrandeArt.cs
+@@ -0,0 +1,47 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Escudo de Esfalerita. Origem no centro da base.</summary>
++public sealed class JazidaZincoGrandeArt : JazidaArt
++{
++    public JazidaZincoGrandeArt() : base(
++        new string[] { "#25262a", "#3d3937", "#544940", "#807868", "#aaa38f", "#845539", "#c5914d", "#eec685" },
++        "...................................aaaa.....................",
++        ".............................aaaaaaccccaa...................",
++        "..........................aaacccccccccdcca..................",
++        ".........................addddddddeeeddddcaa................",
++        "........................adddddeeeebbdddfddhcaa..............",
++        ".......................adddeeeddddddddfhfhggfca.............",
++        "......................acddeddddddddddfhgggggddcaa...........",
++        "......................addeddddddddddfgggggffddddca..........",
++        ".....................addeddddddddddddgffffdddhdcbca.........",
++        "....................addeddddddddddddddfdddddhggfbca.........",
++        "...................acddedddddddddddddddddddggggbbbca........",
++        "............aaaa..acddeddddddddddddhddddddddgffbbbca........",
++        "........aaaacccdaacddeddddddddddddhggfddddddfbbbbbbca.......",
++        ".......addddeeeddbbdeddddddhddddbggghdddddddbbbbbbbca.......",
++        ".......ddeeeddddddddddddddhggfddddghggfdddddbbbbbbbbca......",
++        "......adedddddddddddaadddggggdddddggggdddddbbbbbbbbbca......",
++        ".....addedddddddddddddadddgffddddddgffddcbbbbbbbbbbbbca.....",
++        "....acdedddddddddddddbadddfddddddddfddccbbbbbbbbbbbbbca.....",
++        "....adeddddddddddfddbbbaddddddddhddccccbcbbbbbbbbbbbbba.....",
++        "...adeddbbddddddfhfdbbbaccdddddhggfcccbcbbbbbbbbbbbbbba.....",
++        "...adedhdddddddfhggffbbbaccccdggggcbbbccbbbbbbbbbbbbbba.....",
++        "..adedhggfbdddfggggfbbbbaccccccgffbccccbbbbbbbbaaaabbba.....",
++        "..aedggggddbbddgffffbbbbbccbbccfccccccbbbbbbaaaheedaaba.....",
++        "..ddddgffdddddddfbbbbbbbbaccchccccccccbbbbbaeehggfddhaa.....",
++        "..accdfdhddddddcbbbbbbbhaaachggfcccccbbbbbaedggggddhggfda...",
++        ".accccchggfddcccbbbbddhggfdggggccccccbbbbaedddgffdggggdbca..",
++        ".accccggggdcccbbbbbddggggbbdgffcccccbbbbacedddfddddgffbbba..",
++        ".acccccgffccbbccbaddedgffdddfddbcccccbbfcedddddddddfddbbbca.",
++        ".acccccfccbbcccbadehddfdddddddbbbcccccfhfddddddddddddbbbbba.",
++        "accccccccccccccadehggfdddddddbbbbacccfhggffdddddddddbbbbbbca",
++        "acccccccccccccbheggggddddddbbbbbbbccfggggfddddddccbbbbbbbbba",
++        ".acccccccccccchggfgffdddddbbbbbbbbbccgffffccfdcbbbcbbbbbbbba",
++        "..aacccccccccggggffggffbbbcbbbbbbbbcccfccccfhfccccbbbbbbbbb.",
++        "....acccccccccgffggggfccddbbbbbbbbaaaaccccfhggffcbbbbbbbbba.",
++        ".....acccccccafcdgffffcccbbbbbbbbba..acccfggggfcccbbbbbbbba.",
++        "......aaaaaaaaaccdfccccccccbbbbbbba...aaccgffffccccbbbbbbba.",
++        "...............aacccccccccccbccaa.......aacfccccccccbcccaa..",
++        ".................aaaaaaaaaaaaaa...........aaaaaaaaaaaaaa...."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/zinco/JazidaZincoMediaArt.cs b/src/Elements/Minerios/zinco/JazidaZincoMediaArt.cs
+new file mode 100644
+index 0000000..9a9d578
+--- /dev/null
++++ b/src/Elements/Minerios/zinco/JazidaZincoMediaArt.cs
+@@ -0,0 +1,37 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Escama de Mel. Origem no centro da base.</summary>
++public sealed class JazidaZincoMediaArt : JazidaArt
++{
++    public JazidaZincoMediaArt() : base(
++        new string[] { "#25262a", "#3d3937", "#544940", "#807868", "#aaa38f", "#845539", "#c5914d", "#eec685" },
++        ".................aaa..................",
++        ".............aaaaccfaa................",
++        "..........dddddddefhfda...............",
++        ".........ddddeeeefhggffaa.............",
++        "........dddeedddfggggfdddaa...........",
++        ".......addeddddbbgffffddddda..........",
++        "......addeddddddddfdddddddcba.........",
++        ".....addeddddddfddddddddddbba.........",
++        "....addeddddddfhfddddddddcbbba........",
++        "...addeddddddfhggffddddhbbbbba........",
++        "...adfddddbbfggggffdddhggfbbbba.......",
++        "..adfhfddddddgffffhfdggggbbbbba.......",
++        "..dfhggffdddddfdfhggffgffbbbbbba......",
++        "..fggggfgfdddddfggggfcfbbbbbbbba......",
++        "..agffffgddddddcgffffcbbbbbbbbbb......",
++        ".accfcgffcccdcccbfbccbbbbbbbbaaa......",
++        ".accccfcccccccbbcccccbbbbbbdddeeaa....",
++        ".accfcccccccccccccccbbbbbbddeedddcaa..",
++        ".acfhfcccccccccccccbbbbbbadeddfddddba.",
++        "acfhggffcccccddccccbbbbbadeddfhfddbba.",
++        "afggggfcccccccccccbbbbbbaeddfhggffbbba",
++        ".agffffchccccccccccbbbbbdddfggggfbbbba",
++        "...fccchggfcccccccccbbbbacccgffffbbbba",
++        "....acggggcccccccccccbbacccccfccbbbbba",
++        ".....aagffccccccccccccbaccccddcbbbbbb.",
++        ".......faaaaaaaaaaaaaaaaccccccccbbbbb.",
++        "........................aaccccccbbbca.",
++        "..........................aaaaaaabaa.."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/zinco/JazidaZincoPequenaArt.cs b/src/Elements/Minerios/zinco/JazidaZincoPequenaArt.cs
+new file mode 100644
+index 0000000..3ff4953
+--- /dev/null
++++ b/src/Elements/Minerios/zinco/JazidaZincoPequenaArt.cs
+@@ -0,0 +1,22 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Gomo de Âmbar. Origem no centro da base.</summary>
++public sealed class JazidaZincoPequenaArt : JazidaArt
++{
++    public JazidaZincoPequenaArt() : base(
++        new string[] { "#25262a", "#3d3937", "#544940", "#807868", "#aaa38f", "#845539", "#c5914d", "#eec685" },
++        "...........aaaaa........",
++        "........ddfeeedcaaa.....",
++        "......adefhfdddddccaa...",
++        "....aaeefhggffddddddba..",
++        "...aeedfggggffbbddcbbba.",
++        "...eddddgffffddddcbbbbb.",
++        "..dddddddfgffccbbbbbbbbb",
++        "..fccccccdfccbbcbbbbbbbb",
++        ".fhfcccccccbbcbbbbbbbbba",
++        ".hggffcccccccbbbbbbbbbba",
++        "ggggfcccccccccbbbbbbbbba",
++        "..fffccccccccccbbbbbcaaa",
++        ".....aaaaaaaaaaabaaaa..."
++    ) { }
++}

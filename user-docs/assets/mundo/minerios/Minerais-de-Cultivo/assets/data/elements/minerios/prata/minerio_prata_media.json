@@ -1,0 +1,38 @@
+{
+  "id": "minerio_prata_media",
+  "name": "Foice do Poente",
+  "family": "rocha",
+  "art": "veio_prata_media",
+  "habitats": {
+    "encosta": 0.25,
+    "bank": 0.2
+  },
+  "base_half_width": 10,
+  "base_height": 8,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 9,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "A rocha é rígida demais: precisa de uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "minerio_prata",
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "bonus": [],
+  "xp": 6,
+  "look": {
+    "vein": "#c0ccdc"
+  }
+}

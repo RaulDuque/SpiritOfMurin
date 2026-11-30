@@ -1,0 +1,52 @@
+namespace SpiritOfMurin.Elements;
+
+/// <summary>Eclipse Partido · Prata da Lua Minguante.</summary>
+public sealed class VeioPrataGrandeArt : JazidaArt
+{
+    public VeioPrataGrandeArt() : base(
+        new string[] { "#191c27", "#2b2d48", "#464765", "#676a8b", "#999bb6", "#788ba6", "#c0ccdc", "#f4f0da" },
+        "...................aaaaa..........aaa..........",
+        "...............aaaafffffaaaa..aaaafffaaaa......",
+        ".............aaggggggggggaaaaaggggggggaaaaaaa..",
+        "...........aafgghhhhhhggg.agggghhhhhgg......aa.",
+        ".........aggghhhhggggggggagghhhggggggg........a",
+        "........agghhgggga.....aagghhgggaaa............",
+        ".......agghhgfffa.....afghhggfa................",
+        ".....aagghhgfffa.....afghhggfa.................",
+        "....afgghhgfffa......aghhggffa.................",
+        "....afghggfffa......agghggfffa.................",
+        "...afghggffffa.....agghggfffa..................",
+        "...aghhggfffa......aghhgffffa..................",
+        "..agghggffffa.....afghgffffa...................",
+        "..aghggffffa......agghgffffa...................",
+        ".agghgfffffa......aghggffffa...................",
+        ".aghhgfffffa......aghgfffffa...................",
+        ".aghgffffffa......agggfffffa...................",
+        "afghgffffffa......agggfffffa...................",
+        "afghgfffffa.......agggfffffa...................",
+        "aggggfffffa.......agggfffffa...................",
+        "aggggfffffa.......agggfffffa...................",
+        "agggffffffa.......agggffffffa..................",
+        "aggggffffffa......aggggfffffa..................",
+        "aggggffffffa.......ggggffffffa.................",
+        "afgggffffffa.......aggggffffffa................",
+        "afgggfffffffa.......ggggffffffa................",
+        ".agggfffffffa.......aggggffffffa...............",
+        ".aggggffffffa........gggggffffffaa.............",
+        "..ggggfffffffa.......agggggfffffffa............",
+        "..aggggfffffffa.......agggggfffffffaaaaaaa.....",
+        "...ggggffffffffa.......agggffffffffffffffa.....",
+        "...aggggffffffffa.......agfffffffffffffffa.....",
+        "....gggggffffffffa......afffffaaaffffffffa.....",
+        "....agggggffffffffa......aafaaeecaaffffffa.....",
+        ".....agggaaafffffffaaa....aaeedddddddfffaa.....",
+        ".....afaaeecaafaaaaeecaaaacedddddddccaaa.......",
+        ".....aaeeddddaaceeeddddddacddddddcccccaa.......",
+        "....acedddddaceeddddddddaddccccccccccccca......",
+        "...addcccccaccdddddddddcacccccccccccccca.......",
+        "..aaccccccacddcccccccccaaccccccccccccca........",
+        "....aacccaaccccccccccccccaaccccccaaaaa.........",
+        "......aaaaaaaacccccccccaaaaaaaaaa..............",
+        "..............aaaaaaaaaaaaa...................."
+    ) { }
+}

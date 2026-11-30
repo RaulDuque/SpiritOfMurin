@@ -1,0 +1,38 @@
+{
+  "id": "rocha_cinabrio",
+  "name": "Ramo Vermelho",
+  "family": "rocha",
+  "art": "jazida_cinabrio_media",
+  "habitats": {
+    "encosta": 0.07,
+    "grass": 0.014
+  },
+  "base_half_width": 12,
+  "base_height": 13,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 7,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "Uma picareta pode abrir esse veio.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "minerio_cinabrio",
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "bonus": [],
+  "xp": 4,
+  "look": {
+    "vein": "#c65045"
+  }
+}

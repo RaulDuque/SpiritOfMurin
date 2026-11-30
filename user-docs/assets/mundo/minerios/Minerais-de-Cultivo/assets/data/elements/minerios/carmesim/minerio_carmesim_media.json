@@ -1,0 +1,37 @@
+{
+  "id": "minerio_carmesim_media",
+  "name": "Chifres de Sangue",
+  "family": "rocha",
+  "art": "veio_carmesim_media",
+  "habitats": {
+    "encosta": 0.11
+  },
+  "base_half_width": 10,
+  "base_height": 8,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 16,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "O ferro-carmesim exige uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "minerio_carmesim",
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "bonus": [],
+  "xp": 12,
+  "look": {
+    "vein": "#e5415b"
+  }
+}

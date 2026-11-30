@@ -1,0 +1,37 @@
+{
+  "id": "minerio_mithril_pequena",
+  "name": "Pluma de Metal",
+  "family": "rocha",
+  "art": "veio_mithril_pequena",
+  "habitats": {
+    "encosta": 0.18
+  },
+  "base_half_width": 6,
+  "base_height": 4,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 10,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "O metal celeste resiste a golpes comuns: precisa de uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "minerio_mithril",
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "bonus": [],
+  "xp": 7,
+  "look": {
+    "vein": "#a5dfdf"
+  }
+}

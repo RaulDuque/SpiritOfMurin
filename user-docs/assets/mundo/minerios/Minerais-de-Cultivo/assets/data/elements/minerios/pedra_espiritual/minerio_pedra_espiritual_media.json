@@ -1,0 +1,41 @@
+{
+  "id": "minerio_pedra_espiritual_media",
+  "name": "Órbita Interior",
+  "family": "rocha",
+  "art": "veio_pedra_espiritual_media",
+  "habitats": {
+    "orvalho": 0.2,
+    "encosta": 0.12
+  },
+  "base_half_width": 10,
+  "base_height": 9,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 12,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "O veio espiritual exige uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "fragmento_espiritual",
+      "min": 2,
+      "max": 3
+    }
+  ],
+  "bonus": [
+    {
+      "item": "pedra_espiritual",
+      "chance": 0.15,
+      "per_sor": 0.03,
+      "cap": 0.5,
+      "count": 1
+    }
+  ],
+  "xp": 10,
+  "look": {
+    "vein": "#50d8bc"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "rocha_cinabrio_grande",
+  "name": "Lacre da Montanha",
+  "family": "rocha",
+  "art": "jazida_cinabrio_grande",
+  "habitats": {
+    "encosta": 0.03,
+    "grass": 0.006
+  },
+  "base_half_width": 19,
+  "base_height": 16,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 11,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "Uma picareta pode abrir esse veio.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 2,
+      "max": 4
+    },
+    {
+      "item": "minerio_cinabrio",
+      "min": 2,
+      "max": 4
+    }
+  ],
+  "bonus": [],
+  "xp": 7,
+  "look": {
+    "vein": "#c65045"
+  }
+}

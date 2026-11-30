@@ -1,0 +1,685 @@
+diff --git a/assets/data/elements/minerios/ferro/rocha_ferro.json b/assets/data/elements/minerios/ferro/rocha_ferro.json
+new file mode 100644
+index 0000000..bfe6723
+--- /dev/null
++++ b/assets/data/elements/minerios/ferro/rocha_ferro.json
+@@ -0,0 +1,41 @@
++{
++  "id": "rocha_ferro",
++  "name": "Costela Ferrugínea",
++  "family": "rocha",
++  "art": "jazida_ferro_media",
++  "habitats": {
++    "encosta": 0.105,
++    "mud": 0.21,
++    "grass": 0.105,
++    "bank": 0.07
++  },
++  "base_half_width": 12,
++  "base_height": 13,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 7,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "O ferro deixa a rocha dura demais para isso: precisa de uma picareta.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 2
++    },
++    {
++      "item": "minerio_ferro",
++      "min": 1,
++      "max": 2
++    }
++  ],
++  "bonus": [],
++  "xp": 4,
++  "look": {
++    "vein": "#c0642e",
++    "rust": "#8a4a2a"
++  }
++}
+diff --git a/assets/data/elements/minerios/ferro/rocha_ferro_grande.json b/assets/data/elements/minerios/ferro/rocha_ferro_grande.json
+new file mode 100644
+index 0000000..ae5f45f
+--- /dev/null
++++ b/assets/data/elements/minerios/ferro/rocha_ferro_grande.json
+@@ -0,0 +1,41 @@
++{
++  "id": "rocha_ferro_grande",
++  "name": "Espinha da Forja",
++  "family": "rocha",
++  "art": "jazida_ferro_grande",
++  "habitats": {
++    "encosta": 0.045,
++    "mud": 0.09,
++    "grass": 0.045,
++    "bank": 0.03
++  },
++  "base_half_width": 19,
++  "base_height": 16,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 11,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "O ferro deixa a rocha dura demais para isso: precisa de uma picareta.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 2,
++      "max": 4
++    },
++    {
++      "item": "minerio_ferro",
++      "min": 2,
++      "max": 4
++    }
++  ],
++  "bonus": [],
++  "xp": 7,
++  "look": {
++    "vein": "#c0642e",
++    "rust": "#8a4a2a"
++  }
++}
+diff --git a/assets/data/elements/minerios/ferro/rocha_ferro_pequena.json b/assets/data/elements/minerios/ferro/rocha_ferro_pequena.json
+new file mode 100644
+index 0000000..44cabac
+--- /dev/null
++++ b/assets/data/elements/minerios/ferro/rocha_ferro_pequena.json
+@@ -0,0 +1,41 @@
++{
++  "id": "rocha_ferro_pequena",
++  "name": "Lasca de Brasa",
++  "family": "rocha",
++  "art": "jazida_ferro_pequena",
++  "habitats": {
++    "encosta": 0.15,
++    "mud": 0.3,
++    "grass": 0.15,
++    "bank": 0.1
++  },
++  "base_half_width": 7,
++  "base_height": 7,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 4,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "O ferro deixa a rocha dura demais para isso: precisa de uma picareta.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 1
++    },
++    {
++      "item": "minerio_ferro",
++      "min": 1,
++      "max": 1
++    }
++  ],
++  "bonus": [],
++  "xp": 2,
++  "look": {
++    "vein": "#c0642e",
++    "rust": "#8a4a2a"
++  }
++}
+diff --git a/assets/data/elements/minerios/quartzo/rocha_quartzo.json b/assets/data/elements/minerios/quartzo/rocha_quartzo.json
+new file mode 100644
+index 0000000..0ac6604
+--- /dev/null
++++ b/assets/data/elements/minerios/quartzo/rocha_quartzo.json
+@@ -0,0 +1,44 @@
++{
++  "id": "rocha_quartzo",
++  "name": "Drusa do Orvalho",
++  "family": "rocha",
++  "art": "jazida_quartzo_media",
++  "habitats": {
++    "encosta": 0.105,
++    "grass": 0.35,
++    "bank": 0.42,
++    "bushes": 0.28,
++    "mud": 0.21
++  },
++  "base_half_width": 12,
++  "base_height": 13,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 5,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "A rocha é dura demais para isso: precisa de uma picareta.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 2,
++      "max": 3
++    }
++  ],
++  "bonus": [
++    {
++      "item": "quartzo",
++      "chance": 0.12,
++      "per_sor": 0.04,
++      "cap": 0.6,
++      "count": 1
++    }
++  ],
++  "xp": 3,
++  "look": {
++    "vein": "#e6efe8"
++  }
++}
+diff --git a/assets/data/elements/minerios/quartzo/rocha_quartzo_grande.json b/assets/data/elements/minerios/quartzo/rocha_quartzo_grande.json
+new file mode 100644
+index 0000000..28becf2
+--- /dev/null
++++ b/assets/data/elements/minerios/quartzo/rocha_quartzo_grande.json
+@@ -0,0 +1,44 @@
++{
++  "id": "rocha_quartzo_grande",
++  "name": "Coroa de Cristal",
++  "family": "rocha",
++  "art": "jazida_quartzo_grande",
++  "habitats": {
++    "encosta": 0.045,
++    "grass": 0.15,
++    "bank": 0.18,
++    "bushes": 0.12,
++    "mud": 0.09
++  },
++  "base_half_width": 19,
++  "base_height": 16,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 9,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "A rocha é dura demais para isso: precisa de uma picareta.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 3,
++      "max": 5
++    }
++  ],
++  "bonus": [
++    {
++      "item": "quartzo",
++      "chance": 0.22,
++      "per_sor": 0.04,
++      "cap": 0.6,
++      "count": 2
++    }
++  ],
++  "xp": 6,
++  "look": {
++    "vein": "#e6efe8"
++  }
++}
+diff --git a/assets/data/elements/minerios/quartzo/rocha_quartzo_pequena.json b/assets/data/elements/minerios/quartzo/rocha_quartzo_pequena.json
+new file mode 100644
+index 0000000..75e227b
+--- /dev/null
++++ b/assets/data/elements/minerios/quartzo/rocha_quartzo_pequena.json
+@@ -0,0 +1,44 @@
++{
++  "id": "rocha_quartzo_pequena",
++  "name": "Dente de Névoa",
++  "family": "rocha",
++  "art": "jazida_quartzo_pequena",
++  "habitats": {
++    "encosta": 0.15,
++    "grass": 0.5,
++    "bank": 0.6,
++    "bushes": 0.4,
++    "mud": 0.3
++  },
++  "base_half_width": 7,
++  "base_height": 7,
++  "depleted_half_width": 0,
++  "depleted_height": 0,
++  "toughness": 2,
++  "tools": [
++    "picareta"
++  ],
++  "refusal": "A rocha é dura demais para isso: precisa de uma picareta.",
++  "leaves": "cascalho",
++  "veined": true,
++  "drops": [
++    {
++      "item": "pedra_bruta",
++      "min": 1,
++      "max": 2
++    }
++  ],
++  "bonus": [
++    {
++      "item": "quartzo",
++      "chance": 0.08,
++      "per_sor": 0.04,
++      "cap": 0.6,
++      "count": 1
++    }
++  ],
++  "xp": 1,
++  "look": {
++    "vein": "#e6efe8"
++  }
++}
+diff --git a/assets/data/elements/rochas/rocha_ferro.json b/assets/data/elements/rochas/rocha_ferro.json
+deleted file mode 100644
+index cb8434c..0000000
+--- a/assets/data/elements/rochas/rocha_ferro.json
++++ /dev/null
+@@ -1,18 +0,0 @@
+-{
+-  "id": "rocha_ferro",
+-  "name": "Rocha enferrujada",
+-  "family": "rocha",
+-  "art": "rocha",
+-  "habitats": { "encosta": 0.3, "mud": 0.6, "grass": 0.3, "bank": 0.2 },
+-  "base_half_width": 12, "base_height": 13,
+-  "depleted_half_width": 0, "depleted_height": 0,
+-  "toughness": 7,
+-  "tools": ["picareta"],
+-  "refusal": "O ferro deixa a rocha dura demais para isso: precisa de uma picareta.",
+-  "leaves": "cascalho",
+-  "veined": true,
+-  "drops": [ { "item": "pedra_bruta", "min": 1, "max": 2 }, { "item": "minerio_ferro", "min": 1, "max": 2 } ],
+-  "bonus": [],
+-  "xp": 4,
+-  "look": { "vein": "#c0642e", "rust": "#8a4a2a" }
+-}
+diff --git a/assets/data/elements/rochas/rocha_quartzo.json b/assets/data/elements/rochas/rocha_quartzo.json
+deleted file mode 100644
+index 59d659a..0000000
+--- a/assets/data/elements/rochas/rocha_quartzo.json
++++ /dev/null
+@@ -1,18 +0,0 @@
+-{
+-  "id": "rocha_quartzo",
+-  "name": "Rocha com veio de quartzo",
+-  "family": "rocha",
+-  "art": "rocha",
+-  "habitats": { "encosta": 0.3, "grass": 1.0, "bank": 1.2, "bushes": 0.8, "mud": 0.6 },
+-  "base_half_width": 12, "base_height": 13,
+-  "depleted_half_width": 0, "depleted_height": 0,
+-  "toughness": 5,
+-  "tools": ["picareta"],
+-  "refusal": "A rocha é dura demais para isso: precisa de uma picareta.",
+-  "leaves": "cascalho",
+-  "veined": true,
+-  "drops": [ { "item": "pedra_bruta", "min": 2, "max": 3 } ],
+-  "bonus": [ { "item": "quartzo", "chance": 0.12, "per_sor": 0.04, "cap": 0.6, "count": 1 } ],
+-  "xp": 3,
+-  "look": { "vein": "#e6efe8" }
+-}
+diff --git a/src/Elements/Minerios/JazidaArt.cs b/src/Elements/Minerios/JazidaArt.cs
+new file mode 100644
+index 0000000..decfc73
+--- /dev/null
++++ b/src/Elements/Minerios/JazidaArt.cs
+@@ -0,0 +1,76 @@
++using System.Collections.Generic;
++using Godot;
++
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Uma letra representa um pixel. Cada trecho horizontal da mesma cor gera um retângulo.</summary>
++public abstract class JazidaArt : ElementArt
++{
++    private readonly string[] forma;
++    private readonly Color[] cores;
++    private readonly int largura;
++    private readonly (int X, int Y, int W, int Cor)[] trechos;
++    protected JazidaArt(string[] paleta, params string[] linhas)
++    {
++        forma = linhas;
++        cores = System.Array.ConvertAll(paleta, cor => new Color(cor));
++        largura = linhas[0].Length;
++        var lista = new List<(int,int,int,int)>();
++        for (int y=0; y<linhas.Length; y++)
++        {
++            string linha = linhas[y];
++            for (int x=0; x<linha.Length;)
++            {
++                int fim = x+1;
++                while (fim<linha.Length && linha[fim]==linha[x]) fim++;
++                if (linha[x]!='.') lista.Add((x,y,fim-x,linha[x]-'a'));
++                x=fim;
++            }
++        }
++        trechos = lista.ToArray();
++    }
++
++    public override void Draw(CanvasItem c, ElementDef? def, in ElementPose p)
++    {
++        int seed=Hv(p.Variation), altura=forma.Length;
++        bool inteira=p.State==ElementState.Standing;
++        float quebra=inteira ? 0 : p.State==ElementState.Depleted ? 1 : Mathf.Clamp(p.FallT,0,1);
++        int raio=Mathf.Max(4,largura/2);
++        Fill(c,-raio,-2,raio*2,3,Shadow);
++        if (!inteira)
++        {
++            for (int i=0; i<3+largura/12; i++)
++            {
++                int total=3+largura/12;
++                int x=Mathf.RoundToInt((i/(float)(total-1)-.5f)*largura*(.35f+.65f*quebra));
++                int y=(seed+3*i)%4-1, w=3+(i+seed)%4;
++                Fill(c,x-w/2,y-2,w,3,Outline);
++                Fill(c,x-w/2+1,y-3,w-2,2,cores[3]);
++            }
++            if (quebra>=1) return;
++        }
++        Color veio=def?.LookC("vein","#"+cores[6].ToHtml(false)) ?? cores[6];
++        Color ferrugem=def?.LookC("rust","#"+cores[5].ToHtml(false)) ?? cores[5];
++        foreach (var (x,y,w,cor) in trechos)
++        {
++            int topo=Mathf.RoundToInt((y-altura)*(1-quebra));
++            int baseY=Mathf.RoundToInt((y+1-altura)*(1-quebra));
++            if (baseY==topo) continue;
++            Color tinta=cor switch { 5=>ferrugem, 6=>veio, _=>cores[cor] };
++            if (inteira && p.Flash>0) tinta=tinta.Lerp(Colors.White,.35f*Mathf.Clamp(p.Flash,0,1));
++            Fill(c,x-largura/2,topo,w,baseY-topo,tinta);
++            if (inteira && cor==7 && (x+y+seed)%7==0 && Mathf.Sin(p.Time*2.2f+x)>.72f)
++                Fill(c,x-largura/2,topo,1,1,Colors.White);
++        }
++        if (!inteira || p.Progress<=0) return;
++        float feito=Mathf.Clamp(p.Progress,0,1);
++        for (int ramo=0; ramo<Mathf.CeilToInt(feito*4); ramo++)
++            for (int j=0; j<2+feito*altura*.72f; j++)
++            {
++                int x=largura*(ramo+1)/5+((j/3+ramo+seed)%3)-1;
++                int y=altura/5+j;
++                if (x>=0 && x<largura && y<altura && forma[y][x]!='.')
++                    Fill(c,x-largura/2,y-altura,1,1,RochaArt.Crack);
++            }
++    }
++}
+diff --git a/src/Elements/Minerios/ferro/JazidaFerroGrandeArt.cs b/src/Elements/Minerios/ferro/JazidaFerroGrandeArt.cs
+new file mode 100644
+index 0000000..b462883
+--- /dev/null
++++ b/src/Elements/Minerios/ferro/JazidaFerroGrandeArt.cs
+@@ -0,0 +1,47 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Espinha da Forja. Origem no centro da base.</summary>
++public sealed class JazidaFerroGrandeArt : JazidaArt
++{
++    public JazidaFerroGrandeArt() : base(
++        new string[] { "#25262a", "#3c393d", "#51494b", "#7e786f", "#a9a392", "#8a4a2a", "#c0642e", "#ebaa65" },
++        "...................................aaaa.....................",
++        ".............................aaaaaaccccaa...................",
++        "..........................aaacccccccccdcca..................",
++        ".........................addddddddeeeddddcaa................",
++        "........................adddddeeeedddddddddcaa..............",
++        ".......................adddeeeddddddddddddddcca.............",
++        "......................acddedddddddddfdddddddddcaa...........",
++        "......................addedddddddfggfdddddddddddca..........",
++        ".....................addedddddddddffffdddddddddcbca.........",
++        "....................addeddddddddddfddddddbbddddbbdd.........",
++        "...................acddeddddddddddddddddddddddcbbbca........",
++        "............aaaa..acddeddddddddddddddddddddddcbbbbca........",
++        "........aaaaccfggfcddeddddddddddddddddddgddddbbbbbbca.......",
++        ".......addddeeeffffdeddddddddddfddddddgfddddbbbbbbbcg.......",
++        ".......ddeeedddfdddaddddddddfggfddddfggfddddbbbbbbggca......",
++        "......adfdddddddgdddaaddddddgffffdddgffffddbbbbbbgbbca......",
++        ".....fggfdddddggddddddadddggdfdfffffgfffffgbbbbbgbfbbca.....",
++        "....adffffdddgdddddddbaddgddfdffggghhggggggfffffgggbbcg.....",
++        "....adfddfddgdfdddddbbbagfggffggfffffffffffgggghhffbgga.....",
++        "...adefggfffggggffgdbbbffgffffffffggfcgcbbbbffffbbbgbba.....",
++        "...adffffffhhfffgggfffghhfffffggffffffgfffffbbbbbbgbfba.....",
++        "..adeggfffffdddgdffgggfffffgccfffffgghhfgggggfffffgggba.....",
++        "..aedfddddddddgdfdbbfbbbbcgcccffggfffggffffffgggghhffba.....",
++        "..ddddddddffffggggffbbbbbfgfffggffccgffffbbaeeffffdddaa.....",
++        "..accddffgggghhfffgggfffghhgggffffffgfffffgeddddgdfddddda...",
++        ".accccfggfffffccbbbffgggfffffcffggghhggggggfffffgggdddgbca..",
++        ".acfggffccddgcfbbbbddefdgdddffggfffffffffffgggghhffdggbbba..",
++        ".accffffffffggggffgdeddfgfffgfggfccccbgaceddffffdddgddbbbca.",
++        ".accfffgggghhfffgggfffghhgggffffffffffgfffffddddddgdfbbbbba.",
++        "accccggfffffbbcgdffgggfffffgdbfbffggghhggfgggfffffgggbbbbbca",
++        "accccfccccccccgdfdfdfdddddgbbbffggfffffggffffgggghhffbbbbbba",
++        ".accccccccffffgfggfffddfdfgfffggffbcccaffffccdffffcbbbbbbbba",
++        "..aacccffgggghhffffffggfghhgggfffbbcccafccccccccccbbbbbbbbb.",
++        "....accggfffffacfcfffffffffffbbbbbaaaacccccfcccccbbbbbbbbba.",
++        ".....acfcccccabbcdfccffccbbbfbbbbba..accfggfccccbbbbbbbbbba.",
++        "......aaaaaaaaacccccccccbfggfbbbbba...aacffffccccccbbbbbbba.",
++        "...............aacccccccccffffcaa.......afccccccccccbcccaa..",
++        ".................aaaaaaaaafaaaa...........aaaaaaaaaaaaaa...."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/ferro/JazidaFerroMediaArt.cs b/src/Elements/Minerios/ferro/JazidaFerroMediaArt.cs
+new file mode 100644
+index 0000000..a56207b
+--- /dev/null
++++ b/src/Elements/Minerios/ferro/JazidaFerroMediaArt.cs
+@@ -0,0 +1,37 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Costela Ferrugínea. Origem no centro da base.</summary>
++public sealed class JazidaFerroMediaArt : JazidaArt
++{
++    public JazidaFerroMediaArt() : base(
++        new string[] { "#25262a", "#3c393d", "#51494b", "#7e786f", "#a9a392", "#8a4a2a", "#c0642e", "#ebaa65" },
++        ".................aaa..................",
++        ".............aaaaccdaa................",
++        "..........dddddddeeddda...............",
++        ".........ddddeeeeddddddfa.............",
++        "........dddeebbddbbdfggfdaa...........",
++        ".......addedddddddddfggffdda..........",
++        "......addedddddddddddffffdcba.........",
++        ".....addeddddddddddddfddddbba.........",
++        "....addebbdddddddddddddddcbbba........",
++        "...addedddddddddddddddddcbbbba........",
++        "...adeddddddddddddddddddbbbbbba.......",
++        "..adefdddddddddddddddddcbbbbbba.......",
++        "..fggfddddddddddddfdcbcbbbbbbbba......",
++        "..afffffdddddddfggfcbcbbbbbbbgba......",
++        "..fffggfcddddddgffffccbbbbbggbbb......",
++        ".acffffffcccdcgcfbbccbbbbbgbbaaf......",
++        ".acfcfcccccccgbfcccccbbbbgbddffggf....",
++        ".acccccccffffggggffcbbbbfgfffggffcaa..",
++        ".accccffgggghhfffgggfffghhgggfggfddba.",
++        "acccccggfffffgccccffgggfffffddffffbba.",
++        "acccccfcccccfcfcccbbbfbbgeddfffgffbbba",
++        ".aacccccffggfgggffcbbbbfgffffgffbbbbba",
++        "...acffgggffffffgggfffghhfggfffbbbbbba",
++        "....aggfffffccccdffgggffffffffccbbbbba",
++        ".....facccccccccccccfcbaccfccccbbbbbb.",
++        ".......aaaaaaaaaaaaaaaaaccccccccbbbbb.",
++        "........................aaccccccbbbca.",
++        "..........................aaaaaaabaa.."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/ferro/JazidaFerroPequenaArt.cs b/src/Elements/Minerios/ferro/JazidaFerroPequenaArt.cs
+new file mode 100644
+index 0000000..fad3866
+--- /dev/null
++++ b/src/Elements/Minerios/ferro/JazidaFerroPequenaArt.cs
+@@ -0,0 +1,22 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Lasca de Brasa. Origem no centro da base.</summary>
++public sealed class JazidaFerroPequenaArt : JazidaArt
++{
++    public JazidaFerroPequenaArt() : base(
++        new string[] { "#25262a", "#3c393d", "#51494b", "#7e786f", "#a9a392", "#8a4a2a", "#c0642e", "#ebaa65" },
++        "...........aaaaa........",
++        "........dddeeedcaaa.....",
++        "......adeeedddddgcdda...",
++        "....aaeeddddddggdfddba..",
++        "...aeedddfdddgfggfcbbba.",
++        "...eddfggfddgdfffffbbbb.",
++        "..dddddfffffgggfffbbbbbb",
++        "..acfggfggghhfffgggffbbb",
++        ".acccfffffffbcbbbffggbba",
++        ".acccfcccccbbbbbbbbbfbba",
++        "aaccccccccccccbbbbbbbbba",
++        "..aaaccccccccccbbbbbcaaa",
++        ".....aaaaaaaaaaabaaaa..."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/quartzo/JazidaQuartzoGrandeArt.cs b/src/Elements/Minerios/quartzo/JazidaQuartzoGrandeArt.cs
+new file mode 100644
+index 0000000..45a6594
+--- /dev/null
++++ b/src/Elements/Minerios/quartzo/JazidaQuartzoGrandeArt.cs
+@@ -0,0 +1,54 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Coroa de Cristal. Origem no centro da base.</summary>
++public sealed class JazidaQuartzoGrandeArt : JazidaArt
++{
++    public JazidaQuartzoGrandeArt() : base(
++        new string[] { "#25262a", "#3d424c", "#535965", "#7f8280", "#a9a99c", "#77939a", "#e6efe8", "#fcfaf0" },
++        "...............................a............................",
++        "..............................ahaa..........................",
++        "............................aafhffaa........................",
++        "...........................afggghfffa.......................",
++        "..........................aggggghfffa.......................",
++        "..........................aggggghfffa.......................",
++        "..........................aggggghfffa......a................",
++        ".................a........aggggghfffaaa...aha...............",
++        "................aha.......aggggfhffacccaaafhfaa.............",
++        "...............afhfaa....aggggghfffacddcafgghffa............",
++        "..............afgghffa...aggggghfffaeddagggfhffa............",
++        ".............agggghffa..aaggggghfffadddagggfhfa.............",
++        ".............agggghffa.adaggggghfffaddagggghffa.............",
++        ".............agggghfffacdaggggghfffaddagggghffaaa...........",
++        "..............agggghffaddaggggghfffaddagggfhfaddca..........",
++        "..............agggghffadeaggggghfffabagggghffadcbca.........",
++        ".......a......agggghffaedaggggghfffadagggghffadbbca.........",
++        "......aha.....agggghffaedaggggghfffadagggfhfadcbbbca........",
++        ".....afhfaa.aaaggggghffadagggghfffadagggghffacbbbbca........",
++        "....afgghffaccbagggghffaaggggghfffadagggghffabbbbbbca.......",
++        "...agggghfffaeeagggghffaaggggghfffadaggghffabbbbbbbca.a.....",
++        "....agggghffaddagggghffaaggggghfffadgggghffabbbbbbbbcaha....",
++        "....agggghfffadagggghffaaggggghfffaagggghffabbbbbbbbafhfaa..",
++        ".....agggghffabafgggghffaggggghfffaaggghfffabbbbbbbafgfhffa.",
++        "....aafgggghffadagggghffaggggghfffagggghffabbbbbbbagggfhfa..",
++        "....adaggggfhffaagggghffaggggghfffagggghffabbbbbbagggfhfa...",
++        "...adeafgggghffaagggghffaggggghfffaggghfffabbbbbagggfhffa...",
++        "...adedaggggfhffaggggfhfagggghffffgggghffabbbbbbgggghffa....",
++        "..adedddaggggfhfafgggfhfggggghfffagggghffabbbbbgggghffa.....",
++        "..aeddddafgggfhffagggghaggggghfffaggghfffabbaaaggghffaa.....",
++        "..dddddddaggggfhfaggggfaggggghfffgggghffabbaeaggghffaaa.....",
++        "..accddddafgggfffaaafgfaggggghffaggggfffabaeaggghffadddda...",
++        ".accccddddaaafgfaabbaaaagggggfffaaafgfaabaeaggghfffadddbca..",
++        ".accccccccdccaaabbbddeeaaaffgfaacccaaabbaceggghfffadddbbba..",
++        ".accccccccccbbccbaddedddddaaaadbcccccbbacegggggffaddddbbbca.",
++        ".acccccccccccccbadeedbbdddddddbbbcccccbaeaaafgfaaddddbbbbba.",
++        "accccccccccccccadedddddddddddbbbbaccccadddddaaaddddcbbbbbbca",
++        "acccccccccccccbdeddddddddddbbbbbbbccccacccddddddccbbbbbbbbba",
++        ".acccddcccccccaccccddbbbddbbbbbbbbbcccaccccccddbbbcbbbbbbbba",
++        "..aaccccccccccacccccccddbbcbbbbbbbbcccacccccccccccbbbbbbbbb.",
++        "....acccccccccacccccccccccbbbbbbbbaaaacccccccccccbbbbbbbbba.",
++        ".....acccccccacccccccccccbbbbbbbbba..accccccccccccbbbbbbbba.",
++        "......aaaaaaaaaccccccccccccbbbbbbba...aaccccccddccddbbbbbba.",
++        "...............aacccccccccccbccaa.......aaccccccccccbcccaa..",
++        ".................aaaaaaaaaaaaaa...........aaaaaaaaaaaaaa...."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/quartzo/JazidaQuartzoMediaArt.cs b/src/Elements/Minerios/quartzo/JazidaQuartzoMediaArt.cs
+new file mode 100644
+index 0000000..d5a69b4
+--- /dev/null
++++ b/src/Elements/Minerios/quartzo/JazidaQuartzoMediaArt.cs
+@@ -0,0 +1,43 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Drusa do Orvalho. Origem no centro da base.</summary>
++public sealed class JazidaQuartzoMediaArt : JazidaArt
++{
++    public JazidaQuartzoMediaArt() : base(
++        new string[] { "#25262a", "#3d424c", "#535965", "#7f8280", "#a9a99c", "#77939a", "#e6efe8", "#fcfaf0" },
++        "......................a...............",
++        ".....................aha..............",
++        "....................afhfaa............",
++        "...................afgghffa...........",
++        "..................agggghffa...........",
++        "..................agggghffa...........",
++        ".................aagggfhffa...........",
++        ".........a...aaaacaggghffa............",
++        "........ahaddddddagggghffa............",
++        "........ahfadeeeeagggghffa............",
++        ".......agghfadddbagggghffaa...........",
++        "......aggghfaddddagggghffada...a......",
++        "......aggghffadddagggghffacba.aha.....",
++        ".....adaggghfadddaggghffadbba.ahfa....",
++        "....addaggghfadbagggghffacbbbagfhfa...",
++        "...addeafggghfadagggghffabbbaggfha....",
++        "...adeddaggghfadagggghffabbaggfhfa....",
++        "..adedddagggfhfaagggghffabbagghfa.....",
++        "..dddddddaggghfaagggghffabagghfa......",
++        "..addddddagggfhaaggghffabaggghfa......",
++        "..accccccafggfhagggghffabggghfab......",
++        ".accccccccagggfagggghffaagghfaaa......",
++        ".accccccccaafgaaggggfffagghffaeeaa....",
++        ".accccccccccaacaaafgfaaggggfaedddcaa..",
++        ".accccccccccccccccaaabaafgaadddddddba.",
++        "accccccccccccccccccbbbbbaaebbdddddbba.",
++        "accddcccccccccccccbbbbbbaedddddddcbbba",
++        ".aaccccccccccccccccbbbbbdddddddcbbbbba",
++        "...accccccccccccccccbbbbacccdcbbbbbbba",
++        "....acbbcccccccccccccbbaccccbbcbbbbbba",
++        ".....aaccccccccccccddcbacccccccbbbbbb.",
++        ".......aaaaaaaaaaaaaaaaaccccccccbbbbb.",
++        "........................aaccccccbbbca.",
++        "..........................aaaaaaabaa.."
++    ) { }
++}
+diff --git a/src/Elements/Minerios/quartzo/JazidaQuartzoPequenaArt.cs b/src/Elements/Minerios/quartzo/JazidaQuartzoPequenaArt.cs
+new file mode 100644
+index 0000000..a627e92
+--- /dev/null
++++ b/src/Elements/Minerios/quartzo/JazidaQuartzoPequenaArt.cs
+@@ -0,0 +1,25 @@
++namespace SpiritOfMurin.Elements;
++
++/// <summary>Dente de Névoa. Origem no centro da base.</summary>
++public sealed class JazidaQuartzoPequenaArt : JazidaArt
++{
++    public JazidaQuartzoPequenaArt() : base(
++        new string[] { "#25262a", "#3d424c", "#535965", "#7f8280", "#a9a99c", "#77939a", "#e6efe8", "#fcfaf0" },
++        "...............a........",
++        "..............aha.......",
++        "..............ahfa......",
++        "...........aaagghfa.....",
++        "........dddeaggfhfa.....",
++        "......adeeedagghfacaa...",
++        "....aaeedddaggghfaddba..",
++        "...aeedddddagghfaddbbba.",
++        "...eddddbbagggffaddbbbb.",
++        "..ddddddddaafgaabbbbbbbb",
++        "..addccccdbbaabcbbbbbbbb",
++        ".acccccccccbbcbbbbbbbbba",
++        ".acccccccccccbbbbbbbbbba",
++        "aaccccccccccccbbbbbbbbba",
++        "..aaaccccccccccbbbbbcaaa",
++        ".....aaaaaaaaaaabaaaa..."
++    ) { }
++}

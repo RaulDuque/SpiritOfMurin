@@ -1,0 +1,46 @@
+{
+  "id": "minerio_estanho_grande",
+  "name": "Bosque Oco",
+  "family": "rocha",
+  "art": "veio_estanho_grande",
+  "habitats": {
+    "bank": 0.35,
+    "encosta": 0.35
+  },
+  "base_half_width": 17,
+  "base_height": 14,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 9,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "O bloco de estanho exige uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 2,
+      "max": 3
+    },
+    {
+      "item": "minerio_estanho",
+      "min": 3,
+      "max": 4
+    }
+  ],
+  "bonus": [
+    {
+      "item": "minerio_estanho",
+      "chance": 0.15,
+      "per_sor": 0.03,
+      "cap": 0.5,
+      "count": 1
+    }
+  ],
+  "xp": 7,
+  "look": {
+    "vein": "#b9c8af"
+  }
+}

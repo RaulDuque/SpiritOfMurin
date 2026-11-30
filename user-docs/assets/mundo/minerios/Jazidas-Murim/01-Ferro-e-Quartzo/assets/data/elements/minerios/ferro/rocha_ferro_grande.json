@@ -1,0 +1,41 @@
+{
+  "id": "rocha_ferro_grande",
+  "name": "Espinha da Forja",
+  "family": "rocha",
+  "art": "jazida_ferro_grande",
+  "habitats": {
+    "encosta": 0.045,
+    "mud": 0.09,
+    "grass": 0.045,
+    "bank": 0.03
+  },
+  "base_half_width": 19,
+  "base_height": 16,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 11,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "O ferro deixa a rocha dura demais para isso: precisa de uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 2,
+      "max": 4
+    },
+    {
+      "item": "minerio_ferro",
+      "min": 2,
+      "max": 4
+    }
+  ],
+  "bonus": [],
+  "xp": 7,
+  "look": {
+    "vein": "#c0642e",
+    "rust": "#8a4a2a"
+  }
+}

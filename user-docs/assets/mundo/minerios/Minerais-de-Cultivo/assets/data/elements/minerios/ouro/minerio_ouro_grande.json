@@ -1,0 +1,46 @@
+{
+  "id": "minerio_ouro_grande",
+  "name": "Terraço das Nuvens",
+  "family": "rocha",
+  "art": "veio_ouro_grande",
+  "habitats": {
+    "encosta": 0.25,
+    "bank": 0.15
+  },
+  "base_half_width": 20,
+  "base_height": 9,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 15,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "O veio dourado maciço exige uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 2,
+      "max": 3
+    },
+    {
+      "item": "minerio_ouro",
+      "min": 3,
+      "max": 4
+    }
+  ],
+  "bonus": [
+    {
+      "item": "minerio_ouro",
+      "chance": 0.15,
+      "per_sor": 0.03,
+      "cap": 0.5,
+      "count": 1
+    }
+  ],
+  "xp": 12,
+  "look": {
+    "vein": "#fac353"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "rocha_porta_do_vento",
+  "name": "Porta do Vento",
+  "family": "rocha",
+  "art": "rocha_porta_do_vento",
+  "habitats": {
+    "grass": 2.0,
+    "bank": 2.0,
+    "bushes": 2.0,
+    "mud": 2.0
+  },
+  "base_half_width": 16,
+  "base_height": 13,
+  "toughness": 0,
+  "veined": false
+}

@@ -1,0 +1,19 @@
+--- a/assets/data/plains/plains_items.json
++++ b/assets/data/plains/plains_items.json
+@@ -28,6 +28,16 @@
+     "resina":             { "category": "material", "name": "Resina de Pinho", "description": "Seiva grossa que escorre do corte. Material raro (cola e tochas, mais adiante)." },
+     "pedra_bruta":        { "category": "material", "name": "Pedra Bruta", "description": "Pedaço de rocha que dá para polir. Material de lâminas de pedra." },
+     "quartzo":            { "category": "material", "name": "Cristal de Quartzo", "description": "Achado no veio da rocha. Material raro (catalisador e venda, mais adiante)." },
++    "minerio_cobre": {"category": "material", "name": "Cobre", "description": "Amostra de cobre extraída de uma jazida com picareta."},
++    "minerio_estanho": {"category": "material", "name": "Estanho", "description": "Amostra de estanho extraída de uma jazida com picareta."},
++    "minerio_prata": {"category": "material", "name": "Prata", "description": "Amostra de prata extraída de uma jazida com picareta."},
++    "minerio_ouro": {"category": "material", "name": "Ouro", "description": "Amostra de ouro extraída de uma jazida com picareta."},
++    "minerio_chumbo": {"category": "material", "name": "Chumbo", "description": "Amostra de chumbo extraída de uma jazida com picareta."},
++    "minerio_zinco": {"category": "material", "name": "Zinco", "description": "Amostra de zinco extraída de uma jazida com picareta."},
++    "minerio_carvao": {"category": "material", "name": "Carvão", "description": "Amostra de carvão extraída de uma jazida com picareta."},
++    "minerio_jade": {"category": "material", "name": "Jade", "description": "Amostra de jade extraída de uma jazida com picareta."},
++    "minerio_ametista": {"category": "material", "name": "Ametista", "description": "Amostra de ametista extraída de uma jazida com picareta."},
++    "minerio_cinabrio": {"category": "material", "name": "Cinábrio", "description": "Amostra de cinábrio extraída de uma jazida com picareta."},
+     "minerio_ferro":      { "category": "material", "name": "Minério de Ferro", "description": "Pedra pesada, manchada de ferrugem, tirada do veio. Material de forja, mais adiante." },
+     "vara_bambu":         { "category": "material", "name": "Vara de Bambu", "description": "Haste reta e leve. Material de cabo." },
+     "casca_salgueiro":    { "category": "consumivel", "name": "Casca de Salgueiro", "description": "Tira de casca amarga da margem. Mascada, alivia a dor na hora.", "heal_now": 1, "medicine": true, "quick_slot": true },
