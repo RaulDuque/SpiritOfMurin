@@ -92,6 +92,18 @@ public partial class Carcass : Node2D
             return;
         }
         R(-10, -1, 20, 3, new Color(Blood, 0.55f));
+        if (IsBoar && Rare) // T08i: the Casca-de-Ferro, its plates still on the back
+        {
+            R(-16, -10, 32, 11, Outline); R(-15, -9, 30, 9, Elements.JavaliArt.FerroFur); R(-15, -4, 30, 4, Elements.JavaliArt.FerroDark);
+            for (int i = 0; i < 4; i++) { R(-12 + i * 6, -10, 4, 2, Elements.JavaliArt.FerroPlaca); R(-12 + i * 6, -10, 4, 1, Elements.JavaliArt.FerroBrilho); }
+            R(14, -7, 4, 2, Elements.JavaliArt.FerroPresa);
+            return;
+        }
+        if (!IsBoar && Rare) // T08i: the Coelho Lunar, still faintly silver
+        {
+            R(-7, -5, 14, 6, Outline); R(-6, -4, 12, 4, Elements.CoelhoArt.LunarFur); R(-6, -2, 12, 2, Elements.CoelhoArt.LunarFurLight); R(5, -6, 2, 3, Elements.CoelhoArt.LunarFur);
+            return;
+        }
         if (IsBoar)
         {
             R(-14, -9, 28, 10, Outline); R(-13, -8, 26, 8, BoarFur); R(-13, -3, 26, 3, BoarDark); R(12, -6, 3, 2, Tusk);

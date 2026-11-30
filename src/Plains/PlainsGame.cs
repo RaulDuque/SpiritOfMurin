@@ -585,6 +585,7 @@ public partial class PlainsGame : Node2D, IMapSource
         UpdateSeen();
         UpdateGrove(); // T08e
         UpdateWolves(); // T08f
+        UpdateQiSense(dt); // T08i
         UpdateFocus();
         UpdatePrompt();
         Hud.SetKiKeyHint(KiKeyAction == "esfolar" ? "[ki] esfolar com Ki" : $"[ki] disparo de Ki{(Tech.State("ki_wave") == TechniqueState.Sealed ? " (selado)" : "")}");
@@ -1019,6 +1020,8 @@ public partial class PlainsGame : Node2D, IMapSource
     public string Describe(IHittable h)
     {
         var c = Data.Creatures.TryGetValue(h.Kind, out var d) ? d : new CreatureDef { Name = h.Kind };
+        if (h is Rabbit { Lunar: true } rl) return $"{rl.DisplayName} · Nv {h.Level} · Arisco"; // T08i
+        if (h is Boar { IronHide: true } bi) return $"{bi.DisplayName} · Nv {h.Level} · {c.Temper}"; // T08i
         if (h is Deer dr) return $"{dr.DisplayName} · Nv {h.Level} · {dr.Temper}";
         if (h is Wolf wl) return $"{wl.DisplayName} · Nv {h.Level} · {wl.Temper}"; // T08f
         if (h is Hawk hk) return $"{hk.DisplayName} · Nv {h.Level} · {c.Temper}"; // T08g // T08e: the doe, the fawn, the stag, the Cervo de Cristal
@@ -1070,7 +1073,7 @@ public partial class PlainsGame : Node2D, IMapSource
         Pickup p => Catalog.Get(p.ItemId).Name.ToLowerInvariant(),
         Carcass c => c.Kind switch
         {
-            "boar" => "carcaça de javali", "pheasant" => c.Rare ? "carcaça de Faisão Cauda-de-Fogo" : "carcaça de faisão",
+            "boar" => c.Rare ? "carcaça de Javali Casca-de-Ferro" : "carcaça de javali", "pheasant" => c.Rare ? "carcaça de Faisão Cauda-de-Fogo" : "carcaça de faisão",
             "viper" => c.Rare ? "carcaça de Víbora Jade" : "carcaça de víbora", "turtle" => c.Rare ? "carcaça de Tartaruga Musgo-Antigo" : "carcaça de tartaruga",
             "grasshopper" => "carcaça de gafanhoto", "mantis" => "carcaça de Louva-a-Deus Jade",
             "fox" => c.Rare ? "carcaça de Raposa Prateada" : "carcaça de raposa",
@@ -1078,7 +1081,7 @@ public partial class PlainsGame : Node2D, IMapSource
             "deer_stag" => c.Rare ? "carcaça do Cervo de Cristal" : "carcaça de cervo",
             "hawk" => c.Rare ? "carcaça de Falcão Asas-de-Nuvem" : "carcaça de falcão",
             "wolf" => "carcaça de lobo", "wolf_alpha" => c.Rare ? "carcaça do Alfa Carmesim" : "carcaça do Lobo Alfa",
-            _ => "carcaça de coelho",
+            _ => c.Rare ? "carcaça de Coelho Lunar" : "carcaça de coelho",
         },
         Turtle => "erva no casco",
         TrackPrint => "pegada",
@@ -1218,7 +1221,7 @@ public partial class PlainsGame : Node2D, IMapSource
                 int g = Skills.Grade("esfolar");
                 if (withKi && g < 1) Hud.Toast("Esfolar Bruto: ainda não sabe guiar o Ki pela lâmina (precisa de Iniciante).");
                 else if (withKi && Ki < Data.Base.KiPreserveCost) Hud.Toast($"Ki insuficiente ({Data.Base.KiPreserveCost:0} para preservar).");
-                var h = HarvestRules.Skin(Data, kind == "fox" && c.Rare ? "fox_silver" : kind == "wolf_alpha" && c.Rare ? "wolf_crimson" : kind, g, withKi, Ki); // T08d: the Prateada's coat
+                var h = HarvestRules.Skin(Data, kind == "fox" && c.Rare ? "fox_silver" : kind == "wolf_alpha" && c.Rare ? "wolf_crimson" : kind == "boar" && c.Rare ? "boar_iron" : kind == "rabbit" && c.Rare ? "rabbit_lunar" : kind, g, withKi, Ki); // T08i: the Casca-de-Ferro's and the Lunar's // T08d: the Prateada's coat
                 Ki -= h.KiSpent;
                 if (h.KiSpent > 0) Hud.Toast($"Um fio de Ki guia a lâmina (−{h.KiSpent:0} Ki): o material sai um grau acima.");
                 AddItem(h.Item);
@@ -1321,7 +1324,7 @@ public partial class PlainsGame : Node2D, IMapSource
             {
                 int g = Skills.Grade("esfolar");
                 if (withKi && g < 3) Hud.Toast("Extração espiritual pede Esfolar Mestre.");
-                var (item, spent) = HarvestRules.SpiritualPart(Data, kind, "presa_javali", g, withKi, Ki);
+                var (item, spent) = HarvestRules.SpiritualPart(Data, kind, kind == "boar" && c.Rare ? "presa_pesada" : "presa_javali", g, withKi, Ki); // T08i: the Casca-de-Ferro's Presa Pesada
                 Ki -= spent;
                 AddItem(item);
                 break;
@@ -1357,6 +1360,9 @@ public partial class PlainsGame : Node2D, IMapSource
         string text = $"{first}.{age} Levam {TrackingRules.Words(sector, g)}.";
         if (g >= 1) text += $" O rastro termina a uns {Mathf.RoundToInt(at.DistanceTo(t.GlobalPosition) / 32f)} passos.";
         if (g >= 2) text += $" Pela marca: {kindName} de Nv {World.LevelOf(kindId, t.CreatureId)}.";
+        // T08i: Adepto reads the rare ones in the marks
+        if (g >= 2 && target is Rabbit { Lunar: true }) text += " Fios de pelo prateado presos na relva: um Coelho Lunar.";
+        if (g >= 2 && target is Boar { IronHide: true }) text += " Cascos fundos e riscos de cerdas duras como agulhas: um Javali Casca-de-Ferro.";
         // Adepto: a fox's trail that runs over a rabbit's says it was hunting; Mestre: and whether it got the rabbit
         if (fox && g >= 2 && target is Fox fx)
         {

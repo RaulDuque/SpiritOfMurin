@@ -1,0 +1,23 @@
+{
+  "_doc": {
+    "about": "T08i: o Coelho Lunar, a variante rara do Coelho de Campo. Lido por src/Creatures/RareVariants.cs (LunarRabbitSettings). O coelho comum continua em RabbitTuning.tres e plains_fauna.json. As cores e o brilho no desenho: src/Elements/Fauna/CoelhoArt.cs (Lunar*). Ao vivo: Inspeção → F → 0.",
+    "chance": "a chance de uma toca ter o Coelho Lunar (ficha: 1–2% por surgimento elegível; aqui 2%). Um sorteio por toca, fixo pela semente e pelo lugar; as tocas garantidas da clareira nunca têm o raro (o começo continua igual)",
+    "hear_mult / alert_mult / dash_mult": "o quanto ele é mais arisco e veloz que o comum: ouve você de mais longe (multiplica as distâncias de audição), congela menos antes de disparar (multiplica o tempo do alerta) e corre mais rápido",
+    "dusk_from / dawn_to / night_dash_mult": "ao entardecer e à noite (das dusk_from às dawn_to) ele corre ainda mais (este multiplicador por cima) e o brilho lunar fica mais forte",
+    "glow_day / glow_night": "o brilho prateado em volta dele de dia e ao entardecer/noite (0 a 1)",
+    "health": "golpes que aguenta",
+    "discover_radius / discover_xp": "a descoberta (como a do Cervo de Cristal): ao chegar a esta distância dele pela primeira vez, uma página no Livro e esta XP, uma única vez por jornada"
+  },
+  "chance": 0.02,
+  "hear_mult": 1.5,
+  "alert_mult": 0.6,
+  "dash_mult": 1.3,
+  "dusk_from": 17,
+  "dawn_to": 6,
+  "night_dash_mult": 1.15,
+  "glow_day": 0.12,
+  "glow_night": 0.45,
+  "health": 1,
+  "discover_radius": 80,
+  "discover_xp": 12
+}

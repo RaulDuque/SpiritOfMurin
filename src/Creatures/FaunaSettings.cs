@@ -21,6 +21,8 @@ public sealed class FaunaSettings
     public float TrackSpacingBoar { get; set; } = 20;
     /// <summary>T08d: px between a fox's fresh prints.</summary>
     public float TrackSpacingFox { get; set; } = 16;
+    /// <summary>T08i: the Rastreamento grade 3 sense of a rare animal nearby (<c>qi_sense</c>).</summary>
+    public QiSenseSettings QiSense { get; set; } = new();
     /// <summary>T08f: the red ! over an aggressive animal during its warning (boar, stag, wolf).</summary>
     public bool ThreatMark { get; set; } = true;
     /// <summary>T08f: px an animal is pushed back by a cut that lands (0 = none).</summary>
@@ -59,6 +61,8 @@ public sealed class FaunaSettings
     private static FaunaSettings? _current;
     /// <summary>The settings in use (read once).</summary>
     public static FaunaSettings Current => _current ??= Load();
+    /// <summary>T08i: reads the file again (the Inspeção's live edits).</summary>
+    public static FaunaSettings Reload() => _current = Load();
     /// <summary>Parses the settings.</summary>
     public static FaunaSettings Parse(string json) => JsonSerializer.Deserialize<FaunaSettings>(json, PlainsGenSettings.Json) ?? new FaunaSettings();
     /// <summary>Loads the settings (defaults when missing).</summary>

@@ -41,6 +41,7 @@ public partial class PlainsGame
             }
         }
         CheckCrystalDiscovery();
+        CheckLunarDiscovery();
     }
 
     /// <summary>T08e decision A (2026-11-30): coming near the Cervo de Cristal for the first time gives a Livro page and a little XP, once per journey.</summary>

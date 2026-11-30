@@ -66,6 +66,8 @@
   "hides": {
     "rabbit": ["pele_rasgada", "pele_comum", "pele_fina", "pele_fina"],
     "boar":   ["couro_rasgado", "couro_comum", "couro_grosso", "couro_grosso"],
+    "rabbit_lunar": ["pele_rasgada", "pelo_lunar", "pelo_lunar", "pelo_lunar"],
+    "boar_iron": ["couro_rasgado", "couro_grosso", "couro_casca_ferro", "couro_casca_ferro"],
     "viper": ["pele_cobra", "pele_cobra", "pele_cobra", "pele_cobra"],
     "fox": ["pele_raposa_rasgada", "pele_raposa", "pele_raposa_fina", "pele_raposa_fina"],
     "fox_silver": ["pele_prateada_rasgada", "pele_prateada", "pele_prateada", "pele_prateada"],

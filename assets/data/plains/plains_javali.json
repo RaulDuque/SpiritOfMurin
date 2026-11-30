@@ -1,0 +1,17 @@
+{
+  "_doc": {
+    "about": "T08i: o Javali Casca-de-Ferro, a variante rara do Javali da Mata. Lido por src/Creatures/RareVariants.cs (IronBoarSettings). O javali comum continua em BoarTuning.tres e plains_fauna.json. As placas e as cores no desenho: src/Elements/Fauna/JavaliArt.cs (Ferro*). Ao vivo: Inspeção → F → 0.",
+    "chance": "a chance de um ponto de javali ter o Casca-de-Ferro (ficha: 1–2% por surgimento elegível; aqui 2%). Um sorteio por javali, fixo pela semente e pelo lugar; o javali garantido do lamaçal perto da clareira nunca é o raro",
+    "scale": "o tamanho do desenho em relação ao javali comum",
+    "front_arc_degrees": "a frente blindada: golpes vindos de dentro deste ângulo (em volta de para onde ele olha) resvalam nas placas em QUALQUER momento, também na recuperação; pelos flancos e por trás entram. Passe para o lado depois da investida",
+    "health_mult / charge_speed_mult / contact_damage_bonus": "mais resistente, investe mais rápido e acerta mais forte que o comum",
+    "lamina_through": "true: a Lâmina (técnica) ainda atravessa a frente blindada com a fração de dano da T07"
+  },
+  "chance": 0.02,
+  "scale": 1.15,
+  "front_arc_degrees": 110,
+  "health_mult": 1.6,
+  "charge_speed_mult": 1.1,
+  "contact_damage_bonus": 1,
+  "lamina_through": true
+}

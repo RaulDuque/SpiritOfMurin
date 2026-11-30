@@ -303,18 +303,22 @@ public partial class PlainsWorld : Node2D
 
     private Node? Creature(string id, bool boar, Feature f)
     {
+        // T08i: the Coelho Lunar and the Javali Casca-de-Ferro — one fixed draw per animal; the start's guaranteed ones never are
+        bool rare = !Gen.IsForced(f.Tile) && (boar ? IronBoarSettings.IsIron(Gen.Seed, id) : LunarRabbitSettings.IsLunar(Gen.Seed, id));
         if (State.CarcassAt(id) is { } at)
         {
             var parts = PartsOf(boar).FindAll(p => !State.IsPartTaken(id, p));
             if (parts.Count == 0) return null;
-            return new Carcass { CreatureId = id, IsBoar = boar, Parts = parts, Position = at, Name = Safe(id) + "_carcass" };
+            return new Carcass { CreatureId = id, IsBoar = boar, Rare = rare, Parts = parts, Position = at, Name = Safe(id) + "_carcass" };
         }
         int level = LevelOf(boar ? "boar" : "rabbit", id);
         CreatureDef? def = null;
         Progression?.Creatures.TryGetValue(boar ? "boar" : "rabbit", out def);
+        var boarTuning = def == null ? BoarTuning : CreatureLevels.Boar(BoarTuning, def, level);
+        var rabbitTuning = def == null ? RabbitTuning : CreatureLevels.Rabbit(RabbitTuning, def, level);
         Node2D n = boar
-            ? new Boar { CreatureId = id, Level = level, Tuning = def == null ? BoarTuning : CreatureLevels.Boar(BoarTuning, def, level), Target = Player, HomeAt = f.Position, Variation = f.Variation, Position = f.Position, Name = Safe(id) }
-            : new Rabbit { CreatureId = id, Level = level, Tuning = def == null ? RabbitTuning : CreatureLevels.Rabbit(RabbitTuning, def, level), Target = Player, BurrowAt = f.Position, Variation = f.Variation, Position = f.Position + new Vector2(14, 6), Name = Safe(id) };
+            ? new Boar { CreatureId = id, Level = level, Tuning = rare ? IronBoarSettings.Current.Apply(boarTuning) : boarTuning, IronHide = rare, Target = Player, HomeAt = f.Position, Variation = f.Variation, Position = f.Position, Name = Safe(id) }
+            : new Rabbit { CreatureId = id, Level = level, Tuning = rare ? LunarRabbitSettings.Current.Apply(rabbitTuning) : rabbitTuning, Lunar = rare, Hour = Hour, Target = Player, BurrowAt = f.Position, Variation = f.Variation, Position = f.Position + new Vector2(14, 6), Name = Safe(id) };
         ((IHittable)n).Died += OnDied;
         CreatureSpawned?.Invoke(n);
         return n;
@@ -376,7 +380,7 @@ public partial class PlainsWorld : Node2D
         State.MarkDead(who.CreatureId, at);
         var node = (Node2D)who;
         bool boar = who is Boar;
-        bool rare = who is Pheasant { Rare: true } or Viper { Rare: true } or Turtle { Rare: true } or Mantis or Fox { Rare: true } or Deer { Rare: true } or Wolf { Rare: true } or Hawk { Rare: true };
+        bool rare = who is Pheasant { Rare: true } or Viper { Rare: true } or Turtle { Rare: true } or Mantis or Fox { Rare: true } or Deer { Rare: true } or Wolf { Rare: true } or Hawk { Rare: true } or Rabbit { Lunar: true } or Boar { IronHide: true };
         string kind = who is Deer deer ? deer.CarcassKind : who.Kind; // T08e: the doe, the fawn and the stag leave different parts
         var parts = PartsOf(kind, rare).FindAll(p => !State.IsPartTaken(who.CreatureId, p)); // T08b: a herb picked alive stays picked
         var carcass = new Carcass { CreatureId = who.CreatureId, IsBoar = boar, Kind = kind, Rare = rare, Parts = parts, Position = at, Name = Safe(who.CreatureId).Replace('#', '_') + "_carcass" };
