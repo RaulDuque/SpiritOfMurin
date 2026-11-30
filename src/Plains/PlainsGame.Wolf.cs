@@ -75,11 +75,13 @@ public partial class PlainsGame
     private string WolfFellText(Wolf w) =>
         Bindings.F($"{w.DisplayName} (Nv {w.Level}) abatido{(w.Rare ? "!" : ".")} [use] na carcaça: couro, carne e {(w.Rare ? "a presa sangrenta" : "as presas")}{(w.Rare ? " (o Couro Rúnico pede Esfolar Adepto, ou Iniciante com [ki])" : "")}.");
 
-    /// <summary>The decision of 2026-11-30: a cut that lands pushes the animal back a little (not one guarding, nor a shell).</summary>
+    /// <summary>The decision of 2026-11-30: a cut that lands pushes the animal back a little (a blow on a guard glances off and never comes here; never the turtle's shell).</summary>
     private void Knockback(IHittable h, Vector2 origin)
     {
         float px = FaunaSettings.Current.HitKnockbackPx;
-        if (px <= 0 || h is not CharacterBody2D body || h is IGuarded { Guarding: true } || h is Turtle) return;
+        // only a cut that landed comes here (one that met a guard glanced off before): the boar or the stag the cut itself
+        // just set warning must still be pushed, so the guard is not looked at again
+        if (px <= 0 || h is not CharacterBody2D body || h is Turtle) return;
         Vector2 away = body.GlobalPosition - origin;
         if (away.LengthSquared() < 0.01f) return;
         body.MoveAndCollide(away.Normalized() * px);
