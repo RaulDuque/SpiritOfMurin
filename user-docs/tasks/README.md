@@ -1,11 +1,11 @@
 # Tarefas do SpiritOfMurin — ponto de retomada
 
-*Atualizado em 2026-11-30, no fim da T08e. Leia isto primeiro ao voltar ao projeto, de qualquer sessão ou ferramenta.*
+*Atualizado em 2026-11-30, no fim da T08f. Leia isto primeiro ao voltar ao projeto, de qualquer sessão ou ferramenta.*
 
 **Em 1 minuto:**
-- **Em andamento:** a **[T08](T08-fauna-expandida-chefes.md)**. As sub-entregas **T08a (faisões)** e **T08b (víbora e tartaruga)** terminaram em 2026-11-28; a **T08c (gafanhoto, louva-a-deus e o Aparo)**, em 2026-11-29; a **T08d (raposa e a caça ao coelho)** e a **T08e (Bosque do Orvalho, cervos em manada e Cervo de Cristal)** foram implementadas em 2026-11-30 e os testes aguardam você.
-- **Próxima sub-entrega: T08f — Lobos em alcateia, Alfa e Alfa Carmesim.** Você pediu para seguir pelas restantes, uma de cada vez: T08f (lobos) → T08g (falcão) → T08i (raros restantes).
-- **Próximo prompt a mandar:** o da T08 (seção "Prompt pronto para executar") com `T08f`. **Testes só quando você pedir** (CLAUDE.md → "Protocolos de teste").
+- **Em andamento:** a **[T08](T08-fauna-expandida-chefes.md)**. As sub-entregas **T08a (faisões)** e **T08b (víbora e tartaruga)** terminaram em 2026-11-28; a **T08c (gafanhoto, louva-a-deus e o Aparo)**, em 2026-11-29; a **T08d (raposa e a caça ao coelho)** , a **T08e (Bosque do Orvalho, cervos em manada e Cervo de Cristal)** e a **T08f (lobos, Alfa e Alfa Carmesim na Encosta Cinzenta)** foram implementadas em 2026-11-30 e os testes aguardam você.
+- **Próxima sugerida: T09 — clima e água** (respingos, ondulação do rio, folhagem reativa; libera os patos). Alternativa: **T08g — Falcão-de-Vento** (o gafanhoto e a tartaruga já estão prontos). Depois: T08i (raros restantes).
+- **Próximo prompt a mandar:** o da T09 (arquivo da tarefa) ou o da T08 com `T08g`. **Testes só quando você pedir** (CLAUDE.md → "Protocolos de teste").
 - **O que você pode testar agora:** a seção "Pronto" abaixo. Tudo abre pelo **PainelDeTestes.exe → Jogar** (ou **Inspeção** para ver os elementos).
 - **O que depende de você:** a seção "Decisões abertas".
 
@@ -18,7 +18,7 @@ Cada tarefa tem um id estável (T01, T02…). As que têm trabalho suficiente ga
 | ✓ | ~~[T06](T06-inventario-ficha-hud.md) — bolsa, ficha, HUD, escolha de interação~~ | pronta em 2026-11-27 |
 | ✓ | ~~[T07](T07-combate-rastreamento-fauna.md) — combate, rastreamento, javali e coelho~~ | pronta em 2026-11-28 |
 | ✓ | ~~[T18](T18-equipamento-visual.md) — armas, roupas, capacetes~~ | pronta em 2026-11-28 |
-| 4 | **[T08](T08-fauna-expandida-chefes.md) — fauna nova, elites e chefes** (sub-entregas T08a–T08j; **T08a ✓ · T08b ✓ · T08c ✓ · T08d e T08e (testes pendentes) · próxima: T08f**) | Depende do vocabulário de combate da T07 |
+| 4 | **[T08](T08-fauna-expandida-chefes.md) — fauna nova, elites e chefes** (sub-entregas T08a–T08j; **T08a ✓ · T08b ✓ · T08c ✓ · T08d, T08e e T08f (testes pendentes) · próxima: T08g ou T09**) | Depende do vocabulário de combate da T07 |
 | 5 | **[T09](T09-clima-e-agua.md) — clima, lagos, peixes e patos** | Depende da T07 (avisos legíveis na chuva) |
 | 6 | **[T10](T10-escavacao-cavernas-dungeons.md) → [T11](T11-primeira-caverna.md) → [T12](T12-primeira-dungeon.md) — pá, caverna, dungeon** | Usa as ferramentas e o estado persistente da T05 |
 | 7 | **[T13](T13-reinos-cultivo-nivel10.md) — nível 10, reinos e missão de avanço** | Precisa da ficha da T06 |
@@ -44,6 +44,7 @@ Cada tarefa tem um id estável (T01, T02…). As que têm trabalho suficiente ga
 | **T08a** | **Faisões nos Campos das Tocas: bando de 3–5 de dia, sentinela que ergue o pescoço, corrida e voo para as árvores; foco no chão (nome e nível), nunca nos bandos do céu; caça com Penas e Carne de Ave; Faisão Cauda-de-Fogo raro (por bando). Também: as 10 árvores Arvores-Murim no mundo; Dez-Árvores, rochas e variantes de animais do Atlas no mapa de testes** | [t08a-faisoes](../relatorios/2026-11-28-t08a-faisoes.md) | Painel → Jogar → a noroeste da clareira, nos arbustos das tocas |
 | **T08b** | **Víbora da Grama na pedra quente do riacho: o capim mexe, enrola em S, bote curto (sair da linha escapa), volta à pedra é a abertura; veneno que drena Vida e Ki com tempo no HUD, renova até 20 s e a Raiz Amarga neutraliza (e ainda cura). Tartaruga de Riacho na margem: recolhe-se, casco fechado segura o golpe de frente, espia e abre. Víbora Jade e Musgo-Antigo (erva colhida com calma). Inspeção (F) altera a curva, o casco e os tempos e grava no JSON** | [t08b-vibora-tartaruga](../relatorios/2026-11-28-t08b-vibora-tartaruga.md) | Painel → Jogar → leste até o riacho: víbora 12 passos ao norte, tartaruga 9 ao sul |
 | **T08c** | **Gafanhoto-Lâmina no capim alto dos arbustos: dobra as patas, fixa o ponto (brilho nas lâminas), salta com a sombra no chão, o pouso acerta uma vez; quem sai da linha o vê cair de lado (a abertura); volta ao tufo. Louva-a-Deus Jade (5% dos tufos): guarda alta, dois golpes com a pausa da pata recolhida, postura baixa. O Aparo (U ou botão do meio) segura as lâminas dele. Quitina Leve e Pata Serrilhada, que vira lâmina na mão. Inspeção (F → 4 e 5) altera patas, lâminas, sombra e tempos** | [t08c-gafanhoto-louva-deus](../relatorios/2026-11-29-t08c-gafanhoto-louva-deus.md) | Painel → Jogar → noroeste da clareira, atravesse os Campos das Tocas até o tufo alto do outro lado |
+| **T08f** | **Encosta Cinzenta a noroeste (uma por mundo, gravada na jornada): ossadas, garras numa pedra e num tronco, trilha de pegadas na entrada. Alcateia de 5–9 com o Lobo Alfa, negros e cinzentos: descansam, patrulham, farejam; com Shift você observa de longe. O Alfa uiva, eles cercam em anel e fintam; um por vez se agacha com o ! vermelho e dá o bote (aparo com U); a abertura é depois do bote. Com perdas recuam, o Alfa por último. Ao entardecer caçam a manada do bosque e os machos defendem. Alfa Carmesim 1% (Couro Rúnico, Presa Sangrenta). Também: ! vermelho no javali e no cervo, empurrão no corte, ossos e Agulha de Osso, a página do Cervo de Cristal no Livro. Inspeção F → 8; alcateia no Mapa de testes. *Testes aguardam você*** | [t08f-lobos](../relatorios/2026-11-30-t08f-lobos.md) | Painel → Jogar → da fogueira para noroeste, passando os Campos das Tocas, uns 32 ladrilhos: a pedra com garras e as ossadas |
 | **T08e** | **Bosque do Orvalho ao sul da clareira (um por mundo, gravado na jornada): árvore antiga na entrada, flores de orvalho, copas espaçadas, pastagem. Manada de 7–13: cada cervo no seu ritmo (pasta, ergue a cabeça, filhote se atrasa e alcança a mãe); com Shift você chega perto; o alerta passa em onda; as fêmeas fogem pela saída mais livre do terreno real, os filhotes atrás, os machos em bloqueio, passagem e retaguarda; o macho que vai avançar raspa o casco e abaixa a galhada; investida em linha, abertura na recuperação; retirada quando o grupo está longe. Cervo de Cristal 1% por manada, Ki que sobe em fios ao entardecer se você parar. Pegadas de filhote e de macho firme; couro por grau, carne, chifre, Chifre de Cristal. Inspeção F → 7; manada no Mapa de testes. *Testes aguardam você*** | [t08e-cervos](../relatorios/2026-11-30-t08e-cervos.md) | Painel → Jogar → da fogueira, uns 15 ladrilhos ao sul (o lamaçal do javali à direita): o salgueiro sozinho com flores; a pastagem logo depois |
 | **T08d** | **Raposa Ruiva na borda dos arbustos ao amanhecer e ao entardecer: escuta, se orienta, espreita e persegue um coelho de verdade (ele a ouve e corre para a toca); freia na toca, captura em campo aberto ou foge de você em zigue-zague para um arbusto. Arbustos tremem e soltam folhas na passagem; pegadas de raposa em linha, lidas pelo Rastreamento. Pele por grau, carne, dentes, cauda; Raposa Prateada rara. Inspeção F → 6; encontro ao vivo no Mapa de testes. *Testes aguardam você*** | [t08d-raposa](../relatorios/2026-11-30-t08d-raposa.md) | Painel → Jogar → ao amanhecer, noroeste da clareira, entre os dois arbustos dos Campos das Tocas | | [como criar e editar](../relatorios/2026-11-27-como-criar-e-editar-elementos.md) | Painel → Inspeção; `/create arvore "…"` |
 
@@ -60,7 +61,7 @@ Cada tarefa tem um id estável (T01, T02…). As que têm trabalho suficiente ga
 
 As da próxima tarefa ficam em destaque. Cada prompt pergunta as suas, uma por vez, antes de implementar.
 
-- **T08 (próxima):** as decisões estão no arquivo da tarefa. **Nova da T08e:** a descoberta ao chegar perto do Cervo de Cristal (Livro + XP pequena, recomendado; só XP; só pista; nada). Também: o "!" e o empurrão sugeridos pelo prompt antigo, e os ossos do Preparo de Caça.
+- **T08 (próxima):** as decisões estão no arquivo da tarefa. As da T08e (descoberta do Cervo de Cristal, "!", empurrão, ossos) foram decididas e feitas na T08f. **Falta confirmar:** os lobos à noite (aplicada a B, mais agressivos à noite).
 - **Da T18:** quando entram o Saque do Viajante e o Corte Fluido (técnicas futuras do sabre); se a regra dos chapéus (aba nivelada, ≤ 16 px, olhos à vista) entra na bíblia de arte; separar os itens comuns e os ícones em arquivos próprios (T17).
 - **Pendências registradas no pedido 14 (item 7):**
   - **Tempos da cena final do Sênior:** pausa antes de reviver, duração da fala e da explosão. Hoje estão em `src/Vale/SeniorFinale.cs`. Ajustar depois de você jogar sem reposição de vida. Vai para a T08 (chefes).
@@ -78,6 +79,7 @@ As da próxima tarefa ficam em destaque. Cada prompt pergunta as suas, uma por v
 - [ ] **Diagonal** (0,8 da velocidade em cada eixo): está natural agora?
 - [ ] **T18 no seu monitor:** o chapéu de bambu, a túnica de viajante e o sabre no jogo; o custo de Vigor com a túnica (+10%) está bom?
 - [ ] **Salgueiro e rocha de ferro**, criados pelo `/create`: aparência aprovada? Se não, diga o que mudar.
+- [ ] **T08f no seu monitor:** dá para ver qual lobo vai dar o bote (o ! e a postura)? O Alfa se distingue à distância? O empurrão de 5 px está bom? ([prancha](../relatorios/2026-11-30-t08f-prancha-lobos.html))
 - [ ] **T08e no seu monitor:** o filhote se vê sob a copa? Dá para reconhecer o macho que vai avançar à distância? A prancha tem uma cena para isso ([prancha](../relatorios/2026-11-30-t08e-prancha-cervos.html)).
 - [ ] **T08c no seu monitor:** o brilho nas lâminas do gafanhoto e a sombra do salto se leem sem a assistência? O tempo do Aparo (0,18 s) está justo ou apertado demais?
 
@@ -86,10 +88,10 @@ As da próxima tarefa ficam em destaque. Cada prompt pergunta as suas, uma por v
 Você pediu para revisar um prompt antigo (fauna, proficiências, visual, combate, HUD) e guardar só o que fosse útil. A
 tabela completa está no [relatório da T08e](../relatorios/2026-11-30-t08e-cervos.md#revisão-do-prompt-antigo-de-fauna).
 Resumo do que **ainda falta** e onde ficou:
-- lobos e Alfa Carmesim → **T08f**; falcão → T08g; Rastreamento grau 3 (sentir o Ki de um raro) → T08i;
+- lobos e Alfa Carmesim → **feitos na T08f**; falcão → T08g; Rastreamento grau 3 (sentir o Ki de um raro) → T08i;
 - respingos nos pés e ondulação do rio → **T09** (água);
-- "!" vermelho antes do ataque fora da assistência e empurrão no animal atingido → decisão aberta na T08 (polimento);
-- ossos do Preparo de Caça (arcos, agulhas) → decisão aberta na T08;
+- "!" vermelho antes do ataque e empurrão no animal atingido → **feitos na T08f**;
+- ossos do Preparo de Caça → **feitos na T08f** (agulha agora; arcos quando houver arma de longe);
 - o resto (graus do Esfolar, Erboristeria, composição do grupo, bordas suaves, Y-Sort, barra junto ao animal, ganhos sobre a
   cabeça, "+" na ficha, seta na pegada, coelho na toca) já está no jogo.
 
@@ -110,3 +112,4 @@ Para elementos que precisam de aprovação visual antes do código (fauna nova, 
 | T08c | 2026-11-29 | ver o relatório da T08c |
 | T08d | 2026-11-30 | ver o relatório da T08d (testes pendentes) |
 | T08e | 2026-11-30 | ver o relatório da T08e (testes pendentes) |
+| T08f | 2026-11-30 | ver o relatório da T08f (testes pendentes) |

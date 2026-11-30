@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T08f — prancha dos lobos</title>
+<style>
+:root{--bg:#1b1914;--ink:#ece5d0;--dim:#a39e8c;--jade:#6fd8d2;--card:#26231c;--line:#3a3528}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+h1{font-size:20px;margin:0 0 6px} h2{font-size:18px;margin:26px 16px 6px;color:var(--jade)} h3{font-size:15px;margin:14px 16px 2px;color:var(--ink)}
+p,li{color:var(--dim);max-width:1100px} p{margin:4px 16px} ul{margin:4px 16px;padding-left:20px}
+select,input,button,textarea{background:#3a3528;color:var(--ink);border:1px solid #5a5240;padding:3px 6px;font:inherit;border-radius:4px}
+.bar{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.grid{display:flex;flex-wrap:wrap;gap:12px;padding:10px 16px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;max-width:100%}
+.pair{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.scroll{overflow:auto;max-width:100%}
+.cap{font-size:12px;color:var(--dim);text-align:center;max-width:360px;margin-top:4px}
+.cap b{color:var(--ink);font-weight:600}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;border:1px solid #000}
+.edit{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px 18px;padding:10px 16px;max-width:1100px}
+.edit label{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--dim)}
+.edit input[type=range]{width:120px}
+textarea{display:block;width:calc(100% - 32px);max-width:1100px;height:210px;margin:6px 16px;font:12px/1.4 Consolas,monospace;white-space:pre}
+code{color:#ffd166;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:6px 16px 40px;max-width:1100px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+th{color:var(--jade);font-weight:600} td{color:var(--dim)}
+.q{background:var(--card);border-left:3px solid var(--jade);margin:8px 16px;padding:8px 12px;color:var(--ink);max-width:1100px}
+.date{color:var(--dim);font-size:13px}
+</style></head><body>
+<header><h1>T08f — Lobos, o Alfa e o Alfa Carmesim — prancha</h1>
+<div class="date">2026-11-30</div>
+<div>Desenhado direto das definições de arte (<code>LoboArt.cs</code>). Testes aguardam solicitação do criador.</div>
+<div class="bar">
+<label>Lado: <select id="lado"><option value="1">olhando para a direita</option><option value="-1">para a esquerda</option></select></label>
+<label>Poses: <select id="escala"><option value="3">×3</option><option value="4" selected>×4</option><option value="6">×6</option></select></label>
+<label><input type="checkbox" id="anim" checked> animar (passo, cauda, cerco, o ! do bote)</label>
+</div></header>
+
+<h2>1. Os quatro visuais</h2>
+<p>Cada um em alerta sobre o chão da Encosta Cinzenta: à esquerda no tamanho real do jogo (×1), à direita ampliado ×6. O Alfa usa a escala <code>shape.alfa</code> (1,25), ombros pesados e o colar com pigmento ferrugem; o Alfa Carmesim é quase negro, com listras carmesim e olhos em brasa.</p>
+<div class="grid" id="visuais"></div>
+
+<h2>2. As poses de cada lobo</h2>
+<p>Todas as poses que o <code>LoboArt.Draw</code> conhece. O <b>bote anunciado</b> (agachado, orelhas para trás, pelos do dorso em pé, cauda reta) traz o <b>!</b> vermelho do <code>AmeacaArt</code>, que entra em <code>tell_seconds</code> = 0,55 s e se repete aqui em ciclo.</p>
+<h3>Lobo Negro</h3><div class="grid" id="p-negro"></div>
+<h3>Lobo Cinzento</h3><div class="grid" id="p-cinza"></div>
+<h3>Lobo Alfa</h3><div class="grid" id="p-alfa"></div>
+<h3>Alfa Carmesim</h3><div class="grid" id="p-carmesim"></div>
+
+<h2>3. Na Encosta Cinzenta</h2>
+<p>O protagonista (≈ 14 × 30 px, aproximado) no meio do cerco: quatro lobos no anel a 72 px (<code>circle_radius</code>) e o Alfa mais longe, a ≈ 94 px (<code>alpha_circle_mult</code> 1,3). À direita, um lobo agachado com o <b>!</b> vai dar o bote; à esquerda, embaixo, outro finta mais perto (≈ 26 px para dentro, <code>feint_distance</code>). Pedras (uma com marcas de garras), um pinheiro escuro e duas ossadas.</p>
+<div class="bar" style="margin:6px 16px">
+<label><input type="checkbox" id="noite"> noite</label>
+<label><input type="checkbox" id="carm"> Alfa Carmesim</label>
+</div>
+<div class="grid" id="encosta"></div>
+<div class="q">Dá para ver qual lobo vai dar o bote?</div>
+<div class="q">O Alfa se distingue dos outros à distância?</div>
+
+<h2>4. Ajustar e copiar</h2>
+<p>Mexa nos controles; tudo se redesenha. O bloco abaixo traz a linha <code>"shape"</code> para <code>assets/data/plains/plains_lobo.json</code> e as linhas de cor para colar no topo de <code>src/Elements/Fauna/LoboArt.cs</code>.</p>
+<div class="edit" id="edit"></div>
+<textarea id="out" readonly></textarea>
+
+<h2>5. Onde mexer</h2>
+<div class="tbl"><table>
+<tr><th>O quê</th><th>Onde</th></tr>
+<tr><td>Corpo, focinho, orelhas, cauda, pernas</td><td><code>plains_lobo.json</code> → <code>shape</code> (corpo, focinho, orelha, cauda, perna); desenho em <code>LoboArt.Corpo</code>, <code>LoboArt.Cabeca</code>, <code>LoboArt.Orelhas</code>, <code>LoboArt.Cauda</code>, <code>LoboArt.Pernas</code></td></tr>
+<tr><td>Pelagens (negro/carvão, cinza-prateado/branco)</td><td><code>LoboArt.Negro</code>, <code>LoboArt.Cinza</code>; a proporção entre elas em <code>plains_lobo.json</code> → <code>black_share</code></td></tr>
+<tr><td>O Alfa (tamanho, ombros, colar, cores)</td><td><code>shape.alfa</code>; <code>LoboArt.Ombros</code>; <code>LoboArt.Alfa</code>; <code>PigmentoAlfa</code></td></tr>
+<tr><td>O Alfa Carmesim</td><td><code>LoboArt.Carmesim</code> (pelagem), <code>ListraCor</code>, <code>ListraLuz</code>, <code>OlhoCarmesim</code>; onde ficam as listras em <code>LoboArt.Listras</code>; chance e força em <code>rare_*</code></td></tr>
+<tr><td>Alcateia, cerco, bote, recuo</td><td><code>plains_lobo.json</code>: <code>pack_min</code>/<code>pack_max</code>, <code>circle_radius</code>, <code>tell_seconds</code>, <code>lunge_*</code>, <code>retreat_losses</code>, <code>retreat_health</code>, <code>alpha_cover_seconds</code></td></tr>
+<tr><td>O território (Encosta Cinzenta)</td><td><code>plains_worldgen.json</code> → <code>wolf_den</code>; chão, ossadas e garras em <code>EncostaArt.cs</code> (<code>Chao</code>, <code>Ossada</code>, <code>Garras</code>)</td></tr>
+<tr><td>O ! vermelho</td><td><code>AmeacaArt.cs</code> (cores e forma); ligar/desligar em <code>plains_fauna.json</code> → <code>threat_mark</code></td></tr>
+</table></div>
+
+<script>
+// ============================================================ Godot-like helpers (MathF.Round rounds half to even; float math emulated in float32)
+const RE=v=>{const f=Math.floor(v),d=v-f;if(d>0.5)return f+1;if(d<0.5)return f;return f%2===0?f:f+1;};
+const fr=Math.fround,M=(a,b)=>fr(fr(a)*fr(b));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,posmod=(a,b)=>{const r=a%b;return r<0?r+b:r;};
+function hex(h){const n=parseInt(h.slice(1),16);return[(n>>16)/255,((n>>8)&255)/255,(n&255)/255,1];}
+const lerpC=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
+const css=c=>`rgba(${Math.round(c[0]*255)},${Math.round(c[1]*255)},${Math.round(c[2]*255)},${c[3]})`;
+class G{constructor(ctx,ox,oy){this.c=ctx;this.ox=ox;this.oy=oy;}
+ rect(x,y,w,h,col){this.c.fillStyle=css(col);this.c.fillRect(this.ox+x,this.oy+y,w,h);}
+ // a rect at fractional coordinates, rasterized like the GPU (a pixel is covered when its centre is inside)
+ frect(x,y,w,h,col){const x0=Math.ceil(x-0.5),x1=Math.ceil(x+w-0.5),y0=Math.ceil(y-0.5),y1=Math.ceil(y+h-0.5);if(x1>x0&&y1>y0)this.rect(x0,y0,x1-x0,y1-y0,col);}}
+
+// ============================================================ LoboArt (port of src/Elements/Fauna/LoboArt.cs)
+const PAL={Negro:["#2e3442","#1a1e27","#55607a","#11141a"],Cinza:["#a2a7a6","#6e7378","#e6e8e0","#3a3943"],
+ Alfa:["#4a5163","#262b36","#8a91a2","#14161c"],Carmesim:["#2a1f26","#140f13","#4a3640","#0c0809"]};
+const CO={Contorno:"#0f0d0b",Olho:"#e8ad56",PigmentoAlfa:"#8a3a2c",ListraCor:"#b4202c",ListraLuz:"#e2463a",OlhoCarmesim:"#ff5a3a",Boca:"#7a2026",Dente:"#efe2b9"};
+const K=n=>hex(CO[n]);
+const SOMBRA=[8/255,10/255,8/255,0.35],BRANCO=[1,1,1,1];
+const LISTRAS=[0.15,0.32,0.5,0.68];
+const PADRAO={corpo:16,focinho:4,orelha:4,cauda:9,perna:7,alfa:1.25};
+const FORMA=Object.assign({},PADRAO);
+function ouPadrao(){const k={};for(const n in PADRAO)k[n]=FORMA[n]>0?FORMA[n]:PADRAO[n];return k;}
+function paleta(n){const a=PAL[n];return{Pelo:hex(a[0]),Escuro:hex(a[1]),Claro:hex(a[2]),Focinho:hex(a[3])};}
+
+let LIST=[],SIDE=1,FLASH=0;
+function R(x,y,w,h,c,outline=true){if(w<=0||h<=0)return;const X=SIDE<0?-x-w:x;LIST.push([RE(X),RE(y),Math.max(1,RE(w)),Math.max(1,RE(h)),c,outline]);}
+function flush(g){const o=K("Contorno");for(const p of LIST)if(p[5])g.rect(p[0]-1,p[1]-1,p[2]+2,p[3]+2,o);
+ for(const p of LIST)g.rect(p[0],p[1],p[2],p[3],FLASH>0?lerpC(p[4],BRANCO,clamp(FLASH*3,0,0.85)):p[4]);LIST=[];}
+
+// p: {Papel:"Comum"|"Alfa", Pelagem:"Negro"|"Cinza", Fase, Lado, T, Carmesim, Aviso, Marca, Flash}
+function lobo(g,p){
+ const k=ouPadrao();LIST=[];SIDE=p.Lado<0?-1:1;FLASH=p.Flash||0;
+ const alfa=p.Papel==="Alfa",f=alfa?k.alfa:1;
+ const pal=paleta(p.Carmesim?"Carmesim":alfa?"Alfa":p.Pelagem==="Cinza"?"Cinza":"Negro");
+ const L=RE(M(k.corpo,f)),leg=RE(M(k.perna,f)),bh=alfa?6:5;
+ g.frect(-L/2-3,-1,L+6,3,SOMBRA);
+ if(p.Fase==="Morto"){morto(p,k,L,bh,pal);flush(g);return;}
+ if(p.Fase==="Deitado"){deitado(p,k,L,bh,pal,f);flush(g);return;}
+ const low=p.Fase==="Agachado"?3:(p.Fase==="Cercando"||p.Fase==="Recuando")?1:0;
+ const bob=(p.Fase==="Correndo"||p.Fase==="Recuando")?(Math.sin(p.T*16)>0?-1:0):p.Fase==="Bote"?-3:0;
+ const top=-(leg+bh)+low+bob;
+ pernas(p,L,top+bh,pal);
+ cauda(p,k,L,top,pal,f);
+ corpo(p,L,top,bh,pal);
+ if(alfa)ombros(p,L,top,pal);
+ const head=cabeca(p,k,L,top,bh,pal,f);
+ flush(g);
+ if(p.Marca&&p.Fase==="Agachado")ameaca(g,SIDE*(head[0]+2)-(SIDE<0?1:0),fr(head[1]-M(k.orelha,f)-3),p.Aviso);}
+
+function corpo(p,L,top,bh,pal){let x=-L/2;if(p.Fase==="Bote"){x-=2;L+=4;}
+ R(x,top,L,bh,pal.Pelo);
+ R(x+1,top,L-3,1,pal.Escuro,false);
+ R(x+3,top+bh-1,L-6,1,pal.Claro,false);
+ if(p.Fase==="Agachado")for(let i=0;i<4;i++)R(fr(x+M(L,0.35))+i*2,top-1,1,1,pal.Escuro); // hackles
+ if(p.Carmesim)for(const s of LISTRAS){R(fr(x+M(L,s)),top,1,bh-1,K("ListraCor"),false);R(fr(x+M(L,s))+1,top,1,2,K("ListraLuz"),false);}}
+
+function ombros(p,L,top,pal){
+ R(L/2-6,top-2,6,3,pal.Pelo);
+ R(L/2-5,top-2,4,1,p.Carmesim?K("ListraCor"):K("PigmentoAlfa"),false);
+ R(L/2-2,top+1,2,3,pal.Claro,false);}
+
+function pernas(p,L,bodyBottom,pal){
+ const fx=L/2-3,bx=-L/2+2,h=-bodyBottom;
+ const Leg=(x,dx,lift,col)=>{R(x+dx,bodyBottom,1.6,Math.max(1,h-lift-1),col);R(x+dx,-1-lift,2,1,pal.Focinho,false);};
+ switch(p.Fase){
+ case"Bote":
+  R(fx,bodyBottom,5,1.6,pal.Pelo);R(fx+4,bodyBottom+1,2,1,pal.Focinho,false);
+  R(bx-5,bodyBottom,5,1.6,pal.Pelo);R(bx-6,bodyBottom+1,2,1,pal.Focinho,false);break;
+ case"Correndo":case"Recuando":{const gather=Math.sin(p.T*16)>0;
+  if(gather){Leg(fx-2,0,2,pal.Pelo);Leg(fx-4,0,1,pal.Escuro);Leg(bx+2,0,2,pal.Pelo);Leg(bx+4,0,1,pal.Escuro);}
+  else{R(fx,bodyBottom,4,1.6,pal.Pelo);R(fx+3,bodyBottom+1,1.6,2,pal.Escuro);R(bx-4,bodyBottom,4,1.6,pal.Pelo);R(bx-5,bodyBottom+1,1.6,2,pal.Escuro);}
+  break;}
+ case"Agachado":
+  Leg(fx+1,0,0,pal.Pelo);Leg(fx-1,0,0,pal.Escuro);Leg(bx-1,0,0,pal.Pelo);Leg(bx+1,0,0,pal.Escuro);break;
+ case"Andando":case"Cercando":{const s=Math.sin(p.T*(p.Fase==="Cercando"?11:7)),a=s>0?1:-1;
+  Leg(fx,a,s>0.3?1:0,pal.Pelo);Leg(fx-2,-a,s<-0.3?1:0,pal.Escuro);Leg(bx,-a,s<-0.3?1:0,pal.Pelo);Leg(bx+2,a,s>0.3?1:0,pal.Escuro);break;}
+ default:Leg(fx,0,0,pal.Pelo);Leg(fx-2,0,0,pal.Escuro);Leg(bx,0,0,pal.Pelo);Leg(bx+2,0,0,pal.Escuro);}}
+
+function cauda(p,k,L,top,pal,f){const len=RE(M(k.cauda,f)),x=-L/2;
+ switch(p.Fase){
+ case"Recuando":R(x-1,top+2,2,M(len,0.6),pal.Escuro);return;
+ case"Alerta":case"Agachado":case"Bote":case"Correndo":case"Cercando":{const lift=p.Fase==="Alerta"?-1:0;
+  R(x-len,top+1+lift,len,3,pal.Pelo);R(x-len,top+1+lift,2,3,pal.Escuro,false);return;}
+ case"Uivando":R(x-2,top+2,2,M(len,0.8),pal.Pelo);R(x-3,fr(top+1+M(len,0.8)),3,2,pal.Escuro,false);return;
+ default:{const sway=RE(fr(Math.sin(p.T*2)*0.6));
+  R(x-2+sway,top+1,3,M(len,0.75),pal.Pelo);R(x-2+sway,fr(top+1+M(len,0.75)-2),3,2,pal.Escuro,false);return;}}}
+
+// returns the head's top-left (unmirrored) for the !
+function cabeca(p,k,L,top,bh,pal,f){
+ const hw=RE(M(4,f)),hh=RE(M(4,f)),sn=RE(M(k.focinho,f));
+ let hx=L/2-1,hy=top-2;
+ const olho=p.Carmesim?K("OlhoCarmesim"):K("Olho");
+ switch(p.Fase){
+ case"Farejando":case"Comendo":hx=L/2;hy=-hh-1;R(L/2-3,top+1,4,-top-hh,pal.Pelo);break;
+ case"Agachado":case"Cercando":hy=top+(p.Fase==="Agachado"?0:-1);hx=L/2;break;
+ case"Bote":hx=L/2+1;hy=top;break;
+ case"Alerta":hy=top-4;R(L/2-3,top-2,3,3,pal.Pelo);break;
+ case"Recuperando":hy=top-1;hx=L/2-2;break;
+ case"Uivando":{
+  hy=top-hh-sn-1;hx=L/2-2;
+  R(L/2-4,top-3,4,4,pal.Pelo);
+  R(hx,hy+sn,hw,hh,pal.Pelo);
+  R(hx+1,hy,hw-2,sn+1,pal.Pelo);R(hx+1,hy,hw-2,1,pal.Focinho,false);
+  R(hx+hw-1,hy+sn+1,1,1,olho,false);
+  orelhas(p,k,hx-1,hy+sn,pal,f,true);
+  if(p.Carmesim)R(hx,hy+sn+hh-1,hw,1,K("ListraCor"),false);
+  return[hx,hy];}}
+ R(hx,hy,hw,hh,pal.Pelo);
+ R(hx+hw,hy+hh-3,sn,2,pal.Pelo);
+ R(hx+hw+sn-1,hy+hh-3,1,1,pal.Focinho,false);
+ R(hx+hw,hy+hh-1,sn,1,(p.Fase==="Bote"||p.Fase==="Agachado")?K("Boca"):pal.Claro,false);
+ if(p.Fase==="Bote"){R(hx+hw,hy+hh,sn-1,1,pal.Pelo);R(hx+hw+1,hy+hh-1,1,1,K("Dente"),false);}
+ if(p.Fase==="Agachado")R(hx+hw+1,hy+hh-2,1,1,K("Dente"),false);
+ R(hx+hw-2,hy+1,1,1,olho,false);
+ if(p.Carmesim){R(hx+1,hy,1,hh-1,K("ListraCor"),false);R(hx+hw-2,hy+2,2,1,K("ListraCor"),false);}
+ R(hx,hy+hh-1,2,2,pal.Claro,false);
+ orelhas(p,k,hx,hy,pal,f,p.Fase==="Agachado"||p.Fase==="Recuando");
+ return[hx,hy];}
+
+function orelhas(p,k,hx,hy,pal,f,back){const eh=RE(M(k.orelha,f));
+ if(back){R(hx-2,hy,3,1,pal.Escuro);return;}
+ R(hx,hy-eh,2,eh,pal.Pelo);R(hx,hy-eh,1,1,pal.Escuro,false);
+ R(hx+2,hy-eh+1,1,eh-1,pal.Escuro);}
+
+function deitado(p,k,L,bh,pal,f){
+ const top=-bh-1,len=RE(M(k.cauda,f));
+ R(fr(-L/2-M(len,0.5)),-3,M(len,0.6),2,pal.Pelo);
+ R(-L/2,top,L,bh,pal.Pelo);R(-L/2+1,top,L-3,1,pal.Escuro,false);R(L/2-3,-2,5,1,pal.Escuro,false);
+ if(p.Carmesim)for(const s of LISTRAS)R(fr(-L/2+M(L,s)),top,1,bh-1,K("ListraCor"),false);
+ if(p.Papel==="Alfa")R(L/2-6,top-1,6,2,pal.Pelo);
+ const hw=RE(M(4,f)),sn=RE(M(k.focinho,f)),hx=L/2-1,hy=top-1;
+ R(hx,hy,hw,3,pal.Pelo);R(hx+hw,hy+1,sn,2,pal.Pelo);R(hx+hw+sn-1,hy+1,1,1,pal.Focinho,false);
+ R(hx+hw-2,hy+1,1,1,p.Carmesim?K("OlhoCarmesim"):K("Olho"),false);
+ R(hx,hy-2,2,2,pal.Pelo);}
+
+function morto(p,k,L,bh,pal){
+ R(-L/2,-bh,L,bh-1,pal.Pelo);R(-L/2+1,-2,L-2,1,pal.Claro,false);
+ if(p.Carmesim)for(const s of LISTRAS)R(fr(-L/2+M(L,s)),-bh,1,bh-2,K("ListraCor"),false);
+ R(L/2-4,0,1,3,pal.Pelo);R(L/2-2,0,1,3,pal.Escuro);R(-L/2+2,0,1,3,pal.Pelo);R(-L/2+4,0,1,3,pal.Escuro);
+ R(L/2,-bh+1,4,3,pal.Pelo);R(L/2+4,-bh+2,RE(k.focinho),2,pal.Pelo);
+ const c=RE(M(k.cauda,0.7));R(-L/2-c,-3,c,2,pal.Pelo);}
+
+// ============================================================ AmeacaArt (the red !)
+const AM={Vermelho:"#e0402e",Luz:"#ff8a6a",Contorno:"#16140f"};
+function ameaca(g,ax,ay,k){
+ const pop=k<0.15?k/0.15:1;
+ const y=ay-2*pop-Math.sin(k*Math.PI*3)*0.6;
+ const x=RE(ax-1);
+ g.rect(x-1,RE(y-9),4,7,hex(AM.Contorno));
+ g.rect(x-1,RE(y-1),4,3,hex(AM.Contorno));
+ g.rect(x,RE(y-8),2,5,hex(AM.Vermelho));
+ g.rect(x,RE(y-8),1,2,hex(AM.Luz));
+ g.rect(x,RE(y),2,1,hex(AM.Vermelho));}
+
+// ============================================================ EncostaArt (port of src/Elements/Rocks/EncostaArt.cs)
+const EN={Terra:"#4f5148",Terra2:"#5a5c52",Pedrinha:"#7d7f76",PedrinhaEscura:"#34362f",CapimSeco:"#7a7650",
+ Osso:"#e2dcc4",OssoSombra:"#a8a28a",Contorno:"#16140f",Risco:"#d9cfb2",RiscoBorda:"#2a241c"};
+const E=n=>hex(EN[n]);
+function hash(a,b,c,d){let h=(Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^Math.imul(c|0,-2048144777)^Math.imul(d|0,-1028477379))>>>0;
+ h=Math.imul(h^(h>>>13),1274126177)>>>0;return(h^(h>>>16))>>>0;}
+function encostaChao(g,h,X,Y,ts){
+ g.rect(X,Y,ts,ts,(h&3)===0?E("Terra2"):E("Terra"));
+ for(let i=0;i<5;i++){const q=(Math.imul(h>>>(i*3),2246822519|0)+i*77)>>>0;
+  g.rect(X+q%29,Y+(q>>>9)%29,2+q%2,2,(q&4)===0?E("Pedrinha"):E("PedrinhaEscura"));}
+ if(h%3===0){g.rect(X+h%24+3,Y+(h>>>6)%22+6,1,3,E("CapimSeco"));g.rect(X+h%24+5,Y+(h>>>6)%22+7,1,2,E("CapimSeco"));}}
+function chao(ctx,W,H,seed){const g=new G(ctx,0,0);for(let ty=0;ty*32<H;ty++)for(let tx=0;tx*32<W;tx++)encostaChao(g,hash(tx,ty,seed,77),tx*32,ty*32,32);}
+function ossada(g,v){const flip=(v&1)===1,s=flip?-1:1,r=(x,y,w,h,c)=>g.rect(RE(x),RE(y),w,h,E(c));
+ r(s*2-(flip?5:0),-5,5,4,"Contorno");r(s*2-(flip?4:-1),-4,3,2,"Osso");
+ r(s*2-(flip?3:-1),-3,1,1,"Contorno");
+ r(s*6-(flip?3:0),-3,3,1,"OssoSombra");
+ for(let i=0;i<3;i++){r(-7+i*3,-2+(i%2),1,3,"Osso");r(-7+i*3,1+(i%2),1,1,"OssoSombra");}
+ r(-8,-2,9,1,"OssoSombra");}
+function garras(g,v){const y0=-14-v%4;
+ for(let i=0;i<3;i++){const x=-3+i*2;for(let k=0;k<6;k++){g.rect(RE(fr(x+M(k,0.35))),RE(y0+k),1,1,E("Risco"));g.rect(RE(fr(x+1+M(k,0.35))),RE(y0+k),1,1,E("RiscoBorda"));}}}
+
+// scene props (simple, not from the game's rock/pine art)
+function pedra(g,w,h){const o=hex("#16140f");g.rect(-w/2-1,-h-1,w+2,h+2,o);g.rect(-w/2,-h,w,h,hex("#77796f"));
+ g.rect(-w/2,-h,w,2,hex("#9a9c92"));g.rect(-w/2,-3,w,3,hex("#55574e"));g.rect(w/2-3,-h+2,3,h-5,hex("#64665c"));
+ g.frect(-w/2-2,0,w+4,2,SOMBRA);}
+function pinheiro(g){const o=hex("#101612"),c1=hex("#1f3326"),c2=hex("#2a4430"),tr=hex("#3a2a1e");
+ g.frect(-12,-1,24,3,SOMBRA);g.rect(-2,-8,4,8,o);g.rect(-1,-8,2,8,tr);
+ const tiers=[[0,14,10],[-9,11,9],[-17,8,8],[-24,5,7]];
+ for(const[y,w,h]of tiers)for(let r=0;r<h;r++){const ww=Math.round(w*(r+1)/h);g.rect(-ww-1,y-8-h+r,ww*2+2,1,o);}
+ for(const[y,w,h]of tiers)for(let r=0;r<h;r++){const ww=Math.round(w*(r+1)/h)-1;if(ww>0)g.rect(-ww,y-8-h+r+1,ww*2,1,r<h/2?c2:c1);}
+ g.rect(-1,-41,2,2,o);}
+
+// ============================================================ the protagonist (an approximation, ≈ 14 × 30 px, from the T08e board)
+function protagonista(g,lado){LIST=[];SIDE=lado<0?-1:1;FLASH=0;
+ g.frect(-7,-1,14,3,SOMBRA);
+ const pele=hex("#e0b48a"),roupa=hex("#4f6f8f"),roupaE=hex("#3c566f"),calca=hex("#3a3a4a"),bota=hex("#2a1e16"),cabelo=hex("#22201c"),lamina=hex("#d8dde4"),ouro=hex("#c9a14a");
+ R(-4,-10,3,10,calca);R(1,-10,3,10,calca);R(-4,-2,3,2,bota,false);R(1,-2,4,2,bota,false);
+ R(-6,-20,2,8,roupaE);
+ R(-5,-21,10,12,roupa);R(-5,-21,1,12,roupaE,false);R(-5,-13,10,1,ouro,false);
+ R(-4,-29,8,8,pele);R(-4,-30,8,3,cabelo,false);R(-4,-28,2,4,cabelo,false);R(2,-26,1,1,hex("#16140f"),false);
+ R(4,-19,2,6,roupa);R(4,-14,2,2,pele,false);
+ R(6,-27,1,12,lamina);R(5,-15,3,1,ouro);R(6,-14,1,2,hex("#5a3a22"),false);
+ flush(g);}
+
+// ============================================================ page
+const $=id=>document.getElementById(id);
+const TELL=0.55;
+function scaled(small,big,k){big.width=small.width*k;big.height=small.height*k;}
+function blit(small,big){const g=big.getContext("2d");g.imageSmoothingEnabled=false;g.clearRect(0,0,big.width,big.height);g.drawImage(small,0,0,big.width,big.height);}
+const DRAWERS=[];
+function cellBox(parent,W,H,scales,label,draw){const box=document.createElement("div");box.className="cell";
+ const pair=document.createElement("div");pair.className="pair";const small=document.createElement("canvas");small.width=W;small.height=H;
+ const bigs=[];for(const k of scales){const wrap=document.createElement("div");wrap.className="scroll";
+  const c=k===1?small:document.createElement("canvas");if(k!==1){scaled(small,c,k);bigs.push({c,k});}wrap.appendChild(c);
+  const cap=document.createElement("div");cap.className="cap";cap.textContent=k===1?"×1 (real)":"×"+k;wrap.appendChild(cap);pair.appendChild(wrap);}
+ box.appendChild(pair);const cap=document.createElement("div");cap.className="cap";cap.innerHTML=label;box.appendChild(cap);parent.appendChild(box);
+ const d={small,bigs,draw};DRAWERS.push(d);return d;}
+
+function poseFull(p,t){return Object.assign({Lado:1,T:t,Carmesim:false,Aviso:posmod(t,TELL)/TELL,Marca:true,Flash:0},p,{T:t});}
+
+// 1. the four visuals
+const CW=72,CH=50,OX=36,OY=42;
+function loboCell(p,seed){return(ctx,t)=>{chao(ctx,CW,CH,seed);const lado=+$("lado").value;
+ lobo(new G(ctx,OX,OY),poseFull(Object.assign({Lado:lado},p),t+seed*0.37));};}
+const VISUAIS=[["<b>Lobo Negro</b> (negro/carvão)",{Papel:"Comum",Pelagem:"Negro"}],
+ ["<b>Lobo Cinzento</b> (cinza-prateado/branco)",{Papel:"Comum",Pelagem:"Cinza"}],
+ ["<b>Lobo Alfa</b> (maior, ombros e colar, pigmento ferrugem)",{Papel:"Alfa"}],
+ ["<b>Alfa Carmesim</b> (raro: listras carmesim, olhos em brasa)",{Papel:"Alfa",Carmesim:true}]];
+VISUAIS.forEach(([n,p],i)=>cellBox($("visuais"),CW,CH,[1,6],n,loboCell(Object.assign({Fase:"Alerta"},p),i+1)));
+
+// 2. the poses
+const FASES=[["Deitado","descanso (deitado)"],["Farejando","farejar"],["Andando","andando"],["Alerta","alerta"],["Uivando","uivo"],
+ ["Cercando","cerco"],["Agachado","bote anunciado (o ! vermelho)"],["Bote","bote"],["Recuperando","abertura (recuperando)"],
+ ["Recuando","recuo"],["Correndo","correndo"],["Comendo","comendo"],["Morto","morto"]];
+const GRUPOS={"p-negro":{Papel:"Comum",Pelagem:"Negro"},"p-cinza":{Papel:"Comum",Pelagem:"Cinza"},"p-alfa":{Papel:"Alfa"},"p-carmesim":{Papel:"Alfa",Carmesim:true}};
+const POSE_CELLS=[];
+for(const id in GRUPOS)FASES.forEach(([f,n],i)=>POSE_CELLS.push(cellBox($(id),CW,CH,[4],n,loboCell(Object.assign({Fase:f},GRUPOS[id]),i+3))));
+function resizePoses(){const k=+$("escala").value;for(const d of POSE_CELLS)for(const b of d.bigs){b.k=k;scaled(d.small,b.c,k);b.c.nextSibling.textContent="×"+k;}}
+
+// 3. the slope
+const BW=300,BH=250,PX=150,PY=135;
+const RING=[ // angle (deg, screen), radius, pose
+ [0,72,{Papel:"Comum",Pelagem:"Negro",Fase:"Agachado"},"bote"],
+ [72,72,{Papel:"Comum",Pelagem:"Cinza",Fase:"Cercando"}],
+ [150,46,{Papel:"Comum",Pelagem:"Negro",Fase:"Correndo"},"finta"],
+ [222,94,{Papel:"Alfa",Fase:"Cercando"},"alfa"],
+ [292,72,{Papel:"Comum",Pelagem:"Cinza",Fase:"Cercando"}]];
+const PEDRAS=[[38,62,22,17,true],[262,222,16,11,false],[30,222,12,9,false]];
+const OSSOS=[[78,176,0],[232,104,1]];
+function encosta(ctx,t){const noite=$("noite").checked,carm=$("carm").checked;
+ chao(ctx,BW,BH,31);
+ OSSOS.forEach(([x,y,v])=>ossada(new G(ctx,x,y),v));
+ const ents=[];
+ PEDRAS.forEach(([x,y,w,h,gar],i)=>ents.push({y,f:()=>{const g=new G(ctx,x,y);pedra(g,w,h);if(gar)garras(g,i);}}));
+ ents.push({y:44,f:()=>pinheiro(new G(ctx,262,44))});
+ RING.forEach(([a,r,p,tag],i)=>{const rad=a*Math.PI/180,x=Math.round(PX+Math.cos(rad)*r),y=Math.round(PY+Math.sin(rad)*r);
+  const lado=x<=PX?1:-1;
+  ents.push({y,f:()=>lobo(new G(ctx,x,y),poseFull(Object.assign({Lado:lado},p,tag==="alfa"&&carm?{Carmesim:true}:{}),t+i*0.61))});});
+ ents.push({y:PY,f:()=>protagonista(new G(ctx,PX,PY),1)});
+ ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+ if(noite){ctx.globalCompositeOperation="multiply";ctx.fillStyle="#46568e";ctx.fillRect(0,0,BW,BH);ctx.globalCompositeOperation="source-over";ctx.fillStyle="rgba(6,10,30,0.22)";ctx.fillRect(0,0,BW,BH);}}
+cellBox($("encosta"),BW,BH,[1,3],"O protagonista no meio; à direita o lobo agachado com o <b>!</b> (bote anunciado); embaixo à esquerda um lobo fintando, mais perto; em cima à esquerda o <b>Alfa</b>, mais longe. A pedra de cima à esquerda tem as marcas de garras; duas ossadas no chão.",encosta);
+
+// 4. the controls
+const NUM=[["corpo","corpo",10,24,1],["focinho","focinho",2,8,1],["orelha","orelha",2,7,1],["cauda","cauda",4,14,1],["perna","perna",4,11,1],["alfa","alfa (escala)",1,1.6,0.01]];
+for(const[key,label,min,max,step]of NUM){const l=document.createElement("label");
+ l.innerHTML=`${label} <span><input type="range" min="${min}" max="${max}" step="${step}" value="${FORMA[key]}"> <b>${FORMA[key]}</b></span>`;
+ const inp=l.querySelector("input"),b=l.querySelector("b");inp.oninput=()=>{FORMA[key]=+inp.value;b.textContent=inp.value;redraw();};$("edit").appendChild(l);}
+const NOMES=["Pelo","Escuro","Claro"];
+for(const pn of["Negro","Cinza","Alfa","Carmesim"])NOMES.forEach((nm,i)=>{const l=document.createElement("label");
+ l.innerHTML=`${pn} · ${nm} <input type="color" value="${PAL[pn][i]}">`;const inp=l.querySelector("input");inp.oninput=()=>{PAL[pn][i]=inp.value;redraw();};$("edit").appendChild(l);});
+for(const key of["ListraCor","OlhoCarmesim"]){const l=document.createElement("label");
+ l.innerHTML=`${key} <input type="color" value="${CO[key]}">`;const inp=l.querySelector("input");inp.oninput=()=>{CO[key]=inp.value;redraw();};$("edit").appendChild(l);}
+
+function saida(){const s=FORMA,n=v=>String(+(+v).toFixed(2)),pal=k=>`    public static readonly Paleta ${k} = new(${PAL[k].map(c=>`new("${c}")`).join(", ")});`;
+ $("out").value=`// assets/data/plains/plains_lobo.json\n"shape": { "corpo": ${n(s.corpo)}, "focinho": ${n(s.focinho)}, "orelha": ${n(s.orelha)}, "cauda": ${n(s.cauda)}, "perna": ${n(s.perna)}, "alfa": ${n(s.alfa)} }\n\n`+
+ `// src/Elements/Fauna/LoboArt.cs, no topo:\n`+["Negro","Cinza","Alfa","Carmesim"].map(pal).join("\n")+"\n"+
+ `    public static readonly Color Contorno = new("${CO.Contorno}"), Olho = new("${CO.Olho}"), PigmentoAlfa = new("${CO.PigmentoAlfa}"),\n`+
+ `        ListraCor = new("${CO.ListraCor}"), ListraLuz = new("${CO.ListraLuz}"), OlhoCarmesim = new("${CO.OlhoCarmesim}"), Boca = new("${CO.Boca}"), Dente = new("${CO.Dente}"),\n`+
+ `        SombraCor = new(8 / 255f, 10 / 255f, 8 / 255f, 0.35f);`;}
+
+// the loop
+function drawAll(t){for(const d of DRAWERS){const ctx=d.small.getContext("2d");ctx.clearRect(0,0,d.small.width,d.small.height);d.draw(ctx,t);for(const b of d.bigs)blit(d.small,b.c);}}
+const now=()=>$("anim").checked?performance.now()/1000:0.2;
+function redraw(){drawAll(now());saida();}
+let raf=0;function loop(){drawAll(now());if($("anim").checked)raf=requestAnimationFrame(loop);}
+$("anim").onchange=()=>{cancelAnimationFrame(raf);loop();};
+$("lado").onchange=$("noite").onchange=$("carm").onchange=redraw;
+$("escala").onchange=()=>{resizePoses();redraw();};
+resizePoses();saida();loop();
+</script></body></html>

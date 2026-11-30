@@ -1,6 +1,6 @@
 # T08 — Fauna expandida, inimigos humanos, elites e chefes
 
-**Estado:** em andamento — **T08a pronta (2026-11-28)**, relatório [2026-11-28-t08a-faisoes](../relatorios/2026-11-28-t08a-faisoes.md), decisões em `design/gdd/fauna-faisao.md` · **T08b pronta (2026-11-28)**, relatório [2026-11-28-t08b-vibora-tartaruga](../relatorios/2026-11-28-t08b-vibora-tartaruga.md), decisões em `design/gdd/fauna-vibora-tartaruga.md` · **T08c pronta (2026-11-29)**, relatório [2026-11-29-t08c-gafanhoto-louva-deus](../relatorios/2026-11-29-t08c-gafanhoto-louva-deus.md), decisões em `design/gdd/fauna-gafanhoto-louva.md` · **T08d implementada (2026-11-30)**, relatório [2026-11-30-t08d-raposa](../relatorios/2026-11-30-t08d-raposa.md), decisões em `design/gdd/fauna-raposa.md` (testes aguardam o criador) · **T08e implementada (2026-11-30)**, relatório [2026-11-30-t08e-cervos](../relatorios/2026-11-30-t08e-cervos.md), decisões em `design/gdd/fauna-cervo.md` (testes aguardam o criador) · **Próxima: T08f** (lobos em alcateia, Alfa e Alfa Carmesim). O criador pediu (2026-11-28) para seguir pelas sub-entregas restantes, uma de cada vez: T08c → T08d → T08e → T08f → T08g → T08i (T08h espera a T09; T08j espera a T14) · **Frente:** B (parte 2) · **Depende de:** T07 (e T09 para patos e tartarugas de lago) · **Origem:** pedido 14 item 6.B (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`), `user-docs/futuro-do game/minahvisao.md`, `gpt.md` e `opiniao-claude.md`
+**Estado:** em andamento — **T08a pronta (2026-11-28)**, relatório [2026-11-28-t08a-faisoes](../relatorios/2026-11-28-t08a-faisoes.md), decisões em `design/gdd/fauna-faisao.md` · **T08b pronta (2026-11-28)**, relatório [2026-11-28-t08b-vibora-tartaruga](../relatorios/2026-11-28-t08b-vibora-tartaruga.md), decisões em `design/gdd/fauna-vibora-tartaruga.md` · **T08c pronta (2026-11-29)**, relatório [2026-11-29-t08c-gafanhoto-louva-deus](../relatorios/2026-11-29-t08c-gafanhoto-louva-deus.md), decisões em `design/gdd/fauna-gafanhoto-louva.md` · **T08d implementada (2026-11-30)**, relatório [2026-11-30-t08d-raposa](../relatorios/2026-11-30-t08d-raposa.md), decisões em `design/gdd/fauna-raposa.md` (testes aguardam o criador) · **T08e implementada (2026-11-30)**, relatório [2026-11-30-t08e-cervos](../relatorios/2026-11-30-t08e-cervos.md), decisões em `design/gdd/fauna-cervo.md` (testes aguardam o criador) · **T08f implementada (2026-11-30)**, relatório [2026-11-30-t08f-lobos](../relatorios/2026-11-30-t08f-lobos.md), decisões em `design/gdd/fauna-lobo.md` (testes aguardam o criador) · **Próxima sugerida: T09** (água e folhagem reativas) ou **T08g** (falcão). O criador pediu (2026-11-28) para seguir pelas sub-entregas restantes, uma de cada vez: T08c → T08d → T08e → T08f → T08g → T08i (T08h espera a T09; T08j espera a T14) · **Frente:** B (parte 2) · **Depende de:** T07 (e T09 para patos e tartarugas de lago) · **Origem:** pedido 14 item 6.B (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`), `user-docs/futuro-do game/minahvisao.md`, `gpt.md` e `opiniao-claude.md`
 
 > As fichas abaixo são **ideias do criador e das conversas registradas em `user-docs/futuro-do game/`**, copiadas para não se perderem. Não são decisões fechadas: números, horários e níveis são propostas iniciais. O que for decidido vai para um GDD em `design/gdd/` e passa a ser a fonte única.
 
@@ -34,7 +34,7 @@ Fichas por espécie (abaixo), o sistema comum que elas exigem e a ordem de entre
 
 Formato: **Habitat · Horário · Reação ao jogador · Com outras espécies · Movimento · Sinal de ataque/fuga · Abertura · Materiais · Raridade/variante · Nível sugerido**.
 
-**Lobos da Planície (alcateia de 5–9, adultos e filhotes) e Alfa**
+**Lobos da Planície (alcateia de 5–9, adultos e filhotes) e Alfa** — *feitos na T08f; decisões em `design/gdd/fauna-lobo.md` (Encosta Cinzenta uma por mundo; Alfa Carmesim 1% por alcateia; noite: B aplicada; caçam a manada ao entardecer)*
 - Habitat: Espinhaço dos Lobos — árvores arranhadas, trilha acima do capim; uivos que se respondem.
 - Horário: mais ativos ao entardecer e à noite.
 - Jogador: caçam em grupo; um vem pela frente, outro circula. No começo da área, só um morde por vez. O Alfa muda o ritmo com um uivo e é o último a recuar.
@@ -137,7 +137,7 @@ Formato: **Habitat · Horário · Reação ao jogador · Com outras espécies ·
 | ~~T08c~~ ✓ | ~~Gafanhoto-Lâmina e Louva-a-Deus Jade (treino de aparo)~~ — pronta em 2026-11-29 (`design/gdd/fauna-gafanhoto-louva.md`) | T07 |
 | ~~T08d~~ ✓ | ~~Raposa + percepção predador → presa (raposa e coelho)~~ — implementada em 2026-11-30, testes aguardam o criador (`design/gdd/fauna-raposa.md`) | T08a |
 | ~~T08e~~ ✓ | ~~Cervos em manada com defensores; Cervo de Cristal; Bosque do Orvalho~~ — implementada em 2026-11-30, testes aguardam o criador (`design/gdd/fauna-cervo.md`) | T08d |
-| **T08f** ← próxima | Lobos em alcateia, Alfa e Alfa Carmesim; Espinhaço dos Lobos. **Ligação com os cervos (registrada na T08e):** a alcateia caça a manada do Bosque do Orvalho, de preferência os filhotes e os atrasados; os machos defensores (`DeerHerdBrain`: postos bloqueio/passagem/retaguarda) devem tratar o lobo como tratam o jogador (um alerta de predador que dispara a retirada e a defesa); uma carcaça de cervo deixada por lobos não dá XP ao jogador, como a do coelho pego pela raposa | T08e |
+| ~~T08f~~ ✓ | ~~Lobos em alcateia, Alfa e Alfa Carmesim; Espinhaço dos Lobos. **Ligação com os cervos (registrada na T08e):** a alcateia caça a manada do Bosque do Orvalho, de preferência os filhotes e os atrasados; os machos defensores (`DeerHerdBrain`: postos bloqueio/passagem/retaguarda) devem tratar o lobo como tratam o jogador (um alerta de predador que dispara a retirada e a defesa); uma carcaça de cervo deixada por lobos não dá XP ao jogador, como a do coelho pego pela raposa~~ — implementada em 2026-11-30, testes aguardam o criador (`design/gdd/fauna-lobo.md`) | T08e |
 | T08g | Falcão-de-Vento e Asas-de-Nuvem | T08a, T08d |
 | T08h | Patos | T09 (lagos) |
 | T08i | Variantes raras restantes (Coelho Lunar, Casca-de-Ferro) e Rastreamento grau 3 | T08e |
@@ -157,13 +157,13 @@ Formato: **Habitat · Horário · Reação ao jogador · Com outras espécies ·
    e o jogador; derrotados podem dar Dentes de Lobo e, esfolados, Pele de Lobo. Os desenhos (5 lobos) estão no pacote Atlas
    (`src/Elements/Atlas/`), só no mapa de testes por enquanto.
 2. ~~**Raposa**~~ — decidido (2026-11-30): Pele (qualidade pelo grau do Esfolar), Carne, Dentes e Cauda; Raposa Prateada 5% por indivíduo. **Pato:** materiais e variante rara ainda abertos (T08h).
-3. **Lobos à noite:** a alcateia só existe à noite (A), fica mais agressiva à noite (B, recomendado) ou ignora o horário (C)?
+3. **Lobos à noite:** a alcateia só existe à noite (A), fica mais agressiva à noite (B, recomendado) ou ignora o horário (C)? — *aplicada a B na T08f (`plains_lobo.json` → `night_*`); confirme ou troque*
 4. ~~**Veneno:** drena Vida (A), Ki (B) ou ambos (C)?~~ — **decidido (2026-11-28): C, Vida e Ki** (o Ki também para de se recuperar enquanto dura; nunca baixa a Vida abaixo de 1). Prancha da víbora e da tartaruga aprovada; erva da Musgo-Antigo colhida com calma, como na prancha (`design/gdd/fauna-vibora-tartaruga.md`).
 5. **Primeiro inimigo humano da Planície:** discípulo errante com lança (A, recomendado), bandido de estrada (B) ou caçador furtivo (C)?
 6. **Chefe da área:** o Alfa Carmesim é o chefe (raro, opcional) ou existe um chefe garantido separado?
-7. **Descoberta do Cervo de Cristal (T08e):** ao chegar perto do raro, registro no Livro + XP pequena, uma vez (A, recomendado), só a XP (B), só uma pista no mapa (C) ou nada (D)?
-8. **Polimento sugerido pelo prompt antigo (2026-11-30):** um "!" vermelho sobre o animal antes do ataque também fora do modo de assistência, e um empurrão curto no animal atingido. Entram (e em qual tarefa)?
-9. **Ossos no Preparo de Caça** (para arcos curtos e agulhas, prompt antigo): entram quando houver arco/agulha (T15?) ou antes?
+7. ~~**Descoberta do Cervo de Cristal (T08e)**~~ — decidido (2026-11-30): **A**, página no Livro + 15 XP, uma vez (feito na T08f).
+8. ~~**"!" vermelho e empurrão**~~ — decidido (2026-11-30): os dois entraram na T08f (`plains_fauna.json` → `threat_mark`, `hit_knockback_px`).
+9. ~~**Ossos no Preparo de Caça**~~ — decidido (2026-11-30): entraram na T08f (Ossos de javali, cervos e lobos a partir do Preparo Iniciante; Agulha de Osso; arcos curtos quando houver arma de longe).
 
 ## Critérios de aceite (jogáveis e testáveis)
 
