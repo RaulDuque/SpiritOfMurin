@@ -23,6 +23,10 @@ public partial class Boar : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
     public int Variation { get; set; }
     /// <summary>The behaviour.</summary>
     public BoarBrain Brain { get; private set; } = null!;
+    /// <summary>T08i: true for the Javali Casca-de-Ferro (an armoured front: blows from the front glance off at any moment).</summary>
+    public bool IronHide { get; set; }
+    /// <summary>The name in the focus line.</summary>
+    public string DisplayName => IronHide ? "Javali Casca-de-Ferro" : "Javali da Mata";
     /// <inheritdoc />
     public float BodyRadius => Tuning.BodyRadius;
     /// <inheritdoc />
@@ -95,7 +99,7 @@ public partial class Boar : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
     public bool BreakGuard(float seconds) { bool b = Brain.Break(seconds); if (b) _spark = 0.3f; return b; }
 
     /// <inheritdoc />
-    public HitResult ReceiveHit(float damage) => Hit(damage, false, Vector2.Zero);
+    public HitResult ReceiveHit(float damage) => Hit(damage, false, IronHide && Target != null ? Target.GlobalPosition : Vector2.Zero); // T08i: the armoured front judges a Ki shot by where you stand
 
     /// <summary>A hit from <paramref name="from"/> (world): the glance streak faces it.</summary>
     public HitResult ReceiveHitFrom(float damage, Vector2 from) => Hit(damage, false, from);
@@ -104,10 +108,21 @@ public partial class Boar : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
     /// A hit that goes through the hide even during the warning and the charge (the weakened Lâmina, T07 decision B):
     /// the damage lands and the boar keeps charging.
     /// </summary>
-    public HitResult ReceiveHitThrough(float damage) => Hit(damage, true, Vector2.Zero);
+    public HitResult ReceiveHitThrough(float damage) => Hit(damage, true, IronHide && Target != null ? Target.GlobalPosition : Vector2.Zero);
 
     private HitResult Hit(float damage, bool through, Vector2 from)
     {
+        // T08i: the Casca-de-Ferro's armoured front — a blow from within front_arc_degrees of where it faces glances off the
+        // plates at any moment (also in the recovery); from the flanks and behind it lands. The Lâmina may still go through.
+        if (IronHide && Brain.State != BoarState.Dead && from != Vector2.Zero && (!through || !IronBoarSettings.Current.LaminaThrough))
+        {
+            Vector2 to = from - GlobalPosition;
+            if (to.LengthSquared() > 0.01f && Mathf.Abs(Mathf.RadToDeg(Brain.Facing.AngleTo(to))) <= IronBoarSettings.Current.FrontArcDegrees / 2)
+            {
+                _spark = 0.2f; GlanceFrom = to; Deflected?.Invoke(this);
+                return HitResult.Deflected;
+            }
+        }
         var r = Brain.TakeHit(damage, through);
         if (r == HitResult.Killed) Died?.Invoke(this, GlobalPosition);
         else if (r == HitResult.Damaged) { _hitFlash = 0.2f; _flinch = FaunaSettings.Current.BoarFlinchSeconds; }

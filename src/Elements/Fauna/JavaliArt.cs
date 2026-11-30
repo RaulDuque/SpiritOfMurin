@@ -12,6 +12,9 @@ namespace SpiritOfMurin.Elements;
 /// the strip in <see cref="Strip"/> (on/short/off in Esc → Modo de assistência); the glance in <see cref="Glance"/>.
 /// Times and sizes of the flinch are in <c>assets/data/plains/plains_fauna.json</c>; the behaviour is
 /// <c>src/Creatures/BoarBrain.cs</c> and its numbers <c>assets/data/plains/BoarTuning.tres</c>.
+/// T08i, the <b>Javali Casca-de-Ferro</b>: the colours <c>Ferro*</c> below, the plates and bristles in <see cref="Placas"/>
+/// (where they sit: <see cref="FerroPlacas"/>), the longer tusk in the head; its size, armoured front and charge in
+/// <c>assets/data/plains/plains_javali.json</c>.
 /// </summary>
 public static class JavaliArt
 {
@@ -19,6 +22,13 @@ public static class JavaliArt
     public static readonly Color Fur = new("#4a3a2c"), FurHi = new("#6b5640"), Dark = new("#2c2219"), Snout = new("#8a6a58"), Tusk = new("#e6dcc0"),
         Eye = new("#c9a14a"), EyeAngry = new("#d05030"), DustC = new("#8f7a58"), Mark = new("#33271b"), Outline = new("#16140f"),
         Shadow = new(8 / 255f, 10 / 255f, 8 / 255f, 0.38f), Daze = new("#e6dcc0"), StripEdge = new(0.82f, 0.59f, 0.31f, 0.9f), StripFill = new(0.69f, 0.44f, 0.23f, 0.14f);
+
+    /// <summary>T08i, the Javali Casca-de-Ferro: near-black fur, its grey-metal light, the dark, the plates on the back, their shine, the needle bristles, the long tusk.</summary>
+    public static readonly Color FerroFur = new("#2b2826"), FerroFurHi = new("#545860"), FerroDark = new("#151316"), FerroPlaca = new("#7e848c"),
+        FerroBrilho = new("#c4cad2"), FerroCerda = new("#0e0d0f"), FerroPresa = new("#f2ead4");
+
+    /// <summary>T08i: where the Casca-de-Ferro's plates sit along the back (px from the rump, the body's local x from −12 to 12) and their width.</summary>
+    public static readonly (float X, float W)[] FerroPlacas = { (-10, 4), (-5, 5), (0, 5), (5, 4) };
 
     private static void R(CanvasItem c, float x, float y, float w, float h, Color col) => c.DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(y), w, h), col);
 
@@ -31,7 +41,9 @@ public static class JavaliArt
         // fixed direction: scuffed marks on the ground along the line it is about to run
         if (b.Brain.DirectionLocked)
             for (int i = 1; i <= 4; i++) { Vector2 m = b.Brain.Facing * (14 + i * 12); R(b, m.X - 1, m.Y - 1, 3, 2, new Color(Mark, 0.8f - i * 0.15f)); }
+        if (b.IronHide) b.DrawSetTransform(Vector2.Zero, 0, Vector2.One * IronBoarSettings.Current.Scale); // T08i: bigger (the strip above keeps the real size)
         Body(b, st);
+        if (b.IronHide) b.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
     }
 
     /// <summary>
@@ -82,22 +94,26 @@ public static class JavaliArt
         }
         else
         {
-            R(b, fx - 9 * s - 1 + (s < 0 ? -2 : 0) - scrape * s, -5, 3, 5, Dark); R(b, fx - 5 * s - 1, -5, 3, 5, Dark);
-            R(b, fx + 5 * s - 1, -5 - bob, 3, 5, Dark); R(b, fx + 9 * s - 1 + (s < 0 ? -2 : 0), -5, 3, 5, Dark);
+            bool iron = b.IronHide; // T08i: the Casca-de-Ferro's colours
+            Color fur = iron ? FerroFur : Fur, furHi = iron ? FerroFurHi : FurHi, dark = iron ? FerroDark : Dark;
+            R(b, fx - 9 * s - 1 + (s < 0 ? -2 : 0) - scrape * s, -5, 3, 5, dark); R(b, fx - 5 * s - 1, -5, 3, 5, dark);
+            R(b, fx + 5 * s - 1, -5 - bob, 3, 5, dark); R(b, fx + 9 * s - 1 + (s < 0 ? -2 : 0), -5, 3, 5, dark);
             for (int pass = 0; pass < 2; pass++)
                 for (int i = 0; i < 24; i++)
                 {
                     float x = -12 + i, h = 9 + Mathf.Min(i, 16) * 0.25f - fy;
                     float bx = fx + (s > 0 ? x : -x - 1), top = -5 - h + bob;
                     if (pass == 0) R(b, bx - 1, top - 1, 3, h + 2, Outline);
-                    else { R(b, bx, top, 1, h, Fur); R(b, bx, top, 1, 2, i % 3 == 0 ? Dark : FurHi); }
+                    else { R(b, bx, top, 1, h, fur); R(b, bx, top, 1, 2, i % 3 == 0 ? dark : furHi); }
                 }
-            R(b, hx - 1, hy - 1, 10, 9, Outline); R(b, hx, hy, 8, 7, Fur);
+            if (iron) Placas(b, s, fx, bob, fy);
+            R(b, hx - 1, hy - 1, 10, 9, Outline); R(b, hx, hy, 8, 7, fur);
             float sx = s > 0 ? hx + 7 : hx - 3;
             R(b, sx - 1, hy + 2, 6, 5, Outline); R(b, sx, hy + 3, 4, 3, Snout);
             R(b, sx + 1, hy + 1, 2, 3, Tusk);
+            if (iron) { R(b, sx + (s > 0 ? 2 : -1), hy - 1, 2, 3, FerroPresa); R(b, sx + (s > 0 ? 3 : -2), hy - 2, 1, 2, FerroPresa); } // the longer tusk
             R(b, s > 0 ? hx + 4 : hx + 2, hy + 2, 2, 1, warn || charge ? EyeAngry : Eye);
-            R(b, s > 0 ? hx + 1 : hx + 5, hy - 2, 2, 2, Dark); // ear
+            R(b, s > 0 ? hx + 1 : hx + 5, hy - 2, 2, 2, dark); // ear
         }
         Dust(b, st, s, t);
         if (dazed)
@@ -108,6 +124,24 @@ public static class JavaliArt
             }
         if (b.HitFlash > 0) R(b, fx - 12, -18, 24, 13, new Color(1, 1, 1, b.HitFlash * 3));
         if (b.Spark > 0) Glance(b, hx, hy);
+    }
+
+    /// <summary>
+    /// T08i: the Casca-de-Ferro's back — grey metal plates with a bright edge, and dark needle bristles standing between them
+    /// (<see cref="FerroPlacas"/>; the colours <c>Ferro*</c>).
+    /// </summary>
+    public static void Placas(Boar b, int s, float fx, float bob, float fy)
+    {
+        foreach (var (x, w) in FerroPlacas)
+        {
+            float px = fx + (s > 0 ? x : -x - w), top = -5 - (9 + Mathf.Min(x + 12, 16) * 0.25f - fy) + bob;
+            R(b, px - 1, top - 2, w + 2, 4, Outline); R(b, px, top - 1, w, 2, FerroPlaca); R(b, px, top - 1, w, 1, FerroBrilho);
+        }
+        for (int i = 0; i < 6; i++)
+        {
+            float x = -11 + i * 4, px = fx + (s > 0 ? x : -x - 1), top = -5 - (9 + Mathf.Min(x + 12, 16) * 0.25f - fy) + bob;
+            R(b, px, top - 4, 1, 3, FerroCerda);
+        }
     }
 
     /// <summary>The dust of the scraping hoof (warning) and behind the charge.</summary>

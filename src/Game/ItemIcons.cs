@@ -56,6 +56,13 @@ public static class ItemIcons
                     R(-2, -1, 4, 4, "#f0e2c8"); if (torn) { R(-3, -4, 1, 2, "#2a2118"); R(2, 2, 2, 1, "#2a2118"); }
                     break;
                 }
+            case "pelo_lunar": // T08i: a tuft of silver-white fur with a glint
+                O(-5, -4, 10, 8); R(-5, -3, 10, 6, "#c9d2dc"); R(-4, -4, 6, 2, "#eef3f8"); R(-2, 0, 5, 2, "#ffffff"); R(3, -4, 1, 1, "#cfe6ff"); R(-4, 2, 2, 1, "#9aa6b4"); break;
+            case "couro_casca_ferro": // T08i: a near-black hide with grey-metal plates
+                O(-6, -4, 12, 9); R(-5, -4, 10, 9, "#2b2826"); R(-6, -3, 1, 2, "#151316"); R(5, -3, 1, 2, "#151316"); R(-6, 3, 1, 2, "#151316"); R(5, 3, 1, 2, "#151316");
+                R(-4, -3, 3, 2, "#7e848c"); R(0, -3, 3, 2, "#7e848c"); R(-2, 0, 3, 2, "#7e848c"); R(-4, -3, 3, 1, "#c4cad2"); R(0, -3, 3, 1, "#c4cad2"); break;
+            case "presa_pesada": // T08i: a long, dense, almost metallic tusk
+                O(-5, -5, 10, 10); R(-4, 2, 3, 3, "#8a7a6a"); R(-2, 0, 2, 3, "#f2ead4"); R(0, -2, 2, 3, "#f2ead4"); R(2, -4, 2, 3, "#e0d8c4"); R(3, -5, 1, 1, "#c4cad2"); R(-1, 1, 1, 1, "#c4cad2"); break;
             case "penas_voo": // T08g: two long flight feathers, barred
                 O(-5, -5, 10, 10); R(-4, 3, 8, 1, "#3a2a1e"); R(-3, -5, 2, 8, "#6b4a32"); R(-2, -4, 1, 6, "#c8b490"); R(1, -4, 2, 7, "#5a3e2a"); R(2, -3, 1, 5, "#c8b490"); R(-3, -2, 2, 1, "#2e2018"); R(1, 0, 2, 1, "#2e2018"); break;
             case "pluma_leve": // T08g: a white-blue plume with a breath of wind

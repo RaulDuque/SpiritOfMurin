@@ -49,6 +49,14 @@ public partial class Rabbit : CharacterBody2D, IHittable
     public int Variation { get; set; }
     /// <summary>The behaviour.</summary>
     public RabbitBrain Brain { get; private set; } = null!;
+    /// <summary>T08i: true for the Coelho Lunar (warier, faster, a moon glow; its tuning comes already changed).</summary>
+    public bool Lunar { get; set; }
+    /// <summary>T08i: the hour (0-24) for the Coelho Lunar's dusk and night; null = day.</summary>
+    public Func<float>? Hour { get; set; }
+    /// <summary>T08i: the Coelho Lunar's glow now (0 … 1).</summary>
+    public float Glow => !Lunar ? 0 : LunarRabbitSettings.Current.Night(Hour?.Invoke() ?? 12) ? LunarRabbitSettings.Current.GlowNight : LunarRabbitSettings.Current.GlowDay;
+    /// <summary>The name in the focus line.</summary>
+    public string DisplayName => Lunar ? "Coelho Lunar" : "Coelho de Campo";
     /// <inheritdoc />
     public float BodyRadius => Tuning.BodyRadius;
     /// <inheritdoc />
@@ -115,6 +123,7 @@ public partial class Rabbit : CharacterBody2D, IHittable
             if (k < best) { best = k; threat = f.GlobalPosition; hear = r; }
         }
         Velocity = Brain.Update(dt, GlobalPosition, threat, hear);
+        if (Lunar && Brain.State is RabbitState.Dash1 or RabbitState.Dash2 && LunarRabbitSettings.Current.Night(Hour?.Invoke() ?? 12)) Velocity *= LunarRabbitSettings.Current.NightDashMult; // T08i: faster at dusk and night
         MoveAndSlide();
         // into the burrow: a short dive instead of vanishing (T07)
         if (_wasVisible && !Brain.Visible && Brain.State == RabbitState.Hidden) { _dive = FaunaSettings.Current.RabbitDiveSeconds; Dived = true; }
