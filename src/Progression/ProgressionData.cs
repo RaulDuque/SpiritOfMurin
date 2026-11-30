@@ -166,6 +166,8 @@ public sealed class ProgressionData
     public Dictionary<string, CreatureDef> Creatures { get; set; } = new();
     /// <summary>Secondary material by source (rabbit, boar: item id; herb, flint: "extra" = one more of the same).</summary>
     public Dictionary<string, string> Secondary { get; set; } = new();
+    /// <summary>T08f (decision of 2026-11-30): bones from the bigger carcasses, with the meat, from a Preparo de Caça grade.</summary>
+    public BoneRule Bones { get; set; } = new();
 
     /// <summary>Parses the data from JSON text.</summary>
     public static ProgressionData Parse(string json) => JsonSerializer.Deserialize<ProgressionData>(json, PlainsGenSettings.Json) ?? new ProgressionData();
@@ -178,4 +180,18 @@ public sealed class ProgressionData
 
     /// <summary>Name of a grade (0-3).</summary>
     public string GradeName(int g) => GradeNames[System.Math.Clamp(g, 0, GradeNames.Length - 1)];
+}
+
+
+/// <summary>T08f: the bones of the Preparo de Caça (<c>plains_progression.json</c> → <c>bones</c>).</summary>
+public sealed class BoneRule
+{
+    /// <summary>The Preparo de Caça grade from which the bones come off whole.</summary>
+    public int MinGrade { get; set; } = 1;
+    /// <summary>The item.</summary>
+    public string Item { get; set; } = "ossos";
+    /// <summary>How many.</summary>
+    public int Count { get; set; } = 1;
+    /// <summary>The carcass kinds that give bones.</summary>
+    public List<string> Kinds { get; set; } = new();
 }

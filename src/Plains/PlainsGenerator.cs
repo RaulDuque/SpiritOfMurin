@@ -11,7 +11,7 @@ public enum TileKind { Grass, Bank, Water, Ford, BushGrass, Mud }
 public enum Habitat { Grass, Bank, Water, Bushes, Mud }
 
 /// <summary>The kinds of generated objects.</summary>
-public enum FeatureKind { Flint, Branch, Pine, Boulder, Bush, Burrow, Rooted, Herb, Root, Boar, Track, Campfire, MeditationMat, CoinPouch, Bamboo, Bundle, PheasantFlock, ViperStone, Turtle, Grasshopper, Fox, AncientTree, DewFlowers, DeerHerd }
+public enum FeatureKind { Flint, Branch, Pine, Boulder, Bush, Burrow, Rooted, Herb, Root, Boar, Track, Campfire, MeditationMat, CoinPouch, Bamboo, Bundle, PheasantFlock, ViperStone, Turtle, Grasshopper, Fox, AncientTree, DewFlowers, DeerHerd, WolfPack, Bones, ClawMarks }
 
 /// <summary>
 /// One generated object. <see cref="Id"/> is stable for a seed: the same kind on the same tile
@@ -285,7 +285,7 @@ public sealed partial class PlainsGenerator
 
     private bool FoxCandidate(int tx, int ty) =>
         Rand01(tx, ty, 65) < Settings.FoxChance && !_forced.ContainsKey(new Vector2I(tx, ty)) && TileAt(tx, ty) == TileKind.Grass
-        && StartDistance(tx, ty) >= Settings.FoxMinStartTiles && NearBushes(tx, ty) && !InGrove(tx, ty);
+        && StartDistance(tx, ty) >= Settings.FoxMinStartTiles && NearBushes(tx, ty) && !InGrove(tx, ty) && !InDen(tx, ty);
 
     private Vector2I FreeTileAlong(Vector2I bushAnchor)
     {
@@ -320,6 +320,12 @@ public sealed partial class PlainsGenerator
         if (InGrove(tx, ty))
         {
             foreach (var g in GroveFeatures(tx, ty, origin, variation)) yield return g;
+            yield break;
+        }
+        // T08f: the Encosta Cinzenta (the wolves' territory) has its own rules too
+        if (InDen(tx, ty))
+        {
+            foreach (var g in DenFeatures(tx, ty, origin, variation)) yield return g;
             yield break;
         }
         var tile = TileAt(tx, ty);

@@ -22,6 +22,9 @@ public partial class Carcass : Node2D
     /// <summary>T08a: true for the rare Faisão Cauda-de-Fogo (its feathers are the rare ones).</summary>
     public bool Rare { get; set; }
 
+    /// <summary>T08f: a drawing variant (the wolf's coat: 0 black, 1 grey).</summary>
+    public int Variant { get; set; }
+
     /// <summary>Item ids the carcass yields, in the order they are taken.</summary>
     public List<string> Parts { get; set; } = new();
 
@@ -48,6 +51,12 @@ public partial class Carcass : Node2D
         {
             R(-8, -1, 16, 2, new Color(Blood, 0.45f));
             Elements.RaposaArt.Draw(this, new Elements.RaposaPose { Fase = Elements.RaposaFase.Morta, Lado = 1, Prateada = Rare, Forma = FoxSettings.Current.Shape.ToForma() });
+            return;
+        }
+        if (Kind is "wolf" or "wolf_alpha") // T08f: on its side, the tail out
+        {
+            R(-10, -1, 20, 2, new Color(Blood, 0.45f));
+            Elements.LoboArt.Draw(this, new Elements.LoboPose { Papel = Kind == "wolf_alpha" ? Elements.LoboPapel.Alfa : Elements.LoboPapel.Comum, Pelagem = Variant == 1 ? Elements.LoboPelagem.Cinza : Elements.LoboPelagem.Negro, Fase = Elements.LoboFase.Morto, Lado = 1, Carmesim = Rare, Forma = WolfSettings.Current.Shape.ToForma() });
             return;
         }
         if (Kind is "deer" or "deer_fawn" or "deer_stag") // T08e: on its side, the legs out (the stag with its antlers)

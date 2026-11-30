@@ -65,6 +65,34 @@ public sealed class GroveSettings
 }
 
 /// <summary>
+/// T08f: the Encosta Cinzenta, the wolves' territory, read from <c>plains_worldgen.json</c> → <c>wolf_den</c>.
+/// Distances in tiles; chances per tile (0-1).
+/// </summary>
+public sealed class DenSettings
+{
+    /// <summary>False: no territory (and no pack).</summary>
+    public bool Enabled { get; set; } = true;
+    /// <summary>The preferred direction from the waking spot (degrees, 0 = east, 90 = south).</summary>
+    public float Angle { get; set; } = 250;
+    /// <summary>Nearest distance of the den from the waking spot.</summary>
+    public float DistanceMin { get; set; } = 30;
+    /// <summary>Farthest distance tried.</summary>
+    public float DistanceMax { get; set; } = 54;
+    /// <summary>The territory's radius.</summary>
+    public float Radius { get; set; } = 6;
+    /// <summary>Tiles around it that must be free of the fixed places.</summary>
+    public float ClearMargin { get; set; } = 2;
+    /// <summary>Chance of a rock on a tile of the slope.</summary>
+    public float RockChance { get; set; } = 0.14f;
+    /// <summary>Chance of a pine on a tile of the slope (few and apart).</summary>
+    public float TreeChance { get; set; } = 0.18f;
+    /// <summary>Chance of old bones on a free tile (three times this by the entrance).</summary>
+    public float BonesChance { get; set; } = 0.06f;
+    /// <summary>Length (tiles) of the trail of prints coming in at the entrance.</summary>
+    public float TrailTiles { get; set; } = 6;
+}
+
+/// <summary>
 /// The Planície generation rules, read from <c>res://assets/data/plains/plains_worldgen.json</c>
 /// (snake_case keys: this class is the wire-format boundary). Distances are in 32 px tiles.
 /// </summary>
@@ -140,6 +168,8 @@ public sealed class PlainsGenSettings
     public float GrasshopperMinStartTiles { get; set; } = 9;
     /// <summary>T08e: the Bosque do Orvalho (where it goes, its trees, flowers and pastures).</summary>
     public GroveSettings Grove { get; set; } = new();
+    /// <summary>T08f: the Encosta Cinzenta, the wolves' territory.</summary>
+    public DenSettings WolfDen { get; set; } = new();
     /// <summary>T08d: chance of a fox's den on an open grass tile beside the bushes (its own roll).</summary>
     public float FoxChance { get; set; }
     /// <summary>T08d: two dens are never closer than this (tiles): the limit of foxes near each other.</summary>

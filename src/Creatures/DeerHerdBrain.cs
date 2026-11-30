@@ -157,6 +157,10 @@ public sealed class DeerSettings
     public float DuskTo { get; set; } = 20.5f;
     /// <summary>Standing still this long reveals the hint fully.</summary>
     public float StillRevealSeconds { get; set; } = 1.5f;
+    /// <summary>T08f decision A: coming this close to the Cervo de Cristal the first time gives a Livro page.</summary>
+    public float DiscoverRadius { get; set; } = 90;
+    /// <summary>T08f decision A: the discovery's XP (once per journey).</summary>
+    public int DiscoverXp { get; set; } = 15;
     /// <summary>Px between an adult's prints.</summary>
     public float TrackSpacing { get; set; } = 18;
     /// <summary>Px between a fawn's prints.</summary>

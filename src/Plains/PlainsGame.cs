@@ -462,6 +462,7 @@ public partial class PlainsGame : Node2D, IMapSource
             LossApplied = d.LossApplied; TechniquesReturned = d.TechniquesReturned;
         }
         PlaceGrove(d); // T08e: the Bosque do Orvalho, before the first block is made
+        PlaceWolfDen(d); // T08f: the Encosta Cinzenta, after the grove
         if (awaken != null)
         {
             // the prologue's equipment and items were lost in the explosion; the book survives, sealed
@@ -583,6 +584,7 @@ public partial class PlainsGame : Node2D, IMapSource
         UpdateNearBar(dt);
         UpdateSeen();
         UpdateGrove(); // T08e
+        UpdateWolves(); // T08f
         UpdateFocus();
         UpdatePrompt();
         Hud.SetKiKeyHint(KiKeyAction == "esfolar" ? "[ki] esfolar com Ki" : $"[ki] disparo de Ki{(Tech.State("ki_wave") == TechniqueState.Sealed ? " (selado)" : "")}");
@@ -851,6 +853,7 @@ public partial class PlainsGame : Node2D, IMapSource
         if (n is Turtle t) t.Deflected += OnShellDeflected; // T08b: the closed shell
         if (n is Grasshopper g) g.Landed += _ => { Sfx?.Play("hurt"); Hud.Toast("O gafanhoto pousou em cima de você! Saia da linha quando as lâminas brilharem."); }; // T08c
         if (n is Deer dr) HookDeer(dr); // T08e
+        if (n is Wolf wl) HookWolf(wl); // T08f
         if (n is Fox fx) fx.Caught += (f, _) => { if (f.GlobalPosition.DistanceTo(Player.GlobalPosition) < 360) Hud.Toast("A raposa pegou o coelho."); }; // T08d
         if (n is Mantis m) m.Struck += (_, k) => { Sfx?.Play("hurt"); if (k == 1) Hud.Toast(Bindings.F("O louva-a-deus golpeou. Com a lâmina na mão, [parry] apara de frente.")); }; // T08c
     }
@@ -902,7 +905,8 @@ public partial class PlainsGame : Node2D, IMapSource
     private void OnCreatureDied(IHittable who, Vector2 at)
     {
         if (Focused == who) Focused = null;
-        if (who is Rabbit { CaughtByFox: true }) return; // T08d: a fox's catch — no hunting XP; its carcass stays for whoever comes
+        if (who is Rabbit { CaughtByFox: true }) return;
+        if (who is Deer { ByPredator: true }) return; // T08f: a deer the wolves brought down — no hunting XP; its carcass stays // T08d: a fox's catch — no hunting XP; its carcass stays for whoever comes
         int xp = HarvestRules.HuntXp(Data, who.Kind, who.Level, Stats.Level);
         string name = Data.Creatures.TryGetValue(who.Kind, out var c) ? c.Name : who.Kind;
         Hud.Toast(who.Kind switch
@@ -914,6 +918,7 @@ public partial class PlainsGame : Node2D, IMapSource
             "mantis" => Bindings.F($"{name} (Nv {who.Level}) abatido! [use] na carcaça: quitina de jade e lâmina de jade."),
             "fox" => Bindings.F($"{(who is Fox { Rare: true } ? "Raposa Prateada" : name)} (Nv {who.Level}) abatida. [use] na carcaça: pele, carne, dentes e cauda."),
             "deer" => DeerFellText((Deer)who), // T08e
+            "wolf" or "wolf_alpha" => WolfFellText((Wolf)who), // T08f
             _ => Bindings.F($"{name} (Nv {who.Level}) abatido. [use] na carcaça: pele e carne ([ki] esfola com Ki)."),
         });
         GainXp(xp, $"caça Nv {who.Level}");
@@ -935,6 +940,7 @@ public partial class PlainsGame : Node2D, IMapSource
             var r = Player.ResolveStrike(damage, melee: true); // Reforço, FOR, critical
             var res = h is IDirectionalHit dh ? dh.ReceiveHitFrom(r.Amount, origin) : h.ReceiveHit(r.Amount); // the boar's hide, the turtle's shell (T08b)
             if (res is HitResult.Damaged or HitResult.Killed) { Numbers.Dealt(h.GlobalPosition + new Vector2(0, -h.BodyRadius - 14), r); Sfx?.Play("hit"); }
+            if (res == HitResult.Damaged) Knockback(h, origin); // T08f: the cut pushes it back a little
         }
         // the world's elements (pedido 14, Entrega 5): a tree, a rock, a bamboo clump within the blade's arc
         foreach (var n in GetTree().GetNodesInGroup("elements"))
@@ -1011,7 +1017,8 @@ public partial class PlainsGame : Node2D, IMapSource
     public string Describe(IHittable h)
     {
         var c = Data.Creatures.TryGetValue(h.Kind, out var d) ? d : new CreatureDef { Name = h.Kind };
-        if (h is Deer dr) return $"{dr.DisplayName} · Nv {h.Level} · {dr.Temper}"; // T08e: the doe, the fawn, the stag, the Cervo de Cristal
+        if (h is Deer dr) return $"{dr.DisplayName} · Nv {h.Level} · {dr.Temper}";
+        if (h is Wolf wl) return $"{wl.DisplayName} · Nv {h.Level} · {wl.Temper}"; // T08f // T08e: the doe, the fawn, the stag, the Cervo de Cristal
         return $"{(h is Fox { Rare: true } ? "Raposa Prateada" : c.Name)} · Nv {h.Level} · {c.Temper}";
     }
 
@@ -1066,6 +1073,7 @@ public partial class PlainsGame : Node2D, IMapSource
             "fox" => c.Rare ? "carcaça de Raposa Prateada" : "carcaça de raposa",
             "deer" => c.Rare ? "carcaça do Cervo de Cristal" : "carcaça de cerva", "deer_fawn" => "carcaça de filhote de cervo",
             "deer_stag" => c.Rare ? "carcaça do Cervo de Cristal" : "carcaça de cervo",
+            "wolf" => "carcaça de lobo", "wolf_alpha" => c.Rare ? "carcaça do Alfa Carmesim" : "carcaça do Lobo Alfa",
             _ => "carcaça de coelho",
         },
         Turtle => "erva no casco",
@@ -1107,7 +1115,7 @@ public partial class PlainsGame : Node2D, IMapSource
         return best;
     }
 
-    private static string PartName(string part) => part switch { "hide" => "a pele", "meat" => "a carne", "feathers" => "as penas", "gland" => "a glândula de veneno", "shell" => "o casco", "herb" => "a erva", "chitin" => "a quitina", "leg" => "a pata serrilhada", "jadeblade" => "a lâmina de jade", "teeth" => "os dentes", "tail" => "a cauda", "antlers" => "a galhada", "crystal" => "o chifre de cristal", _ => "as presas" };
+    private static string PartName(string part) => part switch { "hide" => "a pele", "meat" => "a carne", "feathers" => "as penas", "gland" => "a glândula de veneno", "shell" => "o casco", "herb" => "a erva", "chitin" => "a quitina", "leg" => "a pata serrilhada", "jadeblade" => "a lâmina de jade", "teeth" => "os dentes", "tail" => "a cauda", "antlers" => "a galhada", "crystal" => "o chifre de cristal", "fangs" => "as presas", "bloodfang" => "a presa sangrenta", _ => "as presas" };
 
     /// <summary>T08b: the parts that come off by hand (no blade needed): the pheasant's feathers, the turtle's shell and herb; T08c: the grasshopper's leg and the mantis's blade.</summary>
     public static bool ByHand(string part) => part is "feathers" or "shell" or "herb" or "leg" or "jadeblade" or "tail";
@@ -1206,7 +1214,7 @@ public partial class PlainsGame : Node2D, IMapSource
                 int g = Skills.Grade("esfolar");
                 if (withKi && g < 1) Hud.Toast("Esfolar Bruto: ainda não sabe guiar o Ki pela lâmina (precisa de Iniciante).");
                 else if (withKi && Ki < Data.Base.KiPreserveCost) Hud.Toast($"Ki insuficiente ({Data.Base.KiPreserveCost:0} para preservar).");
-                var h = HarvestRules.Skin(Data, kind == "fox" && c.Rare ? "fox_silver" : kind, g, withKi, Ki); // T08d: the Prateada's coat
+                var h = HarvestRules.Skin(Data, kind == "fox" && c.Rare ? "fox_silver" : kind == "wolf_alpha" && c.Rare ? "wolf_crimson" : kind, g, withKi, Ki); // T08d: the Prateada's coat
                 Ki -= h.KiSpent;
                 if (h.KiSpent > 0) Hud.Toast($"Um fio de Ki guia a lâmina (−{h.KiSpent:0} Ki): o material sai um grau acima.");
                 AddItem(h.Item);
@@ -1216,7 +1224,9 @@ public partial class PlainsGame : Node2D, IMapSource
             case "meat":
             {
                 int n = HarvestRules.MeatCount(Data, Skills.Grade("preparo"));
-                AddItem(kind switch { "boar" => "carne_rija", "pheasant" => "carne_ave", "turtle" => "carne_tartaruga", "fox" => "carne_raposa", "deer" or "deer_fawn" or "deer_stag" => "carne_cervo", _ => "carne_macia" }, n);
+                AddItem(kind switch { "boar" => "carne_rija", "pheasant" => "carne_ave", "turtle" => "carne_tartaruga", "fox" => "carne_raposa", "deer" or "deer_fawn" or "deer_stag" => "carne_cervo", "wolf" or "wolf_alpha" => "carne_lobo", _ => "carne_macia" }, n);
+                // T08f (decision of 2026-11-30): the bones of the bigger animals, from Preparo de Caça Iniciante
+                if (Data.Bones.Kinds.Contains(kind) && Skills.Grade("preparo") >= Data.Bones.MinGrade) AddItem(Data.Bones.Item, Data.Bones.Count);
                 if (Data.Secondary.TryGetValue(kind, out var sec) && HarvestRules.HasSecondary(SeedInUse, c.CreatureId, Stats.SecondaryChance))
                 { Hud.Toast("Sorte: um tendão inteiro."); AddItem(sec); }
                 Practice("preparo", c.CreatureId);
@@ -1250,6 +1260,15 @@ public partial class PlainsGame : Node2D, IMapSource
             case "leg": // T08c: the serrated leg comes off by hand — an improvised blade (equip it from the bag)
                 AddItem("pata_serrilhada");
                 Hud.Toast(Bindings.F("Pata Serrilhada: uma lâmina improvisada. Equipe pela bolsa ([inventory])."));
+                break;
+            case "fangs": // T08f: the wolf's fangs, with a blade (Preparo de Caça); the alpha's two pairs
+                AddItem("presas_lobo", kind == "wolf_alpha" ? 2 : 1);
+                Practice("preparo", c.CreatureId + "#presas");
+                break;
+            case "bloodfang": // T08f: the Alfa Carmesim's Presa Sangrenta
+                AddItem("presa_sangrenta");
+                Practice("preparo", c.CreatureId + "#presas");
+                Hud.Toast("Presa Sangrenta: o vermelho do Alfa Carmesim não sai dela. Rara.", important: true);
                 break;
             case "antlers": // T08e: the stag's antlers, with a blade (Preparo de Caça)
                 AddItem("chifre_cervo");
@@ -1311,6 +1330,7 @@ public partial class PlainsGame : Node2D, IMapSource
         World.Objects.AddChild(new TrackHint { Sector = sector, Life = FaunaSettings.Current.TrackHintSeconds, GlobalPosition = t.GlobalPosition });
         string age = t.Fresh ? (t.Age < 20 ? " Frescas: o animal passou agora há pouco." : $" Deixadas há uns {Mathf.RoundToInt(t.Age / 10f) * 10} segundos.") : "";
         if (t.DeerHoof) return ExamineDeer(t, g, target, at, sector); // T08e
+        if (t.WolfPaw) return ExamineWolf(t, g, target, at, sector); // T08f
         bool fox = t.FoxPaw; // T08d
         string kindName = boar ? "javali" : fox ? "raposa" : "coelho", kindId = boar ? "boar" : fox ? "fox" : "rabbit";
         string first = boar ? "Pegadas de casco, fundas" : fox ? "Pegadas de raposa: quatro dedos e uma almofada, uma atrás da outra, em linha" : "Pegadas pequenas, de coelho";
@@ -1385,6 +1405,7 @@ public partial class PlainsGame : Node2D, IMapSource
             Equipped = Player.Equipped switch { Player.Weapon.Knife => "knife", Player.Weapon.Sword => "sword", Player.Weapon.Axe => "axe", Player.Weapon.Pickaxe => "pickaxe", _ => "none" },
             EquippedItem = EquippedItem, Worked = World.State.WorkSnapshot(),
             Grove = Gen.GroveAnchor is { } grove ? new[] { grove.X, grove.Y } : null, // T08e
+            WolfDen = Gen.DenAnchor is { } den ? new[] { den.X, den.Y } : null, // T08f
             Health = Player.Health, Vigor = Player.Vigor, Ki = Ki,
             Level = Stats.Level, Xp = Stats.Xp, Points = Stats.Points, TotalXp = Stats.TotalXp, Attributes = Stats.Attributes,
             Practice = practice, PracticeKeys = keys, Crafted = _crafted.ToList(),

@@ -35,7 +35,7 @@ public interface IGuarded
 /// leaving and coming back rebuilds it the same: same members, same Cervo de Cristal, the dead ones as carcasses.
 /// The drawing is <c>src/Elements/Fauna/CervoArt.cs</c>; the numbers <c>assets/data/plains/plains_cervo.json</c>.
 /// </summary>
-public partial class DeerHerd : Node2D
+public partial class DeerHerd : Node2D, IRoamingGroup
 {
     /// <summary>The herd's place id (<c>deerherd@x,y</c>): the unit of the rare draw.</summary>
     public string HerdId { get; set; } = "";
@@ -59,6 +59,9 @@ public partial class DeerHerd : Node2D
 
     private readonly List<Node> _owned = new();
     private float _stillFor;
+
+    /// <summary>T08f: the hunting wolf the herd is running from now (null: the player, or nobody); its stags charge at it.</summary>
+    public Wolf? ThreatWolf { get; private set; }
 
     /// <summary>A member's id: the herd's place and its index (<c>deer@x,y#2</c>).</summary>
     public string MemberId(int i) => HerdId.Replace("deerherd@", "deer@") + "#" + i;
@@ -137,6 +140,13 @@ public partial class DeerHerd : Node2D
         var d = Target?.Noise switch { Player.NoiseLevel.Still => Disturbance.Still, Player.NoiseLevel.Sneak => Disturbance.Sneak, Player.NoiseLevel.Loud => Disturbance.Loud, _ => Disturbance.Walk };
         float hour = AlwaysDay ? 12 : World.Hour?.Invoke() ?? -1;
         bool canHit = Target != null && Target.Health > 0 && !Target.Invulnerable;
+        // T08f: a hunting wolf nearer than you is the danger the herd sees (loud: a pack on the move); the stags defend against it
+        Vector2 c = Brain.GroupCenter();
+        ThreatWolf = GetTree().GetNodesInGroup("wolves").OfType<Wolf>()
+            .Where(w => IsInstanceValid(w) && w.CanBeHit && w.Pack.Hunting && w.GlobalPosition.DistanceTo(c) < Settings.NoticeLoud * 1.6f)
+            .OrderBy(w => w.GlobalPosition.DistanceTo(c)).FirstOrDefault();
+        if (ThreatWolf != null && ThreatWolf.GlobalPosition.DistanceTo(c) < player.DistanceTo(c)) { player = ThreatWolf.GlobalPosition; d = Disturbance.Loud; canHit = true; }
+        else ThreatWolf = null;
         var steps = Brain.Update(dt, player, d, hour, canHit, ChooseExit);
         foreach (var m in Brain.Members) Bodies[m.Index]?.Drive(dt, steps[m.Index], m);
         UpdateRareGlow(dt, hour, player, d);
@@ -291,7 +301,12 @@ public partial class Deer : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
             MoveAndSlide();
         }
         _lastVel = Velocity;
-        if (step.HitPlayer && Herd.Target != null)
+        if (step.HitPlayer && Herd.ThreatWolf is { } wolf && IsInstanceValid(wolf))
+        {
+            // T08f: the stag's charge against a wolf of the pack
+            wolf.ReceiveHitFrom(Herd.Settings.ContactDamage * 1.5f, GlobalPosition);
+        }
+        else if (step.HitPlayer && Herd.Target != null)
         {
             var def = Herd.World.Progression != null && Herd.World.Progression.Creatures.TryGetValue("deer", out var d) ? d : null;
             float dmg = Herd.Settings.ContactDamage + (def == null ? 0 : Mathf.Floor(def.DamagePerLevel * Mathf.Max(0, Level - def.MinLevel)));
@@ -339,6 +354,18 @@ public partial class Deer : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
         return r;
     }
 
+    /// <summary>T08f: true once a wolf's bite killed it (no hunting XP for the player; the carcass stays for whoever comes).</summary>
+    public bool ByPredator { get; private set; }
+
+    /// <summary>T08f: a wolf's bite (the antlers do not turn it; the herd bolts).</summary>
+    public HitResult BittenBy(float damage, Vector2 from)
+    {
+        ByPredator = true;
+        var r = Hit(damage, from, true);
+        if (r != HitResult.Killed) ByPredator = false;
+        return r;
+    }
+
     /// <inheritdoc />
     public bool BreakGuard(float seconds) { bool b = Herd.Brain.Break(Index, seconds); if (b) _spark = 0.3f; return b; }
 
@@ -376,6 +403,8 @@ public partial class Deer : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
         var m = Member;
         if (SpiritOfMurin.Game.Assist.Areas && Role == DeerRole.Stag) DrawAssist(m);
         CervoArt.Draw(this, Pose());
+        if (m.State == DeerState.Warn && FaunaSettings.Current.ThreatMark) // T08f: the red ! over the stag about to charge
+            AmeacaArt.Draw(this, new Vector2(m.Facing.X < 0 ? -12 : 12, -30), Mathf.Clamp(m.StateTime / Mathf.Max(0.05f, Herd.Settings.WarnSeconds), 0, 1));
     }
 
     // the assist mode (Esc → Modo de assistência): the charge's corridor from the brain's own numbers, as for the boar

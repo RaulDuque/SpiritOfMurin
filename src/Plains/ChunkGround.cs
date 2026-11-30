@@ -83,11 +83,18 @@ public partial class ChunkGround : Node2D
                 R(X + (h >> 11) % 26, Y + (h >> 16) % 26, 4, 2, RootedDark);
                 return;
             case TileKind.BushGrass:
+                if (Gen.InDen(tx, ty)) { SpiritOfMurin.Elements.EncostaArt.Chao(this, h, X, Y, ts, 0); return; } // T08f
                 R(X, Y, ts, ts, (h & 3) == 0 ? BushGround2 : BushGround);
                 Tufts(tx, ty, X, Y, 4);
                 return;
             default:
                 R(X, Y, ts, ts, (h & 3) == 0 ? Ground2 : Ground);
+                if (Gen.InDen(tx, ty))
+                {
+                    // T08f: the Encosta Cinzenta's stony ground (src/Elements/Rocks/EncostaArt.cs), patchy at the rim
+                    SpiritOfMurin.Elements.EncostaArt.Chao(this, h, X, Y, ts, Gen.DenDistance(tx, ty) > Gen.Settings.WolfDen.Radius - 1 ? 1 : 0);
+                    return;
+                }
                 if (Gen.InGrove(tx, ty))
                 {
                     // T08e: the Bosque do Orvalho's lusher grass (src/Elements/Flora/OrvalhoArt.cs), patchy at the rim

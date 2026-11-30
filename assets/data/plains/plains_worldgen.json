@@ -22,6 +22,7 @@
     "grasshopper_min_start_tiles": "T08c: os gafanhotos sorteados ficam a pelo menos esta distância (ladrilhos) do lugar onde você acorda. Há também um garantido do outro lado dos Campos das Tocas",
     "pheasant_flock_chance": "T08a: chance de um bando de faisões num ladrilho de capim vazio a até 2 ladrilhos do capim com arbustos (Campos das Tocas); sorteio próprio, não muda o resto das sementes",
     "grove": "T08e: o Bosque do Orvalho, um por mundo, com a manada de cervos. angle e distance_min/max: a direção preferida (graus, 0 = leste, 90 = sul) e a distância (ladrilhos) do lugar onde você acorda; o gerador procura, pela semente, o primeiro círculo de relva livre (sem água, margem, lamaçal, arbustos, lugares fixos ou o que você já mexeu numa jornada antiga) e grava o lugar na jornada. radius: o raio do bosque; pasture_radius: a pastagem aberta no meio, sem árvores; clear_margin: a folga em volta que não pode ter lugares fixos; tree_chance e tree_spacing: as árvores do anel e a distância mínima entre elas (espaço entre as copas para ver os filhotes); flower_chance: as flores úmidas (o triplo na entrada); bush_chance, boulder_chance: arbustos e pedras; ancient_tree: a árvore antiga da entrada (id de assets/data/elements). Que árvores o bosque tem: a chave habitats.orvalho de cada árvore em assets/data/elements/arvores; enabled: false tira o bosque",
+    "wolf_den": "T08f: a Encosta Cinzenta, o território da alcateia, um por mundo. angle e distance_min/max: a direção preferida (graus, 0 = leste, 90 = sul) e a distância (ladrilhos) do lugar onde você acorda; o gerador procura, pela semente, o primeiro círculo de relva ou capim de arbustos livre (sem água, lugares fixos, o Bosque do Orvalho com folga, nem o que você já mexeu numa jornada antiga) e grava o lugar na jornada. radius: o raio do território; clear_margin: a folga em volta; rock_chance e tree_chance: as pedras e os pinheiros da encosta (que pinheiros: habitats.encosta em assets/data/elements/arvores; que pedras: habitats.encosta em assets/data/elements/rochas); bones_chance: as ossadas (o triplo na entrada); trail_tiles: a trilha de pegadas que entra pela entrada; enabled: false tira o território",
     "root_in_rooted": "chance de uma Raiz Amarga em cada terra revirada",
     "trail_*": "pegadas: chance de um animal longe do início deixar trilha, comprimento mínimo e máximo (tiles) e distância entre pegadas (px). O coelho e o javali garantidos sempre têm trilha saindo da clareira"
   },
@@ -78,6 +79,18 @@
     "bush_chance": 0.06,
     "boulder_chance": 0.025,
     "ancient_tree": "salgueiro_anciaos"
+  },
+  "wolf_den": {
+    "enabled": true,
+    "angle": 250,
+    "distance_min": 30,
+    "distance_max": 54,
+    "radius": 6,
+    "clear_margin": 2,
+    "rock_chance": 0.14,
+    "tree_chance": 0.18,
+    "bones_chance": 0.06,
+    "trail_tiles": 6
   },
   "root_in_rooted": 0.8,
   "trail_chance": 0.6,

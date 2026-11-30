@@ -1,0 +1,345 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using SpiritOfMurin.Characters;
+using SpiritOfMurin.Elements;
+using SpiritOfMurin.Plains;
+
+namespace SpiritOfMurin.Creatures;
+
+/// <summary>A group of animals driven by one node (a deer herd, a wolf pack): it moves to the block where its animals are.</summary>
+public interface IRoamingGroup
+{
+    /// <summary>Where its living animals are now.</summary>
+    Vector2 Center { get; }
+}
+
+/// <summary>
+/// A pack of Lobos da Planície at the Encosta Cinzenta (T08f). It lays its wolves round its den (5–9, the alpha and the
+/// coats fixed by the seed and the place), drives them with the <see cref="WolfPackBrain"/> (rest and patrol → the alert and
+/// the alpha's howl → the ring, feints and bites → the retreat with the alpha last), hunts a deer herd in range at dusk and
+/// night (T08e link: the herd sees the wolves as a threat and its stags defend), and keeps what it owns (wolves, carcasses)
+/// so leaving and coming back rebuilds it the same: same members, same Alfa Carmesim, the dead ones as carcasses.
+/// The drawing is <c>src/Elements/Fauna/LoboArt.cs</c>; the numbers <c>assets/data/plains/plains_lobo.json</c>.
+/// </summary>
+public partial class WolfPack : Node2D, IRoamingGroup
+{
+    /// <summary>The pack's place id (<c>wolfpack@x,y</c>): the unit of the rare draw.</summary>
+    public string PackId { get; set; } = "";
+    /// <summary>The world.</summary>
+    public PlainsWorld World { get; set; } = null!;
+    /// <summary>The player.</summary>
+    public Player? Target { get; set; }
+    /// <summary>The numbers.</summary>
+    public WolfSettings Settings { get; set; } = WolfSettings.Current;
+    /// <summary>The test map's pack: the alpha is always the Alfa Carmesim.</summary>
+    public bool ForceRare { get; set; }
+
+    /// <summary>The behaviour.</summary>
+    public WolfPackBrain Brain { get; private set; } = null!;
+    /// <summary>The bodies by member index (null when dead).</summary>
+    public Wolf?[] Bodies { get; private set; } = Array.Empty<Wolf?>();
+
+    private readonly List<Node> _owned = new();
+    private readonly List<WolfPrey> _prey = new();
+
+    /// <summary>A member's id (<c>wolf@x,y#2</c>; #0 is the alpha).</summary>
+    public string MemberId(int i) => PackId.Replace("wolfpack@", "wolf@") + "#" + i;
+    /// <summary>A carcass of one of its wolves: it goes with the pack when the block unloads.</summary>
+    public void Own(Node n) => _owned.Add(n);
+    /// <summary>The kind of a member ("wolf" or "wolf_alpha": levels, XP, parts).</summary>
+    public static string KindOf(bool alpha) => alpha ? "wolf_alpha" : "wolf";
+
+    /// <inheritdoc />
+    public override void _Ready()
+    {
+        AddToGroup("packs");
+        var prog = World.Progression;
+        Brain = new WolfPackBrain(Settings, World.Gen.Seed, PackId, GlobalPosition, m =>
+        {
+            float hp = m.Alpha ? Settings.HealthAlpha : Settings.HealthWolf;
+            string kind = KindOf(m.Alpha);
+            if (prog != null && prog.Creatures.TryGetValue(kind, out var def)) hp += def.HealthPerLevel * Mathf.Max(0, World.LevelOf(kind, MemberId(m.Index)) - def.MinLevel);
+            return hp * (m.Alpha && (ForceRare || WolfPackBrain.IsRarePack(Settings, World.Gen.Seed, PackId)) ? Settings.RareHealthMult : 1);
+        }, ForceRare);
+        Bodies = new Wolf?[Brain.Members.Count];
+        foreach (var m in Brain.Members)
+        {
+            string id = MemberId(m.Index), kind = KindOf(m.Alpha);
+            bool rare = m.Alpha && Brain.Crimson;
+            if (World.State.CarcassAt(id) is { } dead)
+            {
+                Brain.SetDead(m.Index);
+                var parts = PlainsWorld.PartsOf(kind, rare).FindAll(p => !World.State.IsPartTaken(id, p));
+                if (parts.Count > 0) { var c = new Carcass { CreatureId = id, Kind = kind, Rare = rare, Parts = parts, Position = dead, Variant = (int)m.Coat, Name = $"{Safe(id)}_carcass" }; Own(c); World.Objects.CallDeferred(Node.MethodName.AddChild, c); }
+                continue;
+            }
+            var w = new Wolf { CreatureId = id, Pack = this, Index = m.Index, Alpha = m.Alpha, Coat = m.Coat, Rare = rare, Level = World.LevelOf(kind, id), Position = m.Spot, Name = Safe(id) };
+            w.Died += World.Fell;
+            Bodies[m.Index] = w; Own(w);
+            World.Announce(w);
+            World.Objects.CallDeferred(Node.MethodName.AddChild, w);
+        }
+    }
+
+    private static string Safe(string id) => id.Replace('@', '_').Replace(',', '_').Replace('#', '_');
+
+    /// <inheritdoc />
+    public override void _ExitTree()
+    {
+        foreach (var n in _owned) if (IsInstanceValid(n) && !n.IsQueuedForDeletion()) n.QueueFree();
+        _owned.Clear();
+    }
+
+    /// <inheritdoc />
+    public Vector2 Center => Brain?.Center() ?? GlobalPosition;
+
+    /// <summary>True while the pack hunts (the player or the deer): the herd treats its wolves as a threat.</summary>
+    public bool Hunting => Brain.Phase is PackPhase.HuntDeer or PackPhase.Hunt or PackPhase.Feed;
+
+    /// <summary>A wolf was hit: the whole pack comes for you (or runs, once beaten).</summary>
+    public void Provoke() { if (Target != null) Brain.Provoke(Target.GlobalPosition, ChooseAway); }
+
+    /// <inheritdoc />
+    public override void _PhysicsProcess(double delta)
+    {
+        float dt = (float)delta;
+        foreach (var m in Brain.Members)
+        {
+            var b = Bodies[m.Index];
+            if (b == null || !IsInstanceValid(b) || b.IsQueuedForDeletion()) { Bodies[m.Index] = null; continue; }
+            if (!b.IsInsideTree()) return;
+            m.Pos = b.GlobalPosition;
+        }
+        Vector2 player = Target?.GlobalPosition ?? new Vector2(1e6f, 1e6f);
+        var d = Target?.Noise switch { Player.NoiseLevel.Still => Disturbance.Still, Player.NoiseLevel.Sneak => Disturbance.Sneak, Player.NoiseLevel.Loud => Disturbance.Loud, _ => Disturbance.Walk };
+        float hour = World.Hour?.Invoke() ?? -1;
+        bool canHit = Target != null && Target.Health > 0 && !Target.Invulnerable;
+        GatherPrey();
+        var steps = Brain.Update(dt, player, d, hour, canHit, _prey, ChooseAway);
+        foreach (var m in Brain.Members)
+        {
+            var w = Bodies[m.Index];
+            if (w == null) continue;
+            w.Drive(dt, steps[m.Index], m);
+            if (steps[m.Index].Bit is { } id) BiteDeer(w, m, id);
+        }
+    }
+
+    // the deer of a herd within range of the den (T08e link), living and loaded
+    private void GatherPrey()
+    {
+        _prey.Clear();
+        if (!Settings.DeerHunt) return;
+        foreach (var n in GetTree().GetNodesInGroup("deer"))
+            if (n is Deer dr && IsInstanceValid(dr) && dr.CanBeHit && dr.GlobalPosition.DistanceTo(Brain.Home) <= Settings.DeerHuntRange)
+                _prey.Add(new WolfPrey(dr.CreatureId, dr.GlobalPosition, dr.Role == DeerRole.Stag));
+    }
+
+    // a bite on a deer: the deer is hurt (a kill by the pack gives the player no hunting XP); a kill feeds the pack
+    private void BiteDeer(Wolf w, WolfMember m, string id)
+    {
+        var dr = GetTree().GetNodesInGroup("deer").OfType<Deer>().FirstOrDefault(x => x.CreatureId == id);
+        if (dr == null) return;
+        if (dr.BittenBy(Settings.DeerBiteDamage * (m.Alpha ? 1.5f : 1), w.GlobalPosition) == HitResult.Killed) Brain.PreyKilled(dr.GlobalPosition);
+    }
+
+    /// <summary>Where to retreat: away from the player on walkable ground (backs off from water).</summary>
+    public Vector2 ChooseAway(Vector2 c, Vector2 away)
+    {
+        Vector2 at = c + away * Settings.RetreatDistance;
+        for (int i = 0; i < 16 && !Walkable(at); i++) at -= away * 16;
+        return at;
+    }
+
+    /// <summary>True on ground a wolf can stand on (everything but deep water), read from the generator.</summary>
+    public bool Walkable(Vector2 p) { var t = World.Gen.TileOfPixel(p); return World.Gen.TileAt(t.X, t.Y) != TileKind.Water; }
+}
+
+/// <summary>
+/// One Lobo da Planície (T08f): a common wolf (black or grey) or the pack's alpha (the Alfa Carmesim when rare), driven by its
+/// pack. Focus shows name, level and temper; a bite that reaches you can be parried (U) from the front; it goes round trunks
+/// and rocks, through bushes, never into deep water.
+/// </summary>
+public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarded
+{
+    /// <summary>The pack.</summary>
+    public WolfPack Pack { get; set; } = null!;
+    /// <summary>Its index (0 is the alpha).</summary>
+    public int Index { get; set; }
+    /// <summary>True for the alpha.</summary>
+    public bool Alpha { get; set; }
+    /// <summary>Its coat.</summary>
+    public WolfCoat Coat { get; set; }
+    /// <summary>True for the Alfa Carmesim.</summary>
+    public bool Rare { get; set; }
+    /// <summary>Raised when its bite reaches the player (not parried).</summary>
+    public event Action<Wolf>? BitPlayer;
+    /// <summary>Raised when its bite was parried.</summary>
+    public event Action<Wolf>? WasParried;
+
+    private float _t, _flash;
+
+    /// <inheritdoc />
+    public string CreatureId { get; set; } = "";
+    /// <inheritdoc />
+    public float BodyRadius => Alpha ? Pack.Settings.BodyRadiusAlpha : Pack.Settings.BodyRadiusWolf;
+    /// <inheritdoc />
+    public bool CanBeHit => Member.Alive;
+    /// <inheritdoc />
+    public string Kind => WolfPack.KindOf(Alpha);
+    /// <inheritdoc />
+    public int Level { get; set; } = 5;
+    /// <inheritdoc />
+    public int HealthLeft => Mathf.CeilToInt(Mathf.Max(0, Member.Health) - 0.001f);
+    /// <inheritdoc />
+    public int HealthMax => Mathf.CeilToInt(Member.HealthMax);
+    /// <inheritdoc />
+    public float HealthExact => Mathf.Max(0, Member.Health);
+    /// <inheritdoc />
+    public event Action<IHittable, Vector2>? Died;
+
+    /// <summary>Its member in the pack's brain.</summary>
+    public WolfMember Member => Pack.Brain.Members[Index];
+    /// <summary>The name in the focus line.</summary>
+    public string DisplayName => Rare ? "Alfa Carmesim" : Alpha ? "Lobo Alfa" : Coat == WolfCoat.Negro ? "Lobo Negro" : "Lobo Cinzento";
+    /// <summary>The temper in the focus line.</summary>
+    public string Temper => Alpha ? "Líder" : "Caçador";
+    /// <inheritdoc />
+    public bool Guarding => false;
+    /// <inheritdoc />
+    public bool Threatening => Member.State is WolfState.Tell or WolfState.Lunge or WolfState.Recover;
+    /// <inheritdoc />
+    public bool BreakGuard(float seconds) => false;
+    /// <inheritdoc />
+    public HitResult ReceiveHitThrough(float damage) => ReceiveHit(damage);
+    /// <summary>True while it is in the ring round its target (its prints cross the ring's arc).</summary>
+    public bool Circling => Member.State is WolfState.Circle or WolfState.Feint or WolfState.Tell;
+
+    /// <inheritdoc />
+    public override void _Ready()
+    {
+        CollisionLayer = 4; CollisionMask = 1 | PlainsWorld.WaterLayer;
+        AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = Alpha ? 5 : 4 } });
+        AddToGroup("creatures"); AddToGroup("wolves");
+        _t = Index * 0.41f;
+    }
+
+    /// <summary>Moves it for its pack's step this frame; a bite that reaches the player hurts unless parried.</summary>
+    public void Drive(float dt, WolfPackBrain.Step step, WolfMember m)
+    {
+        _t += dt; _flash = Mathf.Max(0, _flash - dt);
+        if (!m.Alive) return;
+        if (m.State == WolfState.Lunge)
+        {
+            Velocity = step.Velocity;
+            var col = MoveAndCollide(Velocity * dt);
+            if (col != null) Pack.Brain.Parried(Index); // a trunk stops the lunge: it is off balance
+        }
+        else
+        {
+            Velocity = Steer(step.Velocity);
+            MoveAndSlide();
+        }
+        if (step.HitPlayer && Pack.Target is { } target)
+        {
+            if (target.TryParry(GlobalPosition))
+            {
+                Pack.Brain.Parried(Index);
+                MoveAndCollide(-m.Facing * Pack.Settings.ParryPush);
+                WasParried?.Invoke(this);
+            }
+            else
+            {
+                var def = Pack.World.Progression != null && Pack.World.Progression.Creatures.TryGetValue(Kind, out var d) ? d : null;
+                float dmg = Pack.Brain.BiteDamage(m) + (def == null ? 0 : Mathf.Floor(def.DamagePerLevel * Mathf.Max(0, Level - def.MinLevel)));
+                if (target.TakeDamage(dmg, GlobalPosition - m.Facing * 10)) BitPlayer?.Invoke(this);
+            }
+        }
+        QueueRedraw();
+    }
+
+    private Vector2 Steer(Vector2 v)
+    {
+        if (v.LengthSquared() < 1) return v;
+        if (Free(v.Normalized() * 12)) return v;
+        int side = (Index & 1) == 0 ? 1 : -1;
+        foreach (float deg in new[] { 30f, 60f, 90f, 120f })
+            foreach (int sgn in new[] { side, -side })
+            {
+                var w = v.Rotated(Mathf.DegToRad(deg * sgn));
+                if (Free(w.Normalized() * 12)) return w;
+            }
+        return Vector2.Zero;
+    }
+
+    private bool Free(Vector2 probe) => !TestMove(GlobalTransform, probe) && Pack.Walkable(GlobalPosition + probe);
+
+    /// <inheritdoc />
+    public HitResult ReceiveHit(float damage) => ReceiveHitFrom(damage, GlobalPosition - Member.Facing * 10);
+
+    /// <inheritdoc />
+    public HitResult ReceiveHitFrom(float damage, Vector2 from)
+    {
+        var r = Pack.Brain.TakeHit(Index, damage, from);
+        if (r == HitResult.Killed) { Pack.Provoke(); Died?.Invoke(this, GlobalPosition); }
+        else if (r == HitResult.Damaged) { _flash = 0.25f; Pack.Provoke(); }
+        return r;
+    }
+
+    /// <summary>The drawing's pose now.</summary>
+    public LoboPose Pose() => PoseOf(Alpha, Coat, Rare, Member.State, Member.Facing, _t, Velocity.LengthSquared() > 4, _flash, Member.StateTime, Pack.Settings);
+
+    /// <summary>The drawing's pose for a wolf and a state (also the Inspeção's and the test map's).</summary>
+    public static LoboPose PoseOf(bool alpha, WolfCoat coat, bool rare, WolfState st, Vector2 facing, float t, bool moving, float flash, float stateTime, WolfSettings s) => new()
+    {
+        Papel = alpha ? LoboPapel.Alfa : LoboPapel.Comum,
+        Pelagem = coat == WolfCoat.Cinza ? LoboPelagem.Cinza : LoboPelagem.Negro,
+        Fase = st switch
+        {
+            WolfState.Rest => LoboFase.Deitado,
+            WolfState.Patrol or WolfState.Return => LoboFase.Andando,
+            WolfState.Sniff => moving ? LoboFase.Andando : LoboFase.Farejando,
+            WolfState.Alert => LoboFase.Alerta,
+            WolfState.Howl => LoboFase.Uivando,
+            WolfState.Chase => LoboFase.Correndo,
+            WolfState.Circle => moving ? LoboFase.Cercando : LoboFase.Alerta,
+            WolfState.Feint => LoboFase.Cercando,
+            WolfState.Tell => LoboFase.Agachado,
+            WolfState.Lunge => LoboFase.Bote,
+            WolfState.Recover => LoboFase.Recuperando,
+            WolfState.Retreat => moving ? LoboFase.Recuando : LoboFase.Alerta,
+            WolfState.Cover => LoboFase.Alerta,
+            WolfState.Feed => moving ? LoboFase.Correndo : LoboFase.Comendo,
+            WolfState.Dead => LoboFase.Morto,
+            _ => LoboFase.Alerta,
+        },
+        Lado = facing.X < 0 ? -1 : 1, T = t, Carmesim = rare, Flash = flash, Marca = FaunaSettings.Current.ThreatMark,
+        Aviso = st == WolfState.Tell ? Mathf.Clamp(stateTime / Mathf.Max(0.05f, s.TellSeconds), 0, 1) : 0,
+        Forma = s.Shape.ToForma(),
+    };
+
+    /// <inheritdoc />
+    public override void _Draw()
+    {
+        var m = Member;
+        if (SpiritOfMurin.Game.Assist.Areas) DrawAssist(m);
+        LoboArt.Draw(this, Pose());
+    }
+
+    // the assist mode: the bite's line (dashed in the warning, solid in the lunge), the open arc in the recovery
+    private void DrawAssist(WolfMember m)
+    {
+        var s = Pack.Settings;
+        if (m.State == WolfState.Tell)
+        {
+            var pts = SpiritOfMurin.Game.Assist.Corridor(Vector2.Zero, m.Facing, s.LungeDistance, s.BiteRadius);
+            for (int i = 0; i < 4; i++) SpiritOfMurin.Game.Assist.Line(this, pts[i], pts[(i + 1) % 4], new Color(SpiritOfMurin.Game.Assist.ThreatC, 0.9f), 1, 4);
+        }
+        else if (m.State == WolfState.Lunge)
+            DrawColoredPolygon(SpiritOfMurin.Game.Assist.Corridor(Vector2.Zero, m.Facing, Mathf.Max(6, s.LungeDistance - m.Travel), s.BiteRadius), new Color(SpiritOfMurin.Game.Assist.ThreatC, 0.45f));
+        else if (m.State == WolfState.Recover)
+            SpiritOfMurin.Game.Assist.Arc(this, Vector2.Zero, 0, Mathf.Pi, 14 + 3 * Mathf.Sin(m.StateTime * 8), new Color(SpiritOfMurin.Game.Assist.OpenC, 0.9f), 2, 4);
+    }
+}

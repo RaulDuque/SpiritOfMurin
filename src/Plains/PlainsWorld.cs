@@ -106,7 +106,7 @@ public partial class PlainsWorld : Node2D
         {
             if (!IsInstanceValid(n)) continue;
             // T08e: a herd whose deer ran into another loaded block goes with that block instead (it is not cut off at the border)
-            if (n is DeerHerd herd && _chunks.TryGetValue(Gen.ChunkOfPixel(herd.Center), out var other)) { other.Nodes.Add(herd); continue; }
+            if (n is IRoamingGroup grp && _chunks.TryGetValue(Gen.ChunkOfPixel(grp.Center), out var other)) { other.Nodes.Add(n); continue; } // T08f: a pack too
             n.QueueFree();
         }
     }
@@ -175,10 +175,10 @@ public partial class PlainsWorld : Node2D
             var kind = f.Kind switch { FeatureKind.Pine => Obstacle.Kind.Pine, FeatureKind.Boulder => Obstacle.Kind.Boulder, FeatureKind.Bamboo => Obstacle.Kind.Bamboo, _ => Obstacle.Kind.Bush };
             return new Obstacle { Type = kind, Variation = f.Variation, Position = f.Position, Name = Safe(f.Id) };
         }
-        string habitat = Gen.InGrove(f.Tile.X, f.Tile.Y) ? "orvalho" : Gen.HabitatAt(f.Tile.X, f.Tile.Y).ToString().ToLowerInvariant(); // T08e: the grove's own trees
+        string habitat = Gen.InGrove(f.Tile.X, f.Tile.Y) ? "orvalho" : Gen.InDen(f.Tile.X, f.Tile.Y) ? "encosta" : Gen.HabitatAt(f.Tile.X, f.Tile.Y).ToString().ToLowerInvariant(); // T08e grove, T08f the wolves' slope
         var def = (f.Kind == FeatureKind.AncientTree ? Elements.Get(Gen.Settings.Grove.AncientTree) : null)
             ?? Elements.Pick(family, habitat, Gen.RollAt(f.Tile, 50))
-            ?? (habitat == "orvalho" ? Elements.Pick(family, "grass", Gen.RollAt(f.Tile, 50)) : null)
+            ?? (habitat is "orvalho" or "encosta" ? Elements.Pick(family, "grass", Gen.RollAt(f.Tile, 50)) : null)
             ?? Elements.Family(family).FirstOrDefault();
         if (def == null) return new Obstacle { Type = Obstacle.Kind.Pine, Variation = f.Variation, Position = f.Position, Name = Safe(f.Id) };
         var e = new SpiritOfMurin.Elements.WorldElement
@@ -223,6 +223,7 @@ public partial class PlainsWorld : Node2D
         "fox" => new() { "hide", "meat", "teeth", "tail" }, // T08d: Pele de Raposa (Esfolar, by grade), Carne de Raposa (Preparo), Dentes and Cauda
         "deer" or "deer_fawn" => new() { "hide", "meat" }, // T08e: Couro Macio (Esfolar, by grade; the fawn's a grade lower) and Carne de Cervo
         "deer_stag" => new() { "hide", "meat", "antlers" }, // T08e: and the antlers (Preparo de Caça)
+        "wolf" or "wolf_alpha" => new() { "hide", "meat", "fangs" }, // T08f: Couro Resistente (Esfolar, by grade), Carne de Lobo, Presas de Lobo
         "boar" => PartsOf(true),
         _ => PartsOf(false),
     };
@@ -233,6 +234,7 @@ public partial class PlainsWorld : Node2D
         var parts = PartsOf(kind);
         if (kind == "turtle" && rare) parts.Add("herb");
         if (kind is "deer" or "deer_stag" && rare) { parts.Remove("antlers"); parts.Add("crystal"); } // T08e: the Cervo de Cristal's antlers (Esfolar)
+        if (kind == "wolf_alpha" && rare) { parts.Remove("fangs"); parts.Add("bloodfang"); } // T08f: the Alfa Carmesim's Presa Sangrenta (its hide is the Couro Rúnico)
         return parts;
     }
 
@@ -256,6 +258,11 @@ public partial class PlainsWorld : Node2D
                 return MakeElement(f);
             case FeatureKind.DewFlowers: // T08e: the Bosque do Orvalho's flowers (decor)
                 return new DewFlowers { Variation = f.Variation, Hour = Hour, Position = f.Position, ZIndex = -3, Name = Safe(f.Id) };
+            case FeatureKind.Bones or FeatureKind.ClawMarks: // T08f: the signs of the wolves' territory (decor)
+                return new DenSign { Claws = f.Kind == FeatureKind.ClawMarks, Variation = f.Variation, Position = f.Position, ZIndex = f.Kind == FeatureKind.Bones ? -3 : 0, Name = Safe(f.Id) };
+            case FeatureKind.WolfPack: // T08f: the pack of the Encosta Cinzenta (one node, like the herd)
+                if (GetTree().GetNodesInGroup("packs").OfType<WolfPack>().Any(p => p.PackId == f.Id && !p.IsQueuedForDeletion())) return null;
+                return new WolfPack { PackId = f.Id, World = this, Target = Player, Position = f.Position, Name = Safe(f.Id) };
             case FeatureKind.DeerHerd: // T08e: the herd of the Bosque do Orvalho (one node: it keeps its deer when they cross a block)
                 if (GetTree().GetNodesInGroup("herds").OfType<DeerHerd>().Any(h => h.HerdId == f.Id && !h.IsQueuedForDeletion())) return null;
                 return new DeerHerd { HerdId = f.Id, World = this, Target = Player, Position = f.Position, Name = Safe(f.Id) };
@@ -349,11 +356,12 @@ public partial class PlainsWorld : Node2D
         State.MarkDead(who.CreatureId, at);
         var node = (Node2D)who;
         bool boar = who is Boar;
-        bool rare = who is Pheasant { Rare: true } or Viper { Rare: true } or Turtle { Rare: true } or Mantis or Fox { Rare: true } or Deer { Rare: true };
+        bool rare = who is Pheasant { Rare: true } or Viper { Rare: true } or Turtle { Rare: true } or Mantis or Fox { Rare: true } or Deer { Rare: true } or Wolf { Rare: true };
         string kind = who is Deer deer ? deer.CarcassKind : who.Kind; // T08e: the doe, the fawn and the stag leave different parts
         var parts = PartsOf(kind, rare).FindAll(p => !State.IsPartTaken(who.CreatureId, p)); // T08b: a herb picked alive stays picked
         var carcass = new Carcass { CreatureId = who.CreatureId, IsBoar = boar, Kind = kind, Rare = rare, Parts = parts, Position = at, Name = Safe(who.CreatureId).Replace('#', '_') + "_carcass" };
         if (who is Deer { Herd: { } herd }) herd.Own(carcass); // T08e: with its herd
+        if (who is Wolf { Pack: { } pack } wolfBody) { pack.Own(carcass); carcass.Variant = (int)wolfBody.Coat; } // T08f: with its pack, in its coat
         if (who is Pheasant { Flock: { } flock }) flock.Own(carcass); // it goes with its flock when the block unloads
         if (who is Viper { Nest: { } nest }) nest.Own(carcass); // T08b: with its stone
         if (who is Grasshopper { Tuft: { } gt }) gt.Own(carcass); // T08c: with its tuft

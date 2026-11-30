@@ -65,17 +65,18 @@ public partial class FreshTracks : Node
     {
         foreach (var n in GetTree().GetNodesInGroup("creatures"))
         {
-            if (n is not (Rabbit or Boar or Fox or Deer) || n is not IHittable h || !h.CanBeHit) continue;
+            if (n is not (Rabbit or Boar or Fox or Deer or Wolf) || n is not IHittable h || !h.CanBeHit) continue;
             if (n is Rabbit r && !r.Brain.Visible) continue;
             var body = (Node2D)n;
             bool hoof = n is Boar;
             if (!_steppers.TryGetValue(h.CreatureId, out var st))
-                _steppers[h.CreatureId] = st = new TrackStepper(n is Deer dd ? (dd.Role == DeerRole.Fawn ? DeerSettings.Current.FawnTrackSpacing : DeerSettings.Current.TrackSpacing)
+                _steppers[h.CreatureId] = st = new TrackStepper(n is Wolf wf ? (wf.Alpha ? WolfSettings.Current.AlphaTrackSpacing : WolfSettings.Current.TrackSpacing) : n is Deer dd ? (dd.Role == DeerRole.Fawn ? DeerSettings.Current.FawnTrackSpacing : DeerSettings.Current.TrackSpacing)
                     : hoof ? Settings.TrackSpacingBoar : n is Fox ? Settings.TrackSpacingFox : Settings.TrackSpacingRabbit);
             if (n is Deer { Holding: true } holder) { HoldPrint(holder, st); continue; } // T08e: a stag at its post presses deep prints where it stands and turns
             if (st.Step(body.GlobalPosition) is not { } step) continue;
             var p = Leave(h.CreatureId, st.Count, step.At, step.Dir);
             if (n is Deer dr) { p.Small = dr.Role == DeerRole.Fawn; }
+            if (n is Wolf wo) { p.Big = wo.Alpha; p.Ring = wo.Circling; } // T08f
         }
     }
 

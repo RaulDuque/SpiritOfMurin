@@ -113,6 +113,8 @@ public sealed class SaveData
     public List<string> WeaponTechniques { get; set; } = new();
     /// <summary>T08e: the Bosque do Orvalho's centre tile [x, y], chosen once for the journey (older journeys: null, chosen at the next load away from what they touched).</summary>
     public int[]? Grove { get; set; }
+    /// <summary>T08f: the Encosta Cinzenta's den tile [x, y], chosen once for the journey (older journeys: null, chosen at the next load).</summary>
+    public int[]? WolfDen { get; set; }
     /// <summary>Clues found in the Planície, oldest first (the map's "última pista").</summary>
     public List<SpiritOfMurin.Vale.Clue> Clues { get; set; } = new();
 }

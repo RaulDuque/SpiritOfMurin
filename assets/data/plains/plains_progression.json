@@ -1,5 +1,6 @@
 {
   "_doc": {
+    "bones": "T08f (decisão do criador): os ossos dos animais grandes (kinds) saem junto com a carne a partir deste grau do Preparo de Caça (min_grade 1 = Iniciante); viram Agulha de Osso na fabricação e, mais adiante, arcos curtos (com tendão)",
     "about": "Progressão da Planície: nível e XP do personagem, atributos, vigor e Ki, proficiências, níveis das criaturas e materiais por grau. Lido por src/Progression/ProgressionData.cs. Esquema e fórmulas em design/gdd/plains-progression.md.",
     "xp_base / xp_growth": "XP para ir do nível L ao L+1 = round(xp_base * xp_growth^(L-1))",
     "points_per_level": "pontos de atributo ganhos a cada nível",
@@ -14,7 +15,7 @@
   "xp_growth": 1.5,
   "points_per_level": 2,
   "xp": {
-    "hunt_per_level": { "rabbit": 6, "boar": 9, "pheasant": 5, "viper": 7, "turtle": 4, "grasshopper": 6, "mantis": 12, "fox": 8, "deer": 10 },
+    "hunt_per_level": { "rabbit": 6, "boar": 9, "pheasant": 5, "viper": 7, "turtle": 4, "grasshopper": 6, "mantis": 12, "fox": 8, "deer": 10, "wolf": 11, "wolf_alpha": 16 },
     "first_craft": 5,
     "trail_examined": 3,
     "herb_harvested": 1,
@@ -71,7 +72,10 @@
     "deer": ["couro_macio_rasgado", "couro_macio", "couro_macio_intacto", "couro_macio_intacto"],
     "deer_stag": ["couro_macio_rasgado", "couro_macio", "couro_macio_intacto", "couro_macio_intacto"],
     "deer_fawn": ["couro_macio_rasgado", "couro_macio_rasgado", "couro_macio", "couro_macio"],
-    "deer_crystal": ["lascas_cristal", "lascas_cristal", "chifre_cristal", "chifre_cristal"]
+    "deer_crystal": ["lascas_cristal", "lascas_cristal", "chifre_cristal", "chifre_cristal"],
+    "wolf": ["couro_resistente_rasgado", "couro_resistente", "couro_resistente_intacto", "couro_resistente_intacto"],
+    "wolf_alpha": ["couro_resistente_rasgado", "couro_resistente", "couro_resistente_intacto", "couro_resistente_intacto"],
+    "wolf_crimson": ["couro_resistente_rasgado", "couro_resistente", "couro_runico", "couro_runico"]
   },
   "spiritual": { "boar": { "part": "presas", "item": "presa_espiritual" } },
   "meat_extra_grade": 2,
@@ -86,7 +90,10 @@
     "grasshopper": { "name": "Gafanhoto-Lâmina", "temper": "Territorial", "min_level": 2, "max_level": 4, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 },
     "mantis": { "name": "Louva-a-Deus Jade", "temper": "Defensivo", "min_level": 3, "max_level": 4, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 },
     "fox": { "name": "Raposa Ruiva", "temper": "Arisca", "min_level": 2, "max_level": 4, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 },
-    "deer": { "name": "Cervo da Planície", "temper": "Arisco", "min_level": 4, "max_level": 6, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 1, "damage_per_level": 0.5 }
+    "deer": { "name": "Cervo da Planície", "temper": "Arisco", "min_level": 4, "max_level": 6, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 1, "damage_per_level": 0.5 },
+    "wolf": { "name": "Lobo da Planície", "temper": "Caçador", "min_level": 5, "max_level": 8, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 1, "damage_per_level": 0.5 },
+    "wolf_alpha": { "name": "Lobo Alfa", "temper": "Líder", "min_level": 8, "max_level": 10, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 2, "damage_per_level": 0.5 }
   },
-  "secondary": { "rabbit": "tendao", "boar": "tendao", "deer": "tendao", "deer_stag": "tendao", "deer_fawn": "tendao", "herb": "extra", "flint": "extra" }
+  "secondary": { "rabbit": "tendao", "boar": "tendao", "deer": "tendao", "deer_stag": "tendao", "deer_fawn": "tendao", "wolf": "tendao", "wolf_alpha": "tendao", "herb": "extra", "flint": "extra" },
+  "bones": { "min_grade": 1, "item": "ossos", "count": 1, "kinds": ["boar", "deer", "deer_stag", "wolf", "wolf_alpha"] }
 }

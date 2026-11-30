@@ -13,6 +13,8 @@
     "near_bar_seconds": "por quanto tempo a barra junto ao animal continua depois que o combate acaba",
     "combat_radius": "a que distância (px) um javali em aviso, investida ou recomposição conta como combate (mostra a barra junto)",
     "seen_radius": "a que distância (px) um animal visto entra no mapa",
+    "threat_mark": "T08f (decisão do criador): true mostra um ! vermelho curto sobre o animal agressivo durante o aviso do ataque (o javali raspando o casco, o cervo macho abaixando a galhada, o lobo agachado), além da postura e da faixa da assistência",
+    "hit_knockback_px": "T08f (decisão do criador): quantos px um corte que acerta empurra o animal para trás (0 desliga). Não empurra quem está com a guarda (javali ou macho investindo) nem a tartaruga recolhida",
     "parry_window / parry_recovery": "T08c, o Aparo (tecla U ou botão do meio): quanto tempo a lâmina erguida segura um golpe depois do toque, e quanto tempo o corpo fica preso depois. Só as lâminas do Louva-a-Deus Jade são aparáveis nesta versão",
     "parry_vigor_cost": "vigor que o aparo gasta; volta inteiro quando ele segura um golpe (errar o tempo é que custa)",
     "parry_arc_degrees": "largura total (graus) à frente do personagem que o aparo cobre"
@@ -21,6 +23,8 @@
   "track_spacing_rabbit": 14,
   "track_spacing_boar": 20,
   "track_spacing_fox": 16,
+  "threat_mark": true,
+  "hit_knockback_px": 5,
   "track_max": 220,
   "track_sector_degrees": [120, 75, 40, 20],
   "track_hint_seconds": 2.5,

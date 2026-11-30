@@ -21,6 +21,10 @@ public sealed class FaunaSettings
     public float TrackSpacingBoar { get; set; } = 20;
     /// <summary>T08d: px between a fox's fresh prints.</summary>
     public float TrackSpacingFox { get; set; } = 16;
+    /// <summary>T08f: the red ! over an aggressive animal during its warning (boar, stag, wolf).</summary>
+    public bool ThreatMark { get; set; } = true;
+    /// <summary>T08f: px an animal is pushed back by a cut that lands (0 = none).</summary>
+    public float HitKnockbackPx { get; set; } = 5;
     /// <summary>Most fresh prints at once.</summary>
     public int TrackMax { get; set; } = 220;
     /// <summary>Full width (degrees) of the direction hint per Rastreamento grade 0-3.</summary>
