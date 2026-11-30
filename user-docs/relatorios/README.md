@@ -90,6 +90,7 @@ Documentação de cada sessão de trabalho para o criador revisar: o que foi dec
 | 2026-11-30 | [2026-11-30-t08i-raros.md](2026-11-30-t08i-raros.md) | T08i: Rastreamento grau 3 (pulso de Ki apontando o raro vivo mais perto), Coelho Lunar (2% por toca, arisco e veloz, brilho lunar, Pelo Lunar, página no Livro), Javali Casca-de-Ferro (2% por javali, frente blindada sempre, placas, Couro Casca-de-Ferro, Presa Pesada); Inspeção F → 0; raros no Mapa de testes; situação de toda a T08. *Implementado e compilado. Testes aguardam o criador* |
 | 2026-11-30 | [prompts/25-t08i-raros.md](prompts/25-t08i-raros.md) | Pedido do criador para a T08i |
 | 2026-11-30 | [2026-11-30-testes-t08.md](2026-11-30-testes-t08.md) | Testes da T08d à T08i e da conferência manual: 164 verificações automáticas nas duas sementes e 31 itens aprovados pelo criador; duas correções (a onda do alerta dos cervos e o empurrão no javali); o teste novo `T08Check` no Painel; respostas sobre as rochas (`so_teste`) e os caminhos das de minério |
+| 2026-11-30 | [2026-11-30-resumo-do-dia.md](2026-11-30-resumo-do-dia.md) | **Resumo do dia:** revisão do prompt antigo, T08e (cervos), T08f (lobos), decisões pequenas, T08g (falcão), T08i (raros e Rastreamento grau 3), a lista e a rodada de testes (164 + 31, 2 correções), a pasta Atlas nas pastas do padrão e os minérios de cultivo em 3 tamanhos (as grandes só em cavernas, dungeons e túmulos) |
 
 ## Prompts de imagem do criador
 

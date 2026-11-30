@@ -6,7 +6,7 @@
 - **Em andamento:** a **[T08](T08-fauna-expandida-chefes.md)**. As sub-entregas **T08a (faisões)** e **T08b (víbora e tartaruga)** terminaram em 2026-11-28; a **T08c (gafanhoto, louva-a-deus e o Aparo)**, em 2026-11-29; a **T08d (raposa e a caça ao coelho)** , a **T08e (Bosque do Orvalho, cervos em manada e Cervo de Cristal)** , a **T08f (lobos, Alfa e Alfa Carmesim na Encosta Cinzenta)** , a **T08g (Falcão-de-Vento e Asas-de-Nuvem)** e a **T08i (Coelho Lunar, Casca-de-Ferro e Rastreamento grau 3)** foram implementadas e testadas em 2026-11-30. Da T08 só restam a T08h (patos, bloqueada pela T09) e a T08j (inimigo humano, bloqueada pela T14).
 - **Próxima: [T09](T09-clima-e-agua.md) — água e folhagem reativas** (respingos, ondulação do rio, folhagem que reage, chuva; libera os patos da T08h).
 - **Próximo prompt a mandar:** o da T09 (seção "Prompt pronto" do arquivo da tarefa). **Testes só quando você pedir** (CLAUDE.md → "Protocolos de teste").
-- **Testes:** a T08d à T08i e a conferência manual foram testadas e aprovadas em 2026-11-30 ([relatório](../relatorios/2026-11-30-testes-t08.md)). Nada pendente em [testes-pendentes.md](testes-pendentes.md).
+- **Resumo de 2026-11-30:** [resumo-do-dia](../relatorios/2026-11-30-resumo-do-dia.md). **Testes:** a T08d à T08i e a conferência manual foram testadas e aprovadas em 2026-11-30 ([relatório](../relatorios/2026-11-30-testes-t08.md)). Pendentes agora: só a mudança da pasta Atlas e os minérios novos ([testes-pendentes.md](testes-pendentes.md)).
 - **O que você pode testar agora:** a seção "Pronto" abaixo. Tudo abre pelo **PainelDeTestes.exe → Jogar** (ou **Inspeção** para ver os elementos).
 - **O que depende de você:** a seção "Decisões abertas".
 
