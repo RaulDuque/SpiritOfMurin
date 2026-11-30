@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T08e — prancha dos cervos</title>
+<style>
+:root{--bg:#1b1914;--ink:#ece5d0;--dim:#a39e8c;--jade:#6fd8d2;--card:#26231c;--line:#3a3528}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+h1{font-size:20px;margin:0 0 6px} h2{font-size:18px;margin:26px 16px 6px;color:var(--jade)} h3{font-size:15px;margin:14px 16px 2px;color:var(--ink)}
+p,li{color:var(--dim);max-width:1100px} p{margin:4px 16px} ul{margin:4px 16px;padding-left:20px}
+select,input,button,textarea{background:#3a3528;color:var(--ink);border:1px solid #5a5240;padding:3px 6px;font:inherit;border-radius:4px}
+.bar{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.grid{display:flex;flex-wrap:wrap;gap:12px;padding:10px 16px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;max-width:100%}
+.pair{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.scroll{overflow:auto;max-width:100%}
+.cap{font-size:12px;color:var(--dim);text-align:center;max-width:360px;margin-top:4px}
+.cap b{color:var(--ink);font-weight:600}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;border:1px solid #000}
+.edit{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px 18px;padding:10px 16px;max-width:1100px}
+.edit label{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--dim)}
+.edit input[type=range]{width:120px}
+textarea{display:block;width:calc(100% - 32px);max-width:1100px;height:190px;margin:6px 16px;font:12px/1.4 Consolas,monospace;white-space:pre}
+code{color:#ffd166;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:6px 16px 40px;max-width:1100px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+th{color:var(--jade);font-weight:600} td{color:var(--dim)}
+.q{background:var(--card);border-left:3px solid var(--jade);margin:8px 16px;padding:8px 12px;color:var(--ink);max-width:1100px}
+.date{color:var(--dim);font-size:13px}
+</style></head><body>
+<header><h1>T08e — Cervos e o Bosque do Orvalho — prancha</h1>
+<div class="date">2026-11-30</div>
+<div>Desenhado direto das definições de arte (<code>CervoArt.cs</code>). Testes aguardam solicitação do criador.</div>
+<div class="bar">
+<label>Lado: <select id="lado"><option value="1">olhando para a direita</option><option value="-1">para a esquerda</option></select></label>
+<label>Poses: <select id="escala"><option value="3">×3</option><option value="4" selected>×4</option><option value="6">×6</option></select></label>
+<label><input type="checkbox" id="anim" checked> animar (pernas, raspar do casco, vapor, fios de Ki)</label>
+</div></header>
+
+<h2>1. Os quatro visuais</h2>
+<p>Cada um em pé, olhando, sobre o chão do Bosque do Orvalho: à esquerda no tamanho real do jogo (×1), à direita ampliado ×6.</p>
+<div class="grid" id="visuais"></div>
+
+<h2>2. As poses de cada papel</h2>
+<p>Todas as poses que o <code>CervoArt.Draw</code> conhece. Comuns a todos: pastando, olhando, andando, alerta, correndo, deitado, morto. O filhote também trota; o macho também segura a posição (firme), anuncia a investida raspando o casco (aviso), investe e se recupera bufando.</p>
+<h3>Fêmea</h3><div class="grid" id="p-femea"></div>
+<h3>Filhote</h3><div class="grid" id="p-filhote"></div>
+<h3>Macho</h3><div class="grid" id="p-macho"></div>
+<h3>Cervo de Cristal (e a fêmea de cristal)</h3><div class="grid" id="p-cristal"></div>
+
+<h2>3. No Bosque do Orvalho</h2>
+<p>Uma manada de 9 (2 machos, 4 fêmeas, 3 filhotes; um filhote na borda de uma copa). O protagonista (≈ 14 × 30 px, aproximado) está a 150 px do macho em <b>firme</b>, que se pôs entre ele e a manada. As copas são desenhadas por cima dos cervos. No entardecer o segundo macho vira o Cervo de Cristal e o Ki sobe em fios.</p>
+<div class="bar" style="margin:6px 16px">
+<label><input type="checkbox" id="tarde"> entardecer</label>
+<label><input type="checkbox" id="copa" checked> copa por cima</label>
+</div>
+<div class="grid" id="bosque"></div>
+<div class="q">O filhote continua visível sob a copa?</div>
+<div class="q">Dá para identificar o defensor à distância?</div>
+
+<h2>4. Ajustar e copiar</h2>
+<p>Mexa nos controles; tudo se redesenha. O bloco abaixo traz a linha <code>"shape"</code> para <code>assets/data/plains/plains_cervo.json</code> e as linhas de cor (e a escala do macho) para colar no topo de <code>src/Elements/Fauna/CervoArt.cs</code>.</p>
+<div class="edit" id="edit"></div>
+<textarea id="out" readonly></textarea>
+
+<h2>5. Onde mexer</h2>
+<div class="tbl"><table>
+<tr><th>O quê</th><th>Onde</th></tr>
+<tr><td>Corpo e proporções da fêmea</td><td><code>plains_cervo.json</code> → <code>shape</code> (corpo, perna, pescoco, cabeca); desenho em <code>CervoArt.Corpo</code>, <code>CervoArt.Pernas</code>, <code>CervoArt.Cabeca</code></td></tr>
+<tr><td>Proporções e manchas do filhote</td><td><code>shape.filhote</code>; onde ficam as manchas em <code>CervoArt.Manchas</code>, a cor em <code>CervoArt.Mancha</code></td></tr>
+<tr><td>Pescoço, pernas e galhada do macho</td><td><code>CervoArt.MachoEscala</code>, <code>CervoArt.Juba</code>, <code>CervoArt.Galhada</code>; <code>shape.galhada</code> e <code>shape.pontas</code></td></tr>
+<tr><td>Galhada de cristal e cores do Ki</td><td><code>CervoArt.Cristal</code>, <code>CristalBorda</code>, <code>Ki</code>, <code>KiNucleo</code>; os fios do entardecer em <code>CervoArt.FiosDeKi</code></td></tr>
+<tr><td>Tamanho da manada, defensores, distâncias de alerta e de retirada</td><td><code>plains_cervo.json</code>: <code>herd_min</code>/<code>herd_max</code>, <code>defenders_min</code>/<code>defenders_max</code>, <code>notice_*</code>, <code>relay_*</code>, <code>retreat_distance</code>, <code>safe_distance</code>, <code>withdraw_delay</code>, <code>warn_seconds</code></td></tr>
+<tr><td>Árvores e vegetação do bosque</td><td><code>plains_worldgen.json</code> → <code>grove</code>; <code>habitats.orvalho</code> em <code>assets/data/elements/arvores/*.json</code>; relva e flores em <code>OrvalhoArt.cs</code></td></tr>
+</table></div>
+
+<script>
+// ============================================================ Godot-like helpers (MathF.Round rounds half to even)
+const RE=v=>{const f=Math.floor(v),d=v-f;if(d>0.5)return f+1;if(d<0.5)return f;return f%2===0?f:f+1;};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,posmod=(a,b)=>{const r=a%b;return r<0?r+b:r;};
+function hex(h){const n=parseInt(h.slice(1),16);return[(n>>16)/255,((n>>8)&255)/255,(n&255)/255,1];}
+const A=(c,a)=>[c[0],c[1],c[2],a];
+const lerpC=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
+const css=c=>`rgba(${Math.round(c[0]*255)},${Math.round(c[1]*255)},${Math.round(c[2]*255)},${c[3]})`;
+// a drawing target at an integer origin
+class G{constructor(ctx,ox,oy){this.c=ctx;this.ox=ox;this.oy=oy;}
+ rect(x,y,w,h,col){this.c.fillStyle=css(col);this.c.fillRect(this.ox+x,this.oy+y,w,h);}
+ // a rect at fractional coordinates, rasterized like the GPU (a pixel is covered when its centre is inside)
+ frect(x,y,w,h,col){const x0=Math.ceil(x-0.5),x1=Math.ceil(x+w-0.5),y0=Math.ceil(y-0.5),y1=Math.ceil(y+h-0.5);if(x1>x0&&y1>y0)this.rect(x0,y0,x1-x0,y1-y0,col);}
+ // DrawCircle (filled, no antialias): pixels whose centre is within the radius
+ circle(cx,cy,r,col){for(let py=Math.floor(cy-r)-1;py<=Math.ceil(cy+r);py++){const yc=py+0.5-cy;if(Math.abs(yc)>r)continue;const hw=Math.sqrt(r*r-yc*yc);const x0=Math.ceil(cx-hw-0.5),x1=Math.floor(cx+hw-0.5);if(x1>=x0)this.rect(x0,py,x1-x0+1,1,col);}}}
+
+// ============================================================ CervoArt (port of src/Elements/Fauna/CervoArt.cs)
+const C={Contorno:"#16140f",Pelo:"#9a6a3e",PeloEscuro:"#6e4a2a",Barriga:"#d8c09a",Garupa:"#efe6d2",Focinho:"#3a2a1e",Olho:"#16140f",Cascos:"#2a1e16",
+ PeloMacho:"#7e5634",PeloMachoEscuro:"#54381f",Juba:"#4a321e",GalhadaCor:"#d9c9a3",GalhadaSombra:"#9c8862",
+ PeloFilhote:"#b47a44",PeloFilhoteEscuro:"#8a5a30",Mancha:"#f2e8d2",
+ CristalBorda:"#7fd3da",Ki:"#8ff7e4",KiNucleo:"#ffffff"};
+const K=n=>hex(C[n]);
+const CRISTAL=[0.78,0.95,0.97,0.55],SOMBRA=[8/255,10/255,8/255,0.35],POEIRA=[0.78,0.72,0.56,0.8],VAPOR=[0.95,0.95,0.92,0.6],BRANCO=[1,1,1,1];
+const PADRAO={corpo:16,perna:9,pescoco:7,cabeca:5,galhada:9,pontas:3,filhote:0.62};
+const FORMA=Object.assign({},PADRAO);
+let MACHO_ESCALA=1.12;
+const MANCHAS=[[0.18,1],[0.34,2],[0.5,1],[0.64,2],[0.8,1],[0.42,3]];
+function ouPadrao(){const k={};for(const n in PADRAO)k[n]=FORMA[n]>0?FORMA[n]:PADRAO[n];return k;}
+
+let LIST=[],SIDE=1,FLASH=0,KI_HAS=false,KI_TIP=[0,0];
+function R(x,y,w,h,c,outline=true){if(w<=0||h<=0)return;const X=SIDE<0?-x-w:x;LIST.push([RE(X),RE(y),Math.max(1,RE(w)),Math.max(1,RE(h)),c,outline]);}
+function L(x0,y0,x1,y1,c,outline=true){const n=Math.max(1,RE(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let i=0;i<=n;i++)R(lerp(x0,x1,i/n),lerp(y0,y1,i/n),1,1,c,outline);}
+function flush(g){const o=K("Contorno");for(const p of LIST)if(p[5])g.rect(p[0]-1,p[1]-1,p[2]+2,p[3]+2,o);
+ for(const p of LIST)g.rect(p[0],p[1],p[2],p[3],FLASH>0?lerpC(p[4],BRANCO,clamp(FLASH*3,0,0.85)):p[4]);LIST=[];}
+
+// p: {Papel:"Femea"|"Filhote"|"Macho", Fase, Lado, T, Cristal, Brilho, Entardecer, Flash, Faisca}
+function cervo(g,p){
+ const k=ouPadrao();LIST=[];SIDE=p.Lado<0?-1:1;FLASH=p.Flash||0;KI_HAS=false;
+ const fil=p.Papel==="Filhote",macho=p.Papel==="Macho";
+ const f=fil?k.filhote:macho?MACHO_ESCALA:1;
+ const Lb=RE(k.corpo*f),leg=RE(k.perna*f),neck=Math.max(3,RE(k.pescoco*(fil?0.75:f)));
+ const head=Math.max(3,RE(k.cabeca*(fil?0.85:1)));
+ const bh=fil?4:macho?7:6;
+ const coat=macho?K("PeloMacho"):fil?K("PeloFilhote"):K("Pelo"),dark=macho?K("PeloMachoEscuro"):fil?K("PeloFilhoteEscuro"):K("PeloEscuro");
+ g.frect(-Lb/2-2,-1,Lb+4,3,SOMBRA);
+ if(p.Fase==="Morto"){morto(p,k,Lb,leg,bh,coat,dark,head);flush(g);return;}
+ if(p.Fase==="Deitado"){deitado(p,k,Lb,leg,bh,coat,dark,neck,head);flush(g);ki(g,p);return;}
+ const run=p.Fase==="Correndo"||p.Fase==="Investida";
+ const bob=run?(Math.sin(p.T*14)>0?-2:0):p.Fase==="Trotando"?(Math.sin(p.T*10)>0?-1:0):0;
+ const low=p.Fase==="Investida"?2:p.Fase==="Aviso"?1:0;
+ const top=-(leg+bh)+bob+low;
+ pernas(p,Lb,leg,top+bh,coat,dark);
+ corpo(p,Lb,top,bh,coat,dark);
+ if(fil)manchasNoDorso(Lb,top);
+ cauda(p,Lb,top);
+ cabeca(p,k,Lb,top,bh,neck,head,coat,dark,f);
+ flush(g);ki(g,p);extras(g,p,Lb,top);}
+
+function corpo(p,Lb,top,bh,coat,dark){let x=-Lb/2;if(p.Fase==="Investida"){x-=1;Lb+=2;}
+ R(x,top,Lb,bh,coat);R(x+1,top,Lb-2,1,dark,false);R(x+2,top+bh-2,Lb-4,2,K("Barriga"),false);R(x,top+1,2,bh-2,K("Garupa"),false);}
+
+function pernas(p,Lb,leg,bodyBottom,coat,dark){
+ const fx=Lb/2-3,bx=-Lb/2+2,h=-bodyBottom,cas=K("Cascos");
+ const Leg=(x,dx,lift,col)=>{R(x+dx,bodyBottom,1.6,Math.max(1,h-lift-1),col);R(x+dx,-1-lift,2,1,cas,false);};
+ switch(p.Fase){
+ case"Correndo":case"Investida":{const gather=Math.sin(p.T*14)>0;
+  if(gather){Leg(fx-2,0,2,coat);Leg(fx-4,0,1,dark);Leg(bx+2,0,2,coat);Leg(bx+4,0,1,dark);}
+  else{R(fx,bodyBottom,4,1.6,coat);R(fx+3,bodyBottom+1,1.6,2,dark);R(fx+4,bodyBottom+3,2,1,cas,false);
+   R(bx-4,bodyBottom,4,1.6,coat);R(bx-5,bodyBottom+1,1.6,2,dark);R(bx-6,bodyBottom+3,2,1,cas,false);}
+  break;}
+ case"Firme":Leg(fx+1,0,0,coat);Leg(fx-2,0,0,dark);Leg(bx-1,0,0,coat);Leg(bx+2,0,0,dark);break;
+ case"Aviso":{const paw=Math.sin(p.T*12)>0?2:0;Leg(fx+1,0,paw,coat);Leg(fx-2,0,0,dark);Leg(bx-1,0,0,coat);Leg(bx+2,0,0,dark);break;}
+ case"Andando":case"Trotando":{const s=Math.sin(p.T*(p.Fase==="Trotando"?12:7)),a=s>0?1:-1;
+  Leg(fx,a,s>0.3?1:0,coat);Leg(fx-2,-a,s<-0.3?1:0,dark);Leg(bx,-a,s<-0.3?1:0,coat);Leg(bx+2,a,s>0.3?1:0,dark);break;}
+ default:Leg(fx,0,0,coat);Leg(fx-2,0,0,dark);Leg(bx,0,0,coat);Leg(bx+2,0,0,dark);}}
+
+function manchasNoDorso(Lb,top){for(const[x,y]of MANCHAS)R(-Lb/2+Lb*x,top+y,1,1,K("Mancha"),false);}
+
+function cauda(p,Lb,top){const flag=p.Fase==="Alerta"||p.Fase==="Correndo";
+ if(flag){R(-Lb/2-2,top-3,2,4,K("Garupa"));R(-Lb/2-2,top-3,2,1,K("PeloEscuro"),false);}
+ else R(-Lb/2-1,top+1,2,3,p.Papel==="Macho"?K("PeloMachoEscuro"):K("PeloEscuro"));}
+
+function cabeca(p,k,Lb,top,bh,neck,head,coat,dark,f){
+ const nx=Lb/2-3,macho=p.Papel==="Macho",nw=macho?4:3,J=K("Juba"),Fo=K("Focinho"),Ol=K("Olho");let hx,hy;
+ switch(p.Fase){
+ case"Pastando":
+  R(nx+1,top+1,nw,-top-3,coat);if(macho)R(nx+1,top+2,1,-top-5,J,false);
+  hx=nx+2;hy=-4;
+  R(hx,hy,head,3,coat);R(hx+head-1,hy+1,1,2,Fo,false);R(hx+1,hy,1,1,Ol,false);
+  R(hx-1,hy-2,1,2,dark);
+  if(macho||p.Cristal)galhada(p,k,hx-1,hy,f,1);
+  return;
+ case"Firme":case"Aviso":case"Investida":
+  R(nx+1,top-1,nw,3,coat);if(macho)R(nx+1,top-1,nw,1,J,false);
+  hx=nx+nw;hy=p.Fase==="Firme"?top-2:top+1;
+  R(hx,hy,head,3,coat);R(hx+head-1,hy+1,1,2,Fo,false);R(hx+1,hy,1,1,Ol,false);
+  R(hx,hy-2,1,2,dark);
+  if(macho||p.Cristal)galhada(p,k,hx,hy,f,p.Fase==="Firme"?2:3);
+  return;
+ case"Correndo":
+  R(nx+1,top-3,nw,4,coat);if(macho)R(nx+1,top-3,1,4,J,false);
+  hx=nx+nw;hy=top-4;
+  R(hx,hy,head,3,coat);R(hx+head-1,hy+1,1,2,Fo,false);R(hx+1,hy,1,1,Ol,false);
+  R(hx-1,hy-2,1,2,dark);R(hx,hy-2,1,1,dark);
+  if(macho||p.Cristal)galhada(p,k,hx,hy,f,0);
+  return;
+ default:{
+  const lift=p.Fase==="Alerta"?1:0;
+  R(nx,top-neck-lift,nw,neck+lift+1,coat);if(macho)R(nx,top-neck+1,1,neck,J,false);
+  R(nx+nw-1,top-neck+2,1,neck-2,K("Barriga"),false);
+  hx=nx+1;hy=top-neck-lift-2;
+  R(hx,hy,head,3,coat);R(hx+head-1,hy+1,1,2,Fo,false);R(hx+1,hy,1,1,Ol,false);
+  const eh=p.Papel==="Filhote"?3:2;
+  if(p.Fase==="Alerta"){R(hx,hy-eh,1,eh,dark);R(hx+1,hy-eh,1,eh,coat);}
+  else{R(hx-1,hy-eh+1,1,eh,dark);R(hx-2,hy-eh+1,1,1,dark);}
+  if(p.Fase==="Recuperando")R(hx+head-1,hy+2,1,1,K("Contorno"),false);
+  if(macho||p.Cristal)galhada(p,k,hx,hy,f,0);
+  return;}}}
+
+function galhada(p,k,hx,hy,f,tilt){
+ const macho=p.Papel==="Macho";
+ const H=macho?RE(k.galhada*f):4;
+ const tines=macho?clamp(RE(k.pontas),1,5):1;
+ const beam=p.Cristal?CRISTAL:K("GalhadaCor"),shade=p.Cristal?K("CristalBorda"):K("GalhadaSombra");
+ const[dx,dy]=tilt===1?[-0.8,-0.6]:tilt===2?[0.7,-0.7]:tilt===3?[1,-0.15]:[-0.25,-1];
+ for(let b=0;b<2;b++){const ox=hx+1+b*2,oy=hy,ex=ox+dx*H,ey=oy+dy*H;
+  L(ox,oy,ex,ey,b===0?shade:beam,!p.Cristal||b===1);
+  for(let t=1;t<=tines;t++){const u=t/(tines+1),tx=lerp(ox,ex,u),ty=lerp(oy,ey,u);let px=-dy,py=dx;if(px<0){px=-px;py=-py;}
+   L(tx,ty,tx+px*2.5,ty+py*2.5-1,beam,!p.Cristal);}}
+ if(p.Cristal){const a=0.35+0.65*clamp(p.Brilho,0,1);
+  for(let b=0;b<2;b++){const ox=hx+1+b*2,oy=hy;for(const u of[0.2,0.5,0.8])R(ox+dx*H*u,oy+dy*H*u,1,1,A(K("Ki"),a),false);}
+  KI_TIP=[hx+2+dx*H,hy+dy*H];KI_HAS=true;}}
+
+function ki(g,p){if(!KI_HAS||!p.Cristal){KI_HAS=false;return;}KI_HAS=false;
+ const x=SIDE<0?-KI_TIP[0]-1:KI_TIP[0],y=KI_TIP[1],a=clamp(p.Brilho,0,1);
+ g.circle(x,y+2,3+2*a,A(K("Ki"),0.08+0.18*a));
+ g.rect(RE(x),RE(y),1,1,A(K("KiNucleo"),0.4+0.6*a));
+ if(p.Entardecer)fiosDeKi(g,[x,y],p.T,a);}
+
+function fiosDeKi(g,tip,t,glow){for(let i=0;i<3;i++){const u=posmod(t*0.45+i/3,1);
+ const x=tip[0]-2+i*2+Math.sin(t*2+i)*1.5,y=tip[1]-2-u*14;g.rect(RE(x),RE(y),1,2,A(K("Ki"),(1-u)*glow*0.9));}}
+
+function extras(g,p,Lb,top){const s=SIDE;
+ if(p.Fase==="Aviso"){const k=posmod(p.T*3,1);for(let i=0;i<3;i++)g.frect(s*(Lb/2+1+i*2+k*3)-(s<0?1:0),-2-i-k*2,1,1,A(POEIRA,1-k));}
+ if(p.Fase==="Recuperando"){const k=posmod(p.T*1.5,1);g.frect(s*(Lb/2+6+k*4)-(s<0?2:0),top-9-k*3,2,1,A(VAPOR,1-k));}
+ if(p.Faisca>0){const x=s*(Lb/2+8),y=top-2,c=[1,1,0.85,p.Faisca*3];g.frect(x-2,y,5,1,c);g.frect(x,y-2,1,5,c);}}
+
+function deitado(p,k,Lb,leg,bh,coat,dark,neck,head){const top=-bh-1,Fo=K("Focinho");
+ R(-Lb/2,top,Lb,bh,coat);R(-Lb/2+1,top,Lb-2,1,dark,false);R(-Lb/2+2,-2,4,1,dark,false);R(Lb/2-5,-2,3,1,dark,false);
+ if(p.Papel==="Filhote"){manchasNoDorso(Lb,top);R(Lb/2-2,top+1,head,3,coat);R(Lb/2-2+head-1,top+2,1,1,Fo,false);return;}
+ R(Lb/2-3,top-neck+2,3,neck-1,coat);
+ const hx=Lb/2-2,hy=top-neck;
+ R(hx,hy,head,3,coat);R(hx+head-1,hy+1,1,2,Fo,false);R(hx+1,hy,1,1,K("Olho"),false);R(hx-1,hy-1,1,2,dark);
+ if(p.Papel==="Macho"||p.Cristal)galhada(p,k,hx,hy,p.Papel==="Macho"?MACHO_ESCALA:1,0);}
+
+function morto(p,k,Lb,leg,bh,coat,dark,head){
+ R(-Lb/2,-bh,Lb,bh-1,coat);R(-Lb/2+1,-2,Lb-2,1,K("Barriga"),false);
+ R(-Lb/2+2,-bh-1,1,1,dark);R(Lb/2-4,-bh-1,1,1,dark);
+ R(-Lb/2+1,-bh+1,1,2,K("Garupa"),false);
+ const lh=Math.max(2,leg*0.5);
+ R(Lb/2-4,0,1,lh,coat);R(Lb/2-2,0,1,lh,dark);R(-Lb/2+2,0,1,lh,coat);R(-Lb/2+4,0,1,lh,dark);
+ R(Lb/2,-bh+1,head,3,coat);R(Lb/2+head-1,-bh+2,1,1,K("Focinho"),false);
+ if(p.Papel==="Filhote")manchasNoDorso(Lb,-bh);
+ if(p.Papel==="Macho"||p.Cristal)galhada(p,k,Lb/2,-bh+1,p.Papel==="Macho"?MACHO_ESCALA:1,1);}
+
+// ============================================================ the protagonist (an approximation, ≈ 14 × 30 px, facing right)
+function protagonista(g,lado){LIST=[];SIDE=lado<0?-1:1;FLASH=0;
+ g.frect(-7,-1,14,3,SOMBRA);
+ const pele=hex("#e0b48a"),roupa=hex("#4f6f8f"),roupaE=hex("#3c566f"),calca=hex("#3a3a4a"),bota=hex("#2a1e16"),cabelo=hex("#22201c"),lamina=hex("#d8dde4"),ouro=hex("#c9a14a");
+ R(-4,-10,3,10,calca);R(1,-10,3,10,calca);R(-4,-2,3,2,bota,false);R(1,-2,4,2,bota,false);
+ R(-6,-20,2,8,roupaE);
+ R(-5,-21,10,12,roupa);R(-5,-21,1,12,roupaE,false);R(-5,-13,10,1,ouro,false);
+ R(-4,-29,8,8,pele);R(-4,-30,8,3,cabelo,false);R(-4,-28,2,4,cabelo,false);R(2,-26,1,1,hex("#16140f"),false);
+ R(4,-19,2,6,roupa);R(4,-14,2,2,pele,false);
+ R(6,-27,1,12,lamina);R(5,-15,3,1,ouro);R(6,-14,1,2,hex("#5a3a22"),false);
+ flush(g);}
+
+// ============================================================ OrvalhoArt (grass and dew flowers)
+const OV={Relva:"#4f6a42",Relva2:"#557249",Tufo:"#6f8a56",TufoEscuro:"#3c5236",FlorBranca:"#eef0e6",FlorAzul:"#a9c8e8",FlorRosa:"#e8b4c4",Haste:"#3f5a34",Orvalho:"#e8fbff"};
+function hash(a,b,c,d){let h=(Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^Math.imul(c|0,-2048144777)^Math.imul(d|0,-1028477379))>>>0;
+ h=Math.imul(h^(h>>>13),1274126177)>>>0;return(h^(h>>>16))>>>0;}
+function orvalhoChao(g,h,X,Y,ts){
+ g.rect(X,Y,ts,ts,hex((h&3)===0?OV.Relva2:OV.Relva));
+ for(let i=0;i<4;i++){const q=(Math.imul(h>>>(i*3),-2048144777)+i)>>>0;const gx=X+2+q%26,gy=Y+(q>>>9)%28;
+  g.rect(gx,gy,1,3,hex(OV.Tufo));g.rect(gx+2,gy+1,1,2,hex(OV.TufoEscuro));}
+ if(h%7===0)g.rect(X+h%25+3,Y+(h>>>5)%24+4,1,1,hex(OV.FlorBranca));}
+function flores(g,v,t,morning){const h=hash(v,3,7,940),n=3+h%3;
+ for(let i=0;i<n;i++){const q=hash(v,i,0,941);const x=(q%13)-6,y=((q>>>6)%7)-3;
+  const petal=hex([OV.FlorBranca,OV.FlorAzul,OV.FlorRosa][(q>>>12)%3]);
+  g.rect(x,y-2,1,3,hex(OV.Haste));g.rect(x-1,y-3,3,1,petal);g.rect(x,y-4,1,3,petal);g.rect(x,y-3,1,1,hex("#f6e27a"));
+  const glint=Math.max(0,Math.sin(t*1.3+i*2.1+v));
+  if(glint>0.85)g.rect(x+1,y-4,1,1,A(hex(OV.Orvalho),(0.4+0.6*morning)*(glint-0.85)/0.15));}}
+function chao(ctx,W,H,seed){const g=new G(ctx,0,0);for(let ty=0;ty*32<H;ty++)for(let tx=0;tx*32<W;tx++)orvalhoChao(g,hash(tx,ty,seed,77),tx*32,ty*32,32);}
+
+// tree crowns: soft dark-green blobs (pixel discs: an outline pass, then bands of shade)
+function copa(g,r){const lobes=[[0,0,r],[-r*0.62,5,r*0.68],[r*0.6,4,r*0.72],[r*0.1,-r*0.45,r*0.7]];
+ const disc=(cx,cy,rr,colf)=>{for(let yy=-Math.ceil(rr);yy<=Math.ceil(rr);yy++){const w=RE(Math.sqrt(Math.max(0,rr*rr-yy*yy)));if(w<=0)continue;g.rect(RE(cx)-w,RE(cy)+yy,w*2,1,colf(yy,rr));}};
+ for(const[x,y,rr]of lobes)disc(x,y,rr+1,()=>hex("#16201a"));
+ for(const[x,y,rr]of lobes)disc(x,y,rr,(yy,q)=>hex(yy<-q/3?"#3a5c3a":yy<q/3?"#2e4a30":"#233a27"));
+ for(let i=0;i<14;i++){const q=hash(r,i,5,12);const a=(q%628)/100,d=((q>>>10)%100)/100*r*0.8;g.rect(RE(Math.cos(a)*d),RE(Math.sin(a)*d*0.8)-3,1,1,hex(i%3?"#44693f":"#1f3322"));}}
+function sombraCopa(g,r){for(let yy=-6;yy<=6;yy++){const w=RE(r*1.05*Math.sqrt(Math.max(0,1-(yy/6.5)**2)));g.rect(-w,yy,w*2,1,[8/255,10/255,8/255,0.2]);}}
+
+// ============================================================ page
+const $=id=>document.getElementById(id);
+function scaled(small,big,k){big.width=small.width*k;big.height=small.height*k;}
+function blit(small,big){const g=big.getContext("2d");g.imageSmoothingEnabled=false;g.clearRect(0,0,big.width,big.height);g.drawImage(small,0,0,big.width,big.height);}
+const DRAWERS=[];// {small,bigs:[canvas],draw(ctx,t)}
+function cellBox(parent,W,H,scales,label,draw){const box=document.createElement("div");box.className="cell";
+ const pair=document.createElement("div");pair.className="pair";const small=document.createElement("canvas");small.width=W;small.height=H;
+ const bigs=[];for(const k of scales){const wrap=document.createElement("div");wrap.className="scroll";
+  const c=k===1?small:document.createElement("canvas");if(k!==1){scaled(small,c,k);bigs.push({c,k});}wrap.appendChild(c);
+  const cap=document.createElement("div");cap.className="cap";cap.textContent=k===1?"×1 (real)":"×"+k;wrap.appendChild(cap);pair.appendChild(wrap);}
+ if(!scales.includes(1)){/* small stays offscreen */}
+ box.appendChild(pair);const cap=document.createElement("div");cap.className="cap";cap.innerHTML=label;box.appendChild(cap);parent.appendChild(box);
+ const d={small,bigs,draw};DRAWERS.push(d);return d;}
+
+// 1. the four visuals
+const CW=64,CH=48,OX=30,OY=42;
+function cervoCell(p,seed){return(ctx,t)=>{chao(ctx,CW,CH,seed);const lado=+$("lado").value;
+ cervo(new G(ctx,OX+(lado<0?4:0),OY),Object.assign({Lado:lado,T:t+seed*0.37,Cristal:false,Brilho:0.5,Entardecer:false,Flash:0,Faisca:0},p));};}
+[["<b>Fêmea</b>",{Papel:"Femea",Fase:"Olhando"}],
+ ["<b>Filhote</b>",{Papel:"Filhote",Fase:"Olhando"}],
+ ["<b>Macho</b>",{Papel:"Macho",Fase:"Olhando"}],
+ ["<b>Cervo de Cristal</b> (macho raro: galhada translúcida com Ki)",{Papel:"Macho",Fase:"Olhando",Cristal:true,Brilho:0.6}],
+ ["Nota: <b>fêmea de cristal</b> (quando o adulto sorteado é uma fêmea: duas pontas curtas de cristal)",{Papel:"Femea",Fase:"Olhando",Cristal:true,Brilho:0.6}]]
+ .forEach(([n,p],i)=>cellBox($("visuais"),CW,CH,[1,6],n,cervoCell(p,i+1)));
+
+// 2. the poses
+const COMUNS=[["Pastando","pastando"],["Olhando","olhando"],["Andando","andando"],["Alerta","alerta"],["Correndo","correndo"],["Deitado","deitado"],["Morto","morto"]];
+const POSES={
+ "p-femea":COMUNS.map(([f,n])=>[n,{Papel:"Femea",Fase:f}]),
+ "p-filhote":[...COMUNS.slice(0,3),["Trotando","trotando"],...COMUNS.slice(3)].map(([f,n])=>[n,{Papel:"Filhote",Fase:f}]),
+ "p-macho":[...COMUNS.map(([f,n])=>[n,{Papel:"Macho",Fase:f}]),
+  ["firme (defesa)",{Papel:"Macho",Fase:"Firme"}],["aviso (investida anunciada, raspa o casco)",{Papel:"Macho",Fase:"Aviso",Aviso:0.5}],
+  ["investida",{Papel:"Macho",Fase:"Investida"}],["recuperando (vapor)",{Papel:"Macho",Fase:"Recuperando"}],
+  ["firme, golpe desviado (faísca)",{Papel:"Macho",Fase:"Firme",Faisca:0.2}],["atingido (flash)",{Papel:"Macho",Fase:"Olhando",Flash:0.2}]],
+ "p-cristal":[["olhando (dia)",{Papel:"Macho",Fase:"Olhando",Cristal:true,Brilho:0.4}],
+  ["olhando (entardecer: fios de Ki)",{Papel:"Macho",Fase:"Olhando",Cristal:true,Brilho:1,Entardecer:true}],
+  ["pastando",{Papel:"Macho",Fase:"Pastando",Cristal:true,Brilho:0.4}],["firme",{Papel:"Macho",Fase:"Firme",Cristal:true,Brilho:0.4}],
+  ["deitado (entardecer)",{Papel:"Macho",Fase:"Deitado",Cristal:true,Brilho:1,Entardecer:true}],
+  ["fêmea de cristal, olhando",{Papel:"Femea",Fase:"Olhando",Cristal:true,Brilho:0.6}],
+  ["fêmea de cristal, alerta (entardecer)",{Papel:"Femea",Fase:"Alerta",Cristal:true,Brilho:1,Entardecer:true}]]};
+const POSE_CELLS=[];
+for(const id in POSES)POSES[id].forEach(([n,p],i)=>{const d=cellBox($(id),CW,CH,[4],n,cervoCell(p,i+3));POSE_CELLS.push(d);});
+function resizePoses(){const k=+$("escala").value;for(const d of POSE_CELLS){for(const b of d.bigs){b.k=k;scaled(d.small,b.c,k);b.c.nextSibling.textContent="×"+k;}}}
+
+// 3. the grove
+const BW=420,BH=200;
+const PROT={x:40,y:122};
+const HERD=[ // x, y (feet), pose
+ [190,122,{Papel:"Macho",Fase:"Firme",Lado:-1},"defensor"],
+ [305,96,{Papel:"Macho",Fase:"Olhando",Lado:-1},"segundo"],
+ [245,140,{Papel:"Femea",Fase:"Pastando",Lado:1}],
+ [272,108,{Papel:"Femea",Fase:"Olhando",Lado:-1}],
+ [330,148,{Papel:"Femea",Fase:"Andando",Lado:1}],
+ [352,118,{Papel:"Femea",Fase:"Pastando",Lado:-1}],
+ [258,156,{Papel:"Filhote",Fase:"Pastando",Lado:1}],
+ [312,170,{Papel:"Filhote",Fase:"Trotando",Lado:1}],
+ [362,80,{Papel:"Filhote",Fase:"Olhando",Lado:1}]]; // the one at the crown's edge
+const COPAS=[[380,50,32],[292,28,26],[150,30,28]];
+const FLORES=[[60,150],[96,176],[120,96],[210,170],[226,92],[290,186],[340,64],[392,140],[402,186],[20,60],[170,150],[300,140],[70,30],[236,128]];
+function bosque(ctx,t){const tarde=$("tarde").checked,copaOn=$("copa").checked;
+ chao(ctx,BW,BH,9);
+ FLORES.forEach(([x,y],i)=>flores(new G(ctx,x,y),i*7+3,t,tarde?0.2:0.7));
+ if(copaOn)for(const[x,y,r]of COPAS)sombraCopa(new G(ctx,x,y+r*0.9),r);
+ const ents=HERD.map(([x,y,p,tag],i)=>({y,f:()=>cervo(new G(ctx,x,y),Object.assign({T:t+i*0.61,Cristal:false,Brilho:0.5,Entardecer:false,Flash:0,Faisca:0},p,
+  tag==="segundo"&&tarde?{Cristal:true,Brilho:1,Entardecer:true}:{}))}));
+ ents.push({y:PROT.y,f:()=>protagonista(new G(ctx,PROT.x,PROT.y),1)});
+ ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+ if(copaOn)for(const[x,y,r]of COPAS)copa(new G(ctx,x,y),r);
+ if(tarde){ctx.globalCompositeOperation="multiply";ctx.fillStyle="#d89464";ctx.fillRect(0,0,BW,BH);ctx.globalCompositeOperation="source-over";ctx.fillStyle="rgba(40,16,8,0.12)";ctx.fillRect(0,0,BW,BH);}}
+cellBox($("bosque"),BW,BH,[1,3],"Protagonista à esquerda, o macho em <b>firme</b> 150 px à frente dele, a manada atrás; o filhote de cima fica na borda da copa da direita.",bosque);
+
+// 4. the controls
+const NUM=[["corpo","corpo",10,24,1],["perna","perna",5,14,1],["pescoco","pescoço",3,12,1],["cabeca","cabeça",3,8,1],["galhada","galhada (altura)",4,14,1],["pontas","pontas",1,5,1],["filhote","filhote (escala)",0.4,0.9,0.01]];
+for(const[key,label,min,max,step]of NUM){const l=document.createElement("label");
+ l.innerHTML=`${label} <span><input type="range" min="${min}" max="${max}" step="${step}" value="${FORMA[key]}"> <b>${FORMA[key]}</b></span>`;
+ const inp=l.querySelector("input"),b=l.querySelector("b");inp.oninput=()=>{FORMA[key]=+inp.value;b.textContent=inp.value;redraw();};$("edit").appendChild(l);}
+{const l=document.createElement("label");l.innerHTML=`MachoEscala <span><input type="range" min="1" max="1.4" step="0.01" value="${MACHO_ESCALA}"> <b>${MACHO_ESCALA}</b></span>`;
+ const inp=l.querySelector("input"),b=l.querySelector("b");inp.oninput=()=>{MACHO_ESCALA=+inp.value;b.textContent=inp.value;redraw();};$("edit").appendChild(l);}
+for(const key of["Pelo","PeloEscuro","PeloMacho","Juba","PeloFilhote","Mancha","GalhadaCor","CristalBorda","Ki"]){const l=document.createElement("label");
+ l.innerHTML=`${key} <input type="color" value="${C[key]}">`;const inp=l.querySelector("input");inp.oninput=()=>{C[key]=inp.value;redraw();};$("edit").appendChild(l);}
+
+function saida(){const s=FORMA,n=v=>String(+v.toFixed(2)),c=k=>`${k} = new("${C[k]}")`;
+ $("out").value=`// assets/data/plains/plains_cervo.json\n"shape": { "corpo": ${n(s.corpo)}, "perna": ${n(s.perna)}, "pescoco": ${n(s.pescoco)}, "cabeca": ${n(s.cabeca)}, "galhada": ${n(s.galhada)}, "pontas": ${n(s.pontas)}, "filhote": ${n(s.filhote)} }\n\n`+
+ `// src/Elements/Fauna/CervoArt.cs, no topo:\n`+
+ `    public static readonly Color ${["Contorno","Pelo","PeloEscuro","Barriga"].map(c).join(", ")},\n        ${["Garupa","Focinho","Olho","Cascos"].map(c).join(", ")};\n`+
+ `    public static readonly Color ${["PeloMacho","PeloMachoEscuro","Juba"].map(c).join(", ")},\n        ${["GalhadaCor","GalhadaSombra"].map(c).join(", ")};\n`+
+ `    public static readonly Color ${["PeloFilhote","PeloFilhoteEscuro","Mancha"].map(c).join(", ")};\n`+
+ `    public static readonly Color Cristal = new(0.78f, 0.95f, 0.97f, 0.55f), ${["CristalBorda","Ki","KiNucleo"].map(c).join(", ")};\n`+
+ `    public const float MachoEscala = ${n(MACHO_ESCALA)}f;`;}
+
+// the loop
+function drawAll(t){for(const d of DRAWERS){const ctx=d.small.getContext("2d");ctx.clearRect(0,0,d.small.width,d.small.height);d.draw(ctx,t);for(const b of d.bigs)blit(d.small,b.c);}}
+const now=()=>$("anim").checked?performance.now()/1000:0.2;
+function redraw(){drawAll(now());saida();}
+let raf=0;function loop(){drawAll(now());if($("anim").checked)raf=requestAnimationFrame(loop);}
+$("anim").onchange=()=>{cancelAnimationFrame(raf);loop();};
+$("lado").onchange=$("tarde").onchange=$("copa").onchange=redraw;
+$("escala").onchange=()=>{resizePoses();redraw();};
+resizePoses();saida();loop();
+</script></body></html>
