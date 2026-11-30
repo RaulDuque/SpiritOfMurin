@@ -123,6 +123,18 @@ public static class Suites
                 ("persiste2", "T08c: Continuar traz a carcaça sem duplicar e o mesmo raro (rode depois de 'persiste')."),
                 ("oldsave", "T08c: a jornada de antes do Ki carrega, com os tufos e os insetos, e com a tecla do Aparo.") })
                 l.Add(new("Gafanhoto e louva-a-deus (T08c)", $"{ph}, semente {s}", insetos, new[] { $"--phase={ph}", $"--seed={s}", "--prefs=user://teste_insetos_prefs.json" }, About: about));
+        // T08d–T08i: the fox, the deer and the grove, the wolves and the slope, the hawk, the rare ones, and the regression of
+        // what they share (tests/integration/T08Check.cs; the groups match user-docs/tasks/testes-pendentes.md)
+        const string t08 = "res://tests/integration/T08Check.tscn";
+        foreach (int s in seeds)
+            foreach (var (grp, ph, about) in new[] {
+                ("T08-regressao", "regressao", "Lugares fixos; os falcões só somam às sementes; jornada antiga ganha o bosque e a encosta longe do que tocou e os mantém; javali comum; empurrão de 5 px no corte; ! vermelho; ossos e agulha."),
+                ("T08d", "t08d", "Raposa: toca garantida, horários, percepção, caça até a captura, coelho chegando à toca, fuga de você, Prateada ~5%, partes da carcaça."),
+                ("T08e", "t08e", "Cervos: lugar do bosque, árvore antiga, flores, pastagem, composição, ritmo de cada um, alerta em onda, fuga 0,8 s depois, um macho por vez, aviso 0,9 s, galhada desvia de frente, retirada, Cristal ~1%, descoberta e Chifre de Cristal."),
+                ("T08f", "t08f", "Lobos: lugar da encosta, sinais da entrada, alcateia e pelagens, percepção, uivo, anel, um bote por vez, aviso 0,55 s, aparo, recuo com o Alfa por último, caça aos cervos sem morder machos, Carmesim ~1% e suas partes."),
+                ("T08g", "t08g", "Falcão: territórios, no alto intocável, guincho 0,7 s, rasante leva o coelho, abertura no chão, acerta quem fica e erra quem sai, noite no poleiro, Asas-de-Nuvem ~1% e suas partes."),
+                ("T08i", "t08i", "Raros: Lunar e Casca-de-Ferro ~2%, nunca os garantidos, Lunar mais arisco, frente blindada sempre, partes, pulso de Ki só no Mestre e apontando o raro, descoberta do Lunar.") })
+                l.Add(new(grp, $"{ph}, semente {s}", t08, new[] { $"--phase={ph}", $"--seed={s}", "--prefs=user://teste_t08_prefs.json" }, About: about));
         const string equip = "res://tests/integration/EquipCheck.tscn", eqEv = "res://production/qa/evidence/2026-11-28_t18-equipamento";
         const string eqPrefs = "--prefs=user://teste_equip_prefs.json";
         l.Add(new("Equipamento (T18)", "retrato", equip, new[] { "--phase=retrato", $"--ref={eqEv}/antes", eqPrefs }, About: "T18: o protagonista padrão idêntico ao aprovado, pixel por pixel: 12 poses × 8 direções × espada, faca, machado, picareta e mãos vazias."));

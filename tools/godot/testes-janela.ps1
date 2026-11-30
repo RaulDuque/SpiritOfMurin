@@ -102,6 +102,12 @@ if ($SoPrologo) { if ($fail -eq 0) { Write-Host "Prologo: todos os testes passar
 & $godot --path . --windowed --resolution 1280x720 --screen $screen res://tests/integration/JourneyCheck.tscn -- --phase=new --seed=$Seed; if ($LASTEXITCODE -ne 0) { $fail++ }
 & $godot --path . --windowed --resolution 1280x720 --screen $screen res://tests/integration/JourneyCheck.tscn -- --phase=resume --seed=$Seed; if ($LASTEXITCODE -ne 0) { $fail++ }
 # the Planície's ambience (day and night, both seeds)
+# T08d–T08i (both seeds): the shared regression, the fox, the deer, the wolves, the hawk, the rare ones (tests/integration/T08Check.cs)
+foreach ($sd in 20261126, 777) {
+  foreach ($phase in 'regressao', 't08d', 't08e', 't08f', 't08g', 't08i') {
+    & $godot --path . --windowed --resolution 1280x720 --screen $screen res://tests/integration/T08Check.tscn -- "--phase=$phase" "--seed=$sd" '--prefs=user://teste_t08_prefs.json' @slow; if ($LASTEXITCODE -ne 0) { $fail++ }
+  }
+}
 foreach ($ph in 'day', 'night', 'resume') {
   & $godot --path . --windowed --resolution 1280x720 --screen $screen res://tests/integration/AmbientCheck.tscn -- "--phase=$ph" --seed=$Seed; if ($LASTEXITCODE -ne 0) { $fail++ }
 }
