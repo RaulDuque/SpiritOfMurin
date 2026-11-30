@@ -135,6 +135,15 @@ public partial class WorldElement : StaticBody2D
                 target += new Vector2(-way.Y, way.X) * Mathf.Sin(_time * QuiverSpeed) * QuiverPx * k;
                 _rustle = RustleSeconds; _rustleDir = way;
             }
+        // T09: the Ki shot passing by pushes the leaves along its way too
+        foreach (var p in SpiritOfMurin.Plains.VegetationTouch.Pushes)
+        {
+            float dist = p.P.DistanceTo(GlobalPosition);
+            if (dist > Def.ContactRadius + p.Radius * 0.5f) continue;
+            float k = 1 - dist / (Def.ContactRadius + p.Radius * 0.5f);
+            target += p.Dir * 5f * p.Strength * k;
+            _rustle = RustleSeconds; _rustleDir = p.Dir;
+        }
         _rustle = Mathf.Max(0, _rustle - dt);
         target = target.LimitLength(6);
         Vector2 acc = (target - _bend) * BendStiffness - _bendVel * BendDamping;

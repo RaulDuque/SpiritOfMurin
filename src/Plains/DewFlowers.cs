@@ -13,12 +13,22 @@ public partial class DewFlowers : Node2D
     /// <summary>The hour (0-24) for the morning dew; null = always a little.</summary>
     public System.Func<float>? Hour { get; set; }
 
-    private float _t, _redraw;
+    private float _t, _redraw, _lean;
+
+    /// <summary>How far the flowers lean now (radians of skew; checks).</summary>
+    public float LeanNow => _lean;
 
     /// <inheritdoc />
     public override void _Process(double delta)
     {
-        _t += (float)delta; _redraw += (float)delta;
+        float dt = (float)delta;
+        _t += dt; _redraw += dt;
+        // T09: the flowers lean the way a body or the Ki shot goes through them, and settle back (plains_ambient.json → vegetation)
+        Vector2 lean = VegetationTouch.Lean(GlobalPosition, 0.8f);
+        float target = Mathf.Clamp(lean.X / 12f, -0.45f, 0.45f);
+        float rate = Mathf.Abs(target) > Mathf.Abs(_lean) ? 18f : 3f / Mathf.Max(0.1f, VegetationTouch.Settings.ReturnSeconds);
+        _lean += (target - _lean) * Mathf.Min(1, rate * dt);
+        Skew = _lean;
         if (_redraw > 0.12f) { _redraw = 0; QueueRedraw(); }
     }
 
