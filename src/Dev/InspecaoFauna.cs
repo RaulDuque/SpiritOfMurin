@@ -20,14 +20,14 @@ public partial class Inspecao
     public sealed partial class FaunaView : Node2D
     {
         /// <summary>The pages, by name (<c>--fauna=vibora</c>, <c>--fauna=gafanhoto</c>, <c>--fauna=louva</c>).</summary>
-        public static readonly string[] Pages = { "faisao", "vibora", "tartaruga", "gafanhoto", "louva", "raposa", "cervo" };
+        public static readonly string[] Pages = { "faisao", "vibora", "tartaruga", "gafanhoto", "louva", "raposa", "cervo", "lobo" };
         /// <summary>The page shown.</summary>
         public int Page;
 
         private float _t, _watch;
         private int _sel;
         private string _note = "";
-        private ulong _viperStamp, _turtleStamp, _hopperStamp, _foxStamp, _deerStamp;
+        private ulong _viperStamp, _turtleStamp, _hopperStamp, _foxStamp, _deerStamp, _wolfStamp;
 
         /// <summary>One editable number: its name on screen, its JSON path, the step and its limits.</summary>
         private sealed record Knob(string Name, string Path, float Step, float Min, float Max);
@@ -83,8 +83,19 @@ public partial class Inspecao
             new("ameaça a (px)", "threat_distance", 4, 30, 200), new("aviso da investida (s)", "warn_seconds", 0.05f, 0.2f, 2.5f), new("recuperação (s)", "recover_seconds", 0.1f, 0.3f, 4),
         };
 
-        private Knob[] Knobs => Page switch { 1 => ViperKnobs, 2 => TurtleKnobs, 3 => HopperKnobs, 5 => FoxKnobs, 6 => DeerKnobs, _ => MantisKnobs };
-        private string Path => Page switch { 1 => ViperSettings.DefaultPath, 2 => TurtleSettings.DefaultPath, 5 => FoxSettings.DefaultPath, 6 => DeerSettings.DefaultPath, _ => GrasshopperSettings.DefaultPath };
+        // T08f: the wolves — the shape (body, snout, ears, tail, legs, the alpha's size) and the pack's numbers
+        private static readonly Knob[] WolfKnobs =
+        {
+            new("corpo", "shape.corpo", 1, 10, 24), new("focinho", "shape.focinho", 1, 2, 8), new("orelhas", "shape.orelha", 1, 2, 7),
+            new("cauda", "shape.cauda", 1, 4, 16), new("pernas", "shape.perna", 1, 4, 12), new("Alfa: escala", "shape.alfa", 0.05f, 1, 1.8f),
+            new("alcateia: mínimo", "pack_min", 1, 2, 12), new("alcateia: máximo", "pack_max", 1, 2, 12), new("cerco: raio (px)", "circle_radius", 4, 30, 160),
+            new("percebe você andando (px)", "notice_walk", 10, 60, 400), new("aviso do bote (s)", "tell_seconds", 0.05f, 0.15f, 2), new("bote: alcance (px)", "lunge_distance", 4, 30, 200),
+            new("abertura (s)", "recover_seconds", 0.1f, 0.2f, 3), new("intervalo entre botes (s)", "attack_cooldown", 0.1f, 0.5f, 6), new("recua: perdas (fração)", "retreat_losses", 0.05f, 0.1f, 1),
+            new("recua: vida (fração)", "retreat_health", 0.05f, 0, 1), new("Alfa cobre o recuo (s)", "alpha_cover_seconds", 0.1f, 0, 6), new("uivo (s)", "howl_seconds", 0.1f, 0.2f, 4),
+        };
+
+        private Knob[] Knobs => Page switch { 1 => ViperKnobs, 2 => TurtleKnobs, 3 => HopperKnobs, 5 => FoxKnobs, 6 => DeerKnobs, 7 => WolfKnobs, _ => MantisKnobs };
+        private string Path => Page switch { 1 => ViperSettings.DefaultPath, 2 => TurtleSettings.DefaultPath, 5 => FoxSettings.DefaultPath, 6 => DeerSettings.DefaultPath, 7 => WolfSettings.DefaultPath, _ => GrasshopperSettings.DefaultPath };
 
         /// <inheritdoc />
         public override void _Ready()
@@ -94,6 +105,7 @@ public partial class Inspecao
             _hopperStamp = Godot.FileAccess.GetModifiedTime(GrasshopperSettings.DefaultPath);
             _foxStamp = Godot.FileAccess.GetModifiedTime(FoxSettings.DefaultPath);
             _deerStamp = Godot.FileAccess.GetModifiedTime(DeerSettings.DefaultPath);
+            _wolfStamp = Godot.FileAccess.GetModifiedTime(WolfSettings.DefaultPath);
         }
 
         /// <inheritdoc />
@@ -112,6 +124,8 @@ public partial class Inspecao
                 if (fx != _foxStamp) { _foxStamp = fx; FoxSettings.Reload(); _note = "plains_raposa.json mudou: relido."; }
                 ulong dx = Godot.FileAccess.GetModifiedTime(DeerSettings.DefaultPath);
                 if (dx != _deerStamp) { _deerStamp = dx; DeerSettings.Reload(); _note = "plains_cervo.json mudou: relido."; }
+                ulong wx = Godot.FileAccess.GetModifiedTime(WolfSettings.DefaultPath);
+                if (wx != _wolfStamp) { _wolfStamp = wx; WolfSettings.Reload(); _note = "plains_lobo.json mudou: relido."; }
             }
             QueueRedraw();
         }
@@ -128,6 +142,7 @@ public partial class Inspecao
                 case Godot.Key.Key5 when !echo: Page = 4; _sel = 0; return true;
                 case Godot.Key.Key6 when !echo: Page = 5; _sel = 0; return true;
                 case Godot.Key.Key7 when !echo: Page = 6; _sel = 0; return true;
+                case Godot.Key.Key8 when !echo: Page = 7; _sel = 0; return true;
             }
             if (Page == 0) return k is not (Godot.Key.F or Godot.Key.Escape);
             switch (k)
@@ -138,7 +153,7 @@ public partial class Inspecao
                 case Godot.Key.Right: Change(+1); return true;
                 case Godot.Key.S when !echo: Save(); return true;
                 case Godot.Key.L when !echo:
-                    if (Page == 1) ViperSettings.Reload(); else if (Page == 2) TurtleSettings.Reload(); else if (Page == 5) FoxSettings.Reload(); else if (Page == 6) DeerSettings.Reload(); else GrasshopperSettings.Reload();
+                    if (Page == 1) ViperSettings.Reload(); else if (Page == 2) TurtleSettings.Reload(); else if (Page == 5) FoxSettings.Reload(); else if (Page == 6) DeerSettings.Reload(); else if (Page == 7) WolfSettings.Reload(); else GrasshopperSettings.Reload();
                     _note = "Lido de novo do JSON."; return true;
                 case Godot.Key.F or Godot.Key.Escape: return false;
             }
@@ -157,6 +172,7 @@ public partial class Inspecao
         private float Get(string path)
         {
             if (Page == 6) return GetDeer(path);
+            if (Page == 7) return GetWolf(path);
             var v = ViperSettings.Current; var t = TurtleSettings.Current; var g = GrasshopperSettings.Current; var m = g.Mantis; var fs = FoxSettings.Current;
             return path switch
             {
@@ -182,6 +198,7 @@ public partial class Inspecao
         private void Set(string path, float x)
         {
             if (Page == 6) { SetDeer(path, x); return; }
+            if (Page == 7) { SetWolf(path, x); return; }
             var v = ViperSettings.Current; var t = TurtleSettings.Current; var g = GrasshopperSettings.Current; var m = g.Mantis; var fs = FoxSettings.Current;
             if (Page == 5)
             {
@@ -216,7 +233,7 @@ public partial class Inspecao
             }
         }
 
-        private static readonly HashSet<string> Whole = new() { "shell.placas", "shape.pontas", "herd_min", "herd_max", "defenders_max" };
+        private static readonly HashSet<string> Whole = new() { "shell.placas", "shape.pontas", "herd_min", "herd_max", "defenders_max", "pack_min", "pack_max" };
 
         /// <summary>Writes the page's numbers into its JSON, keeping everything else in the file (the <c>_doc</c> included).</summary>
         public bool Save()
@@ -238,7 +255,7 @@ public partial class Inspecao
             f.StoreString(root.ToJsonString(opts) + "\n");
             f.Close();
             ulong stamp = Godot.FileAccess.GetModifiedTime(file);
-            if (Page == 1) _viperStamp = stamp; else if (Page == 2) _turtleStamp = stamp; else if (Page == 5) _foxStamp = stamp; else if (Page == 6) _deerStamp = stamp; else _hopperStamp = stamp;
+            if (Page == 1) _viperStamp = stamp; else if (Page == 2) _turtleStamp = stamp; else if (Page == 5) _foxStamp = stamp; else if (Page == 6) _deerStamp = stamp; else if (Page == 7) _wolfStamp = stamp; else _hopperStamp = stamp;
             _note = $"Gravado em {file.Replace("res://", "")}.";
             return true;
         }
@@ -254,7 +271,7 @@ public partial class Inspecao
         public override void _Draw()
         {
             DrawRect(new Rect2(0, 0, 640, 360), new Color(Page == 2 ? "#4c6440" : Page >= 3 ? "#4c5a3e" : "#56703f"));
-            Text("1 faisão · 2 víbora · 3 tartaruga · 4 gafanhoto · 5 louva · 6 raposa · 7 cervo · F volta", new Vector2(330, 16), 8, "#a39e8c");
+            Text("1 faisão · 2 víbora · 3 tartaruga · 4 gafanhoto · 5 louva · 6 raposa · 7 cervo · 8 lobo · F volta", new Vector2(330, 16), 8, "#a39e8c");
             switch (Page)
             {
                 case 1: DrawViper(); break;
@@ -263,6 +280,7 @@ public partial class Inspecao
                 case 4: DrawMantis(); break;
                 case 5: DrawFox(); break;
                 case 6: DrawDeer(); break;
+                case 7: DrawWolf(); break;
                 default: DrawPheasant(); break;
             }
         }

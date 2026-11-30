@@ -41,7 +41,7 @@ public partial class PlainsGame
     private const int MapPieces = 1, MapUsables = 5, MapMaterials = 10, MapCoins = 100;
 
     /// <summary>The fenced-off square, in tiles: west and north corner, width and height (west of the clearing, away from the creek).</summary>
-    private static readonly Rect2I TestArea = new(-48, -14, 39, 130); // T08e: taller, for the deer
+    private static readonly Rect2I TestArea = new(-48, -14, 39, 156); // T08e/T08f: taller, for the deer and the wolves
 
     /// <summary>Spacing (px): items in a row, element columns (whole, half, used up), element rows, the gap between sections.</summary>
     private const float ItemStep = 34, ElementCol = 70, ElementRow = 160, SectionGap = 80;
@@ -136,6 +136,37 @@ public partial class PlainsGame
             if (p.Cristal) p.Brilho = p.Entardecer ? 0.6f + 0.4f * Mathf.Sin(_t * 1.2f) : 0.25f;
             if (p.Fase == CervoFase.Aviso) p.Aviso = Mathf.PosMod(_t, 1);
             CervoArt.Draw(this, p);
+        }
+    }
+
+    /// <summary>
+    /// T08f: a wolf frozen in a pose (the test map's showcase), animated in place and redrawn from <c>plains_lobo.json</c> as
+    /// soon as the file changes (the colours of <c>LoboArt.cs</c> after a build).
+    /// </summary>
+    public sealed partial class StillWolf : Node2D
+    {
+        /// <summary>Who and what.</summary>
+        public LoboPose Pose;
+        private float _t, _watch;
+        private static ulong _stamp;
+        /// <inheritdoc />
+        public override void _Process(double delta)
+        {
+            _t += (float)delta; _watch += (float)delta;
+            if (_watch > 0.5f)
+            {
+                _watch = 0;
+                ulong m = Godot.FileAccess.GetModifiedTime(WolfSettings.DefaultPath);
+                if (_stamp == 0) _stamp = m;
+                else if (m != _stamp) { _stamp = m; WolfSettings.Reload(); }
+            }
+            QueueRedraw();
+        }
+        /// <inheritdoc />
+        public override void _Draw()
+        {
+            var p = Pose; p.T = _t; p.Forma = WolfSettings.Current.Shape.ToForma(); p.Aviso = Mathf.PosMod(_t, 1); p.Marca = true;
+            LoboArt.Draw(this, p);
         }
     }
 
@@ -428,6 +459,33 @@ public partial class PlainsGame
         World.Objects.AddChild(herd);
         World.Objects.AddChild(LabelAt("pastagem da manada", pasture + new Vector2(0, 60)));
         y += 420;
+
+        // T08f: the four wolves in their poses (redrawn when plains_lobo.json is saved), then a live pack with the Alfa
+        // Carmesim on a stony slope south of the herd (within its hunting range: at dusk and night it goes after the deer)
+        y += 40;
+        Title("LOBOS — negro, cinzento, o Alfa e o Alfa Carmesim · desenho: src/Elements/Fauna/LoboArt.cs · forma: plains_lobo.json → shape (redesenha ao salvar)", new Vector2(o.X + 240, y - 10));
+        var wolfLooks = new (LoboPapel P, LoboPelagem C, bool Rare, string Name)[] { (LoboPapel.Comum, LoboPelagem.Negro, false, "Lobo Negro"), (LoboPapel.Comum, LoboPelagem.Cinza, false, "Lobo Cinzento"), (LoboPapel.Alfa, LoboPelagem.Negro, false, "Lobo Alfa"), (LoboPapel.Alfa, LoboPelagem.Negro, true, "Alfa Carmesim") };
+        var wolfPoses = new (LoboFase F, string Name)[] { (LoboFase.Deitado, "descanso"), (LoboFase.Farejando, "fareja"), (LoboFase.Alerta, "alerta"), (LoboFase.Uivando, "uivo"), (LoboFase.Cercando, "cerco"), (LoboFase.Agachado, "! bote"), (LoboFase.Bote, "bote"), (LoboFase.Recuperando, "abertura"), (LoboFase.Recuando, "recuo") };
+        for (int r = 0; r < wolfLooks.Length; r++)
+            for (int i = 0; i < wolfPoses.Length; i++)
+            {
+                var (wp, wc, wr, wn) = wolfLooks[r];
+                var at = new Vector2(o.X + 40 + i * 60, y + 50 + r * 60);
+                World.Objects.AddChild(new StillWolf { Pose = new LoboPose { Papel = wp, Pelagem = wc, Carmesim = wr, Fase = wolfPoses[i].F, Lado = 1 }, Position = at, Name = $"Mapa_lobo_{r}_{i}" });
+                if (i == 0 || r == 0) World.Objects.AddChild(LabelAt(i == 0 ? wn + "\n" + wolfPoses[i].Name : wolfPoses[i].Name, at + new Vector2(0, 8)));
+            }
+        y += 4 * 60 + 40;
+        Title("ENCONTRO AO VIVO: alcateia com o Alfa Carmesim — observe de longe com Shift; perto demais eles cercam · ao entardecer caçam a manada acima · plains_lobo.json", new Vector2(o.X + 240, y - 10));
+        Vector2 denAt = new(o.X + 520, y + 220);
+        if (rock != null)
+            foreach (var (rp, k) in new[] { (denAt + new Vector2(-140, -80), 0), (denAt + new Vector2(150, -60), 1), (denAt + new Vector2(110, 110), 2) })
+                World.Objects.AddChild(new WorldElement { Def = rock, PlaceId = $"mapa#rocha_lobo#{k}", Variation = 7 + k * 19, Position = rp, Name = $"Mapa_rocha_lobo_{k}" });
+        World.Objects.AddChild(new DenSign { Claws = true, Variation = 2, Position = denAt + new Vector2(-140, -79), Name = "Mapa_garras" });
+        for (int k = 0; k < 3; k++) World.Objects.AddChild(new DenSign { Variation = k, Position = denAt + new Vector2(-180 + k * 40, -140 + k * 9), ZIndex = -3, Name = $"Mapa_ossada_{k}" });
+        var pack = new WolfPack { PackId = "wolfpack@mapa", World = World, Target = Player, ForceRare = true, Position = denAt, Name = "Mapa_alcateia" };
+        World.Objects.AddChild(pack);
+        World.Objects.AddChild(LabelAt("toca da alcateia", denAt + new Vector2(0, 60)));
+        y += 460;
 
         // 4. the swordsman in each look
         y += 90;
