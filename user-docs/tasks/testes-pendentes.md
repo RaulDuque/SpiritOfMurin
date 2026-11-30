@@ -1,0 +1,141 @@
+# Testes pendentes — o que foi implementado e ainda não foi testado
+
+*Criado em 2026-11-30. Pela regra do criador (CLAUDE.md → "Protocolos de teste"), estas entregas foram só compiladas. Os
+testes rodam **quando você pedir**. Diga "teste a T08e" (Protocolo Exclusivo) ou "rode o Protocolo Total". Ao testar um
+item, marque `[x]` e anote o resultado. Uma entrega sai desta lista quando todos os itens dela passarem.*
+
+**Atenção:** as fases de teste das entregas abaixo **ainda não existem** no Painel de Testes (`tools/painel-testes/Suites.cs`).
+Elas são criadas no momento em que você pedir os testes, com os grupos sugeridos em cada seção. Sementes:
+20261126 e 777. Saves isolados (`user://teste_*.json`). Janela no monitor 2.
+
+Legenda: **[auto]** dá para verificar com teste automático. **[olho]** precisa de você olhando no seu monitor.
+
+---
+
+## T08d — Raposa Ruiva e a caça ao coelho (2026-11-30)
+
+Relatório: [t08d-raposa](../relatorios/2026-11-30-t08d-raposa.md) · Grupo sugerido no Painel: `T08d`
+
+**Comportamento**
+- [ ] [auto] A raposa só fica ativa ao amanhecer (5 h–8 h 30) e ao entardecer (17 h–20 h 30). Fora disso, dorme. A Prateada fica ativa também à noite.
+- [ ] [auto] Ela escuta, se orienta, espreita e persegue um coelho real, e o coelho a ouve e corre para a toca.
+- [ ] [auto] Os três desfechos acontecem:
+  - freia na toca quando o coelho chega primeiro;
+  - captura no contato, uma vez, deixando uma carcaça sem XP para você;
+  - foge de você em zigue-zague para um arbusto.
+- [ ] [auto] Desiste depois de 3,5 s ou se o coelho abrir 190 px.
+- [ ] [auto] Nunca caça os coelhos das tocas garantidas da clareira.
+- [ ] [auto] Percebe você a 90 px com Shift e a 150 px andando.
+
+**Mundo e persistência**
+- [ ] [auto] Há uma toca garantida entre os dois arbustos dos Campos das Tocas, nas duas sementes. As tocas sorteadas ficam poucas e afastadas.
+- [ ] [auto] A Raposa Prateada sai em cerca de 5% dos indivíduos e é a mesma ao sair, meditar e continuar.
+- [ ] [auto] A carcaça dá pele (pelo grau do Esfolar), carne, dentes e cauda, uma vez cada, e guarda o que já foi tirado.
+
+**Rastros e ambiente**
+- [ ] [auto] Deixa pegadas frescas em linha. O exame Adepto diz se ela segue um coelho; o Mestre diz se pegou ou perdeu.
+- [ ] [olho] Os arbustos tremem e soltam folhas na passagem, diferente do vento.
+- [ ] [olho] As 12 poses se leem no tamanho do jogo; a ponta da cauda e as orelhas aparecem entre os arbustos.
+
+**Ferramentas**
+- [ ] [olho] A Inspeção F → 6 e o encontro ao vivo no Mapa de testes funcionam.
+
+---
+
+## T08e — Bosque do Orvalho, cervos em manada e Cervo de Cristal (2026-11-30)
+
+Relatório: [t08e-cervos](../relatorios/2026-11-30-t08e-cervos.md) · Grupos sugeridos: `T08e-bosque`, `T08e-manada`
+
+**O bosque**
+- [ ] [auto] O bosque existe nas duas sementes: 20261126 com centro em (−4, 22) e entrada em (−3, 16); 777 com centro em (17, 14). Tem a árvore antiga na entrada, flores, árvores espaçadas (pelo menos 2,6 ladrilhos) e pastagem sem árvores.
+- [ ] [auto] Não cobre nenhum lugar fixo nem a água.
+- [ ] [auto] Numa **jornada antiga** (`tests/fixtures/saves/jornada_antes_do_ki.json`), o bosque desvia de tudo o que ela tocou e fica gravado no save seguinte.
+- [ ] [auto] Ao entrar, o nome aparece uma vez e a pista fica no mapa.
+
+**A manada calma**
+- [ ] [auto] A composição é fixa por semente: 20261126 tem 12 (3 machos, 6 fêmeas, 3 filhotes); 777 tem 12 (2, 6, 4).
+- [ ] [auto] Os níveis ficam entre 4 e 6.
+- [ ] [auto] Cada cervo tem o seu ritmo: nunca todos levantam a cabeça no mesmo quadro.
+- [ ] [auto] O filhote se atrasa e alcança a mãe.
+- [ ] [auto] Com Shift, dá para chegar a cerca de 60 px de um cervo pastando. Andando, ele percebe a 190 px.
+
+**Alerta e fuga**
+- [ ] [auto] O alerta passa em onda (0,18 s por salto) e a manada corre 0,8 s depois. Um golpe faz todos dispararem na hora.
+- [ ] [auto] A fuga vai para uma saída sem água, contornando troncos e pedras, e a manada se reúne do outro lado, **inclusive ao cruzar a borda de um bloco** (a manada não some).
+
+**Os machos defensores**
+- [ ] [auto] Ocupam bloqueio, passagem e retaguarda. Só um faz o aviso por vez.
+- [ ] [auto] A investida acerta uma vez. A galhada desvia golpes de frente durante o aviso e a investida. A recuperação aceita dano.
+- [ ] [auto] Quando o último filhote chega e o grupo está a 280 px de você, os machos recuam. Se você continua perto, a manada foge mais um trecho.
+
+**Cervo de Cristal**
+- [ ] [auto] Sai em cerca de 1% das manadas (um sorteio por grupo) e é o mesmo adulto ao continuar.
+- [ ] [olho] Ao entardecer, parado, o Ki sobe em fios.
+- [ ] [auto] A **descoberta** (feita na T08f) dá uma página no Livro e 15 XP, uma única vez.
+
+**Rastros e materiais**
+- [ ] [auto] As pegadas do filhote são menores. As do macho firme são fundas e viram com ele. O Mestre lê a virada; o Adepto lê a composição.
+- [ ] [auto] Os materiais saem uma vez por carcaça: couro por grau (o do filhote um grau abaixo), carne, chifre do macho e Chifre de Cristal (Adepto ou Iniciante + K; com menos, saem lascas).
+
+**Ferramentas e visual**
+- [ ] [olho] A Inspeção F → 7, a vitrine e o encontro no Mapa de testes funcionam.
+- [ ] [olho] Responder às perguntas da prancha: o filhote continua visível sob a copa? Dá para identificar o defensor à distância?
+
+---
+
+## T08f — Lobos, Lobo Alfa, Alfa Carmesim e a Encosta Cinzenta (2026-11-30)
+
+Relatório: [t08f-lobos](../relatorios/2026-11-30-t08f-lobos.md) · Grupos sugeridos: `T08f-encosta`, `T08f-alcateia`, `T08f-cervos`
+
+**O território**
+- [ ] [auto] A Encosta Cinzenta existe nas duas sementes: 20261126 com toca em (−18, −24) e entrada em (−15, −20); 777 com toca em (−26, −15).
+- [ ] [auto] Tem ossadas, marcas de garra e a trilha de pegadas na entrada.
+- [ ] [auto] Fica longe do bosque, dos lugares fixos e da água.
+- [ ] [auto] Numa jornada antiga, desvia do que foi tocado e fica gravada no save.
+
+**A alcateia calma**
+- [ ] [auto] A composição é fixa: 20261126 tem 8 (o Alfa, 3 negros, 4 cinzentos); 777 tem 7.
+- [ ] [auto] Os níveis ficam entre 5 e 8, e os do Alfa entre 8 e 10.
+- [ ] [auto] Os lobos descansam, patrulham e farejam, cada um no seu ritmo.
+- [ ] [auto] Com Shift, um lobo deitado só percebe você a cerca de 60 px. Andando, a 200 px. À noite, de mais longe.
+
+**O combate**
+- [ ] [auto] Depois do alerta, o Alfa uiva e o anel se forma. Só um lobo morde por vez; os outros fintam.
+- [ ] [auto] O bote vem depois do `!` e da postura baixa (0,55 s), acerta uma vez e passa reto.
+- [ ] [auto] O Aparo (U) de frente segura a mordida.
+- [ ] [auto] O Alfa dá o bote a cada 3 botes da alcateia.
+- [ ] [auto] Com 40% de perdas, 45% da vida ou o Alfa morto, a alcateia recua e o Alfa sai por último. Uma alcateia vencida não volta.
+- [ ] [auto] A alcateia desiste se você se afastar mais de 560 px da toca.
+
+**A caça aos cervos**
+- [ ] [auto] Ao entardecer, com a manada a até 1800 px, os lobos cercam os cervos e mordem filhotes e fêmeas, nunca os machos.
+- [ ] [auto] Os machos investem contra os lobos.
+- [ ] [auto] O cervo morto por lobo não dá XP.
+- [ ] [auto] Os lobos comem e voltam para a toca. Ver no Mapa de testes, ao entardecer.
+
+**Alfa Carmesim e materiais**
+- [ ] [auto] O Alfa Carmesim sai em cerca de 1% das alcateias e é o mesmo ao continuar.
+- [ ] [auto] Os materiais saem uma vez por carcaça: Couro Resistente por grau, carne, presas (2 pares do Alfa), Couro Rúnico (Adepto ou Iniciante + K) e Presa Sangrenta.
+
+**Rastros**
+- [ ] [auto] As pegadas do Alfa são maiores.
+- [ ] [auto] O exame Adepto lê o tamanho da alcateia.
+- [ ] [auto] O exame Mestre lê o anel e o recuo.
+
+**Ferramentas e visual**
+- [ ] [olho] A Inspeção F → 8, a vitrine e a alcateia com o Alfa Carmesim no Mapa de testes funcionam.
+- [ ] [olho] Responder às perguntas da prancha: dá para ver qual lobo vai dar o bote? O Alfa se distingue à distância?
+- [ ] [olho] **Decisão a confirmar:** lobos mais agressivos à noite (opção B, aplicada).
+
+### Mudanças compartilhadas da T08f (afetam bichos antigos: incluir no teste)
+- [ ] [auto] **`!` vermelho** sobre o javali, o cervo macho e o lobo durante o aviso; some com `threat_mark: false`.
+- [ ] [auto] **Empurrão** de 5 px no animal atingido por um corte. Não empurra javali nem macho investindo, nem a tartaruga.
+- [ ] [auto] **Ossos** saem com a carne de javali, cervo e lobo a partir do Preparo de Caça Iniciante. 1 Ossos vira 2 Agulhas de Osso.
+- [ ] [auto] **Javali sem regressão:** quebra de guarda pelo Ki concentrado e pelo golpe reforçado, a Lâmina através do couro, a barra junto ao animal e "não dá para meditar investindo". Esses códigos passaram a ser compartilhados com o cervo e o lobo (`IGuarded`).
+- [ ] [auto] **Save:** uma jornada salva antes da T08e/T08f carrega, ganha o bosque e o território e grava `grove` e `wolf_den`.
+
+---
+
+## Também pendente: conferência só no seu monitor
+
+A lista completa está em [README.md → Conferência manual](README.md#conferência-manual-o-que-só-você-consegue-ver-no-seu-pc). Ela tem itens da T07, da T08c e do Sênior, além dos de cima.

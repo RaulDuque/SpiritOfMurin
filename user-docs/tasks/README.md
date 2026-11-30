@@ -6,6 +6,7 @@
 - **Em andamento:** a **[T08](T08-fauna-expandida-chefes.md)**. As sub-entregas **T08a (faisões)** e **T08b (víbora e tartaruga)** terminaram em 2026-11-28; a **T08c (gafanhoto, louva-a-deus e o Aparo)**, em 2026-11-29; a **T08d (raposa e a caça ao coelho)** , a **T08e (Bosque do Orvalho, cervos em manada e Cervo de Cristal)** e a **T08f (lobos, Alfa e Alfa Carmesim na Encosta Cinzenta)** foram implementadas em 2026-11-30 e os testes aguardam você.
 - **Próxima sugerida: T09 — clima e água** (respingos, ondulação do rio, folhagem reativa; libera os patos). Alternativa: **T08g — Falcão-de-Vento** (o gafanhoto e a tartaruga já estão prontos). Depois: T08i (raros restantes).
 - **Próximo prompt a mandar:** o da T09 (arquivo da tarefa) ou o da T08 com `T08g`. **Testes só quando você pedir** (CLAUDE.md → "Protocolos de teste").
+- **Testes pendentes (T08d, T08e, T08f):** a lista de verificação está em [testes-pendentes.md](testes-pendentes.md). Diga "teste a T08e" ou "rode o Protocolo Total" quando quiser.
 - **O que você pode testar agora:** a seção "Pronto" abaixo. Tudo abre pelo **PainelDeTestes.exe → Jogar** (ou **Inspeção** para ver os elementos).
 - **O que depende de você:** a seção "Decisões abertas".
 
