@@ -217,6 +217,7 @@ public partial class PlainsWorld : Node2D
     public static List<string> PartsOf(string kind) => kind switch
     {
         "pheasant" => new() { "feathers", "meat" },
+        "duck" => new() { "feathers", "meat" }, // T08h: only feathers and bird meat (the creator's decision)
         "viper" => new() { "hide", "gland" }, // T08b: Pele de Cobra (Esfolar) and the venom gland (Preparo de Caça)
         "turtle" => new() { "meat", "shell" }, // T08b: Carne de Tartaruga and the shell (by hand)
         "grasshopper" => new() { "chitin", "leg" }, // T08c: Quitina Leve (Esfolar) and the Pata Serrilhada (by hand)
@@ -381,13 +382,14 @@ public partial class PlainsWorld : Node2D
         State.MarkDead(who.CreatureId, at);
         var node = (Node2D)who;
         bool boar = who is Boar;
-        bool rare = who is Pheasant { Rare: true } or Viper { Rare: true } or Turtle { Rare: true } or Mantis or Fox { Rare: true } or Deer { Rare: true } or Wolf { Rare: true } or Hawk { Rare: true } or Rabbit { Lunar: true } or Boar { IronHide: true };
+        bool rare = who is Pheasant { Rare: true } or Viper { Rare: true } or Turtle { Rare: true } or Mantis or Fox { Rare: true } or Deer { Rare: true } or Wolf { Rare: true } or Hawk { Rare: true } or Rabbit { Lunar: true } or Boar { IronHide: true } or Duck { Rare: true };
         string kind = who is Deer deer ? deer.CarcassKind : who.Kind; // T08e: the doe, the fawn and the stag leave different parts
         var parts = PartsOf(kind, rare).FindAll(p => !State.IsPartTaken(who.CreatureId, p)); // T08b: a herb picked alive stays picked
         var carcass = new Carcass { CreatureId = who.CreatureId, IsBoar = boar, Kind = kind, Rare = rare, Parts = parts, Position = at, Name = Safe(who.CreatureId).Replace('#', '_') + "_carcass" };
         if (who is Deer { Herd: { } herd }) herd.Own(carcass); // T08e: with its herd
         if (who is Wolf { Pack: { } pack } wolfBody) { pack.Own(carcass); carcass.Variant = (int)wolfBody.Coat; } // T08f: with its pack, in its coat
         if (who is Pheasant { Flock: { } flock }) flock.Own(carcass); // it goes with its flock when the block unloads
+        if (who is Duck { Flock: { } ducks }) ducks.Own(carcass); // T08h: with its flock (made by the game, not by a block)
         if (who is Viper { Nest: { } nest }) nest.Own(carcass); // T08b: with its stone
         if (who is Grasshopper { Tuft: { } gt }) gt.Own(carcass); // T08c: with its tuft
         if (who is Mantis { Tuft: { } mt }) mt.Own(carcass);
