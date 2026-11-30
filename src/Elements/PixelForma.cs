@@ -40,12 +40,15 @@ internal sealed class PixelForma
     }
 
     public void Pintar(CanvasItem c, Color[] pal, int lado = 1, float dx = 0, float dy = 0,
-        float sx = 1, float sy = 1, float passo = 0, bool bravo = false, float flash = 0)
+        float sx = 1, float sy = 1, float passo = 0, bool bravo = false, float flash = 0, float corte = float.MaxValue)
     {
         foreach (var (x,y,w,cor) in linhas)
         {
             float a = Mathf.Round(x*sx), b = Mathf.Round((x+w)*sx);
             float cima = Mathf.Round(y*sy), baixo = Mathf.Round((y+1)*sy);
+            // T08h: corte = a linha (local, já com dy) abaixo da qual nada é desenhado (o pato na água)
+            if (dy + cima >= corte) continue;
+            if (dy + baixo > corte) baixo = corte - dy;
             if (b <= a || baixo <= cima) continue;
             float deslocamento = x < 0 ? passo : -passo;
             Color tinta = bravo && cor == 7 ? JavaliArt.EyeAngry : pal[cor];
