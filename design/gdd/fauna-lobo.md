@@ -109,7 +109,7 @@ o Alfa fica por último, me encarando, até os outros sumirem."
 - **Depois:** reagrupam e voltam à toca (`regroup_seconds`). **Uma alcateia vencida não volta para mais**: se você chegar
   de novo, ela recua.
 
-### 3.6 A noite (decisão aberta 3, aplicada a recomendada B)
+### 3.6 A noite (decisão 3: B, confirmada pelo criador em 2026-11-30)
 
 A alcateia existe a qualquer hora e fica **mais agressiva à noite**, das 19 h 30 às 5 h 30: percebe você de mais longe
 (×1,25) e ataca com mais frequência (intervalo ×0,7). As outras opções da decisão estão na T08: só à noite (A) ou ignorar
