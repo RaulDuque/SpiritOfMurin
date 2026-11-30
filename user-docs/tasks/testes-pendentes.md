@@ -1,6 +1,6 @@
 # Testes pendentes — o que foi implementado e ainda não foi testado
 
-*Criado em 2026-11-30; T08g acrescentada no mesmo dia. Pela regra do criador (CLAUDE.md → "Protocolos de teste"), estas entregas foram só compiladas. Os
+*Criado em 2026-11-30; T08g e T08i acrescentadas no mesmo dia. Pela regra do criador (CLAUDE.md → "Protocolos de teste"), estas entregas foram só compiladas. Os
 testes rodam **quando você pedir**. Diga "teste a T08e" (Protocolo Exclusivo) ou "rode o Protocolo Total". Ao testar um
 item, marque `[x]` e anote o resultado. Uma entrega sai desta lista quando todos os itens dela passarem.*
 
@@ -169,6 +169,38 @@ Relatório: [t08g-falcao](../relatorios/2026-11-30-t08g-falcao.md) · Grupo suge
 - [ ] [olho] A Inspeção F → 9, a vitrine e o Asas-de-Nuvem ao vivo no Mapa de testes funcionam.
 - [ ] [olho] Responder às perguntas da prancha: a sombra deixa claro onde o falcão está e a que altura? O rasante e a abertura se leem bem?
 - [ ] [auto] **Regressão:** a raposa continua caçando os coelhos da toca dela. O falcão usa a mesma captura (`CatchByFox`) e poupa as mesmas tocas.
+
+---
+
+## T08i — Coelho Lunar, Javali Casca-de-Ferro e Rastreamento grau 3 (2026-11-30)
+
+Relatório: [t08i-raros](../relatorios/2026-11-30-t08i-raros.md) · Grupo sugerido: `T08i`
+
+**Rastreamento grau 3**
+- [ ] [auto] Com Mestre, um raro vivo a até 640 px gera um pulso a cada 7 s, apontando para ele com até 20° de erro.
+- [ ] [auto] A frase aparece uma vez por raro.
+- [ ] [auto] Abaixo de Mestre, nada acontece.
+- [ ] [auto] `enabled: false` e a lista `rares` funcionam.
+
+**Coelho Lunar**
+- [ ] [auto] Sai em cerca de 2% das tocas, nunca nas garantidas da clareira, e é o mesmo ao continuar.
+- [ ] [auto] Ouve de 1,5× mais longe, congela menos e corre 1,3× (1,5× ao entardecer e à noite).
+- [ ] [olho] O brilho é fraco de dia e forte ao entardecer e à noite.
+- [ ] [auto] A primeira vez perto dele dá uma página no Livro e 12 XP, uma vez.
+- [ ] [auto] Dá Pelo Lunar com Esfolar Iniciante ou mais; com Bruto, Pele Rasgada.
+
+**Javali Casca-de-Ferro**
+- [ ] [auto] Sai em cerca de 2% dos javalis, nunca no garantido da clareira, e é o mesmo ao continuar.
+- [ ] [auto] Golpes de frente (110°) resvalam em qualquer estado, inclusive na recuperação.
+- [ ] [auto] Pelos flancos e por trás, entram. O Disparo de Ki é julgado pelo lado do jogador. A Lâmina atravessa com a fração.
+- [ ] [auto] Tem vida ×1,6, investida ×1,1 e +1 de dano.
+- [ ] [auto] Dá Couro Casca-de-Ferro (Adepto, ou Iniciante + K; com menos, Couro Grosso) e Presa Pesada.
+- [ ] [olho] As placas, as cerdas e a presa longa aparecem; o tamanho é 15% maior.
+
+**Ferramentas e regressão**
+- [ ] [olho] A Inspeção F → 0 mostra os quatro animais vivos e grava nos três arquivos.
+- [ ] [olho] A seção RAROS do Mapa de testes funciona.
+- [ ] [auto] **Regressão:** o javali e o coelho comuns não mudam (cores, frente, velocidade). O `ReceiveHit` do javali comum continua sem direção.
 
 ---
 

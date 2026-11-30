@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T08i — prancha dos raros</title>
+<style>
+:root{--bg:#1b1914;--ink:#ece5d0;--dim:#a39e8c;--jade:#6fd8d2;--card:#26231c;--line:#3a3528}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+h1{font-size:20px;margin:0 0 6px} h2{font-size:18px;margin:26px 16px 6px;color:var(--jade)} h3{font-size:15px;margin:14px 16px 2px;color:var(--ink)}
+p,li{color:var(--dim);max-width:1100px} p{margin:4px 16px} ul{margin:4px 16px;padding-left:20px}
+select,input,button,textarea{background:#3a3528;color:var(--ink);border:1px solid #5a5240;padding:3px 6px;font:inherit;border-radius:4px}
+button{cursor:pointer}
+.bar{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.grid{display:flex;flex-wrap:wrap;gap:12px;padding:10px 16px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;max-width:100%}
+.pair{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.scroll{overflow:auto;max-width:100%}
+.cap{font-size:12px;color:var(--dim);text-align:center;max-width:360px;margin-top:4px}
+.cap b{color:var(--ink);font-weight:600}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;border:1px solid #000}
+canvas.diag{image-rendering:auto;width:100%;max-width:640px;height:auto}
+.edit{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px 18px;padding:10px 16px;max-width:1100px}
+.edit label{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--dim)}
+.edit input[type=range]{width:120px}
+.edit .sep{grid-column:1/-1;color:var(--jade);font-weight:600;margin-top:6px}
+textarea{display:block;width:calc(100% - 32px);max-width:1100px;height:300px;margin:6px 16px;font:12px/1.4 Consolas,monospace;white-space:pre}
+code{color:#ffd166;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:6px 16px 40px;max-width:1100px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+th{color:var(--jade);font-weight:600} td{color:var(--dim)}
+.q{background:var(--card);border-left:3px solid var(--jade);margin:8px 16px;padding:8px 12px;color:var(--ink);max-width:1100px}
+.date{color:var(--dim);font-size:13px}
+.estado{margin:4px 16px;padding:6px 10px;background:var(--card);border:1px solid var(--line);border-radius:6px;color:var(--ink);font:13px/1.5 Consolas,monospace;max-width:1100px;overflow-wrap:anywhere}
+.estado b{color:var(--jade)}
+.diagbox{padding:10px 16px}
+</style></head><body>
+<header><h1>T08i — Coelho Lunar, Javali Casca-de-Ferro e Rastreamento grau 3 — prancha</h1>
+<div class="date">2026-11-30</div>
+<div>Desenhado direto das definições de arte (<code>CoelhoArt.cs</code>, <code>JavaliArt.cs</code>). Testes aguardam solicitação do criador.</div>
+<div class="bar">
+<label>Lado (seção 1): <select id="lado"><option value="1">olhando para a direita</option><option value="-1">para a esquerda</option></select></label>
+<label><input type="checkbox" id="anim" checked> animar (pulo, brilho, casco raspando, tontura, pulso de Ki)</label>
+</div></header>
+
+<h2>1. Comparação: o comum e o raro</h2>
+<p>Cada pose sobre a grama da planície: à esquerda no tamanho real do jogo (×1), à direita ampliada ×6. Os nomes entre parênteses são os estados do cérebro (<code>RabbitBrain.cs</code>, <code>BoarBrain.cs</code>). As orelhas ficam deitadas no <b>Graze</b> e em pé (<code>EarsUp</code>) no <b>Alert</b>, <b>Dash1</b>, <b>Pause</b> e <b>Dash2</b>; o coelho só pula quando anda fora da corrida.</p>
+<h3>Coelho de Campo (comum)</h3><div class="grid" id="c-comum"></div>
+<h3>Coelho Lunar de dia (brilho <code>glow_day</code>)</h3><div class="grid" id="c-dia"></div>
+<h3>Coelho Lunar ao entardecer e à noite (brilho <code>glow_night</code>, fundo escurecido)</h3><div class="grid" id="c-noite"></div>
+<p>O Coelho Lunar troca a pelagem (<code>LunarFur</code>, <code>LunarFurLight</code>, <code>LunarBelly</code>, <code>LunarEarIn</code>) e ganha o <b>brilho lunar</b> (<code>Brilho</code>): um halo de dois círculos em <code>LunarGlow</code> e dois cintilares brancos que aparecem e somem. O halo é desenhado depois da sombra e antes do corpo.</p>
+<h3>Javali da Mata (comum)</h3><div class="grid" id="j-comum"></div>
+<h3>Javali Casca-de-Ferro (raro, escala <code>scale</code>)</h3><div class="grid" id="j-ferro"></div>
+<p>O Casca-de-Ferro usa as cores <code>Ferro*</code>, ganha as <b>placas</b> no dorso com a borda clara e as <b>cerdas</b> escuras entre elas (<code>Placas</code>, posições em <code>FerroPlacas</code>) e a <b>presa mais longa</b>. Tudo do corpo (sombra, pernas, poeira e pontos de tontura incluídos) é desenhado com <code>DrawSetTransform</code> na escala de <code>plains_javali.json</code>, em volta dos pés.</p>
+<div class="q">O Coelho Lunar se distingue do comum de longe, de dia e à noite?</div>
+<div class="q">O Casca-de-Ferro se lê como “o mesmo javali, mais pesado e blindado”?</div>
+
+<h2>2. Frente blindada</h2>
+<p>A regra do <code>Boar.Hit</code>: no Casca-de-Ferro, um golpe vindo de dentro de <code>front_arc_degrees</code> em volta de para onde ele olha (<code>|ângulo| ≤ front_arc_degrees / 2</code>, medido da posição dele até a sua) <b>resvala nas placas em qualquer momento</b>, também na recuperação. Pelos flancos e por trás o golpe entra. O tiro de Ki é julgado pelo lugar onde você está. Os ícones abaixo mudam com o controle do ângulo (seção 4).</p>
+<div class="diagbox"><canvas id="diag" class="diag" width="640" height="440"></canvas>
+<div class="cap" style="max-width:640px;text-align:left">Depois da investida, passe para o lado e acerte o flanco: de frente o golpe resvala nas placas (faísca na presa e o risco branco), pelo flanco e por trás ele entra. A <b>Lâmina</b> (técnica) ainda atravessa a frente com a fração de dano da T07 enquanto <code>lamina_through</code> = true.</div></div>
+<div class="q">O arco da frente está largo o bastante para obrigar o passo lateral, sem tornar o flanco difícil de achar?</div>
+
+<h2>3. Rastreamento grau 3 (Sentido Selvagem)</h2>
+<p>O pulso de Ki do <code>QiPulse._Draw</code>: um anel fino em volta do protagonista (10 px acima dos pés) que se abre de 8 px até <code>pulse_radius</code> em <code>pulse_seconds</code> e some; um <b>arco mais forte</b> de <code>arc_degrees</code> aponta para o raro (com até <code>direction_jitter_degrees</code> de imprecisão a cada pulso) e um arco menor, 3 px por fora, reforça o centro. Ele aparece a cada <code>interval_seconds</code> quando um animal raro vivo está a até <code>radius</code> px, só a partir do <b>Rastreamento grau 3 (Mestre)</b> (<code>min_grade</code>). O primeiro pulso vem 2 s depois de entrar na planície. Na primeira vez para cada raro, com <code>announce</code>, aparece a frase abaixo.</p>
+<div class="bar" style="margin:6px 16px">
+<label>Rastreamento: <select id="grau"><option value="1">grau 1</option><option value="2">grau 2</option><option value="3" selected>grau 3 (Mestre)</option></select></label>
+<label><input type="checkbox" id="raroVivo" checked> Coelho Lunar vivo por perto</label>
+<label><input type="checkbox" id="guiasKi" checked> guias (a direção real e a distância)</label>
+<button id="pulsar">pulsar agora</button>
+</div>
+<div class="grid" id="ki"></div>
+<div class="estado" id="estadoKi"></div>
+<div class="q">O pulso se nota sem atrapalhar a leitura da cena?</div>
+
+<h2>4. Ajustar e copiar</h2>
+<p>Mexa nos controles; tudo se redesenha. O bloco abaixo traz as linhas para <code>assets/data/plains/plains_coelho.json</code> e <code>assets/data/plains/plains_javali.json</code> e as linhas de cor para colar no topo de <code>src/Elements/Fauna/CoelhoArt.cs</code> e <code>src/Elements/Fauna/JavaliArt.cs</code>.</p>
+<div class="edit" id="edit"></div>
+<textarea id="out" readonly></textarea>
+
+<h2>5. Onde mexer</h2>
+<div class="tbl"><table>
+<tr><th>O quê</th><th>Onde</th></tr>
+<tr><td>Coelho Lunar: cores e brilho</td><td><code>CoelhoArt.cs</code> → <code>LunarFur</code>, <code>LunarFurLight</code>, <code>LunarBelly</code>, <code>LunarEarIn</code>, <code>LunarGlow</code>; o halo e os cintilares em <code>CoelhoArt.Brilho</code>; a força do brilho em <code>plains_coelho.json</code> → <code>glow_day</code>, <code>glow_night</code></td></tr>
+<tr><td>Coelho Lunar: velocidade, percepção, chance</td><td><code>plains_coelho.json</code> → <code>chance</code>, <code>hear_mult</code>, <code>alert_mult</code>, <code>dash_mult</code>, <code>night_dash_mult</code>, <code>dusk_from</code> / <code>dawn_to</code>, <code>glow_day</code> / <code>glow_night</code></td></tr>
+<tr><td>Casca-de-Ferro: escala, placas, cores</td><td><code>JavaliArt.cs</code> → <code>FerroFur</code>, <code>FerroFurHi</code>, <code>FerroDark</code>, <code>FerroPlaca</code>, <code>FerroBrilho</code>, <code>FerroCerda</code>, <code>FerroPresa</code>; as placas e cerdas em <code>JavaliArt.Placas</code>, onde ficam em <code>FerroPlacas</code>; a presa longa em <code>JavaliArt.Body</code>; o tamanho em <code>plains_javali.json</code> → <code>scale</code></td></tr>
+<tr><td>Casca-de-Ferro: defesa e investida</td><td><code>plains_javali.json</code> → <code>front_arc_degrees</code>, <code>health_mult</code>, <code>charge_speed_mult</code>, <code>contact_damage_bonus</code>, <code>lamina_through</code>; a regra da frente em <code>src/Creatures/Boar.cs</code> → <code>Hit</code></td></tr>
+<tr><td>Pulso de Ki (Rastreamento grau 3)</td><td><code>plains_fauna.json</code> → <code>qi_sense</code>: <code>min_grade</code>, <code>radius</code>, <code>interval_seconds</code>, <code>pulse_seconds</code>, <code>pulse_radius</code>, <code>arc_degrees</code>, <code>direction_jitter_degrees</code>, <code>announce</code>, <code>color</code>, <code>rares</code>; o desenho em <code>src/Plains/PlainsGame.Rare.cs</code> → <code>QiPulse._Draw</code></td></tr>
+</table></div>
+
+<script>
+// ============================================================ Godot-like helpers (MathF.Round rounds half to even)
+const RE=v=>{const f=Math.floor(v),d=v-f;if(d>0.5)return f+1;if(d<0.5)return f;return f%2===0?f:f+1;};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),posmod=(a,b)=>{const r=a%b;return r<0?r+b:r;};
+function hex(h){const n=parseInt(h.slice(1),16);return[(n>>16)/255,((n>>8)&255)/255,(n&255)/255,1];}
+const A=(c,a)=>[c[0],c[1],c[2],a];
+const css=c=>`rgba(${Math.round(c[0]*255)},${Math.round(c[1]*255)},${Math.round(c[2]*255)},${clamp(c[3],0,1)})`;
+// a canvas item at (ox, oy) with an optional DrawSetTransform scale around the origin
+class G{constructor(ctx,ox,oy,sc=1){this.c=ctx;this.ox=ox;this.oy=oy;this.sc=sc;}
+ rect(x,y,w,h,col){this.c.fillStyle=css(col);this.c.fillRect(this.ox+x,this.oy+y,w,h);}
+ // a rect at fractional coordinates, rasterized like the GPU (a pixel is covered when its centre is inside)
+ frect(x,y,w,h,col){const x0=Math.ceil(x-0.5),x1=Math.ceil(x+w-0.5),y0=Math.ceil(y-0.5),y1=Math.ceil(y+h-0.5);if(x1>x0&&y1>y0)this.rect(x0,y0,x1-x0,y1-y0,col);}
+ // the art's R(): Rect2(Round(x), Round(y), w, h), then the transform
+ R(x,y,w,h,col){const X=RE(x),Y=RE(y),k=this.sc;this.frect(X*k,Y*k,w*k,h*k,col);}
+ // DrawCircle (filled, no antialias): pixels whose centre is inside
+ circle(cx,cy,r,col){this.c.fillStyle=css(col);for(let py=Math.floor(cy-r);py<=Math.ceil(cy+r);py++)for(let px=Math.floor(cx-r);px<=Math.ceil(cx+r);px++){
+  const dx=px+0.5-cx,dy=py+0.5-cy;if(dx*dx+dy*dy<r*r)this.c.fillRect(this.ox+px,this.oy+py,1,1);}}}
+
+// ============================================================ CoelhoArt (port of src/Elements/Fauna/CoelhoArt.cs, plain path)
+const CO={Outline:"#16140f",Fur:"#8a7a5e",FurLight:"#b8a98a",Belly:"#d8ccb0",EarIn:"#c99a8a",Eye:"#16140f",DustC:"#b9a77a"};
+const LUNAR={LunarFur:"#c9d2dc",LunarFurLight:"#eef3f8",LunarBelly:"#ffffff",LunarEarIn:"#d9b8cc",LunarGlow:"#cfe6ff"};
+const CO_SHADOW=[8/255,10/255,8/255,0.35];
+function palCoelho(lunar){return lunar?{fur:hex(LUNAR.LunarFur),light:hex(LUNAR.LunarFurLight),belly:hex(LUNAR.LunarBelly),earIn:hex(LUNAR.LunarEarIn)}
+ :{fur:hex(CO.Fur),light:hex(CO.FurLight),belly:hex(CO.Belly),earIn:hex(CO.EarIn)};}
+function brilho(g,glow,t){
+ if(glow<=0)return;const L=hex(LUNAR.LunarGlow);
+ g.circle(0,-5,10,A(L,0.18*glow));
+ g.circle(0,-5,6,A(L,0.22*glow));
+ for(let i=0;i<2;i++){const a=t*1.7+i*3.1,k=Math.max(0,Math.sin(a));
+  if(k>0.7)g.R(Math.cos(a)*7,-6+Math.sin(a*1.3)*4,1,1,[1,1,1,(k-0.7)/0.3*glow]);}}
+// o: {state: Graze|Alert|Dash1|Pause|Dash2, moving, s, t, lunar, glow}
+function coelhoArt(g,o){
+ const s=o.s<0?-1:1,st=o.state,running=st==="Dash1"||st==="Dash2",crouch=st==="Alert";
+ const hop=o.moving&&!running,t=o.t;
+ const lift=hop?-Math.abs(Math.sin(t*14))*2:0,stretch=running?3:0;
+ const low=crouch?2:0,wide=crouch?1:0;
+ g.R(-6,-1,12,3,CO_SHADOW);
+ if(o.lunar)brilho(g,o.glow,t);
+ const p=palCoelho(o.lunar),OUT=hex(CO.Outline);
+ const bx=-5-stretch/2-wide/2,by=-7+lift+low,bw=10+stretch+wide,bh=7-low*0.5;
+ g.R(bx-1,by-1,bw+2,bh+2,OUT);
+ g.R(bx,by,bw,bh,p.fur);g.R(bx,by+bh-2,bw,2,p.belly);g.R(bx+(s>0?0:bw-2),by+1,2,2,p.light);
+ const hx=s>0?bx+bw-3:bx-4,hy=by-3+low*0.5;
+ g.R(hx-1,hy-1,8,7,OUT);g.R(hx,hy,6,5,p.fur);
+ g.R(hx+(s>0?4:1),hy+1,1,1,hex(CO.Eye));
+ const earsUp=st==="Alert"||st==="Dash1"||st==="Pause"||st==="Dash2";
+ orelhas(g,hx,hy,s,earsUp,p,OUT);
+ g.R(s>0?bx-2:bx+bw,by+1,2,2,p.belly);}
+function orelhas(g,hx,hy,s,up,p,OUT){
+ if(up){const e=s>0?hx+1:hx+2;
+  g.R(e-1,hy-7,4,7,OUT);g.R(e+1,hy-8,4,8,OUT);
+  g.R(e,hy-6,2,6,p.fur);g.R(e+2,hy-7,2,7,p.light);g.R(s>0?e+2:e,hy-6,1,4,p.earIn);}
+ else{const ex=s>0?hx-4:hx+4;
+  g.R(ex-1,hy-1,8,4,OUT);g.R(ex,hy,6,2,p.fur);g.R(ex+1,hy,3,1,p.earIn);}}
+
+// ============================================================ JavaliArt (port of src/Elements/Fauna/JavaliArt.cs, plain path: Body + Placas + Dust)
+const JA={Fur:"#4a3a2c",FurHi:"#6b5640",Dark:"#2c2219",Snout:"#8a6a58",Tusk:"#e6dcc0",Eye:"#c9a14a",EyeAngry:"#d05030",DustC:"#8f7a58",Outline:"#16140f",Daze:"#e6dcc0"};
+const FERRO={FerroFur:"#2b2826",FerroFurHi:"#545860",FerroDark:"#151316",FerroPlaca:"#7e848c",FerroBrilho:"#c4cad2",FerroCerda:"#0e0d0f",FerroPresa:"#f2ead4"};
+const JA_SHADOW=[8/255,10/255,8/255,0.38];
+const FERRO_PLACAS=[[-10,4],[-5,5],[0,5],[5,4]];
+// o: {state: Rooting|Warn|Charge|Recover, moving, s, t, iron}; no flinch, flash or spark here (fx = fy = 0)
+function javaliArt(g,o){
+ const s=o.s<0?-1:1,st=o.state,warn=st==="Warn",charge=st==="Charge",dazed=st==="Recover";
+ const t=o.t,headDrop=warn||charge?3:0;
+ const bob=o.moving?RE(Math.sin(t*(charge?30:8))):0;
+ const shake=dazed?RE(Math.sin(t*18)*1):0;
+ const fx=0,fy=0;
+ g.R(-14,-2,28,5,JA_SHADOW);
+ const scrape=warn?RE(Math.sin(t*22)*3):0;
+ const hx=fx+(s>0?11:-19),hy=-14+headDrop+bob+shake+fy;
+ const iron=o.iron,OUT=hex(JA.Outline);
+ const fur=hex(iron?FERRO.FerroFur:JA.Fur),furHi=hex(iron?FERRO.FerroFurHi:JA.FurHi),dark=hex(iron?FERRO.FerroDark:JA.Dark);
+ g.R(fx-9*s-1+(s<0?-2:0)-scrape*s,-5,3,5,dark);g.R(fx-5*s-1,-5,3,5,dark);
+ g.R(fx+5*s-1,-5-bob,3,5,dark);g.R(fx+9*s-1+(s<0?-2:0),-5,3,5,dark);
+ for(let pass=0;pass<2;pass++)
+  for(let i=0;i<24;i++){
+   const x=-12+i,h=9+Math.min(i,16)*0.25-fy;
+   const bx=fx+(s>0?x:-x-1),top=-5-h+bob;
+   if(pass===0)g.R(bx-1,top-1,3,h+2,OUT);
+   else{g.R(bx,top,1,h,fur);g.R(bx,top,1,2,i%3===0?dark:furHi);}}
+ if(iron)placas(g,s,fx,bob,fy);
+ g.R(hx-1,hy-1,10,9,OUT);g.R(hx,hy,8,7,fur);
+ const sx=s>0?hx+7:hx-3;
+ g.R(sx-1,hy+2,6,5,OUT);g.R(sx,hy+3,4,3,hex(JA.Snout));
+ g.R(sx+1,hy+1,2,3,hex(JA.Tusk));
+ if(iron){g.R(sx+(s>0?2:-1),hy-1,2,3,hex(FERRO.FerroPresa));g.R(sx+(s>0?3:-2),hy-2,1,2,hex(FERRO.FerroPresa));}
+ g.R(s>0?hx+4:hx+2,hy+2,2,1,hex(warn||charge?JA.EyeAngry:JA.Eye));
+ g.R(s>0?hx+1:hx+5,hy-2,2,2,dark);
+ poeira(g,st,s,t);
+ if(dazed)for(let i=0;i<3;i++){
+  const a=t*6+i*Math.PI*2/3,dx=hx+3+Math.cos(a)*7,dy=hy-7+Math.sin(a)*2;
+  g.R(dx-1,dy-1,4,4,OUT);g.R(dx,dy,2,2,hex(JA.Daze));}}
+function placas(g,s,fx,bob,fy){
+ for(const[x,w]of FERRO_PLACAS){
+  const px=fx+(s>0?x:-x-w),top=-5-(9+Math.min(x+12,16)*0.25-fy)+bob;
+  g.R(px-1,top-2,w+2,4,hex(JA.Outline));g.R(px,top-1,w,2,hex(FERRO.FerroPlaca));g.R(px,top-1,w,1,hex(FERRO.FerroBrilho));}
+ for(let i=0;i<6;i++){
+  const x=-11+i*4,px=fx+(s>0?x:-x-1),top=-5-(9+Math.min(x+12,16)*0.25-fy)+bob;
+  g.R(px,top-4,1,3,hex(FERRO.FerroCerda));}}
+function poeira(g,st,s,t){const D=hex(JA.DustC);
+ if(st==="Warn")for(let i=0;i<3;i++){const k=posmod(t*3+i*0.33,1);g.R(-12*s-s*k*10,-3-k*6,2,2,A(D,1-k));}
+ if(st==="Charge")for(let i=0;i<4;i++){const dX=-s*(14+i*6),dY=0;g.R(dX,dY-3-i,3,2,A(D,0.7-i*0.15));}}
+
+// ============================================================ the plains grass (house style, plains colours)
+const GR={G1:"#4c5a3e",G2:"#526142",Tufo:"#65774c",TufoE:"#3d4a33"};
+function hash(a,b,c,d){let h=(Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^Math.imul(c|0,-2048144777)^Math.imul(d|0,-1028477379))>>>0;
+ h=Math.imul(h^(h>>>13),1274126177)>>>0;return(h^(h>>>16))>>>0;}
+function gramaTile(g,h,X,Y,ts){
+ g.rect(X,Y,ts,ts,hex((h&3)===0?GR.G2:GR.G1));
+ for(let i=0;i<5;i++){const q=(Math.imul(h>>>(i*3),2246822519|0)+i*77)>>>0,x=X+q%29,y=Y+(q>>>9)%28;
+  if(q&4){g.rect(x,y,1,3,hex(GR.Tufo));g.rect(x+2,y+1,1,2,hex(GR.Tufo));g.rect(x,y+3,3,1,hex(GR.TufoE));}
+  else{g.rect(x,y+1,3,1,hex(GR.TufoE));g.rect(x+1,y,1,1,hex(GR.TufoE));}}}
+function chao(ctx,W,H,seed){const g=new G(ctx,0,0);for(let ty=0;ty*32<H;ty++)for(let tx=0;tx*32<W;tx++)gramaTile(g,hash(tx,ty,seed,91),tx*32,ty*32,32);}
+// the board's night: the grass darkened (the game's day/night tint is not reproduced; the animal stays unlit)
+function noite(ctx,W,H){ctx.fillStyle="rgba(10,16,42,0.62)";ctx.fillRect(0,0,W,H);}
+
+// ============================================================ the protagonist (approximation, ≈ 14 × 30 px, from the T08e–T08g boards)
+const SOMBRA_PROP=[8/255,10/255,8/255,0.35];
+function protagonista(g,lado){const S=lado<0?-1:1,OUT=hex("#16140f");const L=[];
+ const R=(x,y,w,h,c,o=true)=>L.push([S<0?-x-w:x,y,w,h,c,o]);
+ g.frect(-7,-1,14,3,SOMBRA_PROP);
+ const pele=hex("#e0b48a"),roupa=hex("#4f6f8f"),roupaE=hex("#3c566f"),calca=hex("#3a3a4a"),bota=hex("#2a1e16"),cabelo=hex("#22201c"),lamina=hex("#d8dde4"),ouro=hex("#c9a14a");
+ R(-4,-10,3,10,calca);R(1,-10,3,10,calca);R(-4,-2,3,2,bota,false);R(1,-2,4,2,bota,false);
+ R(-6,-20,2,8,roupaE);
+ R(-5,-21,10,12,roupa);R(-5,-21,1,12,roupaE,false);R(-5,-13,10,1,ouro,false);
+ R(-4,-29,8,8,pele);R(-4,-30,8,3,cabelo,false);R(-4,-28,2,4,cabelo,false);R(2,-26,1,1,OUT,false);
+ R(4,-19,2,6,roupa);R(4,-14,2,2,pele,false);
+ R(6,-27,1,12,lamina);R(5,-15,3,1,ouro);R(6,-14,1,2,hex("#5a3a22"),false);
+ for(const p of L)if(p[5])g.rect(p[0]-1,p[1]-1,p[2]+2,p[3]+2,OUT);
+ for(const p of L)g.rect(p[0],p[1],p[2],p[3],p[4]);}
+
+// ============================================================ page scaffolding
+const $=id=>document.getElementById(id);
+const CFG={glow_day:0.12,glow_night:0.45,scale:1.15,front_arc_degrees:110};
+// assets/data/plains/plains_fauna.json → qi_sense
+const QI={enabled:true,min_grade:3,radius:640,interval_seconds:7,pulse_seconds:1.4,pulse_radius:46,arc_degrees:50,direction_jitter_degrees:20,announce:true,color:"#8ff7e4"};
+function scaled(small,big,k){big.width=small.width*k;big.height=small.height*k;}
+function blit(small,big){const g=big.getContext("2d");g.imageSmoothingEnabled=false;g.clearRect(0,0,big.width,big.height);g.drawImage(small,0,0,big.width,big.height);}
+const DRAWERS=[];
+function cellBox(parent,W,H,scales,label,draw){const box=document.createElement("div");box.className="cell";
+ const pair=document.createElement("div");pair.className="pair";const small=document.createElement("canvas");small.width=W;small.height=H;
+ const bigs=[];for(const k of scales){const wrap=document.createElement("div");wrap.className="scroll";
+  const c=k===1?small:document.createElement("canvas");if(k!==1){scaled(small,c,k);bigs.push({c,k});}wrap.appendChild(c);
+  const cap=document.createElement("div");cap.className="cap";cap.textContent=k===1?"×1 (real)":"×"+k;wrap.appendChild(cap);pair.appendChild(wrap);}
+ box.appendChild(pair);const cap=document.createElement("div");cap.className="cap";cap.innerHTML=label;box.appendChild(cap);parent.appendChild(box);
+ const d={small,bigs,draw};DRAWERS.push(d);return d;}
+const lado=()=>+$("lado").value;
+
+// 1. the comparison
+const RW=40,RH=36,ROX=20,ROY=29;
+const RPOSES=[["Graze",false,"<b>pastando</b>, orelhas deitadas (Graze, parado)"],["Graze",true,"<b>pulando</b> enquanto anda (Graze, em movimento)"],
+ ["Alert",false,"<b>alerta</b>: agachado, orelhas em pé (Alert)"],["Dash1",true,"<b>correndo</b>: esticado (Dash1/Dash2)"]];
+function rabbitCell(lunar,night,state,moving,seed){return(ctx,t)=>{chao(ctx,RW,RH,seed);if(night)noite(ctx,RW,RH);
+ coelhoArt(new G(ctx,ROX,ROY),{state,moving,s:lado(),t:t+seed*0.37,lunar,glow:lunar?(night?CFG.glow_night:CFG.glow_day):0});};}
+RPOSES.forEach(([st,mv,n],i)=>cellBox($("c-comum"),RW,RH,[1,6],n,rabbitCell(false,false,st,mv,i+1)));
+RPOSES.forEach(([st,mv,n],i)=>cellBox($("c-dia"),RW,RH,[1,6],n,rabbitCell(true,false,st,mv,i+1)));
+RPOSES.forEach(([st,mv,n],i)=>cellBox($("c-noite"),RW,RH,[1,6],n,rabbitCell(true,true,st,mv,i+1)));
+
+const BW=84,BH=48,BOX=42,BOY=41;
+const BPOSES=[["Rooting",true,"<b>fuçando</b>, andando (Rooting)"],["Warn",false,"<b>aviso</b>: cabeça baixa, casco raspando, poeira, olho bravo (Warn)"],
+ ["Charge",true,"<b>investida</b>: cabeça baixa, poeira atrás (Charge)"],["Recover",false,"<b>recuperação</b>: tonto, os pontos girando (Recover)"]];
+function boarCell(iron,state,moving,seed){return(ctx,t)=>{chao(ctx,BW,BH,seed+20);
+ javaliArt(new G(ctx,BOX,BOY,iron?CFG.scale:1),{state,moving,s:lado(),t:t+seed*0.41,iron});};}
+BPOSES.forEach(([st,mv,n],i)=>cellBox($("j-comum"),BW,BH,[1,6],n,boarCell(false,st,mv,i+1)));
+BPOSES.forEach(([st,mv,n],i)=>cellBox($("j-ferro"),BW,BH,[1,6],n,boarCell(true,st,mv,i+1)));
+
+// sprites drawn into an off-screen pixel canvas (for the diagram)
+function sprite(w,h,ox,oy,fn){const c=document.createElement("canvas");c.width=w;c.height=h;fn(new G(c.getContext("2d"),ox,oy));return{c,ox,oy};}
+function stamp(ctx,sp,x,y,k){ctx.imageSmoothingEnabled=false;ctx.drawImage(sp.c,Math.round(x-sp.ox*k),Math.round(y-sp.oy*k),sp.c.width*k,sp.c.height*k);}
+
+// 2. the armoured front (top-down 3/4, as in the game: the boar faces right, its flanks are up and down on screen)
+function diagrama(t){const cv=$("diag"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+ ctx.fillStyle="#4c5a3e";ctx.fillRect(0,0,W,H);
+ const B={x:330,y:250},half=CFG.front_arc_degrees/2*Math.PI/180,RC=250;
+ // the cone of the armoured front
+ ctx.save();ctx.beginPath();ctx.moveTo(B.x,B.y);ctx.arc(B.x,B.y,RC,-half,half);ctx.closePath();
+ ctx.fillStyle="rgba(196,202,210,0.22)";ctx.fill();ctx.strokeStyle="rgba(236,229,208,0.85)";ctx.setLineDash([6,5]);ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
+ // the facing arrow
+ ctx.save();ctx.strokeStyle="#ffd166";ctx.fillStyle="#ffd166";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(B.x+30,B.y+40);ctx.lineTo(B.x+92,B.y+40);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(B.x+100,B.y+40);ctx.lineTo(B.x+90,B.y+35);ctx.lineTo(B.x+90,B.y+45);ctx.closePath();ctx.fill();
+ ctx.font="13px system-ui,sans-serif";ctx.fillText("para onde ele olha",B.x+30,B.y+60);ctx.restore();
+ // the angle mark
+ ctx.save();ctx.strokeStyle="#ece5d0";ctx.lineWidth=1;ctx.beginPath();ctx.arc(B.x,B.y,118,-half,half);ctx.stroke();
+ ctx.fillStyle="#ece5d0";ctx.font="bold 14px system-ui,sans-serif";ctx.fillText(`${CFG.front_arc_degrees}°`,B.x+122,B.y+16);ctx.restore();
+ // labels
+ const lab=(txt,x,y,col,al="center")=>{ctx.save();ctx.font="bold 15px system-ui,sans-serif";ctx.textAlign=al;ctx.lineWidth=4;ctx.strokeStyle="rgba(20,18,14,0.85)";ctx.strokeText(txt,x,y);ctx.fillStyle=col;ctx.fillText(txt,x,y);ctx.restore();};
+ const inFront=deg=>Math.abs(deg)<=CFG.front_arc_degrees/2; // Boar.Hit: |Facing.AngleTo(to)| <= front_arc_degrees / 2
+ {const la=Math.min(half*0.6,Math.PI/6);lab("resvala nas placas (sempre)",B.x+Math.cos(la)*190,B.y+Math.sin(la)*190,"#e6dcc0");}
+ // the three positions of the protagonist (angle from the boar's facing, positive = down on screen)
+ const D=170,P=[{deg:0,nome:"de frente"},{deg:-112,nome:"flanco"},{deg:180,nome:"por trás"}];
+ for(const p of P){const a=p.deg*Math.PI/180;p.x=B.x+Math.cos(a)*D;p.y=B.y+Math.sin(a)*D+14;}
+ // "o golpe entra" outside the cone
+ lab("o golpe entra",B.x+100,40,"#9be38a");lab("(flanco)",B.x+100,58,"#9be38a");
+ lab("o golpe entra",B.x-10,H-30,"#9be38a");lab("(flanco)",B.x-10,H-12,"#9be38a");
+ lab("o golpe entra",88,B.y-64,"#9be38a");lab("(traseira)",88,B.y-46,"#9be38a");
+ // the side step: from the front to the flank
+ ctx.save();ctx.strokeStyle="#6fd8d2";ctx.lineWidth=2;ctx.setLineDash([7,5]);ctx.beginPath();
+ const f=P[0],fl=P[1];ctx.moveTo(f.x,f.y-70);ctx.quadraticCurveTo(f.x+10,fl.y-20,fl.x+46,fl.y-30);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle="#6fd8d2";ctx.beginPath();ctx.moveTo(fl.x+38,fl.y-30);ctx.lineTo(fl.x+50,fl.y-36);ctx.lineTo(fl.x+50,fl.y-24);ctx.closePath();ctx.fill();
+ ctx.font="bold 14px system-ui,sans-serif";ctx.textAlign="left";ctx.fillText("passo para o lado",f.x-40,fl.y+8);
+ ctx.fillText("depois da investida",f.x-40,fl.y+25);ctx.restore();
+ // the boar (the real sprite ×3, facing right) and the protagonist sprites ×2
+ const boar=sprite(110,64,55,54,g=>{g.sc=CFG.scale;javaliArt(g,{state:"Recover",moving:false,s:1,t,iron:true});});
+ stamp(ctx,boar,B.x,B.y,3);
+ for(const p of P){const ladoP=p.x>B.x+5?-1:1,pj=sprite(20,36,10,32,g=>protagonista(g,ladoP));stamp(ctx,pj,p.x,p.y,2);
+  const ok=!inFront(p.deg),mx=p.x+26,my=p.y-62;
+  ctx.save();ctx.lineWidth=4;ctx.lineCap="round";
+  if(ok){ctx.strokeStyle="#5fd35a";ctx.beginPath();ctx.moveTo(mx-8,my);ctx.lineTo(mx-2,my+7);ctx.lineTo(mx+10,my-9);ctx.stroke();}
+  else{ctx.strokeStyle="#e0402e";ctx.beginPath();ctx.moveTo(mx-8,my-8);ctx.lineTo(mx+8,my+8);ctx.moveTo(mx+8,my-8);ctx.lineTo(mx-8,my+8);ctx.stroke();}
+  ctx.restore();
+  ctx.save();ctx.font="12px system-ui,sans-serif";ctx.textAlign="center";ctx.fillStyle="#ece5d0";ctx.fillText(`${p.nome} (${Math.abs(p.deg)}°)`,p.x,p.y+16);ctx.restore();}}
+
+// 3. the Ki pulse (QiPulse._Draw), with the Rastreamento grade 3 timer of UpdateQiSense
+const KW=320,KH=210,PJ={x:96,y:168},LUN={x:262,y:66};
+const ki={nextIn:2,pulses:[],announced:false,toast:"",last:null};
+function compass(dx,dy){const names=["o leste","o sudeste","o sul","o sudoeste","o oeste","o noroeste","o norte","o nordeste"];
+ return names[posmod(RE(Math.atan2(dy,dx)/(Math.PI/4)),8)];}
+function spawnPulse(){const dx=LUN.x-PJ.x,dy=LUN.y-PJ.y,d=Math.hypot(dx,dy);
+ const jitter=(Math.random()*2-1)*QI.direction_jitter_degrees*Math.PI/180,a=Math.atan2(dy,dx)+jitter;
+ ki.pulses.push({t:0,dir:a});ki.last={jitter:jitter*180/Math.PI,dist:d};
+ if(QI.announce&&!ki.announced){ki.announced=true;ki.toast=`Uma variação de Ki na relva: algo raro está vivo por perto, para ${compass(Math.cos(a),Math.sin(a))}.`;}}
+function kiStep(dt){
+ for(const p of ki.pulses)p.t+=dt;ki.pulses=ki.pulses.filter(p=>p.t<QI.pulse_seconds);
+ if(!QI.enabled||+$("grau").value<QI.min_grade)return;
+ ki.nextIn-=dt;if(ki.nextIn>0)return;
+ ki.nextIn=Math.max(1,QI.interval_seconds);
+ const near=$("raroVivo").checked&&Math.hypot(LUN.x-PJ.x,LUN.y-PJ.y)<QI.radius;
+ if(near)spawnPulse();else ki.last=null;}
+// DrawArc as Godot does it: a polyline of point_count points from the start to the end angle
+function arco(ctx,cx,cy,r,a0,a1,n,col,w){ctx.strokeStyle=css(col);ctx.lineWidth=w;ctx.beginPath();
+ for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/(n-1),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}
+function pulso(ctx,p){const T=hex(QI.color),life=QI.pulse_seconds,cx=PJ.x,cy=PJ.y-10;
+ const k=clamp(p.t/Math.max(0.1,life),0,1),r=8+(QI.pulse_radius-8)*k,fade=1-k,ar=QI.arc_degrees*Math.PI/180,a=p.dir;
+ arco(ctx,cx,cy,r,0,Math.PI*2,40,A(T,0.22*fade),1);
+ arco(ctx,cx,cy,r,a-ar/2,a+ar/2,12,A(T,0.75*fade),2);
+ arco(ctx,cx,cy,r+3,a-ar/4,a+ar/4,8,A(T,0.35*fade),1);}
+function kiScene(ctx,t){chao(ctx,KW,KH,33);
+ if($("guiasKi").checked){ctx.save();ctx.strokeStyle="rgba(236,229,208,0.45)";ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();
+  ctx.moveTo(PJ.x+0.5,PJ.y-10.5);ctx.lineTo(LUN.x+0.5,LUN.y-5.5);ctx.stroke();ctx.restore();
+  const d=Math.round(Math.hypot(LUN.x-PJ.x,LUN.y-PJ.y));ctx.save();ctx.fillStyle="rgba(236,229,208,0.8)";ctx.font="9px monospace";
+  ctx.fillText(`${d} px (raio ${QI.radius})`,(PJ.x+LUN.x)/2-6,(PJ.y+LUN.y)/2+4);ctx.restore();}
+ const ents=[{y:LUN.y,f:()=>coelhoArt(new G(ctx,LUN.x,LUN.y),{state:"Graze",moving:false,s:-1,t,lunar:true,glow:CFG.glow_day})},
+  {y:PJ.y,f:()=>protagonista(new G(ctx,PJ.x,PJ.y),1)}];
+ if(!$("raroVivo").checked)ents.shift();
+ ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+ for(const p of ki.pulses)pulso(ctx,p);
+ const f=v=>v.toFixed(1).replace(".",",");
+ const grau=+$("grau").value;
+ $("estadoKi").innerHTML=(grau<QI.min_grade?`<b>grau ${grau}: sem pulso</b> (o sentido começa no grau ${QI.min_grade}, Mestre)`:
+  `<b>Rastreamento grau ${grau}</b> · próximo pulso em ${f(Math.max(0,ki.nextIn))} s (a cada ${QI.interval_seconds} s)`+
+  (ki.last?` · último desvio da direção ${f(ki.last.jitter)}° (até ±${QI.direction_jitter_degrees}°)`:"")+
+  ($("raroVivo").checked?"":" · nenhum raro vivo por perto: o pulso não vem"))+
+  (ki.toast?`<br>Aviso na tela: <b>${ki.toast}</b>`:"");}
+cellBox($("ki"),KW,KH,[1,2],"O protagonista e um Coelho Lunar pastando a ≈ 190 px. O anel abre em volta dele, mais forte no arco virado para o coelho (com o desvio de cada pulso). As guias (linha tracejada e distância) são só da prancha.",kiScene);
+$("pulsar").onclick=()=>{if($("raroVivo").checked)spawnPulse();if(!$("anim").checked)drawAll(now());};
+
+// 4. the controls
+function slider(key,label,min,max,step){const l=document.createElement("label");
+ l.innerHTML=`${label} <span><input type="range" min="${min}" max="${max}" step="${step}" value="${CFG[key]}"> <b>${CFG[key]}</b></span>`;
+ const inp=l.querySelector("input"),b=l.querySelector("b");inp.oninput=()=>{CFG[key]=+inp.value;b.textContent=inp.value;redraw();};$("edit").appendChild(l);}
+function sep(txt){const d=document.createElement("div");d.className="sep";d.textContent=txt;$("edit").appendChild(d);}
+function picker(obj,key){const l=document.createElement("label");l.innerHTML=`${key} <input type="color" value="${obj[key]}">`;
+ const inp=l.querySelector("input");inp.oninput=()=>{obj[key]=inp.value;redraw();};$("edit").appendChild(l);}
+sep("Coelho Lunar (plains_coelho.json e CoelhoArt.cs)");
+slider("glow_day","glow_day",0,1,0.01);slider("glow_night","glow_night",0,1,0.01);
+for(const k in LUNAR)picker(LUNAR,k);
+sep("Javali Casca-de-Ferro (plains_javali.json e JavaliArt.cs)");
+slider("scale","scale",0.8,1.6,0.01);slider("front_arc_degrees","front_arc_degrees",20,300,5);
+for(const k in FERRO)picker(FERRO,k);
+
+function saida(){const n=v=>String(+(+v).toFixed(2));
+ $("out").value=`// assets/data/plains/plains_coelho.json\n"glow_day": ${n(CFG.glow_day)},\n"glow_night": ${n(CFG.glow_night)},\n\n`+
+ `// assets/data/plains/plains_javali.json\n"scale": ${n(CFG.scale)},\n"front_arc_degrees": ${n(CFG.front_arc_degrees)},\n\n`+
+ `// src/Elements/Fauna/CoelhoArt.cs, no topo:\n`+
+ `    public static readonly Color LunarFur = new("${LUNAR.LunarFur}"), LunarFurLight = new("${LUNAR.LunarFurLight}"), LunarBelly = new("${LUNAR.LunarBelly}"), LunarEarIn = new("${LUNAR.LunarEarIn}"), LunarGlow = new("${LUNAR.LunarGlow}");\n\n`+
+ `// src/Elements/Fauna/JavaliArt.cs, no topo:\n`+
+ `    public static readonly Color FerroFur = new("${FERRO.FerroFur}"), FerroFurHi = new("${FERRO.FerroFurHi}"), FerroDark = new("${FERRO.FerroDark}"), FerroPlaca = new("${FERRO.FerroPlaca}"),\n`+
+ `        FerroBrilho = new("${FERRO.FerroBrilho}"), FerroCerda = new("${FERRO.FerroCerda}"), FerroPresa = new("${FERRO.FerroPresa}");`;}
+
+// the loop
+function drawAll(t){for(const d of DRAWERS){const ctx=d.small.getContext("2d");ctx.clearRect(0,0,d.small.width,d.small.height);d.draw(ctx,t);for(const b of d.bigs)blit(d.small,b.c);}
+ diagrama(t);}
+const now=()=>$("anim").checked?performance.now()/1000:0.2;
+let last=null;
+function redraw(){drawAll(now());saida();}
+let raf=0;function loop(){const tt=performance.now()/1000;if($("anim").checked){if(last!==null)kiStep(Math.min(0.25,tt-last));last=tt;}
+ drawAll(now());if($("anim").checked)raf=requestAnimationFrame(loop);}
+$("anim").onchange=()=>{cancelAnimationFrame(raf);last=null;loop();};
+$("lado").onchange=$("grau").onchange=$("raroVivo").onchange=$("guiasKi").onchange=redraw;
+saida();loop();
+</script></body></html>
