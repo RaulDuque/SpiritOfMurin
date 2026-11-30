@@ -44,6 +44,9 @@ public sealed class RabbitBrain
 
     private void Enter(RabbitState s) { State = s; StateTime = 0; }
 
+    /// <summary>T09: × the time it stays hidden in the burrow (heavy rain keeps it in longer; 1 = fair weather).</summary>
+    public float HideFactor { get; set; } = 1;
+
     /// <summary>Advances the behaviour. <paramref name="hearRadius"/> is how far the player's movement can be heard right now.</summary>
     public Vector2 Update(float dt, Vector2 pos, Vector2 player, float hearRadius)
     {
@@ -70,7 +73,7 @@ public sealed class RabbitBrain
                 if (pos.DistanceTo(Burrow) < 4 || StateTime > 2.5f) { Enter(RabbitState.Hidden); return Vector2.Zero; }
                 return Run(pos, Burrow);
             case RabbitState.Hidden:
-                if (StateTime >= _t.HideTime) { Enter(RabbitState.Graze); _hopTimer = 1.2f; }
+                if (StateTime >= _t.HideTime * HideFactor) { Enter(RabbitState.Graze); _hopTimer = 1.2f; }
                 return Vector2.Zero;
         }
         return Vector2.Zero;

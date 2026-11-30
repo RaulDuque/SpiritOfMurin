@@ -63,6 +63,10 @@ public partial class FreshTracks : Node
     /// <inheritdoc />
     public override void _PhysicsProcess(double delta)
     {
+        // T09: the rain washes the old prints in the mud faster
+        if (FaunaWeather.TrackFade > 1.001f && FaunaWeather.Muddy is { } muddy)
+            foreach (var old in _prints)
+                if (IsInstanceValid(old) && muddy(old.GlobalPosition)) old.Age += (float)delta * (FaunaWeather.TrackFade - 1);
         foreach (var n in GetTree().GetNodesInGroup("creatures"))
         {
             if (n is not (Rabbit or Boar or Fox or Deer or Wolf) || n is not IHittable h || !h.CanBeHit) continue;
@@ -106,6 +110,7 @@ public partial class FreshTracks : Node
             Dir = dir, Position = Parent.ToLocal(at), ZIndex = -5, Fresh = true, Life = Settings.TrackSeconds,
             Name = new string($"fresh_{creature}_{index}".Select(c => char.IsLetterOrDigit(c) ? c : '_').ToArray()),
         };
+        if (FaunaWeather.DeepTracks && FaunaWeather.Muddy?.Invoke(at) == true) p.Deep = true; // T09: heavy rain, soft mud: deeper prints
         Parent.AddChild(p); _prints.Enqueue(p);
         return p;
     }

@@ -113,8 +113,10 @@ public partial class Rabbit : CharacterBody2D, IHittable
         Vector2 player = Target?.GlobalPosition ?? new Vector2(1e6f, 1e6f);
         // T08d: a hunting fox is a threat too — it hears a stalking fox only very close, a running one from far; the
         // nearest threat (by how far inside its hearing it is) is the one it runs from, the same way it runs from you
-        var (threat, hear) = (player, HearRadius);
-        float best = HearRadius > 0 ? GlobalPosition.DistanceTo(player) / HearRadius : float.MaxValue;
+        float heard = HearRadius * FaunaWeather.RabbitHearing; // T09: heavy rain hides the steps
+        Brain.HideFactor = FaunaWeather.RabbitBurrow; // T09: and keeps it longer in the burrow
+        var (threat, hear) = (player, heard);
+        float best = heard > 0 ? GlobalPosition.DistanceTo(player) / heard : float.MaxValue;
         foreach (var n in GetTree().GetNodesInGroup("foxes"))
         {
             if (n is not Fox f || !f.Brain.Hunting) continue;
