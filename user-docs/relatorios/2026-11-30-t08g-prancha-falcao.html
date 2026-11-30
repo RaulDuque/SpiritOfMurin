@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T08g — prancha do falcão</title>
+<style>
+:root{--bg:#1b1914;--ink:#ece5d0;--dim:#a39e8c;--jade:#6fd8d2;--card:#26231c;--line:#3a3528}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+h1{font-size:20px;margin:0 0 6px} h2{font-size:18px;margin:26px 16px 6px;color:var(--jade)} h3{font-size:15px;margin:14px 16px 2px;color:var(--ink)}
+p,li{color:var(--dim);max-width:1100px} p{margin:4px 16px} ul{margin:4px 16px;padding-left:20px}
+select,input,button,textarea{background:#3a3528;color:var(--ink);border:1px solid #5a5240;padding:3px 6px;font:inherit;border-radius:4px}
+.bar{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.grid{display:flex;flex-wrap:wrap;gap:12px;padding:10px 16px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;max-width:100%}
+.pair{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.scroll{overflow:auto;max-width:100%}
+.cap{font-size:12px;color:var(--dim);text-align:center;max-width:360px;margin-top:4px}
+.cap b{color:var(--ink);font-weight:600}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;border:1px solid #000}
+.edit{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px 18px;padding:10px 16px;max-width:1100px}
+.edit label{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--dim)}
+.edit input[type=range]{width:120px}
+textarea{display:block;width:calc(100% - 32px);max-width:1100px;height:230px;margin:6px 16px;font:12px/1.4 Consolas,monospace;white-space:pre}
+code{color:#ffd166;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:6px 16px 40px;max-width:1100px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+th{color:var(--jade);font-weight:600} td{color:var(--dim)}
+.q{background:var(--card);border-left:3px solid var(--jade);margin:8px 16px;padding:8px 12px;color:var(--ink);max-width:1100px}
+.date{color:var(--dim);font-size:13px}
+.estado{margin:4px 16px;padding:6px 10px;background:var(--card);border:1px solid var(--line);border-radius:6px;color:var(--ink);font:13px/1.5 Consolas,monospace;max-width:1100px;overflow-wrap:anywhere}
+.estado b{color:var(--jade)}
+</style></head><body>
+<header><h1>T08g — Falcão-de-Vento e Asas-de-Nuvem — prancha</h1>
+<div class="date">2026-11-30</div>
+<div>Desenhado direto das definições de arte (<code>FalcaoArt.cs</code>). Testes aguardam solicitação do criador.</div>
+<div class="bar">
+<label>Lado (seção 1): <select id="lado"><option value="1">voando para a direita</option><option value="-1">para a esquerda</option></select></label>
+<label><input type="checkbox" id="anim" checked> animar (batida das asas, o ! do guincho, o ciclo de caça)</label>
+</div></header>
+
+<h2>1. As poses dos dois falcões</h2>
+<p>Cada pose sobre a grama da planície: à esquerda no tamanho real do jogo (×1), à direita ampliada ×6. A <b>sombra</b> fica sempre na origem, no chão; o falcão é desenhado <code>Altura</code> px acima dela. A sombra encolhe com a altura (escala <code>1 − altura/260</code>, entre 0,55 e 1) e é sempre nítida, então a distância entre a ave e a sombra é a altura. O guincho traz o <b>!</b> vermelho do <code>AmeacaArt</code>, que entra em <code>tell_seconds</code> = 0,7 s e se repete aqui em ciclo. O Asas-de-Nuvem deixa o rastro de vento no voo, no guincho, no rasante e na subida.</p>
+<h3>Falcão-de-Vento</h3><div class="grid" id="p-vento"></div>
+<h3>Falcão Asas-de-Nuvem (raro)</h3><div class="grid" id="p-nuvem"></div>
+
+<h2>2. O ciclo de caça (animado)</h2>
+<p>A máquina de estados do <code>HawkBrain.cs</code> reproduzida com os números do <code>plains_falcao.json</code>: <b>circulando</b> alto (raio <code>circle_radius</code> 110 px, 38 graus/s, altura <code>altitude</code>) → <b>guincho</b> com o ! por <code>tell_seconds</code> 0,7 s, numa volta mais fechada (×1,6 mais rápida, raio ÷1,28) → <b>rasante</b> em linha reta até o ponto travado (<code>dive_speed</code> 240 px/s, no mínimo <code>dive_min_seconds</code> 0,45 s; a altura cai até 0 e a sombra encontra a ave) → <b>no chão</b> por <code>ground_seconds</code> 1,2 s, asas abertas (a <b>abertura</b>, em ciano) → <b>subida</b> em <code>climb_seconds</code> 1,1 s → circulando. O próximo rasante só vem <code>dive_cooldown</code> = 6 s depois do anterior. Aqui o coelho foge para a toca quando o ponto trava, então não há <code>feed_seconds</code>.</p>
+<div class="bar" style="margin:6px 16px">
+<label>Falcão: <select id="loopTipo"><option value="0">Falcão-de-Vento</option><option value="1">Asas-de-Nuvem</option></select></label>
+<label><input type="checkbox" id="guias" checked> guias (o círculo e o ponto do rasante)</label>
+</div>
+<div class="grid" id="ciclo"></div>
+<div class="estado" id="estado"></div>
+
+<h2>3. Na planície aberta</h2>
+<p>O protagonista (≈ 14 × 30 px, aproximado) em campo aberto, uma árvore e arbustos ao lado e um coelho perto da boca da toca. À esquerda, o falcão circulando a 72 px de altura, com a sombra nítida no chão a ≈ 80 px do protagonista. À direita, o segundo momento escolhido: no <b>rasante</b> a sombra está quase embaixo da ave, perto do protagonista; <b>no chão</b> o falcão pousou onde o jogador estava (o jogador deu um passo para o lado) e fica com as asas abertas.</p>
+<div class="bar" style="margin:6px 16px">
+<label>Momento: <select id="momento"><option value="circulando">circulando</option><option value="guincho">guincho</option><option value="rasante" selected>rasante</option><option value="chao">no chão</option></select></label>
+<label>Falcão: <select id="cenaTipo"><option value="0">Falcão-de-Vento</option><option value="1">Asas-de-Nuvem</option></select></label>
+</div>
+<div class="grid" id="cena"></div>
+<div class="q">A sombra deixa claro onde o falcão está e a que altura?</div>
+<div class="q">O momento do rasante e da abertura se lê bem?</div>
+
+<h2>4. Ajustar e copiar</h2>
+<p>Mexa nos controles; tudo se redesenha. O bloco abaixo traz o <code>"shape"</code> (e a <code>altitude</code>) para <code>assets/data/plains/plains_falcao.json</code> e as linhas de cor para colar no topo de <code>src/Elements/Fauna/FalcaoArt.cs</code>.</p>
+<div class="edit" id="edit"></div>
+<textarea id="out" readonly></textarea>
+
+<h2>5. Onde mexer</h2>
+<div class="tbl"><table>
+<tr><th>O quê</th><th>Onde</th></tr>
+<tr><td>Corpo, asas, cauda, bico, garras, sombra</td><td><code>plains_falcao.json</code> → <code>shape</code> (corpo, asa, asa_mergulho, cauda, bico, garra, sombra); desenho em <code>FalcaoArt.Voo</code>, <code>FalcaoArt.Mergulho</code>, <code>FalcaoArt.Pousado</code>, <code>FalcaoArt.Sombra</code></td></tr>
+<tr><td>Cores</td><td><code>FalcaoArt.Vento</code> (o comum), <code>FalcaoArt.Nuvem</code> (o raro)</td></tr>
+<tr><td>Rastro de vento</td><td><code>FalcaoArt.Rastro</code>, <code>FalcaoArt.RastroCor</code></td></tr>
+<tr><td>Altura e círculo</td><td><code>plains_falcao.json</code>: <code>altitude</code>, <code>circle_radius</code>, <code>circle_degrees</code></td></tr>
+<tr><td>Aviso (guincho e !)</td><td><code>tell_seconds</code></td></tr>
+<tr><td>Rasante</td><td><code>dive_speed</code>, <code>dive_min_seconds</code></td></tr>
+<tr><td>Janela no chão (abertura)</td><td><code>ground_seconds</code>, <code>climb_seconds</code>, <code>focus_max_height</code></td></tr>
+<tr><td>Alvos</td><td><code>spot_rabbit</code>, <code>spot_fawn</code>, <code>spot_player</code>, <code>targets_player</code>, <code>player_open_radius</code></td></tr>
+<tr><td>Territórios</td><td><code>plains_worldgen.json</code> → <code>hawk_chance</code>, <code>hawk_spacing_tiles</code>, <code>hawk_min_start_tiles</code></td></tr>
+<tr><td>O ! vermelho</td><td><code>AmeacaArt.cs</code> (cores e forma); ligar/desligar em <code>plains_fauna.json</code> → <code>threat_mark</code></td></tr>
+</table></div>
+
+<script>
+// ============================================================ Godot-like helpers (MathF.Round rounds half to even; float math emulated in float32)
+const RE=v=>{const f=Math.floor(v),d=v-f;if(d>0.5)return f+1;if(d<0.5)return f;return f%2===0?f:f+1;};
+const fr=Math.fround,M=(a,b)=>fr(fr(a)*fr(b));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,posmod=(a,b)=>{const r=a%b;return r<0?r+b:r;};
+function hex(h){const n=parseInt(h.slice(1),16);return[(n>>16)/255,((n>>8)&255)/255,(n&255)/255,1];}
+const lerpC=(a,b,t)=>a.map((v,i)=>i<3?lerp(v,b[i],t):v);
+const css=c=>`rgba(${Math.round(c[0]*255)},${Math.round(c[1]*255)},${Math.round(c[2]*255)},${c[3]})`;
+class G{constructor(ctx,ox,oy){this.c=ctx;this.ox=ox;this.oy=oy;}
+ rect(x,y,w,h,col){this.c.fillStyle=css(col);this.c.fillRect(this.ox+x,this.oy+y,w,h);}
+ // a rect at fractional coordinates, rasterized like the GPU (a pixel is covered when its centre is inside)
+ frect(x,y,w,h,col){const x0=Math.ceil(x-0.5),x1=Math.ceil(x+w-0.5),y0=Math.ceil(y-0.5),y1=Math.ceil(y+h-0.5);if(x1>x0&&y1>y0)this.rect(x0,y0,x1-x0,y1-y0,col);}}
+
+// ============================================================ FalcaoArt (port of src/Elements/Fauna/FalcaoArt.cs)
+const PN=["Dorso","Asa","Pontas","Ventre","Estrias","Cauda","Barras","Bico"];
+const PAL={Vento:["#6b4a32","#5a3e2a","#2e2018","#e8dcc0","#8a6a48","#7a5a3c","#c8b490","#e8c040"],
+ Nuvem:["#dfe9f2","#c8dcea","#7f9fbe","#f6f9fc","#b4c8dc","#d4e2ee","#9fb8d0","#e8c040"]};
+function paleta(n){const o={};PN.forEach((k,i)=>o[k]=hex(PAL[n][i]));return o;}
+const CONTORNO=hex("#16140f"),OLHO=hex("#16140f"),SOMBRA_COR=[8/255,10/255,8/255,0.4],BRANCO=[1,1,1,1];
+let RASTRO=[0.75,0.9,1,0.55],RASTRO_EDITADO=false;
+const PADRAO={corpo:8,asa:11,asa_mergulho:4,cauda:5,bico:2,garra:2,sombra:14};
+const FORMA=Object.assign({},PADRAO);
+function ouPadrao(){const k={};for(const n in PADRAO)k[n]=FORMA[n]>0?FORMA[n]:PADRAO[n];return k;}
+
+let LIST=[],SIDE=1,DY=0;
+function R(x,y,w,h,c,outline=true){if(w<=0||h<=0)return;const X=SIDE<0?-x-w:x;LIST.push([RE(X),RE(y+DY),Math.max(1,RE(w)),Math.max(1,RE(h)),c,outline]);}
+function flush(g,flash){for(const p of LIST)if(p[5])g.rect(p[0]-1,p[1]-1,p[2]+2,p[3]+2,CONTORNO);
+ for(const p of LIST)g.rect(p[0],p[1],p[2],p[3],flash>0?lerpC(p[4],BRANCO,clamp(flash*3,0,0.85)):p[4]);LIST=[];}
+
+// p: {Fase, Lado, T, Altura, Nuvem, Aviso, Marca, Flash}
+function falcao(g,p){sombra(g,p);ave(g,p);}
+function ave(g,p){
+ const k=ouPadrao(),pal=paleta(p.Nuvem?"Nuvem":"Vento");
+ LIST=[];SIDE=p.Lado<0?-1:1;DY=-RE(fr(p.Altura));
+ if(p.Nuvem&&(p.Fase==="Planando"||p.Fase==="Guinchando"||p.Fase==="Mergulho"||p.Fase==="Subindo"))rastro(g,p,k);
+ switch(p.Fase){
+ case"Mergulho":mergulho(p,k,pal);break;
+ case"Pousado":pousado(p,k,pal,false);break;
+ case"Morto":pousado(p,k,pal,true);break;
+ default:voo(p,k,pal);}
+ flush(g,p.Flash||0);
+ if(p.Marca&&p.Fase==="Guinchando")ameaca(g,SIDE*(k.corpo/2+1)-(SIDE<0?1:0),fr(fr(DY-M(k.asa,0.6))-2),p.Aviso);
+ DY=0;}
+
+function voo(p,k,pal){
+ const L=k.corpo,half=L/2,span=k.asa;
+ const beat=p.Fase==="Subindo"?fr(Math.sin(M(p.T,14))):M(fr(Math.sin(M(p.T,2))),0.15);
+ const far=RE(M(span,fr(0.75+M(0.25,beat)))),near=RE(M(span,fr(0.75+M(0.25,-beat))));
+ // the tail, fanned and barred
+ R(-half-k.cauda,-2,k.cauda,4,pal.Cauda);R(-half-k.cauda+1,-2,1,4,pal.Barras,false);R(-half-k.cauda+3,-2,1,4,pal.Barras,false);
+ // the wings
+ R(-1,-far,4,far-1,pal.Asa);R(-1,-far,2,2,pal.Pontas,false);R(1,-far+1,1,2,pal.Pontas,false);
+ R(-1,2,4,near-1,pal.Asa);R(-1,near-1,2,2,pal.Pontas,false);R(1,near-2,1,2,pal.Pontas,false);
+ R(0,-far+3,2,far-5,pal.Dorso,false);
+ // the body and the head
+ R(-half,-2,L,4,pal.Dorso);R(-half+1,-1,L-3,2,pal.Ventre,false);R(-half+2,0,1,1,pal.Estrias,false);R(-half+4,-1,1,1,pal.Estrias,false);
+ R(half-1,-2,3,4,pal.Dorso);R(half+1,-1,1,1,OLHO,false);
+ R(half+2,-1,k.bico,2,pal.Bico);if(p.Fase==="Guinchando")R(half+2,0,k.bico,1,CONTORNO,false);}
+
+function mergulho(p,k,pal){
+ const L=k.corpo+2,half=L/2,w=k.asa_mergulho;
+ R(-half-k.cauda+2,-1,k.cauda-1,2,pal.Cauda);
+ R(-half-2,-w,half+2,w-1,pal.Asa);R(-half-2,2,half+2,w-1,pal.Asa);
+ R(-half-2,-w,2,1,pal.Pontas,false);R(-half-2,w,2,1,pal.Pontas,false);
+ R(-half,-2,L,4,pal.Dorso);R(-half+1,-1,L-2,2,pal.Ventre,false);
+ R(half,-1,2,3,pal.Dorso);R(half+1,-1,1,1,OLHO,false);R(half+2,-1,k.bico,2,pal.Bico);
+ R(half-1,2,1,k.garra+1,pal.Bico);R(half+1,2,1,k.garra+1,pal.Bico);}
+
+function pousado(p,k,pal,morto){
+ if(morto){
+  R(-k.asa,-2,k.asa*2,2,pal.Asa);R(-k.asa,-2,2,2,pal.Pontas,false);R(k.asa-2,-2,2,2,pal.Pontas,false);
+  R(-k.corpo/2,-4,k.corpo,3,pal.Dorso);R(-k.corpo/2-k.cauda+1,-3,k.cauda,2,pal.Cauda);
+  R(k.corpo/2,-4,2,2,pal.Dorso);R(k.corpo/2+2,-3,k.bico,1,pal.Bico);
+  return;}
+ const flap=Math.sin(M(p.T,9))>0?1:0,bodyTop=-9;
+ R(-5,bodyTop-7+flap,5,8,pal.Asa);R(-5,bodyTop-7+flap,2,2,pal.Pontas,false);
+ R(1,bodyTop-6-flap,5,7,pal.Asa);R(4,bodyTop-6-flap,2,2,pal.Pontas,false);
+ R(-3,bodyTop,6,7,pal.Dorso);R(-1,bodyTop+2,3,5,pal.Ventre,false);R(0,bodyTop+3,1,1,pal.Estrias,false);R(1,bodyTop+5,1,1,pal.Estrias,false);
+ R(-4,bodyTop+6,2,k.cauda-1,pal.Cauda);R(-4,bodyTop+7,2,1,pal.Barras,false);
+ R(1,bodyTop-3,4,3,pal.Dorso);R(3,bodyTop-2,1,1,OLHO,false);R(5,bodyTop-2,k.bico,2,pal.Bico);
+ R(-1,-2,1,2,pal.Bico,false);R(1,-2,1,2,pal.Bico,false);R(-2,-1,k.garra+1,1,pal.Bico,false);R(1,-1,k.garra+1,1,pal.Bico,false);}
+
+// the shadow on the ground, at the origin (not mirrored, not rounded: Godot DrawRect with raw floats)
+function sombra(g,p){
+ const k=ouPadrao();
+ if(p.Fase==="Pousado"||p.Fase==="Morto"){g.frect(-k.sombra/2,-1,k.sombra,3,SOMBRA_COR);return;}
+ const s=clamp(fr(1-fr(fr(p.Altura)/260)),0.55,1);
+ const w=RE(M(k.sombra,s)),body=RE(M(fr(k.corpo+k.cauda),s));
+ if(p.Fase==="Mergulho"){g.frect(-body/2,-1,body,2,SOMBRA_COR);g.rect(-2,-2,3,4,SOMBRA_COR);return;}
+ g.frect(-body/2,-1,body,2,SOMBRA_COR);
+ g.rect(-1,-RE(M(w,0.35)),3,RE(M(w,0.7)),SOMBRA_COR);}
+
+// the Asas-de-Nuvem's wind trail: three faint streaks behind it, longer in the dive
+function rastro(g,p,k){
+ const len=p.Fase==="Mergulho"?16:9;
+ for(let i=0;i<3;i++){
+  const y=DY+(i-1)*3+Math.sin(p.T*3+i)*0.6;
+  const x0=-k.corpo/2-k.cauda-2-i*2,a=fr(0.5-M(i,0.12));
+  const X=SIDE<0?-x0:x0-len;
+  g.frect(RE(X),RE(y),len,1,[RASTRO[0],RASTRO[1],RASTRO[2],RASTRO[3]*a*2]);}}
+
+// ============================================================ AmeacaArt (the red !)
+const AM={Vermelho:"#e0402e",Luz:"#ff8a6a",Contorno:"#16140f"};
+function ameaca(g,ax,ay,k){
+ const pop=k<0.15?k/0.15:1;
+ const y=ay-2*pop-Math.sin(k*Math.PI*3)*0.6;
+ const x=RE(ax-1);
+ g.rect(x-1,RE(y-9),4,7,hex(AM.Contorno));
+ g.rect(x-1,RE(y-1),4,3,hex(AM.Contorno));
+ g.rect(x,RE(y-8),2,5,hex(AM.Vermelho));
+ g.rect(x,RE(y-8),1,2,hex(AM.Luz));
+ g.rect(x,RE(y),2,1,hex(AM.Vermelho));}
+
+// ============================================================ the plains grass (simple, in the plains colours)
+const GR={G1:"#4c5a3e",G2:"#526142",Tufo:"#65774c",TufoE:"#3d4a33"};
+function hash(a,b,c,d){let h=(Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^Math.imul(c|0,-2048144777)^Math.imul(d|0,-1028477379))>>>0;
+ h=Math.imul(h^(h>>>13),1274126177)>>>0;return(h^(h>>>16))>>>0;}
+function gramaTile(g,h,X,Y,ts){
+ g.rect(X,Y,ts,ts,hex((h&3)===0?GR.G2:GR.G1));
+ for(let i=0;i<5;i++){const q=(Math.imul(h>>>(i*3),2246822519|0)+i*77)>>>0,x=X+q%29,y=Y+(q>>>9)%28;
+  if(q&4){g.rect(x,y,1,3,hex(GR.Tufo));g.rect(x+2,y+1,1,2,hex(GR.Tufo));g.rect(x,y+3,3,1,hex(GR.TufoE));}
+  else{g.rect(x,y+1,3,1,hex(GR.TufoE));g.rect(x+1,y,1,1,hex(GR.TufoE));}}}
+function chao(ctx,W,H,seed){const g=new G(ctx,0,0);for(let ty=0;ty*32<H;ty++)for(let tx=0;tx*32<W;tx++)gramaTile(g,hash(tx,ty,seed,91),tx*32,ty*32,32);}
+
+// ============================================================ scene props (simple, not from the game's tree/bush/rabbit art)
+const SOMBRA_PROP=[8/255,10/255,8/255,0.35];
+function disc(g,cx,cy,r,col){for(let dy=-r;dy<=r;dy++){const hw=Math.round(Math.sqrt(r*r-dy*dy));g.rect(cx-hw,cy+dy,hw*2+1,1,col);}}
+function arbusto(g){const o=hex("#16140f"),c1=hex("#3c5530"),c2=hex("#52713e"),c3=hex("#6c8e4e");
+ g.frect(-9,-1,18,3,SOMBRA_PROP);
+ const B=[[-4,-5,5],[4,-6,5],[0,-9,4]];
+ for(const[x,y,r]of B)disc(g,x,y,r+1,o);for(const[x,y,r]of B)disc(g,x,y,r,c1);
+ for(const[x,y,r]of B)disc(g,x-1,y-1,r-2,c2);g.rect(-1,-12,2,1,c3);g.rect(-6,-8,2,1,c3);g.rect(3,-9,2,1,c3);}
+function arvore(g){const o=hex("#16140f"),tr=hex("#4a3424"),trE=hex("#33241a"),c1=hex("#2f4a2a"),c2=hex("#41633a"),c3=hex("#5a8048");
+ g.frect(-14,-2,28,5,SOMBRA_PROP);
+ g.rect(-3,-16,6,16,o);g.rect(-2,-16,4,16,tr);g.rect(1,-16,1,16,trE);
+ const B=[[0,-26,10],[-8,-20,7],[8,-20,7],[-4,-33,7],[5,-32,7]];
+ for(const[x,y,r]of B)disc(g,x,y,r+1,o);for(const[x,y,r]of B)disc(g,x,y,r,c1);
+ for(const[x,y,r]of B)disc(g,x-1,y-2,r-3,c2);for(const[x,y,r]of B)disc(g,x-2,y-3,Math.max(1,r-6),c3);}
+function toca(g){g.rect(-6,-2,12,4,hex("#5e4c36"));g.rect(-5,-3,10,1,hex("#6e5a40"));g.rect(-3,-2,6,3,hex("#120e0b"));g.rect(-2,-1,4,1,hex("#060504"));}
+function coelho(g,lado){LIST=[];SIDE=lado<0?-1:1;DY=0;
+ g.frect(-4,-1,8,2,SOMBRA_PROP);
+ const m=hex("#8a6448"),e=hex("#6a4a34"),c=hex("#e6dcc8");
+ R(-3,-5,6,4,m);R(1,-8,3,3,m);R(1,-12,1,4,m);R(3,-11,1,3,e);
+ R(-4,-4,2,2,c);R(-2,-2,2,1,e,false);R(2,-2,2,1,e,false);R(3,-7,1,1,hex("#16140f"),false);
+ flush(g,0);}
+
+// ============================================================ the protagonist (an approximation, ≈ 14 × 30 px, from the T08e/T08f boards)
+function protagonista(g,lado){LIST=[];SIDE=lado<0?-1:1;DY=0;
+ g.frect(-7,-1,14,3,SOMBRA_PROP);
+ const pele=hex("#e0b48a"),roupa=hex("#4f6f8f"),roupaE=hex("#3c566f"),calca=hex("#3a3a4a"),bota=hex("#2a1e16"),cabelo=hex("#22201c"),lamina=hex("#d8dde4"),ouro=hex("#c9a14a");
+ R(-4,-10,3,10,calca);R(1,-10,3,10,calca);R(-4,-2,3,2,bota,false);R(1,-2,4,2,bota,false);
+ R(-6,-20,2,8,roupaE);
+ R(-5,-21,10,12,roupa);R(-5,-21,1,12,roupaE,false);R(-5,-13,10,1,ouro,false);
+ R(-4,-29,8,8,pele);R(-4,-30,8,3,cabelo,false);R(-4,-28,2,4,cabelo,false);R(2,-26,1,1,hex("#16140f"),false);
+ R(4,-19,2,6,roupa);R(4,-14,2,2,pele,false);
+ R(6,-27,1,12,lamina);R(5,-15,3,1,ouro);R(6,-14,1,2,hex("#5a3a22"),false);
+ flush(g,0);}
+
+// cyan marker for the opening (a board guide, not game art)
+function abertura(ctx,x,y,forte){ctx.save();ctx.strokeStyle=forte?"rgba(111,216,210,0.95)":"rgba(111,216,210,0.5)";ctx.lineWidth=1;
+ ctx.beginPath();ctx.arc(x+0.5,y-8.5,14,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
+ ctx.fillStyle=ctx.strokeStyle;ctx.font="8px monospace";ctx.textAlign="center";ctx.fillText("abertura",x,y-25);ctx.restore();}
+
+// ============================================================ page
+const $=id=>document.getElementById(id);
+// numbers from assets/data/plains/plains_falcao.json
+const S={altitude:72,circle_radius:110,circle_degrees:38,spot_rabbit:210,tell_seconds:0.7,dive_speed:240,dive_min_seconds:0.45,
+ ground_seconds:1.2,climb_seconds:1.1,focus_max_height:12,dive_cooldown:6};
+function scaled(small,big,k){big.width=small.width*k;big.height=small.height*k;}
+function blit(small,big){const g=big.getContext("2d");g.imageSmoothingEnabled=false;g.clearRect(0,0,big.width,big.height);g.drawImage(small,0,0,big.width,big.height);}
+const DRAWERS=[];
+function cellBox(parent,W,H,scales,label,draw){const box=document.createElement("div");box.className="cell";
+ const pair=document.createElement("div");pair.className="pair";const small=document.createElement("canvas");small.width=W;small.height=H;
+ const bigs=[];for(const k of scales){const wrap=document.createElement("div");wrap.className="scroll";
+  const c=k===1?small:document.createElement("canvas");if(k!==1){scaled(small,c,k);bigs.push({c,k});}wrap.appendChild(c);
+  const cap=document.createElement("div");cap.className="cap";cap.textContent=k===1?"×1 (real)":"×"+k;wrap.appendChild(cap);pair.appendChild(wrap);}
+ box.appendChild(pair);const cap=document.createElement("div");cap.className="cap";cap.innerHTML=label;box.appendChild(cap);parent.appendChild(box);
+ const d={small,bigs,draw};DRAWERS.push(d);return d;}
+
+// 1. the poses
+const CW=64,CH=80,OX=32,OY=70;
+const POSES=[["Planando",40,"voo circular (<b>Planando</b>, altura 40)"],["Guinchando",40,"guincho com o <b>!</b> (<b>Guinchando</b>, altura 40)"],
+ ["Mergulho",12,"rasante (<b>Mergulho</b>, altura 12)"],["Pousado",0,"no chão, asas abertas: a <b>abertura</b> (<b>Pousado</b>)"],
+ ["Subindo",26,"subindo, asas batendo (<b>Subindo</b>, altura 26)"],["Morto",0,"<b>morto</b> (a carcaça)"]];
+function poseCell(nuvem,fase,alt,seed){return(ctx,t)=>{chao(ctx,CW,CH,seed);const tt=t+seed*0.37;
+ falcao(new G(ctx,OX,OY),{Fase:fase,Lado:+$("lado").value,T:tt,Altura:alt,Nuvem:nuvem,Aviso:posmod(tt,S.tell_seconds)/S.tell_seconds,Marca:true,Flash:0});};}
+POSES.forEach(([f,a,n],i)=>cellBox($("p-vento"),CW,CH,[1,6],n,poseCell(false,f,a,i+1)));
+POSES.forEach(([f,a,n],i)=>cellBox($("p-nuvem"),CW,CH,[1,6],n,poseCell(true,f,a,i+11)));
+
+// 2. the hunting loop: HawkBrain's state machine, stepped at 60 Hz
+const LW=280,LH=330,HOME={x:140,y:212},COELHO={x:122,y:258},TOCA={x:110,y:259};
+const NOMES={Soar:"Planando (circulando alto)",Spot:"Guinchando (o aviso, o !)",Dive:"Mergulho (o rasante)",Ground:"Pousado (no chão, a abertura)",Climb:"Subindo"};
+const FASE={Soar:"Planando",Spot:"Guinchando",Dive:"Mergulho",Ground:"Pousado",Climb:"Subindo"};
+const sim={state:"Soar",st:0,T:0,angle:0,pos:{x:HOME.x+110,y:HOME.y},alt:72,cool:2.5,facing:{x:0,y:1},aim:null,from:null,alt0:0,coelho:true,dives:0};
+function enter(s){sim.state=s;sim.st=0;}
+const D2R=Math.PI/180;
+function circle(dt,tight){
+ sim.angle+=D2R*S.circle_degrees*tight*dt;
+ const r=S.circle_radius/Math.max(1,tight*0.8);
+ const on={x:HOME.x+Math.cos(sim.angle)*r,y:HOME.y+Math.sin(sim.angle)*r};
+ let vx=on.x-sim.pos.x,vy=on.y-sim.pos.y;const len=Math.hypot(vx,vy);
+ const speed=D2R*S.circle_degrees*tight*S.circle_radius+20;
+ if(len>2){const m=Math.min(speed*1.5,len/Math.max(dt,0.001));vx=vx/len*m;vy=vy/len*m;sim.facing={x:vx/m,y:vy/m};}
+ sim.pos.x+=vx*dt;sim.pos.y+=vy*dt;}
+function step(dt){
+ sim.T+=dt;sim.st+=dt;sim.cool=Math.max(0,sim.cool-dt);
+ switch(sim.state){
+ case"Soar":{
+  const d=S.altitude-sim.alt,m=dt*40;sim.alt=Math.abs(d)<=m?S.altitude:sim.alt+Math.sign(d)*m;
+  if(!sim.coelho&&sim.cool<=3)sim.coelho=true;
+  if(sim.cool<=0&&sim.coelho&&Math.hypot(COELHO.x-sim.pos.x,COELHO.y-sim.pos.y)<=S.spot_rabbit){sim.aim={x:COELHO.x,y:COELHO.y};enter("Spot");}
+  circle(dt,1);break;}
+ case"Spot":{
+  sim.aim={x:COELHO.x,y:COELHO.y};
+  const fx=sim.aim.x-sim.pos.x,fy=sim.aim.y-sim.pos.y,fl=Math.hypot(fx,fy);if(fl>1)sim.facing={x:fx/fl,y:fy/fl};
+  if(sim.st>=S.tell_seconds){sim.from={x:sim.pos.x,y:sim.pos.y};sim.alt0=sim.alt;sim.dives++;sim.coelho=false;enter("Dive");}
+  circle(dt,1.6);break;}
+ case"Dive":{
+  const dist=Math.hypot(sim.aim.x-sim.from.x,sim.aim.y-sim.from.y);
+  const total=Math.max(S.dive_min_seconds,dist/Math.max(1,S.dive_speed));
+  const k=clamp(sim.st/total,0,1);
+  sim.alt=sim.alt0*(1-k)*(1-k*0.3);
+  sim.pos={x:lerp(sim.from.x,sim.aim.x,k),y:lerp(sim.from.y,sim.aim.y,k)};
+  if(dist>1)sim.facing={x:(sim.aim.x-sim.from.x)/dist,y:(sim.aim.y-sim.from.y)/dist};
+  if(k>=1){sim.alt=0;sim.cool=S.dive_cooldown;enter("Ground");}
+  break;}
+ case"Ground":sim.alt=0;if(sim.st>=S.ground_seconds)enter("Climb");break;
+ case"Climb":{
+  const k=clamp(sim.st/Math.max(0.1,S.climb_seconds),0,1);sim.alt=S.altitude*k*k;
+  if(k>=1)enter("Soar");
+  circle(dt,0.6);break;}}}
+function cicloPose(){return{Fase:FASE[sim.state],Lado:sim.facing.x<0?-1:1,T:sim.T,Altura:sim.alt,Nuvem:$("loopTipo").value==="1",
+ Aviso:sim.state==="Spot"?clamp(sim.st/Math.max(0.05,S.tell_seconds),0,1):0,Marca:true,Flash:0};}
+function ciclo(ctx){
+ chao(ctx,LW,LH,5);
+ if($("guias").checked){ctx.fillStyle="rgba(111,216,210,0.45)";
+  for(let a=0;a<360;a+=5)ctx.fillRect(Math.round(HOME.x+Math.cos(a*D2R)*S.circle_radius),Math.round(HOME.y+Math.sin(a*D2R)*S.circle_radius),1,1);
+  ctx.fillRect(HOME.x-1,HOME.y,3,1);ctx.fillRect(HOME.x,HOME.y-1,1,3);
+  if((sim.state==="Spot"||sim.state==="Dive")&&sim.aim){ctx.fillStyle=sim.state==="Dive"?"rgba(224,64,46,0.9)":"rgba(111,216,210,0.9)";
+   const ax=Math.round(sim.aim.x),ay=Math.round(sim.aim.y)+4;for(let i=-3;i<=3;i++){ctx.fillRect(ax+i,ay+i,1,1);ctx.fillRect(ax+i,ay-i,1,1);}}}
+ toca(new G(ctx,TOCA.x,TOCA.y));
+ if(sim.coelho)coelho(new G(ctx,COELHO.x,COELHO.y),-1);
+ const p=cicloPose(),gx=RE(sim.pos.x),gy=RE(sim.pos.y);
+ sombra(new G(ctx,gx,gy),p);
+ ave(new G(ctx,gx,gy),p);
+ if(sim.state==="Ground")abertura(ctx,gx,gy,true);
+ else if(sim.alt<S.focus_max_height&&(sim.state==="Climb"||sim.state==="Dive"))abertura(ctx,gx,gy,false);
+ const f=v=>v.toFixed(1).replace(".",",");
+ $("estado").innerHTML=`<b>${NOMES[sim.state]}</b> · ${f(sim.st)} s no estado · altura ${f(sim.alt)} px`+
+  (sim.alt<S.focus_max_height?` · <b>baixo (&lt; ${S.focus_max_height} px): pode ser focado e atingido</b>`:"")+
+  ` · próximo rasante em ${f(sim.cool)} s · rasantes: ${sim.dives} · T = ${f(sim.T)} s`;}
+cellBox($("ciclo"),LW,LH,[1,2],"O falcão circula sobre o centro do território (a cruz); o coelho está fora da toca. O ! aparece no guincho; o ponto do rasante (o X) trava no fim do aviso e o coelho foge. No chão, o arco ciano marca a <b>abertura</b>; ele fica mais fraco na subida enquanto a altura está abaixo de <code>focus_max_height</code>.",ciclo);
+
+// 3. the composition on open grass
+const SW=300,SH=210,PJ={x:150,y:150};
+const PROPS=[["arvore",34,96],["arbusto",266,190],["arbusto",90,200],["arbusto",280,72]];
+function momento(m){const alt=S.altitude;
+ switch(m){
+ case"guincho":return{hawk:{x:224,y:142},pose:{Fase:"Guinchando",Lado:-1,Altura:alt},player:PJ,lado:1};
+ case"rasante":return{hawk:{x:164,y:149},pose:{Fase:"Mergulho",Lado:-1,Altura:12},player:PJ,lado:1};
+ case"chao":return{hawk:{x:PJ.x,y:PJ.y+1},pose:{Fase:"Pousado",Lado:-1,Altura:0},player:{x:PJ.x-28,y:PJ.y+3},lado:1,abertura:true};
+ default:return{hawk:{x:230,y:142},pose:{Fase:"Planando",Lado:-1,Altura:alt},player:PJ,lado:1};}}
+function cena(m){return(ctx,t)=>{const mo=momento(m),nuvem=$("cenaTipo").value==="1";
+ chao(ctx,SW,SH,17);
+ toca(new G(ctx,48,172));
+ const p=Object.assign({T:t,Nuvem:nuvem,Aviso:posmod(t,S.tell_seconds)/S.tell_seconds,Marca:true,Flash:0},mo.pose);
+ sombra(new G(ctx,mo.hawk.x,mo.hawk.y),p); // the shadow sits on the ground layer
+ const ents=[];
+ for(const[k,x,y]of PROPS)ents.push({y,f:()=>(k==="arvore"?arvore:arbusto)(new G(ctx,x,y))});
+ ents.push({y:171,f:()=>coelho(new G(ctx,60,171),1)});
+ ents.push({y:mo.player.y,f:()=>protagonista(new G(ctx,mo.player.x,mo.player.y),mo.lado)});
+ ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+ ave(new G(ctx,mo.hawk.x,mo.hawk.y),p); // the bird above everything
+ if(mo.abertura)abertura(ctx,mo.hawk.x,mo.hawk.y,true);};}
+cellBox($("cena"),SW,SH,[1,3],"Momento 1: <b>circulando</b> a <code>altitude</code> px, a sombra a ≈ 80 px do protagonista.",cena("circulando"));
+const CENA2=cellBox($("cena"),SW,SH,[1,3],"Momento 2: o escolhido acima.",(ctx,t)=>cena($("momento").value)(ctx,t));
+
+// 4. the controls
+const NUM=[["corpo","corpo",4,14,1],["asa","asa (meia envergadura)",6,20,1],["asa_mergulho","asa_mergulho",2,8,1],["cauda","cauda",2,10,1],
+ ["bico","bico",1,5,1],["garra","garra",1,5,1],["sombra","sombra (largura)",6,26,1]];
+for(const[key,label,min,max,step]of NUM){const l=document.createElement("label");
+ l.innerHTML=`${label} <span><input type="range" min="${min}" max="${max}" step="${step}" value="${FORMA[key]}"> <b>${FORMA[key]}</b></span>`;
+ const inp=l.querySelector("input"),b=l.querySelector("b");inp.oninput=()=>{FORMA[key]=+inp.value;b.textContent=inp.value;redraw();};$("edit").appendChild(l);}
+{const l=document.createElement("label");
+ l.innerHTML=`altitude <span><input type="range" min="20" max="140" step="1" value="${S.altitude}"> <b>${S.altitude}</b></span>`;
+ const inp=l.querySelector("input"),b=l.querySelector("b");inp.oninput=()=>{S.altitude=+inp.value;b.textContent=inp.value;redraw();};$("edit").appendChild(l);}
+const EDITAVEIS=[0,1,2,3,5];
+for(const pn of["Vento","Nuvem"])EDITAVEIS.forEach(i=>{const l=document.createElement("label");
+ l.innerHTML=`${pn} · ${PN[i]} <input type="color" value="${PAL[pn][i]}">`;const inp=l.querySelector("input");inp.oninput=()=>{PAL[pn][i]=inp.value;redraw();};$("edit").appendChild(l);});
+{const to=v=>Math.round(v*255).toString(16).padStart(2,"0");const l=document.createElement("label");
+ l.innerHTML=`RastroCor (alfa 0,55) <input type="color" value="#${to(RASTRO[0])}${to(RASTRO[1])}${to(RASTRO[2])}">`;
+ const inp=l.querySelector("input");inp.oninput=()=>{const c=hex(inp.value);RASTRO=[c[0],c[1],c[2],0.55];RASTRO_EDITADO=true;redraw();};$("edit").appendChild(l);}
+
+function saida(){const s=FORMA,n=v=>String(+(+v).toFixed(2)),ff=v=>`${+v.toFixed(3)}f`;
+ const pal=k=>`    public static readonly Paleta ${k} = new(${PAL[k].map(c=>`new("${c}")`).join(", ")});`;
+ $("out").value=`// assets/data/plains/plains_falcao.json\n"altitude": ${S.altitude},\n`+
+ `"shape": { "corpo": ${n(s.corpo)}, "asa": ${n(s.asa)}, "asa_mergulho": ${n(s.asa_mergulho)}, "cauda": ${n(s.cauda)}, "bico": ${n(s.bico)}, "garra": ${n(s.garra)}, "sombra": ${n(s.sombra)} }\n\n`+
+ `// src/Elements/Fauna/FalcaoArt.cs, no topo:\n`+["Vento","Nuvem"].map(pal).join("\n")+"\n"+
+ `    public static readonly Color Contorno = new("#16140f"), Olho = new("#16140f"), RastroCor = new(${ff(RASTRO[0])}, ${ff(RASTRO[1])}, ${ff(RASTRO[2])}, 0.55f), SombraCor = new(8 / 255f, 10 / 255f, 8 / 255f, 0.4f);`;}
+
+// the loop
+function drawAll(t){for(const d of DRAWERS){const ctx=d.small.getContext("2d");ctx.clearRect(0,0,d.small.width,d.small.height);d.draw(ctx,t);for(const b of d.bigs)blit(d.small,b.c);}}
+const now=()=>$("anim").checked?performance.now()/1000:0.2;
+let last=null,acc=0;
+function advance(){const t=performance.now()/1000;if(last===null)last=t;acc+=Math.min(0.25,t-last);last=t;
+ while(acc>=1/60){step(1/60);acc-=1/60;}}
+function redraw(){drawAll(now());saida();}
+let raf=0;function loop(){if($("anim").checked)advance();drawAll(now());if($("anim").checked)raf=requestAnimationFrame(loop);}
+$("anim").onchange=()=>{cancelAnimationFrame(raf);last=null;acc=0;loop();};
+$("lado").onchange=$("loopTipo").onchange=$("guias").onchange=$("momento").onchange=$("cenaTipo").onchange=redraw;
+saida();loop();
+</script></body></html>

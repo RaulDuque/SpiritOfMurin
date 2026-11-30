@@ -1,6 +1,6 @@
 # Testes pendentes — o que foi implementado e ainda não foi testado
 
-*Criado em 2026-11-30. Pela regra do criador (CLAUDE.md → "Protocolos de teste"), estas entregas foram só compiladas. Os
+*Criado em 2026-11-30; T08g acrescentada no mesmo dia. Pela regra do criador (CLAUDE.md → "Protocolos de teste"), estas entregas foram só compiladas. Os
 testes rodam **quando você pedir**. Diga "teste a T08e" (Protocolo Exclusivo) ou "rode o Protocolo Total". Ao testar um
 item, marque `[x]` e anote o resultado. Uma entrega sai desta lista quando todos os itens dela passarem.*
 
@@ -125,7 +125,7 @@ Relatório: [t08f-lobos](../relatorios/2026-11-30-t08f-lobos.md) · Grupos suger
 **Ferramentas e visual**
 - [ ] [olho] A Inspeção F → 8, a vitrine e a alcateia com o Alfa Carmesim no Mapa de testes funcionam.
 - [ ] [olho] Responder às perguntas da prancha: dá para ver qual lobo vai dar o bote? O Alfa se distingue à distância?
-- [ ] [olho] **Decisão a confirmar:** lobos mais agressivos à noite (opção B, aplicada).
+- [x] ~~Decisão a confirmar: lobos mais agressivos à noite~~ — confirmada por você (B).
 
 ### Mudanças compartilhadas da T08f (afetam bichos antigos: incluir no teste)
 - [ ] [auto] **`!` vermelho** sobre o javali, o cervo macho e o lobo durante o aviso; some com `threat_mark: false`.
@@ -133,6 +133,42 @@ Relatório: [t08f-lobos](../relatorios/2026-11-30-t08f-lobos.md) · Grupos suger
 - [ ] [auto] **Ossos** saem com a carne de javali, cervo e lobo a partir do Preparo de Caça Iniciante. 1 Ossos vira 2 Agulhas de Osso.
 - [ ] [auto] **Javali sem regressão:** quebra de guarda pelo Ki concentrado e pelo golpe reforçado, a Lâmina através do couro, a barra junto ao animal e "não dá para meditar investindo". Esses códigos passaram a ser compartilhados com o cervo e o lobo (`IGuarded`).
 - [ ] [auto] **Save:** uma jornada salva antes da T08e/T08f carrega, ganha o bosque e o território e grava `grove` e `wolf_den`.
+
+---
+
+## T08g — Falcão-de-Vento e Falcão Asas-de-Nuvem (2026-11-30)
+
+Relatório: [t08g-falcao](../relatorios/2026-11-30-t08g-falcao.md) · Grupo sugerido: `T08g`
+
+**Territórios**
+- [ ] [auto] 20261126 tem o território garantido no ladrilho (−9, −5), sobre os Campos das Tocas, e 8 sorteados num raio de 60 ladrilhos; 777 tem o garantido em (−9, −7).
+- [ ] [auto] Os ladrilhos dos territórios mantêm o que tinham: o falcão é somado, nada some.
+- [ ] [auto] Nenhum território fica no Bosque do Orvalho ou na Encosta Cinzenta.
+
+**Voo e rasante**
+- [ ] [auto] De dia ele circula a 72 px; à noite some e não pode ser atingido.
+- [ ] [olho] A sombra acompanha a ave e muda de forma no mergulho.
+- [ ] [auto] O guincho com o `!` dura 0,7 s antes do rasante e o ponto trava no fim; sair do ponto evita o dano.
+- [ ] [auto] O rasante leva um coelho visível (sem XP para você; poupa as tocas da clareira), fere um filhote e acerta você uma vez em campo aberto.
+- [ ] [auto] Sob uma árvore (a menos de 44 px), você não é alvo.
+
+**A janela**
+- [ ] [auto] No ar ele não pode ser focado nem atingido (nem pelo K).
+- [ ] [auto] No chão, por 1,2 s (+3 s se comeu), e no começo da subida, o corte e o K acertam e o golpe o empurra.
+
+**Asas-de-Nuvem e materiais**
+- [ ] [auto] O Asas-de-Nuvem sai em cerca de 1% dos territórios e é o mesmo ao continuar.
+- [ ] [olho] O rastro de vento aparece no voo e no rasante.
+- [ ] [auto] Os materiais saem uma vez por carcaça: Penas de Voo (2 + 1 por grau do Esfolar), Garras, Carne de Ave e Pluma Leve (raro, à mão).
+
+**Rastros**
+- [ ] [auto] As marcas do rasante (garras e pena) ficam 120 s; o tufo de pelo aparece quando ele levou a presa.
+- [ ] [auto] O Mestre diz se ele levou a presa ou errou.
+
+**Ferramentas e visual**
+- [ ] [olho] A Inspeção F → 9, a vitrine e o Asas-de-Nuvem ao vivo no Mapa de testes funcionam.
+- [ ] [olho] Responder às perguntas da prancha: a sombra deixa claro onde o falcão está e a que altura? O rasante e a abertura se leem bem?
+- [ ] [auto] **Regressão:** a raposa continua caçando os coelhos da toca dela. O falcão usa a mesma captura (`CatchByFox`) e poupa as mesmas tocas.
 
 ---
 
