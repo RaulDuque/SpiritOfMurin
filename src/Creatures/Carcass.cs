@@ -50,6 +50,13 @@ public partial class Carcass : Node2D
             Elements.RaposaArt.Draw(this, new Elements.RaposaPose { Fase = Elements.RaposaFase.Morta, Lado = 1, Prateada = Rare, Forma = FoxSettings.Current.Shape.ToForma() });
             return;
         }
+        if (Kind is "deer" or "deer_fawn" or "deer_stag") // T08e: on its side, the legs out (the stag with its antlers)
+        {
+            R(-10, -1, 20, 2, new Color(Blood, 0.45f));
+            var papel = Kind == "deer_stag" ? Elements.CervoPapel.Macho : Kind == "deer_fawn" ? Elements.CervoPapel.Filhote : Elements.CervoPapel.Femea;
+            Elements.CervoArt.Draw(this, new Elements.CervoPose { Papel = papel, Fase = Elements.CervoFase.Morto, Lado = 1, Cristal = Rare && Parts.Contains("crystal"), Brilho = 0.2f, Forma = DeerSettings.Current.Shape.ToForma() });
+            return;
+        }
         if (Kind == "grasshopper") // T08c: on its back, legs up
         {
             Elements.GafanhotoArt.Draw(this, new Elements.GafanhotoPose { Fase = Elements.GafanhotoFase.Morto, Lado = 1, Forma = GrasshopperSettings.Current.Shape.ToForma() });

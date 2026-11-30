@@ -9,7 +9,7 @@ namespace SpiritOfMurin.Creatures;
 /// charges in a straight line, then recovers — the opening. Behaviour in <see cref="BoarBrain"/>; the
 /// charge's damage lands only when the boar's body actually reaches the player.
 /// </summary>
-public partial class Boar : CharacterBody2D, IHittable, IDirectionalHit
+public partial class Boar : CharacterBody2D, IHittable, IDirectionalHit, IGuarded
 {
     /// <summary>Tuning (BoarTuning.tres).</summary>
     public BoarTuning Tuning { get; set; } = new();
@@ -39,6 +39,10 @@ public partial class Boar : CharacterBody2D, IHittable, IDirectionalHit
     public int HealthMax => Tuning.Health;
     /// <inheritdoc />
     public event Action<IHittable, Vector2>? Died;
+    /// <inheritdoc />
+    public bool Guarding => !Brain.Vulnerable;
+    /// <inheritdoc />
+    public bool Threatening => Brain.State is BoarState.Warn or BoarState.Charge or BoarState.Recover;
     /// <summary>Raised when a hit glances off the hide (warning or charge).</summary>
     public event Action<Boar>? Deflected;
     /// <summary>Raised when the charge reaches the player.</summary>

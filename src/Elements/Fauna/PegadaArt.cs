@@ -26,7 +26,18 @@ public static class PegadaArt
         bool glow = t.Glow != 0;
         if (glow) R(t, new Vector2(-6, -5), 12, 10, new Color(Shine, (0.35f + 0.25f * Mathf.Sin(time * 6)) * 0.5f));
         Color c = glow ? Shine : new Color(Mark, fade), light = glow ? Shine : new Color(MarkLight, fade);
-        if (t.FoxPaw)
+        if (t.DeerHoof)
+        {
+            // T08e: the deer — two slim teardrops side by side, pointed the way it went; a fawn's smaller; a stag holding its
+            // post presses them deep and spread (a darker, wider pair)
+            Vector2 side = new Vector2(-t.Dir.Y, t.Dir.X) * (t.Deep ? 1.6f : 1f);
+            float len = t.Small ? 1 : 2;
+            Color deep = glow ? Shine : new Color(t.Deep ? new Color("#1a140e") : Mark, fade);
+            R(t, side - Vector2.One, 1, 1, deep); R(t, -side - Vector2.One, 1, 1, deep);
+            R(t, side + t.Dir * len - Vector2.One, 1, 1, t.Small ? light : deep); R(t, -side + t.Dir * len - Vector2.One, 1, 1, t.Small ? light : deep);
+            if (t.Deep) { R(t, side - t.Dir * 1.5f - Vector2.One, 1, 1, light); R(t, -side - t.Dir * 1.5f - Vector2.One, 1, 1, light); } // the dew claws dig in
+        }
+        else if (t.FoxPaw)
         {
             // T08d: the fox — an oval pad and four small toes ahead of it, the prints falling one after the other in a line
             R(t, -Vector2.One, 2, 2, c);

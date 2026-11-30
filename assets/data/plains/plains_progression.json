@@ -14,7 +14,7 @@
   "xp_growth": 1.5,
   "points_per_level": 2,
   "xp": {
-    "hunt_per_level": { "rabbit": 6, "boar": 9, "pheasant": 5, "viper": 7, "turtle": 4, "grasshopper": 6, "mantis": 12, "fox": 8 },
+    "hunt_per_level": { "rabbit": 6, "boar": 9, "pheasant": 5, "viper": 7, "turtle": 4, "grasshopper": 6, "mantis": 12, "fox": 8, "deer": 10 },
     "first_craft": 5,
     "trail_examined": 3,
     "herb_harvested": 1,
@@ -67,7 +67,11 @@
     "boar":   ["couro_rasgado", "couro_comum", "couro_grosso", "couro_grosso"],
     "viper": ["pele_cobra", "pele_cobra", "pele_cobra", "pele_cobra"],
     "fox": ["pele_raposa_rasgada", "pele_raposa", "pele_raposa_fina", "pele_raposa_fina"],
-    "fox_silver": ["pele_prateada_rasgada", "pele_prateada", "pele_prateada", "pele_prateada"]
+    "fox_silver": ["pele_prateada_rasgada", "pele_prateada", "pele_prateada", "pele_prateada"],
+    "deer": ["couro_macio_rasgado", "couro_macio", "couro_macio_intacto", "couro_macio_intacto"],
+    "deer_stag": ["couro_macio_rasgado", "couro_macio", "couro_macio_intacto", "couro_macio_intacto"],
+    "deer_fawn": ["couro_macio_rasgado", "couro_macio_rasgado", "couro_macio", "couro_macio"],
+    "deer_crystal": ["lascas_cristal", "lascas_cristal", "chifre_cristal", "chifre_cristal"]
   },
   "spiritual": { "boar": { "part": "presas", "item": "presa_espiritual" } },
   "meat_extra_grade": 2,
@@ -81,7 +85,8 @@
     "turtle": { "name": "Tartaruga de Riacho", "temper": "Pacífica", "min_level": 1, "max_level": 3, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 },
     "grasshopper": { "name": "Gafanhoto-Lâmina", "temper": "Territorial", "min_level": 2, "max_level": 4, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 },
     "mantis": { "name": "Louva-a-Deus Jade", "temper": "Defensivo", "min_level": 3, "max_level": 4, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 },
-    "fox": { "name": "Raposa Ruiva", "temper": "Arisca", "min_level": 2, "max_level": 4, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 }
+    "fox": { "name": "Raposa Ruiva", "temper": "Arisca", "min_level": 2, "max_level": 4, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 },
+    "deer": { "name": "Cervo da Planície", "temper": "Arisco", "min_level": 4, "max_level": 6, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 1, "damage_per_level": 0.5 }
   },
-  "secondary": { "rabbit": "tendao", "boar": "tendao", "herb": "extra", "flint": "extra" }
+  "secondary": { "rabbit": "tendao", "boar": "tendao", "deer": "tendao", "deer_stag": "tendao", "deer_fawn": "tendao", "herb": "extra", "flint": "extra" }
 }

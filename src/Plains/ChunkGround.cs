@@ -88,6 +88,12 @@ public partial class ChunkGround : Node2D
                 return;
             default:
                 R(X, Y, ts, ts, (h & 3) == 0 ? Ground2 : Ground);
+                if (Gen.InGrove(tx, ty))
+                {
+                    // T08e: the Bosque do Orvalho's lusher grass (src/Elements/Flora/OrvalhoArt.cs), patchy at the rim
+                    SpiritOfMurin.Elements.OrvalhoArt.Chao(this, h, X, Y, ts, Gen.GroveDistance(tx, ty) > Gen.Settings.Grove.Radius - 1 ? 1 : 0);
+                    return;
+                }
                 Tufts(tx, ty, X, Y, 3);
                 if (h % 23 == 0) R(X + 12, Y + 14, 2, 2, Bloom);
                 return;

@@ -31,6 +31,40 @@ public sealed class HabitatChances
 }
 
 /// <summary>
+/// T08e: the Bosque do Orvalho, read from <c>plains_worldgen.json</c> → <c>grove</c> (each key explained in its <c>_doc</c>).
+/// Distances in tiles; chances per tile (0-1).
+/// </summary>
+public sealed class GroveSettings
+{
+    /// <summary>The preferred direction from the waking spot (degrees, 0 = east, 90 = south).</summary>
+    public float Angle { get; set; } = 100;
+    /// <summary>Nearest distance of the grove's centre from the waking spot.</summary>
+    public float DistanceMin { get; set; } = 22;
+    /// <summary>Farthest distance tried.</summary>
+    public float DistanceMax { get; set; } = 40;
+    /// <summary>The grove's radius.</summary>
+    public float Radius { get; set; } = 7;
+    /// <summary>The open pasture in the middle (no trees).</summary>
+    public float PastureRadius { get; set; } = 3.2f;
+    /// <summary>Tiles around the grove that must be free of the fixed places (the clearing, burrows, the boar's mud, the dens).</summary>
+    public float ClearMargin { get; set; } = 2;
+    /// <summary>Chance of a tree on a ring tile (between the pasture and the edge).</summary>
+    public float TreeChance { get; set; } = 0.5f;
+    /// <summary>Two grove trees are never closer than this (gaps between the crowns).</summary>
+    public float TreeSpacing { get; set; } = 2.6f;
+    /// <summary>Chance of dew flowers on a free tile (three times this by the entrance).</summary>
+    public float FlowerChance { get; set; } = 0.16f;
+    /// <summary>Chance of a bush on a free ring tile.</summary>
+    public float BushChance { get; set; } = 0.06f;
+    /// <summary>Chance of a boulder on a free ring tile.</summary>
+    public float BoulderChance { get; set; } = 0.025f;
+    /// <summary>The ancient tree at the entrance (an element id from <c>assets/data/elements</c>).</summary>
+    public string AncientTree { get; set; } = "salgueiro_anciaos";
+    /// <summary>False: no grove (and no herd).</summary>
+    public bool Enabled { get; set; } = true;
+}
+
+/// <summary>
 /// The Planície generation rules, read from <c>res://assets/data/plains/plains_worldgen.json</c>
 /// (snake_case keys: this class is the wire-format boundary). Distances are in 32 px tiles.
 /// </summary>
@@ -104,6 +138,8 @@ public sealed class PlainsGenSettings
     public float GrasshopperChance { get; set; }
     /// <summary>T08c: the drawn grasshoppers keep at least this many tiles from the waking spot.</summary>
     public float GrasshopperMinStartTiles { get; set; } = 9;
+    /// <summary>T08e: the Bosque do Orvalho (where it goes, its trees, flowers and pastures).</summary>
+    public GroveSettings Grove { get; set; } = new();
     /// <summary>T08d: chance of a fox's den on an open grass tile beside the bushes (its own roll).</summary>
     public float FoxChance { get; set; }
     /// <summary>T08d: two dens are never closer than this (tiles): the limit of foxes near each other.</summary>

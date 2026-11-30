@@ -11,7 +11,7 @@ public enum TileKind { Grass, Bank, Water, Ford, BushGrass, Mud }
 public enum Habitat { Grass, Bank, Water, Bushes, Mud }
 
 /// <summary>The kinds of generated objects.</summary>
-public enum FeatureKind { Flint, Branch, Pine, Boulder, Bush, Burrow, Rooted, Herb, Root, Boar, Track, Campfire, MeditationMat, CoinPouch, Bamboo, Bundle, PheasantFlock, ViperStone, Turtle, Grasshopper, Fox }
+public enum FeatureKind { Flint, Branch, Pine, Boulder, Bush, Burrow, Rooted, Herb, Root, Boar, Track, Campfire, MeditationMat, CoinPouch, Bamboo, Bundle, PheasantFlock, ViperStone, Turtle, Grasshopper, Fox, AncientTree, DewFlowers, DeerHerd }
 
 /// <summary>
 /// One generated object. <see cref="Id"/> is stable for a seed: the same kind on the same tile
@@ -50,7 +50,7 @@ public sealed class ChunkData
 /// rooted earth are guaranteed within reach to the west. Handmade places (towns, tombs) can later be
 /// stamped in through <see cref="AddStamp"/>, which claims tiles before the random rules run.
 /// </summary>
-public sealed class PlainsGenerator
+public sealed partial class PlainsGenerator
 {
     /// <summary>The world seed.</summary>
     public int Seed { get; }
@@ -285,7 +285,7 @@ public sealed class PlainsGenerator
 
     private bool FoxCandidate(int tx, int ty) =>
         Rand01(tx, ty, 65) < Settings.FoxChance && !_forced.ContainsKey(new Vector2I(tx, ty)) && TileAt(tx, ty) == TileKind.Grass
-        && StartDistance(tx, ty) >= Settings.FoxMinStartTiles && NearBushes(tx, ty);
+        && StartDistance(tx, ty) >= Settings.FoxMinStartTiles && NearBushes(tx, ty) && !InGrove(tx, ty);
 
     private Vector2I FreeTileAlong(Vector2I bushAnchor)
     {
@@ -314,6 +314,12 @@ public sealed class PlainsGenerator
                 yield return f;
                 foreach (var t in Trail(f)) yield return t;
             }
+            yield break;
+        }
+        // T08e: the Bosque do Orvalho has its own rules (the ancient tree, the spaced trees, the dew flowers, the pasture and its herd)
+        if (InGrove(tx, ty))
+        {
+            foreach (var g in GroveFeatures(tx, ty, origin, variation)) yield return g;
             yield break;
         }
         var tile = TileAt(tx, ty);

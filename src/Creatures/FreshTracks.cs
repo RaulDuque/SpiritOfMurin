@@ -65,18 +65,34 @@ public partial class FreshTracks : Node
     {
         foreach (var n in GetTree().GetNodesInGroup("creatures"))
         {
-            if (n is not (Rabbit or Boar or Fox) || n is not IHittable h || !h.CanBeHit) continue;
+            if (n is not (Rabbit or Boar or Fox or Deer) || n is not IHittable h || !h.CanBeHit) continue;
             if (n is Rabbit r && !r.Brain.Visible) continue;
             var body = (Node2D)n;
             bool hoof = n is Boar;
             if (!_steppers.TryGetValue(h.CreatureId, out var st))
-                _steppers[h.CreatureId] = st = new TrackStepper(hoof ? Settings.TrackSpacingBoar : n is Fox ? Settings.TrackSpacingFox : Settings.TrackSpacingRabbit);
+                _steppers[h.CreatureId] = st = new TrackStepper(n is Deer dd ? (dd.Role == DeerRole.Fawn ? DeerSettings.Current.FawnTrackSpacing : DeerSettings.Current.TrackSpacing)
+                    : hoof ? Settings.TrackSpacingBoar : n is Fox ? Settings.TrackSpacingFox : Settings.TrackSpacingRabbit);
+            if (n is Deer { Holding: true } holder) { HoldPrint(holder, st); continue; } // T08e: a stag at its post presses deep prints where it stands and turns
             if (st.Step(body.GlobalPosition) is not { } step) continue;
-            Leave(h.CreatureId, st.Count, step.At, step.Dir);
+            var p = Leave(h.CreatureId, st.Count, step.At, step.Dir);
+            if (n is Deer dr) { p.Small = dr.Role == DeerRole.Fawn; }
         }
     }
 
-    private void Leave(string creature, int index, Vector2 at, Vector2 dir)
+    // T08e: the stag holding its post: when it turns to face the player, a deep pair where it stands, pointing the new way
+    private readonly Dictionary<string, Vector2> _holdDir = new();
+    private int _holdN;
+    private void HoldPrint(Deer d, TrackStepper st)
+    {
+        Vector2 face = d.Member.Facing;
+        st.Step(d.GlobalPosition); // the trail goes on from here when it moves again
+        if (_holdDir.TryGetValue(d.CreatureId, out var last) && last.Dot(face) > 0.8f) return;
+        _holdDir[d.CreatureId] = face;
+        var p = Leave(d.CreatureId, 100000 + ++_holdN, d.GlobalPosition, face);
+        p.Deep = true;
+    }
+
+    private TrackPrint Leave(string creature, int index, Vector2 at, Vector2 dir)
     {
         while (_prints.Count > 0 && (!IsInstanceValid(_prints.Peek()) || _prints.Count >= Settings.TrackMax))
         {
@@ -90,5 +106,6 @@ public partial class FreshTracks : Node
             Name = new string($"fresh_{creature}_{index}".Select(c => char.IsLetterOrDigit(c) ? c : '_').ToArray()),
         };
         Parent.AddChild(p); _prints.Enqueue(p);
+        return p;
     }
 }

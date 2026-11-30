@@ -111,6 +111,8 @@ public sealed class SaveData
     public Dictionary<string, int> WeaponHits { get; set; } = new();
     /// <summary>T18: the weapon techniques found.</summary>
     public List<string> WeaponTechniques { get; set; } = new();
+    /// <summary>T08e: the Bosque do Orvalho's centre tile [x, y], chosen once for the journey (older journeys: null, chosen at the next load away from what they touched).</summary>
+    public int[]? Grove { get; set; }
     /// <summary>Clues found in the Planície, oldest first (the map's "última pista").</summary>
     public List<SpiritOfMurin.Vale.Clue> Clues { get; set; } = new();
 }

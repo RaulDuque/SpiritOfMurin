@@ -23,6 +23,12 @@ public partial class TrackPrint : Node2D
     public bool Hoof => CreatureId.StartsWith("boar");
     /// <summary>T08d: a fox's paw (four toes and a pad, in a single line).</summary>
     public bool FoxPaw => CreatureId.StartsWith("fox");
+    /// <summary>T08e: a deer's cloven hoof (two slim teardrops).</summary>
+    public bool DeerHoof => CreatureId.StartsWith("deer");
+    /// <summary>T08e: a fawn's print (smaller).</summary>
+    public bool Small { get; set; }
+    /// <summary>T08e: a print pressed deep (a stag holding its post: the hooves planted, spread).</summary>
+    public bool Deep { get; set; }
     /// <summary>Seconds of shine left (0 = none); &lt;0 shines for good.</summary>
     public float Glow { get; set; }
 

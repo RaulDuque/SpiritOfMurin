@@ -461,6 +461,7 @@ public partial class PlainsGame : Node2D, IMapSource
             Wallet.Set(d.Coins);
             LossApplied = d.LossApplied; TechniquesReturned = d.TechniquesReturned;
         }
+        PlaceGrove(d); // T08e: the Bosque do Orvalho, before the first block is made
         if (awaken != null)
         {
             // the prologue's equipment and items were lost in the explosion; the book survives, sealed
@@ -581,6 +582,7 @@ public partial class PlainsGame : Node2D, IMapSource
         UpdateWaves(dt);
         UpdateNearBar(dt);
         UpdateSeen();
+        UpdateGrove(); // T08e
         UpdateFocus();
         UpdatePrompt();
         Hud.SetKiKeyHint(KiKeyAction == "esfolar" ? "[ki] esfolar com Ki" : $"[ki] disparo de Ki{(Tech.State("ki_wave") == TechniqueState.Sealed ? " (selado)" : "")}");
@@ -740,14 +742,14 @@ public partial class PlainsGame : Node2D, IMapSource
                 if (n is not IHittable h || !h.CanBeHit || w.HitSet.Contains(h.CreatureId)) continue;
                 if (h.GlobalPosition.DistanceTo(w.Foot) > (w.Shot.Lamina ? 22 : 16) + h.BodyRadius) continue;
                 w.HitSet.Add(h.CreatureId);
-                if (w.Shot.Breaks && h is Boar bb && bb.BreakGuard(w.Shot.Stagger))
+                if (w.Shot.Breaks && h is IGuarded bb && bb.BreakGuard(w.Shot.Stagger))
                 {
-                    Hud.Toast("O Ki concentrado rompe a investida: o javali fica aberto!");
+                    Hud.Toast(h is Deer ? "O Ki concentrado rompe a investida: o cervo fica aberto!" : "O Ki concentrado rompe a investida: o javali fica aberto!");
                     Sfx?.Play("hit");
                 }
                 var r = Player.ResolveStrike(w.Shot.Damage, melee: false); // the Ki: critical, no FOR
                 HitResult res;
-                if (w.Shot.Lamina && h is Boar lb && !lb.Brain.Vulnerable)
+                if (w.Shot.Lamina && h is IGuarded lb && lb.Guarding)
                 {
                     // T07 decision B: the Lâmina goes through the hide at a fraction of its damage; the boar keeps charging
                     r = r with { Amount = r.Amount * FaunaSettings.Current.LaminaThroughFactor };
@@ -848,6 +850,7 @@ public partial class PlainsGame : Node2D, IMapSource
         if (n is Viper v) v.Bit += OnViperBit; // T08b: the venom
         if (n is Turtle t) t.Deflected += OnShellDeflected; // T08b: the closed shell
         if (n is Grasshopper g) g.Landed += _ => { Sfx?.Play("hurt"); Hud.Toast("O gafanhoto pousou em cima de você! Saia da linha quando as lâminas brilharem."); }; // T08c
+        if (n is Deer dr) HookDeer(dr); // T08e
         if (n is Fox fx) fx.Caught += (f, _) => { if (f.GlobalPosition.DistanceTo(Player.GlobalPosition) < 360) Hud.Toast("A raposa pegou o coelho."); }; // T08d
         if (n is Mantis m) m.Struck += (_, k) => { Sfx?.Play("hurt"); if (k == 1) Hud.Toast(Bindings.F("O louva-a-deus golpeou. Com a lâmina na mão, [parry] apara de frente.")); }; // T08c
     }
@@ -876,13 +879,13 @@ public partial class PlainsGame : Node2D, IMapSource
     {
         var f = FaunaSettings.Current;
         IHittable? who = Focused != null && Focused.CanBeHit ? Focused : null;
-        who ??= GetTree().GetNodesInGroup("creatures").OfType<Boar>()
-            .Where(b => b.CanBeHit && b.Brain.State is BoarState.Warn or BoarState.Charge or BoarState.Recover && b.GlobalPosition.DistanceTo(Player.GlobalPosition) <= f.CombatRadius)
+        who ??= GetTree().GetNodesInGroup("creatures").OfType<IHittable>()
+            .Where(b => b is IGuarded { Threatening: true } && b.CanBeHit && b.GlobalPosition.DistanceTo(Player.GlobalPosition) <= f.CombatRadius) // the boar, a defending stag (T08e)
             .OrderBy(b => b.GlobalPosition.DistanceTo(Player.GlobalPosition)).FirstOrDefault();
         if (who != null) { _nearWho = who; _nearLeft = f.NearBarSeconds; }
         else _nearLeft = Mathf.Max(0, _nearLeft - dt);
         if (_nearWho is not Node2D n || !IsInstanceValid(n) || !_nearWho.CanBeHit || _nearLeft <= 0) { _nearWho = null; Near.Show(null, 0, 1); return; }
-        float hp = _nearWho is Boar bb ? bb.HealthExact : _nearWho.HealthLeft;
+        float hp = _nearWho is IGuarded bb ? bb.HealthExact : _nearWho.HealthLeft;
         Near.Show(n, hp, _nearWho.HealthMax);
     }
 
@@ -910,6 +913,7 @@ public partial class PlainsGame : Node2D, IMapSource
             "grasshopper" => Bindings.F($"{name} (Nv {who.Level}) abatido. [use] na carcaça: quitina (com lâmina) e a pata serrilhada (à mão)."),
             "mantis" => Bindings.F($"{name} (Nv {who.Level}) abatido! [use] na carcaça: quitina de jade e lâmina de jade."),
             "fox" => Bindings.F($"{(who is Fox { Rare: true } ? "Raposa Prateada" : name)} (Nv {who.Level}) abatida. [use] na carcaça: pele, carne, dentes e cauda."),
+            "deer" => DeerFellText((Deer)who), // T08e
             _ => Bindings.F($"{name} (Nv {who.Level}) abatido. [use] na carcaça: pele e carne ([ki] esfola com Ki)."),
         });
         GainXp(xp, $"caça Nv {who.Level}");
@@ -926,8 +930,8 @@ public partial class PlainsGame : Node2D, IMapSource
             if (!Player.InBladeArc(origin, dir, reach, Player.CutArcDegrees, h.GlobalPosition, h.BodyRadius)) continue;
             _hitThisSwing.Add(h.CreatureId);
             // the Reforço de Ki: +10% damage (fractional, no rounding) and one break roll against a boar's defence
-            if (h is Boar bb && !bb.Brain.Vulnerable && Player.RollReinforceBreak() && bb.BreakGuard(Tech.Data.KiReinforce.Full.Stagger))
-                Hud.Toast("O golpe reforçado rompe a defesa do javali!");
+            if (h is IGuarded bb && bb.Guarding && Player.RollReinforceBreak() && bb.BreakGuard(Tech.Data.KiReinforce.Full.Stagger))
+                Hud.Toast(h is Deer ? "O golpe reforçado rompe a defesa do cervo!" : "O golpe reforçado rompe a defesa do javali!");
             var r = Player.ResolveStrike(damage, melee: true); // Reforço, FOR, critical
             var res = h is IDirectionalHit dh ? dh.ReceiveHitFrom(r.Amount, origin) : h.ReceiveHit(r.Amount); // the boar's hide, the turtle's shell (T08b)
             if (res is HitResult.Damaged or HitResult.Killed) { Numbers.Dealt(h.GlobalPosition + new Vector2(0, -h.BodyRadius - 14), r); Sfx?.Play("hit"); }
@@ -1007,6 +1011,7 @@ public partial class PlainsGame : Node2D, IMapSource
     public string Describe(IHittable h)
     {
         var c = Data.Creatures.TryGetValue(h.Kind, out var d) ? d : new CreatureDef { Name = h.Kind };
+        if (h is Deer dr) return $"{dr.DisplayName} · Nv {h.Level} · {dr.Temper}"; // T08e: the doe, the fawn, the stag, the Cervo de Cristal
         return $"{(h is Fox { Rare: true } ? "Raposa Prateada" : c.Name)} · Nv {h.Level} · {c.Temper}";
     }
 
@@ -1059,6 +1064,8 @@ public partial class PlainsGame : Node2D, IMapSource
             "viper" => c.Rare ? "carcaça de Víbora Jade" : "carcaça de víbora", "turtle" => c.Rare ? "carcaça de Tartaruga Musgo-Antigo" : "carcaça de tartaruga",
             "grasshopper" => "carcaça de gafanhoto", "mantis" => "carcaça de Louva-a-Deus Jade",
             "fox" => c.Rare ? "carcaça de Raposa Prateada" : "carcaça de raposa",
+            "deer" => c.Rare ? "carcaça do Cervo de Cristal" : "carcaça de cerva", "deer_fawn" => "carcaça de filhote de cervo",
+            "deer_stag" => c.Rare ? "carcaça do Cervo de Cristal" : "carcaça de cervo",
             _ => "carcaça de coelho",
         },
         Turtle => "erva no casco",
@@ -1100,7 +1107,7 @@ public partial class PlainsGame : Node2D, IMapSource
         return best;
     }
 
-    private static string PartName(string part) => part switch { "hide" => "a pele", "meat" => "a carne", "feathers" => "as penas", "gland" => "a glândula de veneno", "shell" => "o casco", "herb" => "a erva", "chitin" => "a quitina", "leg" => "a pata serrilhada", "jadeblade" => "a lâmina de jade", "teeth" => "os dentes", "tail" => "a cauda", _ => "as presas" };
+    private static string PartName(string part) => part switch { "hide" => "a pele", "meat" => "a carne", "feathers" => "as penas", "gland" => "a glândula de veneno", "shell" => "o casco", "herb" => "a erva", "chitin" => "a quitina", "leg" => "a pata serrilhada", "jadeblade" => "a lâmina de jade", "teeth" => "os dentes", "tail" => "a cauda", "antlers" => "a galhada", "crystal" => "o chifre de cristal", _ => "as presas" };
 
     /// <summary>T08b: the parts that come off by hand (no blade needed): the pheasant's feathers, the turtle's shell and herb; T08c: the grasshopper's leg and the mantis's blade.</summary>
     public static bool ByHand(string part) => part is "feathers" or "shell" or "herb" or "leg" or "jadeblade" or "tail";
@@ -1120,7 +1127,7 @@ public partial class PlainsGame : Node2D, IMapSource
         {
             Pickup { ItemId: "moedas" } => Bindings.F("[use] · pegar a bolsinha de moedas"),
             Pickup p => Bindings.F("[use]") + $" · pegar {Catalog.Get(p.ItemId == "grama_sangue" ? HarvestRules.HerbItem(Data, Skills.Grade("erboristeria")) : p.ItemId).Name}",
-            Carcass c => !Blade && !ByHand(c.Parts[0]) ? "precisa de uma lâmina na mão" : Bindings.F($"[use] · tirar {PartName(c.Parts[0])}" + (c.Parts[0] is "hide" or "tusks" ? " · [ki] com Ki" : "")),
+            Carcass c => !Blade && !ByHand(c.Parts[0]) ? "precisa de uma lâmina na mão" : Bindings.F($"[use] · tirar {PartName(c.Parts[0])}" + (c.Parts[0] is "hide" or "tusks" or "crystal" ? " · [ki] com Ki" : "")),
             Turtle tu => HerbPrompt(tu),
             TrackPrint => Bindings.F("[use] · examinar a pegada"),
             Campfire => Bindings.F("[use] · assar carne"),
@@ -1209,7 +1216,7 @@ public partial class PlainsGame : Node2D, IMapSource
             case "meat":
             {
                 int n = HarvestRules.MeatCount(Data, Skills.Grade("preparo"));
-                AddItem(kind switch { "boar" => "carne_rija", "pheasant" => "carne_ave", "turtle" => "carne_tartaruga", "fox" => "carne_raposa", _ => "carne_macia" }, n);
+                AddItem(kind switch { "boar" => "carne_rija", "pheasant" => "carne_ave", "turtle" => "carne_tartaruga", "fox" => "carne_raposa", "deer" or "deer_fawn" or "deer_stag" => "carne_cervo", _ => "carne_macia" }, n);
                 if (Data.Secondary.TryGetValue(kind, out var sec) && HarvestRules.HasSecondary(SeedInUse, c.CreatureId, Stats.SecondaryChance))
                 { Hud.Toast("Sorte: um tendão inteiro."); AddItem(sec); }
                 Practice("preparo", c.CreatureId);
@@ -1244,6 +1251,22 @@ public partial class PlainsGame : Node2D, IMapSource
                 AddItem("pata_serrilhada");
                 Hud.Toast(Bindings.F("Pata Serrilhada: uma lâmina improvisada. Equipe pela bolsa ([inventory])."));
                 break;
+            case "antlers": // T08e: the stag's antlers, with a blade (Preparo de Caça)
+                AddItem("chifre_cervo");
+                Practice("preparo", c.CreatureId + "#galhada");
+                break;
+            case "crystal": // T08e: the Cervo de Cristal's antlers: whole only with a steady hand (Esfolar), or a thread of Ki
+            {
+                int g = Skills.Grade("esfolar");
+                if (withKi && g < 1) Hud.Toast("Esfolar Bruto: ainda não sabe guiar o Ki pela lâmina (precisa de Iniciante).");
+                var h = HarvestRules.Skin(Data, "deer_crystal", g, withKi, Ki);
+                Ki -= h.KiSpent;
+                AddItem(h.Item);
+                Practice("esfolar", c.CreatureId + "#cristal");
+                Hud.Toast(h.Item == "chifre_cristal" ? "Chifre de Cristal, inteiro: o Ki ainda corre dentro dele. Um catalisador espiritual, guardado para mais adiante."
+                    : Bindings.F("O cristal trinca na lâmina: só lascas. Com Esfolar Adepto (ou guiando o Ki com [ki]) ele sai inteiro."), important: true);
+                break;
+            }
             case "teeth": // T08d: the fox's teeth, with a blade (Preparo de Caça)
                 AddItem("dentes_raposa");
                 Practice("preparo", c.CreatureId + "#dentes");
@@ -1287,6 +1310,7 @@ public partial class PlainsGame : Node2D, IMapSource
         LastTrackSector = sector; LastTrackPrint = t;
         World.Objects.AddChild(new TrackHint { Sector = sector, Life = FaunaSettings.Current.TrackHintSeconds, GlobalPosition = t.GlobalPosition });
         string age = t.Fresh ? (t.Age < 20 ? " Frescas: o animal passou agora há pouco." : $" Deixadas há uns {Mathf.RoundToInt(t.Age / 10f) * 10} segundos.") : "";
+        if (t.DeerHoof) return ExamineDeer(t, g, target, at, sector); // T08e
         bool fox = t.FoxPaw; // T08d
         string kindName = boar ? "javali" : fox ? "raposa" : "coelho", kindId = boar ? "boar" : fox ? "fox" : "rabbit";
         string first = boar ? "Pegadas de casco, fundas" : fox ? "Pegadas de raposa: quatro dedos e uma almofada, uma atrás da outra, em linha" : "Pegadas pequenas, de coelho";
@@ -1336,8 +1360,8 @@ public partial class PlainsGame : Node2D, IMapSource
 
     private bool Meditate(MeditationMat m)
     {
-        var near = GetTree().GetNodesInGroup("creatures").OfType<Boar>().FirstOrDefault(b => b.Brain.State is BoarState.Warn or BoarState.Charge && b.GlobalPosition.DistanceTo(Player.GlobalPosition) < 200);
-        if (near != null) { Hud.Toast("Não dá para meditar com um javali investindo."); return false; }
+        var near = GetTree().GetNodesInGroup("creatures").OfType<IHittable>().FirstOrDefault(b => b is IGuarded { Guarding: true } && b.GlobalPosition.DistanceTo(Player.GlobalPosition) < 200);
+        if (near != null) { Hud.Toast(near is Deer ? "Não dá para meditar com um cervo investindo." : "Não dá para meditar com um javali investindo."); return false; }
         Spot = m.GlobalPosition + new Vector2(0, 12);
         Ki = Stats.MaxKi;
         Player.RestoreVigor(Player.MaxVigor);
@@ -1360,6 +1384,7 @@ public partial class PlainsGame : Node2D, IMapSource
             Inventory = Inventory.Entries.Select(e => new SavedItem { Id = e.Id, Count = e.Count }).ToList(),
             Equipped = Player.Equipped switch { Player.Weapon.Knife => "knife", Player.Weapon.Sword => "sword", Player.Weapon.Axe => "axe", Player.Weapon.Pickaxe => "pickaxe", _ => "none" },
             EquippedItem = EquippedItem, Worked = World.State.WorkSnapshot(),
+            Grove = Gen.GroveAnchor is { } grove ? new[] { grove.X, grove.Y } : null, // T08e
             Health = Player.Health, Vigor = Player.Vigor, Ki = Ki,
             Level = Stats.Level, Xp = Stats.Xp, Points = Stats.Points, TotalXp = Stats.TotalXp, Attributes = Stats.Attributes,
             Practice = practice, PracticeKeys = keys, Crafted = _crafted.ToList(),
