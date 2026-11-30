@@ -29,9 +29,11 @@ namespace SpiritOfMurin.Dev;
 /// (rest, sniff, the alert and the howl, the ring, the crouch with the red !, the bite, the opening, the retreat), with the
 /// shape and the pack's numbers (<c>InspecaoLobo.cs</c>). T08g: 9 the hawks — the Falcão-de-Vento
 /// and the Asas-de-Nuvem in their loop (circling with the shadow, the screech with the !, the dive, the opening on the ground,
-/// the climb), with the shape and the hunt's numbers (<c>InspecaoFalcao.cs</c>). See <c>InspecaoFauna.cs</c>.</item>
+/// the climb), with the shape and the hunt's numbers (<c>InspecaoFalcao.cs</c>). T08i: 0 the rare ones — a common
+/// rabbit and the Coelho Lunar, a common boar and the Javali Casca-de-Ferro, live side by side, the Lunar's glow by day and
+/// by night, and the Rastreamento grade 3 Ki pulse, with their numbers in three files (<c>InspecaoRaros.cs</c>). See <c>InspecaoFauna.cs</c>.</item>
 /// </list>
-/// Command line (also <c>--fauna</c>, <c>--fauna=vibora</c>, <c>--fauna=tartaruga</c>, <c>--fauna=gafanhoto</c>, <c>--fauna=louva</c>, <c>--fauna=raposa</c>, <c>--fauna=cervo</c>, <c>--fauna=lobo</c>, <c>--fauna=falcao</c>): <c>-- --elemento=pinheiro --estado=meio --arma=sabre --roupa=tunica_viajante --capacete=chapeu_bambu
+/// Command line (also <c>--fauna</c>, <c>--fauna=vibora</c>, <c>--fauna=tartaruga</c>, <c>--fauna=gafanhoto</c>, <c>--fauna=louva</c>, <c>--fauna=raposa</c>, <c>--fauna=cervo</c>, <c>--fauna=lobo</c>, <c>--fauna=falcao</c>, <c>--fauna=raros</c>): <c>-- --elemento=pinheiro --estado=meio --arma=sabre --roupa=tunica_viajante --capacete=chapeu_bambu
 /// --pose=corte2 --dir=3 --shot=user://x.png</c> opens straight on it (and saves a picture).
 /// </summary>
 public partial class Inspecao : Node2D

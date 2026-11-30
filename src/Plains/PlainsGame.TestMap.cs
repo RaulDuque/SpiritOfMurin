@@ -41,7 +41,7 @@ public partial class PlainsGame
     private const int MapPieces = 1, MapUsables = 5, MapMaterials = 10, MapCoins = 100;
 
     /// <summary>The fenced-off square, in tiles: west and north corner, width and height (west of the clearing, away from the creek).</summary>
-    private static readonly Rect2I TestArea = new(-48, -14, 39, 178); // T08e/T08f/T08g: taller, for the deer, the wolves and the hawk
+    private static readonly Rect2I TestArea = new(-48, -14, 39, 196); // T08e–T08i: taller, for the deer, the wolves, the hawk and the rare ones
 
     /// <summary>Spacing (px): items in a row, element columns (whole, half, used up), element rows, the gap between sections.</summary>
     private const float ItemStep = 34, ElementCol = 70, ElementRow = 160, SectionGap = 80;
@@ -538,6 +538,33 @@ public partial class PlainsGame
         World.Objects.AddChild(hawkNode);
         World.Objects.AddChild(LabelAt("centro do território do falcão", sky + new Vector2(0, 14)));
         y += 420;
+
+        // T08i: the Coelho Lunar and the Javali Casca-de-Ferro without waiting for the 2% — live, side by side with a common
+        // one each; and the Rastreamento at grade 3 here, so the Ki pulse toward the rare ones can be seen at once
+        y += 40;
+        Title("RAROS: Coelho Lunar e Javali Casca-de-Ferro (ao lado dos comuns) · plains_coelho.json, plains_javali.json · Rastreamento grau 3: o pulso de Ki aponta os raros vivos", new Vector2(o.X + 240, y - 10));
+        var defR = Data.Creatures.TryGetValue("rabbit", out var dr) ? dr : null; var defB = Data.Creatures.TryGetValue("boar", out var db) ? db : null;
+        foreach (var (lunar, k) in new[] { (false, 0), (true, 1) })
+        {
+            Vector2 rareHole = new(o.X + 80 + k * 160, y + 90);
+            World.Objects.AddChild(new StillBurrow { Position = rareHole, ZIndex = -4, Name = $"Mapa_toca_raro_{k}" });
+            var tune = defR == null ? World.RabbitTuning : CreatureLevels.Rabbit(World.RabbitTuning, defR, 2);
+            var rab = new Rabbit { CreatureId = $"mapa#coelho_raro#{k}", Level = 2, Tuning = lunar ? LunarRabbitSettings.Current.Apply(tune) : tune, Lunar = lunar, Hour = World.Hour, Target = Player, BurrowAt = rareHole, Variation = 3 + k, Position = rareHole + new Vector2(14, 6), Name = $"Mapa_coelho_raro_{k}" };
+            rab.Died += World.Fell;
+            World.Objects.AddChild(rab);
+            World.Objects.AddChild(LabelAt(lunar ? "Coelho Lunar" : "coelho comum", rareHole + new Vector2(0, 12)));
+        }
+        foreach (var (iron, k) in new[] { (false, 0), (true, 1) })
+        {
+            Vector2 rareMud = new(o.X + 520 + k * 260, y + 130);
+            var tune = defB == null ? World.BoarTuning : CreatureLevels.Boar(World.BoarTuning, defB, 4);
+            var boarNode = new Boar { CreatureId = $"mapa#javali_raro#{k}", Level = 4, Tuning = iron ? IronBoarSettings.Current.Apply(tune) : tune, IronHide = iron, Target = Player, HomeAt = rareMud, Variation = 9 + k, Position = rareMud, Name = $"Mapa_javali_raro_{k}" };
+            boarNode.Died += World.Fell;
+            World.Objects.AddChild(boarNode);
+            World.Objects.AddChild(LabelAt(iron ? "Javali Casca-de-Ferro (frente blindada: acerte pelos flancos)" : "javali comum", rareMud + new Vector2(0, 16)));
+        }
+        for (int i = 0; i < 400 && Skills.Grade("rastreamento") < FaunaSettings.Current.QiSense.MinGrade; i++) Skills.AddPractice("rastreamento", $"mapa#rastreamento#{i}");
+        y += 300;
 
         // 4. the swordsman in each look
         y += 90;
