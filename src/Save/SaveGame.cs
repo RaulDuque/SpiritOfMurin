@@ -121,8 +121,19 @@ public sealed class SaveData
     public float WeatherTime { get; set; }
     /// <summary>T09: how wet the ground is (the puddles), 0-1.</summary>
     public float Wetness { get; set; }
+    /// <summary>T08h: the duck flocks away from their own lake (flock id → where they are and when they go home). Null in older journeys.</summary>
+    public Dictionary<string, DuckAway>? DucksAway { get; set; }
     /// <summary>Clues found in the Planície, oldest first (the map's "última pista").</summary>
     public List<SpiritOfMurin.Vale.Clue> Clues { get; set; } = new();
+}
+
+/// <summary>T08h: a duck flock that migrated: the lake it is on now (<c>lago@cx,cy</c>; empty = gone from the region) and the journey time it goes home.</summary>
+public sealed class DuckAway
+{
+    /// <summary>The lake it is on now (empty: away from every lake near).</summary>
+    public string Lake { get; set; } = "";
+    /// <summary>The journey time (s, the weather clock) when it goes back to its own lake (the next morning).</summary>
+    public float ReturnAt { get; set; }
 }
 
 /// <summary>What reading the save found.</summary>

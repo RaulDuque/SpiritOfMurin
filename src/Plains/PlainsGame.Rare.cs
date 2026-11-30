@@ -32,6 +32,7 @@ public partial class PlainsGame
         Viper { Rare: true } => "vibora_jade",
         Turtle { Rare: true } => "musgo_antigo",
         Pheasant { Rare: true, Dead: false } => "cauda_de_fogo",
+        Duck { Rare: true } dk when dk.CanBeHit => "pato_de_jade", // T08h
         Mantis m when m.CanBeHit => "louva_jade",
         _ => null,
     };

@@ -497,6 +497,7 @@ public partial class PlainsGame : Node2D, IMapSource
         }
         RestoreCreek(d); // T08b
         SetupWeather(d); // T09: the weather clock comes back with the journey
+        RestoreDucks(d); // T08h: the flocks away from their lake
         RestoreEquipment(d); // T18: what is worn, the practice and the weapon techniques (older journeys: the green tunic, bare head)
         Player.GlobalPosition = Spot;
         Player.InputLocked = false;
@@ -933,6 +934,7 @@ public partial class PlainsGame : Node2D, IMapSource
             "deer" => DeerFellText((Deer)who), // T08e
             "wolf" or "wolf_alpha" => WolfFellText((Wolf)who), // T08f
             "hawk" => HawkFellText((Hawk)who), // T08g
+            "duck" => Bindings.F($"{(who is Duck { Rare: true } ? "Pato-de-Jade" : name)} (Nv {who.Level}) abatido. [use] na carcaça: penas e carne."), // T08h
             _ => Bindings.F($"{name} (Nv {who.Level}) abatido. [use] na carcaça: pele e carne ([ki] esfola com Ki)."),
         });
         GainXp(xp, $"caça Nv {who.Level}");
@@ -1092,6 +1094,7 @@ public partial class PlainsGame : Node2D, IMapSource
             "deer" => c.Rare ? "carcaça do Cervo de Cristal" : "carcaça de cerva", "deer_fawn" => "carcaça de filhote de cervo",
             "deer_stag" => c.Rare ? "carcaça do Cervo de Cristal" : "carcaça de cervo",
             "hawk" => c.Rare ? "carcaça de Falcão Asas-de-Nuvem" : "carcaça de falcão",
+            "duck" => c.Rare ? "carcaça de Pato-de-Jade" : "carcaça de pato",
             "wolf" => "carcaça de lobo", "wolf_alpha" => c.Rare ? "carcaça do Alfa Carmesim" : "carcaça do Lobo Alfa",
             _ => c.Rare ? "carcaça de Coelho Lunar" : "carcaça de coelho",
         },
@@ -1243,12 +1246,19 @@ public partial class PlainsGame : Node2D, IMapSource
             case "meat":
             {
                 int n = HarvestRules.MeatCount(Data, Skills.Grade("preparo"));
-                AddItem(kind switch { "boar" => "carne_rija", "pheasant" => "carne_ave", "turtle" => "carne_tartaruga", "fox" => "carne_raposa", "deer" or "deer_fawn" or "deer_stag" => "carne_cervo", "wolf" or "wolf_alpha" => "carne_lobo", "hawk" => "carne_ave", _ => "carne_macia" }, n);
+                AddItem(kind switch { "boar" => "carne_rija", "pheasant" or "duck" => "carne_ave", "turtle" => "carne_tartaruga", "fox" => "carne_raposa", "deer" or "deer_fawn" or "deer_stag" => "carne_cervo", "wolf" or "wolf_alpha" => "carne_lobo", "hawk" => "carne_ave", _ => "carne_macia" }, n);
                 // T08f (decision of 2026-11-30): the bones of the bigger animals, from Preparo de Caça Iniciante
                 if (Data.Bones.Kinds.Contains(kind) && Skills.Grade("preparo") >= Data.Bones.MinGrade) AddItem(Data.Bones.Item, Data.Bones.Count);
                 if (Data.Secondary.TryGetValue(kind, out var sec) && HarvestRules.HasSecondary(SeedInUse, c.CreatureId, Stats.SecondaryChance))
                 { Hud.Toast("Sorte: um tendão inteiro."); AddItem(sec); }
                 Practice("preparo", c.CreatureId);
+                break;
+            }
+            case "feathers" when kind == "duck": // T08h: the duck's feathers (Penas de Faisão: the creator's decision), the Pato-de-Jade's Penas de Jade
+            {
+                var dks = DuckSettings.Current;
+                AddItem(c.Rare ? "penas_jade" : "penas_faisao", c.Rare ? dks.RareFeathers : dks.Feathers);
+                if (c.Rare) Hud.Toast("Penas de Jade: leves e frescas como a água do lago.", important: true);
                 break;
             }
             case "feathers": // T08a: the pheasant's feathers, once per carcass (the Cauda-de-Fogo's are the rare ones)
@@ -1454,6 +1464,7 @@ public partial class PlainsGame : Node2D, IMapSource
         SnapshotCreek(save); // T08b: the venom left
         SnapshotLakes(save); // T09: where the lakes may not go
         SnapshotWeather(save); // T09: the weather clock and the puddles
+        SnapshotDucks(save); // T08h: the flocks away from their lake
         return save;
     }
 

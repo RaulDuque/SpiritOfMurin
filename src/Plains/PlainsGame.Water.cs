@@ -83,7 +83,7 @@ public partial class PlainsGame
         UpdateWaders(dt);
         UpdateTouch();
         _shoalCheck -= dt;
-        if (_shoalCheck <= 0) { _shoalCheck = 0.5f; UpdateShoals(); }
+        if (_shoalCheck <= 0) { _shoalCheck = 0.5f; UpdateShoals(); UpdateDucks(); } // T08h: the ducks of the lakes near
         bool inLake = PlayerDepth is WaterDepth.Shallow or WaterDepth.Deep;
         foreach (var s in _shoals.Values) s.PlayerInWater = inLake && Gen.LakeAt(Gen.TileOfPixel(Player.GlobalPosition).X, Gen.TileOfPixel(Player.GlobalPosition).Y) == s.Lake;
     }
@@ -106,12 +106,13 @@ public partial class PlainsGame
             float moved = p.DistanceTo(w.Last);
             float timer = w.Timer - dt;
             if (n is Hawk hk && hk.Brain.Altitude > 3) { _waders[id] = (p, timer); continue; }
+            if (n is Duck { Submerged: true } or Duck { Height: > 3 }) { _waders[id] = (p, timer); continue; } // T08h: under the water or in the air: no ring
             if (n is Rabbit rb && !rb.Brain.Visible) { _waders[id] = (p, timer); continue; }
             var depth = DepthUnder(p);
             if (depth is WaterDepth.Shallow or WaterDepth.Deep && moved > 8 * dt && timer <= 0)
             {
                 timer = fx.SplashInterval * (n is Deer or Boar or Wolf ? 1.1f : 1.4f);
-                float size = n is Deer or Boar ? 1.1f : n is Hawk ? 1.3f : n is Rabbit ? 0.6f : 0.9f;
+                float size = n is Deer or Boar ? 1.1f : n is Hawk ? 1.3f : n is Rabbit or Duck ? 0.6f : 0.9f;
                 if (Ripples.Add(p, size) && depth == WaterDepth.Shallow) Ripples.Splash(p, p - w.Last, n is Hawk ? fx.DropsPerStep + 2 : fx.DropsPerStep - 1);
             }
             _waders[id] = (p, timer);
@@ -132,8 +133,9 @@ public partial class PlainsGame
             if (n is not Node2D body || !IsInstanceValid(body) || body.GlobalPosition.DistanceSquaredTo(me) > vs.NearPx * vs.NearPx) continue;
             if (n is Hawk hk && hk.Brain.Altitude > 3) continue; // in the air it does not touch the grass
             if (n is Rabbit rb && !rb.Brain.Visible) continue;
-            Vector2 v = body is CharacterBody2D cb ? cb.Velocity : Vector2.Zero;
-            float r = n is Rabbit or Grasshopper ? vs.RabbitRadius : vs.AnimalRadius; // a rabbit opens only its path
+            if (n is Duck { Submerged: true } or Duck { Height: > 3 }) continue; // T08h
+            Vector2 v = body is CharacterBody2D cb ? cb.Velocity : n is Duck ? (body.GlobalPosition - (_waders.TryGetValue(body.GetInstanceId(), out var wd) ? wd.Last : body.GlobalPosition)) * 60 : Vector2.Zero;
+            float r = n is Rabbit or Grasshopper or Duck ? vs.RabbitRadius : vs.AnimalRadius; // a rabbit (and a duck) opens only its path
             VegetationTouch.Bodies.Add(new VegetationTouch.Body(body.GlobalPosition, v, r));
         }
         foreach (var w in Waves)

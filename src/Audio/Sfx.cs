@@ -96,6 +96,7 @@ public partial class Sfx : Node
             case "breath": Noise(0.9f, 0.08f, 900, 0.8f); break;
             // T09: the weather
             case "thunder": Noise(0.18f, 0.4f, 1600, 1, 0); Noise(1.8f, 0.42f, 200, 0.8f, 0.05f); Tone(48, 1.6f, 1, 0.3f, 0.05f, 32); break;
+            case "quack": Tone(520, 0.07f, 3, 0.16f, 0, 420); Tone(500, 0.08f, 3, 0.14f, 0.11f, 380); break; // T08h: the duck's alarm
             case "thunder_far": Noise(2.2f, 0.22f, 140, 0.7f); Tone(40, 1.8f, 1, 0.16f, 0.1f, 30); break;
         }
     }

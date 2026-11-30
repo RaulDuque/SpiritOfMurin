@@ -323,7 +323,7 @@ public partial class PlainsGame
         float y = o.Y;
 
         // T09: the lake beside the square, and how to see the weather
-        Title("T09 — LAGO a oeste daqui (raso, fundo, enseadas, juncos, peixes) · dados: plains_worldgen.json → lakes, plains_ambient.json → water_fx, vegetation, fish",
+        Title("T09 — LAGO a oeste daqui (raso, fundo, enseadas, juncos, peixes) e T08h — o BANDO DE PATOS na margem (de dia; Shift para chegar perto) · dados: plains_worldgen.json → lakes, plains_ambient.json, plains_pato.json",
             TestAreaPixel(TestArea.Position.X + 1, TestLakeCentre.Y - 12));
         Title("T09 — CLIMA: abra com -- --clima=calm|wind|light_rain|heavy_rain|storm (fixa o clima) · dados: plains_clima.json",
             TestAreaPixel(TestArea.Position.X + 1, TestLakeCentre.Y - 11));
