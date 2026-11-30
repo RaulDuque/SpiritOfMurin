@@ -12,7 +12,7 @@
     "notice_still / notice_sneak / notice_walk / notice_loud": "a que distância um cervo de cabeça erguida percebe você parado, agachado (Shift), andando e lutando",
     "grazing_notice_mult": "pastando (focinho baixo) ele percebe você só a esta fração da distância: é a hora de avançar com Shift",
     "alert_seconds": "o alerta de um cervo (cabeça erguida, orelhas, a cauda branca levantada) antes de a manada correr",
-    "relay_radius / relay_delay": "o alerta passa de um cervo aos vizinhos a até esta distância, com este atraso por salto: a onda de cabeças levantando",
+    "relay_radius / relay_delay": "o alerta passa de um cervo aos vizinhos a até esta distância; o atraso de cada salto vai de metade do relay_delay (vizinho colado) a 1,5× (na borda do raio), mais até um relay_delay do próprio cervo: a onda de cabeças levantando, nunca todas no mesmo quadro",
     "flee_speed / fawn_speed": "velocidades da fuga das fêmeas e dos filhotes (px/s; você anda a 105)",
     "retreat_distance": "até onde a manada corre a partir do lugar de onde fugiu antes de se reunir (px)",
     "regroup_radius": "o grupo está reunido quando todas as fêmeas e filhotes estão a esta distância do ponto de encontro",

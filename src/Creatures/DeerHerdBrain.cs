@@ -83,7 +83,7 @@ public sealed class DeerSettings
     public float AlertSeconds { get; set; } = 0.8f;
     /// <summary>The alert passes to neighbours this close (px).</summary>
     public float RelayRadius { get; set; } = 90;
-    /// <summary>The delay of each hop of the alert.</summary>
+    /// <summary>The delay of each hop of the alert (half of it for a neighbour right beside, 1.5× at the edge of the radius, plus up to one more of each deer's own lag).</summary>
     public float RelayDelay { get; set; } = 0.18f;
     /// <summary>Flight speed of the does (px/s).</summary>
     public float FleeSpeed { get; set; } = 120;
@@ -526,8 +526,12 @@ public sealed class DeerHerdBrain
             if (!a.Alive || a.AlertAt > _clock) continue;
             foreach (var b in Members)
             {
-                if (!b.Alive || b == a || b.AlertAt <= a.AlertAt + _s.RelayDelay) continue;
-                if (a.Pos.DistanceTo(b.Pos) <= _s.RelayRadius) b.AlertAt = a.AlertAt + _s.RelayDelay;
+                if (!b.Alive || b == a) continue;
+                float dist = a.Pos.DistanceTo(b.Pos);
+                if (dist > _s.RelayRadius) continue;
+                // the farther the neighbour, the later it hears; and each deer its own small lag, so heads never rise together
+                float at = a.AlertAt + _s.RelayDelay * (0.5f + dist / Mathf.Max(1, _s.RelayRadius)) + (b.Salt % 97) / 97f * _s.RelayDelay;
+                if (at < b.AlertAt) b.AlertAt = at;
             }
         }
     }
