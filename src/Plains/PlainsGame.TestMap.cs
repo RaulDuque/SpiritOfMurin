@@ -41,7 +41,7 @@ public partial class PlainsGame
     private const int MapPieces = 1, MapUsables = 5, MapMaterials = 10, MapCoins = 100;
 
     /// <summary>The fenced-off square, in tiles: west and north corner, width and height (west of the clearing, away from the creek).</summary>
-    private static readonly Rect2I TestArea = new(-48, -14, 39, 104);
+    private static readonly Rect2I TestArea = new(-48, -14, 39, 130); // T08e: taller, for the deer
 
     /// <summary>Spacing (px): items in a row, element columns (whole, half, used up), element rows, the gap between sections.</summary>
     private const float ItemStep = 34, ElementCol = 70, ElementRow = 160, SectionGap = 80;
@@ -102,6 +102,40 @@ public partial class PlainsGame
                 if (Tuft) GafanhotoArt.Touceira(this, 0, true);
             }
             if (Mantis is { } m) LouvaDeusArt.Draw(this, m);
+        }
+    }
+
+    /// <summary>
+    /// T08e: a deer frozen in a pose (the test map's showcase of the four looks), animated in place and redrawn from
+    /// <c>plains_cervo.json</c> as soon as the file changes — edit the shape (or the colours in <c>CervoArt.cs</c>, after a build)
+    /// and look here. The Cervo de Cristal's glow breathes so the Ki inside the antlers shows.
+    /// </summary>
+    public sealed partial class StillDeer : Node2D
+    {
+        /// <summary>Who and what.</summary>
+        public CervoPose Pose;
+        private float _t, _watch;
+        private static ulong _stamp;
+        /// <inheritdoc />
+        public override void _Process(double delta)
+        {
+            _t += (float)delta; _watch += (float)delta;
+            if (_watch > 0.5f)
+            {
+                _watch = 0;
+                ulong m = Godot.FileAccess.GetModifiedTime(DeerSettings.DefaultPath);
+                if (_stamp == 0) _stamp = m;
+                else if (m != _stamp) { _stamp = m; DeerSettings.Reload(); }
+            }
+            QueueRedraw();
+        }
+        /// <inheritdoc />
+        public override void _Draw()
+        {
+            var p = Pose; p.T = _t; p.Forma = DeerSettings.Current.Shape.ToForma();
+            if (p.Cristal) p.Brilho = p.Entardecer ? 0.6f + 0.4f * Mathf.Sin(_t * 1.2f) : 0.25f;
+            if (p.Fase == CervoFase.Aviso) p.Aviso = Mathf.PosMod(_t, 1);
+            CervoArt.Draw(this, p);
         }
     }
 
@@ -360,6 +394,40 @@ public partial class PlainsGame
         World.Objects.AddChild(LabelAt("toca da raposa", den + new Vector2(0, 12)));
         World.Objects.AddChild(LabelAt("toca do coelho", hole + new Vector2(0, 10)));
         y += 230;
+
+        // T08e: the four deer looks, frozen in their poses (the Cervo de Cristal to edit its look: plains_cervo.json → shape
+        // redraws at once; the colours at the top of CervoArt.cs after a build), then a live herd in a small grove
+        y += 40;
+        Title("CERVOS — fêmea, filhote, macho e o Cervo de Cristal · desenho: src/Elements/Fauna/CervoArt.cs · forma: plains_cervo.json → shape (redesenha ao salvar)", new Vector2(o.X + 240, y - 10));
+        var deerLooks = new (CervoPapel P, bool Cristal, string Name)[] { (CervoPapel.Femea, false, "Fêmea"), (CervoPapel.Filhote, false, "Filhote"), (CervoPapel.Macho, false, "Macho"), (CervoPapel.Macho, true, "Cervo de Cristal"), (CervoPapel.Femea, true, "Fêmea de Cristal") };
+        var deerPoses = new (CervoFase F, string Name)[] { (CervoFase.Pastando, "pasta"), (CervoFase.Olhando, "olha"), (CervoFase.Alerta, "alerta"), (CervoFase.Correndo, "foge"), (CervoFase.Firme, "defesa"), (CervoFase.Aviso, "aviso"), (CervoFase.Investida, "investida"), (CervoFase.Recuperando, "abertura"), (CervoFase.Deitado, "deitado") };
+        for (int r = 0; r < deerLooks.Length; r++)
+            for (int i = 0; i < deerPoses.Length; i++)
+            {
+                var (dp, dc, dn) = deerLooks[r];
+                if (dp != CervoPapel.Macho && deerPoses[i].F is CervoFase.Firme or CervoFase.Aviso or CervoFase.Investida or CervoFase.Recuperando) continue;
+                var at = new Vector2(o.X + 40 + i * 56, y + 50 + r * 56);
+                World.Objects.AddChild(new StillDeer { Pose = new CervoPose { Papel = dp, Fase = deerPoses[i].F, Lado = 1, Cristal = dc, Entardecer = dc && i == 1 }, Position = at, Name = $"Mapa_cervo_{r}_{i}" });
+                if (i == 0 || r == 0) World.Objects.AddChild(LabelAt(i == 0 ? dn + "\n" + deerPoses[i].Name : deerPoses[i].Name, at + new Vector2(0, 8)));
+            }
+        y += 5 * 56 + 40;
+        // the live herd: a pasture with a few trees, a rock and bushes between it and you, room to watch it run and regroup
+        Title("ENCONTRO AO VIVO: manada de cervos (com o Cervo de Cristal) — observe parado, chegue com Shift, depois corra até ela · plains_cervo.json", new Vector2(o.X + 240, y - 10));
+        Vector2 pasture = new(o.X + 520, y + 200);
+        var groveTree = Elements?.Get("salgueiro_arco_verde") ?? Elements?.Family("arvore").FirstOrDefault();
+        if (groveTree != null)
+            foreach (var (tp, k) in new[] { (pasture + new Vector2(-150, -110), 0), (pasture + new Vector2(130, -120), 1), (pasture + new Vector2(170, 90), 2), (pasture + new Vector2(-120, 120), 3) })
+                World.Objects.AddChild(new WorldElement { Def = groveTree, PlaceId = $"mapa#arvore_cervo#{k}", Variation = 13 + k * 31, Position = tp, Name = $"Mapa_arvore_cervo_{k}" });
+        var rock = Elements?.Family("rocha").FirstOrDefault();
+        if (rock != null) World.Objects.AddChild(new WorldElement { Def = rock, PlaceId = "mapa#rocha_cervo", Variation = 5, Position = pasture + new Vector2(60, -40), Name = "Mapa_rocha_cervo" });
+        if (bush != null)
+            foreach (var (bp, k) in new[] { (pasture + new Vector2(-60, 70), 0), (pasture + new Vector2(90, 40), 1) })
+                World.Objects.AddChild(new WorldElement { Def = bush, PlaceId = $"mapa#arbusto_cervo#{k}", Variation = 17 + k * 23, Position = bp, Name = $"Mapa_arbusto_cervo_{k}", Movers = () => GetTree().GetNodesInGroup("creatures").OfType<CharacterBody2D>().Append(Player) });
+        for (int k = 0; k < 7; k++) World.Objects.AddChild(new DewFlowers { Variation = 40 + k * 13, Hour = World.Hour, Position = pasture + new Vector2(-180 + k * 55, 150 + (k % 2) * 14), ZIndex = -3, Name = $"Mapa_flores_{k}" });
+        var herd = new DeerHerd { HerdId = "deerherd@mapa", World = World, Target = Player, ForceRare = true, AlwaysDay = true, Position = pasture, Name = "Mapa_manada" };
+        World.Objects.AddChild(herd);
+        World.Objects.AddChild(LabelAt("pastagem da manada", pasture + new Vector2(0, 60)));
+        y += 420;
 
         // 4. the swordsman in each look
         y += 90;

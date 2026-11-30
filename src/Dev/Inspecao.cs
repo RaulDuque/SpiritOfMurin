@@ -23,9 +23,11 @@ namespace SpiritOfMurin.Dev;
 /// pick the page (faisão, víbora, tartaruga); on the viper's and the turtle's pages ↑ / ↓ pick a number (the viper's
 /// curve, the shell's shape, the strike's and the recovery's times), ← / → change it live, S writes it to the JSON and L
 /// reads the JSON again (an edit made in the file also shows by itself). T08c: 4 the grasshopper (legs, blades, the jump's
-/// shadow and times) and 5 the mantis (blades, the pause, each strike's reach and time). See <c>InspecaoFauna.cs</c>.</item>
+/// shadow and times) and 5 the mantis (blades, the pause, each strike's reach and time). T08d: 6 the fox. T08e: 7 the deer — the
+/// doe, the fawn, the stag and the Cervo de Cristal in their loops and poses (grazing, the alert, the flight, the defence, the
+/// warning, the charge, the opening), with the shape and the herd's numbers (<c>InspecaoCervo.cs</c>). See <c>InspecaoFauna.cs</c>.</item>
 /// </list>
-/// Command line (also <c>--fauna</c>, <c>--fauna=vibora</c>, <c>--fauna=tartaruga</c>, <c>--fauna=gafanhoto</c>, <c>--fauna=louva</c>): <c>-- --elemento=pinheiro --estado=meio --arma=sabre --roupa=tunica_viajante --capacete=chapeu_bambu
+/// Command line (also <c>--fauna</c>, <c>--fauna=vibora</c>, <c>--fauna=tartaruga</c>, <c>--fauna=gafanhoto</c>, <c>--fauna=louva</c>, <c>--fauna=raposa</c>, <c>--fauna=cervo</c>): <c>-- --elemento=pinheiro --estado=meio --arma=sabre --roupa=tunica_viajante --capacete=chapeu_bambu
 /// --pose=corte2 --dir=3 --shot=user://x.png</c> opens straight on it (and saves a picture).
 /// </summary>
 public partial class Inspecao : Node2D
