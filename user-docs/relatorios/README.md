@@ -89,6 +89,7 @@ Documentação de cada sessão de trabalho para o criador revisar: o que foi dec
 | 2026-11-30 | [2026-11-30-t08i-prancha-raros.html](2026-11-30-t08i-prancha-raros.html) | Prancha de criação dos raros (feita das definições de arte, sem abrir o jogo): coelho comum × Coelho Lunar (dia e noite) e javali comum × Casca-de-Ferro, no tamanho da partida e ampliados; o diagrama da frente blindada; o pulso de Ki do Rastreamento grau 3; controles de cor, brilho, escala e arco |
 | 2026-11-30 | [2026-11-30-t08i-raros.md](2026-11-30-t08i-raros.md) | T08i: Rastreamento grau 3 (pulso de Ki apontando o raro vivo mais perto), Coelho Lunar (2% por toca, arisco e veloz, brilho lunar, Pelo Lunar, página no Livro), Javali Casca-de-Ferro (2% por javali, frente blindada sempre, placas, Couro Casca-de-Ferro, Presa Pesada); Inspeção F → 0; raros no Mapa de testes; situação de toda a T08. *Implementado e compilado. Testes aguardam o criador* |
 | 2026-11-30 | [prompts/25-t08i-raros.md](prompts/25-t08i-raros.md) | Pedido do criador para a T08i |
+| 2026-11-30 | [2026-11-30-testes-t08.md](2026-11-30-testes-t08.md) | Testes da T08d à T08i e da conferência manual: 164 verificações automáticas nas duas sementes e 31 itens aprovados pelo criador; duas correções (a onda do alerta dos cervos e o empurrão no javali); o teste novo `T08Check` no Painel; respostas sobre as rochas (`so_teste`) e os caminhos das de minério |
 
 ## Prompts de imagem do criador
 
