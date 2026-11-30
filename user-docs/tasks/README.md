@@ -6,7 +6,7 @@
 - **Em andamento:** a **[T08](T08-fauna-expandida-chefes.md)**. As sub-entregas **T08a (faisões)** e **T08b (víbora e tartaruga)** terminaram em 2026-11-28; a **T08c (gafanhoto, louva-a-deus e o Aparo)**, em 2026-11-29; a **T08d (raposa e a caça ao coelho)** , a **T08e (Bosque do Orvalho, cervos em manada e Cervo de Cristal)** , a **T08f (lobos, Alfa e Alfa Carmesim na Encosta Cinzenta)** , a **T08g (Falcão-de-Vento e Asas-de-Nuvem)** e a **T08i (Coelho Lunar, Casca-de-Ferro e Rastreamento grau 3)** foram implementadas em 2026-11-30 e os testes aguardam você. Da T08 só restam a T08h (patos, bloqueada pela T09) e a T08j (inimigo humano, bloqueada pela T14).
 - **Próxima: [T09](T09-clima-e-agua.md) — água e folhagem reativas** (respingos, ondulação do rio, folhagem que reage, chuva; libera os patos da T08h).
 - **Próximo prompt a mandar:** o da T09 (seção "Prompt pronto" do arquivo da tarefa). **Testes só quando você pedir** (CLAUDE.md → "Protocolos de teste").
-- **Testes pendentes (T08d, T08e, T08f, T08g, T08i):** a lista de verificação está em [testes-pendentes.md](testes-pendentes.md). Diga "teste a T08e" ou "rode o Protocolo Total" quando quiser.
+- **Testes pendentes (T08d, T08e, T08f, T08g, T08i + a regressão compartilhada):** 96 itens automáticos e 16 de olho, mais 16 da conferência manual, em [testes-pendentes.md](testes-pendentes.md). Diga "teste a T08e" ou "rode o Protocolo Total" quando quiser.
 - **O que você pode testar agora:** a seção "Pronto" abaixo. Tudo abre pelo **PainelDeTestes.exe → Jogar** (ou **Inspeção** para ver os elementos).
 - **O que depende de você:** a seção "Decisões abertas".
 
@@ -93,7 +93,7 @@ As da próxima tarefa ficam em destaque. Cada prompt pergunta as suas, uma por v
 Você pediu para revisar um prompt antigo (fauna, proficiências, visual, combate, HUD) e guardar só o que fosse útil. A
 tabela completa está no [relatório da T08e](../relatorios/2026-11-30-t08e-cervos.md#revisão-do-prompt-antigo-de-fauna).
 Resumo do que **ainda falta** e onde ficou:
-- lobos e Alfa Carmesim → **feitos na T08f**; falcão → **feito na T08g**; Rastreamento grau 3 (sentir o Ki de um raro) → T08i;
+- lobos e Alfa Carmesim → **feitos na T08f**; falcão → **feito na T08g**; Rastreamento grau 3 (sentir o Ki de um raro) → **feito na T08i**;
 - respingos nos pés e ondulação do rio → **T09** (água);
 - "!" vermelho antes do ataque e empurrão no animal atingido → **feitos na T08f**;
 - ossos do Preparo de Caça → **feitos na T08f** (agulha agora; arcos quando houver arma de longe);

@@ -1,14 +1,75 @@
 # Testes pendentes — o que foi implementado e ainda não foi testado
 
-*Criado em 2026-11-30; T08g e T08i acrescentadas no mesmo dia. Pela regra do criador (CLAUDE.md → "Protocolos de teste"), estas entregas foram só compiladas. Os
-testes rodam **quando você pedir**. Diga "teste a T08e" (Protocolo Exclusivo) ou "rode o Protocolo Total". Ao testar um
-item, marque `[x]` e anote o resultado. Uma entrega sai desta lista quando todos os itens dela passarem.*
+*Atualizado em 2026-11-30, depois da T08i (`main` em `c827703`). Pela regra do criador (CLAUDE.md → "Protocolos de
+teste"), estas entregas foram só compiladas. Os testes rodam **quando você pedir**: diga "teste a T08e" (Protocolo
+Exclusivo, só o que a entrega mexeu) ou "rode o Protocolo Total" (o jogo inteiro). Ao testar um item, marque `[x]` e anote
+o resultado. Uma entrega sai desta lista quando todos os itens dela passarem.*
 
-**Atenção:** as fases de teste das entregas abaixo **ainda não existem** no Painel de Testes (`tools/painel-testes/Suites.cs`).
-Elas são criadas no momento em que você pedir os testes, com os grupos sugeridos em cada seção. Sementes:
-20261126 e 777. Saves isolados (`user://teste_*.json`). Janela no monitor 2.
+**Atenção:** as fases de teste destas entregas **ainda não existem** no Painel de Testes
+(`tools/painel-testes/Suites.cs`). Elas são criadas quando você pedir os testes, com os grupos sugeridos abaixo.
+- **Sementes:** 20261126 e 777.
+- **Saves isolados:** `user://teste_*.json`.
+- **Jornada antiga:** `tests/fixtures/saves/jornada_antes_do_ki.json`.
+- **Janela:** no monitor 2.
 
 Legenda: **[auto]** dá para verificar com teste automático. **[olho]** precisa de você olhando no seu monitor.
+
+## Resumo
+
+| Entrega | Grupos sugeridos no Painel | Itens [auto] | Itens [olho] | Relatório |
+|---|---|---|---|---|
+| T08d — Raposa Ruiva | `T08d` | 10 | 3 | [t08d-raposa](../relatorios/2026-11-30-t08d-raposa.md) |
+| T08e — Cervos, Bosque do Orvalho, Cervo de Cristal | `T08e-bosque`, `T08e-manada` | 18 | 3 | [t08e-cervos](../relatorios/2026-11-30-t08e-cervos.md) |
+| T08f — Lobos, Alfa, Alfa Carmesim, Encosta Cinzenta | `T08f-encosta`, `T08f-alcateia`, `T08f-cervos` | 28 | 2 | [t08f-lobos](../relatorios/2026-11-30-t08f-lobos.md) |
+| T08g — Falcão-de-Vento e Asas-de-Nuvem | `T08g` | 14 | 4 | [t08g-falcao](../relatorios/2026-11-30-t08g-falcao.md) |
+| T08i — Coelho Lunar, Casca-de-Ferro, Rastreamento grau 3 | `T08i` | 14 | 4 | [t08i-raros](../relatorios/2026-11-30-t08i-raros.md) |
+| **Regressão compartilhada** (seção abaixo) | `T08-regressao` | 12 | — | — |
+| **Total** | | **96** | **16** + 16 da conferência manual | |
+
+**Ordem sugerida para rodar:**
+1. a regressão compartilhada, porque mexe no que os jogos antigos usam: o javali, o coelho, o save e o gerador;
+2. T08e, e depois T08f, porque os lobos dependem da manada;
+3. T08d, T08g e T08i, que não dependem umas das outras.
+
+**Antes da T09:** a T09 vai mexer na água e nos ladrilhos. Rodar pelo menos a regressão compartilhada antes evita misturar
+um defeito antigo com um novo.
+
+---
+
+## Regressão compartilhada (T08d a T08i mexeram em sistemas usados por todos)
+
+Grupo sugerido: `T08-regressao`. Roda nas duas sementes e na jornada antiga.
+
+- [ ] [auto] **Gerador e semente:** os lugares fixos da clareira continuam iguais, na mesma ordem de criação:
+  - o Bosque do Orvalho, depois a Encosta Cinzenta, depois os territórios de falcão;
+  - os ladrilhos de cada lugar fixo: fogueira, esteira, bolsinha, sílex, galhos, pinheiro e trouxa, rocha e erva, tocas,
+    faisões, víbora, tartaruga, gafanhoto, raposa, javali e terra revirada.
+- [ ] [auto] **Sementes antigas:** um território de falcão sorteado **soma** ao ladrilho; nada do que a semente tinha some
+  (comparar as features de um bloco antes e depois da T08g).
+- [ ] [auto] **Save:** uma jornada salva antes da T08e carrega, ganha o bosque e o território longe do que tocou e grava
+  `grove` e `wolf_den`. Carregar de novo os mantém no lugar.
+- [ ] [auto] **Blocos:** a manada e a alcateia passam para o bloco onde os bichos estão e não somem na borda. Ao voltar ao
+  bloco de origem, não aparece uma segunda manada ou alcateia.
+- [ ] [auto] **Javali comum (o código passou a ser compartilhado com o cervo, o lobo e o Casca-de-Ferro):**
+  - o Ki concentrado e o golpe reforçado quebram a investida;
+  - a Lâmina atravessa o couro com a fração;
+  - a barra aparece junto ao animal;
+  - não dá para meditar investindo;
+  - o `ReceiveHit` sem direção não resvala no javali comum.
+- [ ] [auto] **`!` vermelho:** aparece no aviso do javali, do cervo macho, do lobo e do falcão, e some com
+  `threat_mark: false`.
+- [ ] [auto] **Empurrão de 5 px** no corte que acerta. Não empurra quem está com a guarda, nem a tartaruga, nem as aves
+  (pássaros e falcão têm o próprio).
+- [ ] [auto] **Ossos e Agulha de Osso:** os ossos saem com a carne de javali, cervo e lobo a partir do Preparo Iniciante, e
+  1 Ossos vira 2 Agulhas.
+- [ ] [auto] **Coelho e raposa:** a captura pelo falcão usa a mesma regra da raposa (`CatchByFox`): sem XP, carcaça que
+  fica, as tocas da clareira poupadas. A raposa continua caçando o coelho da toca dela.
+- [ ] [auto] **Pegadas:** coelho, javali e raposa continuam iguais com os novos ramos (cervo, lobo, marcas do falcão) em
+  `PegadaArt` e `FreshTracks`.
+- [ ] [auto] **Mapa de testes:** o quadrado maior (196 ladrilhos de altura) não cobre a fogueira, o bosque, a encosta nem
+  os territórios garantidos.
+- [ ] [auto] **Inspeção F:** as páginas 1 a 0 abrem, ←→ muda e **S** grava cada uma no seu JSON (a página 0 grava nos
+  três arquivos).
 
 ---
 
@@ -204,6 +265,35 @@ Relatório: [t08i-raros](../relatorios/2026-11-30-t08i-raros.md) · Grupo sugeri
 
 ---
 
-## Também pendente: conferência só no seu monitor
+## Conferência só no seu monitor (o que só você consegue ver no seu PC)
 
-A lista completa está em [README.md → Conferência manual](README.md#conferência-manual-o-que-só-você-consegue-ver-no-seu-pc). Ela tem itens da T07, da T08c e do Sênior, além dos de cima.
+Esta é a lista completa, a mesma de [README.md → Conferência manual](README.md#conferência-manual-o-que-só-você-consegue-ver-no-seu-pc),
+reunida aqui para ficar tudo num lugar. As perguntas de cada prancha estão nas seções acima.
+
+**Das entregas da T08**
+- [ ] **T08i:** o pulso de Ki é discreto e claro? O brilho do Coelho Lunar e as placas do Casca-de-Ferro se leem à
+  distância? ([prancha](../relatorios/2026-11-30-t08i-prancha-raros.html))
+- [ ] **T08g:** a sombra deixa claro onde o falcão está e a que altura? O rasante e a abertura se leem bem?
+  ([prancha](../relatorios/2026-11-30-t08g-prancha-falcao.html))
+- [ ] **T08f:** dá para ver qual lobo vai dar o bote (o `!` e a postura)? O Alfa se distingue à distância? O empurrão de
+  5 px está bom? ([prancha](../relatorios/2026-11-30-t08f-prancha-lobos.html))
+- [ ] **T08e:** o filhote se vê sob a copa? Dá para reconhecer o macho que vai avançar à distância?
+  ([prancha](../relatorios/2026-11-30-t08e-prancha-cervos.html))
+- [ ] **T08d:** a cauda e as orelhas da raposa aparecem entre os arbustos? O tremor dos arbustos se distingue do vento?
+  ([prancha](../relatorios/2026-11-30-t08d-prancha-raposa.html))
+- [ ] **T08c:** o brilho nas lâminas do gafanhoto e a sombra do salto se leem sem a assistência? O tempo do Aparo (0,18 s)
+  está justo ou apertado demais?
+
+**De entregas anteriores**
+- [ ] **F5 e F11 fora do editor:** desmarque "Integrar Jogo na Próxima Execução" (relatório
+  [recuperacao-prototipo](../relatorios/2026-11-26-recuperacao-prototipo.md) §11) e confira a tela cheia.
+- [ ] **Aparência do arco da guarda** do discípulo na ponte.
+- [ ] **Modo de assistência:** áreas e números de dano novos (tamanho e leitura).
+- [ ] **Dificuldade real do Sênior** numa luta sem reposição artificial de vida.
+- [ ] **Brilho azul do Reforço e rastro maior do corte:** estão do jeito que você queria?
+- [ ] **Andar sobre a água e nadar:** o custo de 10 Ki/s está bom?
+- [ ] **T07:** a faixa da investida (cor e tracejado), a barra junto ao javali, o efeito de onde o Ki se desfaz e o cone do
+  exame da pegada estão legíveis?
+- [ ] **Diagonal** (0,8 da velocidade em cada eixo): está natural?
+- [ ] **T18:** o chapéu de bambu, a túnica de viajante e o sabre no jogo; o custo de Vigor com a túnica (+10%) está bom?
+- [ ] **Salgueiro e rocha de ferro** criados pelo `/create`: aparência aprovada?
