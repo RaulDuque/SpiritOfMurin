@@ -4,6 +4,7 @@
   "family": "arvore",
   "art": "salgueiro_bosque",
   "habitats": {
+    "orvalho": 0.6,
     "bank": 0.3,
     "grass": 0.03
   },

@@ -56,6 +56,29 @@ public static class ItemIcons
                     R(-2, -1, 4, 4, "#f0e2c8"); if (torn) { R(-3, -4, 1, 2, "#2a2118"); R(2, 2, 2, 1, "#2a2118"); }
                     break;
                 }
+            case "couro_macio_rasgado": case "couro_macio": case "couro_macio_intacto": // T08e: a soft tan hide, pale belly; holes in the torn one, a sheen on the whole one
+                {
+                    string tan = id == "couro_macio_intacto" ? "#b07a48" : "#9a6a3e", dark = "#6e4a2a";
+                    O(-6, -4, 12, 9); R(-5, -4, 10, 9, tan); R(-6, -3, 1, 2, dark); R(5, -3, 1, 2, dark); R(-6, 3, 1, 2, dark); R(5, 3, 1, 2, dark);
+                    R(-3, 0, 6, 3, "#d8c09a");
+                    if (id == "couro_macio_rasgado") { R(-3, -3, 1, 2, "#2a2118"); R(2, 1, 2, 1, "#2a2118"); R(-1, 3, 1, 1, "#2a2118"); }
+                    if (id == "couro_macio_intacto") R(-4, -3, 4, 1, "#d6a878");
+                    break;
+                }
+            case "carne_cervo": case "carne_cervo_assada": // T08e: a dark, lean cut
+                {
+                    bool roast = id.EndsWith("assada");
+                    O(-5, -3, 10, 7); R(-5, -3, 10, 7, roast ? "#7a4022" : "#9a3a36"); R(-4, -2, 4, 1, roast ? "#c08a48" : "#e8b8a8"); R(2, 1, 2, 2, roast ? "#5a2e14" : "#6e2424");
+                    break;
+                }
+            case "chifre_cervo": // T08e: an antler beam with its tines
+                O(-5, -5, 10, 10); R(-4, 3, 2, 2, "#9c8862"); R(-3, -1, 1, 4, "#d9c9a3"); R(-2, -3, 1, 2, "#d9c9a3"); R(-1, -5, 1, 2, "#d9c9a3");
+                R(-2, 0, 3, 1, "#d9c9a3"); R(0, -2, 3, 1, "#d9c9a3"); R(2, -4, 2, 1, "#d9c9a3"); break;
+            case "chifre_cristal": // T08e: the translucent antler with the Ki inside
+                O(-5, -5, 10, 10); R(-4, 3, 2, 2, "#7fd3da"); R(-3, -1, 1, 4, "#c8f2f4"); R(-2, -3, 1, 2, "#c8f2f4"); R(-1, -5, 1, 2, "#c8f2f4");
+                R(-2, 0, 3, 1, "#c8f2f4"); R(0, -2, 3, 1, "#c8f2f4"); R(2, -4, 2, 1, "#c8f2f4"); R(-3, 1, 1, 1, "#8ff7e4"); R(-1, -4, 1, 1, "#ffffff"); break;
+            case "lascas_cristal": // T08e: shards of the cracked crystal
+                O(-5, -3, 10, 7); R(-5, 0, 3, 2, "#c8f2f4"); R(-1, -3, 2, 4, "#c8f2f4"); R(2, -1, 3, 3, "#a8dfe4"); R(0, -2, 1, 1, "#8ff7e4"); break;
             case "carne_raposa": case "carne_raposa_assada": // T08d: a lean cut
                 {
                     bool roast = id.EndsWith("assada");

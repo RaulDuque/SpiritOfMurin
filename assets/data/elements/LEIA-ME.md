@@ -9,7 +9,7 @@ Cada `.json` desta pasta (e das subpastas) é um elemento: uma árvore, uma roch
 | `so_teste` | `true` = só no **mapa de testes** (e na Inspeção): o gerador do mundo nunca o põe. Bom para experimentar um desenho novo antes de liberá-lo; para liberar, apague a chave e dê `habitats` |
 | `family` | `arvore`, `rocha`, `bambu` ou `arbusto` (decide o comportamento compartilhado) |
 | `art` | qual desenho usar (`pinheiro`, `rocha`, `bambu`, `arbusto`…: classe `<Nome>Art` em `src/Elements/`) |
-| `habitats` | onde o gerador põe este elemento e com que peso dentro da família: `grass` (relva), `bank` (margem), `bushes` (arbustos), `mud` (lamaçal) |
+| `habitats` | onde o gerador põe este elemento e com que peso dentro da família: `grass` (relva), `bank` (margem), `bushes` (arbustos), `mud` (lamaçal), `orvalho` (as árvores e arbustos do Bosque do Orvalho, T08e) |
 | `base_half_width`, `base_height` | a base que colide enquanto está em pé (px); 0 = não colide |
 | `depleted_half_width`, `depleted_height` | a base depois de esgotado (toco); 0 = não colide |
 | `toughness` | quantos golpes de força 1 ele aguenta; 0 = decorativo |
