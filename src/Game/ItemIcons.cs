@@ -56,6 +56,12 @@ public static class ItemIcons
                     R(-2, -1, 4, 4, "#f0e2c8"); if (torn) { R(-3, -4, 1, 2, "#2a2118"); R(2, 2, 2, 1, "#2a2118"); }
                     break;
                 }
+            case "penas_voo": // T08g: two long flight feathers, barred
+                O(-5, -5, 10, 10); R(-4, 3, 8, 1, "#3a2a1e"); R(-3, -5, 2, 8, "#6b4a32"); R(-2, -4, 1, 6, "#c8b490"); R(1, -4, 2, 7, "#5a3e2a"); R(2, -3, 1, 5, "#c8b490"); R(-3, -2, 2, 1, "#2e2018"); R(1, 0, 2, 1, "#2e2018"); break;
+            case "pluma_leve": // T08g: a white-blue plume with a breath of wind
+                O(-4, -5, 8, 10); R(-1, -5, 2, 9, "#dfe9f2"); R(-3, -3, 2, 4, "#c8dcea"); R(1, -4, 2, 5, "#c8dcea"); R(0, 4, 1, 1, "#7f9fbe"); R(3, -2, 2, 1, "#bfe6ff"); break;
+            case "garras_falcao": // T08g: curved yellow-black talons on a foot
+                O(-5, -4, 10, 8); R(-2, -4, 3, 4, "#e8c040"); R(-5, 0, 2, 3, "#2a2420"); R(-2, 0, 2, 4, "#2a2420"); R(1, 0, 2, 3, "#2a2420"); R(3, -1, 2, 2, "#2a2420"); break;
             case "couro_resistente_rasgado": case "couro_resistente": case "couro_resistente_intacto": case "couro_runico": // T08f: a thick grey hide; holes in the torn one; crimson rune-stripes on the runic one
                 {
                     bool runic = id == "couro_runico";
