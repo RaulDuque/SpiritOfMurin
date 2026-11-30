@@ -168,8 +168,8 @@ acertar na recuperação."
   Uma fêmea escolhida ganha dois espetos curtos de cristal.
 - **A pista ao entardecer:** entre 17 h e 20 h 30, se você **ficar parado** por `still_reveal_seconds` (1,5 s) com ele à
   vista, o Ki fica mais forte e sobe em **fios** das pontas. Recompensa quem para para observar.
-- **Descoberta (decisão aberta):** a ficha sugere uma descoberta por chegar perto do raro. Ainda não há prêmio. A pergunta
-  está na T08 ("Decisões abertas").
+- **Descoberta (decisão do criador, opção A, 2026-11-30):** ao chegar a `discover_radius` (90 px) dele pela primeira vez,
+  você ganha uma página "Cervo de Cristal" no Livro e `discover_xp` (15), uma única vez por jornada (feito com a T08f).
 
 ## 4. Formulas
 
@@ -211,8 +211,8 @@ acertar na recuperação."
 - **T18:** a lâmina na mão.
 - **Gerador da Planície** (`PlainsGenerator.Grove.cs`), **save** (`SaveData.Grove`) e **elementos**
   (`habitats.orvalho`).
-- **Futuro: T08f (lobos).** A alcateia caça cervos, de preferência os filhotes e os atrasados. Os machos defensores devem
-  reagir ao lobo como reagem ao jogador. Registrado na T08.
+- **T08f (lobos, feito).** Ao entardecer e à noite, a alcateia caça a manada, de preferência os filhotes e os atrasados.
+  A manada vê o lobo caçador como ameaça e os machos investem contra ele (`design/gdd/fauna-lobo.md` §3.7).
 - **Futuro: T08g (falcão).** O falcão desce sobre os filhotes no campo aberto.
 
 ## 7. Tuning Knobs
