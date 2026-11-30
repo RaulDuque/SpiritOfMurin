@@ -121,6 +121,7 @@ public partial class PlainsWorld : Node2D
         var ground = new ChunkGround { Data = data, Gen = Gen, Position = new Vector2(k.X * px, k.Y * px), Name = $"Ground_{k.X}_{k.Y}" };
         _groundLayer.AddChild(ground);
         ch.Nodes.Add(ground);
+        // T09: the grass and the reeds read the contacts (VegetationTouch) the game gathers each frame
         var grass = new GrassSway { Data = data, Gen = Gen, Settings = Ambient, Player = Player, Position = ground.Position, Name = $"Grass_{k.X}_{k.Y}" };
         _groundLayer.AddChild(grass);
         ch.Nodes.Add(grass);

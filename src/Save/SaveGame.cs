@@ -115,6 +115,12 @@ public sealed class SaveData
     public int[]? Grove { get; set; }
     /// <summary>T08f: the Encosta Cinzenta's den tile [x, y], chosen once for the journey (older journeys: null, chosen at the next load).</summary>
     public int[]? WolfDen { get; set; }
+    /// <summary>T09: the chunks where no lake may appear ([x, y]): an older journey's explored and touched chunks, fixed at its first load with lakes. Null in journeys from before the lakes.</summary>
+    public List<int[]>? LakeBlocked { get; set; }
+    /// <summary>T09: the journey's weather clock (s): the weather is a function of the seed and this time, so it comes back the same. Older journeys: 0 (a calm start).</summary>
+    public float WeatherTime { get; set; }
+    /// <summary>T09: how wet the ground is (the puddles), 0-1.</summary>
+    public float Wetness { get; set; }
     /// <summary>Clues found in the Planície, oldest first (the map's "última pista").</summary>
     public List<SpiritOfMurin.Vale.Clue> Clues { get; set; } = new();
 }

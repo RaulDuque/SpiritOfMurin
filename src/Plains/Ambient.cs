@@ -42,10 +42,14 @@ public sealed class AmbientSettings
     public float ShallowSpeed { get; set; } = 0.6f;
     /// <summary>Deep water: walking on it with Shift and Ki, or swimming (pedido 14.3).</summary>
     public DeepWaterDef DeepWater { get; set; } = new();
-    /// <summary>Seconds between ripples while walking in shallow water.</summary>
-    public float RippleInterval { get; set; } = 0.32f;
     /// <summary>The tall grass.</summary>
     public GrassDef TallGrass { get; set; } = new();
+    /// <summary>T09: the water's effects (ripples, drops, the creek's current, the lake's swell).</summary>
+    public WaterFxSettings WaterFx { get; set; } = new();
+    /// <summary>T09: how the grass, the reeds, the bushes and the flowers answer contact.</summary>
+    public VegetationSettings Vegetation { get; set; } = new();
+    /// <summary>T09: the lakes' fish (ambience).</summary>
+    public FishSettings Fish { get; set; } = new();
 
     /// <summary>Parses the data.</summary>
     public static AmbientSettings Parse(string json) => JsonSerializer.Deserialize<AmbientSettings>(json, PlainsGenSettings.Json) ?? new AmbientSettings();
@@ -78,6 +82,8 @@ public static class Wind
     public static float T { get; set; }
     /// <summary>The numbers in force.</summary>
     public static AmbientSettings.WindDef Def { get; set; } = new();
+    /// <summary>T09: the weather's multiplier on the wind (1 = calm; strong wind and storms raise it).</summary>
+    public static float Strength { get; set; } = 1;
     /// <summary>The wind's direction (unit).</summary>
     public static Vector2 Dir => Vector2.Right.Rotated(Mathf.DegToRad(Def.Direction));
 
@@ -96,7 +102,7 @@ public static class Wind
     public static float At(Vector2 p)
     {
         float phase = p.Dot(Dir) / Mathf.Max(30, Def.Wavelength) * Mathf.Tau;
-        return Def.Base * Mathf.Sin(T * 1.3f - phase * 0.5f) + Def.Gust * Gust * (0.6f + 0.4f * Mathf.Sin(T * 2.2f - phase));
+        return Strength * (Def.Base * Mathf.Sin(T * 1.3f - phase * 0.5f) + Def.Gust * Gust * (0.6f + 0.4f * Mathf.Sin(T * 2.2f - phase)));
     }
 }
 
@@ -127,8 +133,16 @@ public partial class DayNight : CanvasModulate
     public void Advance(float dt)
     {
         if (!Frozen) Hour = Mathf.PosMod(Hour + dt * 24f / Mathf.Max(10, Settings.DaySeconds), 24f);
-        Color = Settings.TintAt(Hour);
+        var tint = Settings.TintAt(Hour);
+        // T09: the weather darkens the day (only a share of it at night, which is dark enough already)
+        float dim = Mathf.Clamp(WeatherDim * Mathf.Lerp(1, NightDimShare, Darkness), 0, 0.8f);
+        Color = new Color(tint.R * (1 - dim), tint.G * (1 - dim), tint.B * (1 - dim * 0.7f), tint.A);
     }
+
+    /// <summary>T09: how much the weather darkens the world now (0-1, before the night share).</summary>
+    public float WeatherDim { get; set; }
+    /// <summary>T09: the share of <see cref="WeatherDim"/> applied at deep night.</summary>
+    public float NightDimShare { get; set; } = 0.35f;
 }
 
 /// <summary>A soft round light (campfire, the swordsman at night): a PointLight2D with a radial gradient.</summary>
@@ -149,8 +163,10 @@ public static class SoftLight
 }
 
 /// <summary>
-/// The tall grass of a chunk: tufts on grass and bush tiles that bend with the wind (a travelling gust) and
-/// part when the swordsman walks through them. Drawn over the ground, redrawn only while the chunk is near.
+/// The tall grass of a chunk: tufts on grass and bush tiles, and (T09) reeds on a lake's reed patches, that bend with the wind
+/// (a travelling gust moves the whole area) and lean the way a body, the Ki shot or the blade goes through them, then settle
+/// back (<see cref="VegetationTouch"/>). A blade cut flattens the tufts in its arc and throws bits of grass the way it cut; they
+/// grow back. Drawn over the ground, redrawn only while the chunk is near.
 /// </summary>
 public partial class GrassSway : Node2D
 {
@@ -160,16 +176,24 @@ public partial class GrassSway : Node2D
     public PlainsGenerator Gen { get; set; } = null!;
     /// <summary>The numbers.</summary>
     public AmbientSettings Settings { get; set; } = new();
-    /// <summary>The swordsman (the grass parts around him).</summary>
+    /// <summary>The swordsman (the chunk sleeps when he is far).</summary>
     public Node2D? Player { get; set; }
-    private readonly List<(Vector2 P, float H, int V)> _tufts = new();
-    private float _redraw;
-    private static readonly Color Blade = new("#6f8a4c"), BladeHi = new("#8ea660"), BladeDark = new("#3d4a33");
+
+    private sealed class Tuft { public Vector2 P; public float H, Bend, Cut; public int V; public bool Reed; }
+    private readonly List<Tuft> _tufts = new();
+    private readonly HashSet<int> _swingsSeen = new();
+    private float _redraw, _acc;
+    private static readonly Color Blade = new("#6f8a4c"), BladeHi = new("#8ea660"), BladeDark = new("#3d4a33"),
+        Reed = new("#7a8a4a"), ReedDark = new("#4a5532"), ReedHead = new("#6a4a2c");
 
     /// <summary>The largest bend now (checks).</summary>
     public float MaxBend { get; private set; }
     /// <summary>The tufts (checks).</summary>
     public int Count => _tufts.Count;
+    /// <summary>The reeds among them (checks).</summary>
+    public int Reeds { get; private set; }
+    /// <summary>Tufts cut and not grown back yet (checks).</summary>
+    public int CutNow { get { int n = 0; foreach (var t in _tufts) if (t.Cut > 0) n++; return n; } }
     /// <summary>A tuft's world position (checks), or null when the chunk has none.</summary>
     public Vector2? FirstTuft => _tufts.Count == 0 ? null : GlobalPosition + _tufts[_tufts.Count / 2].P;
 
@@ -181,13 +205,26 @@ public partial class GrassSway : Node2D
             for (int lx = 0; lx < n; lx++)
             {
                 var k = Data[lx, ly];
-                float per = k == TileKind.BushGrass ? Settings.TallGrass.PerBushTile : k == TileKind.Grass ? Settings.TallGrass.PerGrassTile : 0;
                 int tx = Data.Coord.X * n + lx, ty = Data.Coord.Y * n + ly;
+                // T09: the reed patches of a lake (bank and the shallow water in front)
+                if (k is TileKind.Bank or TileKind.Ford && Gen.LakeAt(tx, ty) is { } lake && lake.ReedAt(tx, ty))
+                {
+                    float rp = VegetationTouch.Settings.ReedsPerTile;
+                    for (int i = 0; i < Mathf.CeilToInt(rp); i++)
+                    {
+                        uint h = PlainsGenerator.Hash(Gen.Seed, tx * 7 + i, ty * 13, 951);
+                        if ((h % 1000) / 1000f >= rp - i) continue;
+                        _tufts.Add(new Tuft { P = new Vector2(lx * ts + 3 + h % (uint)(ts - 6), ly * ts + 8 + (h >> 8) % (uint)(ts - 10)), H = 12 + (h >> 16) % 7, V = (int)(h & 255), Reed = true });
+                        Reeds++;
+                    }
+                    continue;
+                }
+                float per = k == TileKind.BushGrass ? Settings.TallGrass.PerBushTile : k == TileKind.Grass ? Settings.TallGrass.PerGrassTile : 0;
                 for (int i = 0; i < Mathf.CeilToInt(per); i++)
                 {
                     uint h = PlainsGenerator.Hash(Gen.Seed, tx * 5 + i, ty * 11, 950);
                     if ((h % 1000) / 1000f >= per - i) continue;
-                    _tufts.Add((new Vector2(lx * ts + 3 + h % (uint)(ts - 6), ly * ts + 6 + (h >> 8) % (uint)(ts - 8)), 6 + (h >> 16) % 6, (int)(h & 255)));
+                    _tufts.Add(new Tuft { P = new Vector2(lx * ts + 3 + h % (uint)(ts - 6), ly * ts + 6 + (h >> 8) % (uint)(ts - 8)), H = 6 + (h >> 16) % 6, V = (int)(h & 255) });
                 }
             }
     }
@@ -195,51 +232,89 @@ public partial class GrassSway : Node2D
     /// <inheritdoc />
     public override void _Process(double delta)
     {
-        _redraw -= (float)delta;
+        float dt = (float)delta;
+        _redraw -= dt; _acc += dt;
         if (_redraw > 0) return;
         _redraw = 0.05f;
+        float step = _acc; _acc = 0;
         if (Player != null && IsInstanceValid(Player) && Player.GlobalPosition.DistanceTo(GlobalPosition + Vector2.One * Data.Size * Gen.Settings.TileSize / 2) > 900) return;
+        Settle(step);
         QueueRedraw();
     }
 
-    private readonly System.Collections.Generic.List<Vector2> _bodies = new();
+    // the lean of each tuft: the wind (the whole area), plus what touches it (the way it goes), with a spring back; the cuts
+    private void Settle(float dt)
+    {
+        var vs = VegetationTouch.Settings;
+        float size = Data.Size * Gen.Settings.TileSize, pad = 40;
+        var box = new Rect2(GlobalPosition - Vector2.One * pad, Vector2.One * (size + 2 * pad));
+        bool touched = false;
+        foreach (var b in VegetationTouch.Bodies) if (box.HasPoint(b.P)) { touched = true; break; }
+        if (!touched) foreach (var p in VegetationTouch.Pushes) if (box.HasPoint(p.P)) { touched = true; break; }
+        int thrown = 0;
+        foreach (var c in VegetationTouch.Cuts)
+        {
+            if (_swingsSeen.Contains(c.Swing) || !box.Grow(c.Reach).HasPoint(c.Origin)) continue;
+            _swingsSeen.Add(c.Swing);
+            foreach (var t in _tufts)
+            {
+                if (t.Cut > 0 || !VegetationTouch.InCut(c, GlobalPosition + t.P)) continue;
+                t.Cut = vs.CutRegrowSeconds; t.Bend = 0;
+                VegetationTouch.CutCount++;
+                if (thrown < vs.CutLeavesMax) { int n = Mathf.Min(vs.CutLeaves, vs.CutLeavesMax - thrown); thrown += n; VegetationTouch.Thrown?.Invoke(GlobalPosition + t.P - new Vector2(0, t.H * 0.5f), c.Dir, n); }
+            }
+        }
+        if (_swingsSeen.Count > 64) _swingsSeen.Clear();
+        float back = Mathf.Min(1, dt * 3f / Mathf.Max(0.1f, vs.ReturnSeconds));
+        float max = 0;
+        foreach (var t in _tufts)
+        {
+            if (t.Cut > 0) t.Cut = Mathf.Max(0, t.Cut - dt);
+            Vector2 world = GlobalPosition + t.P;
+            float wind = Wind.At(world) * 2.2f * Wind.Dir.X * (t.Reed ? 1.3f : 1f);
+            float touch = touched ? VegetationTouch.Lean(world, t.Reed ? 1.2f : 1f).X : 0;
+            float target = wind + touch;
+            // pushed: it gives way at once; let go: it comes back over return_seconds
+            bool pushed = Mathf.Abs(touch) > 0.2f && Mathf.Abs(target) > Mathf.Abs(t.Bend - wind);
+            t.Bend += (target - t.Bend) * (pushed ? 0.8f : back);
+            max = Mathf.Max(max, Mathf.Abs(t.Bend));
+        }
+        MaxBend = max;
+    }
 
     /// <inheritdoc />
     public override void _Draw()
     {
-        float max = 0;
-        float part = Settings.TallGrass.PartRadius, size = Data.Size * Gen.Settings.TileSize;
-        // the bodies that part the grass: the swordsman and the animals (pedido 14: the rabbit too), in this chunk's pixels
-        _bodies.Clear();
-        if (Player != null && IsInstanceValid(Player)) _bodies.Add(Player.GlobalPosition - GlobalPosition);
-        foreach (var n in GetTree().GetNodesInGroup("creatures"))
-            if (n is Node2D c && IsInstanceValid(c))
-            {
-                Vector2 q = c.GlobalPosition - GlobalPosition;
-                if (q.X > -part && q.Y > -part && q.X < size + part && q.Y < size + part) _bodies.Add(q);
-            }
-        foreach (var (p, h, v) in _tufts)
+        foreach (var t in _tufts)
         {
-            float w = Wind.At(GlobalPosition + p);
-            float bend = w * 2.2f * Wind.Dir.X;
-            foreach (var me in _bodies)
-            {
-                Vector2 away = p - me;
-                float d = away.Length();
-                if (d < part) bend += Mathf.Sign(away.X == 0 ? 1 : away.X) * (part - d) / part * 4f; // parted by the passing body
-            }
-            max = Mathf.Max(max, Mathf.Abs(bend));
+            if (t.Reed) { DrawReed(t); continue; }
+            float h = t.Cut > 0 ? Mathf.Max(2, t.H * (0.3f + 0.7f * (1 - t.Cut / Mathf.Max(1, VegetationTouch.Settings.CutRegrowSeconds)))) : t.H;
             for (int b = -1; b <= 1; b++)
             {
-                float bh = h - Mathf.Abs(b) * 2, bx = p.X + b * 2;
+                float bh = h - Mathf.Abs(b) * 2, bx = t.P.X + b * 2;
                 for (int y = 0; y < bh; y++)
                 {
-                    float k = y / bh, off = Mathf.Round(bend * k * k + b * k);
-                    DrawRect(new Rect2(bx + off, p.Y - y, 1, 1), y > bh - 2 ? BladeHi : b == 1 ? BladeDark : Blade);
+                    float k = y / bh, off = Mathf.Round(t.Bend * k * k + b * k);
+                    DrawRect(new Rect2(bx + off, t.P.Y - y, 1, 1), y > bh - 2 ? BladeHi : b == 1 ? BladeDark : Blade);
                 }
             }
         }
-        MaxBend = max;
+    }
+
+    // a reed: two thin stems and a brown head, taller than the grass
+    private void DrawReed(Tuft t)
+    {
+        float h = t.Cut > 0 ? Mathf.Max(3, t.H * 0.35f) : t.H;
+        for (int s = 0; s < 2; s++)
+        {
+            float sh = h - s * 3, sx = t.P.X + s * 3 - 1;
+            for (int y = 0; y < sh; y++)
+            {
+                float k = y / sh, off = Mathf.Round(t.Bend * k * k * (1 + s * 0.2f));
+                DrawRect(new Rect2(sx + off, t.P.Y - y, 1, 1), s == 1 ? ReedDark : Reed);
+            }
+            if (t.Cut <= 0) DrawRect(new Rect2(sx + Mathf.Round(t.Bend * (1 + s * 0.2f)), t.P.Y - sh - 2, 2, 3), ReedHead);
+        }
     }
 }
 
@@ -250,7 +325,7 @@ public partial class LeafFx : Node2D
     public AmbientSettings Settings { get; set; } = new();
     /// <summary>Where the view is (the swordsman).</summary>
     public Node2D? Around { get; set; }
-    private sealed class Leaf { public Vector2 P, V; public float Life, Spin; public Color C; }
+    private sealed class Leaf { public Vector2 P, V; public float Life, Spin; public Color C; public bool Cut; }
     private readonly List<Leaf> _leaves = new();
     private float _acc;
     private uint _rng = 7;
@@ -258,13 +333,21 @@ public partial class LeafFx : Node2D
     /// <summary>Leaves in the air (checks).</summary>
     public int Count => _leaves.Count;
 
+    /// <summary>T09: throws <paramref name="n"/> bits of grass from a point along a way (a blade's cut), falling close by.</summary>
+    public void Burst(Vector2 at, Vector2 way, int n)
+    {
+        for (int i = 0; i < n && _leaves.Count < 220; i++)
+            _leaves.Add(new Leaf { P = at + new Vector2(Rnd() * 4 - 2, Rnd() * 4 - 2), V = way.Rotated((Rnd() - 0.5f) * 0.9f) * (50 + Rnd() * 60) + new Vector2(0, -20), Life = 0.6f + Rnd() * 0.5f, Spin = Rnd() * 6,
+                C = Rnd() < 0.5f ? new Color("#8ea660") : new Color("#6f8a4c"), Cut = true });
+    }
+
     /// <inheritdoc />
     public override void _Process(double delta)
     {
         float dt = (float)delta;
         if (Around != null && IsInstanceValid(Around))
         {
-            _acc += Settings.Leaves.PerSecond * Wind.Gust * dt;
+            _acc += Settings.Leaves.PerSecond * Wind.Gust * Wind.Strength * dt;
             while (_acc >= 1)
             {
                 _acc -= 1;
@@ -277,7 +360,8 @@ public partial class LeafFx : Node2D
         {
             var l = _leaves[i];
             l.Life -= dt; l.Spin += dt * 5;
-            l.P += (l.V + Wind.Dir * Wind.Gust * 60) * dt + new Vector2(0, Mathf.Sin(l.Spin) * 12 * dt);
+            if (l.Cut) { l.V = l.V * Mathf.Max(0, 1 - dt * 3) + new Vector2(0, 60 * dt); l.P += l.V * dt; } // a cut bit: thrown, then it drops
+            else l.P += (l.V + Wind.Dir * Wind.Gust * 60 * Wind.Strength) * dt + new Vector2(0, Mathf.Sin(l.Spin) * 12 * dt);
             if (l.Life <= 0) _leaves.RemoveAt(i);
         }
         QueueRedraw();
@@ -311,6 +395,8 @@ public partial class Birds : Node2D
     private float Rnd() { _rng ^= _rng << 13; _rng ^= _rng >> 17; _rng ^= _rng << 5; return (_rng & 0xFFFF) / 65536f; }
     /// <summary>Birds in the sky (checks).</summary>
     public int Count => _birds.Count;
+    /// <summary>T09: true before and during a storm: no new flocks, and the ones in the sky hurry away.</summary>
+    public bool Sheltering { get; set; }
 
     /// <summary>Sends a flock now (checks; the game does it on a timer).</summary>
     public void Flock()
@@ -330,11 +416,11 @@ public partial class Birds : Node2D
         float dt = (float)delta;
         bool day = Sky == null || Sky.Darkness < 0.4f;
         _next -= dt;
-        if (_next <= 0) { _next = Settings.Birds.Interval * (0.6f + Rnd() * 0.8f); if (day) Flock(); }
+        if (_next <= 0) { _next = Settings.Birds.Interval * (0.6f + Rnd() * 0.8f); if (day && !Sheltering) Flock(); }
         for (int i = _birds.Count - 1; i >= 0; i--)
         {
             var b = _birds[i];
-            b.Ground += b.V * dt; b.Flap += dt * 9;
+            b.Ground += b.V * dt * (Sheltering ? 2.2f : 1f); b.Flap += dt * (Sheltering ? 14 : 9);
             if (Around == null || !IsInstanceValid(Around) || b.Ground.DistanceTo(Around.GlobalPosition) > 700) _birds.RemoveAt(i);
         }
         QueueRedraw();
@@ -357,33 +443,69 @@ public partial class Birds : Node2D
     }
 }
 
-/// <summary>Ripples in shallow water: rings that spread around the swordsman's feet while he wades.</summary>
+/// <summary>
+/// Ripples in the water: rings that spread around the feet of whoever wades (the swordsman, a deer crossing, a wolf), drops
+/// thrown ahead with each step, and (T09) the rain's dots on the surface. Capped (<see cref="WaterFxSettings.MaxRipples"/>), so
+/// a herd's passage never floods the screen; a body standing still makes no new rings and the old ones fade.
+/// </summary>
 public partial class Ripples : Node2D
 {
-    private readonly List<(Vector2 P, float Life)> _rings = new();
+    /// <summary>The numbers (colours, life, caps).</summary>
+    public WaterFxSettings Settings { get; set; } = new();
+    private readonly List<(Vector2 P, float Life, float Max, float Size)> _rings = new();
+    private sealed class Drop { public Vector2 P, V; public float Life; }
+    private readonly List<Drop> _drops = new();
+    private uint _rng = 23;
+    private float Rnd() { _rng ^= _rng << 13; _rng ^= _rng >> 17; _rng ^= _rng << 5; return (_rng & 0xFFFF) / 65536f; }
     /// <summary>Rings spreading now (checks).</summary>
     public int Count => _rings.Count;
+    /// <summary>Drops in the air now (checks).</summary>
+    public int Drops => _drops.Count;
     /// <summary>All the ripples made so far (checks).</summary>
     public int Made { get; private set; }
+    /// <summary>Ripples refused because the cap was full (checks).</summary>
+    public int Refused { get; private set; }
 
     /// <summary>Starts a ripple at a world point.</summary>
-    public void Add(Vector2 at) { _rings.Add((at, 0.8f)); Made++; }
+    public void Add(Vector2 at) => Add(at, 1f);
+
+    /// <summary>Starts a ripple of a size (1 = a step; smaller for a rain dot, larger for a splash). False when the cap is full.</summary>
+    public bool Add(Vector2 at, float size)
+    {
+        if (_rings.Count >= Math.Max(1, Settings.MaxRipples)) { Refused++; return false; }
+        float life = Settings.RippleSeconds * Mathf.Clamp(0.5f + size * 0.5f, 0.3f, 2f);
+        _rings.Add((at, life, life, size)); Made++;
+        return true;
+    }
+
+    /// <summary>Throws drops from a point along a way (a step in the water, a splash).</summary>
+    public void Splash(Vector2 at, Vector2 way, int n)
+    {
+        for (int i = 0; i < n && _drops.Count < Settings.MaxDrops; i++)
+            _drops.Add(new Drop { P = at + new Vector2(0, -2), V = (way.LengthSquared() > 0.01f ? way.Normalized() : Vector2.Up).Rotated((Rnd() - 0.5f) * 1.6f) * (25 + Rnd() * 35) + new Vector2(0, -30 - Rnd() * 20), Life = 0.35f + Rnd() * 0.2f });
+    }
 
     /// <inheritdoc />
     public override void _Process(double delta)
     {
-        for (int i = _rings.Count - 1; i >= 0; i--) { var r = _rings[i]; r.Life -= (float)delta; if (r.Life <= 0) _rings.RemoveAt(i); else _rings[i] = r; }
+        float dt = (float)delta;
+        for (int i = _rings.Count - 1; i >= 0; i--) { var r = _rings[i]; r.Life -= dt; if (r.Life <= 0) _rings.RemoveAt(i); else _rings[i] = r; }
+        for (int i = _drops.Count - 1; i >= 0; i--) { var d = _drops[i]; d.Life -= dt; d.V += new Vector2(0, 260 * dt); d.P += d.V * dt; if (d.Life <= 0) _drops.RemoveAt(i); }
         QueueRedraw();
     }
 
     /// <inheritdoc />
     public override void _Draw()
     {
-        foreach (var (p, life) in _rings)
+        var ring = new Color(Settings.RippleColor);
+        var drop = new Color(Settings.DropColor);
+        foreach (var (p, life, max, size) in _rings)
         {
-            float k = 1 - life / 0.8f, rad = 4 + k * 12;
-            var c = new Color("#c8e0dc", 0.7f * (1 - k));
-            for (int i = 0; i < 14; i++) { float a = i * Mathf.Tau / 14; DrawRect(new Rect2(p + new Vector2(Mathf.Cos(a) * rad, Mathf.Sin(a) * rad * 0.45f), Vector2.One), c); }
+            float k = 1 - life / Mathf.Max(0.01f, max), rad = (4 + k * 12) * size;
+            var c = new Color(ring, 0.7f * (1 - k));
+            int dots = size < 0.6f ? 8 : 14;
+            for (int i = 0; i < dots; i++) { float a = i * Mathf.Tau / dots; DrawRect(new Rect2(p + new Vector2(Mathf.Cos(a) * rad, Mathf.Sin(a) * rad * 0.45f), Vector2.One), c); }
         }
+        foreach (var d in _drops) DrawRect(new Rect2(d.P.Round(), Vector2.One), new Color(drop, Mathf.Clamp(d.Life * 3, 0, 1)));
     }
 }

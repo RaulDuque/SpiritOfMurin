@@ -1,0 +1,182 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using SpiritOfMurin.Creatures;
+using SpiritOfMurin.Save;
+
+namespace SpiritOfMurin.Plains;
+
+/// <summary>
+/// T09 — the water and the vegetation on the game's side: the one depth query for the swordsman's step (the ford's and the
+/// lake rim's slowness applied once), the ripples and drops of whoever wades near the view (capped), the creek's current and
+/// the lake's swell, the lakes' fish, the contacts the grass reads (bodies, Ki shots, blade cuts) and where the lakes may go
+/// in an older journey. Design: <c>design/gdd/clima-e-agua.md</c>; numbers: <c>plains_ambient.json</c> (<c>water_fx</c>,
+/// <c>vegetation</c>, <c>fish</c>) and <c>plains_worldgen.json</c> (<c>lakes</c>).
+/// </summary>
+public partial class PlainsGame
+{
+    /// <summary>The moving water surface (T09).</summary>
+    public WaterSurface Surface { get; private set; } = null!;
+    private readonly Dictionary<ulong, (Vector2 Last, float Timer)> _waders = new();
+    private readonly Dictionary<string, FishShoal> _shoals = new();
+    private readonly List<(VegetationTouch.Cut Cut, int Frames)> _cuts = new();
+    private int _lastCutSwing = -1;
+    private float _playerSplashT, _shoalCheck;
+
+    /// <summary>The depth under the swordsman's feet (T09).</summary>
+    public WaterDepth PlayerDepth { get; private set; }
+
+    /// <summary>The fish shoals alive now (checks).</summary>
+    public IReadOnlyCollection<FishShoal> Shoals => _shoals.Values;
+
+    /// <summary>The depth at a world pixel, read from the cached chunks (fast; the same answer as <see cref="PlainsGenerator.DepthAt"/>).</summary>
+    public WaterDepth DepthUnder(Vector2 p) => PlainsGenerator.DepthOf(TileUnder(p));
+
+    // the ground at a tile through the cached chunks (the water surface and the weather read many tiles a frame)
+    private TileKind CachedTile(int tx, int ty)
+    {
+        int ts = Gen.Settings.TileSize;
+        return TileUnder(new Vector2((tx + 0.5f) * ts, (ty + 0.5f) * ts));
+    }
+
+    private void SetupWater()
+    {
+        VegetationTouch.Clear();
+        VegetationTouch.Settings = Ambient.Vegetation;
+        VegetationTouch.Thrown = (at, way, n) => Leaves.Burst(at, way, n);
+        Ripples.Settings = Ambient.WaterFx;
+        Surface = new WaterSurface { Settings = Ambient.WaterFx, Gen = Gen, Tile = CachedTile, Around = Player, ZIndex = -8, Name = "Superficie" };
+        GetNode<Node2D>("World").AddChild(Surface);
+    }
+
+    // T09: where the lakes may go — a new journey anywhere the rules allow; an older journey (no record yet) never over the
+    // chunks it explored or touched (what it saw and mined stays as it was); the record is kept in the save
+    private void PlaceLakes(SaveData? d)
+    {
+        if (d == null) { Gen.SetLakeBlocked(System.Array.Empty<Vector2I>()); return; }
+        if (d.LakeBlocked != null) { Gen.SetLakeBlocked(d.LakeBlocked.Where(c => c.Length == 2).Select(c => new Vector2I(c[0], c[1]))); return; }
+        var blocked = new HashSet<Vector2I>(Explored);
+        foreach (var t in OccupiedTiles(d)) blocked.Add(Gen.ChunkOfTile(t.X, t.Y));
+        Gen.SetLakeBlocked(blocked);
+    }
+
+    // every frame (from the ambience): the step's depth and speed, the ripples, the contacts for the plants, the fish
+    private void UpdateWater(float dt)
+    {
+        PlayerDepth = DepthUnder(Player.GlobalPosition);
+        UpdateDeepWater(PlayerDepth == WaterDepth.Deep, dt);
+        // the one place the terrain slows the step: swimming, or wading in shallow water (ford or lake rim) — never both
+        Player.TerrainSpeed = Player.OnWater == WaterState.Swim ? Ambient.DeepWater.SwimSpeed : PlayerDepth == WaterDepth.Shallow ? Ambient.ShallowSpeed : 1f;
+        var fx = Ambient.WaterFx;
+        bool moving = Player.Velocity.LengthSquared() > 1;
+        if ((PlayerDepth == WaterDepth.Shallow || Player.OnWater != WaterState.None) && moving)
+        {
+            _playerSplashT -= dt;
+            if (_playerSplashT <= 0)
+            {
+                _playerSplashT = fx.SplashInterval;
+                Ripples.Add(Player.GlobalPosition, 1f);
+                if (PlayerDepth == WaterDepth.Shallow) Ripples.Splash(Player.GlobalPosition, Player.Velocity, fx.DropsPerStep);
+            }
+        }
+        else if (!moving) _playerSplashT = 0; // standing still: no new rings, the old ones fade; the next step splashes at once
+        UpdateWaders(dt);
+        UpdateTouch();
+        _shoalCheck -= dt;
+        if (_shoalCheck <= 0) { _shoalCheck = 0.5f; UpdateShoals(); }
+        bool inLake = PlayerDepth is WaterDepth.Shallow or WaterDepth.Deep;
+        foreach (var s in _shoals.Values) s.PlayerInWater = inLake && Gen.LakeAt(Gen.TileOfPixel(Player.GlobalPosition).X, Gen.TileOfPixel(Player.GlobalPosition).Y) == s.Lake;
+    }
+
+    // the animals that wade near the view: a ring each step in shallow water (a deer crossing leaves a line of them); the hawk
+    // only when it touches the water (in the air its shadow is all it leaves); capped by the ripples' own limit
+    private void UpdateWaders(float dt)
+    {
+        var fx = Ambient.WaterFx;
+        Vector2 me = Player.GlobalPosition;
+        var seen = new HashSet<ulong>();
+        foreach (var n in GetTree().GetNodesInGroup("creatures"))
+        {
+            if (n is not Node2D body || !IsInstanceValid(body)) continue;
+            if (body.GlobalPosition.DistanceSquaredTo(me) > fx.NearPx * fx.NearPx) continue;
+            ulong id = body.GetInstanceId();
+            seen.Add(id);
+            var p = body.GlobalPosition;
+            if (!_waders.TryGetValue(id, out var w)) { _waders[id] = (p, 0); continue; }
+            float moved = p.DistanceTo(w.Last);
+            float timer = w.Timer - dt;
+            if (n is Hawk hk && hk.Brain.Altitude > 3) { _waders[id] = (p, timer); continue; }
+            if (n is Rabbit rb && !rb.Brain.Visible) { _waders[id] = (p, timer); continue; }
+            var depth = DepthUnder(p);
+            if (depth is WaterDepth.Shallow or WaterDepth.Deep && moved > 8 * dt && timer <= 0)
+            {
+                timer = fx.SplashInterval * (n is Deer or Boar or Wolf ? 1.1f : 1.4f);
+                float size = n is Deer or Boar ? 1.1f : n is Hawk ? 1.3f : n is Rabbit ? 0.6f : 0.9f;
+                if (Ripples.Add(p, size) && depth == WaterDepth.Shallow) Ripples.Splash(p, p - w.Last, n is Hawk ? fx.DropsPerStep + 2 : fx.DropsPerStep - 1);
+            }
+            _waders[id] = (p, timer);
+        }
+        if (_waders.Count > seen.Count + 32) foreach (var k in _waders.Keys.Where(k => !seen.Contains(k)).ToList()) _waders.Remove(k);
+    }
+
+    // the contacts the grass, the reeds, the bushes and the flowers read this frame
+    private void UpdateTouch()
+    {
+        var vs = Ambient.Vegetation;
+        VegetationTouch.Bodies.Clear();
+        VegetationTouch.Pushes.Clear();
+        Vector2 me = Player.GlobalPosition;
+        VegetationTouch.Bodies.Add(new VegetationTouch.Body(me, Player.Velocity, vs.PlayerRadius));
+        foreach (var n in GetTree().GetNodesInGroup("creatures"))
+        {
+            if (n is not Node2D body || !IsInstanceValid(body) || body.GlobalPosition.DistanceSquaredTo(me) > vs.NearPx * vs.NearPx) continue;
+            if (n is Hawk hk && hk.Brain.Altitude > 3) continue; // in the air it does not touch the grass
+            if (n is Rabbit rb && !rb.Brain.Visible) continue;
+            Vector2 v = body is CharacterBody2D cb ? cb.Velocity : Vector2.Zero;
+            float r = n is Rabbit or Grasshopper ? vs.RabbitRadius : vs.AnimalRadius; // a rabbit opens only its path
+            VegetationTouch.Bodies.Add(new VegetationTouch.Body(body.GlobalPosition, v, r));
+        }
+        foreach (var w in Waves)
+            if (IsInstanceValid(w) && !w.Done && w.Foot.DistanceSquaredTo(me) < vs.NearPx * vs.NearPx)
+                VegetationTouch.Pushes.Add(new VegetationTouch.Push(w.Foot, w.Shot.Dir, vs.KiRadius, vs.KiStrength));
+        // the cuts live a few frames, so every chunk that holds a part of the arc reads them once
+        VegetationTouch.Cuts.Clear();
+        for (int i = _cuts.Count - 1; i >= 0; i--)
+        {
+            var (c, f) = _cuts[i];
+            if (f <= 0) { _cuts.RemoveAt(i); continue; }
+            _cuts[i] = (c, f - 1);
+            VegetationTouch.Cuts.Add(c);
+        }
+    }
+
+    // T09: the blade passing over cuttable grass (tufts and reeds, not the herbs to pick nor the trees and bamboo, which keep
+    // their own rules) flattens it at the blade's real reach and arc, and throws bits the way it cut
+    private void CutGrass(Vector2 origin, Vector2 dir, float reach, int swing)
+    {
+        if (swing == _lastCutSwing) return;
+        _lastCutSwing = swing;
+        _cuts.Add((new VegetationTouch.Cut(origin, dir, reach, Player.BladeArcDegrees, swing), 3));
+    }
+
+    // a shoal for each lake near the view; freed when it is far
+    private void UpdateShoals()
+    {
+        var fs = Ambient.Fish;
+        int ts = Gen.Settings.TileSize;
+        var here = Gen.TileOfPixel(Player.GlobalPosition);
+        var keep = new HashSet<string>();
+        foreach (var lake in Gen.LakesNear(here, fs.NearPx / ts))
+        {
+            if (lake.CentrePixel(ts).DistanceTo(Player.GlobalPosition) > fs.NearPx + lake.Radius * ts) continue;
+            keep.Add(lake.Id);
+            if (_shoals.ContainsKey(lake.Id)) continue;
+            var s = new FishShoal { Lake = lake, Gen = Gen, Settings = fs, Player = Player, ZIndex = -9, Name = "Peixes_" + lake.Id.Replace('@', '_').Replace(',', '_') };
+            GetNode<Node2D>("World").AddChild(s);
+            _shoals[lake.Id] = s;
+        }
+        foreach (var id in _shoals.Keys.Where(k => !keep.Contains(k)).ToList()) { _shoals[id].QueueFree(); _shoals.Remove(id); }
+    }
+
+    private void SnapshotLakes(SaveData d) => d.LakeBlocked = Gen.LakeBlocked.OrderBy(c => c.X).ThenBy(c => c.Y).Select(c => new[] { c.X, c.Y }).ToList();
+}

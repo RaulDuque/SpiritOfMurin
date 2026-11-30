@@ -9,9 +9,11 @@
     "leaves": "folhas soltas nas rajadas: quantas por segundo no pico, vida (s)",
     "birds": "bandos de pássaros de dia: intervalo médio entre bandos (s), mínimo e máximo de pássaros, velocidade (px/s), altura do voo (px)",
     "shallow_speed": "fator de velocidade na água rasa (vau)",
-    "ripple_interval": "segundos entre ondinhas enquanto anda na água rasa (e na funda)",
     "deep_water": "água funda (pedido 14.3, só na Planície): segurando Shift o personagem anda sobre ela gastando walk_ki_per_second de Ki por segundo; sem Shift ou sem Ki, nada com swim_speed (fator de velocidade) e não ataca; depois de afundar por falta de Ki, só volta a andar sobre a água com rise_min_ki",
-    "tall_grass": "capim alto: tufos por tile de relva e de arbusto, raio em que se abre quando o personagem passa (px)"
+    "tall_grass": "capim alto: tufos por tile de relva e de arbusto (part_radius ficou no lugar de vegetation.player_radius e não é mais lido)",
+    "water_fx": "T09, efeitos da água: splash_interval = segundos entre ondinhas de quem anda na água rasa (você e cada bicho; substitui o antigo ripple_interval); ripple_color e drop_color = cor das ondinhas e dos respingos; drops_per_step = respingos a cada passo no raso; ripple_seconds = vida de uma ondinha; max_ripples e max_drops = o máximo ao mesmo tempo (uma manada atravessando não enche a tela); near_px = só quem está a essa distância de você faz ondinhas; creek_current (0-1) e creek_speed (px/s) = as linhas de correnteza do riacho; creek_glint (0-1) = quantos brilhos acendem no riacho; lake_swell (0-1) e lake_speed (px/s) = o balanço lento da superfície do lago (mais calmo que o riacho)",
+    "vegetation": "T09, capim, juncos, arbustos e flores do bosque: tilt_px = quanto a planta deita com o contato (px na ponta); return_seconds = quanto demora para voltar ao repouso; player_radius, rabbit_radius e animal_radius = a largura que você, o coelho (só o caminho dele) e os outros bichos abrem (px); ki_radius e ki_strength = o empurrão do disparo de Ki; cut_regrow_seconds = quanto o capim cortado pela lâmina leva para crescer de novo; cut_leaves e cut_leaves_max = folhas que voam por tufo e no máximo por golpe (na direção do corte, com o alcance real da lâmina); reeds_per_tile = juncos por ladrilho das moitas do lago; near_px = só o que está a essa distância mexe na vegetação",
+    "fish": "T09, peixes dos lagos (só ambiente; pescar é para depois): min e max = quantos por lago; speed = nado calmo (px/s); scatter_speed = fuga (px/s); scatter_radius = espantam quando você entra na água do lago a essa distância (px); return_seconds = voltam esse tempo depois que você sai da água; opacity (0-1) = quanto aparecem sob a superfície; color = a cor do dorso; near_px = o cardume existe enquanto o lago está a essa distância"
   },
   "day_seconds": 480,
   "start_hour": 8,
@@ -33,6 +35,15 @@
   "birds": { "interval": 22, "min": 3, "max": 6, "speed": 70, "height": 70 },
   "shallow_speed": 0.6,
   "deep_water": { "walk_ki_per_second": 10, "swim_speed": 0.45, "rise_min_ki": 10 },
-  "ripple_interval": 0.32,
-  "tall_grass": { "per_grass_tile": 0.5, "per_bush_tile": 2.5, "part_radius": 18 }
+  "tall_grass": { "per_grass_tile": 0.5, "per_bush_tile": 2.5, "part_radius": 18 },
+  "water_fx": {
+    "splash_interval": 0.32, "ripple_color": "#c8e0dc", "drop_color": "#e4f2f0", "drops_per_step": 3, "ripple_seconds": 0.8,
+    "max_ripples": 48, "max_drops": 90, "near_px": 700,
+    "creek_current": 0.8, "creek_speed": 26, "creek_glint": 0.35, "lake_swell": 0.35, "lake_speed": 5
+  },
+  "vegetation": {
+    "tilt_px": 5, "return_seconds": 0.7, "player_radius": 18, "rabbit_radius": 8, "animal_radius": 15,
+    "ki_radius": 24, "ki_strength": 1.6, "cut_regrow_seconds": 45, "cut_leaves": 2, "cut_leaves_max": 14, "reeds_per_tile": 3, "near_px": 760
+  },
+  "fish": { "min": 5, "max": 9, "speed": 14, "scatter_speed": 70, "scatter_radius": 150, "return_seconds": 4, "opacity": 0.45, "color": "#14303a", "near_px": 900 }
 }

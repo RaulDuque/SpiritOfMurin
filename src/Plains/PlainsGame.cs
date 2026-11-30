@@ -74,7 +74,6 @@ public partial class PlainsGame : Node2D, IMapSource
     public Ripples Ripples { get; private set; } = null!;
     /// <summary>The faint light around the swordsman at night.</summary>
     public PointLight2D PlayerLight { get; private set; } = null!;
-    private float _rippleT;
 
     private void SetupAmbience(SaveData? d, SaveData? awaken)
     {
@@ -88,6 +87,7 @@ public partial class PlainsGame : Node2D, IMapSource
         PlayerLight.Position = new Vector2(0, -14);
         Player.AddChild(PlayerLight);
         Sky.Advance(0);
+        SetupWater(); // T09
     }
 
     // the hour, the lights by it, the wind's clock, the slow and rippling shallow water, the HUD's clock
@@ -98,15 +98,8 @@ public partial class PlainsGame : Node2D, IMapSource
         float dark = Sky.Darkness;
         PlayerLight.Energy = Ambient.NightLight.PlayerEnergy * dark;
         foreach (var f in World.Objects.GetChildren().OfType<Campfire>()) f.SetNight(dark, Ambient.NightLight.CampfireRadius, Ambient.NightLight.CampfireEnergy);
-        var under = TileUnder(Player.GlobalPosition);
-        bool shallow = under == TileKind.Ford;
-        UpdateDeepWater(under == TileKind.Water, dt);
-        Player.TerrainSpeed = Player.OnWater == WaterState.Swim ? Ambient.DeepWater.SwimSpeed : shallow ? Ambient.ShallowSpeed : 1f;
-        if ((shallow || Player.OnWater != WaterState.None) && Player.Velocity.LengthSquared() > 1)
-        {
-            _rippleT -= dt;
-            if (_rippleT <= 0) { _rippleT = Ambient.RippleInterval; Ripples.Add(Player.GlobalPosition); }
-        }
+        UpdateWeather(dt); // T09: before the water, so the rain's dots and the wind are this frame's
+        UpdateWater(dt); // T09: the depth under the feet, the step's speed, the ripples, the plants' contacts, the fish
         Hud.SetTime(Sky.Phase, Sky.Clock, Sky.Hour);
     }
 
@@ -183,7 +176,15 @@ public partial class PlainsGame : Node2D, IMapSource
             {
                 if (!_mapChunks.TryGetValue(c, out var data)) _mapChunks[c] = data = Gen.GenerateChunk(c);
                 var img = Image.CreateEmpty(n, n, false, Image.Format.Rgba8);
-                for (int ly = 0; ly < n; ly++) for (int lx = 0; lx < n; lx++) img.SetPixel(lx, ly, TileColor(data[lx, ly]));
+                for (int ly = 0; ly < n; ly++)
+                    for (int lx = 0; lx < n; lx++)
+                    {
+                        var k = data[lx, ly];
+                        var col = TileColor(k);
+                        // T09: a lake has its own blue on the map and the minimap (plains_worldgen.json → lakes → map_deep / map_shallow)
+                        if (k is TileKind.Water or TileKind.Ford && Gen.IsLake(c.X * n + lx, c.Y * n + ly)) col = new Color(k == TileKind.Water ? Gen.Settings.Lakes.MapDeep : Gen.Settings.Lakes.MapShallow);
+                        img.SetPixel(lx, ly, col);
+                    }
                 _mapTex[c] = tex = ImageTexture.CreateFromImage(img);
             }
             v.WorldTexture(new Vector2(c.X * n * ts, c.Y * n * ts), new Vector2(n * ts, n * ts), tex);
@@ -201,6 +202,14 @@ public partial class PlainsGame : Node2D, IMapSource
                     case FeatureKind.CoinPouch: if (!World.State.IsCollected(f.Id)) v.WorldIcon(f.Position, MapIcon.Coins); break;
                 }
         v.WorldLabel(Gen.StartPixel + new Vector2(0, -40), "clareira", MapView.Ink);
+        // T09: the lakes whose middle you have seen get their name
+        var seenLakes = new HashSet<string>();
+        foreach (var c in Explored)
+        {
+            var lake = Gen.LakeAt(c.X * n + n / 2, c.Y * n + n / 2);
+            if (lake == null || !seenLakes.Add(lake.Id)) continue;
+            if (Explored.Contains(Gen.ChunkOfPixel(lake.CentrePixel(ts)))) v.WorldLabel(lake.CentrePixel(ts) + new Vector2(0, -lake.Radius * ts - 20), "lago", MapView.Ink);
+        }
     }
 
     /// <summary>True when the boar of <paramref name="f"/> shows on the map (T07): seen or tracked, and still alive.</summary>
@@ -461,6 +470,7 @@ public partial class PlainsGame : Node2D, IMapSource
             Wallet.Set(d.Coins);
             LossApplied = d.LossApplied; TechniquesReturned = d.TechniquesReturned;
         }
+        PlaceLakes(d); // T09: where the lakes may go (an older journey keeps what it saw), before the grove looks for its place
         PlaceGrove(d); // T08e: the Bosque do Orvalho, before the first block is made
         PlaceWolfDen(d); // T08f: the Encosta Cinzenta, after the grove
         if (awaken != null)
@@ -486,6 +496,7 @@ public partial class PlainsGame : Node2D, IMapSource
             Ki = Mathf.Clamp(d.Ki, 0, Stats.MaxKi);
         }
         RestoreCreek(d); // T08b
+        SetupWeather(d); // T09: the weather clock comes back with the journey
         RestoreEquipment(d); // T18: what is worn, the practice and the weapon techniques (older journeys: the green tunic, bare head)
         Player.GlobalPosition = Spot;
         Player.InputLocked = false;
@@ -932,6 +943,7 @@ public partial class PlainsGame : Node2D, IMapSource
     private void OnBlade(Vector2 origin, Vector2 dir, float reach, int damage, int swing)
     {
         if (swing != _lastSwing) { _lastSwing = swing; _hitThisSwing.Clear(); }
+        CutGrass(origin, dir, reach, swing); // T09: the grass in the blade's arc
         foreach (var n in GetTree().GetNodesInGroup("creatures"))
         {
             if (n is not IHittable h || !h.CanBeHit || _hitThisSwing.Contains(h.CreatureId)) continue;
@@ -1440,6 +1452,8 @@ public partial class PlainsGame : Node2D, IMapSource
         };
         SnapshotEquipment(save); // T18
         SnapshotCreek(save); // T08b: the venom left
+        SnapshotLakes(save); // T09: where the lakes may not go
+        SnapshotWeather(save); // T09: the weather clock and the puddles
         return save;
     }
 

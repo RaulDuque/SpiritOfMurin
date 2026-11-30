@@ -1,0 +1,25 @@
+{
+  "_doc": {
+    "about": "T09: o clima da Planície. Lido por src/Plains/Weather.cs (WeatherSettings). O clima é uma função da semente e do tempo da jornada (gravado no save): meditar, fechar e continuar mantêm o clima e o tempo que falta dele. Design: design/gdd/clima-e-agua.md",
+    "states": "os cinco climas: calm (calma), wind (vento forte), light_rain (chuva leve), heavy_rain (chuva forte), storm (tempestade). weight = quanto ele sai no sorteio (os pesos somam 100 aqui: 70 calma/vento, 25 chuva, 5 tempestade); min_seconds/max_seconds = quanto dura um trecho (segundos de jornada; um dia inteiro tem 480); wind = multiplica o vento da ambientação; rain (0-1) = quanto chove; dim (0-1) = quanto escurece o dia; lightning = true tem relâmpagos",
+    "transition_seconds": "quantos segundos uma troca de clima leva (ele mistura um no outro)",
+    "start_calm_seconds": "o começo de uma jornada nova é sempre calmo por esse tempo",
+    "night_dim_share": "à noite, só essa parte do escurecimento da chuva é aplicada (a noite já é escura; o combate precisa continuar legível)",
+    "lightning": "relâmpago e trovão (primeira versão: só luz e som; sem dano, sem fogo, a fogueira continua acesa). min_gap/max_gap = espera entre raios (s); near_px/far_px = distância do raio até você (px); sound_px_per_second = a velocidade do som: o trovão chega distância ÷ isso segundos depois do clarão; flash_alpha (0-1) = o brilho do clarão no raio mais perto (cai com a distância); flash_seconds = quanto dura; flash_color = a cor",
+    "rain": "a chuva: streaks = riscos de chuva na tela com chuva máxima; color e opacity = cor e opacidade de dia; night_opacity = multiplica a opacidade à noite; water_dots_per_second = pingos na água (lago e riacho) por segundo; ground_splashes_per_second = respingos no chão; puddle_from (0-1) = a partir de quanta chuva as poças crescem; puddle_fill_seconds e puddle_dry_seconds = quanto demoram para encher e secar",
+    "fauna": "o que o clima faz com os bichos: rabbit_hearing = multiplica a audição do coelho na chuva forte; rabbit_burrow = multiplica o tempo que ele fica na toca; birds_leave_before = os pássaros do céu somem esses segundos antes da tempestade (e durante); deep_tracks_from (0-1) = a partir dessa chuva, as pegadas novas no lamaçal ficam fundas; old_tracks_fade = multiplica quanto as pegadas antigas do lamaçal somem com chuva máxima. O javali continua territorial (não muda)"
+  },
+  "states": {
+    "calm": { "weight": 50, "min_seconds": 180, "max_seconds": 420, "wind": 1.0, "rain": 0, "dim": 0, "lightning": false },
+    "wind": { "weight": 20, "min_seconds": 90, "max_seconds": 240, "wind": 2.4, "rain": 0, "dim": 0.03, "lightning": false },
+    "light_rain": { "weight": 17, "min_seconds": 120, "max_seconds": 300, "wind": 1.2, "rain": 0.35, "dim": 0.12, "lightning": false },
+    "heavy_rain": { "weight": 8, "min_seconds": 100, "max_seconds": 240, "wind": 1.6, "rain": 0.85, "dim": 0.25, "lightning": false },
+    "storm": { "weight": 5, "min_seconds": 90, "max_seconds": 200, "wind": 2.6, "rain": 1.0, "dim": 0.35, "lightning": true }
+  },
+  "transition_seconds": 25,
+  "start_calm_seconds": 180,
+  "night_dim_share": 0.35,
+  "lightning": { "min_gap": 7, "max_gap": 18, "near_px": 300, "far_px": 3400, "sound_px_per_second": 1000, "flash_alpha": 0.5, "flash_seconds": 0.22, "flash_color": "#eef4ff" },
+  "rain": { "streaks": 220, "color": "#b8c8d8", "opacity": 0.45, "night_opacity": 0.55, "water_dots_per_second": 40, "ground_splashes_per_second": 30, "puddle_from": 0.6, "puddle_fill_seconds": 40, "puddle_dry_seconds": 120 },
+  "fauna": { "rabbit_hearing": 0.6, "rabbit_burrow": 2.2, "birds_leave_before": 45, "deep_tracks_from": 0.6, "old_tracks_fade": 3 }
+}

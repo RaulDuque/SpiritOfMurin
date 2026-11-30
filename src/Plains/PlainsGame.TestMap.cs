@@ -55,7 +55,11 @@ public partial class PlainsGame
         for (int ty = TestArea.Position.Y; ty < TestArea.End.Y; ty++)
             for (int tx = TestArea.Position.X; tx < TestArea.End.X; tx++)
                 if (!Gen.IsForced(new Vector2I(tx, ty))) Gen.AddStamp(new Vector2I(tx, ty), TileKind.Grass);
+        Gen.PinLake(TestLakeCentre, 7); // T09: a lake just west of the square (water, rim, inlets, reeds, fish)
     }
+
+    /// <summary>T09: the test map's lake centre, in tiles: west of the square, beside the deer's section.</summary>
+    public static readonly Vector2 TestLakeCentre = new(-70, 30);
 
     /// <summary>A pheasant frozen in a pose (the test map's showcase; the flocks in the world move on their own).</summary>
     public sealed partial class StillPheasant : Node2D
@@ -317,6 +321,12 @@ public partial class PlainsGame
 
         Vector2 o = TestAreaPixel(TestArea.Position.X + 3, TestArea.Position.Y + 4);
         float y = o.Y;
+
+        // T09: the lake beside the square, and how to see the weather
+        Title("T09 — LAGO a oeste daqui (raso, fundo, enseadas, juncos, peixes) · dados: plains_worldgen.json → lakes, plains_ambient.json → water_fx, vegetation, fish",
+            TestAreaPixel(TestArea.Position.X + 1, TestLakeCentre.Y - 12));
+        Title("T09 — CLIMA: abra com -- --clima=calm|wind|light_rain|heavy_rain|storm (fixa o clima) · dados: plains_clima.json",
+            TestAreaPixel(TestArea.Position.X + 1, TestLakeCentre.Y - 11));
 
         // 1. the items, by the bag's tab
         Title("ITENS (E pega) — dados: assets/data/plains/plains_items.json e assets/data/equipamento/ · ícones: src/Game/ItemIcons.cs", new Vector2(o.X + 240, y - 20));
