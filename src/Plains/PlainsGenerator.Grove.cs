@@ -29,6 +29,7 @@ public sealed partial class PlainsGenerator
     {
         var g = Settings.Grove;
         GroveAnchor = null;
+        InvalidateLakes();
         if (!g.Enabled) return null;
         if (saved is { } s) { SetGrove(s); return s; }
         float jitter = (Rand01(0, 0, 120) * 2 - 1) * 25;
@@ -47,6 +48,7 @@ public sealed partial class PlainsGenerator
     private void SetGrove(Vector2I c)
     {
         GroveAnchor = c;
+        InvalidateLakes(); // T09: the lakes keep clear of the grove
         Vector2 toStart = new Vector2(-c.X, -c.Y);
         toStart = toStart.LengthSquared() > 0.01f ? toStart.Normalized() : Vector2.Up;
         float r = Settings.Grove.Radius - 1;

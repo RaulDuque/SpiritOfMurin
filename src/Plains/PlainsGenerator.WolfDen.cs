@@ -27,6 +27,7 @@ public sealed partial class PlainsGenerator
     {
         var g = Settings.WolfDen;
         DenAnchor = null;
+        InvalidateLakes();
         if (!g.Enabled) return null;
         if (saved is { } s) { SetDen(s); return s; }
         float jitter = (Rand01(0, 0, 140) * 2 - 1) * 25;
@@ -44,6 +45,7 @@ public sealed partial class PlainsGenerator
     private void SetDen(Vector2I c)
     {
         DenAnchor = c;
+        InvalidateLakes(); // T09: the lakes keep clear of the slope
         Vector2 toStart = new Vector2(-c.X, -c.Y);
         toStart = toStart.LengthSquared() > 0.01f ? toStart.Normalized() : Vector2.Up;
         float r = Settings.WolfDen.Radius - 1;

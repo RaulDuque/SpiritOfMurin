@@ -143,6 +143,7 @@ public sealed partial class PlainsGenerator
         if (dx < s.CreekHalfWidth) return IsFordRow(ty) ? TileKind.Ford : TileKind.Water;
         if (dx < s.CreekHalfWidth + s.BankWidth) return TileKind.Bank;
         if (StartDistance(tx, ty) < s.ClearingRadius + 2f) return TileKind.Grass;
+        if (LakeTile(tx, ty) is { } lake) return lake; // T09: a lake's water, rim and bank
         var p = new Vector2(tx + 0.5f, ty + 0.5f);
         float edge = 0.8f + 0.4f * Noise(tx * 0.35f, ty * 0.35f, 7);
         if (p.DistanceTo(MudAnchor) < s.AnchorRadius * edge) return TileKind.Mud;
@@ -182,6 +183,7 @@ public sealed partial class PlainsGenerator
     public void AddStamp(Vector2I tile, TileKind ground, IEnumerable<(FeatureKind Kind, Vector2 Offset)>? objects = null)
     {
         _stampTiles[tile] = ground;
+        InvalidateLakes();
         _forced[tile] = new List<(FeatureKind, Vector2)>(objects ?? Array.Empty<(FeatureKind, Vector2)>());
     }
 
@@ -361,6 +363,8 @@ public sealed partial class PlainsGenerator
         if (IsHawkTerritory(tx, ty)) yield return new Feature($"hawk@{tx},{ty}", FeatureKind.Hawk, new Vector2I(tx, ty), origin + new Vector2(16, 16), variation);
         var tile = TileAt(tx, ty);
         if (!IsWalkableGround(tile) || tile == TileKind.Ford || StartDistance(tx, ty) < Settings.ClearingRadius) yield break;
+        // T09: a lake's reed patches and its clearing with a view of the deep water stay free of objects
+        if (tile == TileKind.Bank && LakeAt(tx, ty) is { } lake && (lake.ReedAt(tx, ty) || lake.ViewAt(tx, ty))) yield break;
         var ch = Settings.For(HabitatOf(tile));
         float r = Rand01(tx, ty, 10);
         FeatureKind? pick = null;
