@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/Elements/Atlas/AmostrasDoVale.cs" id="atlas"]
+[ext_resource type="Script" path="res://src/Dev/AmostrasDoVale.cs" id="atlas"]
 [ext_resource type="PackedScene" path="res://scenes/atlas/javali_cerdas_de_cobre.tscn" id="a0"]
 [ext_resource type="PackedScene" path="res://scenes/atlas/javali_presa_de_marfim.tscn" id="a1"]
 [ext_resource type="PackedScene" path="res://scenes/atlas/javali_dorso_de_cinza.tscn" id="a2"]

@@ -367,7 +367,7 @@ public partial class PlainsGame
         // 3. the animals, standing still: the rabbit and the boar, every drawing variant (any class derived from them,
         // like the creator's Atlas), the Atlas wolves in each pose, and the pheasant (common and Cauda-de-Fogo) in each state
         y += SectionGap;
-        Title("ANIMAIS (parados) — desenho: src/Elements/Fauna/ e src/Elements/Atlas/ · números: RabbitTuning.tres, BoarTuning.tres, plains_faisao.json, plains_vibora.json, plains_tartaruga.json, plains_gafanhoto.json", new Vector2(o.X + 240, y - 40));
+        Title("ANIMAIS (parados) — desenho: src/Elements/Fauna/ (os do Atlas também) · números: RabbitTuning.tres, BoarTuning.tres, plains_faisao.json, plains_vibora.json, plains_tartaruga.json, plains_gafanhoto.json", new Vector2(o.X + 240, y - 40));
         var kinds = typeof(Rabbit).Assembly.GetTypes()
             .Where(t => !t.IsAbstract && (typeof(Rabbit).IsAssignableFrom(t) || typeof(Boar).IsAssignableFrom(t)) && t.GetConstructor(System.Type.EmptyTypes) != null)
             .OrderBy(t => typeof(Boar).IsAssignableFrom(t) ? 1 : 0).ThenBy(t => t == typeof(Rabbit) || t == typeof(Boar) ? 0 : 1).ThenBy(t => t.Name).ToList();
