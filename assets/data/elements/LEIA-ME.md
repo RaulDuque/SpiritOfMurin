@@ -9,7 +9,7 @@ Cada `.json` desta pasta (e das subpastas) é um elemento: uma árvore, uma roch
 | `so_teste` | `true` = só no **mapa de testes** (e na Inspeção): o gerador do mundo nunca o põe. Bom para experimentar um desenho novo antes de liberá-lo; para liberar, apague a chave e dê `habitats` |
 | `family` | `arvore`, `rocha`, `bambu` ou `arbusto` (decide o comportamento compartilhado) |
 | `art` | qual desenho usar (`pinheiro`, `rocha`, `bambu`, `arbusto`…: classe `<Nome>Art` em `src/Elements/`) |
-| `habitats` | onde o gerador põe este elemento e com que peso dentro da família: `grass` (relva), `bank` (margem), `bushes` (arbustos), `mud` (lamaçal), `orvalho` (as árvores e arbustos do Bosque do Orvalho, T08e), `encosta` (os pinheiros e as pedras da Encosta Cinzenta, T08f) |
+| `habitats` | onde o gerador põe este elemento e com que peso dentro da família: `grass` (relva), `bank` (margem), `bushes` (arbustos), `mud` (lamaçal), `orvalho` (as árvores e arbustos do Bosque do Orvalho, T08e), `encosta` (os pinheiros e as pedras da Encosta Cinzenta, T08f); **reservados para mais adiante:** `caverna`, `dungeon`, `tumulo` (túmulos de cultivadores, T10–T12): nenhum lugar do mundo usa ainda, então um elemento só com eles não aparece na Planície (as jazidas grandes) |
 | `base_half_width`, `base_height` | a base que colide enquanto está em pé (px); 0 = não colide |
 | `depleted_half_width`, `depleted_height` | a base depois de esgotado (toco); 0 = não colide |
 | `toughness` | quantos golpes de força 1 ele aguenta; 0 = decorativo |
@@ -22,3 +22,17 @@ Cada `.json` desta pasta (e das subpastas) é um elemento: uma árvore, uma roch
 | `contact_radius` | arbustos: distância (px) em que um corpo passando dobra as folhas |
 | `veined` | rochas: `true` mostra o veio e pode ser minerada |
 | `look` | números e cores livres que a arte lê (cada arte documenta os seus) |
+
+## Minérios (jazidas em 3 tamanhos, 2026-11-30)
+
+A pasta `minerios/` traz o pacote "Minerais de Cultivo" do criador: 12 materiais (ferro, quartzo, cobre, estanho, carvão,
+prata, ouro, jade, obsidiana, mithril, carmesim, pedra espiritual), cada um em **pequena** (`_pequena`), **média** (o
+ferro e o quartzo mantêm os ids antigos `rocha_ferro` e `rocha_quartzo`) e **grande** (`_grande`).
+- **Na Planície:** pequenas (mais comuns) e médias. A raridade é o peso em `habitats`: os raros (mithril, carmesim, pedra
+  espiritual) têm pesos baixos e ficam na encosta ou no bosque.
+- **As grandes:** só em `caverna`, `dungeon` e `tumulo`, que ainda não existem. Por isso hoje elas só aparecem no Mapa de
+  testes e na Inspeção.
+- **Desenho:** `src/Elements/Minerios/<material>/Veio<Material><Tamanho>Art.cs`, cada um com a malha de pixels e a paleta.
+  O desenho comum (linhas, brilho, rachaduras, impacto e desmoronamento) fica em `src/Elements/Minerios/JazidaArt.cs`.
+- **Materiais no inventário:** `assets/data/plains/plains_items.json` (`minerio_*`, `carvao`, `jade_bruta`, `obsidiana`,
+  `pedra_espiritual`, `fragmento_espiritual`).

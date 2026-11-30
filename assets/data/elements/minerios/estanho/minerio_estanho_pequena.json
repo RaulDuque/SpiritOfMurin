@@ -1,0 +1,39 @@
+{
+  "id": "minerio_estanho_pequena",
+  "name": "Nó de Junco",
+  "family": "rocha",
+  "art": "veio_estanho_pequena",
+  "habitats": {
+    "bank": 0.5,
+    "mud": 0.4,
+    "grass": 0.3
+  },
+  "base_half_width": 4,
+  "base_height": 4,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 4,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "Precisa de uma picareta para abrir esta pedra.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "minerio_estanho",
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "bonus": [],
+  "xp": 2,
+  "look": {
+    "vein": "#b9c8af"
+  }
+}

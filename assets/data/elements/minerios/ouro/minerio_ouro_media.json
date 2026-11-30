@@ -1,0 +1,38 @@
+{
+  "id": "minerio_ouro_media",
+  "name": "Espiral Auspiciosa",
+  "family": "rocha",
+  "art": "veio_ouro_media",
+  "habitats": {
+    "bank": 0.2,
+    "encosta": 0.2
+  },
+  "base_half_width": 12,
+  "base_height": 5,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 10,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "Precisa de uma picareta para quebrar o veio dourado.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "minerio_ouro",
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "bonus": [],
+  "xp": 8,
+  "look": {
+    "vein": "#fac353"
+  }
+}

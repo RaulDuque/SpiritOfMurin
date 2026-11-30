@@ -1,0 +1,47 @@
+{
+  "id": "minerio_pedra_espiritual_grande",
+  "name": "Dantian Aberto",
+  "family": "rocha",
+  "art": "veio_pedra_espiritual_grande",
+  "habitats": {
+    "caverna": 0.12,
+    "dungeon": 0.12,
+    "tumulo": 0.12
+  },
+  "base_half_width": 16,
+  "base_height": 15,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 17,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "O núcleo de Qi cristalizado exige uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "fragmento_espiritual",
+      "min": 3,
+      "max": 4
+    },
+    {
+      "item": "pedra_espiritual",
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "bonus": [
+    {
+      "item": "pedra_espiritual",
+      "chance": 0.25,
+      "per_sor": 0.04,
+      "cap": 0.65,
+      "count": 1
+    }
+  ],
+  "xp": 15,
+  "look": {
+    "vein": "#50d8bc"
+  }
+}

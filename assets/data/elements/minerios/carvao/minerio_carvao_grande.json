@@ -1,0 +1,47 @@
+{
+  "id": "minerio_carvao_grande",
+  "name": "Boca da Fornalha",
+  "family": "rocha",
+  "art": "veio_carvao_grande",
+  "habitats": {
+    "caverna": 0.45,
+    "dungeon": 0.45,
+    "tumulo": 0.45
+  },
+  "base_half_width": 21,
+  "base_height": 11,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 8,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "O veio de carvão exige uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "carvao",
+      "min": 4,
+      "max": 6
+    }
+  ],
+  "bonus": [
+    {
+      "item": "carvao",
+      "chance": 0.2,
+      "per_sor": 0.04,
+      "cap": 0.6,
+      "count": 1
+    }
+  ],
+  "xp": 6,
+  "look": {
+    "vein": "#ec7850"
+  }
+}

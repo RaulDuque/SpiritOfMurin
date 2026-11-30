@@ -1,0 +1,37 @@
+{
+  "id": "minerio_carmesim_pequena",
+  "name": "Presa Rubra",
+  "family": "rocha",
+  "art": "veio_carmesim_pequena",
+  "habitats": {
+    "encosta": 0.15
+  },
+  "base_half_width": 4,
+  "base_height": 4,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 11,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "O ferro-carmesim é denso demais: precisa de uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "minerio_carmesim",
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "bonus": [],
+  "xp": 8,
+  "look": {
+    "vein": "#e5415b"
+  }
+}

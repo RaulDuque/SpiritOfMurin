@@ -1,0 +1,47 @@
+{
+  "id": "minerio_mithril_grande",
+  "name": "Voo da Garça",
+  "family": "rocha",
+  "art": "veio_mithril_grande",
+  "habitats": {
+    "caverna": 0.1,
+    "dungeon": 0.1,
+    "tumulo": 0.1
+  },
+  "base_half_width": 14,
+  "base_height": 12,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 20,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "O veio puro de prata-celeste exige uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 2,
+      "max": 3
+    },
+    {
+      "item": "minerio_mithril",
+      "min": 3,
+      "max": 4
+    }
+  ],
+  "bonus": [
+    {
+      "item": "minerio_mithril",
+      "chance": 0.12,
+      "per_sor": 0.03,
+      "cap": 0.45,
+      "count": 1
+    }
+  ],
+  "xp": 16,
+  "look": {
+    "vein": "#a5dfdf"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "minerio_quartzo_grande",
+  "name": "Flor do Lago Imóvel",
+  "family": "rocha",
+  "art": "veio_quartzo_grande",
+  "habitats": {
+    "caverna": 0.18,
+    "dungeon": 0.18,
+    "tumulo": 0.18
+  },
+  "base_half_width": 24,
+  "base_height": 16,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 8,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "O bloco de quartzo é maciço demais: precisa de uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 3,
+      "max": 5
+    },
+    {
+      "item": "quartzo",
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "bonus": [
+    {
+      "item": "quartzo",
+      "chance": 0.25,
+      "per_sor": 0.05,
+      "cap": 0.85,
+      "count": 1
+    }
+  ],
+  "xp": 6,
+  "look": {
+    "vein": "#d0efe5"
+  }
+}

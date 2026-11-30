@@ -1,0 +1,44 @@
+{
+  "id": "rocha_quartzo",
+  "name": "Lótus Entreaberta",
+  "family": "rocha",
+  "art": "veio_quartzo_media",
+  "habitats": {
+    "encosta": 0.105,
+    "grass": 0.35,
+    "bank": 0.42,
+    "bushes": 0.28,
+    "mud": 0.21
+  },
+  "base_half_width": 13,
+  "base_height": 10,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 5,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "A rocha é dura demais para isso: precisa de uma picareta.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 2,
+      "max": 3
+    }
+  ],
+  "bonus": [
+    {
+      "item": "quartzo",
+      "chance": 0.12,
+      "per_sor": 0.04,
+      "cap": 0.6,
+      "count": 1
+    }
+  ],
+  "xp": 3,
+  "look": {
+    "vein": "#d0efe5"
+  }
+}

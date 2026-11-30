@@ -1,0 +1,39 @@
+{
+  "id": "minerio_cobre_media",
+  "name": "Raiz Bifurcada",
+  "family": "rocha",
+  "art": "veio_cobre_media",
+  "habitats": {
+    "encosta": 0.35,
+    "grass": 0.4,
+    "bank": 0.3
+  },
+  "base_half_width": 13,
+  "base_height": 12,
+  "depleted_half_width": 0,
+  "depleted_height": 0,
+  "toughness": 6,
+  "tools": [
+    "picareta"
+  ],
+  "refusal": "Precisa de uma picareta para extrair o cobre.",
+  "leaves": "cascalho",
+  "veined": true,
+  "drops": [
+    {
+      "item": "pedra_bruta",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "minerio_cobre",
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "bonus": [],
+  "xp": 4,
+  "look": {
+    "vein": "#4aac8f"
+  }
+}

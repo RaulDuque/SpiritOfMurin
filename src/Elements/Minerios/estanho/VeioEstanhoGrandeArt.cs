@@ -1,0 +1,52 @@
+namespace SpiritOfMurin.Elements;
+
+/// <summary>Bosque Oco · Estanho do Bambu Oco.</summary>
+public sealed class VeioEstanhoGrandeArt : JazidaArt
+{
+    public VeioEstanhoGrandeArt() : base(
+        new string[] { "#191c27", "#283f42", "#495958", "#677e77", "#98a693", "#698a81", "#b9c8af", "#e1e5c9" },
+        ".....................................aaaaaa...",
+        "....................................agggggga..",
+        "...................................agggggggga.",
+        "..................................agggbbbbggga",
+        "..................................agbbbbbbbbga",
+        "....................aaaaaaa........aggbbbbgga.",
+        "..................aagggggggaa......aaggggggaa.",
+        ".................agggbbbbbbgga.....agaaaaaaca.",
+        "................aggbbbbbbbbbbga....aggcccccca.",
+        "................aggbbbbbbbbbbga....aggcccccca.",
+        ".....aaaaa.......agggbbbbbbgga.....aggcccccca.",
+        "...aagggggaa......aagggggggaaa.....aggcccccca.",
+        "..agggbbbbgga.....agaaaaaaacca....acggcccccca.",
+        ".aggbbbbbbbbga....aggcccccccca....aggcccccca..",
+        ".aggggbbbbggga...acgghhhhhhhea....aggchhhhhe..",
+        "..aggggggggga..hhhhhhceeeeeeea...hhhhheeeeee..",
+        "..aaagggggaaa..eeeeeeeeeeeeeea...eeeeeeeeeee..",
+        "..acgaaaaacca..eeeeeeecccccca....eeeeeecccca..",
+        "..acggccccca...e.aggcccccccca....eaggcccccca..",
+        "..aggcccccca.....aggcccccccca.....aggcccccca..",
+        ".acggcccccca.....aggcccccccca.....aggcccccca..",
+        ".acggcccccca.....aggcccccccca.....aggcccccca..",
+        ".acggcccccca.....aggcccccccca.....aggcccccca..",
+        ".acggcccccca.....aggcccccccca.....aggcccccca..",
+        ".acgghhhhhce....acggchhhhhhhe.....aggchhhhhe..",
+        "hhhhheeeeeee...hhhhhheeeeeeee....hhhhheeeeee..",
+        "eeeeeeeeeeee...eeeeeeeeeeeeee....eeeeeeeeeee..",
+        "eacggcccccca...eacggcccccccca....eaggcccccca..",
+        ".aggcccccca.....acggcccccccca....acggcccccca..",
+        ".aggcccccca.....acggcccccccca....aggcccccca...",
+        ".aggcccccca.....acggcccccccca....aggcccccca...",
+        ".aggcccccca.....acggcccccccca....aggcccccca...",
+        ".aggcccccca.....aggcccccccca..aaaaggcccccca...",
+        ".aggchhhhhae....aggcchhhhhhhaaeecaagcchhhhhe..",
+        "hhhhheeeeaaa...hhhhaaaeeeeaaeedddddddheeeeee..",
+        "eeeeeeeaaeecaa.aaaaeecaaaacedddddddccaeeeeee..",
+        "ecggcaaeeddddaaceeeddddddacddddddcccccaaaaa...",
+        "aggcacedddddaceeddddddddaddccccccccccccca.....",
+        "aggaddcccccaccdddddddddcacccccccccccccca......",
+        "agaaccccccacddcccccccccaaccccccccccccca.......",
+        "aggcaacccaaccccccccccccccaaccccccaaaaa........",
+        "aggaaaaaaaaaaacccccccccaaaaaaaaaa.............",
+        "..............aaaaaaaaa......................."
+    ) { }
+}
