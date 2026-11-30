@@ -67,9 +67,11 @@ public partial class ChunkGround : Node2D
                 R(X + h % 22, Y + (h >> 5) % 28, 8, 1, ford ? WaterHi : Water2);
                 R(X + (h >> 10) % 24, Y + (h >> 15) % 28, 5, 1, WaterHi);
                 if (ford) for (int i = 0; i < 3; i++) { uint g = PlainsGenerator.Hash(Gen.Seed, tx * 3 + i, ty, 901); R(X + g % 26, Y + (g >> 8) % 26, 5, 3, Stone); }
-                // bank edge: a lighter line where the water meets land
+                // bank edge: a lighter line where the water meets land (T09: on all four sides, for the lakes' round shores)
                 if (!IsWater(tx - 1, ty)) R(X, Y, 2, ts, Sand2);
                 if (!IsWater(tx + 1, ty)) R(X + ts - 2, Y, 2, ts, Sand2);
+                if (!IsWater(tx, ty - 1)) R(X, Y, ts, 2, Sand2);
+                if (!IsWater(tx, ty + 1)) R(X, Y + ts - 2, ts, 2, Sand2);
                 return;
             }
             case TileKind.Bank:
@@ -136,6 +138,42 @@ public partial class ChunkGround : Node2D
                     if (dx != 0) py = Y + i; else px = X + i;
                     R(px, py, dx != 0 ? 1 : 2, dx != 0 ? 2 : 1, col);
                     FringePixels++;
+                }
+        }
+        Corners(k, tx, ty, X, Y, ts);
+    }
+
+    /// <summary>Corner pixels drawn so far (checks: the diagonal shores and borders are cut, not square).</summary>
+    public int CornerPixels { get; private set; }
+
+    /// <summary>
+    /// T09: the diagonal borders. Where the two neighbours around a corner are both of a higher rank (a bank seen from the
+    /// water on a diagonal shore, grass meeting mud on a slant), their ground fills that corner as a dithered triangle, so the
+    /// staircase of square tiles reads as a slanted line. Where only the diagonal neighbour is higher, a small rounded nub
+    /// keeps the corner from pinching. Read through the generator, so it matches across chunk borders.
+    /// </summary>
+    private void Corners(TileKind k, int tx, int ty, float X, float Y, int ts)
+    {
+        int rk = Rank(k);
+        foreach (var (dx, dy) in new (int, int)[] { (-1, -1), (1, -1), (-1, 1), (1, 1) })
+        {
+            var hx = Gen.TileAt(tx + dx, ty);
+            var vy = Gen.TileAt(tx, ty + dy);
+            var dg = Gen.TileAt(tx + dx, ty + dy);
+            int size;
+            TileKind over;
+            if (Rank(hx) > rk && Rank(vy) > rk) { size = 14; over = Rank(hx) <= Rank(vy) ? hx : vy; }
+            else if (Rank(dg) > rk && Rank(hx) <= rk && Rank(vy) <= rk) { size = 4; over = dg; }
+            else continue;
+            var col = BaseOf(over);
+            for (int j = 0; j < size; j++)
+                for (int i = 0; i < size - j; i++)
+                {
+                    // the triangle's edge is dithered by the seed, like the straight fringes
+                    if (i + j >= size - 2 && (PlainsGenerator.Hash(Gen.Seed, tx * 13 + i, ty * 7 + j, 961) & 1) == 0) continue;
+                    float px = dx < 0 ? X + i : X + ts - 1 - i, py = dy < 0 ? Y + j : Y + ts - 1 - j;
+                    R(px, py, 1, 1, col);
+                    CornerPixels++;
                 }
         }
     }
