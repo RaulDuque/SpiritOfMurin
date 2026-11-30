@@ -59,6 +59,24 @@ para o Painel quando você pedir: `T09-agua`, `T09-lagos`, `T09-clima`)
 - **Minérios** (separado da aprovação da fauna, como acima): nada mudou neles nesta entrega. A comparação com o pacote
   está no relatório.
 
+**T08h — patos no lago** ([relatório](../relatorios/2026-11-30-t08h-patos.md); grupo novo para o Painel quando você pedir:
+`T08h`; nada disto foi observado em jogo)
+- [ ] [auto] Um bando de 3 a 6 patos por lago com bando (80%, pela semente e pelo id do lago), sempre um no lago do Mapa de
+  testes. O mesmo bando, o mesmo tamanho e o mesmo raro ao voltar, meditar e continuar.
+- [ ] [auto] Só o pato mais perto ergue a cabeça a `hear_walk`; com Shift ninguém reage até `hear_sneak`; o alarme a
+  `alarm_*`; a reação em ordem de distância (`react_stagger`).
+- [ ] [auto] O caminho pela margem até a entrada rasa e pela água até o fundo segue a enseada e cruza a borda de um bloco;
+  nenhum pato anda no fundo (nada) nem sai do lago e da margem.
+- [ ] [auto] Submerso: fora do foco e sem golpes (`CanBeHit` falso), trilha de bolhas; ao subir, volta ao foco. Sem ondinha
+  submerso ou no ar; uma ondinha por passada no raso.
+- [ ] [auto] Insistir `insist_seconds` ou um golpe → decolam; o bando aparece no lago mais perto e volta à casa na manhã
+  seguinte; `ducks_away` gravado e mantido ao continuar; jornada antiga sem bando fora.
+- [ ] [auto] Carcaça com Penas de Faisão (Penas de Jade no raro) e Carne de Ave; abatidos e partes recolhidas preservados;
+  página do Pato-de-Jade e XP uma vez; o pulso de Ki aponta o Jade.
+- [ ] [olho] No tamanho do jogo, o instante em que ele ergue a cabeça se vê. Em terra as patas, no raso os respingos, nadando
+  o peito na linha d'água e a esteira, o mergulho e as bolhas ([prancha](../relatorios/2026-11-30-t08h-prancha-patos.html)).
+- [ ] [olho] Inspeção F → `−`: as poses do comum e do Jade; os números gravam no `plains_pato.json`.
+
 ## Verificado em 2026-11-30
 
 Tudo o que estava nesta lista antes destas duas entregas foi verificado em 2026-11-30. O relatório está em

@@ -1,8 +1,8 @@
 # Próximos prompts (prontos para mandar)
 
-*Escrito em 2026-11-30, no fim da T09. A ordem vem de [README](README.md) → "Ordem das próximas entregas":*
-1. **T08h (patos)**: liberada pela T09;
-2. **T10 (escavação, pá, prospecção)**;
+*Escrito em 2026-11-30, no fim da T09; atualizado no fim da T08h. A ordem vem de [README](README.md) → "Ordem das próximas entregas":*
+1. ~~**T08h (patos)**~~: feita em 2026-11-30;
+2. **T10 (pá, escavação e prospecção)**: a próxima;
 3. **T11 (primeira caverna com fauna e jazidas grandes)**;
 4. **T12 (dungeon com tesouro, materiais, técnicas e armadilhas)**.
 
@@ -26,33 +26,17 @@
 
 ---
 
-## T08h — Patos no lago
+## T08h — Patos no lago ✓
 
-```text
-Tarefa T08h do SpiritOfMurin — Patos no lago (a T09 liberou: os lagos, a água e a consulta de profundidade existem).
-
-Leia GUIA.md, CLAUDE.md, user-docs/tasks/README.md, user-docs/tasks/T08-fauna-expandida-chefes.md (ficha "Patos"), design/gdd/clima-e-agua.md (§3.1 profundidade, §3.6 lagos), design/gdd/fauna-faisao.md (ave no chão que entra no foco) e o relatório user-docs/relatorios/2026-11-30-t09-clima-e-agua.md. Use as regras comuns de user-docs/tasks/proximos-prompts.md.
-
-Use o que a T09 deixou, sem duplicar:
-- Profundidade: PlainsGenerator.DepthAt(tx, ty) / DepthAtPixel(p) / DepthOf(TileKind) → WaterDepth {Land, Bank, Shallow, Deep}; no jogo, PlainsGame.DepthUnder(p) (blocos em cache). Arquivo: src/Plains/PlainsGenerator.Lakes.cs.
-- Lagos: PlainsGenerator.LakeAt(tx, ty) (o lago da água ou da margem, ou null), IsLake, LakesNear(tile, raioEmLadrilhos), LakeOfCell(cell); a classe Lake (Id "lago@cx,cy", Centre e Radius em ladrilhos, CentrePixel(ts), DepthAt, InsideBy, EdgeAt, ShallowAt, ReedAt, ViewAt).
-- Entradas para os patos: Lake.BankTiles() (margem onde se pode andar, em volta do lago), Lake.ShallowEntry(deOnde) (o ladrilho raso onde se entra na água vindo de um ponto), Lake.CanDive(tx, ty) (fundo a dive_margin da faixa rasa: onde mergulhar). Dados: assets/data/plains/plains_worldgen.json → lakes (dive_margin, inlets, reed_patches).
-- Água: ondinhas e respingos (Ripples.Add(pos, tamanho), Ripples.Splash(pos, direção, n)); os bichos que andam no raso já fazem ondinhas sozinhos (PlainsGame.UpdateWaders) — confira que o pato entra nessa regra; a água funda barra os terrestres pela WaterLayer: o pato precisa de uma máscara sem ela para nadar.
-- Vegetação: os juncos da margem (GrassSway, Reed) já se abrem com VegetationTouch.Bodies; o pato entra como corpo pequeno (vegetation.rabbit_radius).
-- Clima: PlainsGame.WeatherNow (chuva, tempestade) e FaunaWeather para a reação na chuva, se fizer sentido.
-- Mapa de testes: há um lago fixo a oeste do quadrado (PlainsGame.TestLakeCentre, Gen.PinLake): ponha ali o bando de vitrine.
-
-Comportamento pedido: um pequeno grupo (3–6) na margem de um lago, de dia; um percebe você (sentinela, como o faisão), o grupo anda gingando para a água (BankTiles → ShallowEntry), nada (Shallow → Deep) e, se você insistir ou entrar na água, mergulha onde CanDive e reaparece longe, ou decola com respingos. Nunca andam no fundo (nadam), nunca aparecem fora do lago e da margem. Gerador: um bando por lago (sorteio pela semente e pelo id do lago), gravado como os outros grupos (IRoamingGroup se precisar acompanhar o bando entre blocos).
-
-Decisões a perguntar, uma por vez, com recomendação: materiais do pato (Penas, Carne de Ave, e algo próprio?), a variante rara (qual e quanto), se voam para outro lago ou voltam ao mesmo. Desenho com prancha HTML antes da aprovação; desenho em src/Elements/Fauna/PatoArt.cs, dados em assets/data/plains/plains_pato.json, prévia na Inspeção (F → próxima tecla livre).
-```
+*Executada em 2026-11-30 ([relatório](../relatorios/2026-11-30-t08h-patos.md)); o pedido usado está em
+`user-docs/relatorios/prompts/27-t08h-patos.md`.*
 
 ---
 
-## T10 — Escavação, pá e prospecção
+## T10 — Pá, escavação e prospecção
 
 ```text
-Tarefa T10 do SpiritOfMurin — Escavação, pá e prospecção (as regras comuns de cavernas e dungeons).
+Tarefa T10 do SpiritOfMurin — Pá, escavação e prospecção (as regras comuns de cavernas e dungeons).
 
 Leia GUIA.md, CLAUDE.md, user-docs/tasks/README.md e user-docs/tasks/T10-escavacao-cavernas-dungeons.md. Leia também docs/elementos/PADRAO.md, design/gdd/clima-e-agua.md (lagos e profundidade: a pá não cava na água) e o relatório dos minérios (user-docs/relatorios/2026-11-30-t09-clima-e-agua.md → "Minérios"). Use as regras comuns de user-docs/tasks/proximos-prompts.md.
 
@@ -60,7 +44,9 @@ Implemente o que a T10 pede como base comum:
 - A pá: ferramenta nova (item, desenho, dados), que cava solo mole (relva, lamaçal, margem) e nunca água (WaterDepth.Shallow/Deep) nem rocha. Picareta continua para rocha exposta.
 - Prospecção: sinais no chão (terra remexida, brilho, pedrinhas de cor) que o Rastreamento ou a Erboristeria leem; cavar acha materiais por habitat (dados).
 - Estado persistente: o buraco cavado fica (WorldState, como Worked), uma jornada antiga carrega igual.
+- Aproveite os 12 minérios já integrados (pacote Minerais de Cultivo, assets/data/elements/minerios/<material>/, desenhos em src/Elements/Minerios/<material>/Veio*Art.cs, materiais em plains_items.json: minerio_cobre, minerio_estanho, carvao, minerio_prata, minerio_ouro, jade_bruta, obsidiana, minerio_mithril, fragmento_espiritual, pedra_espiritual, minerio_carmesim, mais ferro e quartzo): a prospecção aponta veios pequenos e médios enterrados (a pá os expõe, a picareta os minera), sem mudar os ids publicados (rocha_ferro e rocha_quartzo continuam as médias).
 - O modelo de lugar subterrâneo (caverna/dungeon/tumulo): o tipo de cena, a entrada e a saída no mesmo ponto da superfície, o save por lugar. As jazidas grandes (assets/data/elements/minerios/*/minerio_*_grande.json, habitats caverna/dungeon/tumulo) passam a ter onde nascer.
+- Não cave lagos nem a margem de um lago com bando de patos (T08h): a pá respeita PlainsGenerator.DepthAt e LakeAt.
 - Os quatro materiais do pacote antigo (ametista, chumbo, cinábrio, zinco, em user-docs/assets/mundo/minerios/Jazidas-Murim/02-Dez-Novos) continuam decisão do criador: pergunte antes de usá-los.
 
 Decisões a perguntar: onde a pá aparece (fabricação? achada?), se cavar gasta Vigor, o que a prospecção mostra no mapa.
