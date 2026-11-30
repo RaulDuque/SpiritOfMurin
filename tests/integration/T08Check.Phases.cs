@@ -150,7 +150,7 @@ public partial class T08Check
         var s = DeerSettings.Current;
         var gen = new PlainsGenerator(_seed, PlainsGenSettings.Load()); var grove = gen.PlaceGrove(null);
         var expect = _seed == 20261126 ? (new Vector2I(-4, 22), (3, 6, 3)) : _seed == 777 ? (new Vector2I(17, 14), (2, 6, 4)) : (Vector2I.Zero, (0, 0, 0));
-        Check("the grove's place for the seed", grove == expect.Item1 || expect.Item1 == Vector2I.Zero, grove.ToString());
+        Check("the grove's place for the seed", grove == expect.Item1 || expect.Item1 == Vector2I.Zero, grove?.ToString() ?? "-");
         if (grove is not { } c) return;
         string herdId = $"deerherd@{c.X},{c.Y}";
         Check("the ancient tree at the entrance, the herd in the pasture", gen.FeaturesAt(gen.GroveEntrance.X, gen.GroveEntrance.Y).Any(f => f.Kind == FeatureKind.AncientTree) && gen.FeaturesAt(c.X, c.Y).Any(f => f.Kind == FeatureKind.DeerHerd));
@@ -231,7 +231,7 @@ public partial class T08Check
         var s = WolfSettings.Current;
         var gen = new PlainsGenerator(_seed, PlainsGenSettings.Load()); gen.PlaceGrove(null); var den = gen.PlaceWolfDen(null);
         var expect = _seed == 20261126 ? (new Vector2I(-18, -24), 8, 3) : _seed == 777 ? (new Vector2I(-26, -15), 7, 5) : (Vector2I.Zero, 0, 0);
-        Check("the wolves' slope for the seed", expect.Item2 == 0 || den == expect.Item1, den.ToString());
+        Check("the wolves' slope for the seed", expect.Item2 == 0 || den == expect.Item1, den?.ToString() ?? "-");
         if (den is not { } d) return;
         string packId = $"wolfpack@{d.X},{d.Y}";
         int bones = 0, claws = 0, tracks = 0;
