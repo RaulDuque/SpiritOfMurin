@@ -37,6 +37,8 @@ public sealed class Lake
     public float InletExtra { get; init; }
     /// <summary>How far inside the deep water a diver needs to be (tiles) to go under.</summary>
     public float DiveMargin { get; init; }
+    /// <summary>True for the test map's fixed lake (<see cref="PlainsGenerator.PinLake"/>): it always has its duck flock (T08h).</summary>
+    public bool Pinned { get; init; }
     internal float A1, A2, A3, P1, P2, P3;
     internal float[] Inlets = Array.Empty<float>();
     internal float[] Reeds = Array.Empty<float>();
@@ -196,6 +198,16 @@ public sealed partial class PlainsGenerator
         }
     }
 
+    /// <summary>A lake by its id (<c>lago@cx,cy</c>, the cell of lakes), or null (T08h: where a migrated flock went).</summary>
+    public Lake? LakeById(string id)
+    {
+        if (!id.StartsWith("lago@")) return null;
+        var parts = id["lago@".Length..].Split(',');
+        if (parts.Length != 2 || !int.TryParse(parts[0], out int cx) || !int.TryParse(parts[1], out int cy)) return null;
+        var l = LakeOfCell(new Vector2I(cx, cy));
+        return l != null && l.Id == id ? l : null;
+    }
+
     /// <summary>The lake whose water or bank holds a tile, or null.</summary>
     public Lake? LakeAt(int tx, int ty)
     {
@@ -301,7 +313,7 @@ public sealed partial class PlainsGenerator
         {
             Id = $"lago@{cell.X},{cell.Y}", Centre = centre, Radius = radius, Shallow = s.ShallowBand, Bank = s.BankWidth, InletExtra = s.InletExtra, DiveMargin = s.DiveMargin,
             A1 = wob * 0.8f, A2 = wob * 0.4f, A3 = wob * 0.2f, P1 = 0.7f, P2 = 2.1f, P3 = 4.0f,
-            Inlets = new[] { 0.3f, -2.4f }, Reeds = new[] { 1.6f, -0.9f, 2.9f }, View = -Mathf.Pi / 2,
+            Inlets = new[] { 0.3f, -2.4f }, Reeds = new[] { 1.6f, -0.9f, 2.9f }, View = -Mathf.Pi / 2, Pinned = true,
         };
         lock (_lakeLock) { _pinned[cell] = lake; _lakes.Clear(); }
         return lake;
