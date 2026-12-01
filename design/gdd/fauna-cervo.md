@@ -47,7 +47,8 @@ acertar na recuperação."
   - o chão tem uma **relva mais verde e fria**;
   - no meio fica a **clareira de pastagem** (`pasture_radius` 3,2), sem árvores.
 - **Árvores do anel:** usam as árvores aprovadas com a chave `habitats.orvalho` (Salgueiro do Arco Verde, da Nascente, do
-  Remanso, da Lua Rosa, Pinheiro do Vento Leste e dos Dois Cumes). Nunca ficam a menos de `tree_spacing` (2,6) ladrilhos
+  Remanso, da Lua Rosa, Pinheiro do Vento Leste e, desde 2026-12-01, os Pinheiros do Cume Baixo e do Cume Alto, as duas
+  árvores do antigo Dois Cumes separadas). Nunca ficam a menos de `tree_spacing` (2,6) ladrilhos
   uma da outra, o que deixa espaço entre as copas para ver os filhotes. Há também alguns arbustos e pedras soltas. Todos
   são elementos normais: dá para cortar e quebrar.
 - **Ao entrar:** o nome "Bosque do Orvalho" aparece uma vez, com uma dica, e fica uma pista no mapa.

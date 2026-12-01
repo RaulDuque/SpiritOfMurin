@@ -31,6 +31,13 @@ internal sealed class BosqueCamada
         }
         Faixas = faixas.ToArray();
     }
+
+    // a copy moved dx px to the side (one tree taken out of a drawing with two, centred on its own foot)
+    internal BosqueCamada(BosqueCamada fonte, int dx)
+    {
+        Movimento = fonte.Movimento; Altura = fonte.Altura; Topo = fonte.Topo;
+        Faixas = System.Array.ConvertAll(fonte.Faixas, f => (f.X + dx, f.Y, f.Largura, f.Cor));
+    }
 }
 
 public abstract class ArvoreDoBosqueArt : ElementArt
@@ -59,7 +66,12 @@ public abstract class ArvoreDoBosqueArt : ElementArt
         int id = PrimeiraVariante + (escolha >= 1 && escolha <= 5 ? escolha - 1 : hv % 5);
         bool salgueiro = id < 5;
         int pe = -3;
-        int raio = p.State == ElementState.Depleted ? 8 : Raios[id] * 2 / 3;
+        // 2026-12-01: look.parte (1, 2…) draws only one of the trees of a drawing that has several trunks (the Dois Cumes)
+        var camadas = BosqueModelos.Todas[id];
+        int raioModelo = Raios[id], alturaModelo = Alturas[id];
+        int parte = (int)(def?.LookF("parte", 0) ?? 0);
+        if (parte > 0 && Parte(id, parte) is { } pt) { camadas = pt.Camadas; raioModelo = pt.Raio; alturaModelo = pt.Altura; }
+        int raio = p.State == ElementState.Depleted ? 8 : raioModelo * 2 / 3;
         Fill(c, -raio, pe - 2, raio * 2, 4, Shadow);
         if (p.State == ElementState.Depleted || p.State == ElementState.Falling)
         {
@@ -84,7 +96,7 @@ public abstract class ArvoreDoBosqueArt : ElementArt
         int extra = salgueiro ? 0 : Mathf.Clamp((int)((hv % 5) * (def?.LookF("trunk_extra", 0) ?? 0) / 4), 0, 8);
         float inclinacao = salgueiro ? 0 : (hv / 7 % 3 - 1) * (def?.LookF("lean", 0) ?? 0);
         float comprimento = salgueiro ? Mathf.Clamp((def?.LookF("strand_length", 18) ?? 18) / 18f, 0.5f, 1.6f) : 1;
-        BosqueDesenho.Desenhar(c, BosqueModelos.Todas[id], pal, escuro, mid, claro, extra, comprimento, Alturas[id], inclinacao, pe, hv, p.Time, p.Wind,
+        BosqueDesenho.Desenhar(c, camadas, pal, escuro, mid, claro, extra, comprimento, alturaModelo, inclinacao, pe, hv, p.Time, p.Wind,
             def?.LookF("sway", BosqueDesenho.BalancoPadrao) ?? BosqueDesenho.BalancoPadrao, def?.LookF("flutter", BosqueDesenho.TremorPadrao) ?? BosqueDesenho.TremorPadrao);
         if (caindo) { c.DrawSetTransform(Vector2.Zero); return; }
         int cortes = Mathf.Clamp(Mathf.CeilToInt(p.Progress * 4), 0, 4);
@@ -96,6 +108,42 @@ public abstract class ArvoreDoBosqueArt : ElementArt
         if (p.Flash > 0) Fill(c, -3, pe - 10, 6, 10, new Color(1, 1, 1, 0.5f * p.Flash));
     }
 
+    private static readonly Dictionary<(int Id, int Parte), (BosqueCamada[] Camadas, int Raio, int Altura)?> _partes = new();
+
+    /// <summary>
+    /// 2026-12-01: the trees of one drawing, one at a time. A drawing with several trunks (the Pinheiro dos Dois Cumes) is
+    /// split at each trunk layer (<c>Movimento = 0</c>): the trunk and the crowns drawn after it are one tree. The tree is
+    /// moved so its trunk stands on the element's foot; its shadow and its height come from its own size. Null when the
+    /// drawing has no such part (the whole drawing is used).
+    /// </summary>
+    internal static (BosqueCamada[] Camadas, int Raio, int Altura)? Parte(int id, int parte)
+    {
+        if (_partes.TryGetValue((id, parte), out var pronta)) return pronta;
+        (BosqueCamada[], int, int)? saida = null;
+        var grupos = new List<List<BosqueCamada>>();
+        foreach (var camada in BosqueModelos.Todas[id])
+        {
+            if (camada.Movimento == 0 || grupos.Count == 0) grupos.Add(new List<BosqueCamada>());
+            grupos[^1].Add(camada);
+        }
+        if (grupos.Count > 1 && parte >= 1 && parte <= grupos.Count && grupos[parte - 1][0].Movimento == 0)
+        {
+            var grupo = grupos[parte - 1];
+            var tronco = grupo[0];
+            // the trunk's middle a little above the roots (the roots spread to the sides)
+            int linha = tronco.Topo + Mathf.Max(0, tronco.Altura - 10);
+            int x0 = int.MaxValue, x1 = int.MinValue;
+            foreach (var f in tronco.Faixas) if (f.Y == linha) { x0 = Mathf.Min(x0, f.X); x1 = Mathf.Max(x1, f.X + f.Largura); }
+            int dx = x0 == int.MaxValue ? 0 : -Mathf.RoundToInt((x0 + x1) / 2f);
+            var camadas = grupo.ConvertAll(cm => new BosqueCamada(cm, dx)).ToArray();
+            int esq = int.MaxValue, dir = int.MinValue, topo = 0;
+            foreach (var cm in camadas)
+                foreach (var f in cm.Faixas) { esq = Mathf.Min(esq, f.X); dir = Mathf.Max(dir, f.X + f.Largura); topo = Mathf.Min(topo, f.Y); }
+            saida = (camadas, Mathf.Max(12, Mathf.RoundToInt((dir - esq) / 2f * 0.75f)), Mathf.Max(20, -topo));
+        }
+        _partes[(id, parte)] = saida;
+        return saida;
+    }
 
     private static void Toco(CanvasItem c, int pe, int id)
     {

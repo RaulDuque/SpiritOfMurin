@@ -3,6 +3,7 @@
   "name": "Pinheiro dos Dois Cumes",
   "family": "arvore",
   "art": "pinheiro_bosque",
+  "so_teste": true,
   "habitats": {
     "encosta": 0.3,
     "orvalho": 0.25,

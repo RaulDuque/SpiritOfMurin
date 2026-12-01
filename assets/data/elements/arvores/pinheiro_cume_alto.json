@@ -1,0 +1,46 @@
+{
+  "id": "pinheiro_cume_alto",
+  "name": "Pinheiro do Cume Alto",
+  "family": "arvore",
+  "art": "pinheiro_bosque",
+  "habitats": {
+    "encosta": 0.18,
+    "orvalho": 0.15,
+    "grass": 0.12,
+    "bushes": 0.072,
+    "bank": 0.06
+  },
+  "base_half_width": 6,
+  "base_height": 11,
+  "depleted_half_width": 4,
+  "depleted_height": 5,
+  "toughness": 6,
+  "tools": [
+    "machado"
+  ],
+  "refusal": "O tronco é grosso demais para isso: precisa de um machado.",
+  "leaves": "toco",
+  "drops": [
+    {
+      "item": "tora",
+      "min": 2,
+      "max": 3
+    }
+  ],
+  "bonus": [
+    {
+      "item": "resina",
+      "chance": 0.1,
+      "per_sor": 0.03,
+      "cap": 0.5,
+      "count": 1
+    }
+  ],
+  "xp": 3,
+  "look": {
+    "trunk_extra": 4,
+    "lean": 1,
+    "variante": 5,
+    "parte": 2
+  }
+}
