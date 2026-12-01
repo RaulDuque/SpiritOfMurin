@@ -84,31 +84,8 @@ public abstract class ArvoreDoBosqueArt : ElementArt
         int extra = salgueiro ? 0 : Mathf.Clamp((int)((hv % 5) * (def?.LookF("trunk_extra", 0) ?? 0) / 4), 0, 8);
         float inclinacao = salgueiro ? 0 : (hv / 7 % 3 - 1) * (def?.LookF("lean", 0) ?? 0);
         float comprimento = salgueiro ? Mathf.Clamp((def?.LookF("strand_length", 18) ?? 18) / 18f, 0.5f, 1.6f) : 1;
-        float vento = Mathf.Clamp(p.Wind, -1.5f, 2.5f);
-        int camada = 0;
-        foreach (var parte in BosqueModelos.Todas[id])
-        {
-            float impulso = Mathf.Sin(p.Time * 1.35f + hv % 37 + camada * 0.8f) * 0.85f + vento;
-            int anterior = int.MinValue, dx = 0, dy = 0, h = 1;
-            foreach (var faixa in parte.Faixas)
-            {
-                if (anterior != faixa.Y)
-                {
-                    anterior = faixa.Y;
-                    float t = (faixa.Y - parte.Topo) / (float)Mathf.Max(1, parte.Altura - 1);
-                    float altura = -faixa.Y / (float)Alturas[id];
-                    dx = Mathf.RoundToInt(inclinacao * altura + (parte.Movimento == 1 ? impulso * t * t * 2 : parte.Movimento == 2 ? impulso * altura : 0));
-                    int linha = Linha(faixa.Y, parte, extra, comprimento, Alturas[id]);
-                    int seguinte = Linha(faixa.Y + 1, parte, extra, comprimento, Alturas[id]);
-                    dy = pe + linha;
-                    h = seguinte - linha;
-                }
-                if (h <= 0) continue;
-                Color tinta = faixa.Cor switch { 5 => escuro, 6 => mid, 7 => claro, _ => pal[faixa.Cor] };
-                Fill(c, faixa.X + dx, dy, faixa.Largura, h, tinta);
-            }
-            camada++;
-        }
+        BosqueDesenho.Desenhar(c, BosqueModelos.Todas[id], pal, escuro, mid, claro, extra, comprimento, Alturas[id], inclinacao, pe, hv, p.Time, p.Wind,
+            def?.LookF("sway", BosqueDesenho.BalancoPadrao) ?? BosqueDesenho.BalancoPadrao, def?.LookF("flutter", BosqueDesenho.TremorPadrao) ?? BosqueDesenho.TremorPadrao);
         if (caindo) { c.DrawSetTransform(Vector2.Zero); return; }
         int cortes = Mathf.Clamp(Mathf.CeilToInt(p.Progress * 4), 0, 4);
         for (int i = 0; i < cortes; i++)
@@ -119,11 +96,6 @@ public abstract class ArvoreDoBosqueArt : ElementArt
         if (p.Flash > 0) Fill(c, -3, pe - 10, 6, 10, new Color(1, 1, 1, 0.5f * p.Flash));
     }
 
-    private static int Linha(int y, BosqueCamada parte, int extra, float comprimento, int altura)
-    {
-        int alongamento = parte.Movimento == 1 ? Mathf.RoundToInt(Mathf.Max(0, y - parte.Topo - parte.Altura / 2) * (comprimento - 1)) : 0;
-        return y + alongamento + Mathf.RoundToInt(y * extra / (float)altura);
-    }
 
     private static void Toco(CanvasItem c, int pe, int id)
     {
