@@ -1,0 +1,15 @@
+{
+  "_doc": {
+    "about": "T10 — os lugares subterrâneos (caverna, dungeon, túmulo) e suas bocas na superfície. Lido por src/World/Underground.cs. Como montar uma entrada e fazer o jogador voltar pela mesma boca: design/gdd/escavacao.md → \"Lugares subterrâneos\". A T11 cadastra aqui a primeira caverna; a T12, a dungeon.",
+    "places[].id": "id estável (chave do estado salvo por lugar em SaveData.places); nunca muda depois de publicado",
+    "places[].name": "nome mostrado ao jogador",
+    "places[].kind": "caverna, dungeon ou tumulo (as jazidas grandes desse habitat podem nascer lá dentro)",
+    "places[].scene": "a cena que o lugar abre (res://src/...tscn)",
+    "places[].tile": "o ladrilho da boca na superfície [tx, ty]; relativo à âncora quando anchor não é vazio",
+    "places[].anchor": "\"\" (tile absoluto) ou \"encosta\" (a partir da Encosta Cinzenta, que a jornada grava)",
+    "places[].exit": "a direção para onde o personagem olha ao sair [x, y]",
+    "places[].exit_distance": "a que distância (px) do centro da boca ele aparece ao sair",
+    "places[].leads_to": "outro lugar a que este leva (a passagem da caverna para a dungeon), ou vazio"
+  },
+  "places": []
+}
