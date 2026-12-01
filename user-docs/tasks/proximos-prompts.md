@@ -1,9 +1,9 @@
 # Próximos prompts (prontos para mandar)
 
-*Escrito em 2026-11-30, no fim da T09; atualizado no fim da T08h. A ordem vem de [README](README.md) → "Ordem das próximas entregas":*
+*Escrito em 2026-11-30, no fim da T09; atualizado no fim da T08h e da T10. A ordem vem de [README](README.md) → "Ordem das próximas entregas":*
 1. ~~**T08h (patos)**~~: feita em 2026-11-30;
-2. **T10 (pá, escavação e prospecção)**: a próxima;
-3. **T11 (primeira caverna com fauna e jazidas grandes)**;
+2. ~~**T10 (pá, escavação e prospecção)**~~: feita em 2026-11-30;
+3. **T11 (primeira caverna com fauna e jazidas grandes)**: a próxima;
 4. **T12 (dungeon com tesouro, materiais, técnicas e armadilhas)**.
 
 *A T08j (inimigo humano, elite e chefe) continua presa à T14.*
@@ -33,24 +33,10 @@
 
 ---
 
-## T10 — Pá, escavação e prospecção
+## T10 — Pá, escavação e prospecção ✓
 
-```text
-Tarefa T10 do SpiritOfMurin — Pá, escavação e prospecção (as regras comuns de cavernas e dungeons).
-
-Leia GUIA.md, CLAUDE.md, user-docs/tasks/README.md e user-docs/tasks/T10-escavacao-cavernas-dungeons.md. Leia também docs/elementos/PADRAO.md, design/gdd/clima-e-agua.md (lagos e profundidade: a pá não cava na água) e o relatório dos minérios (user-docs/relatorios/2026-11-30-t09-clima-e-agua.md → "Minérios"). Use as regras comuns de user-docs/tasks/proximos-prompts.md.
-
-Implemente o que a T10 pede como base comum:
-- A pá: ferramenta nova (item, desenho, dados), que cava solo mole (relva, lamaçal, margem) e nunca água (WaterDepth.Shallow/Deep) nem rocha. Picareta continua para rocha exposta.
-- Prospecção: sinais no chão (terra remexida, brilho, pedrinhas de cor) que o Rastreamento ou a Erboristeria leem; cavar acha materiais por habitat (dados).
-- Estado persistente: o buraco cavado fica (WorldState, como Worked), uma jornada antiga carrega igual.
-- Aproveite os 12 minérios já integrados (pacote Minerais de Cultivo, assets/data/elements/minerios/<material>/, desenhos em src/Elements/Minerios/<material>/Veio*Art.cs, materiais em plains_items.json: minerio_cobre, minerio_estanho, carvao, minerio_prata, minerio_ouro, jade_bruta, obsidiana, minerio_mithril, fragmento_espiritual, pedra_espiritual, minerio_carmesim, mais ferro e quartzo): a prospecção aponta veios pequenos e médios enterrados (a pá os expõe, a picareta os minera), sem mudar os ids publicados (rocha_ferro e rocha_quartzo continuam as médias).
-- O modelo de lugar subterrâneo (caverna/dungeon/tumulo): o tipo de cena, a entrada e a saída no mesmo ponto da superfície, o save por lugar. As jazidas grandes (assets/data/elements/minerios/*/minerio_*_grande.json, habitats caverna/dungeon/tumulo) passam a ter onde nascer.
-- Não cave lagos nem a margem de um lago com bando de patos (T08h): a pá respeita PlainsGenerator.DepthAt e LakeAt.
-- Os quatro materiais do pacote antigo (ametista, chumbo, cinábrio, zinco, em user-docs/assets/mundo/minerios/Jazidas-Murim/02-Dez-Novos) continuam decisão do criador: pergunte antes de usá-los.
-
-Decisões a perguntar: onde a pá aparece (fabricação? achada?), se cavar gasta Vigor, o que a prospecção mostra no mapa.
-```
+*Executada em 2026-11-30 ([relatório](../relatorios/2026-11-30-t10-escavacao.md), [GDD](../../design/gdd/escavacao.md)); o
+pedido usado e as quatro decisões estão em `user-docs/relatorios/prompts/28-t10-pa-escavacao.md`.*
 
 ---
 
@@ -59,11 +45,33 @@ Decisões a perguntar: onde a pá aparece (fabricação? achada?), se cavar gast
 ```text
 Tarefa T11 do SpiritOfMurin — Primeira caverna jogável.
 
-Leia GUIA.md, CLAUDE.md, user-docs/tasks/README.md, user-docs/tasks/T11-primeira-caverna.md e o relatório da T10 (o modelo de lugar subterrâneo e o save). Use as regras comuns de user-docs/tasks/proximos-prompts.md.
+Leia GUIA.md, CLAUDE.md, user-docs/tasks/README.md, user-docs/tasks/T11-primeira-caverna.md, o relatório da T10
+(user-docs/relatorios/2026-11-30-t10-escavacao.md) e design/gdd/escavacao.md → "Lugares subterrâneos" (o roteiro de como
+montar a entrada e voltar pela mesma boca). Use as regras comuns de user-docs/tasks/proximos-prompts.md.
 
-Implemente a primeira caverna: a boca numa encosta de pedra da Planície (respeite os lagos, o riacho, o bosque e a encosta dos lobos, como os lagos fazem em PlainsGenerator.Lakes.cs → LakeFits), a troca para o lugar escuro (eco, gotejar, a luz do personagem), as jazidas GRANDES (habitats caverna) mineradas com a picareta, uma fauna própria da caverna (pergunte qual espécie, com ficha e prancha, no padrão da T08), a passagem fechada com a pista que leva à dungeon da T12, e a saída no mesmo ponto da superfície. O veio esgotado e o bicho morto continuam assim ao voltar.
+O que a T10 deixou pronto para usar (não refaça):
+- src/World/Underground.cs: PlaceDef (id estável, kind caverna/dungeon/tumulo, scene, tile + anchor "encosta", exit,
+  exit_distance, leads_to), PlaceState (collected, worked, opened, disarmed, dead, seen, visited; PlaceState.Mark dá uma
+  recompensa uma vez) e Underground (Load, ResolveMouths, IsMouth, Enter → cena, Leave → posição e direção na superfície,
+  StateOf, Snapshot/Restore, LargeVein(catalog, kind, roll) para as jazidas grandes já cadastradas em
+  assets/data/elements/minerios/*/minerio_*_grande.json, habitat "caverna").
+- assets/data/lugares/lugares.json: a lista de lugares (vazia) — cadastre aqui a caverna.
+- No jogo: PlainsGame.Below (Underground carregado e restaurado em PlaceDigs, src/Plains/PlainsGame.Dig.cs), gravado em
+  SaveData.Places e SaveData.InsidePlace; Gen.DigProtected = Below.IsMouth já impede a pá e as pistas na boca.
+- A picareta e o trabalho em rocha: WorldElement + ResourceRules (src/Elements/), o mesmo usado pelos veios que a pá expõe
+  (DigSite.cs, DigRules.cs); o desenho comum das jazidas em src/Elements/Minerios/JazidaArt.cs.
+- A troca de cena da campanha: src/Campaign/CampaignRoot.cs (prólogo → Planície).
 
-Decisões a perguntar: a espécie da caverna, a luz (tocha? Ki?), o que fecha a passagem.
+Implemente a primeira caverna: a boca numa encosta de pedra da Planície (cadastrada em lugares.json com anchor "encosta";
+respeite os lagos, o riacho, o bosque e a encosta dos lobos — faça os lagos evitarem a boca como PlainsGenerator.Lakes.cs →
+LakeFits evita o resto, e carimbe a boca com AddStamp), o desenho da boca como elemento no padrão, a troca para o lugar
+escuro (eco, gotejar, a luz do personagem), as jazidas GRANDES (Underground.LargeVein, habitat caverna) mineradas com a
+picareta com o trabalho em PlaceState.Worked, uma fauna própria da caverna (pergunte qual espécie, com ficha e prancha, no
+padrão da T08), a passagem fechada (leads_to) com a pista que leva à dungeon da T12, e a saída pela mesma boca
+(Underground.Leave). O veio esgotado e o bicho morto continuam assim ao voltar. A mesma caverna aparece no Mapa de testes.
+
+Decisões a perguntar: a espécie da caverna, a luz (tocha? Ki?), o que fecha a passagem, e onde se desperta ao continuar uma
+jornada gravada lá dentro (na boca, recomendado, ou dentro).
 ```
 
 ---

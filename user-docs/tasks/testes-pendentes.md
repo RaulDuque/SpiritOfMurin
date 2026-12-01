@@ -77,6 +77,31 @@ para o Painel quando você pedir: `T09-agua`, `T09-lagos`, `T09-clima`)
   o peito na linha d'água e a esteira, o mergulho e as bolhas ([prancha](../relatorios/2026-11-30-t08h-prancha-patos.html)).
 - [ ] [olho] Inspeção F → `−`: as poses do comum e do Jade; os números gravam no `plains_pato.json`.
 
+**T10 — pá, escavação e prospecção** ([relatório](../relatorios/2026-11-30-t10-escavacao.md); grupo novo para o Painel quando
+você pedir: `T10`; nada disto foi observado em jogo)
+- [ ] [auto] Regra de solo: a pá cava relva, margem, lama, mato, encosta e bosque; recusa raso, fundo e vau (`DepthAt`), a
+  clareira (+`clearing_margin_tiles`), lugares fixos e carimbados, tocas e covis, bocas (`Underground.IsMouth`), a margem de
+  um lago com bando próprio (também com o bando migrado) e a de um lago com visitantes pousados; cada uma com o motivo.
+- [ ] [auto] Pistas só em ladrilho vazio, nunca no que a jornada antiga tocou (`dig_blocked`), na água, nos juncos e vista do
+  lago, a menos de `min_start_tiles` do despertar; as duas sementes (20261126 e 777) varridas.
+- [ ] [auto] Achado fixo pela semente e pelo id (`dig@tx,ty`): o mesmo depois de reabrir a bolsa, trocar de ferramenta,
+  meditar e voltar ao bloco; o bônus de SOR só acrescenta; o achado e o bônus saem uma vez.
+- [ ] [auto] Estados: intacto → começado (o 1º golpe deixa a marca) → revelado → esgotado; `digs` gravado; o veio revelado
+  continua exposto ao continuar; o veio pela metade volta com o mesmo `worked["veio@…"]`; esgotado nunca dá de novo.
+- [ ] [auto] Buraco vazio sem veio assenta depois de `close_after_days` × `day_seconds`; com veio nunca; golpe num assentado
+  não dá nada.
+- [ ] [auto] A Pá Velha num ladrilho livre perto do lamaçal (gravada em `old_shovel`); pegá-la libera a receita da Pá
+  Lapidada (oculta antes); a receita mostra tenho/necessário; o golpe da pá gasta 3 de Vigor.
+- [ ] [auto] Jornada antiga (fixture `jornada_antes_do_ki.json`) carrega sem erro, sem buracos e sem pista no que tocou.
+- [ ] [olho] No tamanho do jogo: a terra fofa com raiz e as pedrinhas na falha se distinguem entre si, do chão do javali e
+  das pegadas; o cobre aparece verde-água ([prancha](../relatorios/2026-11-30-t10-prancha-escavacao.html)).
+- [ ] [olho] O achado solto na cova (ícone com brilho) se distingue do veio em pé; a pá na mão se distingue do machado e da
+  picareta; a Pá Velha caída no lamaçal se vê.
+- [ ] [olho] Na rocha com veio a pá diz "O veio está exposto. Use a picareta." e o atalho; com erva ou pegada ao lado, a roda
+  do E continua escolhendo; o mapa mostra só o veio revelado, na cor do minério, até ele se esgotar.
+- [ ] [olho] Mapa de testes: os quatro pontos na borda norte do quadrado ((−46…−40, −12)) — cobre pequeno, cobre médio, raiz,
+  sílex.
+
 ## Verificado em 2026-11-30
 
 Tudo o que estava nesta lista antes destas duas entregas foi verificado em 2026-11-30. O relatório está em

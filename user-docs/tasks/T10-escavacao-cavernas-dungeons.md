@@ -1,6 +1,6 @@
 # T10 — Escavação, cavernas e dungeons de tesouro (visão geral)
 
-**Estado:** planejada · **Frente:** D · **Depende de:** T05, T06 · **Origem:** pedido 14 item 6.D (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`), `user-docs/futuro-do game/opiniao-claude.md` (terreno gerado + lugares feitos à mão), `design/gdd/game-concept.md` (Pilar 3 "O mundo se lembra")
+**Estado:** escavação pronta em 2026-11-30 ([relatório](../relatorios/2026-11-30-t10-escavacao.md), [GDD](../../design/gdd/escavacao.md); testes aguardam o criador); cavernas → T11, dungeons → T12 · **Frente:** D · **Depende de:** T05, T06 · **Origem:** pedido 14 item 6.D (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`), `user-docs/futuro-do game/opiniao-claude.md` (terreno gerado + lugares feitos à mão), `design/gdd/game-concept.md` (Pilar 3 "O mundo se lembra")
 
 Esta tarefa define as regras comuns. A primeira caverna jogável é a **T11** e a primeira dungeon é a **T12**; cada uma tem seu prompt.
 
@@ -46,6 +46,13 @@ Notar um sinal no chão, cavar com a pá e achar algo; distinguir três atividad
 - **T06:** bolsa com categorias e fabricação (pá, recompensas).
 - **T07/T08:** linguagem de combate e fauna para os habitantes das cavernas.
 - **T13** (opcional): técnicas e pistas de cultivo como recompensa de dungeon.
+
+## Decisões da T10 (tomadas em 2026-11-30)
+
+- **Obtenção da pá:** os dois — a Pá Velha achada perto do lamaçal do javali, e a receita da Pá Lapidada depois dela.
+- **Vigor:** 3 por golpe, igual ao machado e à picareta.
+- **Mapa:** só o veio confirmado (até ser esgotado).
+- **Buracos:** os vazios (sem veio) assentam depois de `close_after_days` dias; o achado continua esgotado. Isso responde à decisão 3 abaixo (opção C, ajustada).
 
 ## Decisões abertas (do criador)
 

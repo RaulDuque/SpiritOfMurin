@@ -1,13 +1,14 @@
 # Tarefas do SpiritOfMurin — ponto de retomada
 
-*Atualizado em 2026-11-30, no fim da T08h. Leia isto primeiro ao voltar ao projeto, de qualquer sessão ou ferramenta.*
+*Atualizado em 2026-11-30, no fim da T10. Leia isto primeiro ao voltar ao projeto, de qualquer sessão ou ferramenta.*
 
 **Em 1 minuto:**
 - **Em andamento:** a **[T08](T08-fauna-expandida-chefes.md)**. As sub-entregas **T08a (faisões)** e **T08b (víbora e tartaruga)** terminaram em 2026-11-28; a **T08c (gafanhoto, louva-a-deus e o Aparo)**, em 2026-11-29; a **T08d (raposa e a caça ao coelho)** , a **T08e (Bosque do Orvalho, cervos em manada e Cervo de Cristal)** , a **T08f (lobos, Alfa e Alfa Carmesim na Encosta Cinzenta)** , a **T08g (Falcão-de-Vento e Asas-de-Nuvem)** e a **T08i (Coelho Lunar, Casca-de-Ferro e Rastreamento grau 3)** foram implementadas e testadas em 2026-11-30. Da T08 só restam a T08h (patos, bloqueada pela T09) e a T08j (inimigo humano, bloqueada pela T14).
 - **Feita: [T09](T09-clima-e-agua.md) — água, vegetação, lagos, peixes e clima** (2026-11-30, [relatório](../relatorios/2026-11-30-t09-clima-e-agua.md)). Implementada e compilada; testes aguardam você.
 - **Feita: T08h — patos no lago** (2026-11-30, [relatório](../relatorios/2026-11-30-t08h-patos.md), [prancha](../relatorios/2026-11-30-t08h-prancha-patos.html)). Implementada e compilada; testes aguardam você.
-- **Próxima: T10 — Pá, escavação e prospecção**, aproveitando os 12 minérios já integrados. Depois: **T11** (primeira caverna com fauna e jazidas grandes) → **T12** (dungeon com tesouro, materiais, técnicas e armadilhas). A **T08j** continua presa à **T14**.
-- **Próximos prompts a mandar:** prontos em [proximos-prompts.md](proximos-prompts.md) (T10, T11, T12). **Testes só quando você pedir** (CLAUDE.md → "Protocolos de teste").
+- **Feita: T10 — pá, escavação e prospecção** (2026-11-30, [relatório](../relatorios/2026-11-30-t10-escavacao.md), [prancha](../relatorios/2026-11-30-t10-prancha-escavacao.html)). Implementada e compilada; testes aguardam você.
+- **Próxima: T11 — primeira caverna com fauna e jazidas grandes**, sobre a base de lugar subterrâneo da T10 (`src/World/Underground.cs`). Depois: **T12** (dungeon com tesouro, materiais, técnicas e armadilhas). A **T08j** continua presa à **T14**.
+- **Próximos prompts a mandar:** prontos em [proximos-prompts.md](proximos-prompts.md) (T11, T12). **Testes só quando você pedir** (CLAUDE.md → "Protocolos de teste").
 - **Resumo de 2026-11-30:** [resumo-do-dia](../relatorios/2026-11-30-resumo-do-dia.md). **Testes:** a T08d à T08i e a conferência manual foram testadas e aprovadas em 2026-11-30 ([relatório](../relatorios/2026-11-30-testes-t08.md)). Pendentes agora: só a mudança da pasta Atlas e os minérios novos ([testes-pendentes.md](testes-pendentes.md)).
 - **O que você pode testar agora:** a seção "Pronto" abaixo. Tudo abre pelo **PainelDeTestes.exe → Jogar** (ou **Inspeção** para ver os elementos).
 - **O que depende de você:** a seção "Decisões abertas".
@@ -24,7 +25,7 @@ Cada tarefa tem um id estável (T01, T02…). As que têm trabalho suficiente ga
 | 4 | **[T08](T08-fauna-expandida-chefes.md) — fauna nova, elites e chefes** (sub-entregas T08a–T08j; **T08a–T08g ✓ · T08i ✓ (testadas) · faltam só T08h (depois da T09) e T08j (depois da T14)**) | Depende do vocabulário de combate da T07 |
 | ✓ | ~~[T09](T09-clima-e-agua.md) — clima, lagos, peixes~~ | pronta em 2026-11-30 (testes aguardam você) |
 | ✓ | ~~T08h — patos no lago~~ | pronta em 2026-11-30 (testes aguardam você) |
-| 6 | **[T10](T10-escavacao-cavernas-dungeons.md) — pá, escavação e prospecção** ([prompt](proximos-prompts.md#t10--pá-escavação-e-prospecção)) | Usa as ferramentas e o estado persistente da T05; dá lugar às jazidas grandes |
+| ✓ | ~~[T10](T10-escavacao-cavernas-dungeons.md) — pá, escavação e prospecção~~ | pronta em 2026-11-30 (testes aguardam você) |
 | 7 | **[T11](T11-primeira-caverna.md) — primeira caverna com fauna e jazidas grandes** ([prompt](proximos-prompts.md#t11--primeira-caverna-com-fauna-e-jazidas-grandes)) | Precisa do modelo de lugar subterrâneo da T10 |
 | 8 | **[T12](T12-primeira-dungeon.md) — dungeon com tesouro, materiais, técnicas e armadilhas** ([prompt](proximos-prompts.md#t12--dungeon-de-tesouro)) | Abre a passagem da T11 |
 | — | **T08j — inimigo humano, elite e chefe** | Continua presa à T14 (NPCs) |
