@@ -210,6 +210,8 @@ public static class ItemIcons
                     O(-6, -5, 12, 2); R(-6, -5, 12, 2, head); R(-6, -4, 2, 2, head); R(4, -4, 2, 2, head); R(-6, -5, 1, 1, "#dedcd2"); R(5, -5, 1, 1, "#dedcd2");
                     break;
                 }
+            case "pa_velha": case "pa_lapidada": // T10: the shovel (its drawing in src/Elements/Tools/PaArt.cs)
+                Elements.PaArt.Icon(ci, id, c, s); break;
             case "tora": // a log with its rings
                 O(-6, -3, 12, 6); R(-6, -3, 12, 6, "#7a5a3a"); R(-6, -3, 12, 1, "#9a7a52"); R(3, -3, 3, 6, "#c9a26a"); R(4, -1, 1, 2, "#8a6a3e"); break;
             case "resina": // an amber drop

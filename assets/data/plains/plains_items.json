@@ -4,7 +4,7 @@
     "items.<id>.category": "aba da bolsa (T06): equipamento (o que se empunha ou veste: faca, bolsa), ferramenta (machado, picareta), consumivel (ervas, comida), material (o resto)",
     "items.<id>.name": "nome mostrado ao jogador",
     "items.<id>.description": "frase curta do inventário (diz para que serve)",
-    "items.<id>.equip": "o que o item põe na mão: knife (faca), axe (machado), pickaxe (picareta) ou vazio",
+    "items.<id>.equip": "o que o item põe na mão: knife (faca), axe (machado), pickaxe (picareta), shovel (pá, T10) ou vazio",
     "equipamento (T18)": "armas, roupas e capacetes ficam um por arquivo em assets/data/equipamento/ (armas/, roupas/, capacetes/; esquema no LEIA-ME.md de lá) e entram neste catálogo ao carregar. A faca de pedra mudou para lá (o id faca_pedra é o mesmo); as receitas continuam aqui.",
     "items.<id>.tool": "ferramenta (pedido 14, Entrega 5): kind = machado, picareta ou faca (que elementos trabalha; ver assets/data/elements), power = trabalho por golpe (golpes = toughness / power), reach = alcance do golpe (px), damage = dano em animais",
     "items.<id>.regen_amount / regen_seconds": "ao usar: Vida recuperada aos poucos ao longo destes segundos (preparo medicinal: multiplicado pela potência de INT)",
@@ -15,7 +15,9 @@
     "items.<id>.passive": "efeito permanente de carregar o item (texto)",
     "items.<id>.antidote": "T08b: true quando usar o item neutraliza o veneno da víbora (a Raiz Amarga); com veneno, dá para usar mesmo com a Vida cheia",
     "recipes[].inputs": "materiais consumidos (id: quantidade), uma vez por fabricação",
-    "recipes[].station": "lugar necessário (fogueira) ou vazio"
+    "items.<id>.tool.vigor": "T10: Vigor de cada golpe desta ferramenta; 0 ou ausente = cut_vigor_cost de plains_progression.json (o mesmo do machado e da picareta)",
+    "recipes[].station": "lugar necessário (fogueira) ou vazio",
+    "recipes[].requires": "T10: a receita só aparece depois que a jornada achou este item (a Pá Lapidada, depois da Pá Velha)"
   },
   "items": {
     "silex":              { "category": "material", "name": "Sílex", "description": "Pedra que lasca com gume. Material da faca." },
@@ -24,6 +26,8 @@
     "picareta_pedra":     { "category": "ferramenta", "name": "Picareta de Pedra", "description": "Ponta de sílex grossa num cabo curto. Quebra rochas com veio (5 golpes).", "equip": "pickaxe", "tool": { "kind": "picareta", "power": 1, "reach": 20, "damage": 1 } },
     "machado_lapidado":   { "category": "ferramenta", "name": "Machado Lapidado", "description": "Lâmina de pedra polida num cabo de pinho. Corta o dobro: 3 golpes num pinheiro.", "equip": "axe", "tool": { "kind": "machado", "power": 2, "reach": 24, "damage": 1 } },
     "picareta_lapidada":  { "category": "ferramenta", "name": "Picareta Lapidada", "description": "Ponta de pedra polida num cabo de bambu. Quebra o dobro: 3 golpes numa rocha.", "equip": "pickaxe", "tool": { "kind": "picareta", "power": 2, "reach": 22, "damage": 1 } },
+    "pa_velha":           { "category": "ferramenta", "name": "Pá Velha", "description": "Lâmina de bronze esverdeada num cabo rachado, largada perto do lamaçal. Cava terra, lama e margem (2 golpes na relva); não corta rocha.", "equip": "shovel", "onde": "Achada no lamaçal do javali (T10).", "tool": { "kind": "pa", "power": 1, "reach": 20, "damage": 1, "vigor": 3 } },
+    "pa_lapidada":        { "category": "ferramenta", "name": "Pá Lapidada", "description": "Lâmina de pedra polida num cabo de bambu. Cava o dobro: 1 golpe na relva.", "equip": "shovel", "tool": { "kind": "pa", "power": 2, "reach": 22, "damage": 1, "vigor": 3 } },
     "tora":               { "category": "material", "name": "Tora de Pinho", "description": "Madeira de pinheiro. Material de cabo e de ferramentas melhores." },
     "resina":             { "category": "material", "name": "Resina de Pinho", "description": "Seiva grossa que escorre do corte. Material raro (cola e tochas, mais adiante)." },
     "pedra_bruta":        { "category": "material", "name": "Pedra Bruta", "description": "Pedaço de rocha que dá para polir. Material de lâminas de pedra." },
@@ -121,6 +125,7 @@
     { "id": "picareta_pedra", "output": "picareta_pedra", "count": 1, "inputs": { "silex": 3, "galho_rijo": 1 } },
     { "id": "machado_lapidado", "output": "machado_lapidado", "count": 1, "inputs": { "tora": 1, "pedra_bruta": 2, "tira_amarracao": 1 } },
     { "id": "picareta_lapidada", "output": "picareta_lapidada", "count": 1, "inputs": { "vara_bambu": 1, "pedra_bruta": 2, "tira_amarracao": 1 } },
+    { "id": "pa_lapidada", "output": "pa_lapidada", "count": 1, "inputs": { "vara_bambu": 1, "pedra_bruta": 2, "tira_amarracao": 1 }, "requires": "pa_velha" },
     { "id": "tiras_pele", "output": "tira_amarracao", "count": 2, "inputs": { "pele_rasgada": 1 } },
     { "id": "tiras_couro", "output": "tira_amarracao", "count": 3, "inputs": { "couro_rasgado": 1 } },
     { "id": "bolsa_pele", "output": "bolsa_simples", "count": 1, "inputs": { "pele_comum": 1, "tira_amarracao": 2 } },

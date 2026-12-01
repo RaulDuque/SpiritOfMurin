@@ -55,6 +55,7 @@ public static class ArmaArts
         ["pata_serrilhada"] = new PataSerrilhadaArt(), // T08c: the grasshopper's serrated leg
         ["machado"] = new FerramentaArmaArt("machado"),
         ["picareta"] = new FerramentaArmaArt("picareta"),
+        ["pa"] = new PaArt(), // T10: the shovel (src/Elements/Tools/PaArt.cs)
     };
 
     /// <summary>The drawing for <paramref name="art"/>, or null (empty hands, or an unknown id).</summary>

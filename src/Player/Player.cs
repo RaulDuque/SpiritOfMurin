@@ -413,16 +413,16 @@ public partial class Player : CharacterBody2D
     private float _evade;
 
     /// <summary>What the hands hold.</summary>
-    public enum Weapon { None, Knife, Sword, Axe, Pickaxe }
+    public enum Weapon { None, Knife, Sword, Axe, Pickaxe, Shovel }
 
     /// <summary>True for the short one-handed things (the stone knife and the tools): the knife's timing and short chain.</summary>
-    public bool ShortTool => Equipped is Weapon.Knife or Weapon.Axe or Weapon.Pickaxe;
+    public bool ShortTool => Equipped is Weapon.Knife or Weapon.Axe or Weapon.Pickaxe or Weapon.Shovel; // T10: the shovel too
     /// <summary>The tool in hand (axe, pickaxe): its reach (px); 0 = the knife's. Set by the region from the item's data.</summary>
     public float ToolReach { get; set; }
     /// <summary>The tool in hand: its damage on animals; 0 = the knife's.</summary>
     public int ToolDamage { get; set; }
-    private float ShortReach => Equipped is Weapon.Axe or Weapon.Pickaxe && ToolReach > 0 ? ToolReach : HeldBlade?.Reach ?? Tuning.KnifeReach;
-    private int ShortDamage => Equipped is Weapon.Axe or Weapon.Pickaxe && ToolDamage > 0 ? ToolDamage : HeldBlade?.Damage ?? Tuning.KnifeDamage;
+    private float ShortReach => Equipped is Weapon.Axe or Weapon.Pickaxe or Weapon.Shovel && ToolReach > 0 ? ToolReach : HeldBlade?.Reach ?? Tuning.KnifeReach;
+    private int ShortDamage => Equipped is Weapon.Axe or Weapon.Pickaxe or Weapon.Shovel && ToolDamage > 0 ? ToolDamage : HeldBlade?.Damage ?? Tuning.KnifeDamage;
 
     /// <summary>
     /// The numbers of a blade's strike (T18), from the weapon's data (<c>assets/data/equipamento/armas/&lt;id&gt;.json</c>):
@@ -1122,7 +1122,7 @@ public partial class Player : CharacterBody2D
     /// <summary>The drawing of the thing in hand now (null with empty hands).</summary>
     public string? HeldArt => Equipped == Weapon.None ? null : WeaponArt != null && Equipped is Weapon.Knife or Weapon.Sword && (Blade == null || HeldBlade != null) ? WeaponArt : Equipped switch
     {
-        Weapon.Knife => "faca_pedra", Weapon.Axe => "machado", Weapon.Pickaxe => "picareta", _ => "espada",
+        Weapon.Knife => "faca_pedra", Weapon.Axe => "machado", Weapon.Pickaxe => "picareta", Weapon.Shovel => "pa", _ => "espada",
     };
 
     private readonly Elements.FighterPose _pose = new();

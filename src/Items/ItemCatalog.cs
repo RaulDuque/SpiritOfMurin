@@ -7,7 +7,7 @@ namespace SpiritOfMurin.Items;
 /// <summary>What a tool does (pedido 14, Entrega 5): which elements it works, how much per strike, its reach and damage.</summary>
 public sealed class ToolDef
 {
-    /// <summary>"machado", "picareta" or "faca" (matched against an element's <c>tools</c>).</summary>
+    /// <summary>"machado", "picareta", "faca" or "pa" (T10) (matched against an element's <c>tools</c>).</summary>
     public string Kind { get; set; } = "";
     /// <summary>Work per strike (strikes needed = toughness / power).</summary>
     public float Power { get; set; } = 1;
@@ -15,6 +15,8 @@ public sealed class ToolDef
     public float Reach { get; set; }
     /// <summary>Damage on animals; 0 = the weapon's own.</summary>
     public int Damage { get; set; }
+    /// <summary>T10: Vigor of each strike; 0 = the base cut cost (<c>cut_vigor_cost</c>).</summary>
+    public float Vigor { get; set; }
 }
 
 /// <summary>
@@ -85,7 +87,7 @@ public sealed class ItemDef
     public string Category { get; set; } = "";
     /// <summary>Short inventory text.</summary>
     public string Description { get; set; } = "";
-    /// <summary>What this item puts in the hand ("knife", "axe", "pickaxe"), or empty.</summary>
+    /// <summary>What this item puts in the hand ("knife", "axe", "pickaxe", "shovel"), or empty.</summary>
     public string Equip { get; set; } = "";
     /// <summary>Its tool numbers, or null when it is not a tool.</summary>
     public ToolDef? Tool { get; set; }
@@ -130,6 +132,8 @@ public sealed class RecipeDef
     public Dictionary<string, int> Inputs { get; set; } = new();
     /// <summary>Place needed to make it ("fogueira"), or empty for anywhere.</summary>
     public string Station { get; set; } = "";
+    /// <summary>T10: an item the journey must have found before the recipe shows (the Pá Velha teaches the Pá Lapidada), or empty.</summary>
+    public string Requires { get; set; } = "";
 }
 
 /// <summary>The items and recipes, loaded from <c>res://assets/data/plains/plains_items.json</c>.</summary>
