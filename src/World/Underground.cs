@@ -43,6 +43,13 @@ public sealed class PlaceDef
     /// <summary>Another place this one leads to (the T11 cave's sealed passage to the T12 dungeon), or empty.</summary>
     public string LeadsTo { get; set; } = "";
 
+    /// <summary>T11: the cave's size ("pequena", "media", "grande").</summary>
+    public string Size { get; set; } = "pequena";
+    /// <summary>T11: what seals its deep passage ("ki", "desmoronamento", "grade").</summary>
+    public string Seal { get; set; } = "ki";
+    /// <summary>T11: the id of its deep passage (the sealed way to <see cref="LeadsTo"/>): "&lt;id&gt;/passagem_funda".</summary>
+    public string PassageId => Id + "/passagem_funda";
+
     /// <summary>The kind as an enum.</summary>
     public PlaceKind KindNow => Kind switch { "dungeon" => PlaceKind.Dungeon, "tumulo" => PlaceKind.Tumulo, _ => PlaceKind.Caverna };
     /// <summary>The habitat its large veins use ("caverna", "dungeon", "tumulo").</summary>
@@ -110,6 +117,14 @@ public sealed class Underground
 
     /// <summary>Loads the places (none when the file is missing).</summary>
     public static Underground Load(string path = DefaultPath) => Godot.FileAccess.FileExists(path) ? Parse(Godot.FileAccess.GetFileAsString(path)) : new Underground();
+
+    /// <summary>T11: registers a place the seed made (a generated cave) with its mouth; one already known is kept.</summary>
+    public PlaceDef Ensure(PlaceDef p, Vector2I mouth)
+    {
+        if (!Places.TryGetValue(p.Id, out var known)) Places[p.Id] = known = p;
+        Mouths[p.Id] = mouth;
+        return known;
+    }
 
     /// <summary>Resolves the mouths: an absolute tile as is, an anchored one from <paramref name="anchor"/> (null = not placed yet).</summary>
     public void ResolveMouths(System.Func<string, Vector2I?> anchor)
