@@ -22,6 +22,7 @@ public partial class PlainsGame
     private readonly List<(VegetationTouch.Cut Cut, int Frames)> _cuts = new();
     private int _lastCutSwing = -1;
     private float _playerSplashT, _shoalCheck;
+    private bool _wasSwimming;
 
     /// <summary>The depth under the swordsman's feet (T09).</summary>
     public WaterDepth PlayerDepth { get; private set; }
@@ -69,7 +70,27 @@ public partial class PlainsGame
         Player.TerrainSpeed = Player.OnWater == WaterState.Swim ? Ambient.DeepWater.SwimSpeed : PlayerDepth == WaterDepth.Shallow ? Ambient.ShallowSpeed : 1f;
         var fx = Ambient.WaterFx;
         bool moving = Player.Velocity.LengthSquared() > 1;
-        if ((PlayerDepth == WaterDepth.Shallow || Player.OnWater != WaterState.None) && moving)
+        // 2026-12-01: jumping into deep water (or climbing out) splashes; a swimmer strokes and, floating still, rings softly
+        bool swimming = Player.OnWater == WaterState.Swim;
+        if (swimming != _wasSwimming)
+        {
+            _wasSwimming = swimming;
+            Ripples.Add(Player.GlobalPosition, fx.EnterRippleSize);
+            Ripples.Add(Player.GlobalPosition + new Vector2(0, 2), fx.EnterRippleSize * 0.6f);
+            Ripples.Splash(Player.GlobalPosition, swimming ? Player.Velocity : -Player.Velocity, swimming ? fx.EnterSplashDrops : fx.EnterSplashDrops / 2);
+            _playerSplashT = fx.SwimStroke;
+        }
+        if (swimming)
+        {
+            _playerSplashT -= dt;
+            if (_playerSplashT <= 0)
+            {
+                _playerSplashT = moving ? fx.SwimStroke : fx.SwimIdleRipple;
+                Ripples.Add(Player.GlobalPosition + new Vector2(0, -2), moving ? 1.1f : 0.7f);
+                if (moving) Ripples.Splash(Player.GlobalPosition + Player.Velocity.Normalized() * 6, Player.Velocity, 2);
+            }
+        }
+        else if ((PlayerDepth == WaterDepth.Shallow || Player.OnWater != WaterState.None) && moving)
         {
             _playerSplashT -= dt;
             if (_playerSplashT <= 0)
@@ -95,7 +116,7 @@ public partial class PlainsGame
         var fx = Ambient.WaterFx;
         Vector2 me = Player.GlobalPosition;
         var seen = new HashSet<ulong>();
-        foreach (var n in GetTree().GetNodesInGroup("creatures"))
+        foreach (var n in GetTree().Cached("creatures"))
         {
             if (n is not Node2D body || !IsInstanceValid(body)) continue;
             if (body.GlobalPosition.DistanceSquaredTo(me) > fx.NearPx * fx.NearPx) continue;
@@ -128,7 +149,7 @@ public partial class PlainsGame
         VegetationTouch.Pushes.Clear();
         Vector2 me = Player.GlobalPosition;
         VegetationTouch.Bodies.Add(new VegetationTouch.Body(me, Player.Velocity, vs.PlayerRadius));
-        foreach (var n in GetTree().GetNodesInGroup("creatures"))
+        foreach (var n in GetTree().Cached("creatures"))
         {
             if (n is not Node2D body || !IsInstanceValid(body) || body.GlobalPosition.DistanceSquaredTo(me) > vs.NearPx * vs.NearPx) continue;
             if (n is Hawk hk && hk.Brain.Altitude > 3) continue; // in the air it does not touch the grass

@@ -1040,6 +1040,7 @@ public partial class Player : CharacterBody2D
         }
         if (_invulnerable <= 0 || Mathf.PosMod(_time, 0.12f) < 0.08f) DrawFighter();
         if (OnWater == Plains.WaterState.Swim) DrawSwimWater();
+        else _swimDrawn = false;
         if (_hurtFlash > 0) DrawRect(new Rect2(-8, -40, 16, 40), new Color(0.75f, 0.2f, 0.15f, _hurtFlash));
         // the parry (T08c): a short pale arc in front while the window is open; a bright flash when it holds a strike
         if (ParryOpen || _parryFlash > 0)
@@ -1065,17 +1066,62 @@ public partial class Player : CharacterBody2D
     }
 
     // swimming: the water covers the body up to the chest, with a light line where it meets the robe
+    // 2026-12-01: the plunge (the body sinks and comes back up), a faster bob and arm strokes while moving, hands treading
+    // water while still, a foam line that breathes and a V wake behind a swimmer on the move
     private void DrawSwimWater()
     {
-        float bob = Mathf.Round(Mathf.Sin(_time * 4f));
+        if (!_swimDrawn) { _swimDrawn = true; _swimStart = _time; }
+        float since = _time - _swimStart;
+        float dip = since < SwimPlungeSeconds ? Mathf.Round(Mathf.Sin(since / SwimPlungeSeconds * Mathf.Pi) * 4) : 0;
+        bool moving = Velocity.LengthSquared() > 1;
+        float bob = Mathf.Round(Mathf.Sin(_time * (moving ? 6f : 2.6f)) * (moving ? 1f : 1.5f));
+        float top = -16 + bob - dip;
+        Vector2 way = moving ? Velocity.Normalized() : Facing.LengthSquared() > 0.01f ? Facing.Normalized() : Vector2.Down;
+        // the wake: two lines of foam opening behind, their dashes running back
+        if (moving)
+            for (int i = 1; i <= 5; i++)
+            {
+                float run = Mathf.PosMod(_time * 22 + i * 5, 25);
+                Vector2 back = -way * (6 + run), side = new Vector2(-way.Y, way.X) * (2 + run * 0.45f);
+                var col = new Color(SwimFoam, 0.55f * (1 - run / 25));
+                DrawRect(new Rect2((back + side + new Vector2(0, -2)).Round(), new Vector2(2, 1)), col);
+                DrawRect(new Rect2((back - side + new Vector2(0, -2)).Round(), new Vector2(2, 1)), col);
+            }
         // the same colour as the deep water tiles, so only the foam ring shows where the body meets the water
-        DrawRect(new Rect2(-12, -16 + bob, 24, 18), SwimWater);
-        DrawRect(new Rect2(-9, -17 + bob, 18, 1), SwimWater);
-        DrawRect(new Rect2(-8, -17 + bob, 16, 1), SwimFoam);
-        DrawRect(new Rect2(-10, -16 + bob, 2, 1), new Color(SwimFoam, 0.7f)); DrawRect(new Rect2(8, -16 + bob, 2, 1), new Color(SwimFoam, 0.7f));
-        DrawRect(new Rect2(-14 + Mathf.Round(Mathf.Sin(_time * 3f) * 2), -15 + bob, 4, 1), new Color(SwimFoam, 0.6f));
-        DrawRect(new Rect2(10 - Mathf.Round(Mathf.Sin(_time * 3f) * 2), -14 + bob, 4, 1), new Color(SwimFoam, 0.6f));
+        DrawRect(new Rect2(-12, top, 24, 2 - top), SwimWater);
+        DrawRect(new Rect2(-9, top - 1, 18, 1), SwimWater);
+        float breathe = Mathf.Round(Mathf.Sin(_time * 3f) * 2);
+        DrawRect(new Rect2(-8 - breathe * 0.5f, top - 1, 16 + breathe, 1), SwimFoam);
+        DrawRect(new Rect2(-10, top, 2, 1), new Color(SwimFoam, 0.7f)); DrawRect(new Rect2(8, top, 2, 1), new Color(SwimFoam, 0.7f));
+        DrawRect(new Rect2(-14 + breathe, top + 1, 4, 1), new Color(SwimFoam, 0.6f));
+        DrawRect(new Rect2(10 - breathe, top + 2, 4, 1), new Color(SwimFoam, 0.6f));
+        if (dip > 0) DrawRect(new Rect2(-13, top - 2, 26, 1), new Color(SwimFoam, 0.5f)); // the plunge's foam
+        if (moving)
+        {
+            // crawl: one arm comes out of the water ahead while the other is under it, then they swap
+            for (int s = 0; s < 2; s++)
+            {
+                float ph = Mathf.Sin(_time * 7f + s * Mathf.Pi);
+                if (ph <= 0) continue;
+                float x = (s == 0 ? -1 : 1) * (5 + way.X * 3) + way.X * ph * 4;
+                float y = top - 1 - ph * 3 + way.Y * 2;
+                DrawRect(new Rect2(Mathf.Round(x) - 1, Mathf.Round(y), 3, 2), Skin);
+                DrawRect(new Rect2(Mathf.Round(x) - 2, top - 1, 5, 1), new Color(SwimFoam, 0.8f * ph)); // where it cuts the water
+            }
+        }
+        else
+        {
+            // treading water: the hands sweep to and fro just under the surface
+            float sw = Mathf.Round(Mathf.Sin(_time * 3.2f) * 2);
+            DrawRect(new Rect2(-9 + sw, top + 1, 2, 1), new Color(Skin, 0.55f));
+            DrawRect(new Rect2(7 - sw, top + 1, 2, 1), new Color(Skin, 0.55f));
+        }
     }
+
+    private float _swimStart;
+    private bool _swimDrawn;
+    /// <summary>How long (s) the plunge into deep water lasts: the body sinks and comes back up.</summary>
+    public const float SwimPlungeSeconds = 0.5f;
 
     /// <summary>Over deep water: the Ki ring under the feet, the water over a swimmer, its foam line.</summary>
     private static readonly Color WaterWalkRing = new("#9fd4ff"), SwimWater = new("#22434e"), SwimFoam = new("#cfe9f2");

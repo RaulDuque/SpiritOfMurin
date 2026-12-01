@@ -33,6 +33,22 @@ public sealed class WaterFxSettings
     public float LakeSwell { get; set; } = 0.35f;
     /// <summary>How fast the lake's swell drifts (px/s).</summary>
     public float LakeSpeed { get; set; } = 5;
+    /// <summary>2026-12-01: wave crests per lake tile (short light lines that drift, grow and fade; 0 = the old single swell).</summary>
+    public int LakeWaves { get; set; } = 3;
+    /// <summary>2026-12-01: current streaks per creek tile.</summary>
+    public int CreekStreaks { get; set; } = 3;
+    /// <summary>2026-12-01: how strong the slow dark troughs between the crests are (0-1), so the deep water never looks still.</summary>
+    public float Troughs { get; set; } = 0.35f;
+    /// <summary>2026-12-01: how often the surface redraws (per second).</summary>
+    public float SurfaceFps { get; set; } = 20;
+    /// <summary>2026-12-01: drops thrown when the swordsman jumps into deep water (and the ring's size).</summary>
+    public int EnterSplashDrops { get; set; } = 12;
+    /// <summary>2026-12-01: the size of the ring of entering or leaving deep water (1 = a step).</summary>
+    public float EnterRippleSize { get; set; } = 1.9f;
+    /// <summary>2026-12-01: seconds between the small rings of a swimmer floating still (treading water).</summary>
+    public float SwimIdleRipple { get; set; } = 1.1f;
+    /// <summary>2026-12-01: seconds between the strokes of a swimmer moving (a ring and a few drops at each).</summary>
+    public float SwimStroke { get; set; } = 0.45f;
 }
 
 /// <summary>
@@ -54,7 +70,7 @@ public partial class WaterSurface : Node2D
     public Vector2 HalfView { get; set; } = new(680, 400);
 
     private float _t, _redraw;
-    private static readonly Color Streak = new("#5d8f95"), Glint = new("#d8f0ee"), Swell = new("#3d6e78");
+    private static readonly Color Streak = new("#5d8f95"), Glint = new("#d8f0ee"), Swell = new("#3d6e78"), Trough = new("#183540");
 
     /// <summary>Water tiles drawn in the last frame (checks).</summary>
     public int TilesDrawn { get; private set; }
@@ -66,7 +82,7 @@ public partial class WaterSurface : Node2D
     {
         _t += (float)delta; _redraw -= (float)delta;
         if (_redraw > 0) return;
-        _redraw = 1 / 15f;
+        _redraw = 1 / Mathf.Max(5f, Settings.SurfaceFps);
         QueueRedraw();
     }
 
@@ -96,15 +112,22 @@ public partial class WaterSurface : Node2D
         float a = Mathf.Clamp(Settings.CreekCurrent, 0, 1) * (ford ? 0.6f : 0.9f);
         if (a <= 0.01f) return;
         float slope = Gen.CreekX(ty + 1) - Gen.CreekX(ty); // tiles of x per tile of y: the way the water runs
-        for (int i = 0; i < 2; i++)
+        if (!ford) DrawTroughs(tx, ty, ts, Settings.CreekSpeed * 0.5f, new Vector2(slope, 1).Normalized());
+        int streaks = Mathf.Max(1, Settings.CreekStreaks);
+        for (int i = 0; i < streaks; i++)
         {
             uint h = PlainsGenerator.Hash(Gen.Seed, tx, i, 980);
             float lane = 4 + (h % 24);
+            // each streak runs at its own pace (the middle of the creek a little faster), so the water never moves as one block
+            float speed = Settings.CreekSpeed * (0.75f + (h >> 20) % 50 / 100f);
             // world y of the streak: moves with time, wraps inside the tile; neighbours line up because the phase is in world px
-            float wy = Mathf.PosMod(ty * ts + (h >> 8) % 32 + _t * Settings.CreekSpeed, ts * 2f);
+            float wy = Mathf.PosMod(ty * ts + (h >> 8) % 32 + _t * speed, ts * 2f);
             if (wy >= ts) continue; // every other tile length: gaps between streaks
-            float x = tx * ts + lane + slope * wy, y = ty * ts + wy;
-            DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(y), 1, 5), new Color(Streak, a));
+            float x = tx * ts + lane + slope * wy + Mathf.Sin(_t * 2.1f + wy * 0.25f + i) * 1.2f, y = ty * ts + wy;
+            float fade = Mathf.Sin(wy / ts * Mathf.Pi); // born and gone at the ends of its run
+            int len = 3 + (int)((h >> 12) % 4);
+            DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(y), 1, len), new Color(Streak, a * fade));
+            if (i == 0) DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(y), 1, 1), new Color(Glint, 0.35f * a * fade));
         }
         float g = Mathf.Sin(_t * 1.7f + (PlainsGenerator.Hash(Gen.Seed, tx, ty, 981) % 628) / 100f);
         if (g > 1 - Mathf.Clamp(Settings.CreekGlint, 0, 1) * 0.25f)
@@ -120,10 +143,42 @@ public partial class WaterSurface : Node2D
     {
         float a = Mathf.Clamp(Settings.LakeSwell, 0, 1) * (shallow ? 0.4f : 0.7f);
         if (a <= 0.01f) return;
-        uint h = PlainsGenerator.Hash(Gen.Seed, tx, ty, 983);
-        Vector2 drift = Wind.Dir * _t * Settings.LakeSpeed;
-        float x = Mathf.PosMod(tx * ts + h % 32 + drift.X, ts), y = Mathf.PosMod(ty * ts + (h >> 8) % 32 + drift.Y, ts);
-        float pulse = 0.5f + 0.5f * Mathf.Sin(_t * 0.6f + (h % 100) / 16f);
-        DrawRect(new Rect2(Mathf.Round(tx * ts + x * 0.8f), Mathf.Round(ty * ts + y), 7, 1), new Color(Swell, a * pulse));
+        if (!shallow) DrawTroughs(tx, ty, ts, Settings.LakeSpeed, Wind.Dir);
+        int waves = Mathf.Max(1, Settings.LakeWaves);
+        float gust = 0.6f + 0.4f * Mathf.Clamp(Wind.At(new Vector2(tx * ts, ty * ts)), 0, 2.5f); // a gust ruffles the lake
+        for (int i = 0; i < waves; i++)
+        {
+            uint h = PlainsGenerator.Hash(Gen.Seed, tx * 3 + i, ty, 983);
+            Vector2 drift = Wind.Dir * _t * Settings.LakeSpeed * (0.7f + i * 0.25f);
+            float x = Mathf.PosMod(h % 32 + drift.X, ts), y = Mathf.PosMod((h >> 8) % 32 + drift.Y + Mathf.Sin(_t * 0.9f + i * 2.1f) * 1.5f, ts);
+            // each crest swells and fades on its own beat; its length breathes with it
+            float pulse = 0.5f + 0.5f * Mathf.Sin(_t * (0.7f + i * 0.23f) + (h % 100) / 16f);
+            float len = Mathf.Round(3 + 5 * pulse);
+            Color col = i == 0 ? Glint : Swell;
+            float alpha = (i == 0 ? 0.5f : 1f) * a * pulse * gust;
+            if (alpha < 0.03f) continue;
+            float wx = tx * ts + Mathf.Min(x, ts - len), wy = ty * ts + y;
+            DrawRect(new Rect2(Mathf.Round(wx), Mathf.Round(wy), len, 1), new Color(col, alpha));
+            if (i == 0 && pulse > 0.85f) DrawRect(new Rect2(Mathf.Round(wx + len * 0.5f), Mathf.Round(wy) - 1, 1, 1), new Color(Glint, alpha)); // a glint on the top of the crest
+        }
+    }
+
+    // 2026-12-01: broad, slow dark troughs crossing the deep water in world coordinates, so the surface always breathes
+    private void DrawTroughs(int tx, int ty, int ts, float speed, Vector2 dir)
+    {
+        float a = Mathf.Clamp(Settings.Troughs, 0, 1);
+        if (a <= 0.01f) return;
+        for (int row = 0; row < ts; row += 8)
+        {
+            float wy = ty * ts + row;
+            // a band whose brightness travels along the flow; drawn as a row segment shifted by a slow sine
+            float phase = (tx * ts * dir.X + wy * dir.Y) * 0.045f - _t * speed * 0.09f;
+            float k = Mathf.Sin(phase);
+            if (k < 0.55f) continue;
+            float off = Mathf.Sin(_t * 0.8f + wy * 0.07f + tx) * 4;
+            float w = 10 + 8 * (k - 0.55f) / 0.45f;
+            float x = tx * ts + Mathf.PosMod(row * 5 + tx * 11 + off, ts - w);
+            DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(wy + 3), w, 2), new Color(Trough, a * (k - 0.55f) / 0.45f));
+        }
     }
 }
