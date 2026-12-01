@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using SpiritOfMurin.Elements;
 using SpiritOfMurin.Characters;
+using SpiritOfMurin.Caves;
 using SpiritOfMurin.Creatures;
 using SpiritOfMurin.Items;
 using SpiritOfMurin.Progression;
@@ -40,16 +41,17 @@ public partial class PlainsGame : Node2D, IMapSource
     /// <inheritdoc />
     public Vector2 MapFacing => Player.Facing;
     /// <inheritdoc />
-    public string MapTitle => $"Planície Verdejante · semente {SeedInUse}";
+    public string MapTitle => InCave ? $"{Cave!.CaveName} · câmaras descobertas" : $"Planície Verdejante · semente {SeedInUse}";
     /// <inheritdoc />
     public string MapLegend => "Chão: relva · areia: margem · azul: água e vau · marrom: lamaçal · verde-escuro: arbustos";
     /// <inheritdoc />
-    public IReadOnlyList<MapIcon> LegendIcons { get; } = new[] { MapIcon.Player, MapIcon.Campfire, MapIcon.Mat, MapIcon.Burrow, MapIcon.Boar, MapIcon.Herb, MapIcon.Coins, MapIcon.Vein, MapIcon.Marker, MapIcon.Clue };
+    public IReadOnlyList<MapIcon> LegendIcons { get; } = new[] { MapIcon.Player, MapIcon.Campfire, MapIcon.Mat, MapIcon.Burrow, MapIcon.Boar, MapIcon.Herb, MapIcon.Coins, MapIcon.Vein, MapIcon.Cave, MapIcon.Marker, MapIcon.Clue };
     /// <inheritdoc />
     public string MapWhere
     {
         get
         {
+            if (InCave) return CaveWhere(); // T11
             Vector2 p = Player.GlobalPosition, home = Gen.StartPixel;
             int steps = Mathf.RoundToInt(p.DistanceTo(home) / Gen.Settings.TileSize);
             string from = steps < 6 ? "Na clareira onde você acordou" : $"A {steps} passos a {Compass(p - home)} da clareira";
@@ -99,7 +101,7 @@ public partial class PlainsGame : Node2D, IMapSource
         PlayerLight.Energy = Ambient.NightLight.PlayerEnergy * dark;
         foreach (var f in World.Objects.GetChildren().OfType<Campfire>()) f.SetNight(dark, Ambient.NightLight.CampfireRadius, Ambient.NightLight.CampfireEnergy);
         UpdateWeather(dt); // T09: before the water, so the rain's dots and the wind are this frame's
-        UpdateWater(dt); // T09: the depth under the feet, the step's speed, the ripples, the plants' contacts, the fish
+        if (!InCave) UpdateWater(dt); // T09: the depth under the feet, the step's speed, the ripples, the plants' contacts, the fish (T11: not below)
         Hud.SetTime(Sky.Phase, Sky.Clock, Sky.Hour);
     }
 
@@ -169,6 +171,7 @@ public partial class PlainsGame : Node2D, IMapSource
     /// <inheritdoc />
     public void DrawMap(MapView v)
     {
+        if (InCave) { DrawCaveMap(v); return; } // T11: below, the cave's own map
         int n = Gen.Settings.ChunkTiles, ts = Gen.Settings.TileSize;
         foreach (var c in Explored)
         {
@@ -202,6 +205,7 @@ public partial class PlainsGame : Node2D, IMapSource
                     case FeatureKind.CoinPouch: if (!World.State.IsCollected(f.Id)) v.WorldIcon(f.Position, MapIcon.Coins); break;
                 }
         DrawDigMap(v); // T10: the veins uncovered (only the confirmed ones)
+        DrawCaveMouths(v); // T11: the mouths found, with their names
         v.WorldLabel(Gen.StartPixel + new Vector2(0, -40), "clareira", MapView.Ink);
         // T09: the lakes whose middle you have seen get their name
         var seenLakes = new HashSet<string>();
@@ -474,6 +478,7 @@ public partial class PlainsGame : Node2D, IMapSource
         PlaceLakes(d); // T09: where the lakes may go (an older journey keeps what it saw), before the grove looks for its place
         PlaceGrove(d); // T08e: the Bosque do Orvalho, before the first block is made
         PlaceWolfDen(d); // T08f: the Encosta Cinzenta, after the grove
+        PlaceCaves(d); // T11: where the mouths may go (an older journey keeps what it knows), before the Pá Velha looks for its tile
         PlaceDigs(d); // T10: the holes, the signs an older journey keeps off its places, the Pá Velha, the places below
         if (awaken != null)
         {
@@ -564,15 +569,20 @@ public partial class PlainsGame : Node2D, IMapSource
         if (!Started) return;
         float dt = (float)delta;
         var c = Gen.ChunkOfPixel(Player.GlobalPosition);
-        if (c != _lastChunk) { _lastChunk = c; World.UpdateAround(Player.GlobalPosition); }
-        Explored.Add(c);
+        if (!InCave) // T11: below, the surface stays as it was around the mouth
+        {
+            if (c != _lastChunk) { _lastChunk = c; World.UpdateAround(Player.GlobalPosition); }
+            Explored.Add(c);
+        }
         Panels.Process(dt);
         UpdateAmbience(dt);
+        UpdateCaves(dt); // T11: the light (the torch), the mouths found, and inside: the chambers, the drips, the growl
         if (_faintTimer > 0)
         {
             _faintTimer -= dt;
             if (_faintTimer <= 0)
             {
+                if (InCave) LeaveCave(fainted: true); // T11: fainting below wakes at the mat, like anywhere (what was done below stays in memory)
                 Player.GlobalPosition = Spot;
                 Player.Revive();
                 CureVenom(); // T08b: waking at the mat, the venom is gone
@@ -596,11 +606,14 @@ public partial class PlainsGame : Node2D, IMapSource
         Hud.SetLevel(Stats.Level, Stats.Xp, Stats.XpToNext(Stats.Level), Stats.Points);
         UpdateWaves(dt);
         UpdateNearBar(dt);
-        UpdateSeen();
-        UpdateGrove(); // T08e
-        UpdateOldShovel(); // T10: the Pá Velha by the boar's mud
-        UpdateWolves(); // T08f
-        UpdateQiSense(dt); // T08i
+        if (!InCave) // T11: the surface's watchers wait while the swordsman is below
+        {
+            UpdateSeen();
+            UpdateGrove(); // T08e
+            UpdateOldShovel(); // T10: the Pá Velha by the boar's mud
+            UpdateWolves(); // T08f
+            UpdateQiSense(dt); // T08i
+        }
         UpdateFocus();
         UpdatePrompt();
         Hud.SetKiKeyHint(KiKeyAction == "esfolar" ? "[ki] esfolar com Ki" : $"[ki] disparo de Ki{(Tech.State("ki_wave") == TechniqueState.Sealed ? " (selado)" : "")}");
@@ -947,6 +960,7 @@ public partial class PlainsGame : Node2D, IMapSource
 
     private void OnBlade(Vector2 origin, Vector2 dir, float reach, int damage, int swing)
     {
+        _swingNoise = 0.6f; // T11: a strike is a noise (the bats)
         if (swing != _lastSwing) { _lastSwing = swing; _hitThisSwing.Clear(); }
         CutGrass(origin, dir, reach, swing); // T09: the grass in the blade's arc
         foreach (var n in GetTree().GetNodesInGroup("creatures"))
@@ -986,7 +1000,7 @@ public partial class PlainsGame : Node2D, IMapSource
         switch (res)
         {
             case WorkResult.Worked:
-                World.State.SetWork(e.PlaceId, e.Work);
+                SaveWork(e); // T11: a cave's vein keeps its work in its place's memory
                 Sfx?.Play(rock ? "stone" : "hit");
                 break;
             case WorkResult.WrongTool:
@@ -1007,7 +1021,7 @@ public partial class PlainsGame : Node2D, IMapSource
     // the strike that used an element up: its materials, once (the work is saved as full, so it never gives again)
     private void OnElementUsedUp(WorldElement e)
     {
-        World.State.SetWork(e.PlaceId, e.Work);
+        SaveWork(e);
         OnVeinMinedOut(e); // T10: a vein uncovered by the shovel empties its hole
         var got = ResourceRules.Yield(e.Def, SeedInUse, e.PlaceId, Stats.Get("sor"));
         var parts = new List<string>();
@@ -1046,6 +1060,7 @@ public partial class PlainsGame : Node2D, IMapSource
         if (h is Boar { IronHide: true } bi) return $"{bi.DisplayName} · Nv {h.Level} · {c.Temper}"; // T08i
         if (h is Deer dr) return $"{dr.DisplayName} · Nv {h.Level} · {dr.Temper}";
         if (h is Wolf wl) return $"{wl.DisplayName} · Nv {h.Level} · {wl.Temper}"; // T08f
+        if (h is CaveCreature cc) return $"{cc.DisplayName} · Nv {h.Level} · {cc.Def.Temper}"; // T11
         if (h is Hawk hk) return $"{hk.DisplayName} · Nv {h.Level} · {c.Temper}"; // T08g // T08e: the doe, the fawn, the stag, the Cervo de Cristal
         return $"{(h is Fox { Rare: true } ? "Raposa Prateada" : c.Name)} · Nv {h.Level} · {c.Temper}";
     }
@@ -1064,8 +1079,15 @@ public partial class PlainsGame : Node2D, IMapSource
     public List<Node2D> Interactables()
     {
         var found = new List<(Node2D N, float Score)>();
-        foreach (var n in World.Objects.GetChildren())
+        foreach (var n in ActiveObjects.GetChildren())
         {
+            if (n is CaveMouthNode or CaveExit or CaveSeal or CaveReward) // T11: a mouth, the exit, the seal, the dead end's reward
+            {
+                var cn = (Node2D)n;
+                float cd = cn.GlobalPosition.DistanceTo(Player.GlobalPosition);
+                if (!cn.IsQueuedForDeletion() && cd <= InteractRadius + (n is CaveSeal ? 22 : 10)) found.Add((cn, cd));
+                continue;
+            }
             if (n is Turtle tt) { if (!tt.IsQueuedForDeletion() && HerbInReach(tt)) found.Add((tt, tt.GlobalPosition.DistanceTo(Player.GlobalPosition))); continue; } // T08b: the Musgo-Antigo's herb
             if (n is DigSite ds) { if (!ds.IsQueuedForDeletion() && ds.Interactable && ds.GlobalPosition.DistanceTo(Player.GlobalPosition) <= InteractRadius) found.Add((ds, ds.GlobalPosition.DistanceTo(Player.GlobalPosition) + 6)); continue; } // T10: a sign to examine, a find to pick up (a herb or a print beside it keeps the T06 choice)
             if (n is not (Pickup or Carcass or TrackPrint or Campfire or MeditationMat) || n.IsQueuedForDeletion()) continue;
@@ -1112,13 +1134,14 @@ public partial class PlainsGame : Node2D, IMapSource
         TrackPrint => "pegada",
         Campfire => "fogueira",
         MeditationMat => "esteira",
+        CaveMouthNode cm => $"entrada da {cm.Mouth.Name}", CaveExit => "saída", CaveSeal => "passagem fechada", CaveReward => "algo brilhando", // T11
         _ => n.Name,
     };
 
     public Node2D? NearestInteractable()
     {
         Node2D? best = null; float bestD = float.MaxValue;
-        foreach (var n in World.Objects.GetChildren())
+        foreach (var n in ActiveObjects.GetChildren())
         {
             if (n is not (Pickup or Carcass or TrackPrint or Campfire or MeditationMat) || n.IsQueuedForDeletion()) continue;
             var nd = (Node2D)n;
@@ -1173,6 +1196,10 @@ public partial class PlainsGame : Node2D, IMapSource
             TrackPrint => Bindings.F("[use] · examinar a pegada"),
             Campfire => Bindings.F("[use] · assar carne"),
             MeditationMat => Bindings.F("[use] · meditar (grava a jornada)"),
+            CaveMouthNode cm => Bindings.F($"[use] · entrar na {cm.Mouth.Name}"), // T11
+            CaveExit => Bindings.F("[use] · sair para a Planície"),
+            CaveSeal => Bindings.F("[use] · examinar a passagem fechada"),
+            CaveReward => Bindings.F("[use] · pegar"),
             _ => null,
         };
         if (t == null && !Hud.AnyPanelOpen && NearestWorkable() is { } we)
@@ -1204,8 +1231,13 @@ public partial class PlainsGame : Node2D, IMapSource
     /// <summary>Acts on the nearest thing; <paramref name="withKi"/> is K (skin with Ki). Returns true when something happened.</summary>
     public bool TryInteract(bool withKi)
     {
+        if (_useLatch) return false; // T11: the key that went in or out is spent until it is let go
         switch (withKi ? NearestInteractable() : ChosenTarget())
         {
+            case CaveMouthNode cm when !withKi: return EnterCave(cm.Mouth); // T11
+            case CaveExit when !withKi: LeaveCave(); return true;
+            case CaveSeal cs when !withKi: return ExamineSeal(cs);
+            case CaveReward cr when !withKi: return TakeCaveReward(cr);
             case Pickup p: return withKi ? false : TakePickup(p);
             case Carcass c: return TakePart(c, withKi);
             case Turtle tu when !withKi: return PickHerb(tu); // T08b
@@ -1481,6 +1513,7 @@ public partial class PlainsGame : Node2D, IMapSource
         SnapshotLakes(save); // T09: where the lakes may not go
         SnapshotWeather(save); // T09: the weather clock and the puddles
         SnapshotDucks(save); // T08h: the flocks away from their lake
+        SnapshotCaves(save); // T11: the blocks a cave may not use, the Gruta do Eco's tile
         SnapshotDigs(save); // T10: the holes, the signs' blocked tiles, the Pá Velha, the places below
         return save;
     }
@@ -1661,6 +1694,7 @@ public partial class PlainsGame : Node2D, IMapSource
             RefreshRows();
             return true;
         }
+        if (d.Torch) { Inventory.Remove(id); LightTorch(); RefreshQuickBar(); return true; } // T11: the torch
         if (!d.Usable) { Hud.Toast($"{d.Name}: {d.Description}"); return false; }
         bool heals = d.RegenAmount > 0 || d.HealNow > 0;
         bool cures = d.Antidote && Venom.Active; // T08b: the Raiz Amarga is worth using at full Vida when poisoned

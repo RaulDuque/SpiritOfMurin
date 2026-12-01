@@ -54,6 +54,7 @@ public sealed partial class PlainsGenerator
     {
         var t = new Vector2I(tx, ty);
         if (StartDistance(tx, ty) < Dig.MinStartTiles || IsForced(t) || _digBlocked.Contains(t) || DigProtected?.Invoke(t) == true) return DigSign.None;
+        if (CaveAt(tx, ty) != null) return DigSign.None; // T11: a cave's mouth and its apron
         var tile = TileAt(tx, ty);
         if (tile is TileKind.Water or TileKind.Ford) return DigSign.None;
         if (tile == TileKind.Bank && LakeAt(tx, ty) is { } lake && (lake.ReedAt(tx, ty) || lake.ViewAt(tx, ty) || DucksHome(lake))) return DigSign.None;
@@ -75,6 +76,7 @@ public sealed partial class PlainsGenerator
         if (tile is TileKind.Water or TileKind.Ford || depth is WaterDepth.Shallow or WaterDepth.Deep) return "A pá não cava na água.";
         if (StartDistance(t.X, t.Y) < Settings.ClearingRadius + Dig.ClearingMarginTiles) return "Aqui é a clareira onde você despertou: a terra fica como está.";
         if (extra?.Invoke(t) is { } why) return why;
+        if (CaveAt(t.X, t.Y) != null) return "A boca da caverna fica como está: a pá não mexe aqui."; // T11
         if (ignoreFixed) return null; // the test map's square: every tile is fixed there, and it is made to be dug
         if (IsForced(t)) return "Este lugar fica como está: a pá não mexe aqui.";
         if (tile == TileKind.Bank && LakeAt(t.X, t.Y) is { } lake && DucksHome(lake)) return "A margem é dos patos: cavar aqui espantaria o bando de vez.";

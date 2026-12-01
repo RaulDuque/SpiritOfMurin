@@ -58,7 +58,7 @@ public partial class PlainsGame
         OldShovelTile = d?.OldShovel is { Length: 2 } o ? new Vector2I(o[0], o[1]) : Gen.OldShovelTile(occupied == null ? null : t => occupied.Contains(t));
         Below = Underground.Load();
         Below.Restore(d?.Places, d?.InsidePlace);
-        Below.ResolveMouths(a => a == "encosta" ? Gen.DenAnchor : null);
+        Below.ResolveMouths(a => a == "encosta" ? Gen.DenAnchor : a == "primeira" ? Gen.FirstCave?.Tile : null); // T11: the Gruta do Eco
         Gen.DigProtected = Below.IsMouth; // no sign on a mouth of a place below
         SpawnOldShovel();
     }
@@ -159,6 +159,7 @@ public partial class PlainsGame
         if (Player.Equipped != Player.Weapon.Shovel || swing == _dugSwing || ToolInHand is not { } tool) return;
         _dugSwing = swing;
         if (_hitThisSwing.Count > 0) return; // a rock, a tree or an animal took the strike
+        if (InCave) { if (Time.GetTicksMsec() - _digToastAt > 1500) { _digToastAt = Time.GetTicksMsec(); Hud.Toast("O chão da caverna é pedra: a pá não abre aqui. Os veios se mineram com a picareta."); } return; } // T11
         var (site, tile, at, why) = DigTarget(dir);
         if (why != null)
         {
@@ -330,7 +331,7 @@ public partial class PlainsGame
     /// <summary>The words under the cursor with the shovel in hand and nothing else in front: dig here (and how many strikes), or nothing.</summary>
     private (string Text, Vector2 At)? DigPrompt()
     {
-        if (Player.Equipped != Player.Weapon.Shovel || ToolInHand is not { } tool) return null;
+        if (InCave || Player.Equipped != Player.Weapon.Shovel || ToolInHand is not { } tool) return null; // T11: no digging in the cave's stone
         var (site, tile, at, why) = DigTarget(Player.Facing);
         if (why != null) return null;
         var r = site?.Record;

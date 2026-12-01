@@ -212,6 +212,17 @@ public static class ItemIcons
                 }
             case "pa_velha": case "pa_lapidada": // T10: the shovel (its drawing in src/Elements/Tools/PaArt.cs)
                 Elements.PaArt.Icon(ci, id, c, s); break;
+            // T11 — the torch and the caves' materials
+            case "tocha": // a stick with a resin head and a small flame
+                O(-1, -2, 2, 9); R(-1, -2, 2, 9, "#7a5a3a"); O(-2, -5, 4, 3); R(-2, -5, 4, 3, "#d4862a"); R(-1, -7, 2, 2, "#ffe08a"); R(0, -8, 1, 1, "#fff2c0"); break;
+            case "cristal_opaco": // a milky crystal
+                O(-3, -6, 6, 11); R(-3, -4, 6, 7, "#c8d8dc"); R(-2, -6, 4, 2, "#e4eef0"); R(1, -4, 2, 7, "#9fb4ba"); R(-1, -3, 1, 3, "#f4fbff"); break;
+            case "pedra_umida": // a smooth dark wet stone with a shine
+                O(-5, -3, 10, 6); R(-5, -2, 10, 5, "#4d4a44"); R(-3, -3, 6, 1, "#6b665c"); R(-3, -1, 2, 1, "#cfe9f2"); R(-4, 2, 8, 1, "#2c2a27"); break;
+            case "seda_aranha": // a coil of pale thread
+                O(-4, -4, 8, 8); R(-4, -4, 8, 8, "#e8e4d8"); R(-3, -3, 6, 6, "#c8c0b0"); R(-1, -1, 2, 2, "#e8e4d8"); R(3, 2, 3, 1, "#e8e4d8"); break;
+            case "garra_urso": // a curved dark claw
+                O(-3, -5, 5, 10); R(-3, -5, 3, 4, "#e8e0d0"); R(-2, -1, 3, 3, "#c8b8a0"); R(0, 2, 2, 3, "#8f7458"); R(-3, -5, 1, 1, "#ffffff"); break;
             case "tora": // a log with its rings
                 O(-6, -3, 12, 6); R(-6, -3, 12, 6, "#7a5a3a"); R(-6, -3, 12, 1, "#9a7a52"); R(3, -3, 3, 6, "#c9a26a"); R(4, -1, 1, 2, "#8a6a3e"); break;
             case "resina": // an amber drop

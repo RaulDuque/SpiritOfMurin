@@ -11,7 +11,7 @@ public enum TileKind { Grass, Bank, Water, Ford, BushGrass, Mud }
 public enum Habitat { Grass, Bank, Water, Bushes, Mud }
 
 /// <summary>The kinds of generated objects.</summary>
-public enum FeatureKind { Flint, Branch, Pine, Boulder, Bush, Burrow, Rooted, Herb, Root, Boar, Track, Campfire, MeditationMat, CoinPouch, Bamboo, Bundle, PheasantFlock, ViperStone, Turtle, Grasshopper, Fox, AncientTree, DewFlowers, DeerHerd, WolfPack, Bones, ClawMarks, Hawk, DigSign, OldShovel }
+public enum FeatureKind { Flint, Branch, Pine, Boulder, Bush, Burrow, Rooted, Herb, Root, Boar, Track, Campfire, MeditationMat, CoinPouch, Bamboo, Bundle, PheasantFlock, ViperStone, Turtle, Grasshopper, Fox, AncientTree, DewFlowers, DeerHerd, WolfPack, Bones, ClawMarks, Hawk, DigSign, OldShovel, CaveMouth }
 
 /// <summary>
 /// One generated object. <see cref="Id"/> is stable for a seed: the same kind on the same tile
@@ -331,8 +331,8 @@ public sealed partial class PlainsGenerator
 
     private static string Short(FeatureKind k) => k.ToString().ToLowerInvariant();
 
-    // the objects of a tile before the T10 dig signs (see FeaturesAt in PlainsGenerator.Dig.cs)
-    private IEnumerable<Feature> BaseFeaturesAt(int tx, int ty)
+    // the objects of a tile before the T10 dig signs and the T11 cave mouths (see BaseFeaturesAt in PlainsGenerator.Caves.cs)
+    private IEnumerable<Feature> RawFeaturesAt(int tx, int ty)
     {
         int ts = Settings.TileSize;
         var origin = new Vector2(tx * ts, ty * ts);

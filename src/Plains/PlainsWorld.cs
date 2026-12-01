@@ -332,6 +332,8 @@ public partial class PlainsWorld : Node2D
                 return MakeElement(f);
             case FeatureKind.DigSign: // T10: a sign on the ground (soft earth with a root, pebbles at a crack), or the hole dug there
                 return MakeDigSite(f.Id, f.Tile, f.Link == "mineral" ? DigSign.Mineral : DigSign.Vegetal, State.DigOf(f.Id)?.At ?? f.Position, f.Variation);
+            case FeatureKind.CaveMouth: // T11: a cave's mouth on its rise (the generator keeps its footprint free)
+                return Gen.CaveById(f.Link) is { } cave ? new SpiritOfMurin.Caves.CaveMouthNode { Mouth = cave, Position = f.Position, Name = Safe(f.Id) } : null;
             case FeatureKind.DewFlowers: // T08e: the Bosque do Orvalho's flowers (decor)
                 return new DewFlowers { Variation = f.Variation, Hour = Hour, Position = f.Position, ZIndex = -3, Name = Safe(f.Id) };
             case FeatureKind.Hawk: // T08g: a Falcão-de-Vento's hunting territory (or its carcass)

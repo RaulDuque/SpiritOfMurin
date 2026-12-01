@@ -17,6 +17,7 @@
     "recipes[].inputs": "materiais consumidos (id: quantidade), uma vez por fabricação",
     "items.<id>.tool.vigor": "T10: Vigor de cada golpe desta ferramenta; 0 ou ausente = cut_vigor_cost de plains_progression.json (o mesmo do machado e da picareta)",
     "recipes[].station": "lugar necessário (fogueira) ou vazio",
+    "items.<id>.torch": "T11: true para a tocha: usar aumenta a luz do personagem (caverna.json → torch: raio, energia, segundos)",
     "recipes[].requires": "T10: a receita só aparece depois que a jornada achou este item (a Pá Lapidada, depois da Pá Velha)"
   },
   "items": {
@@ -28,6 +29,11 @@
     "picareta_lapidada":  { "category": "ferramenta", "name": "Picareta Lapidada", "description": "Ponta de pedra polida num cabo de bambu. Quebra o dobro: 3 golpes numa rocha.", "equip": "pickaxe", "tool": { "kind": "picareta", "power": 2, "reach": 22, "damage": 1 } },
     "pa_velha":           { "category": "ferramenta", "name": "Pá Velha", "description": "Lâmina de bronze esverdeada num cabo rachado, largada perto do lamaçal. Cava terra, lama e margem (2 golpes na relva); não corta rocha.", "equip": "shovel", "onde": "Achada no lamaçal do javali (T10).", "tool": { "kind": "pa", "power": 1, "reach": 20, "damage": 1, "vigor": 3 } },
     "pa_lapidada":        { "category": "ferramenta", "name": "Pá Lapidada", "description": "Lâmina de pedra polida num cabo de bambu. Cava o dobro: 1 golpe na relva.", "equip": "shovel", "tool": { "kind": "pa", "power": 2, "reach": 22, "damage": 1, "vigor": 3 } },
+    "tocha":              { "category": "consumivel", "name": "Tocha", "description": "Galho rijo com resina de pinho na ponta. Acesa, aumenta a sua luz por um tempo (dentro da caverna e à noite).", "torch": true },
+    "cristal_opaco":      { "category": "material", "name": "Cristal Opaco", "description": "Cristal leitoso que cresce no fundo das grutas, longe da luz. Material raro (catalisador e venda, mais adiante)." },
+    "pedra_umida":        { "category": "material", "name": "Pedra Úmida", "description": "Pedra lisa e fria do chão das cavernas, sempre molhada. Material de construção e de pedras de afiar, mais adiante." },
+    "seda_aranha":        { "category": "material", "name": "Seda de Aranha", "description": "Fio grosso e pegajoso da Aranha de Caverna. Material de amarração fina." },
+    "garra_urso":         { "category": "material", "name": "Garra de Urso", "description": "Garra curva e pesada do Urso das Grutas. Troféu e material de armas." },
     "tora":               { "category": "material", "name": "Tora de Pinho", "description": "Madeira de pinheiro. Material de cabo e de ferramentas melhores." },
     "resina":             { "category": "material", "name": "Resina de Pinho", "description": "Seiva grossa que escorre do corte. Material raro (cola e tochas, mais adiante)." },
     "pedra_bruta":        { "category": "material", "name": "Pedra Bruta", "description": "Pedaço de rocha que dá para polir. Material de lâminas de pedra." },
@@ -126,6 +132,7 @@
     { "id": "machado_lapidado", "output": "machado_lapidado", "count": 1, "inputs": { "tora": 1, "pedra_bruta": 2, "tira_amarracao": 1 } },
     { "id": "picareta_lapidada", "output": "picareta_lapidada", "count": 1, "inputs": { "vara_bambu": 1, "pedra_bruta": 2, "tira_amarracao": 1 } },
     { "id": "pa_lapidada", "output": "pa_lapidada", "count": 1, "inputs": { "vara_bambu": 1, "pedra_bruta": 2, "tira_amarracao": 1 }, "requires": "pa_velha" },
+    { "id": "tocha", "output": "tocha", "count": 1, "inputs": { "galho_rijo": 1, "resina": 1 } },
     { "id": "tiras_pele", "output": "tira_amarracao", "count": 2, "inputs": { "pele_rasgada": 1 } },
     { "id": "tiras_couro", "output": "tira_amarracao", "count": 3, "inputs": { "couro_rasgado": 1 } },
     { "id": "bolsa_pele", "output": "bolsa_simples", "count": 1, "inputs": { "pele_comum": 1, "tira_amarracao": 2 } },

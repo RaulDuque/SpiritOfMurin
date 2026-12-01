@@ -137,7 +137,11 @@ public partial class DayNight : CanvasModulate
         // T09: the weather darkens the day (only a share of it at night, which is dark enough already)
         float dim = Mathf.Clamp(WeatherDim * Mathf.Lerp(1, NightDimShare, Darkness), 0, 0.8f);
         Color = new Color(tint.R * (1 - dim), tint.G * (1 - dim), tint.B * (1 - dim * 0.7f), tint.A);
+        if (Override is { } o) Color = o; // T11: inside a cave the dark is the cave's (the clock still runs)
     }
+
+    /// <summary>T11: a tint that replaces the day's (a cave's darkness); null on the surface.</summary>
+    public Color? Override { get; set; }
 
     /// <summary>T09: how much the weather darkens the world now (0-1, before the night share).</summary>
     public float WeatherDim { get; set; }

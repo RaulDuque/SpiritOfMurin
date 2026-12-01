@@ -115,8 +115,10 @@ public sealed class ItemDef
     public string Passive { get; set; } = "";
     /// <summary>T08b: true when using it neutralizes the viper's venom (the Raiz Amarga).</summary>
     public bool Antidote { get; set; }
+    /// <summary>T11: true for the torch: using it adds to the swordsman's light for a while (<c>caverna.json</c> → <c>torch</c>).</summary>
+    public bool Torch { get; set; }
     /// <summary>True when using the item does something (it is then consumed).</summary>
-    public bool Usable => RegenAmount > 0 || HealNow > 0 || VigorNow > 0 || Antidote;
+    public bool Usable => RegenAmount > 0 || HealNow > 0 || VigorNow > 0 || Antidote || Torch;
 }
 
 /// <summary>A crafting recipe: materials consumed once, item produced.</summary>

@@ -62,11 +62,22 @@ public partial class Sfx : Node
     public void Ambient(float wind, float birds) { _windTarget = wind; _birdsTarget = birds; }
 
     /// <summary>Plays a named sound (the prototype's sfx names plus the ending's).</summary>
-    public void Play(string n)
+    public void Play(string n) => PlayAt(n, 1);
+
+    /// <summary>T11: how loud the cave's echo repeats a sound (0 = no echo, on the surface).</summary>
+    public float Echo { get; set; }
+
+    /// <summary>T11: plays a named sound at <paramref name="gain"/> (a drip far away is soft); inside a cave it echoes twice.</summary>
+    public void PlayAt(string n, float gain)
     {
         Played.Add(n); if (Played.Count > 80) Played.RemoveAt(0);
+        int first = _voices.Count;
         switch (n)
         {
+            case "drip": Tone(1400, 0.05f, 1, 0.16f, 0, 2200); Tone(900, 0.06f, 1, 0.08f, 0.03f, 1300); break; // T11: a drop in a pool
+            case "growl": Tone(70, 0.6f, 3, 0.16f, 0, 55); Noise(0.5f, 0.08f, 300, 0.8f); break; // T11: something in the lair
+            case "flutter": for (int i = 0; i < 5; i++) Noise(0.04f, 0.08f, 2600, 2, i * 0.06f); break; // T11: bats
+            case "cave": Noise(0.9f, 0.05f, 220, 0.6f); Tone(110, 0.8f, 1, 0.05f, 0, 90); break; // T11: the hollow sound of going in
             case "swing": Noise(0.07f, 0.18f, 3200, 1.5f); break;
             case "swing3": Noise(0.11f, 0.24f, 2400, 1.2f); break;
             case "hit": Tone(160, 0.09f, 0, 0.32f, 0, 70); Noise(0.06f, 0.28f, 1800); break;
@@ -100,6 +111,15 @@ public partial class Sfx : Node
             case "quack": Tone(520, 0.07f, 3, 0.16f, 0, 420); Tone(500, 0.08f, 3, 0.14f, 0.11f, 380); break; // T08h: the duck's alarm
             case "thunder_far": Noise(2.2f, 0.22f, 140, 0.7f); Tone(40, 1.8f, 1, 0.16f, 0.1f, 30); break;
         }
+        int last = _voices.Count;
+        if (gain != 1) for (int i = first; i < last; i++) _voices[i].Vol *= Mathf.Clamp(gain, 0, 2);
+        if (Echo > 0)
+            for (int r = 1; r <= 2; r++)
+                for (int i = first; i < last; i++)
+                {
+                    var v = _voices[i];
+                    _voices.Add(new Voice { F0 = v.F0, F1 = v.F1, Dur = v.Dur, Wave = v.Wave, Vol = v.Vol * Echo * (r == 1 ? 1 : 0.45f), Delay = v.Delay + 0.17f * r, Noise = v.Noise, Lp = v.Lp, Q = v.Q });
+                }
     }
 
     /// <inheritdoc />

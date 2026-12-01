@@ -328,6 +328,7 @@ public partial class PlainsGame
         Title("T09 — CLIMA: abra com -- --clima=calm|wind|light_rain|heavy_rain|storm (fixa o clima) · dados: plains_clima.json",
             TestAreaPixel(TestArea.Position.X + 1, TestLakeCentre.Y - 11));
 
+        SetupTestCave(); // T11: the door to the Gruta do Eco
         SetupTestDigs(); // T10: the digging corner (a copper sign, a plant sign, loose flint)
 
         // 1. the items, by the bag's tab
