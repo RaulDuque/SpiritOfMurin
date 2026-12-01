@@ -33,7 +33,7 @@ public partial class Pickup : Node2D
     public override void _Process(double delta)
     {
         _time += (float)delta;
-        if (Kind is FeatureKind.Herb or FeatureKind.Flint or FeatureKind.CoinPouch) QueueRedraw(); // herb sways, flint and coins glint
+        if (Kind is FeatureKind.Herb or FeatureKind.Flint or FeatureKind.CoinPouch or FeatureKind.OldShovel) QueueRedraw(); // herb sways, flint and coins glint
     }
 
     private void R(float x, float y, float w, float h, Color c) => DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(y), w, h), c);
@@ -67,6 +67,13 @@ public partial class Pickup : Node2D
                 R(-7, -7, 13, 7, new Color("#b3ad97")); R(-7, -2, 13, 2, new Color("#8a846f")); R(-5, -7, 9, 1, new Color("#d6d2bf"));
                 R(-2, -7, 2, 7, new Color("#4f7a64")); R(-3, -8, 4, 1, new Color("#4f7a64"));
                 R(5, -11, 2, 6, new Color("#3b2a1f")); R(3, -6, 6, 2, new Color("#4a4640"));
+                break;
+            case FeatureKind.OldShovel: // T10: the Pá Velha lying in the mud: a cracked handle and the green-stained bronze blade, half sunk (src/Elements/Tools/PaArt.cs has its colours)
+                O(-10, -4, 13, 2); O(3, -6, 7, 5);
+                R(-10, -4, 13, 2, Wood); R(-10, -3, 13, 1, WoodDark); R(-11, -5, 1, 4, WoodDark); R(-5, -4, 1, 1, Outline);
+                R(3, -6, 7, 5, Elements.PaArt.Bronze); R(3, -6, 7, 1, Elements.PaArt.Edge); R(5, -4, 1, 1, Elements.PaArt.Verdigris); R(8, -3, 1, 1, Elements.PaArt.Verdigris);
+                R(2, -2, 9, 2, new Color("#4a3d2c")); // the mud over the blade's lower edge
+                if (Mathf.PosMod(_time + Variation * 0.23f, 2.6f) < 0.15f) R(9, -6, 1, 1, Glint);
                 break;
             case FeatureKind.Branch:
                 O(-9, -3, 18, 2); O(3, -6, 2, 3);

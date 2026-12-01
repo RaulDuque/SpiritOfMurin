@@ -44,7 +44,7 @@ public partial class PlainsGame : Node2D, IMapSource
     /// <inheritdoc />
     public string MapLegend => "Chão: relva · areia: margem · azul: água e vau · marrom: lamaçal · verde-escuro: arbustos";
     /// <inheritdoc />
-    public IReadOnlyList<MapIcon> LegendIcons { get; } = new[] { MapIcon.Player, MapIcon.Campfire, MapIcon.Mat, MapIcon.Burrow, MapIcon.Boar, MapIcon.Herb, MapIcon.Coins, MapIcon.Marker, MapIcon.Clue };
+    public IReadOnlyList<MapIcon> LegendIcons { get; } = new[] { MapIcon.Player, MapIcon.Campfire, MapIcon.Mat, MapIcon.Burrow, MapIcon.Boar, MapIcon.Herb, MapIcon.Coins, MapIcon.Vein, MapIcon.Marker, MapIcon.Clue };
     /// <inheritdoc />
     public string MapWhere
     {
@@ -201,6 +201,7 @@ public partial class PlainsGame : Node2D, IMapSource
                     case FeatureKind.Herb: if (!World.State.IsCollected(f.Id)) v.WorldIcon(f.Position, MapIcon.Herb); break;
                     case FeatureKind.CoinPouch: if (!World.State.IsCollected(f.Id)) v.WorldIcon(f.Position, MapIcon.Coins); break;
                 }
+        DrawDigMap(v); // T10: the veins uncovered (only the confirmed ones)
         v.WorldLabel(Gen.StartPixel + new Vector2(0, -40), "clareira", MapView.Ink);
         // T09: the lakes whose middle you have seen get their name
         var seenLakes = new HashSet<string>();
@@ -473,6 +474,7 @@ public partial class PlainsGame : Node2D, IMapSource
         PlaceLakes(d); // T09: where the lakes may go (an older journey keeps what it saw), before the grove looks for its place
         PlaceGrove(d); // T08e: the Bosque do Orvalho, before the first block is made
         PlaceWolfDen(d); // T08f: the Encosta Cinzenta, after the grove
+        PlaceDigs(d); // T10: the holes, the signs an older journey keeps off its places, the Pá Velha, the places below
         if (awaken != null)
         {
             // the prologue's equipment and items were lost in the explosion; the book survives, sealed
@@ -483,7 +485,7 @@ public partial class PlainsGame : Node2D, IMapSource
             Tech.Set(b.Tech, b.State switch { "Selada" => TechniqueState.Sealed, "Enfraquecida" => TechniqueState.Weakened, _ => TechniqueState.Full });
         _returnOnStart = d != null; // a journey saved at level 3 or more with the techniques still sealed gets them back once, now
         ApplyStats(fill: d == null);
-        _craftable = Catalog.Recipes.Where(r => Inventory.CanCraft(r)).Select(r => r.Id).ToHashSet(); // what is already possible is not announced again
+        _craftable = Catalog.Recipes.Where(r => RecipeKnown(r) && Inventory.CanCraft(r)).Select(r => r.Id).ToHashSet(); // what is already possible is not announced again
         RefreshQuickBar();
         if (d != null)
         {
@@ -543,7 +545,7 @@ public partial class PlainsGame : Node2D, IMapSource
         Player.VigorRegenDelay = Data.Base.VigorRegenDelay;
         // T18 (decision 1): the worn pieces weigh on the Vigor of a cut and a step
         Player.StepVigorCost = EquipRules.VigorCost(Data.Base.StepVigorCost, WornWeight);
-        Player.CutVigorCost = EquipRules.VigorCost(Data.Base.CutVigorCost, WornWeight);
+        UpdateCutCost(); // T10: the tool's own Vigor per strike (the shovel's), else the base cut cost
         if (fill) Player.Vigor = Player.MaxVigor;
         else if (Player.MaxVigor > oldMax && oldMax > 0) Player.Vigor += Player.MaxVigor - oldMax;
         Player.MaxKi = Stats.MaxKi; Player.KiRegen = Data.Base.KiRegen;
@@ -596,6 +598,7 @@ public partial class PlainsGame : Node2D, IMapSource
         UpdateNearBar(dt);
         UpdateSeen();
         UpdateGrove(); // T08e
+        UpdateOldShovel(); // T10: the Pá Velha by the boar's mud
         UpdateWolves(); // T08f
         UpdateQiSense(dt); // T08i
         UpdateFocus();
@@ -967,6 +970,7 @@ public partial class PlainsGame : Node2D, IMapSource
             _hitThisSwing.Add(e.PlaceId);
             StrikeElement(e);
         }
+        TryDig(dir, swing); // T10: the shovel opens the ground at a point within its reach (when nothing else took the strike)
         if (_hitThisSwing.Count > 0 && _practicedSwing != swing) { _practicedSwing = swing; PracticeWeapon(); } // T18: the sabre's techniques come with use
     }
 
@@ -987,7 +991,10 @@ public partial class PlainsGame : Node2D, IMapSource
                 break;
             case WorkResult.WrongTool:
                 Sfx?.Play(rock ? "stone" : "parry");
-                if (Time.GetTicksMsec() - _refusedAt > 1500) { _refusedAt = Time.GetTicksMsec(); Hud.Toast(e.Def.Refusal.Length > 0 ? e.Def.Refusal : $"{e.Def.Name}: essa ferramenta não serve."); }
+                // T10: the shovel on a rock says what to do: a vein is the pickaxe's (and how to get it in hand); plain rock and wood are not for it
+                string refusal = tool?.Kind == "pa" ? (rock && e.Def.Veined ? "O veio está exposto. Use a picareta." + PickaxeHint() : rock ? "Rocha dura demais para a pá." : "A pá não corta madeira.")
+                    : e.Def.Refusal.Length > 0 ? e.Def.Refusal : $"{e.Def.Name}: essa ferramenta não serve.";
+                if (Time.GetTicksMsec() - _refusedAt > 1500) { _refusedAt = Time.GetTicksMsec(); Hud.Toast(refusal); }
                 break;
             case WorkResult.NotWorkable when rock && tool?.Kind == "picareta":
                 Sfx?.Play("stone");
@@ -1001,6 +1008,7 @@ public partial class PlainsGame : Node2D, IMapSource
     private void OnElementUsedUp(WorldElement e)
     {
         World.State.SetWork(e.PlaceId, e.Work);
+        OnVeinMinedOut(e); // T10: a vein uncovered by the shovel empties its hole
         var got = ResourceRules.Yield(e.Def, SeedInUse, e.PlaceId, Stats.Get("sor"));
         var parts = new List<string>();
         foreach (var (item, count) in got)
@@ -1059,6 +1067,7 @@ public partial class PlainsGame : Node2D, IMapSource
         foreach (var n in World.Objects.GetChildren())
         {
             if (n is Turtle tt) { if (!tt.IsQueuedForDeletion() && HerbInReach(tt)) found.Add((tt, tt.GlobalPosition.DistanceTo(Player.GlobalPosition))); continue; } // T08b: the Musgo-Antigo's herb
+            if (n is DigSite ds) { if (!ds.IsQueuedForDeletion() && ds.Interactable && ds.GlobalPosition.DistanceTo(Player.GlobalPosition) <= InteractRadius) found.Add((ds, ds.GlobalPosition.DistanceTo(Player.GlobalPosition) + 6)); continue; } // T10: a sign to examine, a find to pick up (a herb or a print beside it keeps the T06 choice)
             if (n is not (Pickup or Carcass or TrackPrint or Campfire or MeditationMat) || n.IsQueuedForDeletion()) continue;
             var nd = (Node2D)n;
             float reach = n is Campfire or MeditationMat ? InteractRadius + 12 : InteractRadius;
@@ -1099,6 +1108,7 @@ public partial class PlainsGame : Node2D, IMapSource
             _ => c.Rare ? "carcaça de Coelho Lunar" : "carcaça de coelho",
         },
         Turtle => "erva no casco",
+        DigSite ds => ds.CanExamine ? "pista no chão" : FindName(ds.Record?.FindNow ?? DigFind.Nothing).ToLowerInvariant(), // T10
         TrackPrint => "pegada",
         Campfire => "fogueira",
         MeditationMat => "esteira",
@@ -1159,6 +1169,7 @@ public partial class PlainsGame : Node2D, IMapSource
             Pickup p => Bindings.F("[use]") + $" · pegar {Catalog.Get(p.ItemId == "grama_sangue" ? HarvestRules.HerbItem(Data, Skills.Grade("erboristeria")) : p.ItemId).Name}",
             Carcass c => !Blade && !ByHand(c.Parts[0]) ? "precisa de uma lâmina na mão" : Bindings.F($"[use] · tirar {PartName(c.Parts[0])}" + (c.Parts[0] is "hide" or "tusks" or "crystal" ? " · [ki] com Ki" : "")),
             Turtle tu => HerbPrompt(tu),
+            DigSite ds => ds.CanExamine ? Bindings.F("[use] · examinar o chão") : Bindings.F($"[use] · recolher {FindName(ds.Record?.FindNow ?? DigFind.Nothing)}"), // T10
             TrackPrint => Bindings.F("[use] · examinar a pegada"),
             Campfire => Bindings.F("[use] · assar carne"),
             MeditationMat => Bindings.F("[use] · meditar (grava a jornada)"),
@@ -1171,9 +1182,12 @@ public partial class PlainsGame : Node2D, IMapSource
             var tool = ToolInHand;
             text = tool != null && we.Def.Tools.Contains(tool.Kind)
                 ? Bindings.F($"[cut] · {(we.Def.Family == "rocha" ? "quebrar" : "cortar")} {we.Def.Name.ToLowerInvariant()} ({Mathf.CeilToInt((we.Def.Toughness - we.Work) / Mathf.Max(0.01f, tool.Power))} golpes)")
+                : tool?.Kind == "pa" && we.Def.Veined ? $"{we.Def.Name}: o veio está exposto. Use a picareta{PickaxeKey()}." // T10
                 : $"{we.Def.Name}: precisa de {string.Join(" ou ", we.Def.Tools.Select(k => k switch { "machado" => "um machado", "picareta" => "uma picareta", "faca" => "uma faca", _ => k }))}";
         }
-        Vector2 screen = t == null ? Vector2.Zero : GetViewport().GetCanvasTransform() * t.GlobalPosition;
+        Vector2 anchor = t?.GlobalPosition ?? Vector2.Zero;
+        if (t == null && text == null && !Hud.AnyPanelOpen && DigPrompt() is { } dig) { text = dig.Text; anchor = dig.At; } // T10: the shovel in front of open ground
+        Vector2 screen = t == null && text == null ? Vector2.Zero : GetViewport().GetCanvasTransform() * anchor;
         Hud.SetPrompt(text, screen);
         Hud.SetContext(ContextHints(t, text));
     }
@@ -1196,6 +1210,7 @@ public partial class PlainsGame : Node2D, IMapSource
             case Carcass c: return TakePart(c, withKi);
             case Turtle tu when !withKi: return PickHerb(tu); // T08b
             case TrackPrint t when !withKi: return Examine(t);
+            case DigSite ds when !withKi: return ds.CanExamine ? ExamineDig(ds) : TakeDigFind(ds); // T10
             case Campfire when !withKi: return Cook();
             case MeditationMat m when !withKi: return Meditate(m);
         }
@@ -1209,6 +1224,7 @@ public partial class PlainsGame : Node2D, IMapSource
         World.Remove(p);
         if (p.ItemId == "moedas") { ReceiveCoins(Gen.Settings.CoinPouchAmount); Sfx?.Play("pickup"); return true; }
         if (p.ItemId == "trouxa_viajante") { OpenBundle(); return true; } // T18
+        if (p.ItemId == "pa_velha") { AddItem("pa_velha"); OnOldShovelTaken(); Sfx?.Play("pickup"); return true; } // T10
         bool plant = p.ItemId is "grama_sangue" or "raiz_amarga";
         string item = p.ItemId == "grama_sangue" ? HarvestRules.HerbItem(Data, Skills.Grade("erboristeria")) : p.ItemId;
         AddItem(item);
@@ -1450,7 +1466,7 @@ public partial class PlainsGame : Node2D, IMapSource
             Seed = SeedInUse, Spot = new[] { Spot.X, Spot.Y }, Hour = Sky.Hour,
             Collected = collected, Dead = dead.ToDictionary(kv => kv.Key, kv => new[] { kv.Value.X, kv.Value.Y }), PartsTaken = parts, Trails = trails,
             Inventory = Inventory.Entries.Select(e => new SavedItem { Id = e.Id, Count = e.Count }).ToList(),
-            Equipped = Player.Equipped switch { Player.Weapon.Knife => "knife", Player.Weapon.Sword => "sword", Player.Weapon.Axe => "axe", Player.Weapon.Pickaxe => "pickaxe", _ => "none" },
+            Equipped = Player.Equipped switch { Player.Weapon.Knife => "knife", Player.Weapon.Sword => "sword", Player.Weapon.Axe => "axe", Player.Weapon.Pickaxe => "pickaxe", Player.Weapon.Shovel => "shovel", _ => "none" },
             EquippedItem = EquippedItem, Worked = World.State.WorkSnapshot(),
             Grove = Gen.GroveAnchor is { } grove ? new[] { grove.X, grove.Y } : null, // T08e
             WolfDen = Gen.DenAnchor is { } den ? new[] { den.X, den.Y } : null, // T08f
@@ -1465,6 +1481,7 @@ public partial class PlainsGame : Node2D, IMapSource
         SnapshotLakes(save); // T09: where the lakes may not go
         SnapshotWeather(save); // T09: the weather clock and the puddles
         SnapshotDucks(save); // T08h: the flocks away from their lake
+        SnapshotDigs(save); // T10: the holes, the signs' blocked tiles, the Pá Velha, the places below
         return save;
     }
 
@@ -1493,9 +1510,10 @@ public partial class PlainsGame : Node2D, IMapSource
     {
         var d = itemId.Length > 0 ? Catalog.Get(itemId) : null;
         EquippedItem = d == null || d.Equip.Length == 0 ? "" : itemId;
-        Player.Equipped = d?.Equip switch { "knife" => Player.Weapon.Knife, "axe" => Player.Weapon.Axe, "pickaxe" => Player.Weapon.Pickaxe, "weapon" => Player.Weapon.Sword, _ => Player.Weapon.None };
+        Player.Equipped = d?.Equip switch { "knife" => Player.Weapon.Knife, "axe" => Player.Weapon.Axe, "pickaxe" => Player.Weapon.Pickaxe, "shovel" => Player.Weapon.Shovel, "weapon" => Player.Weapon.Sword, _ => Player.Weapon.None };
         ApplyWeapon(d); // T18: the weapon's drawing, numbers and techniques
         Player.ToolReach = d?.Tool?.Reach ?? 0; Player.ToolDamage = d?.Tool?.Damage ?? 0;
+        UpdateCutCost(); // T10: the shovel's Vigor per strike
         RefreshHands();
     }
 
@@ -1573,7 +1591,7 @@ public partial class PlainsGame : Node2D, IMapSource
         else
         {
             bool first = true;
-            foreach (var r in Catalog.Recipes)
+            foreach (var r in Catalog.Recipes.Where(RecipeKnown)) // T10: the Pá Lapidada shows once the Pá Velha was found
             {
                 var o = Catalog.Get(r.Output);
                 var needs = BagRules.Needs(r, Inventory.Count, Catalog);
@@ -1608,7 +1626,7 @@ public partial class PlainsGame : Node2D, IMapSource
     public bool Craft(string recipeId)
     {
         var r = Catalog.Recipes.FirstOrDefault(x => x.Id == recipeId);
-        if (r == null) return false;
+        if (r == null || !RecipeKnown(r)) return false;
         if (!NearStation(r.Station)) { Hud.Toast("Isso se faz na fogueira da clareira."); return false; }
         if (!Inventory.Craft(r))
         {
@@ -1718,7 +1736,7 @@ public partial class PlainsGame : Node2D, IMapSource
     // a recipe that just became possible is announced once (T06: "assim que eu conseguir o último ingrediente")
     private void CheckNewRecipes()
     {
-        var now = Catalog.Recipes.Where(r => Inventory.CanCraft(r)).Select(r => r.Id).ToHashSet();
+        var now = Catalog.Recipes.Where(r => RecipeKnown(r) && Inventory.CanCraft(r)).Select(r => r.Id).ToHashSet();
         foreach (var id in now.Where(id => !_craftable.Contains(id)))
         {
             var r = Catalog.Recipes.First(x => x.Id == id);
@@ -1735,6 +1753,7 @@ public partial class PlainsGame : Node2D, IMapSource
         if (t != null && prompt != null) parts.Add(prompt.Replace(" · ", "  "));
         if (Interactables().Count > 1) parts.Add("roda: trocar alvo");
         if (t == null && NearestWorkable() is { } we && ToolInHand is { } tool && we.Def.Tools.Contains(tool.Kind)) parts.Add($"[cut] {(we.Def.Family == "rocha" ? "quebrar" : "cortar")}");
+        else if (t == null && prompt == null && Player.Equipped == Player.Weapon.Shovel) parts.Add("[cut] cavar"); // T10
         if (Player.OnWater != WaterState.None) parts.Add(Player.OnWater == WaterState.Walk ? "[sneak] segurado: sobre a água" : "[sneak] andar sobre a água");
         if (Focused == null && GetTree().GetNodesInGroup("creatures").OfType<IHittable>().Any(h => h.CanBeHit && h.GlobalPosition.DistanceTo(Player.GlobalPosition) < FocusRadius)) parts.Add("[lock] focar");
         else if (Focused != null) parts.Add("[cut] corte · [step] passo");

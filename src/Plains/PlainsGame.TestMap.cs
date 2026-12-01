@@ -328,6 +328,8 @@ public partial class PlainsGame
         Title("T09 — CLIMA: abra com -- --clima=calm|wind|light_rain|heavy_rain|storm (fixa o clima) · dados: plains_clima.json",
             TestAreaPixel(TestArea.Position.X + 1, TestLakeCentre.Y - 11));
 
+        SetupTestDigs(); // T10: the digging corner (a copper sign, a plant sign, loose flint)
+
         // 1. the items, by the bag's tab
         Title("ITENS (E pega) — dados: assets/data/plains/plains_items.json e assets/data/equipamento/ · ícones: src/Game/ItemIcons.cs", new Vector2(o.X + 240, y - 20));
         foreach (var tab in BagRules.Tabs.Where(t => t.Id is not ("tudo" or "fabricacao")))

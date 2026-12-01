@@ -134,7 +134,77 @@ public partial class PlainsWorld : Node2D
             Objects.AddChild(n);
             ch.Nodes.Add(n);
         }
+        // T10: the spots dug where there was no sign, and the veins uncovered in this block's holes
+        foreach (var r in State.Digs)
+        {
+            if (DigRules.TileOf(r.Id) is not { } t || Gen.ChunkOfTile(t.X, t.Y) != k) continue;
+            if (!data.Features.Exists(f => f.Id == r.Id) && !HasDigSite(r.Id)) { var site = MakeDigSite(r.Id, t, r.Sign == "mineral" ? DigSign.Mineral : r.Sign == "vegetal" ? DigSign.Vegetal : DigSign.None, r.At, (int)(PlainsGenerator.Hash(Gen.Seed, t.X, t.Y, 30) % 1000)); Objects.AddChild(site); ch.Nodes.Add(site); }
+            if (MakeVein(r) is { } vein) { Objects.AddChild(vein); ch.Nodes.Add(vein); }
+        }
     }
+
+    /// <summary>T10: the digging numbers (soils, signs, finds); the game sets them, the default file otherwise.</summary>
+    public DigSettings Dig { get; set; } = DigSettings.Current;
+
+    /// <summary>T10: the journey's clock and a day's length, for the emptied holes that settle back; null = they never do.</summary>
+    public System.Func<(float Now, float Day)>? DigClock { get; set; }
+
+    /// <summary>T10: what a spot hides (its record's, or the seed's for an untouched one).</summary>
+    public DigFind FindAt(string spotId, Vector2I tile, DigSign sign) =>
+        State.DigOf(spotId) is { } r ? r.FindNow : DigRules.FindFor(Dig, Elements, Gen.Seed, spotId, Gen.DigHabitat(tile.X, tile.Y), sign);
+
+    /// <summary>T10: the colour of a vein element's ore (its <c>look.vein</c>), or null.</summary>
+    public Color? VeinColorOf(string elementId) => Elements?.Get(elementId) is { } d ? d.LookC("vein", "#b0a07a") : null;
+
+    // a dig spot's node (the sign, then the hole)
+    private DigSite MakeDigSite(string id, Vector2I tile, DigSign sign, Vector2 at, int variation)
+    {
+        var find = FindAt(id, tile, sign);
+        return new DigSite
+        {
+            SpotId = id, Tile = tile, Sign = sign, Variation = variation, State = State, Clock = DigClock, Position = at, ZIndex = -4, Name = Safe(id),
+            VeinColor = sign == DigSign.Mineral && find.IsVein ? VeinColorOf(find.Vein) : null,
+        };
+    }
+
+    // the vein standing in an open hole (or its rubble once mined out): a rock like any other, its work kept under "veio@tx,ty"
+    private SpiritOfMurin.Elements.WorldElement? MakeVein(DigRecord r)
+    {
+        var find = r.FindNow;
+        if (!find.IsVein || r.Stage is not (DigStage.Revealed or DigStage.Exhausted) || Elements?.Get(find.Vein) is not { } def || DigRules.TileOf(r.Id) is not { } t) return null;
+        string vid = DigRules.VeinId(t);
+        var e = new SpiritOfMurin.Elements.WorldElement { Def = def, PlaceId = vid, Variation = (int)(PlainsGenerator.Hash(Gen.Seed, t.X, t.Y, 31) % 1000), Work = State.WorkOf(vid), Position = r.At, Name = Safe(vid) };
+        if (def.Workable) ElementSpawned?.Invoke(e);
+        return e;
+    }
+
+    /// <summary>
+    /// T10: puts a node made during play (a spot dug where there was no sign, a vein just uncovered) into the block that owns
+    /// <paramref name="tile"/>, so it goes and comes back with it; outside the loaded blocks it simply stays in the layer.
+    /// </summary>
+    public void AddToBlock(Node2D n, Vector2I tile)
+    {
+        Objects.AddChild(n);
+        if (_chunks.TryGetValue(Gen.ChunkOfTile(tile.X, tile.Y), out var ch)) ch.Nodes.Add(n);
+    }
+
+    /// <summary>T10: true when the node of that spot already stands (a spot the test map laid out by hand).</summary>
+    public bool HasDigSite(string spotId) => IsInsideTree() && GetTree().GetNodesInGroup("digsites").OfType<DigSite>().Any(d => d.SpotId == spotId && !d.IsQueuedForDeletion());
+
+    /// <summary>T10: makes the node of a recorded spot, in its block, unless it already stands (the test map's spots).</summary>
+    public void EnsureDigSite(DigRecord r)
+    {
+        if (HasDigSite(r.Id) || DigRules.TileOf(r.Id) is not { } t) return;
+        var site = MakeDigSite(r.Id, t, r.Sign == "mineral" ? DigSign.Mineral : r.Sign == "vegetal" ? DigSign.Vegetal : DigSign.None, r.At, (int)(PlainsGenerator.Hash(Gen.Seed, t.X, t.Y, 30) % 1000));
+        AddToBlock(site, t);
+        if (MakeVein(r) is { } vein) AddToBlock(vein, t);
+    }
+
+    /// <summary>T10: a new dig spot's node for a tile dug where there was no sign.</summary>
+    public DigSite NewDigSite(string id, Vector2I tile, Vector2 at) => MakeDigSite(id, tile, DigSign.None, at, (int)(PlainsGenerator.Hash(Gen.Seed, tile.X, tile.Y, 30) % 1000));
+
+    /// <summary>T10: the vein node for a spot just revealed (null when it hides no vein).</summary>
+    public SpiritOfMurin.Elements.WorldElement? NewVein(DigRecord r) => MakeVein(r);
 
     /// <summary>
     /// The physics layer of deep water (pedido 14.3): the animals collide with it (their mask has it), the character
@@ -260,6 +330,8 @@ public partial class PlainsWorld : Node2D
                 return new Pickup { FeatureId = f.Id, ItemId = ItemOf(f.Kind)!, Kind = f.Kind, Variation = f.Variation, Position = f.Position, Name = f.Id.Replace('@', '_').Replace(',', '_') };
             case FeatureKind.Pine or FeatureKind.Boulder or FeatureKind.Bush or FeatureKind.Bamboo or FeatureKind.AncientTree:
                 return MakeElement(f);
+            case FeatureKind.DigSign: // T10: a sign on the ground (soft earth with a root, pebbles at a crack), or the hole dug there
+                return MakeDigSite(f.Id, f.Tile, f.Link == "mineral" ? DigSign.Mineral : DigSign.Vegetal, State.DigOf(f.Id)?.At ?? f.Position, f.Variation);
             case FeatureKind.DewFlowers: // T08e: the Bosque do Orvalho's flowers (decor)
                 return new DewFlowers { Variation = f.Variation, Hour = Hour, Position = f.Position, ZIndex = -3, Name = Safe(f.Id) };
             case FeatureKind.Hawk: // T08g: a Falcão-de-Vento's hunting territory (or its carcass)

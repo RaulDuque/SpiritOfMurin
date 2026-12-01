@@ -3,7 +3,7 @@ using Godot;
 namespace SpiritOfMurin.Game;
 
 /// <summary>The kinds of place the map and the minimap mark with a picture (pedido 14.2).</summary>
-public enum MapIcon { Campfire, Mat, Burrow, Boar, Coins, Herb, Marker, Clue, Player }
+public enum MapIcon { Campfire, Mat, Burrow, Boar, Coins, Herb, Marker, Clue, Player, Vein }
 
 /// <summary>
 /// The little pictures of the map and the minimap: one per kind of place, each with its own shape (not only a
@@ -30,6 +30,7 @@ public static class MapIcons
         MapIcon.Marker => "seu marcador",
         MapIcon.Clue => "onde achou uma pista",
         MapIcon.Player => "você",
+        MapIcon.Vein => "veio exposto (T10)",
         _ => "",
     };
 
@@ -66,6 +67,9 @@ public static class MapIcons
                 break;
             case MapIcon.Clue: // the seal
                 O(-2, -2, 4, 4); R(-2, -2, 4, 4, SealC); R(-1, -1, 2, 2, new Color("#efe4c8"));
+                break;
+            case MapIcon.Vein: // T10: a grey stone with the vein's streak (the region draws the streak in the ore's own colour)
+                O(-3, -2, 6, 4); R(-3, -2, 6, 4, new Color("#8a877a")); R(-2, -1, 3, 1, new Color("#4aac8f")); R(0, 0, 2, 1, new Color("#4aac8f"));
                 break;
             case MapIcon.Player: // the jade square
                 O(-2, -2, 4, 4); R(-2, -2, 4, 4, new Color("#6fd8d2"));

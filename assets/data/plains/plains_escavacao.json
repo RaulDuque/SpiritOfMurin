@@ -1,0 +1,246 @@
+{
+  "_doc": {
+    "about": "T10 — escavação com a pá: onde a pá cava, as pistas no chão, o que cada ponto esconde e quando um buraco vazio volta a ser terra. Lido por src/Plains/DigRules.cs (DigSettings). Regras em design/gdd/escavacao.md.",
+    "soil": "solo por habitat: strikes = golpes de pá de força 1 para abrir o buraco (a Pá Lapidada, força 2, cava com metade). Habitat sem entrada aqui não se cava. A água (raso e fundo, T09) nunca se cava.",
+    "signs": "pistas no chão (uma por ladrilho vazio, fixa pela semente): chance por habitat; mineral = a fração de pistas minerais (pedrinhas na borda de uma falha), o resto é vegetal (terra fofa com uma raiz aparecendo).",
+    "min_start_tiles": "nenhuma pista mais perto que isso (ladrilhos) do ponto onde se desperta",
+    "clearing_margin_tiles": "a clareira inicial e mais essa margem: a pá não cava (\"Aqui é a clareira onde você despertou\")",
+    "finds": "o que cada tipo de ponto esconde: mineral (pista de pedrinhas), vegetal (pista de terra fofa) e free (cavar onde não há pista). Cada um: vein = peso de achar um veio (só mineral), items = itens soltos com pesos e quantidade, nothing = peso de não achar nada (free), bonus = item extra com chance + per_sor × SOR (teto cap), sorteado uma vez por ponto (regra da T05).",
+    "veins": "veios enterrados por habitat: id do elemento (assets/data/elements/minerios/<material>/) → peso. Só jazidas pequenas e médias (as grandes são de caverna, dungeon e túmulo). Os pesos foram tirados dos habitats de cada jazida (pequena × 1, média × 0,5); edite à vontade.",
+    "read": "Rastreamento e Erboristeria ao examinar uma pista (E): kind_grade = grau para distinguir vegetal de mineral (Erboristeria para a raiz, Rastreamento para as pedrinhas); find_grade = grau de Rastreamento para dizer qual minério ou item espera embaixo.",
+    "close_after_days": "dias de jogo (um dia = day_seconds de plains_ambient.json) até um buraco esgotado SEM veio virar terra assentada. Um buraco com veio, exposto, pela metade ou minerado, nunca fecha. O achado recolhido continua esgotado.",
+    "vigor": "o Vigor de cada golpe é o tool.vigor da pá em plains_items.json (0 = cut_vigor_cost de plains_progression.json, o mesmo do machado e da picareta).",
+    "old_shovel": "onde a Pá Velha fica: um ladrilho livre a até search_tiles do lamaçal do javali (o primeiro livre a partir de offset), gravado na jornada.",
+    "xp_found": "XP quando um ponto dá algo (um achado solto recolhido, um veio exposto)"
+  },
+  "soil": {
+    "grass": {
+      "strikes": 2
+    },
+    "bank": {
+      "strikes": 2
+    },
+    "mud": {
+      "strikes": 1
+    },
+    "bushes": {
+      "strikes": 3
+    },
+    "encosta": {
+      "strikes": 3
+    },
+    "orvalho": {
+      "strikes": 2
+    }
+  },
+  "signs": {
+    "grass": {
+      "chance": 0.012,
+      "mineral": 0.5
+    },
+    "bank": {
+      "chance": 0.02,
+      "mineral": 0.6
+    },
+    "mud": {
+      "chance": 0.025,
+      "mineral": 0.4
+    },
+    "bushes": {
+      "chance": 0.01,
+      "mineral": 0.3
+    },
+    "encosta": {
+      "chance": 0.04,
+      "mineral": 0.85
+    },
+    "orvalho": {
+      "chance": 0.015,
+      "mineral": 0.5
+    }
+  },
+  "min_start_tiles": 8,
+  "clearing_margin_tiles": 1.5,
+  "finds": {
+    "mineral": {
+      "vein": 6,
+      "items": [
+        {
+          "item": "silex",
+          "min": 1,
+          "max": 2,
+          "weight": 5
+        },
+        {
+          "item": "pedra_bruta",
+          "min": 1,
+          "max": 2,
+          "weight": 3
+        },
+        {
+          "item": "quartzo",
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        },
+        {
+          "item": "moedas",
+          "min": 3,
+          "max": 6,
+          "weight": 0.5
+        }
+      ],
+      "bonus": [
+        {
+          "item": "silex",
+          "chance": 0.1,
+          "per_sor": 0.02,
+          "cap": 0.4,
+          "count": 1
+        }
+      ]
+    },
+    "vegetal": {
+      "vein": 0,
+      "items": [
+        {
+          "item": "raiz_amarga",
+          "min": 1,
+          "max": 2,
+          "weight": 6
+        },
+        {
+          "item": "galho_rijo",
+          "min": 1,
+          "max": 1,
+          "weight": 2
+        },
+        {
+          "item": "moedas",
+          "min": 2,
+          "max": 4,
+          "weight": 0.3
+        }
+      ],
+      "bonus": [
+        {
+          "item": "raiz_amarga",
+          "chance": 0.1,
+          "per_sor": 0.02,
+          "cap": 0.4,
+          "count": 1
+        }
+      ]
+    },
+    "free": {
+      "vein": 0,
+      "nothing": 16,
+      "items": [
+        {
+          "item": "silex",
+          "min": 1,
+          "max": 1,
+          "weight": 2
+        },
+        {
+          "item": "pedra_bruta",
+          "min": 1,
+          "max": 1,
+          "weight": 1.5
+        },
+        {
+          "item": "raiz_amarga",
+          "min": 1,
+          "max": 1,
+          "weight": 0.5
+        }
+      ],
+      "bonus": []
+    }
+  },
+  "veins": {
+    "bank": {
+      "minerio_cobre_media": 0.15,
+      "minerio_cobre_pequena": 0.4,
+      "minerio_estanho_media": 0.225,
+      "minerio_estanho_pequena": 0.5,
+      "minerio_ferro_pequena": 0.1,
+      "minerio_jade_media": 0.1,
+      "minerio_jade_pequena": 0.25,
+      "minerio_ouro_media": 0.1,
+      "minerio_ouro_pequena": 0.25,
+      "minerio_prata_media": 0.1,
+      "minerio_prata_pequena": 0.25,
+      "minerio_quartzo_pequena": 0.6,
+      "rocha_ferro": 0.035,
+      "rocha_quartzo": 0.21
+    },
+    "bushes": {
+      "minerio_jade_pequena": 0.2,
+      "minerio_quartzo_pequena": 0.4,
+      "rocha_quartzo": 0.14
+    },
+    "encosta": {
+      "minerio_carmesim_media": 0.055,
+      "minerio_carmesim_pequena": 0.15,
+      "minerio_carvao_media": 0.2,
+      "minerio_carvao_pequena": 0.45,
+      "minerio_cobre_media": 0.175,
+      "minerio_cobre_pequena": 0.4,
+      "minerio_estanho_media": 0.125,
+      "minerio_ferro_pequena": 0.15,
+      "minerio_mithril_media": 0.07,
+      "minerio_mithril_pequena": 0.18,
+      "minerio_obsidiana_media": 0.1,
+      "minerio_obsidiana_pequena": 0.25,
+      "minerio_ouro_media": 0.1,
+      "minerio_ouro_pequena": 0.2,
+      "minerio_pedra_espiritual_media": 0.06,
+      "minerio_pedra_espiritual_pequena": 0.15,
+      "minerio_prata_media": 0.125,
+      "minerio_prata_pequena": 0.3,
+      "minerio_quartzo_pequena": 0.15,
+      "rocha_ferro": 0.052,
+      "rocha_quartzo": 0.052
+    },
+    "grass": {
+      "minerio_carvao_pequena": 0.25,
+      "minerio_cobre_media": 0.2,
+      "minerio_cobre_pequena": 0.5,
+      "minerio_estanho_pequena": 0.3,
+      "minerio_ferro_pequena": 0.15,
+      "minerio_quartzo_pequena": 0.5,
+      "rocha_ferro": 0.052,
+      "rocha_quartzo": 0.175
+    },
+    "mud": {
+      "minerio_carvao_media": 0.2,
+      "minerio_carvao_pequena": 0.45,
+      "minerio_estanho_media": 0.175,
+      "minerio_estanho_pequena": 0.4,
+      "minerio_ferro_pequena": 0.3,
+      "minerio_quartzo_pequena": 0.3,
+      "rocha_ferro": 0.105,
+      "rocha_quartzo": 0.105
+    },
+    "orvalho": {
+      "minerio_jade_media": 0.15,
+      "minerio_jade_pequena": 0.35,
+      "minerio_pedra_espiritual_media": 0.1,
+      "minerio_pedra_espiritual_pequena": 0.25
+    }
+  },
+  "read": {
+    "kind_grade": 1,
+    "find_grade": 2
+  },
+  "close_after_days": 3,
+  "old_shovel": {
+    "search_tiles": 4,
+    "offset": [
+      3,
+      -2
+    ]
+  },
+  "xp_found": 2
+}

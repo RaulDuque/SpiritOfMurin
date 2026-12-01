@@ -60,6 +60,20 @@ public sealed class WorldState
     /// <summary>True when the trail was examined.</summary>
     public bool IsTrailExamined(string trailId) => _trails.Contains(trailId);
 
+    private readonly Dictionary<string, DigRecord> _digs = new();
+
+    /// <summary>T10: the dig spot with this id ("dig@tx,ty"), or null when the ground there is untouched.</summary>
+    public DigRecord? DigOf(string spotId) => _digs.TryGetValue(spotId, out var r) ? r : null;
+
+    /// <summary>T10: records (or replaces) a dig spot.</summary>
+    public void SetDig(DigRecord r) => _digs[r.Id] = r;
+
+    /// <summary>T10: every dig spot touched so far.</summary>
+    public IEnumerable<DigRecord> Digs => _digs.Values;
+
+    /// <summary>T10: restores the dig spots (replacing them).</summary>
+    public void RestoreDigs(IEnumerable<DigRecord>? digs) { _digs.Clear(); if (digs != null) foreach (var r in digs) if (r.Id.Length > 0) _digs[r.Id] = r; }
+
     /// <summary>Saved form of everything this state holds.</summary>
     public (List<string> Collected, Dictionary<string, Vector2> Dead, List<string> Parts, List<string> Trails) Snapshot() =>
         (new(_collected), new(_dead), new(_partsTaken), new(_trails));
@@ -72,4 +86,40 @@ public sealed class WorldState
         _partsTaken.Clear(); foreach (var p in parts) _partsTaken.Add(p);
         _trails.Clear(); foreach (var t in trails) _trails.Add(t);
     }
+}
+
+/// <summary>
+/// T10 — a dig spot the shovel touched: where the hole is, the work done on the soil, what it hides and whether that was
+/// taken. One per tile ("dig@tx,ty"); the vein it uncovers keeps its pickaxe work under its own id ("veio@tx,ty"), like any
+/// rock. Saved with the journey (<c>SaveData.Digs</c>).
+/// </summary>
+public sealed class DigRecord
+{
+    /// <summary>The spot's id ("dig@tx,ty").</summary>
+    public string Id { get; set; } = "";
+    /// <summary>The hole's position (world px; for a sign, the sign's place).</summary>
+    public float X { get; set; }
+    /// <summary>The hole's position (world px).</summary>
+    public float Y { get; set; }
+    /// <summary>The sign it had ("mineral", "vegetal" or "").</summary>
+    public string Sign { get; set; } = "";
+    /// <summary>Strikes of power 1 done on the soil.</summary>
+    public float Work { get; set; }
+    /// <summary>The soil's toughness when it was dug (strikes of power 1).</summary>
+    public float Toughness { get; set; }
+    /// <summary>What it hides (<see cref="DigFind.Code"/>): "veio:id", "item:id:n" or "" for nothing.</summary>
+    public string Find { get; set; } = "";
+    /// <summary>Now: started, revealed or exhausted (an untouched spot has no record).</summary>
+    public DigStage Stage { get; set; }
+    /// <summary>The loose find (or the vein's last stone) was taken: the reward is never given again.</summary>
+    public bool Taken { get; set; }
+    /// <summary>When it was emptied (journey seconds), for an empty hole closing back into settled earth.</summary>
+    public float EmptiedAt { get; set; }
+
+    /// <summary>The hole's position.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Vector2 At => new(X, Y);
+    /// <summary>What it hides.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public DigFind FindNow => DigFind.Parse(Find);
 }

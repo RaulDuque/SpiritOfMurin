@@ -123,6 +123,16 @@ public sealed class SaveData
     public float Wetness { get; set; }
     /// <summary>T08h: the duck flocks away from their own lake (flock id → where they are and when they go home). Null in older journeys.</summary>
     public Dictionary<string, DuckAway>? DucksAway { get; set; }
+    /// <summary>T10: the dig spots touched (the holes, their work, their finds and whether these were taken). Null in older journeys.</summary>
+    public List<DigRecord>? Digs { get; set; }
+    /// <summary>T10: the tiles where no dig sign may appear ([x, y]): what an older journey touched, fixed at its first load with the shovel. Null before the T10.</summary>
+    public List<int[]>? DigBlocked { get; set; }
+    /// <summary>T10: where the Pá Velha lies ([tx, ty]), chosen once per journey away from what it touched. Null before the T10.</summary>
+    public int[]? OldShovel { get; set; }
+    /// <summary>T10: the saved state of each underground place (by place id). Null before the T10.</summary>
+    public Dictionary<string, SpiritOfMurin.World.PlaceState>? Places { get; set; }
+    /// <summary>T10: the underground place the swordsman is inside ("" or null: on the surface).</summary>
+    public string? InsidePlace { get; set; }
     /// <summary>Clues found in the Planície, oldest first (the map's "última pista").</summary>
     public List<SpiritOfMurin.Vale.Clue> Clues { get; set; } = new();
 }
