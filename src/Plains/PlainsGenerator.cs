@@ -375,6 +375,8 @@ public sealed partial class PlainsGenerator
             if (r < chance) { pick = kind; break; }
             r -= chance;
         }
+        // 2026-12-01: an animal too close to a stronger one (within its own drawn spacing) does not spawn: the tile stays empty
+        if (AnimalRollAt(tx, ty) is not null && !AnimalSpaced(tx, ty)) yield break;
         if (pick is not { } k)
         {
             // bamboo: its own roll, only where nothing else stands (the seeds keep everything they had)
@@ -405,6 +407,80 @@ public sealed partial class PlainsGenerator
             yield return new Feature($"herb@{tx},{ty}", FeatureKind.Herb, new Vector2I(tx, ty), pos + new Vector2(15, 3), variation);
         if (k == FeatureKind.Rooted && Rand01(tx, ty, 14) < Settings.RootInRooted)
             yield return new Feature($"root@{tx},{ty}", FeatureKind.Root, new Vector2I(tx, ty), pos + new Vector2(3, -2), variation);
+    }
+
+    private readonly Dictionary<Vector2I, FeatureKind?> _animalRolls = new();
+    private readonly Dictionary<Vector2I, bool> _animalSpaced = new();
+
+    /// <summary>
+    /// The animal this tile's own rolls give, before the spacing (2026-12-01): a burrow or a boar from the habitat roll, or
+    /// a pheasant flock, a viper's stone, a turtle or a grasshopper from their own rolls — the same order and conditions as
+    /// <see cref="RawFeaturesAt"/>; null for no animal, the guaranteed places, the grove, the wolves' slope and the foxes
+    /// and hawks (they keep their own spacing).
+    /// </summary>
+    public FeatureKind? AnimalRollAt(int tx, int ty)
+    {
+        var key = new Vector2I(tx, ty);
+        if (_animalRolls.TryGetValue(key, out var known)) return known;
+        FeatureKind? kind = null;
+        var tile = TileAt(tx, ty);
+        if (!_forced.ContainsKey(key) && !InGrove(tx, ty) && !InDen(tx, ty) && IsWalkableGround(tile) && tile != TileKind.Ford
+            && StartDistance(tx, ty) >= Settings.ClearingRadius && !(tile == TileKind.Bank && LakeAt(tx, ty) is { } lake && (lake.ReedAt(tx, ty) || lake.ViewAt(tx, ty))))
+        {
+            var ch = Settings.For(HabitatOf(tile));
+            float r = Rand01(tx, ty, 10);
+            FeatureKind? pick = null;
+            foreach (var (k, chance) in new[] {
+                (FeatureKind.Flint, ch.Flint), (FeatureKind.Branch, ch.Branch), (FeatureKind.Pine, ch.Pine), (FeatureKind.Boulder, ch.Boulder),
+                (FeatureKind.Bush, ch.Bush), (FeatureKind.Burrow, ch.Burrow), (FeatureKind.Rooted, ch.Rooted), (FeatureKind.Boar, ch.Boar) })
+            {
+                if (r < chance) { pick = k; break; }
+                r -= chance;
+            }
+            if (pick is FeatureKind.Burrow or FeatureKind.Boar) kind = pick;
+            else if (pick == null && !(Rand01(tx, ty, 40) < ch.Bamboo))
+            {
+                if (tile == TileKind.Grass && Rand01(tx, ty, 61) < Settings.PheasantFlockChance && NearBushes(tx, ty)) kind = FeatureKind.PheasantFlock;
+                else if (tile is TileKind.Bank or TileKind.Grass && NearCreek(tx, ty, 2.5f) && StartDistance(tx, ty) >= Settings.ViperMinStartTiles && Rand01(tx, ty, 62) < Settings.ViperStoneChance) kind = FeatureKind.ViperStone;
+                else if (tile == TileKind.Bank && Rand01(tx, ty, 63) < Settings.TurtleChance) kind = FeatureKind.Turtle;
+                else if (tile == TileKind.BushGrass && StartDistance(tx, ty) >= Settings.GrasshopperMinStartTiles && Rand01(tx, ty, 64) < Settings.GrasshopperChance) kind = FeatureKind.Grasshopper;
+            }
+        }
+        _animalRolls[key] = kind;
+        return kind;
+    }
+
+    /// <summary>This animal's spacing radius (tiles): its own fixed draw between the minimum and the maximum.</summary>
+    public float AnimalSpacingAt(int tx, int ty)
+    {
+        float lo = Mathf.Max(0, Settings.AnimalSpacingMinTiles), hi = Mathf.Max(lo, Settings.AnimalSpacingMaxTiles);
+        return Mathf.Lerp(lo, hi, Rand01(tx, ty, 180));
+    }
+
+    /// <summary>
+    /// True when the animal of this tile spawns (2026-12-01): no other animal with a higher priority (its own fixed roll)
+    /// lies within this one's drawn radius. The strongest of any crowd always stays; the radii differ, so the gaps do too.
+    /// </summary>
+    public bool AnimalSpaced(int tx, int ty)
+    {
+        var key = new Vector2I(tx, ty);
+        if (_animalSpaced.TryGetValue(key, out var known)) return known;
+        bool ok = true;
+        float rad = AnimalSpacingAt(tx, ty);
+        if (Settings.AnimalSpacingMaxTiles > 0 && rad > 0 && AnimalRollAt(tx, ty) != null)
+        {
+            int r = Mathf.CeilToInt(rad);
+            float mine = Rand01(tx, ty, 181);
+            for (int dy = -r; dy <= r && ok; dy++)
+                for (int dx = -r; dx <= r; dx++)
+                {
+                    if (dx == 0 && dy == 0 || dx * dx + dy * dy > rad * rad || AnimalRollAt(tx + dx, ty + dy) == null) continue;
+                    float theirs = Rand01(tx + dx, ty + dy, 181);
+                    if (theirs > mine || theirs == mine && (dx > 0 || dx == 0 && dy > 0)) { ok = false; break; }
+                }
+        }
+        _animalSpaced[key] = ok;
+        return ok;
     }
 
     /// <summary>True when the tile lies within <paramref name="beyondBank"/> tiles past the creek's bank (T08b: the viper's stones).</summary>

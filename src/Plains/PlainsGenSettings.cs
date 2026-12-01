@@ -184,6 +184,14 @@ public sealed class PlainsGenSettings
     public float FoxSpacingTiles { get; set; } = 10;
     /// <summary>T08d: the drawn dens keep at least this many tiles from the waking spot.</summary>
     public float FoxMinStartTiles { get; set; } = 10;
+    /// <summary>
+    /// Espaçamento dos animais (2026-12-01): cada coelho, javali, bando de faisões, víbora, tartaruga e gafanhoto sorteia o
+    /// seu raio entre o mínimo e o máximo (ladrilhos) e só nasce se nenhum outro animal de prioridade maior estiver dentro
+    /// dele. Raios variados deixam vazios e grupos esparsos, sem áreas lotadas. 0 no máximo desliga a regra.
+    /// </summary>
+    public float AnimalSpacingMinTiles { get; set; } = 2f;
+    /// <summary>O maior raio sorteado do espaçamento dos animais (ladrilhos); veja <see cref="AnimalSpacingMinTiles"/>.</summary>
+    public float AnimalSpacingMaxTiles { get; set; } = 5f;
     /// <summary>Chance of a Raiz Amarga in each rooted patch.</summary>
     public float RootInRooted { get; set; } = 0.8f;
     /// <summary>Chance that an animal away from the start leaves a trail of prints.</summary>

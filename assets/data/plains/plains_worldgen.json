@@ -25,6 +25,7 @@
     "wolf_den": "T08f: a Encosta Cinzenta, o território da alcateia, um por mundo. angle e distance_min/max: a direção preferida (graus, 0 = leste, 90 = sul) e a distância (ladrilhos) do lugar onde você acorda; o gerador procura, pela semente, o primeiro círculo de relva ou capim de arbustos livre (sem água, lugares fixos, o Bosque do Orvalho com folga, nem o que você já mexeu numa jornada antiga) e grava o lugar na jornada. radius: o raio do território; clear_margin: a folga em volta; rock_chance e tree_chance: as pedras e os pinheiros da encosta (que pinheiros: habitats.encosta em assets/data/elements/arvores; que pedras: habitats.encosta em assets/data/elements/rochas); bones_chance: as ossadas (o triplo na entrada); trail_tiles: a trilha de pegadas que entra pela entrada; enabled: false tira o território",
     "hawk_chance / hawk_spacing_tiles / hawk_min_start_tiles": "T08g: os territórios de caça do Falcão-de-Vento: chance de um centro num ladrilho de relva aberta (o falcão é somado ao ladrilho, nada sai dele), a menor distância entre dois territórios (ladrilhos) e a distância mínima de onde você acorda; fora do Bosque do Orvalho e da Encosta Cinzenta. Há também um garantido sobre os Campos das Tocas",
     "lakes": "T09: os lagos. O mundo é dividido em quadrados de cell_chunks × cell_chunks blocos (6 = mais ou menos 1 lago a cada 6×6 blocos) e cada quadrado tem um lago com a chance chance. min_start_chunks: a menor distância (em blocos) entre a margem do lago e o lugar onde você acorda. radius_min/radius_max: o raio médio da água (ladrilhos); wobble (0-0,4): quanto o contorno é ondulado (0 = círculo). shallow_band: a faixa rasa da beira; bank_width: a margem de areia; inlets e inlet_extra: quantas enseadas rasas e quanto mais larga a parte rasa nelas; reed_patches: quantas moitas de juncos na margem. creek_gap: folga entre a margem do lago e a do riacho; place_gap: folga do Bosque do Orvalho e da Encosta Cinzenta; dive_margin: a distância depois da faixa rasa em que um mergulhador (os patos) pode afundar. map_deep e map_shallow: as cores do lago no mapa (M) e no minimapa (o riacho continua com a cor dele). Uma jornada antiga nunca ganha lago nos blocos que já explorou ou mexeu (minérios, árvores, marcas); enabled: false tira os lagos",
+    "animal_spacing_min_tiles / animal_spacing_max_tiles": "espaçamento dos animais (2026-12-01): cada coelho, javali, bando de faisões, víbora, tartaruga e gafanhoto sorteia um raio entre o mínimo e o máximo (ladrilhos) e só nasce se nenhum outro animal de prioridade maior estiver dentro dele. Raios variados deixam vazios e grupos esparsos, sem áreas lotadas de criaturas. max 0 desliga a regra",
     "root_in_rooted": "chance de uma Raiz Amarga em cada terra revirada",
     "trail_*": "pegadas: chance de um animal longe do início deixar trilha, comprimento mínimo e máximo (tiles) e distância entre pegadas (px). O coelho e o javali garantidos sempre têm trilha saindo da clareira"
   },
@@ -116,6 +117,8 @@
   "hawk_chance": 0.004,
   "hawk_spacing_tiles": 18,
   "hawk_min_start_tiles": 10,
+  "animal_spacing_min_tiles": 2,
+  "animal_spacing_max_tiles": 5,
   "root_in_rooted": 0.8,
   "trail_chance": 0.6,
   "trail_min_tiles": 4.0,
