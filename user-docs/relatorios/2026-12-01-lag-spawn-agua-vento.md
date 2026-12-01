@@ -46,6 +46,22 @@ balanço lento por camada (cada árvore na sua fase), a rajada do clima da Plan�
 pelos fios do salgueiro. Os fios do salgueiro soltam mais embaixo; as copas dos pinheiros mexem mais no alto; o tronco
 fica parado. Em cada árvore (`look` do JSON), `"sway"` (padrão 1,4) e `"flutter"` (padrão 0,7) mudam a força.
 
+## 5. O Pinheiro dos Dois Cumes separado em duas árvores
+
+O Dois Cumes (`pinheiro_dois_cumes`), que aparece no Bosque do Orvalho, era um desenho com dois troncos num só elemento.
+Agora o mesmo desenho e o mesmo código dão duas árvores independentes, cada uma centrada no próprio pé, com sombra, altura
+e corte próprios:
+
+| id novo | nome | `look.parte` | toras |
+|---|---|---|---|
+| `pinheiro_cume_baixo` | Pinheiro do Cume Baixo | 1 (o tronco baixo e a copa dele) | 1–2 |
+| `pinheiro_cume_alto` | Pinheiro do Cume Alto | 2 (o tronco alto e a copa dele) | 2–3 |
+
+Cada uma tem 60% do peso antigo em cada habitat (juntas aparecem um pouco mais que o Dois Cumes, por serem menores). O
+`pinheiro_dois_cumes` continua existindo (um id publicado não muda), mas agora só no mapa de testes (`so_teste`).
+Em `ArvoreDoBosqueArt.cs`, `look.parte` divide o desenho em cada camada de tronco (`Movimento = 0`) e serve para
+qualquer desenho com vários troncos. Nos lugares já gerados, onde havia o Dois Cumes, agora há uma das duas árvores.
+
 ## Arquivos
 
 - Desempenho: `src/World/GroupCache.cs`, `src/World/ScreenCull.cs`, `src/Elements/WorldElement.cs`, `src/Plains/Ambient.cs`,
