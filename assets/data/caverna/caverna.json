@@ -1,0 +1,45 @@
+{
+  "_doc": {
+    "about": "T11 — as cavernas: onde as bocas nascem na Planície, os tamanhos, a luz, a tocha, os sons, a fauna, os selos da passagem funda, os nomes e a recompensa do beco. Lido por src/Caves/CaveSettings.cs. Regras em design/gdd/cavernas.md.",
+    "placement": "first_min_chunks/first_max_chunks: a Gruta do Eco fica a essa distância (blocos) do despertar; cell_chunks/chance: as outras cavernas, uma por célula de N blocos com essa chance; min_start_chunks: nenhuma outra mais perto; half_width: ladrilhos livres em volta da boca; gap: distância (ladrilhos) do riacho, lagos, bosque e encosta dos lobos",
+    "sizes": "por tamanho: weight (peso entre as geradas), chambers_min/max (câmaras), species_min/max (espécies), veins (jazidas grandes), name",
+    "first_*": "a primeira caverna: tamanho, espécies fixas (a primeira mora na toca) e o selo",
+    "species": "a fauna: attack = arrancada (texugo, urso, lobo), bote (aranha) ou revoada (morcegos, sem dano); art = desenho (src/Elements/Fauna/*Art.cs); perceive = percebe a essa distância (px; metade com Shift); reach = começa o aviso a essa distância; warn_seconds = quanto dura o aviso; attack_speed/attack_distance = a arrancada ou o bote; recover_seconds = a abertura depois do ataque; parried_extra = abertura a mais se você aparou; cooldown = espera até o próximo aviso; leash = até onde segue antes de voltar para casa; drops = o que dá ao cair (uma vez); large_only = só em cavernas grandes",
+    "seals": "o que sela a passagem funda (peso por tipo); seal_clues = a pista que cada um deixa ao examinar ({cave} = nome da caverna)",
+    "light": "tint = a escuridão; player_radius/energy = a luz própria do personagem lá dentro; entrance_* = a luz de fora na entrada (de dia e de noite); warn_glow_* = o brilho dos olhos durante o aviso",
+    "torch": "a tocha (item tocha): radius/energy somados à luz do personagem por seconds",
+    "sound": "drip_min/max = intervalo das gotas; drip_hear = de quão longe se ouve (px); echo = volume do eco (0 desliga); growl_every = rosnado da toca (s)",
+    "chamber_*, tunnel_*, pool_chance": "a planta: raio das câmaras (px), meia-largura e comprimento dos túneis, chance de poça rasa",
+    "dead_end_reward": "o que o beco do desvio de mineração guarda (recolhido uma vez)"
+  },
+  "placement": { "first_min_chunks": 3, "first_max_chunks": 5, "cell_chunks": 8, "chance": 0.55, "min_start_chunks": 6, "half_width": 3, "gap": 3 },
+  "sizes": {
+    "pequena": { "weight": 0.5, "chambers_min": 6, "chambers_max": 6, "species_min": 2, "species_max": 3, "veins": 1, "name": "pequena" },
+    "media":   { "weight": 0.35, "chambers_min": 8, "chambers_max": 10, "species_min": 3, "species_max": 5, "veins": 2, "name": "média" },
+    "grande":  { "weight": 0.15, "chambers_min": 11, "chambers_max": 14, "species_min": 5, "species_max": 8, "veins": 3, "name": "grande" }
+  },
+  "first_size": "pequena",
+  "first_species": ["texugo", "morcego"],
+  "first_seal": "ki",
+  "species": {
+    "texugo":  { "name": "Texugo de Pedra", "temper": "Territorial", "attack": "arrancada", "art": "texugo", "weight": 3, "group_min": 1, "group_max": 1, "level_min": 4, "level_max": 6, "health": 7, "health_per_level": 1, "damage": 2, "body_radius": 7, "speed": 38, "perceive": 110, "reach": 72, "warn_seconds": 0.6, "attack_speed": 230, "attack_distance": 84, "recover_seconds": 1.1, "parried_extra": 0.6, "cooldown": 0.8, "leash": 170, "drops": { "couro_comum": 1, "carne_rija": 1 }, "xp": 14 },
+    "aranha":  { "name": "Aranha de Caverna", "temper": "Emboscada", "attack": "bote", "art": "aranha", "weight": 3, "group_min": 1, "group_max": 2, "level_min": 4, "level_max": 6, "health": 5, "health_per_level": 0.8, "damage": 2, "body_radius": 6, "speed": 46, "perceive": 100, "reach": 46, "warn_seconds": 0.5, "attack_speed": 260, "attack_distance": 44, "recover_seconds": 0.9, "parried_extra": 0.5, "cooldown": 0.7, "leash": 140, "drops": { "seda_aranha": 1, "quitina_leve": 1 }, "xp": 12 },
+    "morcego": { "name": "Morcego", "temper": "Arisco", "attack": "revoada", "art": "morcego", "weight": 4, "group_min": 3, "group_max": 6, "level_min": 1, "level_max": 2, "health": 1, "health_per_level": 0, "damage": 0, "body_radius": 4, "speed": 90, "perceive": 90, "reach": 0, "warn_seconds": 0, "attack_speed": 120, "attack_distance": 0, "recover_seconds": 0, "parried_extra": 0, "cooldown": 0, "leash": 160, "drops": {}, "xp": 2 },
+    "lobo_caverna": { "name": "Lobo das Sombras", "temper": "Caçador", "attack": "arrancada", "art": "lobo_caverna", "weight": 2, "group_min": 2, "group_max": 3, "level_min": 5, "level_max": 7, "health": 8, "health_per_level": 1, "damage": 3, "body_radius": 7, "speed": 52, "perceive": 130, "reach": 64, "warn_seconds": 0.45, "attack_speed": 250, "attack_distance": 70, "recover_seconds": 0.8, "parried_extra": 0.5, "cooldown": 1.0, "leash": 200, "drops": { "couro_resistente": 1, "presas_lobo": 1 }, "xp": 18 },
+    "urso":    { "name": "Urso das Grutas", "temper": "Feroz", "attack": "arrancada", "art": "urso", "weight": 1, "large_only": false, "group_min": 1, "group_max": 1, "level_min": 7, "level_max": 9, "health": 18, "health_per_level": 2, "damage": 5, "body_radius": 11, "speed": 34, "perceive": 120, "reach": 80, "warn_seconds": 0.9, "attack_speed": 200, "attack_distance": 96, "recover_seconds": 1.6, "parried_extra": 0.8, "cooldown": 1.2, "leash": 180, "drops": { "couro_grosso": 1, "carne_rija": 2, "garra_urso": 1 }, "xp": 34 }
+  },
+  "seals": { "ki": 1, "desmoronamento": 1, "grade": 1 },
+  "seal_clues": {
+    "ki": "Na passagem funda da {cave}, uma laje lisa com uma marca que brilha fraco: responde ao Ki, mas falta algo para guiá-lo.",
+    "desmoronamento": "Na passagem funda da {cave}, pedras caídas tapam o caminho; uma corrente de ar fria passa entre elas.",
+    "grade": "Na passagem funda da {cave}, uma grade de ferro antiga com uma fechadura de bronze, gasta pelo uso."
+  },
+  "name_heads": ["Gruta", "Toca", "Furna", "Lapa", "Boca"],
+  "name_tails": ["da Pedra Úmida", "do Gotejo", "da Sombra Funda", "do Musgo Velho", "do Vento Frio", "das Raízes", "do Morcego", "do Veio Escuro", "da Água Parada"],
+  "dead_end_reward": { "cristal_opaco": 1, "pedra_umida": 2 },
+  "light": { "tint": "#22242e", "player_radius": 140, "player_energy": 1.0, "entrance_radius": 190, "entrance_day": 1.1, "entrance_night": 0.18, "warn_glow_radius": 36, "warn_glow_energy": 0.7 },
+  "torch": { "radius": 110, "energy": 0.5, "seconds": 150 },
+  "sound": { "drip_min": 1.4, "drip_max": 2.8, "drip_hear": 420, "echo": 0.35, "growl_every": 9 },
+  "chamber_min": 70, "chamber_max": 105, "tunnel_half": 22, "tunnel_min": 50, "tunnel_max": 110, "pool_chance": 0.35,
+  "interior_at": [0, 300000]
+}
