@@ -76,7 +76,7 @@ public partial class Fox : CharacterBody2D, IHittable, IDirectionalHit
     {
         _prey.Clear();
         float reach = FoxSettings.Current.TerritoryRadius + FoxSettings.Current.PreySense;
-        foreach (var n in GetTree().GetNodesInGroup("creatures"))
+        foreach (var n in GetTree().Cached("creatures"))
         {
             if (n is not Rabbit r || !IsInstanceValid(r) || r.Brain.State == RabbitState.Dead || r.GlobalPosition.DistanceTo(HomeAt) > reach || Spared(r)) continue;
             bool running = r.Brain.State is RabbitState.Alert or RabbitState.Dash1 or RabbitState.Pause or RabbitState.Dash2;
@@ -88,7 +88,7 @@ public partial class Fox : CharacterBody2D, IHittable, IDirectionalHit
     public Vector2? Cover(Vector2 from)
     {
         float best = FoxSettings.Current.CoverSearch; Vector2? at = null;
-        foreach (var n in GetTree().GetNodesInGroup("elements"))
+        foreach (var n in GetTree().Cached("elements"))
             if (n is WorldElement { Def.Family: "arbusto" } e && e.GlobalPosition.DistanceTo(from) is var d && d < best) { best = d; at = e.GlobalPosition; }
         return at;
     }
@@ -108,11 +108,11 @@ public partial class Fox : CharacterBody2D, IHittable, IDirectionalHit
         MoveAndSlide();
         if (step.Caught is { } id)
         {
-            var r = GetTree().GetNodesInGroup("creatures").OfType<Rabbit>().FirstOrDefault(x => x.CreatureId == id);
+            var r = GetTree().Cached("creatures").OfType<Rabbit>().FirstOrDefault(x => x.CreatureId == id);
             if (r != null && r.CatchByFox()) Caught?.Invoke(this, id);
         }
         _tail = Mathf.MoveToward(_tail, Brain.TailFlick, dt * 6);
-        QueueRedraw();
+        this.RedrawIfOnScreen();
     }
 
     /// <summary>
@@ -176,7 +176,7 @@ public partial class Fox : CharacterBody2D, IHittable, IDirectionalHit
         if (SpiritOfMurin.Game.Assist.Areas && Brain.PreyId.Length > 0)
         {
             // the assist mode: a thin line from its nose to the rabbit it is after
-            var r = GetTree().GetNodesInGroup("creatures").OfType<Rabbit>().FirstOrDefault(x => x.CreatureId == Brain.PreyId);
+            var r = GetTree().Cached("creatures").OfType<Rabbit>().FirstOrDefault(x => x.CreatureId == Brain.PreyId);
             if (r != null) SpiritOfMurin.Game.Assist.Line(this, Vector2.Zero, r.GlobalPosition - GlobalPosition, new Color(SpiritOfMurin.Game.Assist.ThreatC, 0.6f), 1, 4);
         }
         RaposaArt.Draw(this, Pose());

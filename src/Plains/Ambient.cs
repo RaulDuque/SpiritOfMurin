@@ -242,6 +242,9 @@ public partial class GrassSway : Node2D
         _redraw = 0.05f;
         float step = _acc; _acc = 0;
         if (Player != null && IsInstanceValid(Player) && Player.GlobalPosition.DistanceTo(GlobalPosition + Vector2.One * Data.Size * Gen.Settings.TileSize / 2) > 900) return;
+        // desempenho (2026-12-01): um bloco fora da vista não balança nem se redesenha (volta ao entrar nela)
+        float size = Data.Size * Gen.Settings.TileSize;
+        if (!this.RectOnScreen(new Rect2(0, -24, size, size + 24), 24)) return;
         Settle(step);
         QueueRedraw();
     }
@@ -296,11 +299,18 @@ public partial class GrassSway : Node2D
             for (int b = -1; b <= 1; b++)
             {
                 float bh = h - Mathf.Abs(b) * 2, bx = t.P.X + b * 2;
+                // desempenho (2026-12-01): os pixels seguidos da folha com o mesmo desvio e a mesma cor vão num só retângulo
+                int y0 = 0; float off0 = 0; Color c0 = default;
                 for (int y = 0; y < bh; y++)
                 {
                     float k = y / bh, off = Mathf.Round(t.Bend * k * k + b * k);
-                    DrawRect(new Rect2(bx + off, t.P.Y - y, 1, 1), y > bh - 2 ? BladeHi : b == 1 ? BladeDark : Blade);
+                    Color col = y > bh - 2 ? BladeHi : b == 1 ? BladeDark : Blade;
+                    if (y > 0 && (off != off0 || col != c0)) { DrawRect(new Rect2(bx + off0, t.P.Y - (y - 1), 1, y - y0), c0); y0 = y; }
+                    else if (y == 0) y0 = 0;
+                    off0 = off; c0 = col;
                 }
+                int last = Mathf.CeilToInt(bh) - 1;
+                if (last >= y0) DrawRect(new Rect2(bx + off0, t.P.Y - last, 1, last - y0 + 1), c0);
             }
         }
     }

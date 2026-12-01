@@ -440,7 +440,7 @@ public partial class Duck : Node2D, IHittable
         _last = GlobalPosition;
         Fase = PoseNow(brain, spotting);
         ZIndex = Height > 1 ? 5 : 0;
-        QueueRedraw();
+        this.RedrawIfOnScreen();
     }
 
     private void Follow(float dt, float speed, bool turn = true)

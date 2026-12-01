@@ -102,7 +102,7 @@ public partial class Hawk : Node2D, IHittable, IDirectionalHit, IGuarded
         _prey.Clear();
         var s = HawkSettings.Current;
         float reach = s.TerritoryRadius + 40;
-        foreach (var n in GetTree().GetNodesInGroup("creatures"))
+        foreach (var n in GetTree().Cached("creatures"))
         {
             if (n is Rabbit r && IsInstanceValid(r) && r.Brain.Visible && r.Brain.State != RabbitState.Dead && r.GlobalPosition.DistanceTo(HomeAt) <= reach && !Spared(r))
                 _prey.Add(new HawkPrey(r.CreatureId, r.GlobalPosition, "rabbit"));
@@ -117,7 +117,7 @@ public partial class Hawk : Node2D, IHittable, IDirectionalHit, IGuarded
     private bool InOpen(Vector2 p)
     {
         float r = HawkSettings.Current.PlayerOpenRadius;
-        foreach (var n in GetTree().GetNodesInGroup("elements"))
+        foreach (var n in GetTree().Cached("elements"))
             if (n is WorldElement { Def.Family: "arvore", State: ElementState.Standing } e && e.GlobalPosition.DistanceTo(p) < r) return false;
         return true;
     }
@@ -150,7 +150,7 @@ public partial class Hawk : Node2D, IHittable, IDirectionalHit, IGuarded
     // the prey taken: a rabbit (its carcass stays, no XP for you, as with the fox) or a fawn's wound
     private void Take(string id)
     {
-        var node = GetTree().GetNodesInGroup("creatures").OfType<IHittable>().FirstOrDefault(h => h.CreatureId == id);
+        var node = GetTree().Cached("creatures").OfType<IHittable>().FirstOrDefault(h => h.CreatureId == id);
         if (node is Rabbit r && r.CatchByFox()) TookPrey?.Invoke(this, "rabbit");
         else if (node is Deer f && f.BittenBy(HawkSettings.Current.FawnDamage, GlobalPosition) != HitResult.None) TookPrey?.Invoke(this, "fawn");
     }

@@ -106,7 +106,7 @@ public partial class PlainsGame
     {
         if (Book.Any(b => b.Name == "Pato-de-Jade")) return;
         var s = DuckSettings.Current;
-        var duck = GetTree().GetNodesInGroup("creatures").OfType<Duck>().FirstOrDefault(d => d.Rare && d.CanBeHit && d.GlobalPosition.DistanceTo(Player.GlobalPosition) <= s.DiscoverRadius);
+        var duck = GetTree().Cached("creatures").OfType<Duck>().FirstOrDefault(d => d.Rare && d.CanBeHit && d.GlobalPosition.DistanceTo(Player.GlobalPosition) <= s.DiscoverRadius);
         if (duck == null) return;
         Book.Add(new SpiritOfMurin.Vale.BookEntry
         {

@@ -91,7 +91,7 @@ public partial class Boar : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
         }
         else MoveAndSlide();
         if (step.HitPlayer && Target != null && Target.TakeDamage(Tuning.ContactDamage, GlobalPosition - Brain.Facing * 10)) HitPlayer?.Invoke(this);
-        QueueRedraw();
+        this.RedrawIfOnScreen();
     }
 
     /// <inheritdoc />

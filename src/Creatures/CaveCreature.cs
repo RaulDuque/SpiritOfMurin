@@ -106,7 +106,7 @@ public partial class CaveCreature : CharacterBody2D, IHittable, IGuarded
             else if (Def.Damage > 0 && Target.TakeDamage(Def.Damage, GlobalPosition - Brain.AttackDir * 10)) HitPlayer?.Invoke(this);
         }
         if (_glow != null) _glow.Energy = Brain.State switch { CaveState.Warn => Light.WarnGlowEnergy * (0.4f + 0.6f * Brain.WarnProgress), CaveState.Attack => Light.WarnGlowEnergy, _ => 0 };
-        QueueRedraw();
+        this.RedrawIfOnScreen();
     }
 
     /// <inheritdoc />

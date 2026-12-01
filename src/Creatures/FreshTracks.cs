@@ -67,7 +67,7 @@ public partial class FreshTracks : Node
         if (FaunaWeather.TrackFade > 1.001f && FaunaWeather.Muddy is { } muddy)
             foreach (var old in _prints)
                 if (IsInstanceValid(old) && muddy(old.GlobalPosition)) old.Age += (float)delta * (FaunaWeather.TrackFade - 1);
-        foreach (var n in GetTree().GetNodesInGroup("creatures"))
+        foreach (var n in GetTree().Cached("creatures"))
         {
             if (n is not (Rabbit or Boar or Fox or Deer or Wolf) || n is not IHittable h || !h.CanBeHit) continue;
             if (n is Rabbit r && !r.Brain.Visible) continue;

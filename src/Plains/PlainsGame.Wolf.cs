@@ -49,7 +49,7 @@ public partial class PlainsGame
     {
         if (Book.Any(b => b.Name == "Cervo de Cristal")) return;
         float r = DeerSettings.Current.DiscoverRadius;
-        var rare = GetTree().GetNodesInGroup("deer").OfType<Deer>().FirstOrDefault(d => d.Rare && d.CanBeHit && d.GlobalPosition.DistanceTo(Player.GlobalPosition) <= r);
+        var rare = GetTree().Cached("deer").OfType<Deer>().FirstOrDefault(d => d.Rare && d.CanBeHit && d.GlobalPosition.DistanceTo(Player.GlobalPosition) <= r);
         if (rare == null) return;
         Book.Add(new SpiritOfMurin.Vale.BookEntry
         {

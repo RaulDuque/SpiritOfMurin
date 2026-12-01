@@ -90,7 +90,7 @@ public partial class GrasshopperTuft : Node2D
     {
         float dt = (float)delta;
         _t += dt; _stir = Mathf.Max(0, _stir - dt);
-        QueueRedraw();
+        this.RedrawIfOnScreen();
     }
 
     /// <inheritdoc />
@@ -160,7 +160,7 @@ public partial class Grasshopper : Node2D, IHittable, IDirectionalHit
         GlobalPosition = step.Position;
         if (before != Brain.State && (before == GrasshopperState.Fold || Brain.State == GrasshopperState.Rest)) Tuft?.Stir(); // it leaves or lands back in its tuft
         if (step.Hit && Target != null && Target.TakeDamage(GrasshopperSettings.Current.Damage, Brain.LandAt - Brain.Facing * 4)) Landed?.Invoke(this);
-        QueueRedraw();
+        this.RedrawIfOnScreen();
     }
 
     /// <inheritdoc />
@@ -287,7 +287,7 @@ public partial class Mantis : Node2D, IHittable
             if (Target.TryParry(Brain.Position)) { Brain.Parried(step.Contact); GlobalPosition = Brain.Position; WasParried?.Invoke(this, step.Contact); }
             else if (Target.TakeDamage(GrasshopperSettings.Current.Mantis.Damage, Brain.Position)) Struck?.Invoke(this, step.Contact);
         }
-        QueueRedraw();
+        this.RedrawIfOnScreen();
     }
 
     /// <inheritdoc />

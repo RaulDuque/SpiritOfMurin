@@ -46,7 +46,7 @@ public partial class PlainsGame
         if (_qiSenseIn > 0) return;
         _qiSenseIn = Mathf.Max(1, s.IntervalSeconds);
         Node2D? best = null; string bestKey = ""; float bd = s.Radius;
-        foreach (var n in GetTree().GetNodesInGroup("creatures"))
+        foreach (var n in GetTree().Cached("creatures"))
         {
             if (n is not Node2D body || RareKey(n) is not { } key) continue;
             if (s.Rares.Count > 0 && !s.Rares.Contains(key)) continue;
@@ -69,7 +69,7 @@ public partial class PlainsGame
     {
         if (Book.Any(b => b.Name == "Coelho Lunar")) return;
         var s = LunarRabbitSettings.Current;
-        var rabbit = GetTree().GetNodesInGroup("creatures").OfType<Rabbit>().FirstOrDefault(r => r.Lunar && r.Brain.Visible && r.GlobalPosition.DistanceTo(Player.GlobalPosition) <= s.DiscoverRadius);
+        var rabbit = GetTree().Cached("creatures").OfType<Rabbit>().FirstOrDefault(r => r.Lunar && r.Brain.Visible && r.GlobalPosition.DistanceTo(Player.GlobalPosition) <= s.DiscoverRadius);
         if (rabbit == null) return;
         Book.Add(new SpiritOfMurin.Vale.BookEntry
         {

@@ -117,7 +117,7 @@ public partial class Rabbit : CharacterBody2D, IHittable
         Brain.HideFactor = FaunaWeather.RabbitBurrow; // T09: and keeps it longer in the burrow
         var (threat, hear) = (player, heard);
         float best = heard > 0 ? GlobalPosition.DistanceTo(player) / heard : float.MaxValue;
-        foreach (var n in GetTree().GetNodesInGroup("foxes"))
+        foreach (var n in GetTree().Cached("foxes"))
         {
             if (n is not Fox f || !f.Brain.Hunting) continue;
             float r = f.Brain.State == FoxState.Stalk ? FoxSettings.Current.RabbitHearStalk : FoxSettings.Current.RabbitHearChase;
@@ -132,7 +132,7 @@ public partial class Rabbit : CharacterBody2D, IHittable
         if (Brain.Visible && !_wasVisible) Dived = false;
         _wasVisible = Brain.Visible;
         Visible = Brain.Visible || _dive > 0;
-        QueueRedraw();
+        this.RedrawIfOnScreen();
     }
 
     /// <inheritdoc />

@@ -114,7 +114,7 @@ public partial class PheasantFlock : Node2D
         _flee = away.LengthSquared() > 1 ? away.Normalized() : Vector2.Right;
         if (p == FlockPhase.Flight)
         {
-            var tree = GetTree().GetNodesInGroup("elements").OfType<WorldElement>().Where(e => e.Def.Family == "arvore" && e.State == ElementState.Standing)
+            var tree = GetTree().Cached("elements").OfType<WorldElement>().Where(e => e.Def.Family == "arvore" && e.State == ElementState.Standing)
                 .OrderBy(e => e.GlobalPosition.DistanceTo(GlobalPosition + _flee * 60)).FirstOrDefault();
             _to = tree != null && tree.GlobalPosition.DistanceTo(Target.GlobalPosition) > GlobalPosition.DistanceTo(Target.GlobalPosition) ? (tree.GlobalPosition - GlobalPosition).Normalized() : _flee;
         }
@@ -218,7 +218,7 @@ public partial class Pheasant : Node2D, IHittable
                 break;
         }
         ZIndex = Height > 1 ? 5 : 0; // in the air it passes over the grass and the bushes
-        QueueRedraw();
+        this.RedrawIfOnScreen();
     }
 
     /// <inheritdoc />

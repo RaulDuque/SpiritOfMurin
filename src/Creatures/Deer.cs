@@ -142,7 +142,7 @@ public partial class DeerHerd : Node2D, IRoamingGroup
         bool canHit = Target != null && Target.Health > 0 && !Target.Invulnerable;
         // T08f: a hunting wolf nearer than you is the danger the herd sees (loud: a pack on the move); the stags defend against it
         Vector2 c = Brain.GroupCenter();
-        ThreatWolf = GetTree().GetNodesInGroup("wolves").OfType<Wolf>()
+        ThreatWolf = GetTree().Cached("wolves").OfType<Wolf>()
             .Where(w => IsInstanceValid(w) && w.CanBeHit && w.Pack.Hunting && w.GlobalPosition.DistanceTo(c) < Settings.NoticeLoud * 1.6f)
             .OrderBy(w => w.GlobalPosition.DistanceTo(c)).FirstOrDefault();
         if (ThreatWolf != null && ThreatWolf.GlobalPosition.DistanceTo(c) < player.DistanceTo(c)) { player = ThreatWolf.GlobalPosition; d = Disturbance.Loud; canHit = true; }
@@ -312,7 +312,7 @@ public partial class Deer : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
             float dmg = Herd.Settings.ContactDamage + (def == null ? 0 : Mathf.Floor(def.DamagePerLevel * Mathf.Max(0, Level - def.MinLevel)));
             if (Herd.Target.TakeDamage(dmg, GlobalPosition - m.Facing * 10)) HitPlayer?.Invoke(this);
         }
-        QueueRedraw();
+        this.RedrawIfOnScreen();
     }
 
     /// <summary>

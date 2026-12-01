@@ -82,7 +82,7 @@ public partial class Turtle : Node2D, IHittable, IDirectionalHit
         Brain.Update(dt, player, d, hour, World == null ? null : Dry);
         GlobalPosition = Brain.Position;
         Visible = Brain.State != TurtleState.Hidden;
-        QueueRedraw();
+        this.RedrawIfOnScreen();
     }
 
     // the turtle stays on the bank: never into deep water

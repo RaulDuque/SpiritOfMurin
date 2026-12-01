@@ -112,8 +112,10 @@ public partial class WorldElement : StaticBody2D
             _fallT += dt / FallSeconds;
             if (_fallT >= 1) { State = ElementState.Depleted; UpdateShape(); QueueRedraw(); } // one last drawing: the stump
         }
-        if (Def.ContactRadius > 0) UpdateBend(dt);
-        if (State != ElementState.Depleted || Def.Family == "arbusto") QueueRedraw();
+        // desempenho (2026-12-01): longe da tela o elemento não se redesenha nem lê quem passa; volta ao entrar na vista
+        bool seen = this.OnScreen();
+        if (seen && Def.ContactRadius > 0) UpdateBend(dt);
+        if (seen && (State != ElementState.Depleted || Def.Family == "arbusto")) QueueRedraw();
     }
 
     // a bush: the bodies within the radius push the leaves along their way; a spring brings them back

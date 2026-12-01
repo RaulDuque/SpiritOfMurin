@@ -768,7 +768,7 @@ public partial class PlainsGame : Node2D, IMapSource
         {
             w.Advance(dt);
             bool hit = false;
-            foreach (var n in GetTree().GetNodesInGroup("creatures"))
+            foreach (var n in GetTree().Cached("creatures"))
             {
                 if (n is not IHittable h || !h.CanBeHit || w.HitSet.Contains(h.CreatureId)) continue;
                 if (h.GlobalPosition.DistanceTo(w.Foot) > (w.Shot.Lamina ? 22 : 16) + h.BodyRadius) continue;
@@ -902,7 +902,7 @@ public partial class PlainsGame : Node2D, IMapSource
     private void UpdateSeen()
     {
         float r = FaunaSettings.Current.SeenRadius;
-        foreach (var n in GetTree().GetNodesInGroup("creatures"))
+        foreach (var n in GetTree().Cached("creatures"))
             if (n is IHittable h && n is Node2D b && b.Visible && !SeenAnimals.Contains(h.CreatureId) && b.GlobalPosition.DistanceTo(Player.GlobalPosition) <= r)
                 SeenAnimals.Add(h.CreatureId);
     }
@@ -912,7 +912,7 @@ public partial class PlainsGame : Node2D, IMapSource
     {
         var f = FaunaSettings.Current;
         IHittable? who = Focused != null && Focused.CanBeHit ? Focused : null;
-        who ??= GetTree().GetNodesInGroup("creatures").OfType<IHittable>()
+        who ??= GetTree().Cached("creatures").OfType<IHittable>()
             .Where(b => b is IGuarded { Threatening: true } && b.CanBeHit && b.GlobalPosition.DistanceTo(Player.GlobalPosition) <= f.CombatRadius) // the boar, a defending stag (T08e)
             .OrderBy(b => b.GlobalPosition.DistanceTo(Player.GlobalPosition)).FirstOrDefault();
         if (who != null) { _nearWho = who; _nearLeft = f.NearBarSeconds; }
@@ -963,7 +963,7 @@ public partial class PlainsGame : Node2D, IMapSource
         _swingNoise = 0.6f; // T11: a strike is a noise (the bats)
         if (swing != _lastSwing) { _lastSwing = swing; _hitThisSwing.Clear(); }
         CutGrass(origin, dir, reach, swing); // T09: the grass in the blade's arc
-        foreach (var n in GetTree().GetNodesInGroup("creatures"))
+        foreach (var n in GetTree().Cached("creatures"))
         {
             if (n is not IHittable h || !h.CanBeHit || _hitThisSwing.Contains(h.CreatureId)) continue;
             if (!Player.InBladeArc(origin, dir, reach, Player.CutArcDegrees, h.GlobalPosition, h.BodyRadius)) continue;
@@ -977,7 +977,7 @@ public partial class PlainsGame : Node2D, IMapSource
             if (res == HitResult.Damaged) Knockback(h, origin); // T08f: the cut pushes it back a little
         }
         // the world's elements (pedido 14, Entrega 5): a tree, a rock, a bamboo clump within the blade's arc
-        foreach (var n in GetTree().GetNodesInGroup("elements"))
+        foreach (var n in GetTree().Cached("elements"))
         {
             if (n is not WorldElement e || e.State != ElementState.Standing || e.Def.Family == "arbusto" || _hitThisSwing.Contains(e.PlaceId)) continue;
             if (!Player.InBladeArc(origin, dir, reach, Player.CutArcDegrees, e.GlobalPosition + new Vector2(0, -4), Mathf.Max(6, e.Def.BaseHalfWidth))) continue;
@@ -1047,7 +1047,7 @@ public partial class PlainsGame : Node2D, IMapSource
     public void ToggleFocus()
     {
         if (Focused != null) { Focused = null; return; }
-        Focused = GetTree().GetNodesInGroup("creatures").OfType<IHittable>().Where(h => h.CanBeHit && IsInstanceValid((Node)h))
+        Focused = GetTree().Cached("creatures").OfType<IHittable>().Where(h => h.CanBeHit && IsInstanceValid((Node)h))
             .OrderBy(h => h.GlobalPosition.DistanceTo(Player.GlobalPosition)).FirstOrDefault(h => h.GlobalPosition.DistanceTo(Player.GlobalPosition) < FocusRadius);
         if (Focused == null) Hud.Toast("Nenhum animal por perto para focar.");
     }
@@ -1161,7 +1161,7 @@ public partial class PlainsGame : Node2D, IMapSource
     public WorldElement? NearestWorkable()
     {
         WorldElement? best = null; float bestD = 30;
-        foreach (var n in GetTree().GetNodesInGroup("elements"))
+        foreach (var n in GetTree().Cached("elements"))
             if (n is WorldElement { State: ElementState.Standing } e && e.Def.Workable)
             {
                 float d = e.GlobalPosition.DistanceTo(Player.GlobalPosition) - e.Def.BaseHalfWidth;
@@ -1476,7 +1476,7 @@ public partial class PlainsGame : Node2D, IMapSource
 
     private bool Meditate(MeditationMat m)
     {
-        var near = GetTree().GetNodesInGroup("creatures").OfType<IHittable>().FirstOrDefault(b => b is IGuarded { Guarding: true } && b.GlobalPosition.DistanceTo(Player.GlobalPosition) < 200);
+        var near = GetTree().Cached("creatures").OfType<IHittable>().FirstOrDefault(b => b is IGuarded { Guarding: true } && b.GlobalPosition.DistanceTo(Player.GlobalPosition) < 200);
         if (near != null) { Hud.Toast(near is Deer ? "Não dá para meditar com um cervo investindo." : "Não dá para meditar com um javali investindo."); return false; }
         Spot = m.GlobalPosition + new Vector2(0, 12);
         Ki = Stats.MaxKi;
@@ -1789,7 +1789,7 @@ public partial class PlainsGame : Node2D, IMapSource
         if (t == null && NearestWorkable() is { } we && ToolInHand is { } tool && we.Def.Tools.Contains(tool.Kind)) parts.Add($"[cut] {(we.Def.Family == "rocha" ? "quebrar" : "cortar")}");
         else if (t == null && prompt == null && Player.Equipped == Player.Weapon.Shovel) parts.Add("[cut] cavar"); // T10
         if (Player.OnWater != WaterState.None) parts.Add(Player.OnWater == WaterState.Walk ? "[sneak] segurado: sobre a água" : "[sneak] andar sobre a água");
-        if (Focused == null && GetTree().GetNodesInGroup("creatures").OfType<IHittable>().Any(h => h.CanBeHit && h.GlobalPosition.DistanceTo(Player.GlobalPosition) < FocusRadius)) parts.Add("[lock] focar");
+        if (Focused == null && GetTree().Cached("creatures").OfType<IHittable>().Any(h => h.CanBeHit && h.GlobalPosition.DistanceTo(Player.GlobalPosition) < FocusRadius)) parts.Add("[lock] focar");
         else if (Focused != null) parts.Add("[cut] corte · [step] passo");
         if (Inventory.Count("bolsa_simples") > 0 && Player.Health < Player.MaxHealth && Inventory.Entries.Any(e => Catalog.Get(e.Id).QuickSlot)) parts.Add("[heal] erva");
         return string.Join(" · ", parts);

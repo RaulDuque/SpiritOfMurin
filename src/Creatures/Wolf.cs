@@ -132,7 +132,7 @@ public partial class WolfPack : Node2D, IRoamingGroup
     {
         _prey.Clear();
         if (!Settings.DeerHunt) return;
-        foreach (var n in GetTree().GetNodesInGroup("deer"))
+        foreach (var n in GetTree().Cached("deer"))
             if (n is Deer dr && IsInstanceValid(dr) && dr.CanBeHit && dr.GlobalPosition.DistanceTo(Brain.Home) <= Settings.DeerHuntRange)
                 _prey.Add(new WolfPrey(dr.CreatureId, dr.GlobalPosition, dr.Role == DeerRole.Stag));
     }
@@ -140,7 +140,7 @@ public partial class WolfPack : Node2D, IRoamingGroup
     // a bite on a deer: the deer is hurt (a kill by the pack gives the player no hunting XP); a kill feeds the pack
     private void BiteDeer(Wolf w, WolfMember m, string id)
     {
-        var dr = GetTree().GetNodesInGroup("deer").OfType<Deer>().FirstOrDefault(x => x.CreatureId == id);
+        var dr = GetTree().Cached("deer").OfType<Deer>().FirstOrDefault(x => x.CreatureId == id);
         if (dr == null) return;
         if (dr.BittenBy(Settings.DeerBiteDamage * (m.Alpha ? 1.5f : 1), w.GlobalPosition) == HitResult.Killed) Brain.PreyKilled(dr.GlobalPosition);
     }
@@ -257,7 +257,7 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
                 if (target.TakeDamage(dmg, GlobalPosition - m.Facing * 10)) BitPlayer?.Invoke(this);
             }
         }
-        QueueRedraw();
+        this.RedrawIfOnScreen();
     }
 
     private Vector2 Steer(Vector2 v)

@@ -63,7 +63,7 @@ public partial class ViperNest : Node2D
     }
 
     /// <inheritdoc />
-    public override void _Process(double delta) { _t += (float)delta; QueueRedraw(); }
+    public override void _Process(double delta) { _t += (float)delta; this.RedrawIfOnScreen(); }
 
     /// <summary>True while the grass around the stone stirs (the viper felt you, or is coiled).</summary>
     public bool Stirring => Viper != null && IsInstanceValid(Viper) && Viper.Brain?.State is ViperState.Stir or ViperState.Coiled; // null until the viper is in the tree
@@ -139,7 +139,7 @@ public partial class Viper : Node2D, IHittable
         GlobalPosition = step.Position;
         Visible = Brain.State != ViperState.Hidden;
         if (step.Bit && Target != null && Target.TakeDamage(ViperSettings.Current.BiteDamage, Brain.Position)) Bit?.Invoke(this);
-        QueueRedraw();
+        this.RedrawIfOnScreen();
     }
 
     /// <inheritdoc />

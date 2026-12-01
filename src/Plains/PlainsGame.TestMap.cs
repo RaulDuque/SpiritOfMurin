@@ -459,7 +459,7 @@ public partial class PlainsGame
         var bush = Elements?.Family("arbusto").FirstOrDefault();
         if (bush != null)
             foreach (var (bp, k) in new[] { (new Vector2(o.X + 200, y + 95), 0), (new Vector2(o.X + 250, y + 165), 1), (new Vector2(o.X + 130, y + 70), 2), (new Vector2(o.X + 320, y + 60), 3) })
-                World.Objects.AddChild(new WorldElement { Def = bush, PlaceId = $"mapa#arbusto_raposa#{k}", Variation = 11 + k * 29, Position = bp, Name = $"Mapa_arbusto_raposa_{k}", Movers = () => GetTree().GetNodesInGroup("creatures").OfType<CharacterBody2D>().Append(Player) });
+                World.Objects.AddChild(new WorldElement { Def = bush, PlaceId = $"mapa#arbusto_raposa#{k}", Variation = 11 + k * 29, Position = bp, Name = $"Mapa_arbusto_raposa_{k}", Movers = () => GetTree().Cached("creatures").OfType<CharacterBody2D>().Append(Player) });
         var rabbit = new Rabbit { CreatureId = "mapa#coelho_da_raposa", Level = 1, Tuning = World.RabbitTuning, Target = Player, BurrowAt = hole, Variation = 7, Position = hole + new Vector2(-40, -10), Name = "Mapa_coelho_raposa" };
         rabbit.Died += World.Fell;
         World.Objects.AddChild(rabbit);
@@ -497,7 +497,7 @@ public partial class PlainsGame
         if (rock != null) World.Objects.AddChild(new WorldElement { Def = rock, PlaceId = "mapa#rocha_cervo", Variation = 5, Position = pasture + new Vector2(60, -40), Name = "Mapa_rocha_cervo" });
         if (bush != null)
             foreach (var (bp, k) in new[] { (pasture + new Vector2(-60, 70), 0), (pasture + new Vector2(90, 40), 1) })
-                World.Objects.AddChild(new WorldElement { Def = bush, PlaceId = $"mapa#arbusto_cervo#{k}", Variation = 17 + k * 23, Position = bp, Name = $"Mapa_arbusto_cervo_{k}", Movers = () => GetTree().GetNodesInGroup("creatures").OfType<CharacterBody2D>().Append(Player) });
+                World.Objects.AddChild(new WorldElement { Def = bush, PlaceId = $"mapa#arbusto_cervo#{k}", Variation = 17 + k * 23, Position = bp, Name = $"Mapa_arbusto_cervo_{k}", Movers = () => GetTree().Cached("creatures").OfType<CharacterBody2D>().Append(Player) });
         for (int k = 0; k < 7; k++) World.Objects.AddChild(new DewFlowers { Variation = 40 + k * 13, Hour = World.Hour, Position = pasture + new Vector2(-180 + k * 55, 150 + (k % 2) * 14), ZIndex = -3, Name = $"Mapa_flores_{k}" });
         var herd = new DeerHerd { HerdId = "deerherd@mapa", World = World, Target = Player, ForceRare = true, AlwaysDay = true, Position = pasture, Name = "Mapa_manada" };
         World.Objects.AddChild(herd);

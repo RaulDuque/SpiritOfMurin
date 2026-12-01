@@ -265,7 +265,7 @@ public partial class PlainsWorld : Node2D
     private IEnumerable<CharacterBody2D> MoversNear()
     {
         if (Player != null) yield return Player;
-        foreach (var n in GetTree().GetNodesInGroup("creatures")) if (n is CharacterBody2D b) yield return b;
+        foreach (var n in GetTree().Cached("creatures")) if (n is CharacterBody2D b) yield return b;
     }
 
     /// <summary>Item id of a collectable feature, or null.</summary>
