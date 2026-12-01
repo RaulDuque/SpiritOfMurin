@@ -102,6 +102,27 @@ você pedir: `T10`; nada disto foi observado em jogo)
 - [ ] [olho] Mapa de testes: os quatro pontos na borda norte do quadrado ((−46…−40, −12)) — cobre pequeno, cobre médio, raiz,
   sílex.
 
+**T11 — cavernas, Gruta do Eco, fauna das grutas** ([relatório](../relatorios/2026-12-01-t11-caverna.md); grupo novo para o
+Painel quando você pedir: `T11`; nada disto foi observado em jogo)
+- [ ] [auto] Nas sementes 20261126 e 777, a Gruta do Eco fica a 3–5 blocos, fora do riacho, lagos, bosque, encosta dos
+  lobos, tocas, lugares fixos e escavações; nenhuma pista nem pá na pegada; jornada antiga sem boca nos blocos que conhece
+  (`cave_blocked`, `cave_first` gravados).
+- [ ] [auto] E na soleira entra (bolsa, mãos, atalhos, Vida, Vigor, Ki iguais); E na luz sai a ≤ 8 px do ponto de saída,
+  virado para baixo; a tecla não reentra; desmaiar dentro acorda na esteira; continuar começa na superfície.
+- [ ] [auto] A planta é a mesma para a mesma semente e id; a pequena tem 6 câmaras com bifurcação; as espécies por tamanho
+  (2–3, 3–5, 5–8, até o que a tabela tem).
+- [ ] [auto] Três golpes na jazida grande, sair, meditar, voltar: mesma jazida (`LargeVein`), mesmo `Worked["veio#0"]`;
+  esgotada continua; materiais uma vez; beco (`Collected`) e bichos (`Dead`) não voltam; câmaras em `Seen`.
+- [ ] [auto] Bicho: aviso de `warn_seconds` com direção travada; arrancada/bote de `attack_distance`; abertura de
+  `recover_seconds` (+`parried_extra` aparado); volta além de `leash`; morcegos revoam com barulho e não ferem.
+- [ ] [olho] A boca se reconhece de longe (pedra alta com faixa ocre); o nome vai para o mapa a 8 ladrilhos.
+- [ ] [olho] Dentro: a luz da entrada, as gotas ouvidas antes da poça, o eco, as lascas no braço do veio, o rosnado.
+- [ ] [olho] Na pouca luz, o "vai atacar" (olhos acesos, faixa, "!", corpo) se distingue do "agora posso entrar"
+  (de costas/recuando, poeira, anel) — os cinco bichos ([prancha](../relatorios/2026-12-01-t11-prancha-caverna.html)).
+- [ ] [olho] M dentro: câmaras descobertas, "?" nos braços não vistos, a saída, o veio de pé, o selo examinado.
+- [ ] [olho] A tocha aumenta a luz por 150 s; a laje com a marca de Ki e a pista no caderno e no mapa.
+- [ ] [olho] Mapa de testes: a boca no ladrilho (−14, −11) leva à mesma Gruta do Eco e volta a ela.
+
 ## Verificado em 2026-11-30
 
 Tudo o que estava nesta lista antes destas duas entregas foi verificado em 2026-11-30. O relatório está em

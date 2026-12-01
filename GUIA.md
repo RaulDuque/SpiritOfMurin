@@ -44,6 +44,7 @@ Leia nesta ordem. Os itens marcados com ★ são obrigatórios antes de mexer em
     - `display-and-map.md`: tela cheia, minimapa e mapa;
     - `clima-e-agua.md`: profundidade da água, vegetação reativa, lagos, peixes e clima (T09);
     - `escavacao.md`: a pá, as pistas no chão, os buracos e os lugares subterrâneos (T10);
+    - `cavernas.md`: cavernas geradas, a Gruta do Eco, a fauna das grutas, a luz e a memória por lugar (T11);
     - `fauna-*.md`: uma por espécie (faisão, víbora e tartaruga, gafanhoto, raposa, cervo, lobo, falcão, raros, pato).
 11. `design/art/art-bible.md`: identidade visual e paleta. **Importante:** o visual é procedural, desenhado em código. O teste com sprites foi rejeitado (seção 8.12).
 12. `user-docs/futuro-do game/` (`minahvisao.md`, `gpt.md`, `opiniao-claude.md`): para onde o jogo vai (regiões, espécies, profissões, alquimia).

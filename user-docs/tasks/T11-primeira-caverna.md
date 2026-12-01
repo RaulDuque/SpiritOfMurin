@@ -1,6 +1,6 @@
 # T11 — Primeira caverna jogável
 
-**Estado:** planejada · **Frente:** D · **Depende de:** T10, T07 (e uma espécie da T08 se for usada como habitante) · **Origem:** pedido 14 item 6.D (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`); regras comuns em `user-docs/tasks/T10-escavacao-cavernas-dungeons.md`
+**Estado:** pronta em 2026-12-01 ([relatório](../relatorios/2026-12-01-t11-caverna.md), [GDD](../../design/gdd/cavernas.md); testes aguardam o criador) · **Frente:** D · **Depende de:** T10, T07 (e uma espécie da T08 se for usada como habitante) · **Origem:** pedido 14 item 6.D (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`); regras comuns em `user-docs/tasks/T10-escavacao-cavernas-dungeons.md`
 
 ## Objetivo do jogador
 
@@ -33,7 +33,14 @@ Na Planície, ver uma boca de caverna numa encosta de pedra, entrar, perceber qu
 - **T07** (combate legível), **T05** (mineração).
 - **T08** se o habitante for uma espécie da Planície.
 
-## Decisões abertas (do criador)
+## Decisões tomadas (2026-12-01)
+
+- **Cavernas geradas pela semente** em três tamanhos; espécies por tamanho: pequena 2–3, média 3–5, grande 5–8 (mais virão: esqueletos, demônios, monstros). Fauna de agora: Texugo de Pedra, Aranha de Caverna, Urso das Grutas, Lobo das Sombras, Morcegos.
+- **Gruta do Eco** a primeira, as outras com nomes gerados; **uma saída**; **luz própria** do personagem, e a **tocha** a aumenta; **relógio correndo**.
+- **Selos:** marca de Ki, desmoronamento e grade, pela semente; a Gruta do Eco tem a marca de Ki.
+- **Desmaiar dentro:** acorda na esteira.
+
+## Decisões abertas (do criador, antes da T11)
 
 1. **Quem vive na primeira caverna?** A) morcegos + um guardião animal (proposta: texugo de pedra ou aranha grande) — recomendado; B) bandidos escondidos (humanos); C) só fauna passiva e o perigo vem do terreno.
 2. **O relógio dentro da caverna:** A) continua correndo (recomendado: coerência ao sair); B) para.

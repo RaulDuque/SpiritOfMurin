@@ -1,6 +1,6 @@
 # T12 — Primeira dungeon de tesouro
 
-**Estado:** planejada · **Frente:** D · **Depende de:** T11 · **Origem:** pedido 14 item 6.D (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`); regras comuns em `user-docs/tasks/T10-escavacao-cavernas-dungeons.md`; Pilares 2 e 3 em `design/gdd/game-concept.md`
+**Estado:** planejada (a passagem da T11 existe: `gruta_do_eco/passagem_funda` → `masmorra_do_eco`, selada pela marca de Ki; ver [relatório da T11](../relatorios/2026-12-01-t11-caverna.md)) · **Frente:** D · **Depende de:** T11 · **Origem:** pedido 14 item 6.D (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`); regras comuns em `user-docs/tasks/T10-escavacao-cavernas-dungeons.md`; Pilares 2 e 3 em `design/gdd/game-concept.md`
 
 ## Objetivo do jogador
 

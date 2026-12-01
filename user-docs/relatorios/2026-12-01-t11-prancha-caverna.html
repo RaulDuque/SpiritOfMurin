@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Prancha da caverna</title>
+<style>
+body{background:#141317;color:#ece5d0;font:14px/1.5 system-ui,sans-serif;margin:0;padding:16px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 6px;color:#a6f2e2}
+p{max-width:900px;margin:4px 0}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+figure{margin:0;background:#1f1d22;border:1px solid #3a352c;border-radius:6px;padding:8px}
+figcaption{font-size:12px;color:#c9bfa6;max-width:300px}canvas{image-rendering:pixelated;display:block}
+code{color:#ffd166}label{font-size:13px}
+</style></head><body>
+<h1>Prancha da caverna (T11)</h1>
+<p>Feita pixel a pixel a partir das classes de arte em <code>src/Elements/Fauna/</code> e dos números de
+<code>assets/data/caverna/caverna.json</code>. Gerada por <code>python tools/pranchas/prancha_caverna.py</code>; não abre o jogo.
+O fundo é o chão da caverna, com a escuridão da caverna (<code>light.tint</code>) e a luz do personagem
+(<code>light.player_radius</code>) vinda da esquerda, como na hora em que você se aproxima.</p>
+<p><label><input type="checkbox" id="escuro" checked> escuridão e luz do personagem</label> ·
+<label><input type="checkbox" id="assist" checked> assistência de combate (faixa de ameaça e anel da abertura)</label></p>
+
+<h2>1. "Vai atacar" × "agora posso entrar" — cada bicho nas cinco fases (1× e 4×)</h2>
+<p>Repouso · percepção · <b>aviso</b> (o corpo avisa, os olhos acendem, a faixa vermelha cresce, o "!") · ataque ·
+<b>recuperação</b> (de costas ou recuando, poeira; o anel verde-jade da abertura).</p>
+<div id="bichos"></div>
+
+<h2>2. A boca na Planície (1× e 2×)</h2>
+<p>Rocha cinzenta com musgo, o rebaixo escuro no meio, as lajes até a soleira e a pedra alta e clara com a faixa ocre,
+que se vê de longe. Desenho: <code>src/Elements/Rocks/BocaCavernaArt.cs</code>.</p>
+<div class="row"><figure><canvas id="boca1"></canvas><figcaption>1×</figcaption></figure><figure><canvas id="boca2"></canvas><figcaption>2×</figcaption></figure></div>
+
+<script>
+const D = {"arts": {"texugo": {"pal": ["#16140f", "#5d5a54", "#8a867c", "#e8e4d8", "#26231f", "#3e3b36", "#e6c86a", "#b9b2a0"], "forms": {"Repouso": {"x": -9, "y": -6, "rows": ["......aaaaaaa.....", "....aabbbbbbbaaa..", "...abbcbcbcbbbdda.", "..abbbbbbbbbbaedda", "..afffffffffaeegda", "...aaaaaaaaaaaaaa."]}, "Percepcao": {"x": -10, "y": -8, "rows": ["...............aa...", "..............adda..", ".....aaaaaaaaaaddea.", "...aabbcbcbcbbadegea", "..abbbbbbbbbbbbeeeea", "..abfffffffffbaaaa..", "...aeea....aeea.....", "...aaa.....aaa......"]}, "Aviso": {"x": -10, "y": -7, "rows": ["....aaa.............", "...abbbaaaaaaa......", "..abbcbcbcbcbbaaaa..", "..abbbbbbbbbbbbdddaa", "..abfffffffffbadegea", ".aeeha......aeeaaaa.", "aaaa.........aaaa..."]}, "Ataque": {"x": -12, "y": -6, "rows": [".......aaaaaaaaaaa......", ".....aabbcbcbcbcbbaaaa..", "...aabbbbbbbbbbbbbdddaa.", "aaabfffffffffffbaadegeea", "aeea.............aaeeaa.", "aa..................aa.."]}, "Recuperacao": {"x": -10, "y": -7, "rows": ["....................", "......aaaaaaaa......", "....aabbcbcbcbbaa...", "..aaebbbbbbbbbbbba..", ".adddabfffffffffba..", "..aeeaa.aeea..aeea..", "...aa....aa....aa..."]}}, "eye": 6, "lit": "#fff2a0"}, "aranha": {"pal": ["#16140f", "#3a2f38", "#5e4c58", "#b08a5a", "#2a2228", "#6e5a66", "#e04a3a", "#e8dcc0"], "forms": {"Repouso": {"x": -9, "y": -6, "rows": ["......aaaaa.......", ".....abbbbba.aaa..", "..e.abdbdbdbaccga.", ".efeabbbbbbbaccha.", "ef.e.aaaaaaa.aaaf.", "e..e..e..e..e..e.e"]}, "Percepcao": {"x": -9, "y": -7, "rows": ["......aaaaa.......", ".....abbbbba.aaa..", "..e.abdbdbdbaccgae", ".efeabbbbbbbacchae", "ef.e.aaaaaaa.aaaf.", "e..e..e..e..e..e.e", "e.....e.....e....e"]}, "Aviso": {"x": -9, "y": -9, "rows": ["..............e...", ".............ef.e.", "......aaaaa..e.ef.", ".....abbbbba.aaae.", "..e.abdbdbdbaccga.", ".efeabbbbbbbaccha.", "ef.e.aaaaaaa.aaa..", "e..e..e..e..e.....", "e.....e.....e....."]}, "Ataque": {"x": -10, "y": -5, "rows": ["........aaaaa.......", "..e....abbbbba.aaaee", ".efe..abdbdbdbaccgaf", "ef.eeeabbbbbbbacchae", "e....e.aaaaaaa.aaa.e"]}, "Recuperacao": {"x": -9, "y": -5, "rows": [".......aaaaa......", "...e..abbbbba.aaa.", "..efeabdbdbdbaccg.", "..e.eabbbbbbbacca.", "..e..eaaaaaaa.aae."]}}, "eye": 6, "lit": "#ff9a7a"}, "urso": {"pal": ["#16140f", "#4a3a2e", "#6e5642", "#8f7458", "#2a2019", "#c8b8a0", "#e6c86a", "#e8e0d0"], "forms": {"Repouso": {"x": -13, "y": -13, "rows": ["........aaaaaaaaa.........", "......aabbbbbbbbbaa.......", ".....abbcccccccbbbbaa.....", "....abccdddddcccbbbbbaaa..", "...abcccccccccccbbbbbbbba.", "...abcccccccccccbbbaafffa.", "...abbbbbbbbbbbbbbaffgffa.", "...abeebbbbbbbbbbaffffeaa.", "...aeeeaaaaaaaaaaaaaaaa...", "...aeea......aeea..aeea...", "...aeea......aeea..aeea...", "...ahha......ahha..ahha...", "...aaaa......aaaa..aaaa..."]}, "Percepcao": {"x": -13, "y": -14, "rows": ["......................aaa.", ".....................affa.", "........aaaaaaaaa...affgfa", "......aabbbbbbbbbaa.affffa", ".....abbcccccccbbbbaaffa..", "....abccdddddcccbbbbbcba..", "...abcccccccccccbbbbbbba..", "...abcccccccccccbbbbbbba..", "...abbbbbbbbbbbbbbbbbbba..", "...abeebbbbbbbbbbbbbbbaa..", "...aeeeaaaaaaaaaaaaaaa....", "...aeea......aeea..aeea...", "...ahha......ahha..ahha...", "...aaaa......aaaa..aaaa..."]}, "Aviso": {"x": -12, "y": -18, "rows": ["...........aaaa..........", "..........affffa.........", "..........afgfga.........", "........aaaaffaaaa.......", ".......abbbcccccbba......", ".....ahabcccccccbaha.....", "....ahhebcdddddcbehha....", ".....aaebcdddddcbeaa.....", ".......abcdddddcba.......", ".......abcccccccba.......", ".......abcccccccba.......", ".......abbbbbbbbba.......", "........abbbbbbba........", "........abea.aeba........", "........aeea.aeea........", "........aeea.aeea........", ".......ahhaa.aahha.......", ".......aaaa...aaaa......."]}, "Ataque": {"x": -15, "y": -12, "rows": [".........aaaaaaaaaaa..........", ".......aabbbbbbbbbbbaa........", ".....aabbcccccccccbbbbaaaa....", "...aabbcccddddcccccbbbbbbbaa..", "..abbcccccccccccccccbbbbaffa..", "..abbbbbbbbbbbbbbbbbbbbaffgfa.", "..aeeebbbbbbbbbbbbbbbaaffffea.", "..aeeaaaaaaaaaaaaaaaaaaaaaaa..", "aaeea.............aaeea.......", "ahha...............ahhaa......", "aaa.................aaaa......"]}, "Recuperacao": {"x": -13, "y": -11, "rows": ["..........................", "........aaaaaaaaa.........", "......aabbbbbbbbbaa.......", ".....abbcccccccbbbbaa.....", "....abccdddddcccbbbbbaa...", "...abcccccccccccbbbbbbba..", "...abbbbbbbbbbbbbbbbbbbbaa", "...abeebbbbbbbbbbbbbbaffga", "...aeeeaaaaaaaaaaaaaaaffea", "...ahha.......ahha..ahhaa.", "...aaaa.......aaaa..aaaa.."]}}, "eye": 6, "lit": "#fff2a0"}, "lobo_caverna": {"pal": ["#16140f", "#2e3036", "#4a4e58", "#8a90a0", "#1c1d22", "#c8ccd6", "#a6f2e2", "#e8e4d8"], "forms": {"Repouso": {"x": -13, "y": -7, "rows": ["..........................", "..aa......aaaaaaaaa.......", ".abba...aabbbbbbbbbaa.aa..", "..abbaaabbcccccccbbbbacca.", "...abbbbbccccccccbbbbcgfda", "....aeeeaaaaaaaaaaaeeaffa.", ".....aaa..........aaaaaa.."]}, "Percepcao": {"x": -13, "y": -10, "rows": ["...................aa.....", "..................acca....", "..........aaaaaaaacgfaa...", "aa......aabbbbbbbbccffda..", "abaa..aabbcccccccbbbaaa...", ".abbaabbccccccccccbba.....", "..abbbbbbbbbbbbbbbbba.....", "...aeea.aeea..aeea.aeea...", "...aeea.aeea..aeea.aeea...", "...aaa..aaa....aaa..aaa..."]}, "Aviso": {"x": -13, "y": -7, "rows": ["..........a.a.a...........", "........aabababaaa........", "aa....aabbcccccccbbaaaa...", "abaaaabbccccccccccbbcgfaa.", ".abbbbbbbbbbbbbbbbbccffdha", "..aeeaaeea....aeeaaaaaaa..", "..aaa..aaa....aaa........."]}, "Ataque": {"x": -14, "y": -6, "rows": ["...........aaaaaaaaaaa.......", "aa.......aabbbbbbbbbbbaaaa...", "abaaaaaabbcccccccccccbbcgfaa.", ".abbbbbbbbbbbbbbbbbbbbbbffdha", "..aaeea...............aeeaa..", "...aaa.................aaa..."]}, "Recuperacao": {"x": -12, "y": -8, "rows": [".......................", ".aa......aaaaaaaa......", "acca...aabbbbbbbbaa....", "afgca.abbcccccccbbaa...", "adffaabbccccccccbbbaa..", ".aaabbbbbbbbbbbbbbbba..", "...aeea.aeea..aeea.aeea", "...aaa..aaa....aaa..aaa"]}}, "eye": 6, "lit": "#e8fffb"}, "morcego": {"pal": ["#16140f", "#2a2228", "#4a3a44", "#6e5a66", "#f0e0a0"], "forms": {"Pendurado": {"x": -3, "y": -6, "rows": ["..aa..", ".abba.", "acbbca", "acbbca", ".abea.", "..aa.."]}, "Asa1": {"x": -6, "y": -6, "rows": ["a..........a", "ca........ac", "dca.aaaa.acd", ".dcabbbbacd.", "..aabebbaa..", "....aaaa...."]}, "Asa2": {"x": -6, "y": -6, "rows": ["....aaaa....", "..aabebbaa..", ".acabbbbaca.", "acd.aaaa.dca", "cd........dc", "a..........a"]}}, "eye": 4, "lit": "#fff2a0"}}, "species": {"texugo": {"name": "Texugo de Pedra", "temper": "Territorial", "attack": "arrancada", "art": "texugo", "weight": 3, "group_min": 1, "group_max": 1, "level_min": 4, "level_max": 6, "health": 7, "health_per_level": 1, "damage": 2, "body_radius": 7, "speed": 38, "perceive": 110, "reach": 72, "warn_seconds": 0.6, "attack_speed": 230, "attack_distance": 84, "recover_seconds": 1.1, "parried_extra": 0.6, "cooldown": 0.8, "leash": 170, "drops": {"couro_comum": 1, "carne_rija": 1}, "xp": 14}, "aranha": {"name": "Aranha de Caverna", "temper": "Emboscada", "attack": "bote", "art": "aranha", "weight": 3, "group_min": 1, "group_max": 2, "level_min": 4, "level_max": 6, "health": 5, "health_per_level": 0.8, "damage": 2, "body_radius": 6, "speed": 46, "perceive": 100, "reach": 46, "warn_seconds": 0.5, "attack_speed": 260, "attack_distance": 44, "recover_seconds": 0.9, "parried_extra": 0.5, "cooldown": 0.7, "leash": 140, "drops": {"seda_aranha": 1, "quitina_leve": 1}, "xp": 12}, "morcego": {"name": "Morcego", "temper": "Arisco", "attack": "revoada", "art": "morcego", "weight": 4, "group_min": 3, "group_max": 6, "level_min": 1, "level_max": 2, "health": 1, "health_per_level": 0, "damage": 0, "body_radius": 4, "speed": 90, "perceive": 90, "reach": 0, "warn_seconds": 0, "attack_speed": 120, "attack_distance": 0, "recover_seconds": 0, "parried_extra": 0, "cooldown": 0, "leash": 160, "drops": {}, "xp": 2}, "lobo_caverna": {"name": "Lobo das Sombras", "temper": "Caçador", "attack": "arrancada", "art": "lobo_caverna", "weight": 2, "group_min": 2, "group_max": 3, "level_min": 5, "level_max": 7, "health": 8, "health_per_level": 1, "damage": 3, "body_radius": 7, "speed": 52, "perceive": 130, "reach": 64, "warn_seconds": 0.45, "attack_speed": 250, "attack_distance": 70, "recover_seconds": 0.8, "parried_extra": 0.5, "cooldown": 1.0, "leash": 200, "drops": {"couro_resistente": 1, "presas_lobo": 1}, "xp": 18}, "urso": {"name": "Urso das Grutas", "temper": "Feroz", "attack": "arrancada", "art": "urso", "weight": 1, "large_only": false, "group_min": 1, "group_max": 1, "level_min": 7, "level_max": 9, "health": 18, "health_per_level": 2, "damage": 5, "body_radius": 11, "speed": 34, "perceive": 120, "reach": 80, "warn_seconds": 0.9, "attack_speed": 200, "attack_distance": 96, "recover_seconds": 1.6, "parried_extra": 0.8, "cooldown": 1.2, "leash": 180, "drops": {"couro_grosso": 1, "carne_rija": 2, "garra_urso": 1}, "xp": 34}}, "light": {"tint": "#22242e", "player_radius": 140, "player_energy": 1.0, "entrance_radius": 190, "entrance_day": 1.1, "entrance_night": 0.18, "warn_glow_radius": 36, "warn_glow_energy": 0.7}, "solo": {"Pedra": "#4d4a44", "Pedra2": "#56524b", "Pinta": "#6b665c", "Fenda": "#2c2a27", "Rocha": "#141317", "Face": "#2f2c30", "Borda": "#6a6460", "Agua": "#24404a", "AguaBorda": "#5f8f96", "AguaBrilho": "#cfe9f2", "Laje": "#5e5a52", "Marca": "#7ef2dc", "Entulho": "#6a655c", "Ferro": "#6b4a3a", "Ferrugem": "#a4643a"}, "boca": {"Rocha": "#6a6660", "Sombra": "#4a4744", "Luz": "#8f8a80", "Musgo": "#4f6b3a", "BocaBorda": "#1c1a1d", "BocaFundo": "#08080a", "Laje": "#7d786e", "MarcoC": "#cfc8b4", "Ocre": "#a8452e", "Contorno": "#16140f"}, "bocaK": {"LarguraMeia": 74.0, "Altura": 66.0, "BocaMeia": 16.0, "BocaAltura": 40.0}};
+const S = D.solo;
+const FASES = [["Repouso","repouso"],["Percepcao","percepção"],["Aviso","aviso"],["Ataque","ataque"],["Recuperacao","recuperação"]];
+function px(c, s, x, y, w, h, col, a){ c.globalAlpha = a ?? 1; c.fillStyle = col; c.fillRect(Math.round(x)*s, Math.round(y)*s, w*s, h*s); c.globalAlpha = 1; }
+function hash(x, y){ let h = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0; return h; }
+function floor(c, s, w, h){ for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 8){ const hh = hash(x/8|0, y/8|0); px(c, s, x, y, 8, 8, (hh & 3) === 0 ? S.Pedra2 : S.Pedra); if (((hh>>>3) % 5) === 0) px(c, s, x + (hh>>>5)%7, y + (hh>>>9)%7, 1, 1, S.Pinta); if (((hh>>>12) % 11) === 0) px(c, s, x + (hh>>>14)%5, y + (hh>>>17)%7, 3, 1, S.Fenda); } }
+function forma(c, s, ox, oy, f, pal, lado){ f.rows.forEach((row, j) => { for (let i = 0; i < row.length; i++){ const ch = row[i]; if (ch === '.') continue; const x = f.x + i; const dx = lado > 0 ? x : -x - 1; px(c, s, ox + dx, oy + f.y + j, 1, 1, pal[ch.charCodeAt(0) - 97]); } }); }
+function pick(a, fase, t){ if (a.forms[fase]) return a.forms[fase]; if (a.forms.Pendurado) return (fase === 'Repouso' || fase === 'Percepcao') ? a.forms.Pendurado : ((t|0) % 2 ? a.forms.Asa2 : a.forms.Asa1); return a.forms.Repouso; }
+function dark(c, s, w, h, lx, ly){
+  if (!document.getElementById('escuro').checked) return;
+  const L = D.light, r = L.player_radius;
+  // the tint over everything, lifted by the light (a radial gradient), as the CanvasModulate × PointLight do in the game
+  const img = c.getImageData(0, 0, w*s, h*s), d = img.data;
+  const t = [parseInt(L.tint.slice(1,3),16)/255, parseInt(L.tint.slice(3,5),16)/255, parseInt(L.tint.slice(5,7),16)/255];
+  for (let y = 0; y < h*s; y++) for (let x = 0; x < w*s; x++){
+    const dx = x/s - lx, dy = y/s - ly, k = Math.max(0, 1 - Math.hypot(dx, dy) / r) * L.player_energy;
+    const i = (y*w*s + x)*4; for (let ch = 0; ch < 3; ch++) d[i+ch] = Math.min(255, d[i+ch] * (t[ch] + k));
+  }
+  c.putImageData(img, 0, 0);
+}
+function bang(c, s, x, y){ px(c,s,x-2,y-9,4,7,'#16140f'); px(c,s,x-2,y-1,4,3,'#16140f'); px(c,s,x-1,y-8,2,5,'#e0402e'); px(c,s,x-1,y,2,1,'#e0402e'); }
+function scene(id, sp, s){
+  const a = D.arts[sp], d = D.species[sp], W = 360, H = d.attack === 'revoada' ? 70 : 74;
+  const cv = document.createElement('canvas'); cv.width = W*s; cv.height = H*s; const c = cv.getContext('2d');
+  floor(c, s, W, H);
+  const assist = document.getElementById('assist').checked;
+  FASES.forEach(([f, nome], k) => {
+    const x = 36 + k*70, y = H - 14, lit = f === 'Aviso' || f === 'Ataque';
+    const pal = a.pal.slice(); if (lit) pal[a.eye] = a.lit;
+    const alt = d.attack === 'revoada' ? 26 : 0;
+    if (assist && f === 'Aviso' && d.damage > 0){ c.globalAlpha = 0.36; c.fillStyle = '#e0503a'; c.fillRect((x)*s, (y - d.body_radius)*s, Math.min(60, d.attack_distance*0.75)*s, d.body_radius*2*s); c.globalAlpha = 1; }
+    px(c, s, x - 8, y - 1, 16, 3, '#000', 0.3);
+    forma(c, s, x, y - alt, pick(a, f, k), pal, f === 'Recuperacao' && d.attack !== 'bote' ? -1 : 1);
+    if (f === 'Aviso' && d.damage > 0) bang(c, s, x, y - alt - (sp === 'urso' ? 24 : 14));
+    if (assist && f === 'Recuperacao' && d.damage > 0){ c.strokeStyle = 'rgba(111,216,210,0.8)'; c.lineWidth = s; c.beginPath(); c.arc(x*s, y*s, (d.body_radius + 4)*s, 0, Math.PI*2); c.stroke(); }
+    if (f === 'Recuperacao' && d.attack !== 'revoada') for (let i = 0; i < 4; i++) px(c, s, x + 6 + i*4, y - 2 - (i%2)*2, 2, 2, '#9a958a', 0.5);
+  });
+  dark(c, s, W, H, 8, H - 20);
+  return cv;
+}
+function draw(){
+  const host = document.getElementById('bichos'); host.innerHTML = '';
+  Object.keys(D.arts).forEach(sp => {
+    const d = D.species[sp], row = document.createElement('div'); row.className = 'row';
+    [1, 4].forEach(s => { const f = document.createElement('figure'); f.appendChild(scene('c'+sp+s, sp, s)); const cap = document.createElement('figcaption');
+      cap.textContent = s === 1 ? `${d.name} — ${s}×` : `${d.name} — ${s}× · aviso ${d.warn_seconds}s · alcance ${d.reach}px · ataque ${d.attack_distance}px · abertura ${d.recover_seconds}s`; f.appendChild(cap); row.appendChild(f); });
+    host.appendChild(row);
+  });
+}
+function boca(id, s){
+  const B = D.boca, K = D.bocaK, W = K.LarguraMeia, H = K.Altura, cw = 260, ch = 130, ox = 120, oy = 100;
+  const c = document.getElementById(id); c.width = cw*s; c.height = ch*s; const g = c.getContext('2d');
+  px(g, s, 0, 0, cw, ch, '#4c5a3e');
+  for (let i = 0; i < 120; i++){ const h = hash(i, 7); px(g, s, h % cw, (h>>>8) % ch, 2, 1, (h&1) ? '#526142' : '#65774c'); }
+  const R = (x, y, w, hh, col) => px(g, s, ox + x, oy + y, w, hh, col);
+  for (let i = 0; i < 6; i++){ const x = -18 + (i*13) % 34, y = 4 + (i*7) % 18; R(x-1, y-1, 10, 6, B.Contorno); R(x, y, 8, 4, B.Laje); R(x, y, 8, 1, B.Luz); }
+  R(-W-1, -H*0.62-1, W*2+2, H*0.62+2, B.Contorno); R(-W, -H*0.62, W*2, H*0.62, B.Rocha);
+  R(-W*0.78-1, -H-1, W*1.56+2, H*0.42+2, B.Contorno); R(-W*0.78, -H, W*1.56, H*0.42, B.Rocha);
+  R(-W*0.78, -H, W*1.56, 2, B.Luz); R(-W, -H*0.62, W*2, 2, B.Luz);
+  for (let i = 0; i < 5; i++) R(-W + 6 + (i*131) % (W*2-16), -H*0.62 + 1, 5 + i%3, 2, B.Musgo);
+  R(-W, -4, W*2, 4, B.Sombra);
+  const M = K.BocaMeia, MA = K.BocaAltura;
+  R(-M-2, -MA-2, M*2+4, MA+2, B.Contorno); R(-M, -MA, M*2, MA, B.BocaBorda); R(-M+4, -MA+6, M*2-8, MA-6, B.BocaFundo);
+  R(-M+2, -MA-4, M*2-4, 3, B.Contorno); R(-M-3, -2, M*2+6, 3, B.Laje);
+  const mx = W - 6; R(mx-1, -88, 14, 88, B.Contorno); R(mx, -87, 12, 87, B.MarcoC); R(mx+8, -87, 4, 87, B.Luz); R(mx, -87, 12, 2, '#ffffff'); R(mx, -64, 12, 5, B.Ocre);
+}
+document.getElementById('escuro').onchange = draw; document.getElementById('assist').onchange = draw;
+draw(); boca('boca1', 1); boca('boca2', 2);
+</script>
+<h2>3. Onde mudar</h2>
+<p>Silhueta e cores: os mapas de letras e a <code>Paleta</code> de cada classe em <code>src/Elements/Fauna/</code>
+(<code>TexugoArt</code>, <code>AranhaArt</code>, <code>UrsoArt</code>, <code>LoboCavernaArt</code>, <code>MorcegoArt</code>).
+Alcance, tempo de aviso, distância do ataque e recuperação: <code>caverna.json → species.&lt;id&gt;</code>
+(<code>reach</code>, <code>warn_seconds</code>, <code>attack_distance</code>, <code>recover_seconds</code>). A luz: <code>caverna.json → light</code>.</p>
+</body></html>

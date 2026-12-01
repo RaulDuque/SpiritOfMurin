@@ -1,10 +1,10 @@
 # Próximos prompts (prontos para mandar)
 
-*Escrito em 2026-11-30, no fim da T09; atualizado no fim da T08h e da T10. A ordem vem de [README](README.md) → "Ordem das próximas entregas":*
+*Escrito em 2026-11-30, no fim da T09; atualizado no fim da T08h, da T10 e da T11. A ordem vem de [README](README.md) → "Ordem das próximas entregas":*
 1. ~~**T08h (patos)**~~: feita em 2026-11-30;
 2. ~~**T10 (pá, escavação e prospecção)**~~: feita em 2026-11-30;
-3. **T11 (primeira caverna com fauna e jazidas grandes)**: a próxima;
-4. **T12 (dungeon com tesouro, materiais, técnicas e armadilhas)**.
+3. ~~**T11 (cavernas, Gruta do Eco)**~~: feita em 2026-12-01;
+4. **T12 (dungeon com tesouro, materiais, técnicas e armadilhas)**: a próxima.
 
 *A T08j (inimigo humano, elite e chefe) continua presa à T14.*
 
@@ -40,52 +40,46 @@ pedido usado e as quatro decisões estão em `user-docs/relatorios/prompts/28-t1
 
 ---
 
-## T11 — Primeira caverna com fauna e jazidas grandes
+## T11 — Cavernas geradas e a Gruta do Eco ✓
 
-```text
-Tarefa T11 do SpiritOfMurin — Primeira caverna jogável.
-
-Leia GUIA.md, CLAUDE.md, user-docs/tasks/README.md, user-docs/tasks/T11-primeira-caverna.md, o relatório da T10
-(user-docs/relatorios/2026-11-30-t10-escavacao.md) e design/gdd/escavacao.md → "Lugares subterrâneos" (o roteiro de como
-montar a entrada e voltar pela mesma boca). Use as regras comuns de user-docs/tasks/proximos-prompts.md.
-
-O que a T10 deixou pronto para usar (não refaça):
-- src/World/Underground.cs: PlaceDef (id estável, kind caverna/dungeon/tumulo, scene, tile + anchor "encosta", exit,
-  exit_distance, leads_to), PlaceState (collected, worked, opened, disarmed, dead, seen, visited; PlaceState.Mark dá uma
-  recompensa uma vez) e Underground (Load, ResolveMouths, IsMouth, Enter → cena, Leave → posição e direção na superfície,
-  StateOf, Snapshot/Restore, LargeVein(catalog, kind, roll) para as jazidas grandes já cadastradas em
-  assets/data/elements/minerios/*/minerio_*_grande.json, habitat "caverna").
-- assets/data/lugares/lugares.json: a lista de lugares (vazia) — cadastre aqui a caverna.
-- No jogo: PlainsGame.Below (Underground carregado e restaurado em PlaceDigs, src/Plains/PlainsGame.Dig.cs), gravado em
-  SaveData.Places e SaveData.InsidePlace; Gen.DigProtected = Below.IsMouth já impede a pá e as pistas na boca.
-- A picareta e o trabalho em rocha: WorldElement + ResourceRules (src/Elements/), o mesmo usado pelos veios que a pá expõe
-  (DigSite.cs, DigRules.cs); o desenho comum das jazidas em src/Elements/Minerios/JazidaArt.cs.
-- A troca de cena da campanha: src/Campaign/CampaignRoot.cs (prólogo → Planície).
-
-Implemente a primeira caverna: a boca numa encosta de pedra da Planície (cadastrada em lugares.json com anchor "encosta";
-respeite os lagos, o riacho, o bosque e a encosta dos lobos — faça os lagos evitarem a boca como PlainsGenerator.Lakes.cs →
-LakeFits evita o resto, e carimbe a boca com AddStamp), o desenho da boca como elemento no padrão, a troca para o lugar
-escuro (eco, gotejar, a luz do personagem), as jazidas GRANDES (Underground.LargeVein, habitat caverna) mineradas com a
-picareta com o trabalho em PlaceState.Worked, uma fauna própria da caverna (pergunte qual espécie, com ficha e prancha, no
-padrão da T08), a passagem fechada (leads_to) com a pista que leva à dungeon da T12, e a saída pela mesma boca
-(Underground.Leave). O veio esgotado e o bicho morto continuam assim ao voltar. A mesma caverna aparece no Mapa de testes.
-
-Decisões a perguntar: a espécie da caverna, a luz (tocha? Ki?), o que fecha a passagem, e onde se desperta ao continuar uma
-jornada gravada lá dentro (na boca, recomendado, ou dentro).
-```
+*Executada em 2026-12-01 ([relatório](../relatorios/2026-12-01-t11-caverna.md), [GDD](../../design/gdd/cavernas.md)); o
+pedido e as respostas estão em `user-docs/relatorios/prompts/29-t11-caverna.md`.*
 
 ---
 
 ## T12 — Dungeon de tesouro
 
 ```text
-Tarefa T12 do SpiritOfMurin — Primeira dungeon de tesouro.
+Tarefa T12 do SpiritOfMurin — Primeira dungeon de tesouro, atrás da passagem funda da Gruta do Eco.
 
-Leia GUIA.md, CLAUDE.md, user-docs/tasks/README.md, user-docs/tasks/T12-primeira-dungeon.md e os relatórios da T10 e da T11. Use as regras comuns de user-docs/tasks/proximos-prompts.md.
+Leia GUIA.md, CLAUDE.md, user-docs/tasks/README.md, user-docs/tasks/T12-primeira-dungeon.md, design/gdd/escavacao.md
+("Lugares subterrâneos"), design/gdd/cavernas.md e os relatórios da T10 e da T11 (user-docs/relatorios/2026-12-01-t11-caverna.md).
+Use as regras comuns de user-docs/tasks/proximos-prompts.md.
 
-Implemente a dungeon atrás da passagem da T11: salas com armadilhas que se leem antes (o mesmo vocabulário de aviso da T07: faixa, "!", tempo de leitura), escolha entre ir mais fundo ou voltar, um atalho de retorno que fica aberto, baús com materiais (inclui as jazidas grandes de habitat dungeon), moedas e um fragmento de técnica que se descobre experimentando (Livro de Técnicas, sem spoiler nos relatórios). Baús abertos, armadilhas desarmadas e o atalho persistem na jornada.
+O que a T11 deixou:
+- A passagem real: gruta_do_eco/passagem_funda (PlaceDef.PassageId), com leads_to = masmorra_do_eco
+  (assets/data/lugares/lugares.json). As cavernas geradas usam caverna@tx,ty/passagem_funda → masmorra@caverna@tx,ty.
+- O selo da Gruta do Eco: a laje com a marca de Ki (CaveSeal, desenho em src/Elements/Solo/CavernaArt.cs → Selo "ki").
+  Os outros tipos: "desmoronamento" e "grade" (caverna.json → seals, seal_clues).
+- A pista que o jogador já leva: "Na passagem funda da Gruta do Eco, uma laje lisa com uma marca que brilha fraco:
+  responde ao Ki, mas falta algo para guiá-lo." — no caderno (id selo:gruta_do_eco), no mapa na boca da caverna e em
+  PlaceState.Seen["selo"].
+- O interior na mesma cena (src/Caves/CaveWorld.cs, PlainsGame.Cave.cs: EnterCave/LeaveCave, ActiveObjects, a memória por
+  lugar em PlaceState), a fauna em dados com comportamento comum (CaveBrain/CaveCreature; caverna.json → species), a planta
+  gerada (CaveLayout) e Underground.LargeVein (use habitat "dungeon" para as jazidas grandes de dungeon).
+- A visão do criador (2026-12-01): as dungeons são geradas como LABIRINTOS cheios de armadilhas, tesouros e sentinelas,
+  dentro das cavernas.
 
-Decisões a perguntar: que técnica o fragmento revela, quanto vale o tesouro (economia), se as armadilhas tiram Vida ou só empurram.
+Implemente: abrir o selo da Gruta do Eco (a marca de Ki pede algo que guie o Ki — pergunte o quê) e a dungeon labirinto
+gerada pela semente atrás dela (masmorra_do_eco, PlaceDef próprio em lugares.json): salas com armadilhas que se leem antes
+(o vocabulário de aviso da T07: faixa, "!", tempo de leitura), sentinelas, escolha entre ir mais fundo ou voltar, um atalho
+de retorno que fica aberto, baús com materiais (inclui as jazidas grandes de habitat dungeon), moedas e um fragmento de
+técnica que se descobre experimentando (Livro de Técnicas, sem spoiler nos relatórios). Baús abertos, armadilhas
+desarmadas, sentinelas abatidas e o atalho persistem (PlaceState). Os outros selos (desmoronamento, grade) podem ficar
+fechados com a pista, ou ganhar o seu modo de abrir — pergunte.
+
+Decisões a perguntar: o que abre a marca de Ki, que técnica o fragmento revela, quanto vale o tesouro (economia), se as
+armadilhas tiram Vida ou só empurram, que sentinelas guardam a dungeon.
 ```
 
 ---
