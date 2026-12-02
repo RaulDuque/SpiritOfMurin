@@ -9,7 +9,16 @@
     "base": "valores do personagem de nível 1 (a Vida e a velocidade vêm do PlayerTuning.tres)",
     "per_point": "efeito de cada ponto investido em cada atributo. FOR: dano corpo a corpo (fração por ponto; o Ki não entra). CON: vigor e menos dano recebido (fração por ponto, até con_reduction_cap). SOR: material secundário e chance de crítico (crit_chance da base + sor_crit_chance por ponto, até crit_cap; o crítico multiplica o dano por crit_multiplier)",
     "skills.<id>.thresholds": "prática acumulada para chegar aos graus 1, 2 e 3",
-    "creatures.<id>": "faixa de nível e o efeito de cada nível acima do mínimo"
+    "creatures.<id>": "faixa de nível e o efeito de cada nível acima do mínimo",
+    "recovery": "Pedido do criador 2026-12-02 (vitais): o corpo se recupera sozinho gastando Vigor. Lido por src/Progression/RecoveryRules.cs (RecoveryData); regras em design/gdd/plains-progression.md §3.3.1",
+    "recovery.enabled": "true liga a recuperação de Vida e Ki paga com Vigor; false desliga (a recuperação livre do Ki e a do Vigor continuam)",
+    "recovery.life_low / recovery.ki_low": "fração do máximo abaixo da qual a Vida (ou o Ki) começa a voltar sozinha. 0,5 = metade",
+    "recovery.stop_at": "fração do máximo em que a recuperação para. 0 = para no mesmo limite em que começou (life_low / ki_low). Maior que o limite: começa abaixo do limite e continua até stop_at",
+    "recovery.life_per_second / recovery.ki_per_second": "quanto de Vida (ou de Ki) volta por segundo enquanto a recuperação corre",
+    "recovery.vigor_per_life / recovery.vigor_per_ki": "Vigor gasto por ponto de Vida (ou de Ki) recuperado. Sem Vigor, nada volta. A Vida é paga primeiro; o Ki usa o Vigor que sobrar",
+    "recovery.delay_after_hit": "segundos sem recuperação depois de levar um golpe (o veneno não conta como golpe, mas com veneno o Ki não volta nem pagando Vigor)",
+    "recovery.vigor_regen_mult": "multiplica a recuperação do Vigor em vigor (base.vigor_regen com a CON). 0,6 = o Vigor volta 40% mais devagar; 1 = como antes",
+    "recovery.ki_free_regen_mult": "multiplica a recuperação livre do Ki (base.ki_regen), a que existia antes. 1 = como antes; 0 = o Ki só volta pagando Vigor (e meditando)"
   },
   "xp_base": 20,
   "xp_growth": 1.5,
@@ -99,5 +108,18 @@
     "wolf_alpha": { "name": "Lobo Alfa", "temper": "Líder", "min_level": 8, "max_level": 10, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 2, "damage_per_level": 0.5 }
   },
   "secondary": { "rabbit": "tendao", "boar": "tendao", "deer": "tendao", "deer_stag": "tendao", "deer_fawn": "tendao", "wolf": "tendao", "wolf_alpha": "tendao", "herb": "extra", "flint": "extra" },
-  "bones": { "min_grade": 1, "item": "ossos", "count": 1, "kinds": ["boar", "deer", "deer_stag", "wolf", "wolf_alpha"] }
+  "bones": { "min_grade": 1, "item": "ossos", "count": 1, "kinds": ["boar", "deer", "deer_stag", "wolf", "wolf_alpha"] },
+  "recovery": {
+    "enabled": true,
+    "life_low": 0.5,
+    "ki_low": 0.5,
+    "stop_at": 0,
+    "life_per_second": 0.25,
+    "ki_per_second": 3,
+    "vigor_per_life": 6,
+    "vigor_per_ki": 0.5,
+    "delay_after_hit": 5,
+    "vigor_regen_mult": 0.6,
+    "ki_free_regen_mult": 1
+  }
 }

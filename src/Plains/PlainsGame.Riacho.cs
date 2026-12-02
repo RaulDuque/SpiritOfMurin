@@ -29,7 +29,8 @@ public partial class PlainsGame
     // every frame: the venom drains Vida (never below its floor) and Ki, and its time shows under the Vida bar
     private void UpdateVenom(float dt)
     {
-        Player.KiRegen = Venom.Active ? 0 : Data.Base.KiRegen; // while the venom lasts the Ki does not come back
+        Player.KiRegen = Venom.Active ? 0 : FreeKiRegen; // while the venom lasts the Ki does not come back
+        Player.KiRecoveryBlocked = Venom.Active; // ... not even paying Vigor (pedido 2026-12-02)
         if (Venom.Active && Player.Health > 0)
         {
             var (hp, ki) = Venom.Tick(dt, Player.Health);

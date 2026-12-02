@@ -509,7 +509,7 @@ public partial class PlainsGame : Node2D, IMapSource
         Player.GlobalPosition = Spot;
         Player.InputLocked = false;
         Player.Visible = true;
-        Player.MaxKi = Stats.MaxKi; Player.KiRegen = Data.Base.KiRegen;
+        Player.MaxKi = Stats.MaxKi; Player.KiRegen = FreeKiRegen; Player.Recovery = Data.Recovery;
         Hud.SetSeed(SeedInUse);
         Hud.SetMiniMap(this, 0.06f);
         World.UpdateAround(Player.GlobalPosition);
@@ -537,6 +537,9 @@ public partial class PlainsGame : Node2D, IMapSource
         GD.Print($"Planície: semente {SeedInUse} ({(d == null ? "nova jornada" : "continuação")})");
     }
 
+    /// <summary>The free Ki regen in force: <c>base.ki_regen</c> × <c>recovery.ki_free_regen_mult</c> (pedido 2026-12-02).</summary>
+    private float FreeKiRegen => Data.Base.KiRegen * Data.Recovery.KiFreeRegenMult;
+
     /// <summary>Applies the attributes to the body. <paramref name="fill"/> fills Vida and vigor (a new journey).</summary>
     private void ApplyStats(bool fill = false)
     {
@@ -553,7 +556,7 @@ public partial class PlainsGame : Node2D, IMapSource
         UpdateCutCost(); // T10: the tool's own Vigor per strike (the shovel's), else the base cut cost
         if (fill) Player.Vigor = Player.MaxVigor;
         else if (Player.MaxVigor > oldMax && oldMax > 0) Player.Vigor += Player.MaxVigor - oldMax;
-        Player.MaxKi = Stats.MaxKi; Player.KiRegen = Data.Base.KiRegen;
+        Player.MaxKi = Stats.MaxKi; Player.KiRegen = FreeKiRegen; Player.Recovery = Data.Recovery;
         if (fill) Ki = Stats.MaxKi;
         // FOR, CON and the critical (pedido 14)
         Player.MeleeMultiplier = Stats.MeleeDamageMultiplier;
@@ -599,7 +602,7 @@ public partial class PlainsGame : Node2D, IMapSource
             if (_rising) { Player.Lying = Mathf.Max(0, Player.Lying - dt / 0.9f); if (Player.Lying <= 0) { _rising = false; Hud.Toast("Você se levanta. Mãos vazias."); } }
         }
         UpdateVenom(dt); // T08b
-        Hud.SetHealth(Player.Health, Player.MaxHealth, Player.PendingRegen);
+        Hud.SetHealth(Player.Health, Player.MaxHealth, Player.PendingRegen + Player.RecoveryPreview); // herbs + the body's own recovery (pedido 2026-12-02)
         Hud.SetEnergy(Player.Vigor, Player.MaxVigor, Ki, Stats.MaxKi);
         Hud.SetCharge(Player.ChargeInvested, Player.ChargeCost);
         Hud.SetReinforce(Player.ReinforceCharges);

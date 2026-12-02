@@ -535,6 +535,51 @@ public partial class Player : CharacterBody2D
     /// <summary>Vida still to be restored by herbs over time.</summary>
     public float PendingRegen => _regenLeft;
 
+    /// <summary>
+    /// Pedido 2026-12-02 (vitais): the body's own recovery — Vida and Ki come back while low, paying Vigor.
+    /// Null turns it off (the Vale and the test fields); the Planície sets it from <c>plains_progression.json</c>.
+    /// </summary>
+    public Progression.RecoveryData? Recovery { get; set; }
+
+    /// <summary>When true the Vigor-fueled Ki recovery is blocked (the venom, T08b).</summary>
+    public bool KiRecoveryBlocked { get; set; }
+
+    /// <summary>True while the Vida recovery is running (and paying Vigor) this frame.</summary>
+    public bool RecoveringLife { get; private set; }
+
+    /// <summary>True while the Ki recovery is running (and paying Vigor) this frame.</summary>
+    public bool RecoveringKi { get; private set; }
+
+    /// <summary>Vida the running recovery would still bring back with the Vigor at hand (0 when not running; the HUD preview).</summary>
+    public float RecoveryPreview { get; private set; }
+
+    private float _recoverWait;
+    private bool _lifeRun, _kiRun;
+
+    // the Vigor-fueled recovery of Vida and Ki (design/gdd/plains-progression.md §3.3.1): Vida first, then Ki with the Vigor left
+    private void UpdateRecovery(float dt)
+    {
+        RecoveringLife = RecoveringKi = false; RecoveryPreview = 0;
+        var r = Recovery;
+        if (r == null || !r.Enabled || MaxVigor <= 0 || Health <= 0) { _lifeRun = _kiRun = false; return; }
+        if (_recoverWait > 0) { _recoverWait -= dt; return; }
+        float lifeStop = Progression.RecoveryRules.StopFraction(r.LifeLow, r.StopAt);
+        _lifeRun = Progression.RecoveryRules.Runs(_lifeRun, Health, MaxHealth, r.LifeLow, r.StopAt);
+        if (_lifeRun)
+        {
+            var st = Progression.RecoveryRules.Advance(Health, MaxHealth, lifeStop, r.LifePerSecond, r.VigorPerLife, Vigor, dt);
+            if (st.Gain > 0) { Heal(st.Gain); Vigor = Mathf.Max(0, Vigor - st.VigorCost); RecoveringLife = true; }
+            RecoveryPreview = Progression.RecoveryRules.Preview(Health, MaxHealth, lifeStop, r.VigorPerLife, Vigor);
+        }
+        bool kiFree = MaxKi > 0 && !KiRecoveryBlocked && _charge != ChargeState.Charging;
+        _kiRun = kiFree && Progression.RecoveryRules.Runs(_kiRun, Ki, MaxKi, r.KiLow, r.StopAt);
+        if (_kiRun)
+        {
+            var st = Progression.RecoveryRules.Advance(Ki, MaxKi, Progression.RecoveryRules.StopFraction(r.KiLow, r.StopAt), r.KiPerSecond, r.VigorPerKi, Vigor, dt);
+            if (st.Gain > 0) { Ki = Mathf.Min(MaxKi, Ki + st.Gain); Vigor = Mathf.Max(0, Vigor - st.VigorCost); RecoveringKi = true; }
+        }
+    }
+
     /// <summary>When true the body ignores input (inventory open, fainted, intro).</summary>
     public bool InputLocked { get; set; }
 
@@ -640,6 +685,7 @@ public partial class Player : CharacterBody2D
         Health = Mathf.Max(0, Health - amount);
         _invulnerable = Tuning.HurtInvulnerability;
         _hurtFlash = 0.3f;
+        _recoverWait = Recovery?.DelayAfterHit ?? 0; // a hit pauses the body's recovery
         Vector2 away = GlobalPosition - from;
         if (away.LengthSquared() > 0.01f) MoveAndCollide(away.Normalized() * Tuning.HurtKnockback);
         Hurt?.Invoke(amount);
@@ -664,7 +710,7 @@ public partial class Player : CharacterBody2D
     }
 
     /// <summary>Back to full Vida, nothing pending (after fainting).</summary>
-    public void Revive() { Health = MaxHealth; Vigor = MaxVigor; _regenLeft = 0; _invulnerable = Tuning.HurtInvulnerability; _act = null; _buffer = null; }
+    public void Revive() { Health = MaxHealth; Vigor = MaxVigor; _regenLeft = 0; _recoverWait = 0; _lifeRun = _kiRun = false; _invulnerable = Tuning.HurtInvulnerability; _act = null; _buffer = null; }
 
     /// <inheritdoc />
     public override void _PhysicsProcess(double delta)
@@ -689,6 +735,7 @@ public partial class Player : CharacterBody2D
             if (_vigorWait > 0) _vigorWait -= dt;
             else Vigor = Mathf.Min(MaxVigor, Vigor + VigorRegen * dt);
         }
+        UpdateRecovery(dt);
         bool locked = InputLocked || Health <= 0 || Lying > 0;
         Vector2 move = locked ? Vector2.Zero : DiagonalScale(Input.GetVector("move_left", "move_right", "move_up", "move_down"), Tuning.DiagonalAxisSpeed);
         // Shift over deep water is the water walk, not sneaking (pedido 14.3)

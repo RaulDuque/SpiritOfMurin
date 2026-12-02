@@ -168,6 +168,8 @@ public sealed class ProgressionData
     public Dictionary<string, string> Secondary { get; set; } = new();
     /// <summary>T08f (decision of 2026-11-30): bones from the bigger carcasses, with the meat, from a Preparo de Caça grade.</summary>
     public BoneRule Bones { get; set; } = new();
+    /// <summary>Pedido 2026-12-02: Vida and Ki come back while low, paying Vigor; Vigor regen slower (<see cref="RecoveryData"/>).</summary>
+    public RecoveryData Recovery { get; set; } = new();
 
     /// <summary>Parses the data from JSON text.</summary>
     public static ProgressionData Parse(string json) => JsonSerializer.Deserialize<ProgressionData>(json, PlainsGenSettings.Json) ?? new ProgressionData();

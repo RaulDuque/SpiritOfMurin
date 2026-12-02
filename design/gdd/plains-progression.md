@@ -57,11 +57,25 @@ Os valores de base são os do personagem de nível 1 atual: Vida 10, velocidade 
 
 ### 3.3 Vigor e Ki
 - **Vigor** (barra ocre): o passo gasta 12, o corte gasta 3. Sem vigor, a ação não sai e aparece "Sem fôlego".
-  - Volta sozinho, a 14/s, depois de 0,6 s sem gastar.
+  - Volta sozinho, a 14/s × 0,6 = 8,4/s (pedido 2026-12-02: mais devagar), depois de 0,6 s sem gastar.
   - Carne assada devolve vigor na hora.
 - **Ki** (barra verde-água, no estilo do protótipo): volta a 0,5/s, e meditar enche.
   - **Uso nesta entrega:** K numa carcaça esfola com Ki. Com Esfolar Iniciante ou acima e 15 de Ki, o material sai um grau acima.
   - Com Esfolar Mestre, K nas presas do javali faz a **extração espiritual** (Presa Espiritual).
+
+#### 3.3.1 Recuperação do corpo (pedido do criador 2026-12-02, "vitais")
+
+> "vida e ki podem se regenerar com tempo consumindo o vigor enquanto vida ou ki estiverem baixos; vigor regenera mais devagar."
+
+- **Vida baixa** (abaixo de `life_low` = 50% do máximo): a Vida volta sozinha, `life_per_second` = 0,25/s, pagando `vigor_per_life` = 6 de Vigor por ponto.
+- **Ki baixo** (abaixo de `ki_low` = 50%): o Ki volta `ki_per_second` = 3/s, pagando `vigor_per_ki` = 0,5 de Vigor por ponto. A recuperação livre antiga do Ki (`base.ki_regen`, 0,5/s) continua, multiplicada por `ki_free_regen_mult` (1 = como antes; 0 = o Ki só volta pagando Vigor ou meditando).
+- **Para** no limite em que começou (ou em `stop_at`, se for maior: aí começa abaixo do limite e segue até `stop_at`), quando o Vigor acaba, com o personagem desmaiado, e por `delay_after_hit` = 5 s depois de cada golpe recebido.
+- **Ordem:** a Vida é paga primeiro; o Ki usa o Vigor que sobrar no mesmo instante. O gasto da recuperação não reinicia a espera do Vigor (`vigor_regen_delay`), então o Vigor continua voltando enquanto paga.
+- **Veneno (T08b):** com veneno o Ki não volta, nem o livre nem o pago com Vigor. A Vida continua podendo voltar (o veneno tem o seu piso próprio).
+- **Vigor mais lento:** a recuperação do Vigor em vigor (base com CON) é multiplicada por `vigor_regen_mult` = 0,6. A ficha (C) já mostra o valor com o multiplicador.
+- **HUD:** enquanto a Vida se recupera, o trecho verde depois da barra de Vida (o mesmo da erva) mostra quanto ainda volta com o Vigor que há, e o texto ganha "+".
+- **Onde vale:** só na Planície (e nas cavernas, que são a mesma cena). O Vale e os campos de teste não ligam a recuperação.
+- Código: `src/Progression/RecoveryRules.cs` (contas puras e `RecoveryData`), `Player.UpdateRecovery`.
 
 ### 3.4 Proficiências
 - Cada proficiência sobe por prática: Esfolar, Preparo de Caça e Erboristeria em 1/4/9 práticas para os graus 1/2/3; Rastreamento em 1/3/6.
@@ -134,7 +148,9 @@ Os valores de base são os do personagem de nível 1 atual: Vida 10, velocidade 
 | XP da caça | `round(base_espécie · nível · clamp(1 + 0,15·(nc − np), 0,4, 1,6))` | Coelho Nv 1, personagem Nv 1: 6 · 1 · 1 = 6. Javali Nv 4, personagem Nv 1: 9 · 4 · 1,45 = 52 |
 | Vida máxima | `10 + 2·VIT` | VIT 1 → 12 |
 | Potência medicinal | `1 + 0,12·INT` | INT 1: erva comum 4 → 4,48 |
-| Vigor máximo / recuperação | `50 + 10·CON` / `14·(1 + 0,1·CON)` por s | CON 1 → 60 e 15,4/s |
+| Vigor máximo / recuperação | `50 + 10·CON` / `14·(1 + 0,1·CON)·vigor_regen_mult` por s | CON 1 → 60 e 15,4 × 0,6 = 9,24/s |
+| Recuperação da Vida (por s) | `ganho = min(life_per_second·dt, stop·VidaMax − Vida, Vigor / vigor_per_life)`; custo = `ganho · vigor_per_life`; corre se `Vida < life_low·VidaMax` | Vida 3/10, Vigor 50: +0,25/s por 1,5 de Vigor/s; de 3 a 5 leva 8 s e custa 12 de Vigor |
+| Recuperação do Ki (por s) | o mesmo com `ki_low`, `ki_per_second`, `vigor_per_ki`; mais `ki_regen · ki_free_regen_mult` livre | Ki 20/100: +3/s pagos (1,5 de Vigor/s) + 0,5/s livre; de 20 a 50 em cerca de 8,6 s |
 | Dano corpo a corpo dado | `base · reforço · (1 + 0,06·FOR) · (crítico ? 1,5 : 1)`; `reforço` = 1,1 durante o Reforço de Ki | Faca (1) com FOR 5: 1,3; crítico: 1,95 |
 | Dano de Ki dado | `base · (crítico ? 1,5 : 1)` | Disparo pleno (3): 3; crítico: 4,5 |
 | Chance de crítico | `min(0,40, 0,05 + 0,01·SOR)`; crítico quando a rolagem em [0, 1) é menor | SOR 5 → 10% |
@@ -156,6 +172,9 @@ Os valores de base são os do personagem de nível 1 atual: Vida 10, velocidade 
 - **Usar erva com a Vida cheia ou carne com o vigor cheio:** recusado.
 - **Gastar ponto sem pontos:** recusado.
 - **VIT com a Vida pela metade:** a Vida sobe junto com o máximo (+2).
+- **Vida e Ki baixos ao mesmo tempo com pouco Vigor:** a Vida leva o Vigor primeiro; o Ki espera o que sobrar.
+- **Golpe durante a recuperação:** ela para por `delay_after_hit` e recomeça sozinha, se ainda estiver abaixo do limite.
+- **Vigor zerado:** nada volta pelo corpo até o Vigor voltar (8,4/s base).
 - **Desmaio:** acorda na esteira, ou no despertar se ainda não meditou, com Vida e vigor cheios.
 - **Gravação danificada:** aviso no título e jogo novo.
 - **Novo jogo com jornada salva:** só apaga depois de "Sim, começar de novo".
@@ -186,6 +205,13 @@ Tudo está em `assets/data/plains/plains_progression.json`, com o esquema no blo
 | `base.crit_multiplier` | 1,25–2,0 | Força do crítico |
 | `base.step_vigor_cost` | 8–18 | Com 50 de vigor, cerca de 4 passos seguidos |
 | `base.ki_preserve_cost` | 10–30 | Quantas esfolas com Ki por meditação |
+| `recovery.life_low` / `ki_low` / `stop_at` | 0,2–0,8 / 0,2–0,8 / 0 ou acima do limite | Quando o corpo começa e para de se recuperar |
+| `recovery.life_per_second` / `ki_per_second` | 0,1–1 / 1–10 | Velocidade da recuperação |
+| `recovery.vigor_per_life` / `vigor_per_ki` | 2–15 / 0,2–2 | Preço em Vigor de cada ponto |
+| `recovery.delay_after_hit` | 2–10 | Quanto tempo o combate impede a recuperação |
+| `recovery.vigor_regen_mult` | 0,4–1 | Lentidão do Vigor (1 = como antes do pedido 2026-12-02) |
+| `recovery.ki_free_regen_mult` | 0–1 | 0 faz o Ki depender só do Vigor e da meditação |
+| `recovery.enabled` | true/false | Liga ou desliga a recuperação paga com Vigor |
 | `skills.*.thresholds` | crescentes | Quantas práticas por grau |
 | `creatures.*` | — | Faixas de nível e força por nível. Não mexem nos tempos de aviso |
 
@@ -200,3 +226,4 @@ Tudo está em `assets/data/plains/plains_progression.json`, com o esquema no blo
 7. O primeiro nível dá 2 pontos. A ficha mostra a mudança antes de gastar, e cada atributo muda o número prometido; AGI é medida na velocidade real.
 8a. FOR, CON e crítico (pedido 14): com FOR 5 o corte da faca tira 1,3; com a rolagem de crítico fixa em 0 tira 1,95 e o número aparece com "!"; com CON 5 um golpe de 4 tira 3,4. A barra do animal focado mostra "atual/máximo" e desce junto com o número. Com "Mostrar números de dano" desligado nenhum número aparece. Uma jornada de antes do FOR carrega com FOR 0. (`tests/integration/AtributosCheck.cs`, `tests/unit/Plains/DamageRulesTests.cs`)
 8. Meditar grava. Depois de fechar e abrir: Continuar no título restaura a semente, o lugar, o inventário, o nível, os pontos, os atributos, as proficiências, a Vida, o Ki e o vigor. Carcaças usadas não voltam, coletas não voltam e gravar de novo não multiplica nada.
+9. Recuperação do corpo (pedido 2026-12-02): com Vida 3/10, Vigor cheio e sem golpes por 5 s, a Vida sobe 0,25/s até 5/10 e o Vigor cai 6 por ponto (menos o que volta sozinho); com Vida 6/10 nada acontece. Com Ki 20/100 o Ki sobe 3,5/s até 50. Com veneno o Ki não sobe. Com Vigor 0 nada sobe. Um golpe pausa tudo por 5 s. A recuperação do Vigor na ficha mostra 8,4/s com CON 0.

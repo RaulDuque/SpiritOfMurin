@@ -87,8 +87,8 @@ public sealed class PlayerStats
     public float MedicinePotency => _d.Base.MedicinePotency + Get("int") * _d.PerPoint.IntMedicinePotency;
     /// <summary>Maximum vigor.</summary>
     public float MaxVigor => _d.Base.MaxVigor + Get("con") * _d.PerPoint.ConMaxVigor;
-    /// <summary>Vigor regained per second.</summary>
-    public float VigorRegen => _d.Base.VigorRegen * (1 + Get("con") * _d.PerPoint.ConVigorRegen);
+    /// <summary>Vigor regained per second (CON, then <c>recovery.vigor_regen_mult</c>: pedido 2026-12-02, the Vigor comes back more slowly).</summary>
+    public float VigorRegen => _d.Base.VigorRegen * (1 + Get("con") * _d.PerPoint.ConVigorRegen) * _d.Recovery.VigorRegenMult;
     /// <summary>Walking speed multiplier.</summary>
     public float MoveSpeedMultiplier => 1 + Agi(_d.PerPoint.AgiMoveSpeed);
     /// <summary>Step distance multiplier.</summary>
