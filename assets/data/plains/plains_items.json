@@ -151,6 +151,8 @@
     { "id": "tiras_couro", "output": "tira_amarracao", "count": 3, "inputs": { "couro_rasgado": 1 } },
     { "id": "bolsa_pele", "output": "bolsa_simples", "count": 1, "inputs": { "pele_comum": 1, "tira_amarracao": 2 } },
     { "id": "chapeu_bambu", "output": "chapeu_bambu", "count": 1, "inputs": { "vara_bambu": 3, "tira_amarracao": 1 } },
+    { "id": "lanca_bambu", "output": "lanca_bambu", "count": 1, "inputs": { "vara_bambu": 1, "silex": 1, "tira_amarracao": 1 } },
+    { "id": "adagas_osso", "output": "adagas_osso", "count": 1, "inputs": { "ossos": 2, "tira_amarracao": 2 } },
     { "id": "pedra_amolar", "output": "pedra_amolar", "count": 1, "inputs": { "pedra_umida": 1, "pedra_bruta": 1 } },
     { "id": "bolsa_couro", "output": "bolsa_simples", "count": 1, "inputs": { "couro_comum": 1, "tira_amarracao": 1 } },
     { "id": "assar_macia", "output": "carne_macia_assada", "count": 1, "inputs": { "carne_macia": 1 }, "station": "fogueira" },

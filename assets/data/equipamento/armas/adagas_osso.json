@@ -1,0 +1,9 @@
+{
+  "id": "adagas_osso",
+  "name": "Adagas de Osso",
+  "description": "Duas lâminas curtas de osso, de cabo enrolado em tiras. É preciso chegar perto; em troca, quatro cortes saem seguidos, sem abertura.",
+  "onde": "Fabricar: 2 Ossos + 2 Tiras de Amarração (aba Fabricação).",
+  "weapon": { "art": "adagas_osso", "kind": "dupla", "reach": 20, "damage": 1, "chain": 4, "startup": 0.04, "active": 0.06, "recovery": 0.12, "cancel_at": 0.09, "lunge": 6,
+    "techniques": ["corte_cruzado"] },
+  "durability": { "max": 90, "repair": { "item": "ossos", "count": 1, "restores": 30 } }
+}

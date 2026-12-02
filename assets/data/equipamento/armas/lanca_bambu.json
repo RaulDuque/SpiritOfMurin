@@ -1,0 +1,9 @@
+{
+  "id": "lanca_bambu",
+  "name": "Lança de Bambu",
+  "description": "Vara de bambu com uma ponta de sílex amarrada. Alcança longe numa estocada estreita, mas sai devagar e deixa uma abertura depois.",
+  "onde": "Fabricar: 1 Vara de Bambu + 1 Sílex + 1 Tira de Amarração (aba Fabricação).",
+  "weapon": { "art": "lanca_bambu", "kind": "haste", "reach": 54, "arc": 22, "damage": 2, "chain": 2, "startup": 0.12, "active": 0.09, "recovery": 0.32, "cancel_at": 0.30, "lunge": 10,
+    "techniques": ["varredura_baixa"] },
+  "durability": { "max": 70, "repair": { "item": "vara_bambu", "count": 1, "restores": 25 } }
+}

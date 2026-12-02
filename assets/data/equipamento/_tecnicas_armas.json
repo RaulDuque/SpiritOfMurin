@@ -4,12 +4,15 @@
     "<id>.weapon_kind": "a arte da arma em que a técnica funciona (o sabre: sabre_ferro)",
     "<id>.state": "jogavel (já existe no jogo) ou futura (só a ficha; entra numa tarefa seguinte)",
     "<id>.discover": "como se descobre: cuts = cortes que acertam com a arma; a técnica aparece no Livro e passa a valer",
-    "meia_lua": "arc_degrees = meio ângulo do último corte do combo (o comum é 75); vigor_extra = vigor a mais nesse corte; trail = multiplicador do rastro"
+    "meia_lua": "arc_degrees = meio ângulo do último corte do combo (o comum é 75); vigor_extra = vigor a mais nesse corte; trail = multiplicador do rastro",
+    "<id>.key": "T18b: quando ela vale, como aparece no Livro (o 3º corte do combo)",
+    "varredura_baixa": "T18b: como a Meia-Lua (arc_degrees, vigor_extra, trail), no último golpe da lança; push = quantas vezes o empurrão comum o golpe largo dá",
+    "corte_cruzado": "T18b: last_mult = quantas vezes o dano o último corte do combo das adagas dá (os dois cortes no mesmo quadro)"
   },
   "meia_lua": {
     "name": "Meia-Lua", "weapon_kind": "sabre_ferro", "state": "jogavel",
     "description": "O 3º corte do combo vira uma varrida larga: o arco passa de 150° para 240°.",
-    "discover": { "cuts": 12 },
+    "discover": { "cuts": 12 }, "key": "o 3º corte do combo",
     "arc_degrees": 120, "vigor_extra": 4, "trail": 1.4
   },
   "saque_viajante": {
@@ -21,5 +24,17 @@
     "name": "Corte Fluido", "weapon_kind": "sabre_ferro", "state": "futura",
     "description": "O combo do sabre ganha um 4º corte leve, encadeado só se o 3º acertar.",
     "discover": { "cuts": 0 }
+  },
+  "varredura_baixa": {
+    "name": "Varredura Baixa", "weapon_kind": "lanca_bambu", "state": "jogavel",
+    "description": "O 2º golpe da lança vira uma varrida baixa: o arco passa de 44° para 160° e empurra três vezes mais.",
+    "discover": { "cuts": 20 }, "key": "o 2º golpe do combo",
+    "arc_degrees": 80, "vigor_extra": 4, "trail": 1.2, "push": 3
+  },
+  "corte_cruzado": {
+    "name": "Corte Cruzado", "weapon_kind": "adagas_osso", "state": "jogavel",
+    "description": "O 4º corte das adagas cruza as duas lâminas: acerta duas vezes no mesmo quadro (dano em dobro).",
+    "discover": { "cuts": 30 }, "key": "o 4º corte do combo",
+    "last_mult": 2
   }
 }

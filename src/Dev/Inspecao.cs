@@ -52,7 +52,7 @@ public partial class Inspecao : Node2D
     private static readonly string[] States = { "inteiro", "meio", "quase", "caindo", "esgotado" };
     private static readonly (string Name, Player.Weapon W, float Reach, string? Art)[] Tools =
     {
-        ("espada", Player.Weapon.Sword, 0, "espada"), ("faca", Player.Weapon.Knife, 0, "faca_pedra"), ("sabre", Player.Weapon.Sword, 0, "sabre_ferro"),
+        ("espada", Player.Weapon.Sword, 0, "espada"), ("faca", Player.Weapon.Knife, 0, "faca_pedra"), ("sabre", Player.Weapon.Sword, 0, "sabre_ferro"), ("lança", Player.Weapon.Sword, 0, "lanca_bambu"), ("adagas", Player.Weapon.Sword, 0, "adagas_osso"),
         ("machado", Player.Weapon.Axe, 22, null), ("picareta", Player.Weapon.Pickaxe, 20, null), ("pá", Player.Weapon.Shovel, 20, null), ("mãos vazias", Player.Weapon.None, 0, null),
     };
 

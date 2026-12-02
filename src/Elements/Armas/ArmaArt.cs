@@ -53,6 +53,8 @@ public static class ArmaArts
         ["faca_pedra"] = new FacaPedraArt(),
         ["sabre_ferro"] = new SabreFerroArt(),
         ["pata_serrilhada"] = new PataSerrilhadaArt(), // T08c: the grasshopper's serrated leg
+        ["lanca_bambu"] = new LancaBambuArt(), // T18b: the spear (family haste)
+        ["adagas_osso"] = new AdagasOssoArt(), // T18b: the bone daggers (family dupla)
         ["machado"] = new FerramentaArmaArt("machado"),
         ["picareta"] = new FerramentaArmaArt("picareta"),
         ["pa"] = new PaArt(), // T10: the shovel (src/Elements/Tools/PaArt.cs)

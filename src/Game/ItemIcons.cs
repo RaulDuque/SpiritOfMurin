@@ -232,6 +232,22 @@ public static class ItemIcons
                 O(-5, -2, 10, 5); R(-5, -2, 10, 3, "#8a7a5e"); R(-5, 1, 10, 2, "#6a5a44"); R(-5, -2, 10, 1, "#a8987a"); R(3, -2, 2, 5, "#d8c08a"); break;
             case "broto_bambu": // a pale shoot in green sheaths
                 O(-3, -5, 6, 10); R(-2, -5, 4, 3, "#e6e0a8"); R(-3, -2, 6, 5, "#7fae5d"); R(-3, 3, 6, 2, "#5f8f4a"); R(0, -2, 1, 5, "#4d7a3c"); break;
+            // T18b — the spear, the bone daggers and the whetstone
+            case "lanca_bambu": // a long pale bamboo shaft on the diagonal, dark nodes, a lashed flint point up-right
+                {
+                    for (int i = 0; i < 13; i++) O(-7 + i, 6 - i, 1, 1);
+                    for (int i = 0; i < 13; i++) R(-7 + i, 6 - i, 1, 1, i == 3 || i == 7 ? "#6b5a2c" : "#cdb56a");
+                    O(5, -7, 3, 3); R(5, -6, 2, 2, "#8c8a80"); R(6, -7, 2, 1, "#c9c6ba"); R(4, -4, 2, 1, "#e6dcc0");
+                    break;
+                }
+            case "adagas_osso": // two crossed ivory bone blades with strip-wrapped grips
+                O(-6, -6, 12, 12);
+                for (int i = 0; i < 9; i++) { R(-5 + i, -5 + i, 1, 1, i < 3 ? "#e6dcc0" : "#ebe3cf"); R(4 - i, -5 + i, 1, 1, i < 3 ? "#e6dcc0" : "#ebe3cf"); }
+                R(-5, -5, 2, 2, "#8a7a5a"); R(3, -5, 2, 2, "#8a7a5a"); R(3, 3, 1, 1, "#bdb39b"); R(-4, 3, 1, 1, "#bdb39b");
+                break;
+            case "pedra_amolar": // a flat dark wet stone set on a pale rough stone, a bright line where blades pass
+                O(-6, -3, 12, 7); R(-6, 0, 12, 4, "#8f877a"); R(-6, 3, 12, 1, "#6a6458"); R(-5, -3, 10, 3, "#3e4a4c"); R(-5, -3, 10, 1, "#5c6c70"); R(-3, -2, 6, 1, "#c9d6d8");
+                break;
             // T18 — weapons, robes and hats (their drawings on the body are in src/Elements/Armas|Roupas|Capacetes)
             case "sabre_ferro": // the worn iron sabre on the diagonal, grip down-left, a one-pixel bend and a nick in the edge
                 {

@@ -588,6 +588,8 @@ public partial class PlainsGame
             ("padrão", Player.Weapon.Sword, "espada", RoupaArts.Default, null),
             ("conjunto", Player.Weapon.Sword, "sabre_ferro", "tunica_viajante", "chapeu_bambu"),
             ("pata serrilhada", Player.Weapon.Knife, "pata_serrilhada", RoupaArts.Default, null), // T08c
+            ("lança de bambu", Player.Weapon.Sword, "lanca_bambu", RoupaArts.Default, null), // T18b
+            ("adagas de osso", Player.Weapon.Sword, "adagas_osso", RoupaArts.Default, null), // T18b
         }.Concat(RoupaArts.Ids.Where(r => r != RoupaArts.Default && r != "tunica_viajante").Select(r => (r, Player.Weapon.Sword, (string?)"espada", r, (string?)null)))
          .Concat(CapaceteArts.Ids.Where(h => h != "chapeu_bambu" && !h.StartsWith("prancha_")).Select(h => (h, Player.Weapon.Sword, (string?)"espada", RoupaArts.Default, (string?)h))).ToList();
         var scene = GD.Load<PackedScene>("res://src/Player/Player.tscn");
