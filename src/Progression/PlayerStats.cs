@@ -49,15 +49,54 @@ public sealed class PlayerStats
     /// <summary>XP still missing for the next level.</summary>
     public int XpMissing => XpToNext(Level) - Xp;
 
+    /// <summary>
+    /// T13: the realm's level ceiling (0 = none). At the ceiling the XP stops turning into levels: what comes in is
+    /// kept in <see cref="Xp"/> up to <see cref="StoredXpMax"/> (the XP of one more level) and the rest is lost
+    /// (<see cref="XpLost"/>). Raising the ceiling (the breakthrough) lets the kept XP in at once.
+    /// </summary>
+    public int LevelCap { get; private set; }
+
+    /// <summary>T13: XP that arrived at the ceiling with the store already full (never comes back; the sheet says so).</summary>
+    public int XpLost { get; private set; }
+
+    /// <summary>T13: true while the level is held by the realm's ceiling.</summary>
+    public bool AtCap => LevelCap > 0 && Level >= LevelCap;
+
+    /// <summary>T13: how many levels' worth of XP the ceiling keeps (<c>reinos.json</c> → <c>stored_xp_levels</c>; decision 3: 1).</summary>
+    public float StoredXpLevels { get; set; } = 1;
+
+    /// <summary>T13: the most XP kept while at the ceiling (one level's worth by default).</summary>
+    public int StoredXpMax => Math.Max(0, Mathf.RoundToInt(XpToNext(Level) * StoredXpLevels));
+
     /// <summary>Adds XP; returns how many levels were gained (each gives <see cref="ProgressionData.PointsPerLevel"/>).</summary>
     public int AddXp(int amount)
     {
-        if (amount <= 0) return 0;
+        if (amount < 0) return 0;
         Xp += amount; TotalXp += amount;
+        return Settle();
+    }
+
+    /// <summary>
+    /// T13: sets the ceiling (0 = none) and settles the XP already held: a raised ceiling lets the kept XP turn into
+    /// levels. Returns the levels gained.
+    /// </summary>
+    public int SetLevelCap(int cap)
+    {
+        LevelCap = Math.Max(0, cap);
+        return Settle();
+    }
+
+    // turns XP into levels up to the ceiling; at the ceiling the XP is kept up to one level and the rest counted as lost
+    private int Settle()
+    {
         int gained = 0;
-        while (Xp >= XpToNext(Level)) { Xp -= XpToNext(Level); Level++; Points += _d.PointsPerLevel; gained++; }
+        while (!AtCap && Xp >= XpToNext(Level)) { Xp -= XpToNext(Level); Level++; Points += _d.PointsPerLevel; gained++; }
+        if (AtCap && Xp > StoredXpMax) { XpLost += Xp - StoredXpMax; Xp = StoredXpMax; }
         return gained;
     }
+
+    /// <summary>T13: restores the XP lost at the ceiling (a loaded journey).</summary>
+    public void RestoreXpLost(int lost) => XpLost = Math.Max(0, lost);
 
     /// <summary>Spends one point on an attribute. False (and no change) when there are no points or the id is unknown.</summary>
     public bool Spend(string attr)

@@ -576,6 +576,9 @@ public partial class Player : CharacterBody2D
     /// <summary>When true the Vigor-fueled Vida recovery waits (the bat's bleeding, 2026-12-02; <c>bleed.blocks_life_recovery</c>).</summary>
     public bool LifeRecoveryBlocked { get; set; }
 
+    /// <summary>T13: the realm's multiplier on the Vida and Ki per second of the Vigor-fueled recovery (the Vigor per point stays).</summary>
+    public float RecoveryRateMult { get; set; } = 1f;
+
     /// <summary>True while the Vida recovery is running (and paying Vigor) this frame.</summary>
     public bool RecoveringLife { get; private set; }
 
@@ -599,7 +602,7 @@ public partial class Player : CharacterBody2D
         _lifeRun = !LifeRecoveryBlocked && Progression.RecoveryRules.Runs(_lifeRun, Health, MaxHealth, r.LifeLow, r.StopAt);
         if (_lifeRun)
         {
-            var st = Progression.RecoveryRules.Advance(Health, MaxHealth, lifeStop, r.LifePerSecond, r.VigorPerLife, Vigor, dt);
+            var st = Progression.RecoveryRules.Advance(Health, MaxHealth, lifeStop, r.LifePerSecond * RecoveryRateMult, r.VigorPerLife, Vigor, dt);
             if (st.Gain > 0) { Heal(st.Gain); Vigor = Mathf.Max(0, Vigor - st.VigorCost); RecoveringLife = true; }
             RecoveryPreview = Progression.RecoveryRules.Preview(Health, MaxHealth, lifeStop, r.VigorPerLife, Vigor);
         }
@@ -607,7 +610,7 @@ public partial class Player : CharacterBody2D
         _kiRun = kiFree && Progression.RecoveryRules.Runs(_kiRun, Ki, MaxKi, r.KiLow, r.StopAt);
         if (_kiRun)
         {
-            var st = Progression.RecoveryRules.Advance(Ki, MaxKi, Progression.RecoveryRules.StopFraction(r.KiLow, r.StopAt), r.KiPerSecond, r.VigorPerKi, Vigor, dt);
+            var st = Progression.RecoveryRules.Advance(Ki, MaxKi, Progression.RecoveryRules.StopFraction(r.KiLow, r.StopAt), r.KiPerSecond * RecoveryRateMult, r.VigorPerKi, Vigor, dt);
             if (st.Gain > 0) { Ki = Mathf.Min(MaxKi, Ki + st.Gain); Vigor = Mathf.Max(0, Vigor - st.VigorCost); RecoveringKi = true; }
         }
     }

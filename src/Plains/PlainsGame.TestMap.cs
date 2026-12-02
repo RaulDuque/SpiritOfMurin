@@ -285,6 +285,7 @@ public partial class PlainsGame
     private void MasterEverything()
     {
         Stats.Restore(TestMapLevel, 0, (TestMapLevel - 1) * Data.PointsPerLevel, 0, Stats.Attributes);
+        FreeRealmForTestMap(); // T13: the level-100 swordsman is never held by the realm's ceiling
         TechniquesReturned = true; // nothing to give back: everything is full already
         (string Id, string Kind, string Key)[] techs =
         {

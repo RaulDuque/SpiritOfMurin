@@ -85,6 +85,7 @@ public partial class PlainsGame
         var sd = DungeonData.Seal;
         if (Player.Ki < sd.KiCost) { Hud.Toast($"A laje pede Ki: falta Ki ({Mathf.FloorToInt(Player.Ki)}/{sd.KiCost:0})."); return false; }
         Player.Ki -= sd.KiCost;
+        OnSlabGivenKi(); // T13: the echo understanding
         float dx = Player.GlobalPosition.X - s.GlobalPosition.X;
         bool fromCup = dx * s.Lado > sd.SideMargin;
         bool whole = s.Riscado >= 1;
@@ -269,6 +270,7 @@ public partial class PlainsGame
         DungeonTrap t => Disarm(t),
         DungeonCache g => TakeCache(g),
         CaveWallMark m => LookAtMark(m),
+        InscriptionStone s => ReadInscription(s), // T13
         _ => false,
     };
 

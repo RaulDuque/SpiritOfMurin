@@ -1,0 +1,44 @@
+{
+  "_doc": {
+    "about": "T13 (2026-12-02): os reinos de cultivo, o teto de nível de cada um e a missão de ruptura. Lido por src/Progression/Realms.cs; usado em src/Plains/PlainsGame.Realm.cs. Design: design/gdd/reinos-cultivo.md. A solução da missão, passo a passo, fica em user-docs/relatorios/2026-12-02-t13-reinos-SOLUCAO.md.",
+    "realms": "a sequência dos reinos, na ordem. id = nome estável (vai no save; nunca muda); name = nome mostrado; cap = nível máximo do corpo neste reino (0 = sem teto, decisão futura); recovery_mult = multiplica a Vida e o Ki por segundo da recuperação paga com Vigor (o custo de Vigor por ponto não muda; a regeneração livre do Ki continua em plains_progression.json → base.ki_regen × recovery.ki_free_regen_mult); summary = uma linha para a ficha",
+    "stored_xp_levels": "XP guardada no teto: quantos níveis de XP cabem (1 = a XP do nível do teto para o seguinte). O que passar disso se perde e a ficha mostra",
+    "breakthrough": "a ruptura de cada reino: from = id do reino; mission = id da missão; reward_technique = a técnica que volta à forma plena; reward_also = técnicas que acompanham se já descobertas (o Concentrado segue o Disparo)",
+    "mission": "a missão 'tres_compreensoes'. inscription_offset = onde fica a pedra da inscrição em relação à esteira (px); understandings = as três compreensões: still_seconds = segundos parado (sem andar nem agir) para compreender; water_reach = px até a água do lago (qualquer água: rasa, funda) para a da água; wind_min = força mínima do vento do clima (calmo 1, vento 2,4, tempestade 2,6) para a do vento; a do eco conta ao dar Ki à laje guiada de uma gruta, e conta sozinha para quem já tem o Fragmento do Eco ou já abriu a laje",
+    "texts": "os textos mostrados (aviso do teto, ficha, pedra, compreensões, ruptura). {realm} = nome do reino; {cap} = teto; {next} = próximo reino"
+  },
+  "realms": [
+    { "id": "reuniao_ki", "name": "Reunião de Ki", "cap": 10, "recovery_mult": 1.0, "summary": "O Ki se junta no dantian, ainda disperso." },
+    { "id": "refinamento_ki", "name": "Refinamento de Ki", "cap": 0, "recovery_mult": 1.25, "summary": "O Ki reunido é refinado; os meridianos começam a se abrir." },
+    { "id": "fundacao_ki", "name": "Fundação de Ki", "cap": 0, "recovery_mult": 1.5, "summary": "O Ki refinado vira alicerce do corpo." }
+  ],
+  "stored_xp_levels": 1,
+  "breakthrough": [
+    { "from": "reuniao_ki", "mission": "tres_compreensoes", "reward_technique": "ki_wave", "reward_also": ["ki_charge"] }
+  ],
+  "mission": {
+    "inscription_offset": [-34, -6],
+    "understandings": {
+      "agua": { "name": "Água", "still_seconds": 6, "water_reach": 26 },
+      "vento": { "name": "Vento", "still_seconds": 8, "wind_min": 2.0 },
+      "eco": { "name": "Eco" }
+    }
+  },
+  "texts": {
+    "cap_banner": "Limite do corpo",
+    "cap_toast": "Seu corpo chegou ao limite da {realm} (nível {cap}). A XP passa a ser guardada. A pedra junto à esteira tem algo a dizer.",
+    "sheet_realm": "Reino: {realm} · Limite: nível {cap}",
+    "sheet_realm_free": "Reino: {realm} · sem limite definido",
+    "sheet_hint": "Pista: a pedra gasta junto à esteira de meditação.",
+    "sheet_hint_read": "A pedra falou de água parada, de vento e de eco. Compreenda e medite na esteira.",
+    "stone_before": "Uma pedra gasta, com marcas que o seu Ki ainda não alcança.",
+    "stone_read": "As marcas acordam sob o seu olhar: 'O Ki que se junta não se força. Fique como a água parada. Deixe o vento passar por você. Escute o Ki voltar da pedra. Depois, sente-se e reúna.'",
+    "stone_again": "'Água parada, vento que passa, Ki que volta da pedra. Depois, sente-se e reúna.'",
+    "understood_agua": "Compreensão da Água: a superfície se acalma e o Ki do corpo acalma junto.",
+    "understood_vento": "Compreensão do Vento: o vento passa e você não resiste; o Ki segue o mesmo caminho.",
+    "understood_eco": "Compreensão do Eco: o Ki voltou da pedra como uma voz conhecida.",
+    "meditate_missing": "Você medita, mas o Ki ainda escapa. Faltam compreensões: {missing}.",
+    "breakthrough_banner": "{next}",
+    "breakthrough_toast": "O Ki reunido se assenta e se refina: você rompe para o {next}. O Disparo de Ki volta à forma plena."
+  }
+}

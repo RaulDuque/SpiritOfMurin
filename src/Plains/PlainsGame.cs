@@ -518,6 +518,7 @@ public partial class PlainsGame : Node2D, IMapSource
             Wallet.Set(d.Coins);
             LossApplied = d.LossApplied; TechniquesReturned = d.TechniquesReturned;
         }
+        RestoreRealm(d); // T13: the realm (journeys from before: the first realm, their level kept)
         PlaceLakes(d); // T09: where the lakes may go (an older journey keeps what it saw), before the grove looks for its place
         PlaceGrove(d); // T08e: the Bosque do Orvalho, before the first block is made
         PlaceWolfDen(d); // T08f: the Encosta Cinzenta, after the grove
@@ -561,6 +562,7 @@ public partial class PlainsGame : Node2D, IMapSource
         Player.GetNode<Camera2D>("Camera").ResetSmoothing();
         RefreshHands(); RefreshRows(); RefreshSheet();
         if (_returnOnStart) ReturnTechniques();
+        CheckRealmCap(); // T13: a journey loaded at the limit gets the notice if it never had it
         if (TestMap) SetupTestMap(); // every item in the bag and a showcase by the campfire
         if (awaken != null)
         {
@@ -652,7 +654,8 @@ public partial class PlainsGame : Node2D, IMapSource
         Hud.SetEnergy(Player.Vigor, Player.MaxVigor, Ki, Stats.MaxKi);
         Hud.SetCharge(Player.ChargeInvested, Player.ChargeCost);
         Hud.SetReinforce(Player.ReinforceCharges);
-        Hud.SetLevel(Stats.Level, Stats.Xp, Stats.XpToNext(Stats.Level), Stats.Points);
+        Hud.SetLevel(Stats.Level, Stats.Xp, Stats.AtCap ? Stats.StoredXpMax : Stats.XpToNext(Stats.Level), Stats.Points, Stats.AtCap); // T13: the limit shows on the bar
+        UpdateUnderstandings(dt); // T13: the stone by the mat and the understandings
         UpdateWaves(dt);
         UpdateNearBar(dt);
         if (!InCave) // T11: the surface's watchers wait while the swordsman is below
@@ -901,6 +904,7 @@ public partial class PlainsGame : Node2D, IMapSource
     public void GainXp(int amount, string reason, bool quiet = false)
     {
         if (amount <= 0) return;
+        bool wasCapped = Stats.AtCap;
         int levels = Stats.AddXp(amount);
         Feed?.Add("xp", "XP", amount); // over the head, adding up (T06); the log keeps the reason
         Hud.Log($"+{amount} XP ({reason})");
@@ -910,6 +914,7 @@ public partial class PlainsGame : Node2D, IMapSource
             RefreshSheet();
             ReturnTechniques();
         }
+        if (Stats.AtCap) { if (!wasCapped || !Realm.CapNoticeShown) CheckRealmCap(); if (wasCapped) RefreshSheet(); } // T13: the limit, said once
     }
 
     /// <summary>Practice in a skill for something new (a key that never counts twice). Returns true when it counted.</summary>
@@ -1557,6 +1562,7 @@ public partial class PlainsGame : Node2D, IMapSource
         var near = GetTree().Cached("creatures").OfType<IHittable>().FirstOrDefault(b => b is IGuarded { Guarding: true } && b.GlobalPosition.DistanceTo(Player.GlobalPosition) < 200);
         if (near != null) { Hud.Toast(near is Deer ? "Não dá para meditar com um cervo investindo." : "Não dá para meditar com um javali investindo."); return false; }
         Spot = m.GlobalPosition + new Vector2(0, 12);
+        TryBreakthrough(); // T13: with the stone read and the understandings, the body breaks through (once), before the save
         Ki = Stats.MaxKi;
         Player.RestoreVigor(Player.MaxVigor);
         m.Shine = 1.6f;
@@ -1589,6 +1595,7 @@ public partial class PlainsGame : Node2D, IMapSource
         SnapshotEquipment(save); // T18
         SnapshotCreek(save); // T08b: the venom left
         SnapshotBleed(save); // 2026-12-02: the bleeding left
+        SnapshotRealm(save); // T13: the realm, the stone read, the understandings, the breakthroughs
         SnapshotLakes(save); // T09: where the lakes may not go
         SnapshotWeather(save); // T09: the weather clock and the puddles
         SnapshotDucks(save); // T08h: the flocks away from their lake
@@ -1905,6 +1912,8 @@ public partial class PlainsGame : Node2D, IMapSource
         var detail = new List<string> { Stats.Points > 0 ? $"Ao gastar 1 ponto em {PlayerStats.Names[sel].Short}:" : $"Sem pontos. Com 1 ponto em {PlayerStats.Names[sel].Short}:" };
         detail.AddRange(Stats.Preview(sel, herb).Select(l => "  " + l));
         detail.Add("");
+        detail.AddRange(RealmSheetLines()); // T13: the realm, the limit, the kept XP, the clue
+        detail.Add("");
         detail.Add("Proficiências (sobem pelo uso):");
         foreach (var s in Proficiencies.SkillIds)
         {
@@ -1918,7 +1927,7 @@ public partial class PlainsGame : Node2D, IMapSource
         Hud.Sheet.Points = Stats.Points;
         Hud.Sheet.Lines.Clear();
         foreach (var a in PlayerStats.AttributeIds) Hud.Sheet.Lines.Add(new SheetPanel.Line(PlayerStats.Names[a].Short, Stats.Get(a), a == "ki" ? "Reserva de energia" : PlayerStats.Names[a].Long));
-        Hud.SetSheet($"Ficha — Nível {Stats.Level}", header, rows, string.Join("\n", detail));
+        Hud.SetSheet($"Ficha — Nível {Stats.Level} · {RealmNow.Name}", header, rows, string.Join("\n", detail));
     }
 
     // what one more point means for the thing in hand (FOR) and how far CON still goes (T06), with the real formulas

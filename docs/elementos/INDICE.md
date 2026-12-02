@@ -42,6 +42,7 @@
 | Elemento | Desenho | Dados | Comportamento | Onde nasce | Estado | Tarefa |
 |---|---|---|---|---|---|---|
 | Sílex, galho, erva, raiz, bolsinha de moedas | `src/Plains/Pickup.cs` | `plains_items.json` | `PlainsGame.TakePickup` | features `flint`, `branch`, `herb`, `root`, `coinpouch` | antigo | T17 |
+| Pedra da inscrição (T13), junto à esteira | `src/Elements/Reinos/PedraInscricaoArt.cs` | `assets/data/reinos/reinos.json` (`mission.inscription_offset`, `texts.stone_*`) | `InscriptionStone` e `PlainsGame.ReadInscription` (`src/Plains/PlainsGame.Realm.cs`) | ao lado da esteira, criada pelo jogo | no padrão | T13 |
 | Fogueira, esteira de meditação | `src/Plains/Landmarks.cs` (`Campfire`, `MeditationMat`) | `plains_worldgen.json`, `plains_ambient.json` | `PlainsGame.TryInteract` | clareira (forçados) | antigo | T17 |
 | Pegada (gerada na trilha ou fresca) | `src/Elements/Fauna/PegadaArt.cs` | `assets/data/plains/plains_fauna.json` (`track_seconds` = quanto dura a fresca, `track_spacing_*`, `track_max`, `track_sector_degrees`) | `TrackPrint` (`Landmarks.cs`), `src/Creatures/FreshTracks.cs` (pegadas pelo caminho real), `TrackingRules` (`FaunaSettings.cs`), `PlainsGame.Examine` | trilhas da clareira (gerador) + atrás de coelhos e javalis em movimento | no padrão | — |
 | Carcaça | `src/Creatures/Carcass.cs` | `plains_progression.json` (`hides`, `spiritual`) | `PlainsGame.TakePart` | onde o animal morre | antigo | T17 |
@@ -89,6 +90,8 @@
 
 | Elemento | Onde |
 |---|---|
+| Reinos de cultivo, teto do nível, missão de ruptura (T13) | dados em `assets/data/reinos/reinos.json`, regras em `src/Progression/Realms.cs` e `PlayerStats` (teto), jogo em `src/Plains/PlainsGame.Realm.cs`, design em `design/gdd/reinos-cultivo.md` |
+| Sangramento (morcego, 2026-12-02) | dados em `assets/data/caverna/caverna.json` (`bleed`, `species.morcego`), regras em `src/Combat/Bleed.cs`, jogo em `src/Plains/PlainsGame.Bleed.cs` |
 | Itens e receitas da Planície | dados em `assets/data/plains/plains_items.json`, catálogo em `src/Items/ItemCatalog.cs`, ícones em `src/Game/ItemIcons.cs` |
 | Itens do prólogo | `src/Vale/ValeState.cs` (`ValeItems`), ícones em `ItemIcons.cs` |
 | Técnicas (`thrust`, `ki_wave`, `side_step`, `dash`, `lamina`, `ki_charge`, `ki_reinforce`) | números em `assets/data/combat_techniques.json`, regras em `src/Combat/TechniqueData.cs`, execução em `src/Player/Player.cs` e `src/Combat/KiWave.cs`, página em `src/Game/BookPanel.cs` |

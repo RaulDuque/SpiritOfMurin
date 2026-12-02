@@ -103,6 +103,20 @@ public sealed class SaveData
     public float Poison { get; set; }
     /// <summary>2026-12-02: seconds of the bat's bleeding left (journeys from before: 0).</summary>
     public float Bleed { get; set; }
+    /// <summary>T13: the realm's id (journeys from before: null = the first realm, migrated keeping the level).</summary>
+    public string? Realm { get; set; }
+    /// <summary>T13: the limit notice was shown.</summary>
+    public bool RealmCapNotice { get; set; }
+    /// <summary>T13: a journey already above the first ceiling before T13 keeps its level as the ceiling.</summary>
+    public int RealmLegacyCap { get; set; }
+    /// <summary>T13: the stone by the mat was read at the limit.</summary>
+    public bool InscriptionRead { get; set; }
+    /// <summary>T13: the understandings gathered.</summary>
+    public List<string>? Understood { get; set; }
+    /// <summary>T13: the realms already broken out of (each reward once).</summary>
+    public List<string>? BrokeFrom { get; set; }
+    /// <summary>T13: XP lost at the ceiling with the store full.</summary>
+    public int XpLost { get; set; }
     /// <summary>Work done on the world's elements by place id (trees cut, rocks broken; pedido 14). Older journeys: empty.</summary>
     public Dictionary<string, float> Worked { get; set; } = new();
     /// <summary>The item in hand (its id), so two axes are told apart; empty in older journeys (then <see cref="Equipped"/> decides).</summary>
