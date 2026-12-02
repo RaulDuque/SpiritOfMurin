@@ -32,6 +32,8 @@ public sealed class HudSettings
     public float ImportantSeconds { get; set; } = 6f;
     /// <summary>T13: which generic places get a picture on the map (M) and the minimap (<c>map_icons</c>).</summary>
     public MapIconSettings MapIcons { get; set; } = new();
+    /// <summary>T06b: the game's font, its sizes and the decimal separator (<c>font</c>; read by <see cref="UiFont"/>).</summary>
+    public FontSettings? Font { get; set; }
 
     private static HudSettings? _current;
     /// <summary>The settings in use (read once).</summary>

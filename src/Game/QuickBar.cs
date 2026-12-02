@@ -43,10 +43,10 @@ public partial class QuickBar : Control
                 ItemIcons.Draw(this, s.Icon, r.GetCenter() + new Vector2(0, -1), 1);
                 if (s.Count <= 0) DrawRect(r.Grow(-1), new Color(0, 0, 0, 0.45f));
             }
-            DrawString(font, new Vector2(r.Position.X + 2, r.Position.Y + 8), s.Key, HorizontalAlignment.Left, -1, 7, KeyC);
+            DrawString(font, new Vector2(r.Position.X + 2, r.Position.Y + 8), s.Key, HorizontalAlignment.Left, -1, UiFont.Px(7), KeyC);
             string n = s.Count.ToString();
-            float w = font.GetStringSize(n, HorizontalAlignment.Left, -1, 7).X;
-            DrawString(font, new Vector2(r.End.X - w - 2, r.End.Y - 2), n, HorizontalAlignment.Left, -1, 7, s.Count > 0 ? CountC : Zero);
+            float w = font.GetStringSize(n, HorizontalAlignment.Left, -1, UiFont.Px(7)).X;
+            DrawString(font, new Vector2(r.End.X - w - 2, r.End.Y - 2), n, HorizontalAlignment.Left, -1, UiFont.Px(7), s.Count > 0 ? CountC : Zero);
         }
     }
 }

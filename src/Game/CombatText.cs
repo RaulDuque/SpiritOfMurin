@@ -38,14 +38,14 @@ public partial class CombatText : Node2D
         if (!Assist.Numbers || r.Amount <= 0) return;
         string s = DamageRules.Format(r.Amount) + (r.Critical ? "!" : "");
         if (r.Critical && !_critExplained) { _critExplained = true; s += " crítico"; }
-        Add(at, s, r.Critical ? CritC : DealtC, r.Critical ? CritSize : Size);
+        Add(at, s, r.Critical ? CritC : DealtC, r.Critical ? UiFont.NumbersBig : UiFont.Numbers); // T06b: the sizes come from the HUD data
     }
 
     /// <summary>A hit the character took (the amount after CON), shown at <paramref name="at"/>.</summary>
     public void Taken(Vector2 at, float amount)
     {
         if (!Assist.Numbers || amount <= 0) return;
-        Add(at, "-" + DamageRules.Format(amount), TakenC, CritSize - 1); // a little larger: red over the hurt flash
+        Add(at, "-" + DamageRules.Format(amount), TakenC, UiFont.PixelFont ? UiFont.NumbersBig : CritSize - 1); // a little larger: red over the hurt flash
     }
 
     private void Add(Vector2 at, string s, Color c, int px)

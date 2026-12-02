@@ -39,6 +39,7 @@ public partial class DisplayManager : Node
     public override void _Ready()
     {
         Instance = this;
+        UiFont.Apply(); // T06b: the font and the decimal separator, before any screen draws
         Bindings.Init();
         var args = OS.GetCmdlineUserArgs().Concat(OS.GetCmdlineArgs()).ToArray();
         var win = GetWindow();

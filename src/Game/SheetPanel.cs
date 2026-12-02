@@ -76,9 +76,9 @@ public partial class SheetPanel : Control
         DrawRect(new Rect2(Vector2.Zero, Size), MapView.Paper);
         DrawRect(new Rect2(0, 0, Size.X, 3), MapView.PaperEdge); DrawRect(new Rect2(0, Size.Y - 3, Size.X, 3), MapView.PaperEdge);
         DrawRect(new Rect2(0, 0, 3, Size.Y), MapView.PaperEdge); DrawRect(new Rect2(Size.X - 3, 0, 3, Size.Y), MapView.PaperEdge);
-        DrawString(font, new Vector2(12, 17), Title, HorizontalAlignment.Left, -1, 12, Ink);
-        DrawString(font, new Vector2(12, 17), $"Pontos livres: {Points}", HorizontalAlignment.Right, Size.X - 24, 11, Points > 0 ? Jade : Ink2);
-        DrawString(font, new Vector2(12, 31), Header, HorizontalAlignment.Left, Size.X - 24, 9, Ink2);
+        DrawString(font, new Vector2(12, 17), Title, HorizontalAlignment.Left, -1, UiFont.Title, Ink);
+        DrawString(font, new Vector2(12, 17), $"Pontos livres: {Points}", HorizontalAlignment.Right, Size.X - 24, UiFont.Px(11), Points > 0 ? Jade : Ink2);
+        DrawString(font, new Vector2(12, 31), Header, HorizontalAlignment.Left, Size.X - 24, UiFont.Px(9), Ink2);
         DrawRect(new Rect2(12, 36, Size.X - 24, 1), Ink2);
         int sel = GetSelected();
         PlusRects.Clear(); LineRects.Clear();
@@ -88,12 +88,12 @@ public partial class SheetPanel : Control
             float y = 44 + i * LineH;
             LineRects[i] = new Rect2(12, y, 236, LineH - 2);
             if (i == sel) DrawRect(LineRects[i], SelBack);
-            DrawString(font, new Vector2(18, y + 12), l.Short, HorizontalAlignment.Left, -1, 10, Ink);
-            DrawString(font, new Vector2(48, y + 12), l.Value.ToString(), HorizontalAlignment.Left, -1, 10, Ink);
-            DrawString(font, new Vector2(66, y + 12), l.Long, HorizontalAlignment.Left, 150, 9, Ink2);
+            DrawString(font, new Vector2(18, y + 12), l.Short, HorizontalAlignment.Left, -1, UiFont.Px(10), Ink);
+            DrawString(font, new Vector2(48, y + 12), l.Value.ToString(), HorizontalAlignment.Left, -1, UiFont.Px(10), Ink);
+            DrawString(font, new Vector2(66, y + 12), l.Long, HorizontalAlignment.Left, 150, UiFont.Px(9), Ink2);
             var p = PlusRect(i); PlusRects[i] = p;
             DrawRect(p, Points > 0 ? (i == sel ? Jade : Ink2) : new Color(Ink2, 0.3f));
-            DrawString(font, new Vector2(p.Position.X, p.Position.Y + 12), "+", HorizontalAlignment.Center, p.Size.X, 12, Points > 0 ? MapView.Paper : new Color(MapView.Paper, 0.6f));
+            DrawString(font, new Vector2(p.Position.X, p.Position.Y + 12), "+", HorizontalAlignment.Center, p.Size.X, UiFont.Px(12), Points > 0 ? MapView.Paper : new Color(MapView.Paper, 0.6f));
         }
         // the preview (first block of the detail) and the proficiencies (after the blank line)
         float px = 262, pw = Size.X - 274, py = 44;
@@ -105,7 +105,7 @@ public partial class SheetPanel : Control
             {
                 if (ly > py + 120) break;
                 bool head = ly == py + 4;
-                DrawString(font, new Vector2(px + 6, ly + 10), line, HorizontalAlignment.Left, pw - 12, head ? 10 : 9, head ? Ink : raw.StartsWith("  ") ? Jade : Ink); ly += head ? 13 : 11;
+                DrawString(font, new Vector2(px + 6, ly + 10), line, HorizontalAlignment.Left, pw - 12, UiFont.Px(head ? 10 : 9), head ? Ink : raw.StartsWith("  ") ? Jade : Ink); ly += head ? 13 : 11;
             }
         if (parts.Length > 1)
         {
@@ -114,9 +114,9 @@ public partial class SheetPanel : Control
                 foreach (var line in MapView.Wrap(raw, Size.X - 30, 8))
                 {
                     if (ly > Size.Y - 22) break;
-                    DrawString(font, new Vector2(14, ly + 8), line, HorizontalAlignment.Left, Size.X - 30, 8, Ink2); ly += 10;
+                    DrawString(font, new Vector2(14, ly + 8), line, HorizontalAlignment.Left, Size.X - 30, UiFont.Px(8), Ink2); ly += 10;
                 }
         }
-        DrawString(font, new Vector2(12, Size.Y - 7), Bindings.F("[move_up]/[move_down] ou mouse: atributo · [use], Enter ou clique no +: gastar 1 ponto · [sheet] fechar"), HorizontalAlignment.Left, Size.X - 24, 8, Ink2);
+        DrawString(font, new Vector2(12, Size.Y - 7), Bindings.F("[move_up]/[move_down] ou mouse: atributo · [use], Enter ou clique no +: gastar 1 ponto · [sheet] fechar"), HorizontalAlignment.Left, Size.X - 24, UiFont.Px(8), Ink2);
     }
 }

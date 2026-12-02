@@ -135,15 +135,15 @@ public partial class ControlsPanel : Control
         Color bg = new(0.07f, 0.075f, 0.06f, 0.97f), text = new("#ece5d0"), dim = new("#a39e8c"), sel = new("#c9a14a"), frame = new("#4e3824"), jade = new("#6fd8d2"), warn = new("#e8834c");
         DrawRect(new Rect2(Vector2.Zero, Size), bg);
         DrawRect(new Rect2(Vector2.Zero, Size), frame, false, 1);
-        DrawString(font, new Vector2(10, 14), "Controles", HorizontalAlignment.Left, -1, 11, text);
+        DrawString(font, new Vector2(10, 14), "Controles", HorizontalAlignment.Left, -1, UiFont.Title, text);
         var msgLines = MapView.Wrap(Message, Size.X - 20, 8);
         for (int i = 0; i < Math.Min(2, msgLines.Count); i++)
-            DrawString(font, new Vector2(10, 26 + i * 10), msgLines[i], HorizontalAlignment.Left, Size.X - 20, 8, Waiting != null ? jade : Message.StartsWith("Não") ? warn : dim);
+            DrawString(font, new Vector2(10, 26 + i * 10), msgLines[i], HorizontalAlignment.Left, Size.X - 20, UiFont.Px(8), Waiting != null ? jade : Message.StartsWith("Não") ? warn : dim);
         float nameW = Mathf.Round(Size.X * 0.42f), colW = Mathf.Round((Size.X - nameW - 24) / 2);
         float top = 50, rowH = 12, listH = Size.Y - top - 44;
-        DrawString(font, new Vector2(10, top - 3), "Ação", HorizontalAlignment.Left, -1, 8, dim);
-        DrawString(font, new Vector2(10 + nameW, top - 3), "Principal", HorizontalAlignment.Left, -1, 8, dim);
-        DrawString(font, new Vector2(14 + nameW + colW, top - 3), "Segunda (tecla ou mouse)", HorizontalAlignment.Left, -1, 8, dim);
+        DrawString(font, new Vector2(10, top - 3), "Ação", HorizontalAlignment.Left, -1, UiFont.Px(8), dim);
+        DrawString(font, new Vector2(10 + nameW, top - 3), "Principal", HorizontalAlignment.Left, -1, UiFont.Px(8), dim);
+        DrawString(font, new Vector2(14 + nameW + colW, top - 3), "Segunda (tecla ou mouse)", HorizontalAlignment.Left, -1, UiFont.Px(8), dim);
         DrawRect(new Rect2(8, top, Size.X - 16, 1), frame);
         // keep the selected line in view
         float selY = Mathf.Min(Row, Bindings.Actions.Length - 1) * rowH;
@@ -158,7 +158,7 @@ public partial class ControlsPanel : Control
             var a = Bindings.Actions[i];
             bool rowSel = i == Row;
             if (rowSel) DrawRect(new Rect2(8, y, Size.X - 16, rowH), new Color(sel, 0.12f));
-            DrawString(font, new Vector2(12, y + 9), (rowSel ? "› " : "  ") + a.Name, HorizontalAlignment.Left, nameW - 6, 8, rowSel ? sel : text);
+            DrawString(font, new Vector2(12, y + 9), (rowSel ? "› " : "  ") + a.Name, HorizontalAlignment.Left, nameW - 6, UiFont.Px(8), rowSel ? sel : text);
             for (int s = 0; s < 2; s++)
             {
                 float x = 10 + nameW + s * (colW + 4);
@@ -167,10 +167,10 @@ public partial class ControlsPanel : Control
                 var chip = new Rect2(x, y + 1, colW - 50, rowH - 2);
                 DrawRect(chip, waiting ? new Color(jade, 0.25f) : new Color(0, 0, 0, 0.35f));
                 DrawRect(chip, cell ? sel : frame, false, 1);
-                DrawString(font, new Vector2(chip.Position.X + 3, y + 9), label, HorizontalAlignment.Left, chip.Size.X - 4, 8, waiting ? jade : text);
+                DrawString(font, new Vector2(chip.Position.X + 3, y + 9), label, HorizontalAlignment.Left, chip.Size.X - 4, UiFont.Px(8), waiting ? jade : text);
                 var btn = new Rect2(chip.End.X + 3, y + 1, 44, rowH - 2);
                 DrawRect(btn, cell ? new Color(sel, 0.85f) : new Color(frame, 0.9f));
-                DrawString(font, new Vector2(btn.Position.X, y + 9), "Alterar", HorizontalAlignment.Center, btn.Size.X, 8, cell ? new Color("#16140f") : text);
+                DrawString(font, new Vector2(btn.Position.X, y + 9), "Alterar", HorizontalAlignment.Center, btn.Size.X, UiFont.Px(8), cell ? new Color("#16140f") : text);
                 ChangeRects[(i, s)] = new Rect2(chip.Position, new Vector2(btn.End.X - chip.Position.X, chip.Size.Y));
             }
         }
@@ -181,14 +181,14 @@ public partial class ControlsPanel : Control
         DrawRect(new Rect2(8, by - 4, Size.X - 16, 1), frame);
         for (int i = 0; i < Buttons.Length; i++)
         {
-            float w = font.GetStringSize(labels[i], HorizontalAlignment.Left, -1, 9).X + 14;
+            float w = font.GetStringSize(labels[i], HorizontalAlignment.Left, -1, UiFont.Px(9)).X + 14;
             var r = new Rect2(bx, by, w, 14);
             bool s = Row == Bindings.Actions.Length + i;
             DrawRect(r, s ? new Color(sel, 0.85f) : new Color(frame, 0.9f));
-            DrawString(font, new Vector2(r.Position.X, by + 10), labels[i], HorizontalAlignment.Center, w, 9, s ? new Color("#16140f") : text);
+            DrawString(font, new Vector2(r.Position.X, by + 10), labels[i], HorizontalAlignment.Center, w, UiFont.Px(9), s ? new Color("#16140f") : text);
             ButtonRects[Buttons[i]] = r;
             bx += w + 8;
         }
-        DrawString(font, new Vector2(10, Size.Y - 8), Bindings.F("setas ou [move_up]/[move_down]: linha · esquerda/direita: coluna · E ou Enter: alterar · Esc: voltar · as teclas ficam salvas"), HorizontalAlignment.Left, Size.X - 20, 7, dim);
+        DrawString(font, new Vector2(10, Size.Y - 8), Bindings.F("setas ou [move_up]/[move_down]: linha · esquerda/direita: coluna · E ou Enter: alterar · Esc: voltar · as teclas ficam salvas"), HorizontalAlignment.Left, Size.X - 20, UiFont.Px(7), dim);
     }
 }

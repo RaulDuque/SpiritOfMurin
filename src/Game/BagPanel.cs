@@ -98,13 +98,13 @@ public partial class BagPanel : Control
         DrawRect(new Rect2(Vector2.Zero, Size), MapView.Paper);
         DrawRect(new Rect2(0, 0, Size.X, 3), MapView.PaperEdge); DrawRect(new Rect2(0, Size.Y - 3, Size.X, 3), MapView.PaperEdge);
         DrawRect(new Rect2(0, 0, 3, Size.Y), MapView.PaperEdge); DrawRect(new Rect2(Size.X - 3, 0, 3, Size.Y), MapView.PaperEdge);
-        DrawString(font, new Vector2(12, 17), Title, HorizontalAlignment.Left, -1, 12, Ink);
+        DrawString(font, new Vector2(12, 17), Title, HorizontalAlignment.Left, -1, UiFont.Title, Ink);
         if (Money is { } m)
         {
             string t = $"Moedas: {m}";
-            float w = font.GetStringSize(t, HorizontalAlignment.Left, -1, 10).X;
+            float w = font.GetStringSize(t, HorizontalAlignment.Left, -1, UiFont.Px(10)).X;
             ItemIcons.Draw(this, "moedas", new Vector2(Size.X - w - 26, 12), 1);
-            DrawString(font, new Vector2(Size.X - w - 14, 16), t, HorizontalAlignment.Left, -1, 10, Ink);
+            DrawString(font, new Vector2(Size.X - w - 14, 16), t, HorizontalAlignment.Left, -1, UiFont.Px(10), Ink);
         }
         float y = 22;
         if (TabNames.Count > 0) { DrawTabs(font, 12, 24); y = 41; }
@@ -115,13 +115,13 @@ public partial class BagPanel : Control
         float gx = 12; y += 5;
         SlotRects.Clear();
         int sel = GetSelected();
-        if (Rows.Count == 0) DrawString(font, new Vector2(gx, y + 14), Empty.Length > 0 ? Empty : "(vazia)", HorizontalAlignment.Left, Size.X - 24, 9, Ink2);
+        if (Rows.Count == 0) DrawString(font, new Vector2(gx, y + 14), Empty.Length > 0 ? Empty : "(vazia)", HorizontalAlignment.Left, Size.X - 24, UiFont.Px(9), Ink2);
         for (int i = 0; i < Rows.Count; i++)
             DrawSlot(font, i, new Rect2(gx + (i % Columns) * sz, y + (i / Columns) * sz, sz - 2, sz - 2), sel == i);
         if (Rows.Count > 0) y += ((Rows.Count - 1) / Columns + 1) * sz;
         DrawDetail(font, y + 6, sel);
         DrawString(font, new Vector2(12, Size.Y - 7), Bindings.F("[bag_tab] ou clique: aba · setas ou [walk]: escolher · [use] ou clique: agir · 1-6, Q, R: pôr no atalho · [inventory] ou Esc: fechar"),
-            HorizontalAlignment.Left, Size.X - 24, 8, Ink2);
+            HorizontalAlignment.Left, Size.X - 24, UiFont.Px(8), Ink2);
     }
 
     // the tabs: the open one in jade
@@ -130,12 +130,12 @@ public partial class BagPanel : Control
         TabRects.Clear();
         for (int t = 0; t < TabNames.Count; t++)
         {
-            float w = font.GetStringSize(TabNames[t], HorizontalAlignment.Left, -1, 9).X + 12;
+            float w = font.GetStringSize(TabNames[t], HorizontalAlignment.Left, -1, UiFont.Px(9)).X + 12;
             var r = new Rect2(x, y, w, 14);
             TabRects[t] = r;
             bool on = t == ActiveTab;
             DrawRect(r, on ? Jade : new Color(Ink2, 0.25f));
-            DrawString(font, new Vector2(x + 6, y + 10), TabNames[t], HorizontalAlignment.Left, -1, 9, on ? MapView.Paper : Ink);
+            DrawString(font, new Vector2(x + 6, y + 10), TabNames[t], HorizontalAlignment.Left, -1, UiFont.Px(9), on ? MapView.Paper : Ink);
             x += w + 3;
         }
     }
@@ -149,13 +149,13 @@ public partial class BagPanel : Control
         var row = Rows[sel];
         string name = row.Name.Length > 0 ? row.Name : row.Text;
         DrawString(font, new Vector2(12, dy + 12), name + (row.Count > 1 && !row.IsRecipe ? $"  ×{row.Count}" : "") + (row.Equipped ? (row.Text.Contains("[na cabeça]") ? "  — na cabeça" : row.Text.Contains("[vestindo]") ? "  — vestindo" : "  — na mão") : ""),
-            HorizontalAlignment.Left, Size.X - 150, 11, row.Equipped ? Jade : Ink);
+            HorizontalAlignment.Left, Size.X - 150, UiFont.Px(11), row.Equipped ? Jade : Ink);
         float ly = dy + 18, textW = Size.X - 150;
         int descLines = 0;
         foreach (var line in MapView.Wrap(row.Detail, textW, 9))
         {
             if (++descLines > 2 || ly > Size.Y - 30) break;
-            DrawString(font, new Vector2(12, ly + 9), line, HorizontalAlignment.Left, textW, 9, Ink2); ly += 11;
+            DrawString(font, new Vector2(12, ly + 9), line, HorizontalAlignment.Left, textW, UiFont.Px(9), Ink2); ly += 11;
         }
         if (row.Lines is { Count: > 0 } lines)
         {
@@ -168,28 +168,28 @@ public partial class BagPanel : Control
                     PlainsHud.BagLineKind.Head => (Ink, 12f), PlainsHud.BagLineKind.Ok => (OkC, 16f), PlainsHud.BagLineKind.Missing => (MissC, 16f),
                     PlainsHud.BagLineKind.Better => (BetterC, 16f), PlainsHud.BagLineKind.Worse => (WorseC, 16f), _ => (Ink2, 16f),
                 };
-                DrawString(font, new Vector2(x, ly + 9), l.Text, HorizontalAlignment.Left, Size.X - 160, 9, col);
+                DrawString(font, new Vector2(x, ly + 9), l.Text, HorizontalAlignment.Left, Size.X - 160, UiFont.Px(9), col);
                 ly += 11;
             }
         }
         if (row.Action.Length > 0)
         {
             string label = Bindings.F($"{row.Action}  [[use]]");
-            float bw = font.GetStringSize(label, HorizontalAlignment.Left, -1, 10).X + 16;
+            float bw = font.GetStringSize(label, HorizontalAlignment.Left, -1, UiFont.Px(10)).X + 16;
             ActionRect = new Rect2(Size.X - bw - 14, dy + 4, bw, 18);
             bool can = row.Enabled && !row.Equipped;
             DrawRect(ActionRect, can ? Jade : Off);
-            DrawString(font, new Vector2(ActionRect.Position.X, ActionRect.Position.Y + 13), label, HorizontalAlignment.Center, bw, 10, MapView.Paper);
+            DrawString(font, new Vector2(ActionRect.Position.X, ActionRect.Position.Y + 13), label, HorizontalAlignment.Center, bw, UiFont.Px(10), MapView.Paper);
             if (!row.Enabled && row.Need.Length > 0)
             {
                 float ny = dy + 34;
-                foreach (var nl in MapView.Wrap(row.Need, 124, 8)) { DrawString(font, new Vector2(Size.X - 136, ny), nl, HorizontalAlignment.Left, 124, 8, MapView.Seal); ny += 10; }
+                foreach (var nl in MapView.Wrap(row.Need, 124, 8)) { DrawString(font, new Vector2(Size.X - 136, ny), nl, HorizontalAlignment.Left, 124, UiFont.Px(8), MapView.Seal); ny += 10; }
             }
         }
         if (!row.IsRecipe)
         {
             string slot = row.Slot.Length > 0 ? $"No atalho {row.Slot}" : "1-6, Q ou R: pôr num atalho";
-            DrawString(font, new Vector2(Size.X - 136, dy + (row.Need.Length > 0 ? 62 : 36)), slot, HorizontalAlignment.Left, 124, 8, row.Slot.Length > 0 ? Jade : Ink2);
+            DrawString(font, new Vector2(Size.X - 136, dy + (row.Need.Length > 0 ? 62 : 36)), slot, HorizontalAlignment.Left, 124, UiFont.Px(8), row.Slot.Length > 0 ? Jade : Ink2);
         }
     }
 
@@ -203,20 +203,20 @@ public partial class BagPanel : Control
         if (row.IsRecipe)
         {
             if (!row.Enabled) DrawRect(r.Grow(-2), new Color(MapView.Paper, 0.45f));
-            DrawString(font, new Vector2(r.Position.X + 3, r.Position.Y + 10), "+", HorizontalAlignment.Left, -1, 10, row.Enabled ? Jade : Off);
+            DrawString(font, new Vector2(r.Position.X + 3, r.Position.Y + 10), "+", HorizontalAlignment.Left, -1, UiFont.Px(10), row.Enabled ? Jade : Off);
         }
         if (row.Count > 1)
         {
             string n = row.Count.ToString();
-            float w = font.GetStringSize(n, HorizontalAlignment.Left, -1, 9).X;
-            DrawString(font, new Vector2(r.End.X - w - 3, r.End.Y - 3) + Vector2.One, n, HorizontalAlignment.Left, -1, 9, SlotHi);
-            DrawString(font, new Vector2(r.End.X - w - 3, r.End.Y - 3), n, HorizontalAlignment.Left, -1, 9, Ink);
+            float w = font.GetStringSize(n, HorizontalAlignment.Left, -1, UiFont.Px(9)).X;
+            DrawString(font, new Vector2(r.End.X - w - 3, r.End.Y - 3) + Vector2.One, n, HorizontalAlignment.Left, -1, UiFont.Px(9), SlotHi);
+            DrawString(font, new Vector2(r.End.X - w - 3, r.End.Y - 3), n, HorizontalAlignment.Left, -1, UiFont.Px(9), Ink);
         }
-        if (row.Slot.Length > 0) DrawString(font, new Vector2(r.End.X - 8, r.Position.Y + 10), row.Slot, HorizontalAlignment.Left, -1, 8, Jade);
+        if (row.Slot.Length > 0) DrawString(font, new Vector2(r.End.X - 8, r.Position.Y + 10), row.Slot, HorizontalAlignment.Left, -1, UiFont.Px(8), Jade);
         if (row.Equipped)
         {
             DrawRect(new Rect2(r.Position + Vector2.One * 2, new Vector2(10, 10)), Jade);
-            DrawString(font, new Vector2(r.Position.X + 4, r.Position.Y + 11), "✓", HorizontalAlignment.Left, -1, 8, MapView.Paper);
+            DrawString(font, new Vector2(r.Position.X + 4, r.Position.Y + 11), "✓", HorizontalAlignment.Left, -1, UiFont.Px(8), MapView.Paper);
         }
     }
 }

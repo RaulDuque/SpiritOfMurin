@@ -61,11 +61,11 @@ public partial class TargetMarker : Node2D
         var lines = new List<string>();
         for (int i = 0; i < Names.Count; i++) lines.Add((i == Chosen ? "▸ " : "   ") + Names[i] + (i == Chosen ? Bindings.F(" ([use])") : ""));
         string help = "roda do mouse: trocar";
-        float w = 0; foreach (var l in lines) w = Mathf.Max(w, _font.GetStringSize(l, HorizontalAlignment.Left, -1, px).X);
-        w = Mathf.Max(w, _font.GetStringSize(help, HorizontalAlignment.Left, -1, 7).X) + 10;
+        float w = 0; foreach (var l in lines) w = Mathf.Max(w, _font.GetStringSize(l, HorizontalAlignment.Left, -1, UiFont.Px(px)).X);
+        w = Mathf.Max(w, _font.GetStringSize(help, HorizontalAlignment.Left, -1, UiFont.Px(7)).X) + 10;
         var o = Around.GlobalPosition + new Vector2(18, -40);
         DrawRect(new Rect2(o, new Vector2(w, lines.Count * 10 + 14)), PanelC);
-        for (int i = 0; i < lines.Count; i++) DrawString(_font, o + new Vector2(5, 10 + i * 10), lines[i], HorizontalAlignment.Left, -1, px, i == Chosen ? ChosenC : OtherC);
-        DrawString(_font, o + new Vector2(5, 10 + lines.Count * 10 + 1), help, HorizontalAlignment.Left, -1, 7, HelpC);
+        for (int i = 0; i < lines.Count; i++) DrawString(_font, o + new Vector2(5, 10 + i * 10), lines[i], HorizontalAlignment.Left, -1, UiFont.Px(px), i == Chosen ? ChosenC : OtherC);
+        DrawString(_font, o + new Vector2(5, 10 + lines.Count * 10 + 1), help, HorizontalAlignment.Left, -1, UiFont.Px(7), HelpC);
     }
 }

@@ -102,10 +102,10 @@ public partial class MapView : Control
         Vector2 p = ToScreen(world);
         if (!Inside(p)) return;
         var f = ThemeDB.FallbackFont;
-        float w = f.GetStringSize(text, HorizontalAlignment.Left, -1, 8).X;
+        float w = f.GetStringSize(text, HorizontalAlignment.Left, -1, UiFont.Px(8)).X;
         Vector2 at = new(Mathf.Round(p.X - w / 2), Mathf.Round(p.Y - 4));
-        DrawString(f, at + new Vector2(1, 1), text, HorizontalAlignment.Left, -1, 8, new Color("#e0d2ae"));
-        DrawString(f, at, text, HorizontalAlignment.Left, -1, 8, Ink);
+        DrawString(f, at + new Vector2(1, 1), text, HorizontalAlignment.Left, -1, UiFont.Px(8), new Color("#e0d2ae"));
+        DrawString(f, at, text, HorizontalAlignment.Left, -1, UiFont.Px(8), Ink);
     }
 
     /// <summary>A dot (place) at a world point.</summary>
@@ -198,7 +198,7 @@ public partial class MapView : Control
         float mapW = nb > 0 ? Size.X - nb - 26 : Size.X - 24;
         float mapH = nb > 0 ? Size.Y - 44 : Mathf.Round((Size.Y - 44) * 0.6f);
         _mapRect = new Rect2(12, 24, mapW, mapH);
-        DrawString(font, new Vector2(12, 16), title, HorizontalAlignment.Left, mapW, 11, Ink);
+        DrawString(font, new Vector2(12, 16), title, HorizontalAlignment.Left, mapW, UiFont.Title, Ink);
         DrawRect(new Rect2(_mapRect.Position - Vector2.One * 2, _mapRect.Size + Vector2.One * 4), PaperShade);
         if (Source != null)
         {
@@ -214,7 +214,7 @@ public partial class MapView : Control
         }
         DrawRect(_mapRect, new Color(Ink2, 0.6f), false, 1);
         DrawString(font, new Vector2(12, Size.Y - 8), Bindings.F("[walk] mover · roda ou +/− zoom · C centralizar · X ou clique: marcador · [map] fechar · O traço vermelho aponta a direção, não o lugar."),
-            HorizontalAlignment.Left, Size.X - 24, 8, Ink2);
+            HorizontalAlignment.Left, Size.X - 24, UiFont.Px(8), Ink2);
     }
 
     private void DrawCompact()
@@ -285,11 +285,11 @@ public partial class MapView : Control
     {
         var font = ThemeDB.FallbackFont;
         float x = box.Position.X, y = box.Position.Y + 6, w = box.Size.X;
-        void Head(string t) { DrawString(font, new Vector2(x, y + 9), t, HorizontalAlignment.Left, w, 10, Ink); y += 14; }
+        void Head(string t) { DrawString(font, new Vector2(x, y + 9), t, HorizontalAlignment.Left, w, UiFont.Px(10), Ink); y += 14; }
         void Body(string t, Color c, int size = 8)
         {
             var lines = Wrap(t, w - 10, size);
-            foreach (var l in lines) { if (y > box.End.Y - 4) return; DrawString(font, new Vector2(x + 10, y + 8), l, HorizontalAlignment.Left, w - 10, size, c); y += size + 3; }
+            foreach (var l in lines) { if (y > box.End.Y - 4) return; DrawString(font, new Vector2(x + 10, y + 8), l, HorizontalAlignment.Left, w - 10, UiFont.Px(size), c); y += size + 3; }
         }
         Head("Onde estou?");
         Body(s.MapWhere, Ink);
@@ -307,8 +307,8 @@ public partial class MapView : Control
             {
                 var q = quests[i];
                 DrawRect(new Rect2(x, y + 2, 6, 6), q.Done ? Ink2 : Seal);
-                DrawString(font, new Vector2(x + 10, y + 9), q.Title, HorizontalAlignment.Left, w - 10, 9, q.Done ? Ink2 : Ink);
-                if (q.Done) DrawRect(new Rect2(x + 10, y + 5, Mathf.Min(w - 10, font.GetStringSize(q.Title, HorizontalAlignment.Left, -1, 9).X), 1), Ink2);
+                DrawString(font, new Vector2(x + 10, y + 9), q.Title, HorizontalAlignment.Left, w - 10, UiFont.Px(9), q.Done ? Ink2 : Ink);
+                if (q.Done) DrawRect(new Rect2(x + 10, y + 5, Mathf.Min(w - 10, font.GetStringSize(q.Title, HorizontalAlignment.Left, -1, UiFont.Px(9)).X), 1), Ink2);
                 y += 12;
                 if (!q.Done) Body(q.Text, Ink2);
                 y += 3;
@@ -324,7 +324,7 @@ public partial class MapView : Control
             {
                 float cx = x + (i % 2) * colW;
                 MapIcons.Draw(this, new Vector2(cx + 6, y + 5), icons[i], 1.5f);
-                DrawString(font, new Vector2(cx + 14, y + 8), MapIcons.Name(icons[i]), HorizontalAlignment.Left, colW - 16, 8, Ink);
+                DrawString(font, new Vector2(cx + 14, y + 8), MapIcons.Name(icons[i]), HorizontalAlignment.Left, colW - 16, UiFont.Px(8), Ink);
                 if (i % 2 == 1 || i == icons.Count - 1) y += 11;
             }
         }
@@ -343,7 +343,7 @@ public partial class MapView : Control
             foreach (var word in para.Split(' '))
             {
                 string t = line.Length == 0 ? word : line + " " + word;
-                if (font.GetStringSize(t, HorizontalAlignment.Left, -1, size).X > width && line.Length > 0) { outLines.Add(line); line = word; }
+                if (font.GetStringSize(t, HorizontalAlignment.Left, -1, UiFont.Px(size)).X > width && line.Length > 0) { outLines.Add(line); line = word; }
                 else line = t;
             }
             outLines.Add(line);

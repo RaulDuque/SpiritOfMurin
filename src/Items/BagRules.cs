@@ -68,7 +68,7 @@ public static class BagRules
         return rows;
     }
 
-    private static string Num(float v) => v.ToString("0.00", System.Globalization.CultureInfo.GetCultureInfo("pt-BR")); // hundredths: FOR changes damage by 6% a point
+    private static string Num(float v) => v.ToString("0.00", SpiritOfMurin.Game.UiFont.Culture); // hundredths: FOR changes damage by 6% a point
 }
 
 /// <summary>

@@ -49,12 +49,12 @@ public partial class GainFeed : Node2D
             var e = Log.Lines[i];
             float age = _now - e.At, k = Mathf.Clamp(age / Log.Window, 0, 1), rise = Mathf.Min(6, (_now - e.Born) * 10);
             string s = GainLog.Text(e);
-            float w = _font.GetStringSize(s, HorizontalAlignment.Left, -1, Px).X;
+            float w = _font.GetStringSize(s, HorizontalAlignment.Left, -1, UiFont.Px(Px)).X;
             var at = new Vector2(-w / 2, -Above - (n - 1 - i) * (Px + 2) - rise);
             var col = e.Key == "xp" ? XpC : e.Key == "coins" ? CoinC : ItemC;
             float a = k < 0.75f ? 1 : 1 - (k - 0.75f) / 0.25f;
-            DrawStringOutline(_font, at, s, HorizontalAlignment.Left, -1, Px, 3, new Color(OutlineC, a));
-            DrawString(_font, at, s, HorizontalAlignment.Left, -1, Px, new Color(col, a));
+            DrawStringOutline(_font, at, s, HorizontalAlignment.Left, -1, UiFont.Px(Px), 3, new Color(OutlineC, a));
+            DrawString(_font, at, s, HorizontalAlignment.Left, -1, UiFont.Px(Px), new Color(col, a));
         }
     }
 }

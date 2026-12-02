@@ -46,9 +46,9 @@ public partial class NearBar : Node2D
         DrawRect(r.Grow(1), FrameC); DrawRect(r, EmptyC);
         DrawRect(new Rect2(r.Position, new Vector2(Mathf.Round(W * Mathf.Clamp(Health / Max, 0, 1)), H)), LifeC);
         string t = Text;
-        float w = _font.GetStringSize(t, HorizontalAlignment.Left, -1, 7).X;
+        float w = _font.GetStringSize(t, HorizontalAlignment.Left, -1, UiFont.Px(7)).X;
         var at = new Vector2(-w / 2, H - 1);
-        DrawStringOutline(_font, at, t, HorizontalAlignment.Left, -1, 7, 2, FrameC);
-        DrawString(_font, at, t, HorizontalAlignment.Left, -1, 7, TextC);
+        DrawStringOutline(_font, at, t, HorizontalAlignment.Left, -1, UiFont.Px(7), 2, FrameC);
+        DrawString(_font, at, t, HorizontalAlignment.Left, -1, UiFont.Px(7), TextC);
     }
 }

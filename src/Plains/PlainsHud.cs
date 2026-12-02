@@ -219,7 +219,7 @@ public partial class PlainsHud : CanvasLayer
         l.AddThemeColorOverride("font_color", c);
         l.AddThemeColorOverride("font_outline_color", OutlineC);
         l.AddThemeConstantOverride("outline_size", 3);
-        l.AddThemeFontSizeOverride("font_size", size);
+        l.AddThemeFontSizeOverride("font_size", SpiritOfMurin.Game.UiFont.Px(size)); // T06b: snapped to the pixel font
         return l;
     }
 
@@ -606,10 +606,10 @@ public partial class PlainsHud : CanvasLayer
         _focusBar.DrawRect(new Rect2(1, 1, Mathf.Round(FocusBarW * _focusFrac), FocusBarH), Threat);
         if (_focusNumbers.Length == 0) return;
         var font = ThemeDB.FallbackFont; const int px = 8;
-        float w = font.GetStringSize(_focusNumbers, HorizontalAlignment.Left, -1, px).X;
+        float w = font.GetStringSize(_focusNumbers, HorizontalAlignment.Left, -1, SpiritOfMurin.Game.UiFont.Px(px)).X;
         var at = new Vector2((FocusBarW + 2 - w) / 2, FocusBarH - 0.5f);
-        _focusBar.DrawStringOutline(font, at, _focusNumbers, HorizontalAlignment.Left, -1, px, 2, OutlineC);
-        _focusBar.DrawString(font, at, _focusNumbers, HorizontalAlignment.Left, -1, px, Text);
+        _focusBar.DrawStringOutline(font, at, _focusNumbers, HorizontalAlignment.Left, -1, SpiritOfMurin.Game.UiFont.Px(px), 2, OutlineC);
+        _focusBar.DrawString(font, at, _focusNumbers, HorizontalAlignment.Left, -1, SpiritOfMurin.Game.UiFont.Px(px), Text);
     }
 
     private void Bar(float x, float y, float w, float h, float frac, Color back, Color fill, Color hi)

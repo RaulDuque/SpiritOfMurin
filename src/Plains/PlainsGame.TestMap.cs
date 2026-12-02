@@ -256,10 +256,10 @@ public partial class PlainsGame
             string[] lines = Text.Split('\n');
             for (int i = 0; i < lines.Length; i++)
             {
-                float w = font.GetStringSize(lines[i], HorizontalAlignment.Left, -1, Size).X;
+                float w = font.GetStringSize(lines[i], HorizontalAlignment.Left, -1, SpiritOfMurin.Game.UiFont.Px(Size)).X;
                 var at = new Vector2(-w / 2, (i + 1) * (Size + 2));
-                DrawStringOutline(font, at, lines[i], HorizontalAlignment.Left, -1, Size, 3, new Color("#16140f"));
-                DrawString(font, at, lines[i], HorizontalAlignment.Left, -1, Size, Ink);
+                DrawStringOutline(font, at, lines[i], HorizontalAlignment.Left, -1, SpiritOfMurin.Game.UiFont.Px(Size), 3, new Color("#16140f"));
+                DrawString(font, at, lines[i], HorizontalAlignment.Left, -1, SpiritOfMurin.Game.UiFont.Px(Size), Ink);
             }
         }
     }

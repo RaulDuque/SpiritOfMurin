@@ -377,7 +377,7 @@ public partial class PlainsGame
             if (!dashed) { v.DrawLine(pa, pb, col, w); return; }
             var mid = pa.Lerp(pb, 0.55f);
             v.DrawDashedLine(pa, mid, col, Mathf.Max(1, w * 0.6f), 4);
-            v.DrawString(ThemeDB.FallbackFont, mid + new Vector2(-3, 4), "?", HorizontalAlignment.Left, -1, 11, MapView.Ink);
+            v.DrawString(ThemeDB.FallbackFont, mid + new Vector2(-3, 4), "?", HorizontalAlignment.Left, -1, SpiritOfMurin.Game.UiFont.Px(11), MapView.Ink);
         }
         foreach (var (a, b) in L.Links)
         {

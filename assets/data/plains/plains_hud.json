@@ -4,10 +4,21 @@
     "gain_seconds": "quanto tempo um ganho fica sobre a cabeça e continua somando (\"+3 Galho Rijo\")",
     "toast_seconds": "quanto tempo uma mensagem comum fica embaixo da tela",
     "important_seconds": "quanto tempo fica uma mensagem importante (subir de nível, receita disponível)",
-    "map_icons": "T13 (2026-12-02): quais lugares comuns ganham desenho no mapa (M) e no minimapa. dens = as tocas de coelho; herbs = as ervas ainda não colhidas. false (o padrão) tira só o desenho: a toca e a erva continuam no cenário, na coleta, no exame das pegadas e nas pistas; os selos das pistas e as entradas de missão que citam uma erva continuam no mapa. true devolve o desenho e a linha da legenda"
+    "map_icons": "T13 (2026-12-02): quais lugares comuns ganham desenho no mapa (M) e no minimapa. dens = as tocas de coelho; herbs = as ervas ainda não colhidas. false (o padrão) tira só o desenho: a toca e a erva continuam no cenário, na coleta, no exame das pegadas e nas pistas; os selos das pistas e as entradas de missão que citam uma erva continuam no mapa. true devolve o desenho e a linha da legenda",
+    "font": "T06b (2026-12-02): a fonte do jogo, trocada só aqui (lida por src/Game/UiFont.cs). file = o arquivo .ttf (vazio volta à fonte padrão do Godot e aos tamanhos antigos). A Silkscreen é de pixel com grade de 8: use tamanhos múltiplos de 8 (8, 16, 24) para as letras ficarem nítidas. size_body = texto comum; size_title = títulos dos painéis (Bolsa, Ficha, Livro, Mapa, Controles); title_from = uma tela que pede este tamanho ou mais recebe o de título; size_numbers / size_numbers_big = número de golpe comum / crítico e dano recebido; size_controls = botões e textos do próprio Godot (menu de pausa). decimal_separator = \",\" (1,1) ou \".\" (1.1), vale para todo número mostrado. Licença da fonte: assets/fonts/silkscreen/OFL.txt"
   },
   "gain_seconds": 2.5,
   "toast_seconds": 3.2,
   "important_seconds": 6.0,
-  "map_icons": { "dens": false, "herbs": false }
+  "map_icons": { "dens": false, "herbs": false },
+  "font": {
+    "file": "res://assets/fonts/silkscreen/Silkscreen-Regular.ttf",
+    "size_body": 8,
+    "size_title": 16,
+    "title_from": 13,
+    "size_numbers": 8,
+    "size_numbers_big": 16,
+    "size_controls": 16,
+    "decimal_separator": ","
+  }
 }

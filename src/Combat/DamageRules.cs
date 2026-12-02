@@ -35,6 +35,6 @@ public static class DamageRules
     public static string Format(float amount)
     {
         float r = Mathf.Round(amount * 10) / 10;
-        return Mathf.IsEqualApprox(r, Mathf.Round(r)) ? $"{Mathf.RoundToInt(r)}" : r.ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
+        return Mathf.IsEqualApprox(r, Mathf.Round(r)) ? $"{Mathf.RoundToInt(r)}" : r.ToString("0.0", SpiritOfMurin.Game.UiFont.Culture);
     }
 }

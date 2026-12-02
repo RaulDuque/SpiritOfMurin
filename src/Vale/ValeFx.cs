@@ -94,8 +94,8 @@ public partial class ValeFx : Node2D
             {
                 var col = new Color(w.C, Mathf.Min(1, w.Life / w.Max * 2));
                 Vector2 at = w.P.Round() + new Vector2(-w.S.Length * 2.5f, 0);
-                DrawString(_font, at + Vector2.One, w.S, HorizontalAlignment.Left, -1, 9, new Color("#16140f", col.A));
-                DrawString(_font, at, w.S, HorizontalAlignment.Left, -1, 9, col);
+                DrawString(_font, at + Vector2.One, w.S, HorizontalAlignment.Left, -1, SpiritOfMurin.Game.UiFont.Px(9), new Color("#16140f", col.A));
+                DrawString(_font, at, w.S, HorizontalAlignment.Left, -1, SpiritOfMurin.Game.UiFont.Px(9), col);
             }
         if (Lock != null && IsInstanceValid(Lock))
         {

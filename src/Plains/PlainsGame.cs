@@ -1940,7 +1940,7 @@ public partial class PlainsGame : Node2D, IMapSource
             if (hand == null) { lines.Add("  Mãos vazias: equipe uma faca ou ferramenta para ver o dano."); return lines; }
             int dmg = hand.Tool is { Damage: > 0 } t ? t.Damage : Player.Tuning.KnifeDamage;
             float now = dmg * Stats.MeleeDamageMultiplier, after = dmg * (Stats.MeleeDamageMultiplier + Data.PerPoint.ForMeleeDamage);
-            static string N2(float v) => v.ToString("0.00", System.Globalization.CultureInfo.GetCultureInfo("pt-BR")); // two decimals: FOR moves the damage in hundredths
+            static string N2(float v) => v.ToString("0.00", SpiritOfMurin.Game.UiFont.Culture); // two decimals: FOR moves the damage in hundredths
             lines.Add($"  {hand.Name} (na mão): dano em animais {N2(now)} → {N2(after)}");
             lines.Add($"  Crítico (×{Stats.CritMultiplier:0.0#}): {N2(now * Stats.CritMultiplier)} → {N2(after * Stats.CritMultiplier)}");
             if (hand.Tool != null && hand.Tool.Kind != "faca") lines.Add("  Árvores e rochas não mudam: isso é a força da ferramenta, não o FOR.");

@@ -377,7 +377,7 @@ public partial class PlainsGame
             {
                 Vector2 from = sa ? pa : pb, to = sa ? pb : pa, mid = from.Lerp(to, 0.55f);
                 v.DrawDashedLine(from, mid, dark, Mathf.Max(1, w * 0.6f), 4);
-                v.DrawString(ThemeDB.FallbackFont, mid + new Vector2(-3, 4), "?", HorizontalAlignment.Left, -1, 11, MapView.Ink);
+                v.DrawString(ThemeDB.FallbackFont, mid + new Vector2(-3, 4), "?", HorizontalAlignment.Left, -1, SpiritOfMurin.Game.UiFont.Px(11), MapView.Ink);
             }
         }
         for (int i = 0; i < L.Chambers.Count; i++)
