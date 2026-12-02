@@ -5,7 +5,8 @@
 2. ~~**T10 (pá, escavação e prospecção)**~~: feita em 2026-11-30;
 3. ~~**T11 (cavernas, Gruta do Eco)**~~: feita em 2026-12-01;
 4. ~~**T12 (Masmorra do Eco)**~~: feita em 2026-12-02;
-5. **T13 (reinos de cultivo e trava do nível 10)**: a próxima.
+5. ~~**T13 (reinos de cultivo e trava do nível 10)**~~: feita em 2026-12-02;
+6. **T06b → T20 → T19 → T18b → T05b → T18c**, e a **T12b** a qualquer momento: prompts no fim de cada ficha (lista abaixo).
 
 *A T08j (inimigo humano, elite e chefe) continua presa à T14.*
 
@@ -55,7 +56,9 @@ pedido e as cinco decisões estão em `user-docs/relatorios/prompts/30-t12-masmo
 
 ---
 
-## T13 — Reinos de cultivo e trava do nível 10
+## T13 — Reinos de cultivo e trava do nível 10 ✓
+
+*Feita em 2026-12-02 ([relatório](../relatorios/2026-12-02-t13-reinos.md)). O prompt fica como histórico.*
 
 ```text
 Tarefa T13 do SpiritOfMurin — Reinos de cultivo e a trava do nível 10.
@@ -101,6 +104,27 @@ Registre o que conferir em user-docs/tasks/testes-pendentes.md.
 Atualize o design, o guia, o índice e as pendências. Feche com commits atômicos e push para a main. Envie o commit, o
 relatório (soluções em *-SOLUCAO.md, se houver segredo), o resultado real da compilação e o próximo prompt.
 ```
+
+---
+
+## Próximas fichas depois da T13 (prompts prontos nas próprias fichas)
+
+*Escritas em 2026-12-02. Cada ficha traz o que o jogo já faz, as decisões com opções e recomendação, os dados
+editáveis e o prompt pronto no fim. Ordem proposta (dependências no [README](README.md)):*
+
+1. **T06b — Bolsa, ícones e tipografia:** [ficha e prompt](T06b-bolsa-icones-tipografia.md#prompt-pronto-para-executar)
+2. **T20 — Proficiências mais longas e legíveis** (depois da T13): [ficha e prompt](T20-proficiencias-longas.md#prompt-pronto-para-executar)
+3. **T19 — Fogueiras, comida e roupas de pele:** [ficha e prompt](T19-fogueiras-comida-roupas-de-pele.md#prompt-pronto-para-executar)
+4. **T18b — Novas armas, durabilidade e reparo:** [ficha e prompt](T18b-armas-durabilidade-reparo.md#prompt-pronto-para-executar)
+5. **T05b — Reforço de Ki nas ferramentas** (depois da T18b): [ficha e prompt](T05b-reforco-ki-ferramentas.md#prompt-pronto-para-executar)
+6. **T18c — Materiais raros com propriedades** (depois da T18b): [ficha e prompt](T18c-materiais-raros-propriedades.md#prompt-pronto-para-executar)
+7. **T12b — Segunda masmorra** (a qualquer momento depois da T13; sem solução na ficha): [ficha e prompt](T12b-segunda-masmorra.md#prompt-pronto-para-executar)
+
+*As regras comuns acima valem para todos. Cada prompt pergunta as suas decisões, uma por vez, antes de implementar.*
+
+**Sobras da rodada da T13 para uma rodada curta** (sem ficha própria): pose de sono do cervo com vigia; peixes por lago
+proporcionais ao tamanho; prévia das poses de sono na Inspeção; conferir no navegador a ordem dos reinos posteriores na
+referência (o site recusou leitura automática).
 
 ---
 
