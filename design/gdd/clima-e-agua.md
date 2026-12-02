@@ -172,7 +172,10 @@ O contorno ondulado chega a ~1,3–1,4 vez o raio médio em alguns pontos: o lag
   - o javali não muda;
   - no lamaçal, as pegadas novas ficam fundas a partir de `deep_tracks_from` de chuva e as antigas somem até
     `old_tracks_fade` vezes mais rápido.
-- **Primeira versão:** o relâmpago é só luz e som. A fogueira continua acesa.
+- **Primeira versão:** o relâmpago é só luz e som. A fogueira da clareira continua acesa.
+- **Fogueiras montadas (T19, decisão C do criador, 2026-12-02):** com a chuva a partir de `rain.puts_out_from`
+  (`acampamento.json`), uma fogueira montada **sem abrigo** apaga e vira brasa; debaixo de uma árvore em pé
+  (`rain.shelter_radius`) ou dentro de caverna e masmorra ela continua. Regras: `design/gdd/acampamento.md` §3.4.
 
 ## 4. Fórmulas
 

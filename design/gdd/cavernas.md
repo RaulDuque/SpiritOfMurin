@@ -14,6 +14,8 @@
   - `src/Elements/Fauna/{Texugo,Aranha,Urso,LoboCaverna,Morcego}Art.cs`.
 - **Prancha:** `user-docs/relatorios/2026-12-01-t11-prancha-caverna.html`.
 - **Base comum:** `design/gdd/escavacao.md` → "Lugares subterrâneos" (T10).
+- **Fogueira lá dentro (T19):** pode-se montar a Fogueira de Pedras em caverna e masmorra (fora da rocha, da água, da
+  soleira e dos pontos do lugar); a fumaça faz os morcegos se afastarem. Regras: `design/gdd/acampamento.md` §3.6.
 
 ## 1. Visão geral
 

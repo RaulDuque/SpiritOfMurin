@@ -43,6 +43,7 @@ Leia nesta ordem. Os itens marcados com ★ são obrigatórios antes de mexer em
     - `plains-progression.md`: XP, atributos, ofícios (proficiências de 1 a 50 com os graus como marcos, T20);
     - `display-and-map.md`: tela cheia, minimapa e mapa;
     - `clima-e-agua.md`: profundidade da água, vegetação reativa, lagos, peixes e clima (T09);
+    - `acampamento.md`: a Fogueira de Pedras montada pelo jogador, os preparos de fogueira (Vida, Ki, veneno) e as roupas de pele (T19);
     - `escavacao.md`: a pá, as pistas no chão, os buracos e os lugares subterrâneos (T10);
     - `cavernas.md`: cavernas geradas, a Gruta do Eco, a fauna das grutas, a luz e a memória por lugar (T11);
     - `masmorras.md`: a laje que se abre, a Masmorra do Eco, armadilhas, a Estátua da Mestra, o tesouro e o fragmento (T12; soluções só nos `*-SOLUCAO.md`);

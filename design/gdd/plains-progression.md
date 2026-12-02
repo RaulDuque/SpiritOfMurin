@@ -139,7 +139,11 @@ O +1 vai para o material principal do elemento (a última entrada de `drops`: a 
 - **Espaço** foca o animal mais próximo a até 170 px: "Javali da Mata · Nv 4 · Territorial", com a barra de vida dele.
 
 ### 3.7 Materiais
-- **Fogueira** (leste da clareira): E assa uma carne crua. As receitas "na fogueira" no inventário só ficam ativas perto dela.
+- **Fogueira** (leste da clareira) e as **fogueiras montadas** (T19, `design/gdd/acampamento.md`): E abre a lista do que dá
+  para cozinhar ali, com "tenho X de Y", o efeito com os seus números de agora e a prática. As receitas "na fogueira" só
+  ficam ativas a até `cook_radius` px de uma fogueira **acesa** (`acampamento.json`).
+  - Preparos da T19: Caldo de Ossos (Vida, Preparo de Caça), Chá de Erva de Água (Ki, Erboristeria), Infusão Amarga
+    (veneno, Erboristeria). Kit da fogueira, Gorro de Pele e Colete de Couro de Lobo contam Fabricação (a agulha se gasta).
   - Carne Macia Assada: +25 de vigor. Carne Rija Assada: +40.
   - Somam +25% de vigor por grau de Preparo.
 - **Receitas:**
