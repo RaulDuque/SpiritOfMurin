@@ -45,6 +45,7 @@ Leia nesta ordem. Os itens marcados com ★ são obrigatórios antes de mexer em
     - `clima-e-agua.md`: profundidade da água, vegetação reativa, lagos, peixes e clima (T09);
     - `escavacao.md`: a pá, as pistas no chão, os buracos e os lugares subterrâneos (T10);
     - `cavernas.md`: cavernas geradas, a Gruta do Eco, a fauna das grutas, a luz e a memória por lugar (T11);
+    - `masmorras.md`: a laje que se abre, a Masmorra do Eco, armadilhas, a Estátua da Mestra, o tesouro e o fragmento (T12; soluções só nos `*-SOLUCAO.md`);
     - `fauna-*.md`: uma por espécie (faisão, víbora e tartaruga, gafanhoto, raposa, cervo, lobo, falcão, raros, pato).
 11. `design/art/art-bible.md`: identidade visual e paleta. **Importante:** o visual é procedural, desenhado em código. O teste com sprites foi rejeitado (seção 8.12).
 12. `user-docs/futuro-do game/` (`minahvisao.md`, `gpt.md`, `opiniao-claude.md`): para onde o jogo vai (regiões, espécies, profissões, alquimia).
@@ -57,6 +58,7 @@ Leia nesta ordem. Os itens marcados com ★ são obrigatórios antes de mexer em
 | Pasta | O que tem |
 |---|---|
 | `Campaign/` | Cena principal (F5): conduz prólogo → Planície |
+| `Caves/`, `Dungeons/` | Interior das cavernas (T11) e das masmorras de tesouro (T12: planta, armadilhas, sentinela) |
 | `Vale/` | Prólogo: combate do Vale, lutadores, Sênior, efeitos |
 | `Plains/` | Planície: gerador por semente (`PlainsGenerator`), blocos, mundo, HUD, ambientação |
 | `Player/` | Personagem, ajustes (`PlayerTuning`), desenho em pixels, palma de Ki |

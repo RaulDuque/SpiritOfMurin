@@ -206,3 +206,6 @@ No fundo, uma passagem fechada deixa uma pista que dá vontade de voltar.
 6. O mapa mostra as câmaras descobertas, os braços com "?" e a saída.
 7. O aviso de cada bicho se lê na pouca luz, e a abertura também.
 8. Examinar o selo deixa a pista no caderno e no mapa. A passagem não abre (T12).
+
+> **T12 (2026-12-02):** a laje da Gruta do Eco passou a responder ao sulco e leva à Masmorra do Eco; a toca ganhou a marca
+> inteira na parede. Os selos das cavernas geradas continuam como acima. Regras: [masmorras.md](masmorras.md).
