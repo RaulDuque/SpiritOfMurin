@@ -8,6 +8,12 @@ Quero minerar um veio pela metade, ir embora e terminá-lo depois: a parte que j
 
 Na ficha, faça uma linha por ofício com nível, barra, próximo benefício e motivo do último ganho. Entregue no relatório exemplos calculados de árvores, veios e receitas para chegar ao primeiro marco e ao Mestre. Durante a trava da T13 a prática continua e somente a XP do personagem segue as regras de reserva. Preserve os bônus atuais de quem já é Mestre e o acesso a materiais espirituais.
 
+## A ficha depois da T06b
+
+Leia o [relatório da bolsa e das fontes](../../user-docs/relatorios/2026-12-02-t06b-bolsa-icones-fontes.md). Use a configuração compartilhada em `plains_hud.json → font` para texto, títulos e separador decimal. A escolha atual é Silkscreen a 8 e 16 px, com vírgula. Reserve uma linha compacta para nome, grau, nível e barra; ao selecionar o ofício por mouse ou teclado, use a área de detalhe para o próximo benefício e o último ganho. Considere “Preparo de Caça” e “Rastreamento” no cálculo de largura. Uma barra desenhada e o valor atual/necessário devem continuar legíveis mesmo quando a prática avança uma fração por golpe.
+
+Antes de escolher a curva, apresente uma tabela curta calculada com os valores propostos: quantos pinheiros, veios e itens fabricados levam ao primeiro benefício e ao Mestre. Identifique as hipóteses (recurso comum, ferramenta e bônus de variedade). Isso me permite decidir o ritmo sem abrir o jogo. Realizar uma receita concede prática de Fabricação uma vez; equipar o resultado ou usar os bolsos G e H não deve contar como fabricar. A escolha da curva, dos marcos e da visibilidade de Alquimista continua comigo.
+
 ## Pedido de implementação
 
 Quero abrir a ficha e ver, em cada ofício, o nível, a barra de prática atual/necessário, o nome do grau e o que o
@@ -15,7 +21,7 @@ próximo marco dá. Quero que a prática repetida pareça evolução ao longo de
 sejam recompensados e que bater num toco esgotado não dê nada.
 
 1. Base e regra de tempo
-Parta da origin/main atualizada (com a T13: confira no README de tasks). Leia GUIA.md, CLAUDE.md,
+Parta da origin/main atualizada (com a T13 e a T06b publicada em 557749e ou posterior). Leia GUIA.md, CLAUDE.md,
 docs/elementos/PADRAO.md, user-docs/tasks/T20-proficiencias-longas.md, design/gdd/plains-progression.md (§3.1, §3.4 e
 §3.7) e o GDD dos reinos da T13. Use uma worktree separada e preserve as minhas edições manuais. Não crie nem execute
 testes, não abra o jogo: só a compilação final (dotnet build). Registre o que conferir em
