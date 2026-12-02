@@ -8,6 +8,14 @@ Quero colher carne e pele numa expedição, escolher um chão seco, montar o aca
 
 Na seleção de receita, mostre o efeito real para meu estado atual. Diferencie restaurar Ki, recuperar Vida e tratar veneno. A Raiz Amarga mantém a ação já publicada; alimento contra veneno não trata automaticamente o sangramento do morcego. Contabilize Fabricação ou Preparo no evento apropriado. Compare o gorro e o colete com o equipamento que realmente está vestido, incluindo o peso no Vigor.
 
+## Integração com os ofícios da T20
+
+Parta da main que contém `c0b569c` ou posterior. Leia o [relatório dos ofícios](../../user-docs/relatorios/2026-12-02-t20-proficiencias.md). Configure cada receita no caminho que já concede a prática. Fabricar o kit da fogueira e costurar o gorro ou colete passam pela Fabricação da T20, incluindo a chave de descoberta da receita. Instalar, recolher, reacender ou vestir não deve conceder novamente a prática de fabricação. Na cozinha, assar carne já concede 3 de prática de Preparo de Caça por peça. Encaminhe cada preparo novo ao ofício correspondente e explique no relatório o resultado de cozinhar uma porção e de cozinhar várias. Um cancelamento ou a falta de ingredientes preserva o saldo e a prática.
+
+Mantenha a curva aprovada de 1 a 50 e a XP de personagem apenas nos marcos 10, 25 e 40. Durante a trava do reino, a XP do marco segue para a reserva pelas regras da T13. Os bônus de achados de Lenhador e Minerador aguardam avaliação do criador; benefícios de grau da Fabricação ficam para a T18b.
+
+O bolso G escolhe comida para repor Vigor. Um preparo exclusivamente para Ki ou veneno continua acessível pela bolsa e pelos atalhos e não deve ser consumido por G quando o jogador só quer comer. A prévia de cada receita deve distinguir quantidade produzida, efeito por porção e prática do ofício, usando os valores efetivos do jogo.
+
 ## Pedido de implementação
 
 Quero montar uma fogueira longe da clareira, num chão que aceite fogo, cozinhar ali e achá-la de novo quando voltar.
