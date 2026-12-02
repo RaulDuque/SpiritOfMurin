@@ -116,6 +116,35 @@ você pedir: `T10`; nada disto foi observado em jogo)
 - [ ] [olho] Filhotes: pequenos, na toca, sem lutar; "Protegendo filhotes" no foco; mordida ×1,3; a morte persiste. Conferir
   se a alcateia não caça demais quando há javalis ou tocas perto da toca.
 
+**Rodada da T13 (2026-12-02)** ([relatório](../relatorios/2026-12-02-t13-reinos.md); solução em
+[SOLUCAO](../relatorios/2026-12-02-t13-reinos-SOLUCAO.md); grupos novos para o Painel quando você pedir: `KiToque`,
+`Lagos`, `Sono`, `Morcego`, `Reinos`; nada disto foi observado em jogo)
+- [ ] [auto] **Ki, toque:** com Ki ≥ custo do disparo comum (enfraquecido 45, pleno 30), um toque curto dá um disparo
+  comum, um débito e um projétil. Também com o botão lateral do mouse remapeado. Um toque durante o fim de um corte não
+  se perde.
+- [ ] [auto] **Ki, sem energia:** com Ki abaixo do custo, o toque mostra "falta Ki (x/45)" e segurar **não** carrega; a
+  dica da tecla mostra "(falta Ki: x/45)". Selado: "(selado)". Junto à carcaça: esfolar com Ki.
+- [ ] [auto] **Ki, carga:** segurar ≥ 0,22 s puxa o mínimo (o custo do comum) de uma vez e enche até 100; soltar dispara
+  uma vez; 100 rompe a guarda; abrir a bolsa, pausar ou perder o foco devolve o Ki da palma.
+- [ ] [olho] **Mapa:** M e minimapa sem tocas e sem ervas; pistas e registros de missão iguais.
+- [ ] [olho] **Lagos:** jornada nova com lagos "lago grande" e "lago vasto" no mapa; atravessar um vasto nadando (~30 s,
+  sem dano). Jornada antiga com lago já visto: mesmo contorno; patos que estavam fora voltam.
+- [ ] [olho] **Sono:** coelho enrolado na toca depois das 20h30, javali deitado no lamaçal depois das 21h, patos no caniço
+  (a mudança do pato aguarda seu aval). Andar perto acorda; agachado, mais perto. Golpe acorda e reage. Às 5h30–6h
+  acordam calmos. Descarregar o bloco e voltar: mesmos animais, mortos continuam mortos. Lobos à noite iguais.
+- [ ] [auto] **Morcego:** 5 de Vida. Mordida que dá dano: ferido sobe exatamente 1 (4/5 → 5/5 só cura); em 5/5 aplica
+  sangramento. Aparo, esquiva e invulnerabilidade impedem. Não morde a cada quadro (`bite_cooldown`).
+- [ ] [olho] **Sangramento:** "Sangrando N s" vermelho e gotas sobre a Vida, diferente do veneno verde. Pulsos de Vida
+  até o piso; a recuperação de Vida paga com Vigor espera; a Raiz Amarga não cura; acordar na esteira estanca; fica no save.
+- [ ] [auto] **Reinos, 9→10:** sobe para 10 com os pontos e um único aviso "Limite do corpo"; a barra mostra "LIMITE · XP
+  guardada". Caçar no 10 não sobe para 11; uma recompensa grande guarda até 1 nível e o resto aparece como perdido.
+- [ ] [auto] **Reinos, missão:** a pedra junto à esteira só desperta no 10; lida, a ficha mostra as compreensões; o Eco
+  conta sozinho para quem tem o Fragmento. Meditar com tudo: Refinamento de Ki, Disparo pleno (comparação na mensagem),
+  XP guardada entra. Meditar de novo, fechar e continuar: nada se repete.
+- [ ] [auto] **Reinos, saves:** jornada antiga (`tests/fixtures/saves/jornada_antes_do_ki.json`) entra na Reunião de Ki sem
+  perder nada; uma acima do 10 mantém o nível. Mapa de Testes: nível 100, técnicas, sem aviso de limite. O retorno das
+  técnicas no nível 3 continua igual.
+
 **T12 — Masmorra do Eco** ([relatório](../relatorios/2026-12-02-t12-masmorra.md); solução em
 [SOLUCAO](../relatorios/2026-12-02-t12-masmorra-SOLUCAO.md); grupo novo para o Painel quando você pedir: `T12`; nada disto
 foi observado em jogo)

@@ -1,6 +1,6 @@
 # Tarefas do SpiritOfMurin — ponto de retomada
 
-*Atualizado em 2026-12-02, no fim da T12. Leia isto primeiro ao voltar ao projeto, de qualquer sessão ou ferramenta.*
+*Atualizado em 2026-12-02, no fim da T13. Leia isto primeiro ao voltar ao projeto, de qualquer sessão ou ferramenta.*
 
 **Em 1 minuto:**
 - **Em andamento:** a **[T08](T08-fauna-expandida-chefes.md)**. As sub-entregas **T08a (faisões)** e **T08b (víbora e tartaruga)** terminaram em 2026-11-28; a **T08c (gafanhoto, louva-a-deus e o Aparo)**, em 2026-11-29; a **T08d (raposa e a caça ao coelho)** , a **T08e (Bosque do Orvalho, cervos em manada e Cervo de Cristal)** , a **T08f (lobos, Alfa e Alfa Carmesim na Encosta Cinzenta)** , a **T08g (Falcão-de-Vento e Asas-de-Nuvem)** e a **T08i (Coelho Lunar, Casca-de-Ferro e Rastreamento grau 3)** foram implementadas e testadas em 2026-11-30. Da T08 só restam a T08h (patos, bloqueada pela T09) e a T08j (inimigo humano, bloqueada pela T14).
@@ -10,8 +10,9 @@
 - **Feita: T11 — cavernas geradas, a Gruta do Eco e a fauna das grutas** (2026-12-01, [relatório](../relatorios/2026-12-01-t11-caverna.md), [prancha](../relatorios/2026-12-01-t11-prancha-caverna.html)). Implementada e compilada; testes aguardam você.
 - **Feita: T12 — a Masmorra do Eco** (2026-12-02, [relatório](../relatorios/2026-12-02-t12-masmorra.md), [solução](../relatorios/2026-12-02-t12-masmorra-SOLUCAO.md), [GDD](../../design/gdd/masmorras.md)). Implementada e compilada; testes aguardam você.
 - **Feito no mesmo dia: vitais pagos com Vigor e lobos que caçam, devoram e protegem filhotes** ([relatório](../relatorios/2026-12-02-vitais-lobos.md)). Testes aguardam você.
-- **Próxima: T13 — reinos de cultivo e a trava do nível 10.** A **T08j** continua presa à **T14**.
-- **Próximos prompts a mandar:** prontos em [proximos-prompts.md](proximos-prompts.md) (T13, com as decisões que faltam). **Testes só quando você pedir** (CLAUDE.md → "Protocolos de teste").
+- **Feita: T13 — reinos de cultivo, a trava do nível 10 e a primeira ruptura** (2026-12-02, [relatório](../relatorios/2026-12-02-t13-reinos.md), [solução](../relatorios/2026-12-02-t13-reinos-SOLUCAO.md), [GDD](../../design/gdd/reinos-cultivo.md)). Na mesma rodada: o toque do Disparo de Ki, lagos maiores, mapa sem tocas e ervas, sono dos animais diurnos, mordida do morcego e sangramento. Implementada e compilada; testes aguardam você.
+- **Próxima: [T06b](T06b-bolsa-icones-tipografia.md)** (ordem abaixo). A **T08j** continua presa à **T14**.
+- **Próximos prompts a mandar:** prontos em [proximos-prompts.md](proximos-prompts.md) e no fim de cada ficha nova (T06b, T20, T19, T18b, T05b, T18c, T12b). **Testes só quando você pedir** (CLAUDE.md → "Protocolos de teste").
 - **Resumo de 2026-11-30:** [resumo-do-dia](../relatorios/2026-11-30-resumo-do-dia.md). **Testes:** a T08d à T08i e a conferência manual foram testadas e aprovadas em 2026-11-30 ([relatório](../relatorios/2026-11-30-testes-t08.md)). Pendentes agora: só a mudança da pasta Atlas e os minérios novos ([testes-pendentes.md](testes-pendentes.md)).
 - **O que você pode testar agora:** a seção "Pronto" abaixo. Tudo abre pelo **PainelDeTestes.exe → Jogar** (ou **Inspeção** para ver os elementos).
 - **O que depende de você:** a seção "Decisões abertas".
@@ -32,8 +33,15 @@ Cada tarefa tem um id estável (T01, T02…). As que têm trabalho suficiente ga
 | ✓ | ~~[T11](T11-primeira-caverna.md) — cavernas geradas, Gruta do Eco, fauna das grutas~~ | pronta em 2026-12-01 (testes aguardam você) |
 | ✓ | ~~[T12](T12-primeira-dungeon.md) — a Masmorra do Eco~~ | pronta em 2026-12-02 (testes aguardam você) |
 | — | **T08j — inimigo humano, elite e chefe** | Continua presa à T14 (NPCs) |
-| 9 | **[T13](T13-reinos-cultivo-nivel10.md) — nível 10, reinos e missão de avanço** ([prompt](proximos-prompts.md#t13--reinos-de-cultivo-e-trava-do-nível-10)) | **A próxima.** Precisa da ficha da T06 |
-| 10 | **[T14](T14-npcs-biomas-assentamentos.md) → [T15](T15-primeiro-vilarejo.md) → [T16](T16-cidade-e-leilao.md) — NPCs, vilarejo, cidade** | O vilarejo usa as moedas e os materiais |
+| ✓ | ~~[T13](T13-reinos-cultivo-nivel10.md) — nível 10, reinos e a primeira ruptura~~ | pronta em 2026-12-02 (testes aguardam você) |
+| 10 | **[T06b](T06b-bolsa-icones-tipografia.md) — bolsa, ícones e tipografia** ([prompt](T06b-bolsa-icones-tipografia.md#prompt-pronto-para-executar)) | **A próxima.** Pranchas de ícones e fontes antes que as próximas tarefas encham a bolsa e a ficha de números |
+| 11 | **[T20](T20-proficiencias-longas.md) — proficiências mais longas e legíveis** ([prompt](T20-proficiencias-longas.md#prompt-pronto-para-executar)) | Precisa da T13 (proficiência separada do nível). Cria Fabricação, Lenhador e Minerador, que a T19, a T18b e a T05b usam |
+| 12 | **[T19](T19-fogueiras-comida-roupas-de-pele.md) — fogueiras, comida e roupas de pele** ([prompt](T19-fogueiras-comida-roupas-de-pele.md#prompt-pronto-para-executar)) | Usa os espaços da T18 e conta Fabricação (T20); o desgaste das roupas fica para a T18b |
+| 13 | **[T18b](T18b-armas-durabilidade-reparo.md) — novas armas, durabilidade e reparo** ([prompt](T18b-armas-durabilidade-reparo.md#prompt-pronto-para-executar)) | Base da T05b e da T18c: unidades por peça e save no formato 3 |
+| 14 | **[T05b](T05b-reforco-ki-ferramentas.md) — Reforço de Ki nas ferramentas** ([prompt](T05b-reforco-ki-ferramentas.md#prompt-pronto-para-executar)) | Precisa do desgaste da T18b; também corrige as cargas de combate gastas por golpes de ferramenta |
+| 15 | **[T18c](T18c-materiais-raros-propriedades.md) — materiais raros com propriedades** ([prompt](T18c-materiais-raros-propriedades.md#prompt-pronto-para-executar)) | Precisa da T18 e da T18b; o jade baixa o custo do reforço da T05b |
+| 16 | **[T12b](T12b-segunda-masmorra.md) — segunda masmorra** ([prompt](T12b-segunda-masmorra.md#prompt-pronto-para-executar)) | Separada da T13 por decisão sua. Pode entrar a qualquer momento depois da T13 |
+| 17 | **[T14](T14-npcs-biomas-assentamentos.md) → [T15](T15-primeiro-vilarejo.md) → [T16](T16-cidade-e-leilao.md) — NPCs, vilarejo, cidade** | O vilarejo usa as moedas e os materiais |
 | — | **[T17](T17-organizar-elementos-antigos.md) — levar os elementos antigos ao padrão** | Por partes, junto da entrega que mexer em cada família |
 
 ## Pronto (dá para testar agora)

@@ -1,6 +1,13 @@
 # T13 — Nível 10, reinos de cultivo e missão de avanço
 
-**Estado:** planejada · **Frente:** E · **Depende de:** T06 (ficha) · **Origem:** pedido 14 item 6.E (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`), `design/gdd/game-concept.md` (Core Mechanics 5 "Progressão dupla", Long-Term Progression, Pilar 1), `user-docs/futuro-do game/gpt.md` (quatro informações na ficha)
+**Estado:** feita em 2026-12-02 (implementada e compilada; testes aguardam o criador; [relatório](../relatorios/2026-12-02-t13-reinos.md), [GDD](../../design/gdd/reinos-cultivo.md), [solução](../relatorios/2026-12-02-t13-reinos-SOLUCAO.md)) · **Frente:** E · **Depende de:** T06 (ficha) · **Origem:** pedido 14 item 6.E (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`), `design/gdd/game-concept.md` (Core Mechanics 5 "Progressão dupla", Long-Term Progression, Pilar 1), `user-docs/futuro-do game/gpt.md` (quatro informações na ficha)
+
+## Decisões tomadas (2026-12-02)
+
+Nomes: Reunião de Ki → Refinamento de Ki → Fundação de Ki · Missão: três compreensões (Água, Vento, Eco) + meditar na
+esteira · XP na trava: guardada até 1 nível · Prêmio: Disparo de Ki pleno (o Concentrado acompanha) · Pista: pedra junto
+à esteira · Recuperação paga com Vigor: o reino multiplica (Refinamento ×1,25) · Segunda masmorra: T12b. Detalhes em
+`design/gdd/reinos-cultivo.md`; as opções abaixo ficam como histórico.
 
 ## Objetivo do jogador
 
