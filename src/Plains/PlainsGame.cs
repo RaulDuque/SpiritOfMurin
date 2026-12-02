@@ -621,7 +621,15 @@ public partial class PlainsGame : Node2D, IMapSource
         UpdateFocus();
         UpdatePrompt();
         UpdateDungeon(); // T12: the leap's knowledge
-        Hud.SetKiKeyHint(KiKeyAction == "laje" ? "[ki] dar Ki à laje" : KiKeyAction == "esfolar" ? "[ki] esfolar com Ki" : $"[ki] disparo de Ki{(Tech.State("ki_wave") == TechniqueState.Sealed ? " (selado)" : "")}");
+        Hud.SetKiKeyHint(KiKeyAction == "laje" ? "[ki] dar Ki à laje" : KiKeyAction == "esfolar" ? "[ki] esfolar com Ki" : $"[ki] disparo de Ki{KiShotHintState()}");
+    }
+
+    // 2026-12-02: the hint tells the three reasons apart: sealed, too little Ki for the plain shot, or ready
+    private string KiShotHintState()
+    {
+        if (Tech.State("ki_wave") == TechniqueState.Sealed) return " (selado)";
+        if (Tech.Params("ki_wave") is { } p && p.KiCost > 0 && Ki < p.KiCost) return $" (falta Ki: {Mathf.FloorToInt(Ki)}/{p.KiCost:0})";
+        return "";
     }
 
     /// <inheritdoc />

@@ -44,6 +44,12 @@ public sealed class TechniqueParams
     public float Hold { get; set; }
     /// <summary>Charged shot: Ki drawn into the palm per second while charging.</summary>
     public float Drain { get; set; }
+    /// <summary>
+    /// Charged shot (2026-12-02): the least Ki in the bar for the charge to start and in the palm for a release to fire.
+    /// Below it the hold stays the plain shot (with its own "falta Ki" refusal) and a release returns the Ki.
+    /// 0 = the plain shot's cost of the same version.
+    /// </summary>
+    public float MinKi { get; set; }
     /// <summary>Reinforce: melee strikes reinforced by one activation.</summary>
     public int Charges { get; set; }
     /// <summary>Reinforce: extra damage of a reinforced strike, as a fraction (0.10 = +10%).</summary>

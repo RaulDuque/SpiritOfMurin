@@ -271,14 +271,21 @@ public partial class Player : CharacterBody2D
         if (_charge == ChargeState.Pending)
         {
             _chargeT += dt;
-            if (!held) { _charge = ChargeState.None; RequestKi(); return; } // a tap: the plain shot
+            if (!held) { _charge = ChargeState.None; RequestKiTap(); return; } // a tap: the plain shot
             if (_chargeT < cp.Hold || _act != null) return;
+            // 2026-12-02: with less Ki than the floor the charge does not start; letting go is the plain shot (and its
+            // "falta Ki" refusal). Before, the charge started with any Ki (even 0) and always fired, while the tap was
+            // refused for want of its 45 Ki: in a low-Ki journey only the charged shot seemed to work.
+            if (Ki < ChargeMinKi(cp)) return;
             if (MaxVigor > 0 && cp.VigorCost > 0)
             {
                 if (Vigor < cp.VigorCost) { TechniqueRefused?.Invoke("ki_charge", $"{Tech!.Data.KiCharge.Name}: falta vigor ({Mathf.FloorToInt(Vigor)}/{cp.VigorCost:0})."); _charge = ChargeState.None; return; }
                 Vigor -= cp.VigorCost; _vigorWait = VigorRegenDelay; _chargeVigorPaid = true;
             }
             _charge = ChargeState.Charging;
+            // the floor goes into the palm at once (it is the plain shot's worth): any release from here fires
+            float floor = Mathf.Min(ChargeMinKi(cp), cp.KiCost);
+            Ki -= floor; ChargeInvested = floor;
             ActionStarted?.Invoke(ActionKind.Ki, -1);
         }
         // charging: aim follows the cursor; Ki flows from the bar into the palm up to the full cost, never more
@@ -291,7 +298,16 @@ public partial class Player : CharacterBody2D
     // one shot, paid by what was invested (the shot's own cost is inside the 100: nothing else is charged)
     private void ReleaseCharge(TechniqueParams cp)
     {
-        float k = Mathf.Clamp(ChargeInvested / Mathf.Max(1, cp.KiCost), 0, 1);
+        if (ChargeInvested < ChargeMinKi(cp) - 0.01f)
+        {
+            // too little in the palm (the bar ran dry while charging): the Ki goes back, no shot, a clear reason
+            float back = ChargeInvested;
+            Ki = Mathf.Min(MaxKi, Ki + back);
+            ChargeInvested = 0; _charge = ChargeState.None;
+            TechniqueRefused?.Invoke("ki_charge", $"{Tech?.Data.KiCharge.Name ?? "Disparo de Ki Concentrado"}: pouco Ki na palma ({Mathf.FloorToInt(back)}/{ChargeMinKi(cp):0}); o Ki volta à barra.");
+            return;
+        }
+        float k =Mathf.Clamp(ChargeInvested / Mathf.Max(1, cp.KiCost), 0, 1);
         bool full = ChargeInvested >= cp.KiCost - 0.01f;
         int dmg = Mathf.Max(1, Mathf.RoundToInt(cp.Damage * k));
         _charge = ChargeState.None;
@@ -395,11 +411,24 @@ public partial class Player : CharacterBody2D
     /// <inheritdoc />
     public override void _Notification(int what)
     {
-        if (what == NotificationApplicationFocusOut) CancelCharge();
+        // focus lost or the tree paused: a charge (or a press still waiting to become tap or charge) is dropped, so the
+        // unpaused frame never reads the released button as a tap (2026-12-02)
+        if (what == (int)NotificationApplicationFocusOut || what == (int)NotificationPaused) CancelCharge();
     }
 
     /// <summary>Asks for a ki shot (K). It waits in the buffer like a cut or a step.</summary>
     public void RequestKi() { if (!InputLocked && Health > 0 && Lying <= 0) _buffer = (ActionKind.Ki, Tuning.BufferTime); }
+
+    // a tap let go while another action runs: the buffer lasts until that action can be cancelled, so a valid tap is
+    // never lost to a cut's recovery (2026-12-02)
+    private void RequestKiTap()
+    {
+        RequestKi();
+        if (_buffer is { Kind: ActionKind.Ki } b && _act != null) _buffer = (b.Kind, b.Time + Mathf.Max(0, _act.CancelAt - _act.T));
+    }
+
+    // the floor of a charged release: the data's min_ki, or the plain shot's cost of the same version
+    private float ChargeMinKi(TechniqueParams cp) => cp.MinKi > 0 ? cp.MinKi : Tech?.Params("ki_wave")?.KiCost ?? 0;
 
     /// <summary>Asks for a parry (T08c; the Aparo key). It waits in the buffer like a cut; empty hands cannot parry.</summary>
     public void RequestParry()

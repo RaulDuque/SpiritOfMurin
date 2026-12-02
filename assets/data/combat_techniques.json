@@ -13,7 +13,7 @@
     "stagger": "Passo da Lâmina Silenciosa e Disparo Concentrado: segundos de guarda quebrada",
     "ki_reinforce": "Reforço de Ki: segure o modificador (Shift) e aperte o corte. hold: segundos do gesto; ki_cost: gasto único ao completar; charges: golpes corpo a corpo reforçados (cada golpe executado gasta uma, mesmo errando; cada corte do combo conta); bonus: dano extra por golpe reforçado (fração, sem arredondar: a vida dos alvos aceita frações); chance: probabilidade de romper a guarda atingida, uma rolagem por golpe e guarda; stagger: segundos de guarda aberta na ruptura",
     "salto_leve": "T12, o fragmento da Masmorra do Eco (a solução fica em user-docs/relatorios/*-SOLUCAO.md). distance: px percorridos no ar; time: segundos no ar; height: altura do corpo (px; a sombra fica no chão); window: segundos depois de um passo em que o segundo vira o salto; vigor_cost / ki_cost: custo de cada salto. No ar as placas não sentem o pé e a água rasa não atrasa; golpes, lâminas e dardos continuam acertando",
-    "ki_charge": "técnica secreta: segure o botão de Ki. ki_cost é o custo TOTAL da carga completa (já inclui o disparo); hold: segundos segurando antes de a carga começar (um toque mais curto é o disparo comum); drain: Ki por segundo puxado para a palma; damage: dano da carga completa (a parcial dá dano proporcional ao Ki investido, mínimo 1); só a carga completa rompe a guarda (stagger)"
+    "ki_charge": "técnica secreta: segure o botão de Ki. ki_cost é o custo TOTAL da carga completa (já inclui o disparo); hold: segundos segurando antes de a carga começar (um toque mais curto é o disparo comum); drain: Ki por segundo puxado para a palma; damage: dano da carga completa (a parcial dá dano proporcional ao Ki investido, mínimo 1); só a carga completa rompe a guarda (stagger); min_ki: o mínimo de Ki na barra para a carga começar e na palma para o disparo sair (abaixo dele, segurar vira o disparo comum com a recusa \"falta Ki\", e soltar devolve o Ki; 0 = o custo do disparo comum da mesma versão)"
   },
   "unlock_level": 3,
   "ki_wave": {
@@ -48,8 +48,8 @@
   },
   "ki_charge": {
     "name": "Disparo de Ki Concentrado",
-    "full": { "ki_cost": 100, "vigor_cost": 0, "damage": 6, "range": 260, "speed": 420, "stagger": 1.4, "hold": 0.22, "drain": 90 },
-    "weak": { "ki_cost": 100, "vigor_cost": 15, "damage": 3, "range": 150, "speed": 340, "stagger": 0.8, "hold": 0.22, "drain": 70 }
+    "full": { "ki_cost": 100, "vigor_cost": 0, "damage": 6, "range": 260, "speed": 420, "stagger": 1.4, "hold": 0.22, "drain": 90, "min_ki": 30 },
+    "weak": { "ki_cost": 100, "vigor_cost": 15, "damage": 3, "range": 150, "speed": 340, "stagger": 0.8, "hold": 0.22, "drain": 70, "min_ki": 45 }
   },
   "lamina": {
     "name": "Passo da Lâmina Silenciosa",
