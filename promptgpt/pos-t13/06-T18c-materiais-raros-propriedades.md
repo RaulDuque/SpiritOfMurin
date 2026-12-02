@@ -8,6 +8,14 @@ Quero decidir se vale levar um machado condutor para uma expedição: ao selecio
 
 Recalcule os valores derivados a partir das peças ativas. Resolva a ordem de bônus, tetos e arredondamentos em um único lugar. Trocar peças que alteram Vida ou Ki máximos não deve fornecer cura repetível. Explique o efeito de uma peça quebrada conforme a decisão da T18b. A ficha deve permitir distinguir bônus do atributo permanente e identificar a peça que o concedeu.
 
+## Integração com o reforço das ferramentas
+
+Parta da T05b publicada em `62793b8`. Leia o [relatório do reforço de Ki](../../user-docs/relatorios/2026-12-02-t05b-reforco-ki-ferramentas.md). Na comparação da bolsa, use o cálculo que o golpe já usa e considere quanto trabalho resta no alvo e a durabilidade da peça equipada. Mostre golpes, Ki total e desgaste lado a lado para o machado comum e a peça rara proposta.
+
+Use como referência o pinheiro inteiro com Machado de Pedra 60/60. O corte comum leva 6 golpes e gasta 6 de durabilidade. Com reforço, leva 4 golpes, custa 24 Ki e gasta 8 de durabilidade. A regra econômica publicada concentra o reforço nos golpes necessários para poupar uma batida. O salgueiro custa 12 Ki e a relva custa zero nos exemplos do relatório. Essa regra ainda aguarda a opinião do criador. Preserve o comportamento atual e mantenha visível na prancha qual vantagem vem do material raro.
+
+Aplique a propriedade da ferramenta que realmente acertou. Se ela quebrar e a reserva entrar na mão, a reserva começa a contribuir no golpe seguinte. Conserve a prática de Lenhador e Minerador proporcional ao trabalho efetivo, inclusive num veio parcialmente minerado. Ao salvar e continuar, mantenha o vínculo entre a peça, seu desgaste e suas propriedades no formato de save da T18b.
+
 ## Pedido de implementação
 
 Quero que cada material raro tenha identidade (por exemplo, o jade conduz o Ki e o ferro resiste) e vire ferramentas,
@@ -16,9 +24,9 @@ Quero ver a comparação na bolsa, ganhar o bônus ao equipar e perdê-lo ao tro
 jornada.
 
 1. Base e regra de tempo
-Parta da origin/main atualizada (com a T18b pronta: confira no README de tasks). Leia GUIA.md, CLAUDE.md,
+Parta da origin/main atualizada (com a T05b integrada). Leia GUIA.md, CLAUDE.md,
 docs/elementos/PADRAO.md, user-docs/tasks/T18c-materiais-raros-propriedades.md, assets/data/equipamento/LEIA-ME.md,
-design/gdd/plains-progression.md §3.2 e os relatórios da T18b e da T05b (se pronta). Use uma worktree separada e preserve
+design/gdd/plains-progression.md §3.2 e os relatórios da T18b e da T05b. Use uma worktree separada e preserve
 as minhas edições manuais e a arte do protagonista. Não crie nem execute testes, não abra o jogo: só a compilação final
 (dotnet build). Registre o que conferir em user-docs/tasks/testes-pendentes.md.
 
