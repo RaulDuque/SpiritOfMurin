@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T06b · Fontes do jogo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Micro+5&family=Open+Sans:wght@600&family=Press+Start+2P&family=Silkscreen&family=Tiny5&family=VT323&display=block" rel="stylesheet">
+<style>
+:root{--bg:#efe6d2;--paper:#d8c7a0;--ink:#2a2118;--ink2:#5a4a36;--jade:#1d5e57;--card:#f7f1e3;--line:#c8b48a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1d1a15;--paper:#3a3226;--ink:#efe6d2;--ink2:#c8b89a;--jade:#5fc9b8;--card:#28231c;--line:#4a4030}}
+:root[data-theme="dark"]{--bg:#1d1a15;--paper:#3a3226;--ink:#efe6d2;--ink2:#c8b89a;--jade:#5fc9b8;--card:#28231c;--line:#4a4030}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:34px 0 6px;border-bottom:2px solid var(--line);padding-bottom:4px}
+p,li{color:var(--ink2);max-width:85ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.grid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.grid .card{max-width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto}
+.tag{display:inline-block;font-weight:700;font-size:13px;padding:1px 8px;border-radius:10px;background:var(--jade);color:#fff;margin-right:6px}
+.tag.cur{background:var(--ink2)}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;margin-top:6px;max-width:none}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-top:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}th{color:var(--ink2)}
+.scroll{overflow-x:auto}.note{font-size:13px;color:var(--ink2)}
+code{background:var(--paper);padding:0 4px;border-radius:3px;color:var(--ink)}
+.pick{font-family:ui-monospace,Consolas,monospace;background:var(--paper);padding:10px;border-radius:6px;white-space:pre-wrap;color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<h1>T06b · Prancha das fontes</h1>
+<p><b>Escolha do criador (2026-12-02): C · Silkscreen</b>, corpo 8 px e títulos 16 px, números de combate na mesma fonte (8 e 16 px) e vírgula decimal. Já está no jogo: <code>assets/fonts/silkscreen/</code> e <code>plains_hud.json</code> → <code>font</code>.</p>
+<p>Quatro fontes de pixel livres, comparadas com a fonte atual do jogo (a fonte padrão do Godot, Open Sans SemiBold, suavizada). Cada quadro está no <b>tamanho de jogo</b> (640×360) e é ampliado por pixels inteiros: ×2 é a janela de 1280×720 e ×3 é a tela cheia em 1080p. As fontes de pixel aparecem <b>sem suavização</b>, como ficarão no Godot. A fonte atual aparece suavizada, como está hoje.</p>
+
+<h2>1. Licença e acentos (conferidos antes da prancha)</h2>
+<div class="scroll"><table>
+<tr><th></th><th>Fonte</th><th>Licença</th><th>Acentos e sinais</th><th>Tamanho nativo</th><th>Usos na prancha</th><th>O que se vê</th></tr>
+<tr><td><span class="tag cur">Atual</span></td><td>Open Sans SemiBold (padrão do Godot)</td><td>OFL 1.1</td><td>completos</td><td>não é de pixel</td><td>corpo 9, título 12, números 10</td><td>Borrada a 8–9 px na janela. Destoa da arte em pixel.</td></tr>
+<tr><td><span class="tag">A</span></td><td><b>Tiny5</b> (The Tiny5 Project Authors, github.com/Gissio/font_tiny5)</td><td>OFL 1.1 (arquivo OFL.txt do repositório google/fonts)</td><td>á à â ã é ê í ó ô õ ú ç e maiúsculas, 0–9 , . / × — · % + − [ ]: todos presentes</td><td>8 px (maiúscula de 5 px, grade exata)</td><td>corpo 8, título 16, números 8</td><td>Minúsculas de verdade, estreita, cabe muito texto. Acentos legíveis a 8.</td></tr>
+<tr><td><span class="tag">B</span></td><td><b>Micro 5</b> (The Soft Type Project Authors)</td><td>OFL 1.1</td><td>todos presentes</td><td>11 px (maiúscula de 5 px)</td><td>corpo 11, título 22, números 11</td><td>Condensada e alta; os números ficam estreitos. Um pouco “técnica”.</td></tr>
+<tr><td><span class="tag">C</span></td><td><b>Silkscreen</b> (The Silkscreen Project Authors)</td><td>OFL 1.1</td><td>todos presentes</td><td>8 px</td><td>corpo 8, título 16, números 8</td><td>Só maiúsculas (as minúsculas viram versaletes). Larga: textos longos quebram em muitas linhas.</td></tr>
+<tr><td><span class="tag">D</span></td><td><b>VT323</b> (The VT323 Project Authors)</td><td>OFL 1.1</td><td>todos presentes</td><td>≈12 px</td><td>corpo 12, título 24, números 12</td><td>Ar de terminal antigo, alta. Ocupa mais altura por linha.</td></tr>
+<tr><td><span class="tag">+</span></td><td>Press Start 2P (The Press Start 2P Project Authors; nome reservado)</td><td>OFL 1.1</td><td>todos presentes</td><td>8 px, larga</td><td>só como opção para os <b>números de combate</b></td><td>Números grossos e muito visíveis; larga demais para texto corrido.</td></tr>
+</table></div>
+<p class="note">Fora da lista: Pixelify Sans (perde os acentos abaixo de 13 px: “Minério” vira “Minerio”), Bytesized (pequena demais, maiúscula de 4 px) e Jersey 10 (só serve para títulos grandes). Conferência feita na tabela de caracteres de cada arquivo .ttf baixado do repositório oficial google/fonts.</p>
+
+<div class="bar">
+  <label>tamanho da tela <select id="zoom"><option value="2">×2 (janela 1280×720)</option><option value="3" selected>×3 (tela cheia 1080p)</option><option value="1">×1 (pixel do jogo)</option></select></label>
+  <label><input type="checkbox" id="dot"> separador decimal com ponto (1.1)</label>
+  <label><input type="checkbox" id="numfont"> números de combate em Press Start 2P</label>
+</div>
+
+<h2>2. Na tela: barras, aviso e ganho (janela / tela cheia)</h2>
+<p>Vida, Ki e Vigor sobre o campo, “Nível 10” com a barra de XP, o aviso embaixo e o ganho sobre a cabeça.</p>
+<div class="grid" id="ctx-hud"></div>
+
+<h2>3. Ficha (C), com o limite do reino e a XP guardada</h2>
+<div class="grid" id="ctx-sheet"></div>
+
+<h2>4. Livro (B)</h2>
+<div class="grid" id="ctx-book"></div>
+
+<h2>5. Bolsa: o detalhe do item</h2>
+<div class="grid" id="ctx-bag"></div>
+
+<h2>6. Números de combate</h2>
+<p class="note">Os números levam um contorno de 1 pixel para aparecer sobre qualquer chão. Hoje o golpe comum sai em 9 px e o crítico e o dano recebido em 12 px. Na prancha, o comum usa o tamanho de corpo e o crítico e o “-12” recebido usam o tamanho de título de cada fonte. Nas fontes de 8 px o contorno pode tapar os buracos das letras (o “0”, o “6”): veja se continuam legíveis.</p>
+<div class="grid" id="ctx-combat"></div>
+
+<h2>7. Prova dos sinais: acentos, decimais e números estreitos</h2>
+<div class="grid" id="ctx-proof"></div>
+
+<h2>8. Como responder</h2>
+<div class="pick">Fonte ............ atual / A Tiny5 / B Micro 5 / C Silkscreen / D VT323
+Números de combate  a mesma fonte / Press Start 2P
+Separador decimal .. vírgula (1,1) / ponto (1.1)</div>
+</main>
+
+<script>
+"use strict";
+const FONTS=[
+ {key:"cur",label:"Atual · Open Sans (suavizada)",fam:"Open Sans",w:"600 ",aa:true,body:9,title:12,num:10,lh:11},
+ {key:"A",label:"A · Tiny5",fam:"Tiny5",w:"",body:8,title:16,num:8,lh:10},
+ {key:"B",label:"B · Micro 5",fam:"Micro 5",w:"",body:11,title:22,num:11,lh:10},
+ {key:"C",label:"C · Silkscreen",fam:"Silkscreen",w:"",body:8,title:16,num:8,lh:10},
+ {key:"D",label:"D · VT323",fam:"VT323",w:"",body:12,title:24,num:12,lh:12},
+];
+const PS={fam:"Press Start 2P",w:"",aa:false};
+const K={ink:"#2a2118",ink2:"#5a4a36",paper:"#d8c7a0",edge:"#c8b48a",seal:"#a8382a",jade:"#1d5e57",cream:"#ece5d0",grass:"#4f7a3e",grass2:"#5f8a48"};
+const dec=s=>document.getElementById('dot').checked?s.replace(/(\d),(\d)/g,"$1.$2"):s;
+// draws text at the game's pixel size; pixel fonts are thresholded (no smoothing), as Godot draws them with antialiasing off
+function T(ctx,text,x,y,f,size,color,opt={}){
+  text=dec(text);const fam=opt.font||f;const aa=fam.aa;
+  const tmp=document.createElement('canvas');const k0=tmp.getContext('2d');k0.font=`${fam.w}${size}px "${fam.fam}"`;
+  const w=Math.ceil(k0.measureText(text).width)+4,h=Math.ceil(size*1.6)+4;tmp.width=w;tmp.height=h;const k=tmp.getContext('2d');
+  // the glyphs are drawn in black and coloured afterwards: the browser thickens light text, Godot does not
+  k.font=`${fam.w}${size}px "${fam.fam}"`;k.textBaseline="alphabetic";k.fillStyle="#000";k.fillText(text,2,Math.round(size*1.15)+2);
+  if(!aa){const d=k.getImageData(0,0,w,h);for(let i=3;i<d.data.length;i+=4)d.data[i]=d.data[i]>=110?255:0;k.putImageData(d,0,0)}
+  k.globalCompositeOperation='source-in';k.fillStyle=color;k.fillRect(0,0,w,h);k.globalCompositeOperation='source-over';
+  const dx=Math.round(x)-2,dy=Math.round(y)-Math.round(size*1.15)-2;
+  if(opt.outline){const o=document.createElement('canvas');o.width=w;o.height=h;const ok=o.getContext('2d');ok.drawImage(tmp,0,0);ok.globalCompositeOperation='source-in';ok.fillStyle=opt.outline;ok.fillRect(0,0,w,h);
+    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])ctx.drawImage(o,dx+a,dy+b)}
+  if(opt.shadow){const o=document.createElement('canvas');o.width=w;o.height=h;const ok=o.getContext('2d');ok.drawImage(tmp,0,0);ok.globalCompositeOperation='source-in';ok.fillStyle=opt.shadow;ok.fillRect(0,0,w,h);ctx.drawImage(o,dx+1,dy+1)}
+  ctx.drawImage(tmp,dx,dy);return k0.measureText(text).width;
+}
+function width(text,f,size){const c=document.createElement('canvas').getContext('2d');c.font=`${f.w}${size}px "${f.fam}"`;return c.measureText(dec(text)).width}
+function wrap(text,f,size,maxW){const out=[];for(const para of text.split("\n")){let line="";for(const w of para.split(" ")){const t=line?line+" "+w:w;if(width(t,f,size)>maxW&&line){out.push(line);line=w}else line=t}out.push(line)}return out}
+function paper(ctx,W,H){ctx.fillStyle=K.paper;ctx.fillRect(0,0,W,H);ctx.fillStyle=K.edge;ctx.fillRect(0,0,W,3);ctx.fillRect(0,H-3,W,3);ctx.fillRect(0,0,3,H);ctx.fillRect(W-3,0,3,H)}
+function bar(ctx,x,y,w,h,frac,c){ctx.fillStyle="#1a1712";ctx.fillRect(x,y,w,h);ctx.fillStyle=c;ctx.fillRect(x+1,y+1,Math.round((w-2)*frac),h-2)}
+
+const CTX={
+ hud:{W:300,H:150,draw(ctx,f){
+   ctx.fillStyle=K.grass;ctx.fillRect(0,0,300,150);for(let i=0;i<90;i++){ctx.fillStyle=K.grass2;ctx.fillRect((i*53)%300,(i*29)%150,3,1)}
+   const b=f.body,lh=f.lh;let y=6;ctx.fillStyle="rgba(20,18,14,.72)";ctx.fillRect(3,3,150,4*Math.max(9,lh)+lh+8);
+   for(const[lab,fr,c]of[["Vida 18/24",.75,"#c8402e"],["Ki 65/100",.65,"#3a8ad0"],["Vigor 40/60",.66,"#d8b040"]]){bar(ctx,6,y,70,6,fr,c);T(ctx,lab,80,y+6,f,b,K.cream);y+=Math.max(9,lh)}
+   T(ctx,"Nível 10",6,y+8,f,b,"#e6c86a");bar(ctx,6+width("Nível 10",f,b)+5,y+2,60,4,1,"#e6c86a");T(ctx,"Limite do corpo",6,y+8+lh,f,b,"#ffb0a0");
+   // the player and the gain over the head
+   ctx.fillStyle="#2a2118";ctx.fillRect(196,74,10,14);ctx.fillStyle="#f5eedc";ctx.fillRect(197,75,8,8);
+   {const gw=width("+3 Minério de Ferro",f,b);ctx.fillStyle="rgba(20,18,14,.72)";ctx.fillRect(Math.round(201-gw/2)-3,68-lh-1,Math.ceil(gw)+6,lh+4);T(ctx,"+3 Minério de Ferro",201-gw/2,68,f,b,K.cream);}
+   // toast
+   const msg="Poção bebida: +5 de Vida. O veneno passou.";const tw=Math.min(280,width(msg,f,b)+14);ctx.fillStyle="rgba(20,18,14,.82)";ctx.fillRect(150-tw/2,150-lh-12,tw,lh+8);T(ctx,msg,150-tw/2+7,150-10,f,b,K.cream);
+ }},
+ sheet:{W:330,H:200,draw(ctx,f){paper(ctx,330,200);const b=f.body,lh=f.lh;
+   T(ctx,"Ficha — Nível 10 · Reunião de Ki",10,8+f.title,f,f.title,K.ink);let y=12+f.title+lh;
+   T(ctx,"Limite do corpo",330-10-width("Limite do corpo",f,b),y-lh+2,f,b,K.seal);
+   const lines=[["Reino: Reunião de Ki · Limite: nível 10",K.ink],["  O Ki se junta no dantian, ainda disperso.",K.ink2],["  Corpo no limite: a XP fica guardada (140/200) e entra na ruptura, até 1 nível.",K.seal],["  Pista: a pedra gasta junto à esteira de meditação.",K.ink2],["  Compreensões: [x] Água · [ ] Vento · [ ] Eco",K.jade],["",K.ink],["Força 6 · Agilidade 4 · Inteligência 3 · Vigor 5",K.ink],["Recuperação: 1,1 de Vida por segundo (Vigor ×1,25)",K.ink2],["Ki 65/100 · XP 140/200",K.ink]];
+   for(const[l,c]of lines){for(const w of wrap(l,f,b,310)){T(ctx,w,10,y,f,b,c);y+=lh}}
+ }},
+ book:{W:330,H:150,draw(ctx,f){paper(ctx,330,150);const b=f.body,lh=f.lh;T(ctx,"Livro — Ervas da Planície",10,8+f.title,f,f.title,K.ink);let y=12+f.title+lh;
+   const txt="Raiz Amarga: cresce onde o javali fuça. Alivia na hora (+1 Vida) e o amargor neutraliza o veneno da víbora.\nGrama Sangue-de-Coelho: fecha feridas aos poucos (4 de Vida em 6 s).\nPoção, Minério, ação, coração, pão: ã õ ç é ê í ó ú â.";
+   for(const w of wrap(txt,f,b,310)){T(ctx,w,10,y,f,b,K.ink);y+=lh}}},
+ bag:{W:330,H:96,draw(ctx,f){paper(ctx,330,96);const b=f.body,lh=f.lh;ctx.fillStyle=K.ink2;ctx.fillRect(10,6,310,1);
+   T(ctx,"Raiz Amarga  ×2",10,10+lh,f,b+(f.key==="cur"?1:0),K.ink);let y=12+lh*2;
+   for(const w of wrap("Cresce onde o javali fuça. Dois efeitos: alivia na hora (+Vida) e o amargor neutraliza o veneno da víbora.",f,b,190)){T(ctx,w,10,y,f,b,K.ink2);y+=lh}
+   T(ctx,"No atalho 1",214,10+lh*2,f,b,K.jade);T(ctx,"Poção de Vida ×1 · Minério ×4",214,10+lh*3,f,b,K.ink2);
+   ctx.fillStyle=K.jade;ctx.fillRect(214,96-lh-14,70,lh+6);T(ctx,"Usar [E]",249-width("Usar [E]",f,b)/2,96-12,f,b,K.paper)}},
+ combat:{W:300,H:90,draw(ctx,f){ctx.fillStyle=K.grass;ctx.fillRect(0,0,300,90);for(let i=0;i<60;i++){ctx.fillStyle=K.grass2;ctx.fillRect((i*47)%300,(i*31)%90,3,1)}
+   const nf=document.getElementById('numfont').checked?PS:f;const n=document.getElementById('numfont').checked?8:f.num;
+   const items=[["-12","#ff6a5a",20,30],["+5","#7fe08a",80,22],["1,1","#ece5d0",130,40],["-3,5","#ffb04a",180,26],["CRÍTICO -24","#ffe08a",20,70],["Ki 65/100","#a6d8ff",170,72]];
+   const big=document.getElementById('numfont').checked?16:f.title;
+   for(const[t,c,x,y]of items)T(ctx,t,x,y,f,t.startsWith("CR")||t==="-12"?big:n,c,{outline:"#1a1712",font:nf});}},
+ proof:{W:330,H:120,draw(ctx,f){paper(ctx,330,120);const b=f.body,lh=f.lh;let y=6+lh;
+   for(const l of["Poção · Minério · Nível 10 · Ki 65/100 · 1,1","ÁÀÂÃ ÉÊ Í ÓÔÕ Ú Ç · áàâã éê í óôõ ú ç","0123456789 · 1,1 · 0,5 · 12,25 · 100% · ×3 · 1/4","1111 · 1,1 vs 1.1 · 11:11 · -1 · +1","iiil lll 111 · Vigor 40/60 · XP 140/200"]){T(ctx,l,10,y,f,b,K.ink);y+=lh+2}
+   // light on dark (contrast) at the minimum size
+   ctx.fillStyle="#1a1712";ctx.fillRect(10,y,310,lh+6);T(ctx,"Ki 65/100 · Nível 10 · Poção ×2 · 1,1",14,y+lh+1,f,b,K.cream)}},
+};
+function render(){
+  const z=+document.getElementById('zoom').value;
+  for(const name of Object.keys(CTX)){const holder=document.getElementById('ctx-'+name);holder.innerHTML="";
+    for(const f of FONTS){const c=CTX[name];const card=document.createElement('div');card.className='card';
+      card.innerHTML=`<span class="tag ${f.key==='cur'?'cur':''}">${f.label}</span><span class="note">corpo ${f.body} px · título ${f.title} px</span>`;
+      const cv=document.createElement('canvas');cv.width=c.W;cv.height=c.H;cv.style.width=(c.W*z)+"px";const ctx=cv.getContext('2d');c.draw(ctx,f);card.appendChild(cv);holder.appendChild(card)}}
+}
+(async()=>{
+  const loads=[];for(const f of [...FONTS,PS])for(const s of [8,9,10,11,12,16,22,24])loads.push(document.fonts.load(`${f.w}${s}px "${f.fam}"`,"Poção Minério"));
+  try{await Promise.all(loads)}catch(e){}
+  render();
+  for(const id of ["zoom","dot","numfont"])document.getElementById(id).addEventListener('change',render);
+})();
+</script>
+</body>
+</html>
