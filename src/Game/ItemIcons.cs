@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 namespace SpiritOfMurin.Game;
@@ -6,7 +7,8 @@ namespace SpiritOfMurin.Game;
 /// The items' pictures, drawn in code as pixel art (the HTML prototype's drawItemIcon style), centred on a
 /// point and scaled by whole pixels. Each item has its own silhouette so it can be recognised in the bag:
 /// the knife, the herb, the meat, the hide, the flint, the branch, the coins and the prologue's items.
-/// Unknown ids get a plain bundle.
+/// Unknown ids get a plain bundle. T06b: the items that were confused in the bag (and the ores that had no picture) are
+/// drawn from pixel grids at the end of this file, chosen by the creator on the icon board.
 /// </summary>
 public static class ItemIcons
 {
@@ -17,25 +19,14 @@ public static class ItemIcons
     {
         void R(float x, float y, float w, float h, string col) => ci.DrawRect(new Rect2(c.X + x * s, c.Y + y * s, w * s, h * s), new Color(col));
         void O(float x, float y, float w, float h) => ci.DrawRect(new Rect2(c.X + (x - 1) * s, c.Y + (y - 1) * s, (w + 2) * s, (h + 2) * s), Ink);
+        if (DrawGrid(ci, id, c, s)) return; // T06b: the drawings chosen on the icon board (pixel grids, below)
         string key = id.StartsWith("grama_sangue") ? "grama" : id;
         switch (key)
         {
-            case "silex": // a sharp grey flake
-                O(-5, -3, 10, 6); R(-5, -1, 10, 3, "#8c8a80"); R(-3, -3, 7, 2, "#b4b2a8"); R(-4, 2, 6, 1, "#6a685f"); R(2, -2, 2, 1, "#dedcd2"); break;
             case "galho_rijo": // a forked brown branch
                 O(-6, 0, 12, 2); R(-6, 0, 12, 2, "#7a5a3a"); R(-6, 0, 12, 1, "#9a7a52"); R(2, -3, 2, 3, "#7a5a3a"); R(3, -4, 1, 1, "#5f8f4a"); R(-3, 2, 1, 2, "#6a4a2c"); break;
             case "faca_pedra": // flint blade bound to a wooden grip
                 O(-6, -1, 12, 3); R(-1, -1, 7, 3, "#9a988e"); R(0, -1, 6, 1, "#d6d4ca"); R(-6, -1, 5, 3, "#7a5a3a"); R(-2, -2, 1, 5, "#c8b48a"); R(-4, -2, 1, 5, "#c8b48a"); break;
-            case "grama": // red-tipped blades of grass
-                {
-                    string tip = id.EndsWith("q3") ? "#ff6a5a" : id.EndsWith("q2") ? "#d8463a" : id.EndsWith("q0") ? "#8a4a3a" : "#c0382e";
-                    O(-4, -5, 8, 11); R(-1, -3, 1, 9, "#4f8a3a"); R(1, -4, 1, 10, "#5f9a44"); R(-3, -1, 1, 7, "#4f8a3a"); R(3, -2, 1, 8, "#5f9a44");
-                    R(-1, -5, 1, 2, tip); R(1, -6, 1, 2, tip); R(-3, -3, 1, 2, tip); R(3, -4, 1, 2, tip);
-                    if (id.EndsWith("q0")) R(-4, 3, 8, 2, "#6a7a3a");
-                    break;
-                }
-            case "raiz_amarga":
-                O(-4, -4, 8, 9); R(-1, -4, 3, 3, "#5f8f4a"); R(-2, -1, 4, 3, "#a87a4a"); R(-1, 2, 2, 2, "#8a6a3a"); R(1, 3, 2, 2, "#8a6a3a"); R(-3, 0, 1, 2, "#8a6a3a"); break;
             case "pata_serrilhada": case "lamina_jade": // T08c: the serrated leg — green knee, pale toothed blade (jade for the mantis's)
                 {
                     bool jade = id == "lamina_jade";
@@ -195,21 +186,6 @@ public static class ItemIcons
             case "moedas": // a stack of coins
                 O(-5, -3, 10, 8); R(-5, 1, 10, 3, "#c9a14a"); R(-5, 1, 10, 1, "#f0d27a"); R(-4, -2, 8, 3, "#d4ae58"); R(-4, -2, 8, 1, "#f5dc8a"); R(-1, -3, 2, 1, "#fff2c0"); R(-5, 4, 10, 1, "#8a6a2a"); break;
             // pedido 14, Entrega 5: tools and the materials of trees, rocks and bamboo
-            case "machado_pedra": case "machado_lapidado": // a handle with a stone wedge
-                {
-                    string head = id == "machado_lapidado" ? "#b8b6ac" : "#8c8a80";
-                    O(-6, -1, 12, 2); R(-6, -1, 12, 2, "#7a5a3a"); R(-6, 0, 12, 1, "#5a3e28");
-                    O(2, -5, 5, 7); R(2, -5, 5, 7, head); R(6, -5, 1, 7, "#dedcd2"); R(1, -2, 2, 3, "#c8b48a");
-                    if (id == "machado_lapidado") R(3, -4, 1, 1, "#ffffff");
-                    break;
-                }
-            case "picareta_pedra": case "picareta_lapidada": // a handle with a pointed head across it
-                {
-                    string head = id == "picareta_lapidada" ? "#b8b6ac" : "#8c8a80", handle = id == "picareta_lapidada" ? "#7fae5d" : "#7a5a3a";
-                    O(-1, -3, 2, 10); R(-1, -3, 2, 10, handle);
-                    O(-6, -5, 12, 2); R(-6, -5, 12, 2, head); R(-6, -4, 2, 2, head); R(4, -4, 2, 2, head); R(-6, -5, 1, 1, "#dedcd2"); R(5, -5, 1, 1, "#dedcd2");
-                    break;
-                }
             case "pa_velha": case "pa_lapidada": // T10: the shovel (its drawing in src/Elements/Tools/PaArt.cs)
                 Elements.PaArt.Icon(ci, id, c, s); break;
             // T11 — the torch and the caves' materials
@@ -227,14 +203,8 @@ public static class ItemIcons
                 O(-6, -3, 12, 6); R(-6, -3, 12, 6, "#7a5a3a"); R(-6, -3, 12, 1, "#9a7a52"); R(3, -3, 3, 6, "#c9a26a"); R(4, -1, 1, 2, "#8a6a3e"); break;
             case "resina": // an amber drop
                 O(-3, -4, 6, 8); R(-2, -4, 4, 2, "#e8a13a"); R(-3, -2, 6, 4, "#d4862a"); R(-2, 2, 4, 2, "#a8641a"); R(-1, -3, 1, 2, "#ffe08a"); break;
-            case "pedra_bruta": // a rough grey chunk
-                O(-5, -4, 10, 8); R(-5, -2, 10, 6, "#8a877a"); R(-3, -4, 6, 2, "#a3a091"); R(-5, 2, 10, 2, "#5d5b51"); R(2, -1, 2, 1, "#3b3a34"); break;
-            case "pepita_ouro": // T12: a gold nugget from a dungeon's chest
-                O(-4, -3, 8, 7); R(-4, -2, 8, 5, "#c9a03a"); R(-3, -3, 5, 2, "#e8c25a"); R(1, 0, 3, 3, "#9a7426"); R(-2, -2, 1, 1, "#fff3c4"); break;
             case "quartzo": // a pale crystal
                 O(-3, -6, 6, 11); R(-2, -6, 4, 2, "#f4fbff"); R(-3, -4, 6, 7, "#cfe6ee"); R(1, -4, 2, 7, "#9fc4d2"); R(-2, 3, 4, 2, "#8a877a"); R(-1, -3, 1, 3, "#ffffff"); break;
-            case "minerio_ferro": // a heavy dark lump with rust stains (/create rocha, pedido 14)
-                O(-5, -4, 10, 8); R(-5, -2, 10, 6, "#4a4642"); R(-3, -4, 6, 2, "#5e5852"); R(-2, -1, 3, 2, "#b5562a"); R(2, 1, 2, 2, "#8a4a2a"); R(-4, 2, 2, 1, "#c0642e"); break;
             case "vara_bambu": // a straight green rod with its rings
                 O(-7, -1, 14, 2); R(-7, -1, 14, 2, "#5f8f4a"); R(-7, -1, 14, 1, "#7fae5d"); R(-3, -1, 1, 2, "#3b6332"); R(2, -1, 1, 2, "#3b6332"); R(6, -1, 1, 2, "#d8d29a"); break;
             case "casca_salgueiro": // a curled strip of grey bark
@@ -279,5 +249,117 @@ public static class ItemIcons
             case "pingente": R(0, -7, 1, 3, "#c79e4e"); R(-3, -4, 6, 1, "#5fc9a0"); R(-4, -3, 1, 6, "#5fc9a0"); R(3, -3, 1, 6, "#3fa880"); R(-3, 3, 6, 1, "#3fa880"); R(-1, 4, 2, 4, "#8f2d2d"); break;
             default: O(-4, -4, 8, 8); R(-4, -4, 8, 8, "#a89878"); R(-4, -1, 8, 1, "#5a3a24"); break;
         }
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // T06b — the drawings chosen on the icon board (user-docs/relatorios/2026-12-02-t06b-prancha-icones.html).
+    // Each one is a grid of characters: '.' is empty, every other character is a colour of its palette. The ink outline
+    // is added around every filled pixel (the 8 neighbours), except the "glow" characters (sparkles without an outline).
+    // To change a drawing, edit its rows or its palette here; the board shows the same grids.
+    // ---------------------------------------------------------------------------------------------------------------
+
+    private sealed record Grid(string[] Rows, Dictionary<char, string> Pal, string Glow = "");
+    private readonly record struct Run(int X, int Y, int W, Color C);
+    private static readonly Dictionary<string, Run[]> _runs = new();
+
+    private static Dictionary<char, string> Pal(params (char k, string c)[] p) { var d = new Dictionary<char, string>(); foreach (var (k, c) in p) d[k] = c; return d; }
+
+    private static readonly Dictionary<char, string> Flint = Pal(('a', "#e8eaee"), ('b', "#7b8290"), ('c', "#555b68"), ('d', "#3a3f4a"));
+    private static readonly Dictionary<char, string> Stone = Pal(('a', "#b4b0a0"), ('b', "#8a877a"), ('c', "#5d5b51"), ('k', "#3b3a34"));
+    private static readonly Dictionary<char, string> IronOre = Pal(('k', "#4a4642"), ('g', "#2f2c29"), ('r', "#d0703a"), ('R', "#8a4a2a"), ('h', "#6a645e"));
+    private static readonly Dictionary<char, string> Gold = Pal(('a', "#f8e08a"), ('b', "#e0b040"), ('c', "#9a7426"), ('W', "#fffbe0"), ('z', "#fff6b0"));
+    private static readonly Dictionary<char, string> Root = Pal(('l', "#5f8f4a"), ('b', "#a87a4a"), ('B', "#6e4a2a"), ('E', "#e8d040"), ('W', "#fff6a8"));
+    private static Dictionary<char, string> Herb(string tip, string blade = "#5f9a44", string dark = "#3f7a30") => Pal(('g', blade), ('G', dark), ('r', tip), ('t', "#c8b48a"));
+    private static Dictionary<char, string> Tool(bool lap) => Pal(('a', "#e8e6dc"), ('b', lap ? "#b8b6ac" : "#8c8a80"), ('h', lap ? "#7fae5d" : "#7a5a3a"), ('H', lap ? "#5a8a40" : "#5a3e28"), ('t', "#c8b48a"));
+
+    private static readonly string[] HerbRows = { "rr..rr..rr", "gg..gg..gg", "gG..gG..gG", ".gG.gG.gG.", ".gG.gG.gG.", "..gggggg..", "...tttt...", "...gGGg...", "..gG..Gg.." };
+    private static readonly string[] AxeRows = { "..abb.....", ".abbbbtt..", "abbbbbhh..", "abbbbbhh..", "abbbbbhh..", ".abbbbtt..", "..abb.hh..", "......hh..", "......hh..", "......hh..", "......hH..", "......HH.." };
+    private static readonly string[] PickRows = { "...bbbbbbbb...", ".abbbbttbbbba.", "abb...hh...bba", "ab....hh....ba", "a.....hh.....a", "......hh......", "......hh......", "......hh......", "......hh......", "......hH......", "......HH......" };
+
+    private static readonly Dictionary<string, Grid> Grids = new()
+    {
+        // Sílex: a sharp bluish flake (proposal A)
+        ["silex"] = new(new[] { "..........a", ".........ab", "........abb", ".......abcb", "......abbcb", ".....abcbbb", "....abbcbbc", "...abcbbbcc", "..abbbcbbcc", ".abcbbbbccc", "abbbbbbcccc", "ddddddddddd" }, Flint),
+        // Pedra Bruta: a rounded block with a crack (A)
+        ["pedra_bruta"] = new(new[] { "...aaaaaa....", "..abbbbbbaa..", ".abbbbbbbbba.", "abbbbbkbbbbba", "bbbbbbbkbbbbb", "bbbbbbkbbbbbc", "bbbbbbbkbbbcc", "cbbbbbbbbbccc", ".ccbbbbbbccc.", "...ccccccc..." }, Stone),
+        // Minério de Ferro: a dark rock with rust crystals coming out of it (A)
+        ["minerio_ferro"] = new(new[] { "...r.......r..", "..rR...r..rR..", "..rRr.rRr.rR..", ".hkRkhkRkkRkh.", "hkkkkkkkkkkkkk", "kkgkkkkkkkgkkk", "kkkkkrRkkkkkkk", "kkkkkkRkkkkkkg", ".kkkkkkkkkkkg.", "..gggggggggg.." }, IronOre),
+        // Pepita de Ouro: small, with a sparkle (A)
+        ["pepita_ouro"] = new(new[] { ".......z...", "......zWz..", ".......z...", "...aaa.....", "..abbba....", ".aWbbbbc...", ".abbbbbcc..", "..bbbbccc..", "...cccc...." }, Gold, "z"),
+        // Grama Sangue-de-Coelho: a tied bunch; the tips' red tells the quality (A)
+        ["grama_sangue_q0"] = new(HerbRows, Herb("#8a4a3a", "#6a7a3a", "#4e5a2a")),
+        ["grama_sangue_q1"] = new(HerbRows, Herb("#c0382e")),
+        ["grama_sangue_q2"] = new(HerbRows, Herb("#d8463a")),
+        ["grama_sangue_q3"] = new(HerbRows, Herb("#ff6a5a")),
+        // Raiz Amarga (the antidote): a root lying down with the bitter yellow core showing (B)
+        ["raiz_amarga"] = new(new[] { "..ll........", ".l..l.......", "....b.......", "..bbbbbbbb..", ".bbBbbbbbbEE", "bbbbbbBbbEWE", ".bbbbbbbbbEE", "..bbbbbbbb..", "..b..b.b....", ".b...b..b..." }, Root),
+        // Machado: the handle standing, a wide blade on one side only (A)
+        ["machado_pedra"] = new(AxeRows, Tool(false)),
+        ["machado_lapidado"] = new(AxeRows, Tool(true)),
+        // Picareta: the handle standing, the head an arch with two points (A)
+        ["picareta_pedra"] = new(PickRows, Tool(false)),
+        ["picareta_lapidada"] = new(PickRows, Tool(true)),
+        // the ores that had no drawing: each its own silhouette (B)
+        ["minerio_cobre"] = new(new[] { "..hhhhhhhh...", ".hoooooooohh.", "hoopPoooooooo", "oooppoooopooO", "oooooooooppOO", "OoooooOooooOO", ".OOOOOOOOOOO." }, Pal(('o', "#c87a3a"), ('O', "#8a4a22"), ('p', "#5fb08a"), ('P', "#3a8a6a"), ('h', "#e8a060"))),
+        ["minerio_estanho"] = new(new[] { "..hhhh..", ".hssssS.", ".sddddS.", ".ssssSS.", ".SSSSSS.", ".hssssS.", ".ssssSS.", ".ssssSS.", ".SSSSSS.", ".hssssS.", ".ssssSS.", "..SSSS.." }, Pal(('s', "#c8ccd0"), ('S', "#8a9096"), ('h', "#eef0f2"), ('d', "#3a3e44"))),
+        ["carvao"] = new(new[] { "....hhh.....", "...hcccC....", "...ccwcC....", ".hhcccCChhh.", "hcccCCChcccC", "ccwcCChccwcC", "cccCC.cccCCC", ".CCC...CCCC." }, Pal(('c', "#2a2826"), ('C', "#151414"), ('h', "#6a6a74"), ('w', "#b0b8c8"))),
+        ["minerio_prata"] = new(new[] { "...hhhh...", ".hhsssS...", "hssS......", "hsS.......", "ssS.......", "ssS.......", "sssS......", ".ssSS.....", "..SSSSS...", "....SS...." }, Pal(('s', "#c8d4e8"), ('S', "#8a96ae"), ('h', "#f4f8ff"))),
+        ["minerio_ouro"] = new(new[] { "..aa..aa..aa..", ".abbaabbaabba.", ".bbbbbbbbbbbb.", "kkbbkkkkbbkkkk", "kkkkkkkkkkkkkk", "kkkkbbkkkkkkkg", ".kkkkkkkkkkgg.", "..gggggggggg.." }, Pal(('a', "#fff0a0"), ('b', "#e0b040"), ('k', "#5a5246"), ('g', "#3a342c"))),
+        ["jade_bruta"] = new(new[] { "...hhhhh...", ".hhjjjjjj..", "hwjjjjjjjj.", "hjjjjjjjjjJ", "jjjjjjjjjJJ", "jjjjjjjjJJJ", ".jjjjjjJJJ.", "..JJJJJJJ.." }, Pal(('j', "#3fae7e"), ('J', "#1f6e4c"), ('h', "#a6f2c8"), ('w', "#ffffff"))),
+        ["obsidiana"] = new(new[] { ".....p..", "....pw..", "...poo..", "...poO..", "..pooO..", "..poOO..", ".pooOO..", ".poOOO..", "pooOOO..", "ooOOOO..", ".OOO...." }, Pal(('o', "#2a2430"), ('O', "#141018"), ('p', "#8a6ab8"), ('w', "#e0d0ff"))),
+        ["minerio_mithril"] = new(new[] { ".........ww", "........wmM", ".......wmmM", "......wmmM.", ".....wmmM..", "....wmmM...", "...wmmM....", "..wmmM.....", ".mmMM......", "mM........." }, Pal(('m', "#c8e4f2"), ('M', "#7aa8c2"), ('w', "#ffffff"))),
+        ["fragmento_espiritual"] = new(new[] { "z.....z", "...w...", "..wfF..", ".wffFF.", "..fFF..", "...F...", "z.....z" }, Pal(('f', "#6fd8e8"), ('F', "#2a9ab0"), ('w', "#e0ffff"), ('z', "#a8f4ff")), "z"),
+        ["pedra_espiritual"] = new(new[] { "...ssss...", ".sssssssS.", "ssscccsssS", "sscwwccssS", "sscwccssSS", "ssscccsSSS", ".ssssSSSS.", "...SSSS..." }, Pal(('s', "#4a5a60"), ('S', "#2c383c"), ('c', "#8ff7e4"), ('w', "#ffffff"))),
+        ["minerio_carmesim"] = new(new[] { "..h..h..h....", ".hrhhrhhrh...", "hrrrrrrrrrrh.", "rrvrrrvrrrrrr", "rvvvrvvvrrrrR", "rrvrrrvrrrrRR", "rrrrrrrrrRRRR", ".RRRRRRRRRRR." }, Pal(('r', "#6a2026"), ('R', "#3a1216"), ('v', "#e2463a"), ('h', "#9a3a3a"))),
+        // Penas de Jade (had no drawing): one wide jade feather (B)
+        ["penas_jade"] = new(new[] { "......jj", ".....jjJ", "....jwjJ", "...jwjJ.", "..jwjJ..", ".jwjJ...", ".wjJ....", "w......." }, Pal(('j', "#3fae7e"), ('J', "#1f6e4c"), ('w', "#e6f4e4"))),
+    };
+
+    /// <summary>True when <paramref name="id"/> has a grid drawing (it was drawn).</summary>
+    public static bool HasGrid(string id) => Grids.ContainsKey(id);
+
+    /// <summary>Draws the grid of <paramref name="id"/> centred at <paramref name="c"/> (false: the id has no grid).</summary>
+    private static bool DrawGrid(CanvasItem ci, string id, Vector2 c, float s)
+    {
+        if (!Grids.TryGetValue(id, out var g)) return false;
+        if (!_runs.TryGetValue(id, out var runs)) _runs[id] = runs = Build(g);
+        foreach (var r in runs) ci.DrawRect(new Rect2(c.X + r.X * s, c.Y + r.Y * s, r.W * s, s), r.C);
+        return true;
+    }
+
+    /// <summary>Turns a grid into horizontal runs of one colour (the outline first, then the colours), centred on (0, 0).</summary>
+    private static Run[] Build(Grid g)
+    {
+        int h = g.Rows.Length, w = 0;
+        foreach (var row in g.Rows) w = Mathf.Max(w, row.Length);
+        int ox = -w / 2, oy = -h / 2;
+        char At(int x, int y) => y < 0 || y >= h || x < 0 || x >= g.Rows[y].Length ? '.' : g.Rows[y][x];
+        bool Solid(int x, int y) { char ch = At(x, y); return ch != '.' && !g.Glow.Contains(ch); }
+        var cells = new Dictionary<(int, int), Color>();
+        for (int y = -1; y <= h; y++)
+            for (int x = -1; x <= w; x++)
+            {
+                if (At(x, y) != '.') continue;
+                bool near = false;
+                for (int dy = -1; dy <= 1 && !near; dy++) for (int dx = -1; dx <= 1; dx++) if (Solid(x + dx, y + dy)) { near = true; break; }
+                if (near) cells[(x, y)] = Ink;
+            }
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < g.Rows[y].Length; x++)
+            {
+                char ch = g.Rows[y][x];
+                if (ch != '.') cells[(x, y)] = new Color(g.Pal.TryGetValue(ch, out var col) ? col : "#ff00ff");
+            }
+        var runs = new List<Run>();
+        for (int y = -1; y <= h; y++)
+            for (int x = -1; x <= w; x++)
+            {
+                if (!cells.TryGetValue((x, y), out var col)) continue;
+                if (cells.TryGetValue((x - 1, y), out var prev) && prev == col) continue; // inside a run already
+                int len = 1;
+                while (cells.TryGetValue((x + len, y), out var nx) && nx == col) len++;
+                runs.Add(new Run(ox + x, oy + y, len, col));
+            }
+        return runs.ToArray();
     }
 }

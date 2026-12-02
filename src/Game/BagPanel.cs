@@ -205,18 +205,25 @@ public partial class BagPanel : Control
             if (!row.Enabled) DrawRect(r.Grow(-2), new Color(MapView.Paper, 0.45f));
             DrawString(font, new Vector2(r.Position.X + 3, r.Position.Y + 10), "+", HorizontalAlignment.Left, -1, UiFont.Px(10), row.Enabled ? Jade : Off);
         }
+        // T06b: the marks sit on the slot's edges and corners (the creator's choice on the icon board), so the middle,
+        // where the drawing tells the item, stays free: the count on an ink tag at the bottom right, the shortcut on a
+        // jade tag at the top right, the jade corner for what is in the hand, and an inner jade frame for the focus.
+        if (sel) DrawRect(r.Grow(-2), Jade, false, 1);
+        int px = UiFont.Px(8);
         if (row.Count > 1)
         {
             string n = row.Count.ToString();
-            float w = font.GetStringSize(n, HorizontalAlignment.Left, -1, UiFont.Px(9)).X;
-            DrawString(font, new Vector2(r.End.X - w - 3, r.End.Y - 3) + Vector2.One, n, HorizontalAlignment.Left, -1, UiFont.Px(9), SlotHi);
-            DrawString(font, new Vector2(r.End.X - w - 3, r.End.Y - 3), n, HorizontalAlignment.Left, -1, UiFont.Px(9), Ink);
+            float w = Mathf.Ceil(font.GetStringSize(n, HorizontalAlignment.Left, -1, px).X);
+            DrawRect(new Rect2(r.End.X - w - 4, r.End.Y - 9, w + 4, 9), Ink);
+            DrawString(font, new Vector2(r.End.X - w - 2, r.End.Y - 2), n, HorizontalAlignment.Left, -1, px, MapView.Paper);
         }
-        if (row.Slot.Length > 0) DrawString(font, new Vector2(r.End.X - 8, r.Position.Y + 10), row.Slot, HorizontalAlignment.Left, -1, UiFont.Px(8), Jade);
-        if (row.Equipped)
+        if (row.Slot.Length > 0)
         {
-            DrawRect(new Rect2(r.Position + Vector2.One * 2, new Vector2(10, 10)), Jade);
-            DrawString(font, new Vector2(r.Position.X + 4, r.Position.Y + 11), "✓", HorizontalAlignment.Left, -1, UiFont.Px(8), MapView.Paper);
+            float w = Mathf.Ceil(font.GetStringSize(row.Slot, HorizontalAlignment.Left, -1, px).X);
+            DrawRect(new Rect2(r.End.X - w - 3, r.Position.Y, w + 3, 9), Jade);
+            DrawString(font, new Vector2(r.End.X - w - 1, r.Position.Y + 7), row.Slot, HorizontalAlignment.Left, -1, px, Colors.White);
         }
+        if (row.Equipped)
+            for (int k = 0; k < 7; k++) DrawRect(new Rect2(r.Position.X, r.Position.Y + k, 7 - k, 1), Jade); // the corner: in the hand
     }
 }
