@@ -1,6 +1,6 @@
 # T20 — Proficiências mais longas e legíveis
 
-**Estado:** planejada · **Frente:** progressão · **Depende de:** T06 (ficha), T13 (nível do personagem separado da proficiência) · **Combina com:** T05b (o reforço não pode acelerar a prática), T19 (fabricar conta), T18b (fabricar e consertar contam) · **Origem:** pedido do criador de 2026-12-02 ("proficiências mais longas e legíveis"); `design/gdd/plains-progression.md` §3.4 · **Tamanho estimado:** 3 sessões (curva e conversão; ofícios novos; ficha)
+**Estado:** **feita em 2026-12-02** (implementada e compilada; testes aguardam o criador; [relatório](../relatorios/2026-12-02-t20-proficiencias.md)) · **Frente:** progressão · **Depende de:** T06 (ficha), T13 (nível do personagem separado da proficiência) · **Combina com:** T05b (o reforço não pode acelerar a prática), T19 (fabricar conta), T18b (fabricar e consertar contam) · **Origem:** pedido do criador de 2026-12-02 ("proficiências mais longas e legíveis"); `design/gdd/plains-progression.md` §3.4 · **Tamanho estimado:** 3 sessões (curva e conversão; ofícios novos; ficha)
 
 ## Objetivo do jogador
 
@@ -78,6 +78,10 @@ partir da 6.ª vez seguida da mesma receita, metade. Tiras de amarração valem 
   durabilidade precisa da T18b (até lá, fica descrito e desligado).
 
 ## Decisões abertas (do criador)
+
+> **Respondidas em 2026-12-02:** níveis **1–50** com graus em **10 / 25 / 40** (crescimento 1,07); **todos** os ofícios na
+> curva nova; conversão **grau → nível do marco + chaves antigas**; Alquimista **não aparece**; XP **só nos marcos**
+> (10 / 25 / 50). As opções abaixo ficam como registro.
 
 1. **Quantos níveis e onde ficam os graus?** A) 1–20, Iniciante 5, Adepto 10, Mestre 15, o 20 sem nome por enquanto;
    B) 1–10, um grau a cada 3 níveis; C) 1–30, para durar mais. Recomendação: **A**.

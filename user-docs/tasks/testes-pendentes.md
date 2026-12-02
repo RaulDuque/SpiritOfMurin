@@ -208,6 +208,37 @@ Painel quando você pedir: `T11`; nada disto foi observado em jogo)
 - [ ] [olho] A tocha aumenta a luz por 150 s; a laje com a marca de Ki e a pista no caderno e no mapa.
 - [ ] [olho] Mapa de testes: a boca no ladrilho (−14, −11) leva à mesma Gruta do Eco e volta a ela.
 
+**T20 — ofícios com nível, barra e marcos (2026-12-02)** ([relatório](../relatorios/2026-12-02-t20-proficiencias.md);
+nada disto foi observado em jogo; grupo novo para o Painel quando você pedir: `T20`)
+- [ ] [auto] Curva: 119 de prática até o nível 10 (Iniciante), 582 até o 25 (Adepto), 1855 até o 40 (Mestre), 3787 até o
+  50; `Grade` 0–3 segue os marcos.
+- [ ] [auto] Lenhador: um pinheiro (tenacidade 6) dá 6 + 4 = 10 de prática com o Machado de Pedra e com o Lapidado
+  (mesmo total), +10 só no primeiro pinheiro; um salgueiro depois dá +10 de novo (espécie nova).
+- [ ] [auto] Minerador: minerar meia rocha de ferro, sair do bloco (ou gravar e continuar) e terminar: total 7 + 4, sem
+  repetir a parte já feita.
+- [ ] [auto] Golpe sem trabalho (ferramenta errada, toco, pedra sem veio, ar) não muda a prática nem o último ganho.
+- [ ] [auto] Reforço de Ki no golpe: termina antes, o total por árvore é o mesmo.
+- [ ] [auto] Fabricação: Tocha = +4 (+10 na primeira); Machado de Pedra = +6 (+10 na primeira); bolsa de pele e de couro
+  contam a descoberta uma vez só (as duas dão a Bolsa Simples). Equipar a peça e os bolsos G/H não dão prática.
+- [ ] [auto] Assar carne: +3 por peça ao Preparo de Caça, +10 na primeira carne de cada tipo.
+- [ ] [auto] Ofícios antigos: +10 por carcaça, parte, planta ou trilha nova; repetir não conta; +10 no primeiro de cada
+  animal (Esfolar, Preparo, Rastreamento) ou planta (Erboristeria).
+- [ ] [auto] Marco alcançado dá 10 / 25 / 50 XP pela XP normal; na trava do nível 10 a XP vai para a reserva e o ofício
+  continua subindo.
+- [ ] [auto] Lenhador Adepto: +1 tora por árvore; Minerador Adepto: +1 minério por veio; Mestre também +10% de chance de
+  bônus (sem passar o `cap` do elemento).
+- [ ] [auto] Jornada antiga: Esfolar 9 (Mestre antigo) → nível 40 Mestre; Preparo 4 → 25 Adepto; Rastreamento 1 → 10
+  Iniciante; as chaves antigas continuam valendo; a Presa Espiritual com Ki continua saindo.
+- [ ] [auto] Gravar e continuar preserva a prática com casas decimais, as espécies já vistas e o último ganho.
+- [ ] [auto] **Ajustar os testes existentes à regra nova** (só foram mudados para compilar): `ProgressionTests` →
+  `Practice_CountsOncePerThing_EsfolarReachesIniciante` ainda espera Iniciante na primeira carcaça; `JourneyCheck` (a
+  primeira trilha não dá mais Iniciante, então o brilho das próximas pegadas saiu desse passo); `T08Check.Grade` e o
+  Mapa de testes (Rastreamento Mestre) agora precisam de ~186 chaves (o laço vai a 400/600).
+- [ ] [olho] Ficha (C) a 640 × 360: as 7 linhas de ofício cabem sob os atributos; "Preparo de Caça" e "Rastreamento" não
+  encostam no grau; a barra anda a cada golpe; "3,5/10" com vírgula; a caixa da direita mostra o próximo marco e o
+  último ganho ao passar o mouse ou com W/S; o reino aparece sob a caixa.
+- [ ] [olho] Alquimista não aparece na ficha.
+
 ## Verificado em 2026-11-30
 
 Tudo o que estava nesta lista antes destas duas entregas foi verificado em 2026-11-30. O relatório está em
