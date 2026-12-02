@@ -1,0 +1,7 @@
+{
+  "id": "colete_pele",
+  "name": "Colete de Couro de Lobo",
+  "description": "Couro de lobo sem mangas sobre a túnica, gola de pelo cinza e um cordão de tiras na frente. Segura bem os golpes e pesa um pouco.",
+  "onde": "Fabricar: 1 Couro Resistente + 2 Tiras de Amarração + 1 Agulha de Osso, gasta (aba Fabricação).",
+  "wear": { "slot": "corpo", "art": "colete_pele", "defense": 0.1, "weight": 0.08 }
+}

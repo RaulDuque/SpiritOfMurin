@@ -24,6 +24,7 @@ public static class CapaceteArts
     private static readonly Dictionary<string, CapaceteArt> Arts = new()
     {
         ["chapeu_bambu"] = new ChapeuBambuArt(),
+        ["gorro_pele"] = new GorroPeleArt(), // T19
     };
 
     /// <summary>Registers a drawing under <paramref name="art"/> (the picture checks use it for board-only variants).</summary>

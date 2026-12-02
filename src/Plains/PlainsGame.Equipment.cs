@@ -132,11 +132,18 @@ public partial class PlainsGame
         if (other.Wear != null)
         {
             var now = WornIn(other.Wear.Slot);
-            if (now?.Id == other.Id) { lines.Add(new(other.Wear.Slot == "cabeca" ? "Está na sua cabeça." : "Você está vestindo.", PlainsHud.BagLineKind.Head)); }
+            if (now?.Id == other.Id) { lines.Add(new(other.Wear.Slot == "cabeca" ? "Está na sua cabeça." : "Você está vestindo.", PlainsHud.BagLineKind.Head)); lines.Add(new($"Com tudo o que veste: defesa {WornDefense * 100:0}% · peso +{WornWeight * 100:0}% de Vigor por corte e passo", PlainsHud.BagLineKind.Plain)); }
             else
             {
                 lines.Add(new(now == null ? $"Cabeça descoberta → com {other.Name}:" : $"Vestindo: {now.Name} → se trocar:", PlainsHud.BagLineKind.Head));
                 foreach (var c in EquipRules.CompareWear(now?.Wear, other.Wear)) lines.Add(Line(c));
+                // T19: with everything else you are wearing, and the weight in Vigor per cut (the tool in hand's cost)
+                var after = EquipRules.Slots.Select(s => s == other.Wear.Slot ? other : WornIn(s)).ToList();
+                float d0 = WornDefense * 100, d1 = EquipRules.Defense(after, EquipData) * 100;
+                float cut = ToolInHand is { Vigor: > 0 } tool ? tool.Vigor : Data.Base.CutVigorCost;
+                float v0 = EquipRules.VigorCost(cut, WornWeight), v1 = EquipRules.VigorCost(cut, EquipRules.Weight(after));
+                lines.Add(new($"Com tudo o que veste: defesa {d0:0}% → {d1:0}% · Vigor por corte {v0:0.0} → {v1:0.0}",
+                    d1 > d0 + 0.01f && v1 <= v0 ? PlainsHud.BagLineKind.Better : d1 < d0 - 0.01f && v1 >= v0 ? PlainsHud.BagLineKind.Worse : PlainsHud.BagLineKind.Plain));
             }
             if (other.Onde.Length > 0) lines.Add(new($"Onde se consegue: {other.Onde}", PlainsHud.BagLineKind.Plain));
             return lines;
