@@ -74,6 +74,7 @@ public partial class DuckFlock : Node2D
         int seed = World.Gen.Seed;
         Size = DuckFlockBrain.Size(Settings, seed, FlockId);
         RareIndex = DuckFlockBrain.RareIndex(Settings, seed, FlockId);
+        SleepRule = World.Hour == null ? null : FaunaSettings.Current.Sono.Of(SleepId(), "pato"); // T13
         // the lake's water and bank, read once from the generator (pure: the same on every load and across block borders)
         int r = Mathf.CeilToInt(Lake.Reach);
         int cx = Mathf.FloorToInt(Lake.Centre.X), cy = Mathf.FloorToInt(Lake.Centre.Y);
@@ -120,6 +121,9 @@ public partial class DuckFlock : Node2D
         return Px(tile) + new Vector2((Roll(i, 2) - 0.5f) * 14, (Roll(i, 5) - 0.5f) * 10);
     }
 
+    // the sleep line's id: the Pato-de-Jade's own line if the creator writes one, else the duck's
+    private string SleepId() => RareIndex >= 0 ? "pato_jade" : "pato";
+
     private static string Safe(string id) => id.Replace('@', '_').Replace(',', '_').Replace('#', '_');
     private float Roll(int i, int salt) => World.Gen.RollAt(Home, 90 + i * 7 + salt);
 
@@ -132,6 +136,11 @@ public partial class DuckFlock : Node2D
 
     /// <summary>True while the flock is on its lake (the hours of <see cref="DuckSettings.DayFrom"/>–<see cref="DuckSettings.DayTo"/>).</summary>
     public bool Day => DuckFlockBrain.IsDay(Settings, World.Hour?.Invoke() ?? -1);
+
+    /// <summary>T13: its sleep (<c>sono.especies.pato</c>); null = the old night (the flock not on the bank).</summary>
+    public SpeciesSleep? SleepRule { get; private set; }
+    /// <summary>T13: true at night while the flock rests: it sleeps among the reeds of its bank.</summary>
+    public bool Sleeping => SleepRule != null && !Day && Brain.Phase == DuckPhase.Rest;
 
     /// <summary>The duck that heard you first (its head up), or null.</summary>
     public Duck? Spotter { get; private set; }
@@ -150,7 +159,7 @@ public partial class DuckFlock : Node2D
         _bubbleLayer.QueueRedraw();
         Ducks.RemoveAll(b => !IsInstanceValid(b) || b.Dead);
         bool day = Day;
-        foreach (var b in Ducks) b.Visible = day || Brain.Phase != DuckPhase.Rest;
+        foreach (var b in Ducks) b.Visible = day || Brain.Phase != DuckPhase.Rest || SleepRule != null; // T13: asleep on the bank, not gone
         if (Ducks.Count == 0 || Target == null || _gone) return;
         Vector2 me = Target.GlobalPosition;
         var nearest = Ducks.OrderBy(b => b.GlobalPosition.DistanceSquaredTo(me)).First();
@@ -161,6 +170,11 @@ public partial class DuckFlock : Node2D
         Insisting = meInWater && Ducks.Any(b => !b.Flying && b.GlobalPosition.DistanceTo(me) <= Settings.InsistRadius);
         bool allOnWater = Ducks.All(b => b.OnWater || b.Submerged);
         bool allOnBank = Ducks.All(b => b.Act == DuckAct.Idle);
+        // T13: asleep, you wake them only close (by how you move); a wolf close sends them to the water
+        Brain.NightWakeDistance = SleepRule != null && !day ? SleepRules.WakeRadius(SleepRule, d) : 0;
+        if (Sleeping)
+            foreach (var n in GetTree().Cached("wolves"))
+                if (n is Wolf w && IsInstanceValid(w) && w.CanBeHit && nearest.GlobalPosition.DistanceTo(w.GlobalPosition) <= SleepRule!.WakePredator) { Brain.Rouse(); break; }
         var before = Brain.Phase;
         Brain.Tick(dt, dist, d, day, Insisting, allOnWater, allOnBank);
         if (before != Brain.Phase) Enter(Brain.Phase, nearest);
@@ -298,7 +312,7 @@ public partial class Duck : Node2D, IHittable
     public int Dives { get; private set; }
 
     private readonly Queue<Vector2> _way = new();
-    private float _t, _flash, _health = -1, _wait, _dive, _cool, _bubbleT, _flyT, _idleT;
+    private float _t, _flash, _health = -1, _wait, _dive, _cool, _bubbleT, _flyT, _idleT, _sleepT;
     private bool _fast, _wantFly, _moving;
     private Vector2 _flyDir = Vector2.Up, _last;
     private WaterDepth _depth;
@@ -387,8 +401,8 @@ public partial class Duck : Node2D, IHittable
         {
             case DuckAct.Idle:
                 _idleT += dt;
-                // feeding at the reeds or resting; a slow turn now and then
-                if (_idleT > 4 + Index) { _idleT = 0; Lado = -Lado; }
+                // feeding at the reeds or resting; a slow turn now and then (not while it sleeps)
+                if (_idleT > 4 + Index && !Flock.Sleeping) { _idleT = 0; Lado = -Lado; }
                 if (GlobalPosition.DistanceTo(Spot) > 2) GlobalPosition = GlobalPosition.MoveToward(Spot, s.WalkSpeed * 0.5f * dt);
                 break;
             case DuckAct.Waiting:
@@ -439,6 +453,8 @@ public partial class Duck : Node2D, IHittable
         _moving = GlobalPosition.DistanceSquaredTo(_last) > 0.01f;
         _last = GlobalPosition;
         Fase = PoseNow(brain, spotting);
+        _sleepT = Fase == PatoFase.Repouso && Flock.Sleeping ? _sleepT + dt : 0; // T13: lying, then asleep
+        if (_sleepT > 0 && SonoArt.Dormindo(_sleepT)) Fase = PatoFase.Dormindo;
         ZIndex = Height > 1 ? 5 : 0;
         this.RedrawIfOnScreen();
     }
@@ -463,6 +479,7 @@ public partial class Duck : Node2D, IHittable
         if (spotting || Act == DuckAct.Waiting) return PatoFase.Alerta;
         if (water) return _depth == WaterDepth.Shallow && _moving ? PatoFase.Andando : PatoFase.Nadando;
         if (_moving) return PatoFase.Andando;
+        if (Flock!.Sleeping && Act == DuckAct.Idle) return PatoFase.Repouso; // T13: settling down for the night
         if (brain.Phase == DuckPhase.Wary) return Forager && Mathf.Sin(_t * 1.3f + Index) > 0.6f ? PatoFase.Comendo : PatoFase.Repouso; // the others go on
         return Forager && Mathf.Sin(_t * 0.9f + Phase0) > -0.3f ? PatoFase.Comendo : PatoFase.Repouso;
     }
@@ -473,6 +490,7 @@ public partial class Duck : Node2D, IHittable
         Fase = Fase, Lado = Lado, T = _t, Altura = Height, Jade = Rare, Flash = _flash,
         Afunda = Act == DuckAct.Flying && Height > 0.5f ? 0 : _depth == WaterDepth.Deep ? Settings.DeepSinkPx : _depth == WaterDepth.Shallow ? Settings.ShallowSinkPx : 0,
         Esteira = _depth == WaterDepth.Deep && _moving,
+        Sono = Flock?.SleepRule, Fase0 = Phase0,
     };
 
     /// <inheritdoc />

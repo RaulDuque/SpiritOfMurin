@@ -74,6 +74,7 @@ public static class JavaliArt
     /// <summary>The body, the head, the legs; the warning's dust; the recovery's dazed dots; a hit's flash and flinch.</summary>
     private static void Body(Boar b, BoarState st)
     {
+        if (st == BoarState.Sleep) { Dormindo(b); return; } // T13
         int s = b.Brain.Facing.X < 0 ? -1 : 1;
         bool warn = st == BoarState.Warn, charge = st == BoarState.Charge, dazed = st == BoarState.Recover;
         float t = b.AnimTime, headDrop = warn || charge ? 3 : 0;
@@ -124,6 +125,52 @@ public static class JavaliArt
             }
         if (b.HitFlash > 0) R(b, fx - 12, -18, 24, 13, new Color(1, 1, 1, b.HitFlash * 3));
         if (b.Spark > 0) Glance(b, hx, hy);
+    }
+
+    /// <summary>
+    /// T13, asleep in its wallow: lying on its belly, a long low mound (about half the standing height), the legs folded out
+    /// of sight, the head resting on the ground with the snout forward, the eye a closed line, a 1 px slow breath along the
+    /// back and, now and then, a faint "z". During the first <c>sono.settle_seconds</c> it is only lying down (eye open).
+    /// The Casca-de-Ferro keeps its plates on the back.
+    /// </summary>
+    public static void Dormindo(Boar b)
+    {
+        int s = b.Brain.Facing.X < 0 ? -1 : 1;
+        var rule = b.Brain.SleepRule;
+        float t = b.AnimTime, breath = SonoArt.Inspira(t, rule, b.Variation * 0.17f);
+        bool asleep = SonoArt.Dormindo(b.Brain.StateTime);
+        R(b, -14, -2, 28, 5, Shadow);
+        float hx = s > 0 ? 10 : -18, hy = -7;
+        if (b is IModeloDaFauna desenho)
+        {
+            var m = desenho.Modelo;
+            m.Corpo.Pintar(b, m.Pal, s, 0, 4 - breath, sy: 0.6f + breath * 0.05f, flash: b.HitFlash * 3);
+            m.Detalhe.Pintar(b, m.Pal, s, 0, 7, sy: 0.8f);
+        }
+        else
+        {
+            bool iron = b.IronHide;
+            Color fur = iron ? FerroFur : Fur, furHi = iron ? FerroFurHi : FurHi, dark = iron ? FerroDark : Dark;
+            for (int pass = 0; pass < 2; pass++)
+                for (int i = 0; i < 24; i++)
+                {
+                    float x = -12 + i, h = 5 + Mathf.Min(i, 14) * 0.15f + breath * (i > 3 && i < 18 ? 1 : 0);
+                    float bx = s > 0 ? x : -x - 1, top = -1 - h;
+                    if (pass == 0) R(b, bx - 1, top - 1, 3, h + 2, Outline);
+                    else { R(b, bx, top, 1, h, fur); R(b, bx, top, 1, 1, i % 3 == 0 ? dark : furHi); }
+                }
+            if (iron) Placas(b, s, 0, 0, 8 - breath); // the plates follow the lower back
+            // the head down on the ground, the snout forward, the ear laid back
+            R(b, hx - 1, hy - 1, 10, 8, Outline); R(b, hx, hy, 8, 6, fur);
+            float sx = s > 0 ? hx + 7 : hx - 3;
+            R(b, sx - 1, hy + 1, 6, 5, Outline); R(b, sx, hy + 2, 4, 3, Snout);
+            R(b, sx + 1, hy + 1, 2, 2, Tusk);
+            if (asleep) SonoArt.OlhoFechado(b, s > 0 ? hx + 3 : hx + 3, hy + 2, Outline, 2);
+            else R(b, s > 0 ? hx + 4 : hx + 2, hy + 2, 2, 1, Eye);
+            R(b, s > 0 ? hx : hx + 6, hy - 1, 2, 1, dark); // the ear laid back
+        }
+        if (b.HitFlash > 0) R(b, -12, -10, 24, 9, new Color(1, 1, 1, b.HitFlash * 3));
+        if (asleep) SonoArt.Zzz(b, new Vector2(hx + 2, hy - 6), t, rule, s, b.Variation * 0.31f);
     }
 
     /// <summary>

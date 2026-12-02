@@ -3,7 +3,7 @@ using Godot;
 namespace SpiritOfMurin.Creatures;
 
 /// <summary>The rabbit's states.</summary>
-public enum RabbitState { Graze, Alert, Dash1, Pause, Dash2, Hidden, Dead }
+public enum RabbitState { Graze, Alert, Dash1, Pause, Dash2, Hidden, Dead, ToShelter, Sleep }
 
 /// <summary>
 /// The Coelho de Campo's behaviour, without nodes (unit-testable). It hops around its burrow; when it
@@ -36,6 +36,19 @@ public sealed class RabbitBrain
     /// <summary>Times it has fled to the burrow (for checks).</summary>
     public int Flights { get; private set; }
 
+    /// <summary>T13: its sleep (<c>plains_fauna.json</c> → <c>sono.especies.coelho</c>); null = it never sleeps (the test map, the Coelho Lunar).</summary>
+    public SpeciesSleep? SleepRule { get; set; }
+    /// <summary>T13: the hour now (0-24); negative = no sky (it never sleeps).</summary>
+    public float Hour { get; set; } = -1;
+    /// <summary>T13: set by the node each frame while it sleeps: where a real threat is (the player close, a predator), or null.</summary>
+    public Vector2? Startle { get; set; }
+    /// <summary>T13: true while it sleeps curled at its burrow's mouth.</summary>
+    public bool Asleep => State == RabbitState.Sleep;
+    /// <summary>T13: times it was woken by a threat (checks).</summary>
+    public int Wakings { get; private set; }
+
+    private bool SleepTime => SleepRules.IsSleepHour(SleepRule, Hour, _variation);
+
     /// <summary>Creates the brain grazing at its burrow.</summary>
     public RabbitBrain(RabbitTuning tuning, Vector2 burrow, int variation)
     {
@@ -56,7 +69,23 @@ public sealed class RabbitBrain
         {
             case RabbitState.Graze:
                 if (dPlayer < hearRadius) { Enter(RabbitState.Alert); Facing = (player - pos).Normalized(); return Vector2.Zero; }
+                if (SleepTime) { Enter(RabbitState.ToShelter); return Vector2.Zero; } // T13: dusk: to its burrow
                 return Graze(dt, pos);
+            case RabbitState.ToShelter:
+            {
+                // awake on the way: it still hears you and runs as by day
+                if (dPlayer < hearRadius) { Enter(RabbitState.Alert); Facing = (player - pos).Normalized(); return Vector2.Zero; }
+                if (!SleepTime) { Enter(RabbitState.Graze); return Vector2.Zero; }
+                Vector2 to = Burrow - pos;
+                if (to.Length() <= SleepRule!.ShelterDistance + 1) { Enter(RabbitState.Sleep); Startle = null; return Vector2.Zero; }
+                Facing = to.Normalized();
+                return Facing * _t.GrazeSpeed * 1.5f;
+            }
+            case RabbitState.Sleep:
+                // a real threat: it wakes with a start and runs into the burrow (it lies at its mouth); dawn: it wakes calmly
+                if (Startle is { } th) { Wakings++; Startle = null; Enter(RabbitState.Alert); if ((th - pos).LengthSquared() > 0.01f) Facing = (th - pos).Normalized(); return Vector2.Zero; }
+                if (!SleepTime) { Enter(RabbitState.Graze); _hopTimer = 0.8f; }
+                return Vector2.Zero;
             case RabbitState.Alert:
                 if (StateTime < _t.AlertTime) return Vector2.Zero;
                 Flights++;
@@ -113,6 +142,7 @@ public sealed class RabbitBrain
         if (!Visible) return HitResult.None;
         Health -= damage;
         if (Health <= 0) { Enter(RabbitState.Dead); return HitResult.Killed; }
+        if (State is RabbitState.Sleep or RabbitState.ToShelter) { Wakings++; Enter(RabbitState.Alert); } // T13: a hit wakes it, and it runs
         return HitResult.Damaged;
     }
 }

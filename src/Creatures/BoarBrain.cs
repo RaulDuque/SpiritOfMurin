@@ -3,7 +3,7 @@ using Godot;
 namespace SpiritOfMurin.Creatures;
 
 /// <summary>The boar's states.</summary>
-public enum BoarState { Rooting, Warn, Charge, Recover, Return, Dead }
+public enum BoarState { Rooting, Warn, Charge, Recover, Return, Dead, ToShelter, Sleep }
 
 /// <summary>What a hit did to a creature.</summary>
 public enum HitResult { None, Damaged, Deflected, Killed }
@@ -44,9 +44,24 @@ public sealed class BoarBrain
     /// <summary>True once the warning has fixed the charge direction.</summary>
     public bool DirectionLocked => State == BoarState.Warn && StateTime >= _t.WarnTime * _t.TrackFraction;
     /// <summary>True while hits deal damage.</summary>
-    public bool Vulnerable => State is BoarState.Rooting or BoarState.Recover or BoarState.Return;
+    public bool Vulnerable => State is BoarState.Rooting or BoarState.Recover or BoarState.Return or BoarState.ToShelter or BoarState.Sleep;
     /// <summary>Number of charges started (for checks).</summary>
     public int Charges { get; private set; }
+
+    /// <summary>T13: its sleep (<c>plains_fauna.json</c> → <c>sono.especies.javali</c>); null = it never sleeps (the test map).</summary>
+    public SpeciesSleep? SleepRule { get; set; }
+    /// <summary>T13: the hour now (0-24); negative = no sky (it never sleeps).</summary>
+    public float Hour { get; set; } = -1;
+    /// <summary>T13: set by the node while it sleeps: where a real threat is, or null.</summary>
+    public Vector2? Startle { get; set; }
+    /// <summary>T13: true when <see cref="Startle"/> is the player (it wakes into the warning); false for a predator (it gets up and roots on, watchful).</summary>
+    public bool StartledByPlayer { get; set; }
+    /// <summary>T13: true while it sleeps in its wallow.</summary>
+    public bool Asleep => State == BoarState.Sleep;
+    /// <summary>T13: times it was woken by a threat or a hit (checks).</summary>
+    public int Wakings { get; private set; }
+
+    private bool SleepTime => SleepRules.IsSleepHour(SleepRule, Hour, _variation);
 
     /// <summary>Creates the brain at home with full health.</summary>
     public BoarBrain(BoarTuning tuning, Vector2 home, int variation)
@@ -70,7 +85,28 @@ public sealed class BoarBrain
             case BoarState.Rooting:
                 _cooldown -= dt;
                 if (playerNear && _cooldown <= 0) { StartWarn(toPlayer); return new Step(Vector2.Zero, false); }
+                if (SleepTime) { Enter(BoarState.ToShelter); return new Step(Vector2.Zero, false); } // T13: night: to its wallow
                 return new Step(Wander(dt, pos), false);
+            case BoarState.ToShelter:
+            {
+                _cooldown -= dt;
+                if (playerNear && _cooldown <= 0) { StartWarn(toPlayer); return new Step(Vector2.Zero, false); }
+                if (!SleepTime) { Enter(BoarState.Rooting); return new Step(Vector2.Zero, false); }
+                Vector2 to = Home - pos;
+                if (to.Length() <= SleepRule!.ShelterDistance + 1) { Enter(BoarState.Sleep); Startle = null; return new Step(Vector2.Zero, false); }
+                Facing = to.Normalized();
+                return new Step(Facing * _t.WanderSpeed, false);
+            }
+            case BoarState.Sleep:
+                if (Startle is { } th)
+                {
+                    Wakings++; Startle = null;
+                    if (StartledByPlayer && toPlayer.LengthSquared() > 1) StartWarn(toPlayer); // woken by you: it scrapes and charges, as by day
+                    else { Enter(BoarState.Rooting); if ((th - pos).LengthSquared() > 0.01f) Facing = (th - pos).Normalized(); }
+                    return new Step(Vector2.Zero, false);
+                }
+                if (!SleepTime) Enter(BoarState.Rooting); // dawn: up calmly
+                return new Step(Vector2.Zero, false);
             case BoarState.Warn:
                 if (!DirectionLocked && toPlayer.LengthSquared() > 1) Facing = toPlayer.Normalized();
                 if (StateTime >= _t.WarnTime) { Enter(BoarState.Charge); _travel = 0; _hitThisCharge = false; Charges++; }
@@ -148,6 +184,7 @@ public sealed class BoarBrain
         if (!Vulnerable) { Health -= damage; if (Health <= 0) { Enter(BoarState.Dead); return HitResult.Killed; } return HitResult.Damaged; } // through the hide: it keeps charging
         Health -= damage;
         if (Health <= 0) { Enter(BoarState.Dead); return HitResult.Killed; }
+        if (State is BoarState.Sleep or BoarState.ToShelter) Wakings++; // T13: a hit wakes it into the warning (below)
         if (State == BoarState.Recover) _extraRecover += _t.HitFlinch;
         else { Enter(BoarState.Warn); }
         return HitResult.Damaged;

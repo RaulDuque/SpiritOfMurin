@@ -25,7 +25,7 @@ normalmente, vê **qual** pato te notou primeiro. Parado na margem, assiste aos 
   testes sempre tem bando.
 - **Lugar do bando:** um ladrilho de margem de uma moita de juncos (`DuckFlockBrain.HomeTile`, sobre
   `Lake.BankTiles()`). O id do bando é `duckflock@x,y` e o de cada pato é `duck@x,y#i`.
-- **Horário:** de dia (`day_from`–`day_to`). À noite o bando não aparece na margem.
+- **Horário:** de dia (`day_from`–`day_to`). **Mudado em 2026-12-02 (aguarda o aval do criador):** à noite o bando dorme visível no caniço da margem (ver `fauna-sono.md`); para voltar ao comportamento antigo (o bando some à noite), apague a linha `pato` em `plains_fauna.json` → `sono.especies`.
 - **Gerência:** o jogo cria o bando quando o lago está perto (a mesma distância dos peixes) e o desfaz quando fica longe
   (`PlainsGame.Ducks.cs`). Não depende dos blocos, então um caminho pode cruzar a borda de um bloco.
 

@@ -18,7 +18,8 @@
     "hit_knockback_px": "T08f (decisão do criador): quantos px um corte que acerta empurra o animal para trás (0 desliga). Não empurra quem está com a guarda (javali ou macho investindo) nem a tartaruga recolhida",
     "parry_window / parry_recovery": "T08c, o Aparo (tecla U ou botão do meio): quanto tempo a lâmina erguida segura um golpe depois do toque, e quanto tempo o corpo fica preso depois. Só as lâminas do Louva-a-Deus Jade são aparáveis nesta versão",
     "parry_vigor_cost": "vigor que o aparo gasta; volta inteiro quando ele segura um golpe (errar o tempo é que custa)",
-    "parry_arc_degrees": "largura total (graus) à frente do personagem que o aparo cobre"
+    "parry_arc_degrees": "largura total (graus) à frente do personagem que o aparo cobre",
+    "sono": "T13, sono e período de atividade (ficha: design/gdd/fauna-sono.md; regras: src/Creatures/SleepRules.cs). enabled: false desliga o sono novo. settle_seconds: quantos segundos o animal fica deitado se ajeitando no abrigo antes de fechar os olhos. especies: uma linha por espécie ou variante (id). Uma variante sem linha própria usa a da espécie (javali_ferro usa javali, pato_jade usa pato). Campos de cada linha: activity = diurno (dorme à noite), noturno, crepuscular ou sempre (o relógio não o faz dormir); sleep_from = hora em que o animal calmo vai para o abrigo; wake_at = hora em que acorda calmo e volta à rotina; spread_hours = até quantas horas de diferença entre um indivíduo e outro (fixo pela semente, para não dormirem todos no mesmo minuto); shelter_distance = a quantos px do abrigo ele se deita; shelter_search = até quantos px ele procura o abrigo (mais longe, dorme onde está); wake_still / wake_sneak / wake_walk / wake_loud = a quantos px você o acorda parado, agachado (Shift), andando e correndo ou golpeando; wake_predator = a quantos px um lobo ou uma raposa caçando o acorda; breath_seconds = duração de uma respiração lenta do animal dormindo; zzz = true mostra um z pequeno e fraco subindo de vez em quando; sentinel = (manada) um membro fica acordado, deitado de cabeça erguida, enquanto os outros dormem; nota = lembrete para você (onde ficam as horas quando a espécie já tinha as suas). Quem usa cada linha hoje: coelho (toca), javali (lamaçal), pato (caniço da margem; horas em plains_pato.json day_from/day_to), cervo (deita em grupo; horas em plains_cervo.json night_from/night_to). As outras linhas registram o período e apontam para as regras que já existiam"
   },
   "track_seconds": 90,
   "track_spacing_rabbit": 14,
@@ -53,5 +54,25 @@
   "parry_window": 0.18,
   "parry_recovery": 0.22,
   "parry_vigor_cost": 6,
-  "parry_arc_degrees": 120
+  "parry_arc_degrees": 120,
+  "sono": {
+    "enabled": true,
+    "settle_seconds": 2.5,
+    "especies": {
+      "coelho": { "activity": "diurno", "sleep_from": 20.5, "wake_at": 5.5, "spread_hours": 0.6, "shelter_distance": 9, "shelter_search": 0, "wake_still": 6, "wake_sneak": 14, "wake_walk": 40, "wake_loud": 80, "wake_predator": 70, "breath_seconds": 2.2, "zzz": true, "nota": "abrigo: a própria toca; dorme enrolado na boca da toca e mergulha nela se acordar assustado" },
+      "coelho_lunar": { "activity": "sempre", "nota": "fauna-raros.md: ativo de dia e ainda mais ao entardecer e à noite; não dorme (horas em plains_coelho.json dusk_from/dawn_to)" },
+      "javali": { "activity": "diurno", "sleep_from": 21, "wake_at": 5.5, "spread_hours": 0.75, "shelter_distance": 6, "shelter_search": 0, "wake_still": 8, "wake_sneak": 20, "wake_walk": 55, "wake_loud": 100, "wake_predator": 90, "breath_seconds": 3.6, "zzz": true, "nota": "abrigo: o próprio lamaçal; acordado por você, raspa o casco e investe como de dia. O Casca-de-Ferro usa esta linha" },
+      "pato": { "activity": "diurno", "shelter_distance": 0, "wake_still": 10, "wake_sneak": 24, "wake_walk": 60, "wake_loud": 110, "wake_predator": 80, "breath_seconds": 2.6, "zzz": true, "nota": "horas em plains_pato.json (day_from/day_to); abrigo: o caniço da margem (o lugar de descanso do bando); acordado, dá o alarme e vai para a água" },
+      "cervo": { "activity": "diurno", "breath_seconds": 4, "zzz": false, "sentinel": true, "nota": "horas em plains_cervo.json (night_from/night_to); a manada deita junta onde está; a percepção deitada continua a de plains_cervo.json" },
+      "raposa": { "activity": "crepuscular", "nota": "horas em plains_raposa.json (dawn_*/dusk_*); fora delas já dormia enrolada na toca" },
+      "raposa_prateada": { "activity": "crepuscular", "nota": "ativa também à noite (plains_raposa.json)" },
+      "faisao": { "activity": "diurno", "nota": "horas em plains_faisao.json (day_from/day_to); dorme nas árvores e não aparece (fauna-faisao.md)" },
+      "falcao": { "activity": "diurno", "nota": "horas em plains_falcao.json; à noite vai para um poleiro distante (fauna-falcao.md)" },
+      "tartaruga": { "activity": "diurno", "nota": "horas em plains_tartaruga.json; à noite fica no riacho (fauna-vibora-tartaruga.md)" },
+      "vibora": { "activity": "diurno", "nota": "horas em plains_vibora.json; à noite fica sob a pedra" },
+      "gafanhoto": { "activity": "diurno", "nota": "à noite quase não reage; o tufo continua lá (fauna-gafanhoto-louva.md)" },
+      "lobo": { "activity": "noturno", "nota": "sem mudança: caça à noite no território (plains_lobo.json night_from/night_to)" },
+      "caverna": { "activity": "sempre", "nota": "subterrâneo: a luz do dia não chega; segue as regras da caverna" }
+    }
+  }
 }

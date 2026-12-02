@@ -394,7 +394,7 @@ public partial class PlainsWorld : Node2D
         var boarTuning = def == null ? BoarTuning : CreatureLevels.Boar(BoarTuning, def, level);
         var rabbitTuning = def == null ? RabbitTuning : CreatureLevels.Rabbit(RabbitTuning, def, level);
         Node2D n = boar
-            ? new Boar { CreatureId = id, Level = level, Tuning = rare ? IronBoarSettings.Current.Apply(boarTuning) : boarTuning, IronHide = rare, Target = Player, HomeAt = f.Position, Variation = f.Variation, Position = f.Position, Name = Safe(id) }
+            ? new Boar { CreatureId = id, Level = level, Tuning = rare ? IronBoarSettings.Current.Apply(boarTuning) : boarTuning, IronHide = rare, Hour = Hour, Target = Player, HomeAt = f.Position, Variation = f.Variation, Position = f.Position, Name = Safe(id) }
             : new Rabbit { CreatureId = id, Level = level, Tuning = rare ? LunarRabbitSettings.Current.Apply(rabbitTuning) : rabbitTuning, Lunar = rare, Hour = Hour, Target = Player, BurrowAt = f.Position, Variation = f.Variation, Position = f.Position + new Vector2(14, 6), Name = Safe(id) };
         ((IHittable)n).Died += OnDied;
         CreatureSpawned?.Invoke(n);

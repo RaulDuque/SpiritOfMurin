@@ -50,6 +50,7 @@ public static class CoelhoArt
         if (!r.Brain.Visible) return;
         int s = r.Brain.Facing.X < 0 ? -1 : 1;
         var st = r.Brain.State;
+        if (st == RabbitState.Sleep) { Dormindo(r, s); return; } // T13
         bool running = st is RabbitState.Dash1 or RabbitState.Dash2, crouch = st == RabbitState.Alert;
         bool hop = r.Velocity.LengthSquared() > 1 && !running;
         float t = r.AnimTime;
@@ -79,6 +80,44 @@ public static class CoelhoArt
         Ears(r, hx, hy, s, r.Brain.EarsUp);
         R(r, s > 0 ? bx - 2 : bx + bw, by + 1, 2, 2, belly);
         if (r.HitFlash > 0) R(r, bx, by, bw, bh, new Color(1, 1, 1, r.HitFlash * 3));
+    }
+
+    /// <summary>
+    /// T13, asleep at the burrow's mouth: a low round ball (lower and shorter than grazing), the head tucked in front, the
+    /// ears flat along the back, the eye a closed line, a 1 px slow breath and, now and then, a faint "z". During the first
+    /// <c>sono.settle_seconds</c> it is only lying down (eye still open).
+    /// </summary>
+    public static void Dormindo(Rabbit r, int s)
+    {
+        var rule = r.Brain.SleepRule;
+        float t = r.AnimTime, breath = SonoArt.Inspira(t, rule, r.Variation * 0.13f);
+        bool asleep = SonoArt.Dormindo(r.Brain.StateTime);
+        R(r, -6, -1, 12, 3, Shadow);
+        if (r.Lunar) Brilho(r, r.Glow * 0.5f, t);
+        var (fur, furLight, belly, earIn) = Pal(r);
+        float bw = 9, bh = 4 + breath, bx = -5, by = -bh - 1;
+        if (r is IModeloDaFauna desenho)
+        {
+            var m = desenho.Modelo;
+            m.Corpo.Pintar(r, m.Pal, s, dy: 2 - breath, sx: 0.9f, sy: 0.6f + breath * 0.06f, flash: r.HitFlash * 3);
+            m.Terceira.Pintar(r, m.Pal, s, dy: 2 - breath, sx: 0.9f, sy: 0.6f);
+        }
+        else
+        {
+            R(r, bx - 1, by - 1, bw + 2, bh + 2, Outline);
+            R(r, bx, by, bw, bh, fur); R(r, bx + 1, by, bw - 2, 1, furLight); R(r, bx + 1, by + bh - 1, bw - 2, 1, belly);
+            // the head tucked low against the front of the ball
+            float hx = s > 0 ? bx + bw - 3 : bx - 2, hy = by + 1;
+            R(r, hx - 1, hy - 1, 6, 5, Outline); R(r, hx, hy, 4, 3, fur);
+            if (asleep) SonoArt.OlhoFechado(r, hx + (s > 0 ? 2 : 0), hy + 1, Eye);
+            else R(r, hx + (s > 0 ? 3 : 0), hy + 1, 1, 1, Eye);
+            // the ears laid flat along the back, toward the tail
+            float ex = s > 0 ? bx + 1 : bx + bw - 6;
+            R(r, ex - 1, by - 2, 7, 3, Outline); R(r, ex, by - 1, 5, 1, fur); R(r, ex + (s > 0 ? 3 : 1), by - 1, 1, 1, earIn);
+            R(r, s > 0 ? bx - 1 : bx + bw - 1, by + 1, 2, 2, belly); // the tail
+            if (r.HitFlash > 0) R(r, bx, by, bw, bh, new Color(1, 1, 1, r.HitFlash * 3));
+        }
+        if (asleep) SonoArt.Zzz(r, new Vector2(s > 0 ? 3 : -6, -11), t, rule, s, r.Variation * 0.29f);
     }
 
     /// <summary>The ears: raised (the tell) at the back of the head for the side it faces, or laid back along the body.</summary>

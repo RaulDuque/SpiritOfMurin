@@ -138,6 +138,11 @@ public sealed class DuckFlockBrain
     public float T { get; private set; }
     /// <summary>Seconds of insisting so far (you in the water close to them).</summary>
     public float Insisted { get; private set; }
+    /// <summary>
+    /// T13: at night the flock sleeps among the reeds of its bank; within this distance (the flock sets it each frame from
+    /// <c>sono.especies.pato</c> and how you move) it wakes straight into the alarm. 0 = it does not wake (the old night).
+    /// </summary>
+    public float NightWakeDistance { get; set; }
 
     /// <summary>The distance at which a duck hears you, by how you move.</summary>
     public float HearDistance(Disturbance d) => d switch { Disturbance.Still => _s.HearStill, Disturbance.Sneak => _s.HearSneak, Disturbance.Loud => _s.HearLoud, _ => _s.HearWalk };
@@ -155,6 +160,7 @@ public sealed class DuckFlockBrain
         {
             case DuckPhase.Rest:
                 if (day && dist <= HearDistance(d)) Go(DuckPhase.Wary);
+                else if (!day && NightWakeDistance > 0 && dist <= NightWakeDistance) Go(DuckPhase.Alarm); // T13: woken asleep: no wary pause
                 break;
             case DuckPhase.Wary:
                 if (dist <= AlarmDistance(d) || T >= _s.WaryMaxSeconds) { Go(DuckPhase.Alarm); break; }
@@ -181,6 +187,9 @@ public sealed class DuckFlockBrain
                 break;
         }
     }
+
+    /// <summary>T13: a predator came close to the sleeping flock: the alarm, then to the water (no take-off).</summary>
+    public void Rouse() { if (Phase == DuckPhase.Rest) Go(DuckPhase.Alarm); }
 
     /// <summary>A duck was hit: the flock takes off at once.</summary>
     public void Startle() { if (Phase is not (DuckPhase.Flight or DuckPhase.Gone)) Go(DuckPhase.Flight); }

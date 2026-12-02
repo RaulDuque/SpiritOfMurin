@@ -90,6 +90,8 @@ public partial class Rabbit : CharacterBody2D, IHittable
     public override void _Ready()
     {
         Brain = new RabbitBrain(Tuning, BurrowAt, Variation);
+        // T13: its sleep (no sky = the test map: it never sleeps; the Coelho Lunar has its own line, "sempre")
+        if (Hour != null) Brain.SleepRule = FaunaSettings.Current.Sono.Of(Lunar ? "coelho_lunar" : "coelho", "coelho");
         CollisionLayer = 4; CollisionMask = 1 | Plains.PlainsWorld.WaterLayer; // deep water still blocks the animals
         AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = 4 } });
         AddToGroup("creatures");
@@ -124,6 +126,8 @@ public partial class Rabbit : CharacterBody2D, IHittable
             float k = GlobalPosition.DistanceTo(f.GlobalPosition) / Mathf.Max(1, r);
             if (k < best) { best = k; threat = f.GlobalPosition; hear = r; }
         }
+        Brain.Hour = Hour?.Invoke() ?? -1;
+        if (Brain.Asleep) Brain.Startle = WakeThreat(player);
         Velocity = Brain.Update(dt, GlobalPosition, threat, hear);
         if (Lunar && Brain.State is RabbitState.Dash1 or RabbitState.Dash2 && LunarRabbitSettings.Current.Night(Hour?.Invoke() ?? 12)) Velocity *= LunarRabbitSettings.Current.NightDashMult; // T08i: faster at dusk and night
         MoveAndSlide();
@@ -133,6 +137,22 @@ public partial class Rabbit : CharacterBody2D, IHittable
         _wasVisible = Brain.Visible;
         Visible = Brain.Visible || _dive > 0;
         this.RedrawIfOnScreen();
+    }
+
+    /// <summary>
+    /// T13: what wakes it while it sleeps: you within the wake radius for how you move (rain hides the steps as it does by
+    /// day), a hunting fox or a wolf within <c>wake_predator</c>. Null when nothing does.
+    /// </summary>
+    private Vector2? WakeThreat(Vector2 player)
+    {
+        var s = Brain.SleepRule;
+        if (s == null) return null;
+        if (Target != null && GlobalPosition.DistanceTo(player) <= SleepRules.WakeRadius(s, SleepRules.FromNoise(Target.Noise)) * FaunaWeather.RabbitHearing) return player;
+        foreach (var n in GetTree().Cached("foxes"))
+            if (n is Fox f && IsInstanceValid(f) && f.Brain.Hunting && GlobalPosition.DistanceTo(f.GlobalPosition) <= s.WakePredator) return f.GlobalPosition;
+        foreach (var n in GetTree().Cached("wolves"))
+            if (n is Wolf w && IsInstanceValid(w) && w.CanBeHit && GlobalPosition.DistanceTo(w.GlobalPosition) <= s.WakePredator) return w.GlobalPosition;
+        return null;
     }
 
     /// <inheritdoc />

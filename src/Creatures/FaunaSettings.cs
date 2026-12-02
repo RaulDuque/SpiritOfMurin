@@ -57,6 +57,8 @@ public sealed class FaunaSettings
     public float ParryVigorCost { get; set; } = 6;
     /// <summary>T08c: full width (degrees) in front of the facing a parry covers.</summary>
     public float ParryArcDegrees { get; set; } = 120;
+    /// <summary>T13: the period of activity and the sleep of each species (<c>sono</c>; <see cref="SleepRules"/>).</summary>
+    public SleepSettings Sono { get; set; } = new();
 
     private static FaunaSettings? _current;
     /// <summary>The settings in use (read once).</summary>

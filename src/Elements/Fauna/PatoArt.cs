@@ -21,6 +21,8 @@ public enum PatoFase
     Submerso,
     /// <summary>In the air, wings beating (two frames).</summary>
     Voando,
+    /// <summary>T13: asleep on the bank among the reeds: the head turned back onto the body, the eye a closed line, a slow breath.</summary>
+    Dormindo,
 }
 
 /// <summary>Everything the duck's drawing needs at one moment (local pixels, origin at its feet / on the water surface).</summary>
@@ -42,6 +44,10 @@ public struct PatoPose
     public bool Jade;
     /// <summary>0–1: the white flash right after a hit.</summary>
     public float Flash;
+    /// <summary>T13: the species' sleep line (breath period, the z); null outside the Planície.</summary>
+    public Creatures.SpeciesSleep? Sono;
+    /// <summary>T13: a seeded offset so the flock does not breathe in step.</summary>
+    public float Fase0;
 }
 
 /// <summary>
@@ -91,6 +97,19 @@ public static class PatoArt
         "...aaaaaaabbea..",
         "..aiiiiiiiieffa.",
         ".akiiiijjjjgffa.",
+        ".akgggggggggffa.",
+        "..aghhhhhhhhga..",
+        "...annnnnnnna...",
+        "....aaaaaaaa....");
+
+    /// <summary>T13: asleep, the head laid back onto the body (bill hidden in the feathers), the eye closed (the <c>aa</c> in the head).</summary>
+    internal static readonly PixelForma Dormindo = new(-8, -10,
+        "......aaaa......",
+        ".....abbcba.....",
+        "....abaabbba....",
+        "..aaaabbbbaaaa..",
+        ".akiiiiiiiijjfa.",
+        ".akiiijjjjiiffa.",
         ".akgggggggggffa.",
         "..aghhhhhhhhga..",
         "...annnnnnnna...",
@@ -211,6 +230,7 @@ public static class PatoArt
     internal static PixelForma? FormaDe(PatoFase f, float t) => f switch
     {
         PatoFase.Repouso => Repouso,
+        PatoFase.Dormindo => Dormindo,
         PatoFase.Comendo => Comendo,
         PatoFase.Alerta => Alerta,
         PatoFase.Andando => Mathf.PosMod(t * 6f, 2) < 1 ? Andar1 : Andar2,
@@ -228,6 +248,15 @@ public static class PatoArt
         if (forma == null) return;
         int lado = p.Lado < 0 ? -1 : 1;
         var pal = p.Jade ? PaletaJade : Paleta;
+        if (p.Fase == PatoFase.Dormindo && p.Afunda <= 0)
+        {
+            // T13: the slow breath (the body one pixel fuller on the in-breath) and a faint z now and then
+            Sombra(c, 0);
+            float br = SonoArt.Inspira(p.T, p.Sono, p.Fase0);
+            forma.Pintar(c, pal, lado, 0, 0, sy: 1 + 0.1f * br, flash: p.Flash);
+            SonoArt.Zzz(c, new Vector2(lado * 1, -13), p.T, p.Sono, lado, p.Fase0);
+            return;
+        }
         if (p.Afunda <= 0)
         {
             Sombra(c, p.Altura);

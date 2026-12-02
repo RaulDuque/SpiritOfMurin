@@ -25,6 +25,8 @@ public partial class Boar : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
     public BoarBrain Brain { get; private set; } = null!;
     /// <summary>T08i: true for the Javali Casca-de-Ferro (an armoured front: blows from the front glance off at any moment).</summary>
     public bool IronHide { get; set; }
+    /// <summary>T13: the hour (0-24) for its sleep; null = no sky (the test map: it never sleeps).</summary>
+    public Func<float>? Hour { get; set; }
     /// <summary>The name in the focus line.</summary>
     public string DisplayName => IronHide ? "Javali Casca-de-Ferro" : "Javali da Mata";
     /// <inheritdoc />
@@ -69,6 +71,7 @@ public partial class Boar : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
     public override void _Ready()
     {
         Brain = new BoarBrain(Tuning, HomeAt, Variation);
+        if (Hour != null) Brain.SleepRule = FaunaSettings.Current.Sono.Of(IronHide ? "javali_ferro" : "javali", "javali"); // T13
         CollisionLayer = 4; CollisionMask = 1 | Plains.PlainsWorld.WaterLayer; // deep water still blocks the animals
         AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = 7 } });
         AddToGroup("creatures");
@@ -82,6 +85,8 @@ public partial class Boar : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
         if (Brain.State == BoarState.Dead) return;
         Vector2 player = Target?.GlobalPosition ?? new Vector2(1e6f, 1e6f);
         bool canHit = Target != null && Target.Health > 0 && !Target.Invulnerable;
+        Brain.Hour = Hour?.Invoke() ?? -1;
+        if (Brain.Asleep) WakeCheck(player);
         var step = Brain.Update(dt, GlobalPosition, player, canHit);
         Velocity = step.Velocity;
         if (Brain.State == BoarState.Charge)
@@ -92,6 +97,18 @@ public partial class Boar : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
         else MoveAndSlide();
         if (step.HitPlayer && Target != null && Target.TakeDamage(Tuning.ContactDamage, GlobalPosition - Brain.Facing * 10)) HitPlayer?.Invoke(this);
         this.RedrawIfOnScreen();
+    }
+
+    // T13: what wakes it while it sleeps: you within the wake radius for how you move, or a wolf within wake_predator
+    private void WakeCheck(Vector2 player)
+    {
+        var s = Brain.SleepRule;
+        if (s == null) return;
+        if (Target != null && Target.Health > 0 && GlobalPosition.DistanceTo(player) <= SleepRules.WakeRadius(s, SleepRules.FromNoise(Target.Noise)))
+        { Brain.Startle = player; Brain.StartledByPlayer = true; return; }
+        foreach (var n in GetTree().Cached("wolves"))
+            if (n is Wolf w && IsInstanceValid(w) && w.CanBeHit && GlobalPosition.DistanceTo(w.GlobalPosition) <= s.WakePredator)
+            { Brain.Startle = w.GlobalPosition; Brain.StartledByPlayer = false; return; }
     }
 
     /// <inheritdoc />
