@@ -1,6 +1,6 @@
 # T19 — Fogueiras, comida e roupas de pele
 
-**Estado:** planejada · **Frente:** sobrevivência · **Depende de:** T18 (espaços corpo e cabeça), T08f (ossos e Agulha de Osso), T08b (veneno), T09 (chuva) · **Combina com:** T20 (prática de Fabricação), T18b (desgaste das roupas) · **Origem:** pedido do criador de 2026-12-02 ("fogueiras, comida e roupas de pele") · **Tamanho estimado:** 3 sessões (fogueira; receitas; roupas de pele)
+**Estado:** **feita em 2026-12-02** (implementada e compilada; testes aguardam o criador; [relatório](../relatorios/2026-12-02-t19-acampamento.md); [GDD](../../design/gdd/acampamento.md)) · **Frente:** sobrevivência · **Depende de:** T18 (espaços corpo e cabeça), T08f (ossos e Agulha de Osso), T08b (veneno), T09 (chuva) · **Combina com:** T20 (prática de Fabricação), T18b (desgaste das roupas) · **Origem:** pedido do criador de 2026-12-02 ("fogueiras, comida e roupas de pele") · **Tamanho estimado:** 3 sessões (fogueira; receitas; roupas de pele)
 
 ## Objetivo do jogador
 
@@ -68,6 +68,10 @@ e as tiras, costurar um gorro e um colete de pele e vesti-los como as peças da 
 - **T18b (opcional):** desgaste das roupas de pele. Sem a T18b, as peças nascem sem desgaste.
 
 ## Decisões abertas (do criador)
+
+> **Respondidas em 2026-12-02:** 1 **B** (queima e reacende com lenha), 2 **C** (apaga só sem abrigo), 3 **B** (devolve
+> as pedras), 4 **C** (em qualquer lugar fechado, com fumaça que espanta morcegos), 5 **A** (só corpo e cabeça), 6 **A**
+> (a agulha se gasta). Prancha: gorro **A** e colete **A**. As opções abaixo ficam como registro.
 
 1. **Combustível da fogueira.**
    - A) não precisa: acesa, fica acesa;

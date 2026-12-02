@@ -208,6 +208,45 @@ Painel quando você pedir: `T11`; nada disto foi observado em jogo)
 - [ ] [olho] A tocha aumenta a luz por 150 s; a laje com a marca de Ki e a pista no caderno e no mapa.
 - [ ] [olho] Mapa de testes: a boca no ladrilho (−14, −11) leva à mesma Gruta do Eco e volta a ela.
 
+**T19 — acampamento, comida e costura (2026-12-02)** ([relatório](../relatorios/2026-12-02-t19-acampamento.md);
+nada disto foi observado em jogo; grupo novo para o Painel quando você pedir: `T19`)
+- [ ] [auto] Fabricar a Fogueira de Pedras (4 Pedras Brutas + 2 Galhos Rijos): Fabricação +8, +10 na primeira.
+- [ ] [auto] Usar o kit abre a prévia sem gastar; Esc, a tecla da bolsa e desmaiar desistem sem gastar; E na relva monta
+  (kit −1, fogueira acesa, `Fires.Count` +1); montar não dá prática.
+- [ ] [auto] Recusas com o motivo e sem gastar: água, vau, lamaçal, junco do lago, touceira, rente a pinheiro/rocha, a
+  menos de 96 px de outra fogueira ou da da clareira, perto da esteira/trouxa/boca de caverna/sinal de escavação.
+- [ ] [auto] Limite: com 5 montadas, a prévia não abre e diz como liberar.
+- [ ] [auto] Combustível: depois de `burn_hours` (480 s de jornada) vira brasa e não cozinha; Pôr lenha (1 Galho Rijo ou 1
+  Tora) volta a queimar 24 h a partir de agora.
+- [ ] [auto] Chuva (≥ 0,3): sem árvore a até 44 px, apaga; com árvore, continua; com chuva e sem abrigo a lenha não pega;
+  caverna sempre abriga. A regra vale com o bloco descarregado.
+- [ ] [auto] Recolher devolve 4 Pedras Brutas, libera a vaga e não dá prática.
+- [ ] [auto] Meditar, gravar e Continuar: as fogueiras voltam com id, lugar, posição, combustível e abrigo; jornada antiga
+  carrega sem fogueiras, sem Ki pendente e sem proteção.
+- [ ] [auto] Caverna e masmorra: recusa na rocha, na poça, na soleira (saída/escada), diante do selo e perto de baú,
+  porta ou armadilha; monta no chão livre; um morcego a menos de 90 px da fogueira acesa se afasta e não morde.
+- [ ] [auto] E na fogueira abre a lista (não assa direto); só a receita escolhida é feita; longe (> 48 px) ou em brasa,
+  recusa sem gastar.
+- [ ] [auto] Caldo de Ossos: precisa da Carapaça Rachada na bolsa e não a gasta; +8 Vida em 10 s × potência de INT; Preparo
+  +3 (+10 no primeiro).
+- [ ] [auto] Chá de Erva de Água: +30 Ki em 8 s; com veneno a bolsa recusa; veneno no meio pausa o Ki pendente;
+  Erboristeria +3 (+10).
+- [ ] [auto] Infusão Amarga: neutraliza o veneno; por 20 s o próximo bote não envenena; serve sem veneno; não para o
+  sangramento. A Raiz Amarga continua igual (sem proteção, recusada sem veneno).
+- [ ] [auto] O bolso G nunca come caldo, chá nem infusão (sem `vigor_now`).
+- [ ] [auto] Gorro (1 Pele Comum ou 1 Pele de Raposa + 1 Tira + 1 Agulha) e colete (1 Couro Resistente + 2 Tiras + 1 Agulha)
+  gastam a agulha; Fabricação +5/+6 (+10 no primeiro); a receita de raposa não repete o bônus; vestir não dá prática;
+  defesa 3% e 10%, peso 0 e +8% entram em `WornDefense`/`WornWeight` e no Vigor por corte.
+- [ ] [auto] **Ajustar teste existente:** `JourneyCheck` → "E at the campfire roasts the meat (once)": E agora abre a lista
+  da fogueira (o assado sai com E de novo na receita).
+- [ ] [olho] Prévia verde/vermelha legível, com o X e o motivo em cima; a fogueira em brasa (toras pretas, cinza, pontos
+  vermelhos) e a luz fraca; o ícone de fogueira no mapa e no minimapa, também dentro da caverna.
+- [ ] [olho] Lista da fogueira: "tenho X de Y", "(fica)" na carapaça, "Produz", "Ao comer, agora" com Vida/Ki/veneno
+  separados, "Prática"; linhas Pôr lenha/Reacender e Recolher numa fogueira montada.
+- [ ] [olho] "Agora, se usar:" na bolsa e o rodapé dos atalhos com o efeito de agora.
+- [ ] [olho] Gorro e colete nas 4 vistas, andando, cortando e na Inspeção (setas de roupa e chapéu); a fita some sob o
+  gorro; os ícones novos na grade da bolsa.
+
 **T20 — ofícios com nível, barra e marcos (2026-12-02)** ([relatório](../relatorios/2026-12-02-t20-proficiencias.md);
 nada disto foi observado em jogo; grupo novo para o Painel quando você pedir: `T20`)
 - [ ] [auto] Curva: 119 de prática até o nível 10 (Iniciante), 582 até o 25 (Adepto), 1855 até o 40 (Mestre), 3787 até o
