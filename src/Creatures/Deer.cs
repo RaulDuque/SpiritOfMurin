@@ -143,7 +143,7 @@ public partial class DeerHerd : Node2D, IRoamingGroup
         // T08f: a hunting wolf nearer than you is the danger the herd sees (loud: a pack on the move); the stags defend against it
         Vector2 c = Brain.GroupCenter();
         ThreatWolf = GetTree().Cached("wolves").OfType<Wolf>()
-            .Where(w => IsInstanceValid(w) && w.CanBeHit && w.Pack.Hunting && w.GlobalPosition.DistanceTo(c) < Settings.NoticeLoud * 1.6f)
+            .Where(w => IsInstanceValid(w) && !w.Pup && w.CanBeHit && w.Pack.Hunting && w.GlobalPosition.DistanceTo(c) < Settings.NoticeLoud * 1.6f)
             .OrderBy(w => w.GlobalPosition.DistanceTo(c)).FirstOrDefault();
         if (ThreatWolf != null && ThreatWolf.GlobalPosition.DistanceTo(c) < player.DistanceTo(c)) { player = ThreatWolf.GlobalPosition; d = Disturbance.Loud; canHit = true; }
         else ThreatWolf = null;

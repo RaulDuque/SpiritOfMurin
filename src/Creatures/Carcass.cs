@@ -59,10 +59,10 @@ public partial class Carcass : Node2D
             Elements.FalcaoArt.Ave(this, new Elements.FalcaoPose { Fase = Elements.FalcaoFase.Morto, Lado = 1, AsasDeNuvem = Rare, Forma = HawkSettings.Current.Shape.ToForma() });
             return;
         }
-        if (Kind is "wolf" or "wolf_alpha") // T08f: on its side, the tail out
+        if (Kind is "wolf" or "wolf_alpha" or "wolf_pup") // T08f: on its side, the tail out (the pup: pedido 2026-12-02)
         {
-            R(-10, -1, 20, 2, new Color(Blood, 0.45f));
-            Elements.LoboArt.Draw(this, new Elements.LoboPose { Papel = Kind == "wolf_alpha" ? Elements.LoboPapel.Alfa : Elements.LoboPapel.Comum, Pelagem = Variant == 1 ? Elements.LoboPelagem.Cinza : Elements.LoboPelagem.Negro, Fase = Elements.LoboFase.Morto, Lado = 1, Carmesim = Rare, Forma = WolfSettings.Current.Shape.ToForma() });
+            R(Kind == "wolf_pup" ? -6 : -10, -1, Kind == "wolf_pup" ? 12 : 20, 2, new Color(Blood, 0.45f));
+            Elements.LoboArt.Draw(this, new Elements.LoboPose { Papel = Kind == "wolf_alpha" ? Elements.LoboPapel.Alfa : Kind == "wolf_pup" ? Elements.LoboPapel.Filhote : Elements.LoboPapel.Comum, Pelagem = Variant == 1 ? Elements.LoboPelagem.Cinza : Elements.LoboPelagem.Negro, Fase = Elements.LoboFase.Morto, Lado = 1, Carmesim = Rare, Forma = WolfSettings.Current.Shape.ToForma() });
             return;
         }
         if (Kind is "deer" or "deer_fawn" or "deer_stag") // T08e: on its side, the legs out (the stag with its antlers)

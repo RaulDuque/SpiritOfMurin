@@ -72,8 +72,9 @@ public partial class PlainsGame
         };
     }
 
-    private string WolfFellText(Wolf w) =>
-        Bindings.F($"{w.DisplayName} (Nv {w.Level}) abatido{(w.Rare ? "!" : ".")} [use] na carcaça: couro, carne e {(w.Rare ? "a presa sangrenta" : "as presas")}{(w.Rare ? " (o Couro Rúnico pede Esfolar Adepto, ou Iniciante com [ki])" : "")}.");
+    private string WolfFellText(Wolf w) => w.Pup
+        ? Bindings.F($"{w.DisplayName} abatido. [use] na carcaça: um pouco de carne.")
+        : Bindings.F($"{w.DisplayName} (Nv {w.Level}) abatido{(w.Rare ? "!" : ".")} [use] na carcaça: couro, carne e {(w.Rare ? "a presa sangrenta" : "as presas")}{(w.Rare ? " (o Couro Rúnico pede Esfolar Adepto, ou Iniciante com [ki])" : "")}.");
 
     /// <summary>The decision of 2026-11-30: a cut that lands pushes the animal back a little (a blow on a guard glances off and never comes here; never the turtle's shell).</summary>
     private void Knockback(IHittable h, Vector2 origin)

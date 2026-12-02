@@ -50,6 +50,8 @@ public partial class WolfPack : Node2D, IRoamingGroup
     public void Own(Node n) => _owned.Add(n);
     /// <summary>The kind of a member ("wolf" or "wolf_alpha": levels, XP, parts).</summary>
     public static string KindOf(bool alpha) => alpha ? "wolf_alpha" : "wolf";
+    /// <summary>The kind of a member, pups included ("wolf_pup", pedido 2026-12-02).</summary>
+    public static string KindOf(WolfMember m) => m.Pup ? "wolf_pup" : KindOf(m.Alpha);
 
     /// <inheritdoc />
     public override void _Ready()
@@ -58,6 +60,7 @@ public partial class WolfPack : Node2D, IRoamingGroup
         var prog = World.Progression;
         Brain = new WolfPackBrain(Settings, World.Gen.Seed, PackId, GlobalPosition, m =>
         {
+            if (m.Pup) return Settings.PupHealth; // the pups: few hits, no levels
             float hp = m.Alpha ? Settings.HealthAlpha : Settings.HealthWolf;
             string kind = KindOf(m.Alpha);
             if (prog != null && prog.Creatures.TryGetValue(kind, out var def)) hp += def.HealthPerLevel * Mathf.Max(0, World.LevelOf(kind, MemberId(m.Index)) - def.MinLevel);
@@ -66,7 +69,7 @@ public partial class WolfPack : Node2D, IRoamingGroup
         Bodies = new Wolf?[Brain.Members.Count];
         foreach (var m in Brain.Members)
         {
-            string id = MemberId(m.Index), kind = KindOf(m.Alpha);
+            string id = MemberId(m.Index), kind = KindOf(m);
             bool rare = m.Alpha && Brain.Crimson;
             if (World.State.CarcassAt(id) is { } dead)
             {
@@ -75,7 +78,7 @@ public partial class WolfPack : Node2D, IRoamingGroup
                 if (parts.Count > 0) { var c = new Carcass { CreatureId = id, Kind = kind, Rare = rare, Parts = parts, Position = dead, Variant = (int)m.Coat, Name = $"{Safe(id)}_carcass" }; Own(c); World.Objects.CallDeferred(Node.MethodName.AddChild, c); }
                 continue;
             }
-            var w = new Wolf { CreatureId = id, Pack = this, Index = m.Index, Alpha = m.Alpha, Coat = m.Coat, Rare = rare, Level = World.LevelOf(kind, id), Position = m.Spot, Name = Safe(id) };
+            var w = new Wolf { CreatureId = id, Pack = this, Index = m.Index, Alpha = m.Alpha, Pup = m.Pup, Coat = m.Coat, Rare = rare, Level = World.LevelOf(kind, id), Position = m.Spot, Name = Safe(id) };
             w.Died += World.Fell;
             Bodies[m.Index] = w; Own(w);
             World.Announce(w);
@@ -95,7 +98,7 @@ public partial class WolfPack : Node2D, IRoamingGroup
     /// <inheritdoc />
     public Vector2 Center => Brain?.Center() ?? GlobalPosition;
 
-    /// <summary>True while the pack hunts (the player or the deer): the herd treats its wolves as a threat.</summary>
+    /// <summary>True while the pack hunts (the player or its prey): the herd treats its wolves as a threat.</summary>
     public bool Hunting => Brain.Phase is PackPhase.HuntDeer or PackPhase.Hunt or PackPhase.Feed;
 
     /// <summary>A wolf was hit: the whole pack comes for you (or runs, once beaten).</summary>
@@ -123,26 +126,86 @@ public partial class WolfPack : Node2D, IRoamingGroup
             var w = Bodies[m.Index];
             if (w == null) continue;
             w.Drive(dt, steps[m.Index], m);
-            if (steps[m.Index].Bit is { } id) BiteDeer(w, m, id);
+            if (steps[m.Index].Bit is { } id) BitePrey(w, m, id);
         }
+        UpdateMeal(dt);
     }
 
-    // the deer of a herd within range of the den (T08e link), living and loaded
+    // the prey (pedido 2026-12-02): any animal of prey_kinds inside the hunt territory (while hunting, as far as the leash),
+    // at any hour; and the deer of a herd within deer_hunt_range of the den (T08e link: dusk and night, the brain decides)
     private void GatherPrey()
     {
         _prey.Clear();
-        if (!Settings.DeerHunt) return;
-        foreach (var n in GetTree().Cached("deer"))
-            if (n is Deer dr && IsInstanceValid(dr) && dr.CanBeHit && dr.GlobalPosition.DistanceTo(Brain.Home) <= Settings.DeerHuntRange)
-                _prey.Add(new WolfPrey(dr.CreatureId, dr.GlobalPosition, dr.Role == DeerRole.Stag));
+        float territory = Brain.Phase == PackPhase.HuntDeer ? Settings.LeashRadius : Settings.HuntTerritoryRadius;
+        foreach (var n in GetTree().Cached("creatures"))
+        {
+            if (n is not IHittable h || n is Wolf || !IsInstanceValid(n) || n is not Node2D body || !h.CanBeHit || !Settings.PreyKinds.Contains(h.Kind)) continue;
+            float dist = body.GlobalPosition.DistanceTo(Brain.Home);
+            bool inside = dist <= territory;
+            bool herd = Settings.DeerHunt && n is Deer && dist <= Settings.DeerHuntRange;
+            if (inside || herd) _prey.Add(new WolfPrey(h.CreatureId, body.GlobalPosition, n is Deer { Role: DeerRole.Stag }, inside));
+        }
     }
 
-    // a bite on a deer: the deer is hurt (a kill by the pack gives the player no hunting XP); a kill feeds the pack
-    private void BiteDeer(Wolf w, WolfMember m, string id)
+    // a bite on an animal: it is hurt (a kill by the pack gives the player no hunting XP); a kill feeds the pack on its carcass
+    private void BitePrey(Wolf w, WolfMember m, string id)
     {
-        var dr = GetTree().Cached("deer").OfType<Deer>().FirstOrDefault(x => x.CreatureId == id);
-        if (dr == null) return;
-        if (dr.BittenBy(Settings.DeerBiteDamage * (m.Alpha ? 1.5f : 1), w.GlobalPosition) == HitResult.Killed) Brain.PreyKilled(dr.GlobalPosition);
+        var h = GetTree().Cached("creatures").OfType<IHittable>().FirstOrDefault(x => x.CreatureId == id && x is not Wolf);
+        if (h == null || !h.CanBeHit) return;
+        var at = ((Node2D)h).GlobalPosition;
+        float dmg = (h is Deer ? Settings.DeerBiteDamage : Settings.PreyBiteDamage) * (m.Alpha ? 1.5f : 1);
+        World.MarkPredatorKill(id); // in case it dies: no XP for the player, its carcass stays for whoever comes
+        var r = h switch
+        {
+            Deer dr => dr.BittenBy(dmg, w.GlobalPosition),
+            IGuarded g => g.ReceiveHitThrough(dmg), // the boar's hide does not turn a bite from the side, and it does not turn on the player
+            IDirectionalHit dh => dh.ReceiveHitFrom(dmg, w.GlobalPosition),
+            _ => h.ReceiveHit(dmg),
+        };
+        if (r == HitResult.Killed) Brain.PreyKilled(at, id);
+        else World.ClearPredatorKill(id);
+    }
+
+    private Carcass? _meal;
+    private string? _mealId;
+    private float _mealWait;
+
+    // the meal (pedido 2026-12-02): while the pack eats, the carcass loses its parts in proportion; at the end it is consumed
+    // (every part marked taken, so it never comes back). If the pack is driven off, what is left stays for the player.
+    private void UpdateMeal(float dt)
+    {
+        string? id = Brain.FeedingOn;
+        if (id == null)
+        {
+            if (_mealId != null && Brain.MealEaten == _mealId) Consume(1); // eaten to the end
+            _meal = null; _mealId = null;
+            return;
+        }
+        if (id != _mealId) { _mealId = id; _meal = null; _mealWait = 0; }
+        if (_meal == null)
+        {
+            // the carcass is added deferred: look for it a little; not there at all = gone (taken, or its block unloaded)
+            _meal = World.Objects.GetChildren().OfType<Carcass>().FirstOrDefault(c => c.CreatureId == id && !c.IsQueuedForDeletion());
+            if (_meal == null) { _mealWait += dt; if (_mealWait > 2) Brain.MealGone(); return; }
+        }
+        if (!IsInstanceValid(_meal) || _meal.IsQueuedForDeletion() || _meal.Parts.Count == 0) { _meal = null; Brain.MealGone(); return; }
+        Consume(Brain.FeedProgress);
+    }
+
+    private void Consume(float progress)
+    {
+        var c = _meal;
+        if (c == null || !IsInstanceValid(c) || _mealId == null) return;
+        int total = PlainsWorld.PartsOf(c.Kind, c.Rare).Count;
+        int keep = progress >= 1 ? 0 : Mathf.CeilToInt(total * (1 - progress));
+        while (c.Parts.Count > keep)
+        {
+            string part = c.Parts[^1];
+            World.State.MarkPartTaken(_mealId, part);
+            c.Parts.RemoveAt(c.Parts.Count - 1);
+        }
+        if (c.Parts.Count == 0) { World.Remove(c); _meal = null; }
+        else c.QueueRedraw();
     }
 
     /// <summary>Where to retreat: away from the player on walkable ground (backs off from water).</summary>
@@ -174,6 +237,8 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
     public WolfCoat Coat { get; set; }
     /// <summary>True for the Alfa Carmesim.</summary>
     public bool Rare { get; set; }
+    /// <summary>True for a pup (pedido 2026-12-02): by the den, never fights, small.</summary>
+    public bool Pup { get; set; }
     /// <summary>Raised when its bite reaches the player (not parried).</summary>
     public event Action<Wolf>? BitPlayer;
     /// <summary>Raised when its bite was parried.</summary>
@@ -184,11 +249,11 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
     /// <inheritdoc />
     public string CreatureId { get; set; } = "";
     /// <inheritdoc />
-    public float BodyRadius => Alpha ? Pack.Settings.BodyRadiusAlpha : Pack.Settings.BodyRadiusWolf;
+    public float BodyRadius => Pup ? Pack.Settings.BodyRadiusPup : Alpha ? Pack.Settings.BodyRadiusAlpha : Pack.Settings.BodyRadiusWolf;
     /// <inheritdoc />
     public bool CanBeHit => Member.Alive;
     /// <inheritdoc />
-    public string Kind => WolfPack.KindOf(Alpha);
+    public string Kind => Pup ? "wolf_pup" : WolfPack.KindOf(Alpha);
     /// <inheritdoc />
     public int Level { get; set; } = 5;
     /// <inheritdoc />
@@ -203,9 +268,9 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
     /// <summary>Its member in the pack's brain.</summary>
     public WolfMember Member => Pack.Brain.Members[Index];
     /// <summary>The name in the focus line.</summary>
-    public string DisplayName => Rare ? "Alfa Carmesim" : Alpha ? "Lobo Alfa" : Coat == WolfCoat.Negro ? "Lobo Negro" : "Lobo Cinzento";
-    /// <summary>The temper in the focus line.</summary>
-    public string Temper => Alpha ? "Líder" : "Caçador";
+    public string DisplayName => Pup ? "Filhote de Lobo" : Rare ? "Alfa Carmesim" : Alpha ? "Lobo Alfa" : Coat == WolfCoat.Negro ? "Lobo Negro" : "Lobo Cinzento";
+    /// <summary>The temper in the focus line (a pack with pups: "Protegendo filhotes").</summary>
+    public string Temper => Pup ? "Filhote" : Pack.Brain.HasPups ? "Protegendo filhotes" : Alpha ? "Líder" : "Caçador";
     /// <inheritdoc />
     public bool Guarding => false;
     /// <inheritdoc />
@@ -221,7 +286,7 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
     public override void _Ready()
     {
         CollisionLayer = 4; CollisionMask = 1 | PlainsWorld.WaterLayer;
-        AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = Alpha ? 5 : 4 } });
+        AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = Pup ? 3 : Alpha ? 5 : 4 } });
         AddToGroup("creatures"); AddToGroup("wolves");
         _t = Index * 0.41f;
     }
@@ -289,16 +354,17 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
     }
 
     /// <summary>The drawing's pose now.</summary>
-    public LoboPose Pose() => PoseOf(Alpha, Coat, Rare, Member.State, Member.Facing, _t, Velocity.LengthSquared() > 4, _flash, Member.StateTime, Pack.Settings);
+    public LoboPose Pose() => PoseOf(Alpha, Coat, Rare, Member.State, Member.Facing, _t, Velocity.LengthSquared() > 4, _flash, Member.StateTime, Pack.Settings, Pup);
 
-    /// <summary>The drawing's pose for a wolf and a state (also the Inspeção's and the test map's).</summary>
-    public static LoboPose PoseOf(bool alpha, WolfCoat coat, bool rare, WolfState st, Vector2 facing, float t, bool moving, float flash, float stateTime, WolfSettings s) => new()
+    /// <summary>The drawing's pose for a wolf and a state (also the Inspeção's and the test map's). A pup's play runs are drawn running.</summary>
+    public static LoboPose PoseOf(bool alpha, WolfCoat coat, bool rare, WolfState st, Vector2 facing, float t, bool moving, float flash, float stateTime, WolfSettings s, bool pup = false) => new()
     {
-        Papel = alpha ? LoboPapel.Alfa : LoboPapel.Comum,
+        Papel = pup ? LoboPapel.Filhote : alpha ? LoboPapel.Alfa : LoboPapel.Comum,
         Pelagem = coat == WolfCoat.Cinza ? LoboPelagem.Cinza : LoboPelagem.Negro,
         Fase = st switch
         {
             WolfState.Rest => LoboFase.Deitado,
+            WolfState.Patrol when pup => LoboFase.Correndo,
             WolfState.Patrol or WolfState.Return => LoboFase.Andando,
             WolfState.Sniff => moving ? LoboFase.Andando : LoboFase.Farejando,
             WolfState.Alert => LoboFase.Alerta,

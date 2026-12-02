@@ -124,7 +124,7 @@ o horário (C).
 - **A manada:** vê o lobo caçador mais próximo como a ameaça (como se fosse você, correndo e lutando). O alerta dispara e
   as fêmeas fogem. Os machos ocupam bloqueio, passagem e retaguarda e **investem contra o lobo** (o dano da galhada vai no
   lobo).
-- **Com uma presa:** a alcateia come (`feed_seconds` 14) e volta. Desiste depois de `hunt_give_up_seconds` (40).
+- **Com uma presa:** a alcateia come (`feed_seconds`, agora 60: ver §3.12) e volta. Desiste depois de `hunt_give_up_seconds` (40).
 - **Você tem prioridade:** se a alcateia perceber você durante a caça, troca de alvo.
 - **O cervo morto pelos lobos** não dá XP de caça. A carcaça fica para quem chegar.
 
@@ -174,6 +174,43 @@ O tendão de sorte e os **ossos** (veja 3.11) também saem dos lobos. Na bolsa, 
 - **Descoberta do Cervo de Cristal (T08e, opção A):** ao chegar a `discover_radius` (90 px) dele pela primeira vez, você
   ganha uma página "Cervo de Cristal" no Livro e `discover_xp` (15), uma vez por jornada.
 
+### 3.12 Território de caça, presas e filhotes (pedido do criador 2026-12-02)
+
+> "lobos caçam durante a noite se o jogador entra no território deles; eles não param de atacar até que ele mate os lobos ou
+> que ele saia do território dele. lobos também caçam outros animais que entram em seu território e o devoram; leva 1 min esse
+> devorar; eles se reúnem na presa e comem; se o jogador entrar no território ele para de comer para o atacar. alcateias com
+> filhotes dão mais dano, e se o jogador matar os lobos antes de eles devorarem a presa ele pode pegar os recursos da presa."
+
+- **Território de caça:** um círculo de `hunt_territory_radius` (320 px) em volta da toca, maior que o território onde
+  descansam (`territory_radius` 150).
+- **À noite** (`night_from`–`night_to`), o jogador dentro do território de caça é caçado **na hora**, sem precisar ser
+  percebido. Com `night_no_retreat` (true), a alcateia **não recua por perdas** enquanto ele estiver dentro: ataca até
+  morrerem todos os adultos ou até ele sair do território; aí volta para a toca. De dia, tudo como antes (percepção, recuo,
+  coleira).
+- **Presas:** qualquer animal de `prey_kinds` (coelho, javali, raposa, faisão, cervo) que entra no território de caça vira
+  presa, **a qualquer hora**, se a alcateia estiver descansada (`hunt_rest_seconds`). A caça aos cervos no alcance
+  (`deer_hunt_range`) ao entardecer continua como em §3.7. A alcateia cerca o animal mais perto (`prey_circle_radius` 56) e
+  morde (`prey_bite_damage`; o Alfa ×1,5). Durante a caça o animal é seguido até `leash_radius` da toca. Os machos de
+  galhada nunca são mordidos.
+- **A presa morta** deixa a carcaça normal dela, com as partes normais, e não dá XP de caça ao jogador.
+- **Comer:** a alcateia se reúne em volta da carcaça e come por `feed_seconds` (60 s). O relógio só anda com algum lobo a
+  até `feed_reach` da carcaça. A carcaça perde as partes aos poucos (proporcional ao tempo); no fim fica **consumida**: todas
+  as partes marcadas como tiradas, ela some e nunca volta.
+- **Interrupção:** se o jogador entra no território de caça, ou chega a `feed_guard_radius` (160 px) da carcaça, a alcateia
+  para de comer e ataca (a qualquer hora). Saindo, ela volta à carcaça quando não houver ninguém perto. De dia, uma alcateia
+  já vencida recua em vez de atacar e abandona a carcaça.
+- **Recursos da presa:** se o jogador matar ou espantar os lobos antes do fim, a carcaça fica com o que sobrou, e ele tira as
+  partes como sempre (E, ou K com Ki).
+- **Filhotes:** uma alcateia tem filhotes com chance `pup_chance` (35%), de `pups_min` a `pups_max` (1–3), fixo pela semente e
+  pelo lugar. Eles ficam a até `pup_den_radius` da toca, deitados ou brincando em corridinhas, e nunca lutam; quando a
+  alcateia luta, encolhem-se no lugar deles. São um lobo pequeno e redondo (cabeça grande, focinho curto, pelagem
+  marrom-acinzentada; `shape.filhote` e o topo do `LoboArt.cs`).
+- **Alcateia com filhotes:** enquanto algum filhote vive, a mordida dos adultos no jogador vale ×`pup_damage_mult` (1,3) e o
+  foco mostra "Protegendo filhotes".
+- **Filhote abatido:** aguenta `pup_health` (2) golpes, chama a alcateia como qualquer lobo ferido e deixa uma carcaça
+  pequena só com carne (Carne de Lobo). A morte fica gravada como a dos adultos (o id é `wolf@x,y#i`, depois dos adultos).
+- **Não é gravado:** o progresso da refeição em andamento. Se o bloco descarregar, a carcaça fica com o que sobrou.
+
 ## 4. Formulas
 
 - `tamanho = pack_min + piso(sorteio(semente, alcateia, 51) × (pack_max − pack_min + 1))`.
@@ -181,7 +218,10 @@ O tendão de sorte e os **ossos** (veja 3.11) também saem dos lobos. Na bolsa, 
 - **Pelagem do lobo i:** `sorteio(…#i, 61) < black_share`.
 - **Percepção:** `notice[movimento] × (deitado ? 0,6 : 1) × (noite ? 1,25 : 1)`.
 - **Intervalo entre botes:** `attack_cooldown × (uivo ? 0,6 : 1) × (noite ? 0,7 : 1) × (Carmesim ? 0,8 : 1)`.
-- **Mordida:** `bite_damage` (lobo) ou `alpha_bite_damage × (Carmesim ? 1,3 : 1)`, mais `piso(0,5 × (nível − mínimo))`.
+- **Mordida:** `(bite_damage (lobo) ou alpha_bite_damage × (Carmesim ? 1,3 : 1)) × (filhote vivo ? pup_damage_mult : 1)`, mais `piso(0,5 × (nível − mínimo))`. Ex.: lobo Nv 5 com filhotes: 1,5 × 1,3 = 1,95.
+- **Filhotes:** `sorteio(…, 53) < pup_chance` → `pups_min + piso(sorteio(…, 54) × (pups_max − pups_min + 1))`.
+- **Partes que sobram na refeição:** `teto(partes_totais × (1 − tempo_comendo / feed_seconds))`; um javali (3 partes) com 30 s comidos fica com 2.
+- **Território de caça:** `distância(jogador, toca) ≤ hunt_territory_radius`, ou, com uma refeição, `distância(jogador, carcaça) ≤ feed_guard_radius`.
 - **Recuo:** `mortos ≥ teto(n × retreat_losses)` ou `vida somada ≤ vida máxima × retreat_health` ou o Alfa caído.
 - **Lugar no anel:** `alvo + direção(órbita + 2π·i/n) × circle_radius × (Alfa ? 1,3 : 1)`.
 
@@ -194,7 +234,11 @@ O tendão de sorte e os **ossos** (veja 3.11) também saem dos lobos. Na bolsa, 
 - **A manada fora do alcance ou fora de hora:** não há caça. Os lobos e os cervos precisam estar em blocos carregados (o
   raio carregado cobre o caminho entre os dois nas sementes de referência).
 - **Você fugiu para longe da toca:** a alcateia desiste e volta.
-- **Uma alcateia vencida:** sempre recua de você até o fim da sessão.
+- **Uma alcateia vencida:** sempre recua de você até o fim da sessão — de dia. À noite, dentro do território de caça, ela ataca até o fim (§3.12).
+- **Caça à noite iniciada fora do território:** segue as regras do dia (recuo, coleira) até o jogador entrar no território de caça.
+- **O jogador tira todas as partes da carcaça enquanto os lobos lutam:** a refeição acaba; eles não voltam a ela.
+- **A presa foge do território (coelho na toca, faisão voando):** a alcateia desiste depois de `hunt_give_up_seconds` e descansa.
+- **Todos os adultos mortos:** os filhotes ficam na toca, sozinhos, deitados ou brincando.
 
 ## 6. Dependencies
 
@@ -212,6 +256,7 @@ O tendão de sorte e os **ossos** (veja 3.11) também saem dos lobos. Na bolsa, 
 - **O território:** `plains_worldgen.json` → `wolf_den`.
 - **O `!` e o empurrão:** `plains_fauna.json`.
 - **Os ossos:** `plains_progression.json` → `bones`.
+- **Pedido 2026-12-02:** `hunt_territory_radius` (200–480), `night_no_retreat`, `prey_kinds`, `prey_bite_damage` (1–3), `prey_circle_radius` (40–90), `feed_seconds` (20–120), `feed_guard_radius` (80–240), `feed_reach`, `pup_chance` (0–1), `pups_min`/`pups_max`, `pup_health` (1–4), `pup_damage_mult` (1–1,6), `pup_den_radius`, `pup_speed`, `pup_rest_seconds_min/max`, `body_radius_pup`, `shape.filhote` (0,45–0,75). O filhote em `plains_progression.json` → `creatures.wolf_pup` e `xp.hunt_per_level.wolf_pup`.
 
 ## 8. Acceptance Criteria
 
@@ -230,5 +275,9 @@ O tendão de sorte e os **ossos** (veja 3.11) também saem dos lobos. Na bolsa, 
    Adepto (ou Iniciante + Ki).
 8. Couro por grau, carne, presas, ossos e as partes raras saem uma vez por carcaça e persistem.
 9. As pegadas do Alfa são maiores. O Rastreamento Mestre lê o anel.
+10. (2026-12-02) À noite, ao passar a 320 px da toca, a alcateia ataca sem alerta; matando lobos ela não recua; saindo dos 320 px ela volta para a toca. De dia, nada muda.
+11. (2026-12-02) Um coelho, javali, raposa, faisão ou cervo (não macho) que entra nos 320 px é cercado e mordido a qualquer hora; morto, a alcateia se reúne e come por 60 s; a carcaça perde partes aos poucos e some no fim, sem voltar ao recarregar.
+12. (2026-12-02) Entrando no território enquanto comem, eles param e atacam. Matando ou espantando os lobos antes do fim, as partes que sobraram saem com E.
+13. (2026-12-02) Uma alcateia com filhotes (sempre a mesma por semente) mostra 1–3 filhotes pequenos junto à toca, que não lutam; o foco dos adultos diz "Protegendo filhotes" e a mordida no jogador tira ×1,3. Um filhote morto deixa carne e continua morto ao continuar.
 
 *Situação: Implementado e compilado. Testes aguardam solicitação do criador.*

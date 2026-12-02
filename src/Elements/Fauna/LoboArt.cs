@@ -11,6 +11,8 @@ public enum LoboPapel
     Comum,
     /// <summary>The pack's alpha: bigger, heavier shoulders and ruff, faint red pigments.</summary>
     Alfa,
+    /// <summary>A pup (pedido 2026-12-02): small (<c>shape.filhote</c>), round, big head, short snout, soft brown-grey coat.</summary>
+    Filhote,
 }
 
 /// <summary>A wolf's coat.</summary>
@@ -93,9 +95,18 @@ public struct LoboForma
     public float Perna;
     /// <summary>The alpha's scale.</summary>
     public float Alfa;
+    /// <summary>The pup's scale (pedido 2026-12-02).</summary>
+    public float Filhote;
 
     /// <summary>The values the board was drawn with.</summary>
-    public static LoboForma Padrao => new() { Corpo = 16, Focinho = 4, Orelha = 4, Cauda = 9, Perna = 7, Alfa = 1.25f };
+    public static LoboForma Padrao => new() { Corpo = 16, Focinho = 4, Orelha = 4, Cauda = 9, Perna = 7, Alfa = 1.25f, Filhote = 0.6f };
+
+    /// <summary>The pup's shape: every length × <see cref="Filhote"/>, the snout shorter still (<see cref="LoboArt.FilhoteFocinho"/>).</summary>
+    public readonly LoboForma DoFilhote() => new()
+    {
+        Corpo = Corpo * Filhote, Focinho = Mathf.Max(1, Focinho * Filhote * LoboArt.FilhoteFocinho), Orelha = Mathf.Max(2, Orelha * Filhote),
+        Cauda = Cauda * Filhote, Perna = Mathf.Max(3, Perna * Filhote * LoboArt.FilhotePerna), Alfa = Alfa, Filhote = Filhote,
+    };
 
     /// <summary>This shape, with any 0 value replaced by the default.</summary>
     public readonly LoboForma OuPadrao()
@@ -105,6 +116,7 @@ public struct LoboForma
         {
             Corpo = Corpo > 0 ? Corpo : d.Corpo, Focinho = Focinho > 0 ? Focinho : d.Focinho, Orelha = Orelha > 0 ? Orelha : d.Orelha,
             Cauda = Cauda > 0 ? Cauda : d.Cauda, Perna = Perna > 0 ? Perna : d.Perna, Alfa = Alfa > 0 ? Alfa : d.Alfa,
+            Filhote = Filhote > 0 ? Filhote : d.Filhote,
         };
     }
 }
@@ -131,6 +143,18 @@ public struct LoboForma
 /// </summary>
 public static class LoboArt
 {
+    // ---- the pup (pedido do criador 2026-12-02): its look in one place. Its size is plains_lobo.json → shape.filhote.
+    /// <summary>The pup's snout against its scaled size (shorter: a round face).</summary>
+    public const float FilhoteFocinho = 0.5f;
+    /// <summary>The pup's legs against its scaled size (stubbier).</summary>
+    public const float FilhotePerna = 0.85f;
+    /// <summary>The pup's body height, px (the adults: 5, the alpha: 6).</summary>
+    public const float FilhoteAltura = 4;
+    /// <summary>The pup's head scale against an adult's: big for its body (a 4 px head on a ~10 px body).</summary>
+    public const float FilhoteCabeca = 1f;
+    /// <summary>The pups' soft coat: brown-grey, a lighter belly.</summary>
+    public static readonly Paleta Filhote = new(new("#6a615a"), new("#463f3a"), new("#a89c90"), new("#24201d"));
+
     /// <summary>A coat: body, dark (back, tail tip), light (chest, belly), muzzle and paws.</summary>
     public readonly record struct Paleta(Color Pelo, Color Escuro, Color Claro, Color Focinho_);
 
@@ -167,10 +191,11 @@ public static class LoboArt
     {
         var k = p.Forma.OuPadrao();
         _list = new List<Px>(); _side = p.Lado < 0 ? -1 : 1;
-        bool alfa = p.Papel == LoboPapel.Alfa;
-        float f = alfa ? k.Alfa : 1;
-        var pal = p.Carmesim ? Carmesim : alfa ? Alfa : p.Pelagem == LoboPelagem.Cinza ? Cinza : Negro;
-        float L = Mathf.Round(k.Corpo * f), leg = Mathf.Round(k.Perna * f), bh = alfa ? 6 : 5;
+        bool alfa = p.Papel == LoboPapel.Alfa, pup = p.Papel == LoboPapel.Filhote;
+        if (pup) k = k.DoFilhote(); // the lengths already scaled; the head keeps an adult's size × FilhoteCabeca
+        float f = alfa ? k.Alfa : pup ? FilhoteCabeca : 1;
+        var pal = pup ? Filhote : p.Carmesim ? Carmesim : alfa ? Alfa : p.Pelagem == LoboPelagem.Cinza ? Cinza : Negro;
+        float L = Mathf.Round(k.Corpo * (pup ? 1 : f)), leg = Mathf.Round(k.Perna * (pup ? 1 : f)), bh = alfa ? 6 : pup ? FilhoteAltura : 5;
         c.DrawRect(new Rect2(-L / 2 - 3, -1, L + 6, 3), SombraCor);
 
         if (p.Fase == LoboFase.Morto) { Morto(p, k, L, bh, pal); Flush(c, p.Flash); return; }
@@ -180,7 +205,7 @@ public static class LoboArt
         float bob = p.Fase is LoboFase.Correndo or LoboFase.Recuando ? (Mathf.Sin(p.T * 16) > 0 ? -1 : 0) : p.Fase == LoboFase.Bote ? -3 : 0;
         float top = -(leg + bh) + low + bob;
         Pernas(p, L, top + bh, pal);
-        Cauda(p, k, L, top, pal, f);
+        Cauda(p, k, L, top, pal, pup ? 1 : f);
         Corpo(p, L, top, bh, pal);
         if (alfa) Ombros(p, L, top, pal);
         Vector2 head = Cabeca(p, k, L, top, bh, pal, f);

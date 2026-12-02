@@ -297,6 +297,7 @@ public partial class PlainsWorld : Node2D
         "deer_stag" => new() { "hide", "meat", "antlers" }, // T08e: and the antlers (Preparo de Caça)
         "hawk" => new() { "flight", "talons", "meat" }, // T08g: Penas de Voo (Esfolar), Garras (Preparo de Caça), Carne de Ave
         "wolf" or "wolf_alpha" => new() { "hide", "meat", "fangs" }, // T08f: Couro Resistente (Esfolar, by grade), Carne de Lobo, Presas de Lobo
+        "wolf_pup" => new() { "meat" }, // pedido 2026-12-02: a pup leaves only a little Carne de Lobo
         "boar" => PartsOf(true),
         _ => PartsOf(false),
     };
@@ -447,6 +448,17 @@ public partial class PlainsWorld : Node2D
         CreatureSpawned?.Invoke(h);
         return h;
     }
+
+    private readonly System.Collections.Generic.HashSet<string> _predatorKills = new();
+
+    /// <summary>Pedido 2026-12-02: a wolf is biting this animal — if it dies now it was the pack's kill (no hunting XP for the player).</summary>
+    public void MarkPredatorKill(string creatureId) => _predatorKills.Add(creatureId);
+
+    /// <summary>The bite did not kill it: a later death is the player's again.</summary>
+    public void ClearPredatorKill(string creatureId) => _predatorKills.Remove(creatureId);
+
+    /// <summary>True when the animal was brought down by a predator (the wolves): its carcass stays, but it gives no hunting XP.</summary>
+    public bool KilledByPredator(string creatureId) => _predatorKills.Contains(creatureId);
 
     /// <summary>An animal the world did not spawn itself fell (a pheasant of a flock, T08a): the same carcass, state and event as any other.</summary>
     public void Fell(IHittable who, Vector2 at) => OnDied(who, at);

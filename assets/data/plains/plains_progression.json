@@ -24,7 +24,7 @@
   "xp_growth": 1.5,
   "points_per_level": 2,
   "xp": {
-    "hunt_per_level": { "rabbit": 6, "boar": 9, "pheasant": 5, "viper": 7, "turtle": 4, "grasshopper": 6, "mantis": 12, "fox": 8, "deer": 10, "wolf": 11, "wolf_alpha": 16, "hawk": 10, "duck": 5 },
+    "hunt_per_level": { "rabbit": 6, "boar": 9, "pheasant": 5, "viper": 7, "turtle": 4, "grasshopper": 6, "mantis": 12, "fox": 8, "deer": 10, "wolf": 11, "wolf_alpha": 16, "wolf_pup": 2, "hawk": 10, "duck": 5 },
     "first_craft": 5,
     "trail_examined": 3,
     "herb_harvested": 1,
@@ -105,7 +105,8 @@
     "wolf": { "name": "Lobo da Planície", "temper": "Caçador", "min_level": 5, "max_level": 8, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 1, "damage_per_level": 0.5 },
     "hawk": { "name": "Falcão-de-Vento", "temper": "Predador", "min_level": 4, "max_level": 7, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0.5 },
     "duck": { "name": "Pato", "temper": "Assustadiço", "min_level": 1, "max_level": 3, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 },
-    "wolf_alpha": { "name": "Lobo Alfa", "temper": "Líder", "min_level": 8, "max_level": 10, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 2, "damage_per_level": 0.5 }
+    "wolf_alpha": { "name": "Lobo Alfa", "temper": "Líder", "min_level": 8, "max_level": 10, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 2, "damage_per_level": 0.5 },
+    "wolf_pup": { "name": "Filhote de Lobo", "temper": "Filhote", "min_level": 1, "max_level": 2, "hearing_per_level": 0.0, "speed_per_level": 0.0, "health_per_level": 0, "damage_per_level": 0 }
   },
   "secondary": { "rabbit": "tendao", "boar": "tendao", "deer": "tendao", "deer_stag": "tendao", "deer_fawn": "tendao", "wolf": "tendao", "wolf_alpha": "tendao", "herb": "extra", "flint": "extra" },
   "bones": { "min_grade": 1, "item": "ossos", "count": 1, "kinds": ["boar", "deer", "deer_stag", "wolf", "wolf_alpha"] },

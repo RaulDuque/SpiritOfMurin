@@ -939,7 +939,8 @@ public partial class PlainsGame : Node2D, IMapSource
     {
         if (Focused == who) Focused = null;
         if (who is Rabbit { CaughtByFox: true }) return;
-        if (who is Deer { ByPredator: true }) return; // T08f: a deer the wolves brought down — no hunting XP; its carcass stays // T08d: a fox's catch — no hunting XP; its carcass stays for whoever comes
+        if (who is Deer { ByPredator: true }) return;
+        if (World.KilledByPredator(who.CreatureId)) return; // pedido 2026-12-02: the wolves' catch — no hunting XP; its carcass stays (until they eat it) // T08f: a deer the wolves brought down — no hunting XP; its carcass stays // T08d: a fox's catch — no hunting XP; its carcass stays for whoever comes
         int xp = HarvestRules.HuntXp(Data, who.Kind, who.Level, Stats.Level);
         string name = Data.Creatures.TryGetValue(who.Kind, out var c) ? c.Name : who.Kind;
         Hud.Toast(who.Kind switch
@@ -951,7 +952,7 @@ public partial class PlainsGame : Node2D, IMapSource
             "mantis" => Bindings.F($"{name} (Nv {who.Level}) abatido! [use] na carcaça: quitina de jade e lâmina de jade."),
             "fox" => Bindings.F($"{(who is Fox { Rare: true } ? "Raposa Prateada" : name)} (Nv {who.Level}) abatida. [use] na carcaça: pele, carne, dentes e cauda."),
             "deer" => DeerFellText((Deer)who), // T08e
-            "wolf" or "wolf_alpha" => WolfFellText((Wolf)who), // T08f
+            "wolf" or "wolf_alpha" or "wolf_pup" => WolfFellText((Wolf)who), // T08f; the pup: pedido 2026-12-02
             "hawk" => HawkFellText((Hawk)who), // T08g
             "duck" => Bindings.F($"{(who is Duck { Rare: true } ? "Pato-de-Jade" : name)} (Nv {who.Level}) abatido. [use] na carcaça: penas e carne."), // T08h
             _ => Bindings.F($"{name} (Nv {who.Level}) abatido. [use] na carcaça: pele e carne ([ki] esfola com Ki)."),
@@ -1297,7 +1298,7 @@ public partial class PlainsGame : Node2D, IMapSource
             case "meat":
             {
                 int n = HarvestRules.MeatCount(Data, Skills.Grade("preparo"));
-                AddItem(kind switch { "boar" => "carne_rija", "pheasant" or "duck" => "carne_ave", "turtle" => "carne_tartaruga", "fox" => "carne_raposa", "deer" or "deer_fawn" or "deer_stag" => "carne_cervo", "wolf" or "wolf_alpha" => "carne_lobo", "hawk" => "carne_ave", _ => "carne_macia" }, n);
+                AddItem(kind switch { "boar" => "carne_rija", "pheasant" or "duck" => "carne_ave", "turtle" => "carne_tartaruga", "fox" => "carne_raposa", "deer" or "deer_fawn" or "deer_stag" => "carne_cervo", "wolf" or "wolf_alpha" or "wolf_pup" => "carne_lobo", "hawk" => "carne_ave", _ => "carne_macia" }, n);
                 // T08f (decision of 2026-11-30): the bones of the bigger animals, from Preparo de Caça Iniciante
                 if (Data.Bones.Kinds.Contains(kind) && Skills.Grade("preparo") >= Data.Bones.MinGrade) AddItem(Data.Bones.Item, Data.Bones.Count);
                 if (Data.Secondary.TryGetValue(kind, out var sec) && HarvestRules.HasSecondary(SeedInUse, c.CreatureId, Stats.SecondaryChance))

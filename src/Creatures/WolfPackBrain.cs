@@ -23,9 +23,11 @@ public sealed class WolfShapeData
     public float Perna { get; set; } = 7;
     /// <summary>The alpha's size against a common wolf's.</summary>
     public float Alfa { get; set; } = 1.25f;
+    /// <summary>The pup's size against a common wolf's (pedido 2026-12-02).</summary>
+    public float Filhote { get; set; } = 0.6f;
 
     /// <summary>The drawing's shape.</summary>
-    public LoboForma ToForma() => new() { Corpo = Corpo, Focinho = Focinho, Orelha = Orelha, Cauda = Cauda, Perna = Perna, Alfa = Alfa };
+    public LoboForma ToForma() => new() { Corpo = Corpo, Focinho = Focinho, Orelha = Orelha, Cauda = Cauda, Perna = Perna, Alfa = Alfa, Filhote = Filhote };
 }
 
 /// <summary>The wolf pack's numbers (T08f), from <c>assets/data/plains/plains_lobo.json</c> (each key explained in its <c>_doc</c>).</summary>
@@ -102,6 +104,24 @@ public sealed class WolfSettings
     public float RareCooldownMult { get; set; } = 0.8f;
     public float TrackSpacing { get; set; } = 18;
     public float AlphaTrackSpacing { get; set; } = 22;
+    // pedido do criador 2026-12-02 (vitais e lobos): the night territory, the hunt of any animal, the meal, the pups
+    public float HuntTerritoryRadius { get; set; } = 320;
+    public bool NightNoRetreat { get; set; } = true;
+    public List<string> PreyKinds { get; set; } = new() { "rabbit", "boar", "fox", "pheasant", "deer" };
+    public float PreyBiteDamage { get; set; } = 1.5f;
+    public float PreyCircleRadius { get; set; } = 56;
+    public float FeedGuardRadius { get; set; } = 160;
+    public float FeedReach { get; set; } = 24;
+    public float PupChance { get; set; } = 0.35f;
+    public int PupsMin { get; set; } = 1;
+    public int PupsMax { get; set; } = 3;
+    public float PupHealth { get; set; } = 2;
+    public float PupDamageMult { get; set; } = 1.3f;
+    public float PupDenRadius { get; set; } = 36;
+    public float PupSpeed { get; set; } = 40;
+    public float PupRestSecondsMin { get; set; } = 1.5f;
+    public float PupRestSecondsMax { get; set; } = 5;
+    public float BodyRadiusPup { get; set; } = 6;
 #pragma warning restore CS1591
     /// <summary>The drawing's shape.</summary>
     public WolfShapeData Shape { get; set; } = new();
@@ -188,6 +208,7 @@ public sealed class WolfMember
 #pragma warning disable CS1591 // a plain record of the brain's state
     public int Index;
     public bool Alpha;
+    public bool Pup;
     public WolfCoat Coat;
     public WolfState State = WolfState.Rest;
     public float StateTime, ActivityLeft, Health, HealthMax, Cooldown, Travel, ExtraRecover, Slot;
@@ -199,11 +220,12 @@ public sealed class WolfMember
 #pragma warning restore CS1591
 }
 
-/// <summary>A deer the pack may hunt (filled by the pack's node from the real herd).</summary>
-/// <param name="Id">The deer's id.</param>
+/// <summary>An animal the pack may hunt (filled by the pack's node from the real animals).</summary>
+/// <param name="Id">The animal's id.</param>
 /// <param name="Pos">Where it is.</param>
 /// <param name="Antlered">True for a stag (the wolves bite the fawns, the does, the stragglers).</param>
-public readonly record struct WolfPrey(string Id, Vector2 Pos, bool Antlered);
+/// <param name="Territory">True for an animal inside the hunt territory (any hour; pedido 2026-12-02); false for a deer of a herd within <c>deer_hunt_range</c> (dusk and night only).</param>
+public readonly record struct WolfPrey(string Id, Vector2 Pos, bool Antlered, bool Territory = false);
 
 /// <summary>
 /// The Lobos da Planície pack's behaviour (T08f), pure (no nodes). <b>Calm:</b> each wolf to its own rhythm — lying down,
@@ -230,7 +252,9 @@ public sealed class WolfPackBrain
     private float _clock, _phaseTime, _buff, _huntRest, _orbit;
     private int _attacks;
     private Vector2 _retreatTo, _feedAt;
-    private bool _night, _wounded;
+    private bool _night, _wounded, _territoryHunt;
+    private string? _focus, _feedId;
+    private float _feedTime;
 
     /// <summary>The members, by index (0 is the alpha).</summary>
     public List<WolfMember> Members { get; } = new();
@@ -248,6 +272,16 @@ public sealed class WolfPackBrain
     public Vector2 RingCenter { get; private set; }
     /// <summary>True while the alpha's howl drives the pack.</summary>
     public bool Howling => _buff > 0;
+    /// <summary>The carcass the pack is eating (or will come back to), or null.</summary>
+    public string? FeedingOn => _feedId;
+    /// <summary>0 … 1: how much of the meal is eaten (<c>feed_seconds</c> of eating at the carcass).</summary>
+    public float FeedProgress => _feedId == null ? 0 : Mathf.Clamp(_feedTime / Mathf.Max(0.1f, _s.FeedSeconds), 0, 1);
+    /// <summary>The last meal eaten to the end (its carcass is consumed), or null.</summary>
+    public string? MealEaten { get; private set; }
+    /// <summary>True while any pup lives (the adults bite harder: <c>pup_damage_mult</c>).</summary>
+    public bool HasPups => Members.Any(m => m.Pup && m.Alive);
+    /// <summary>True while the pack hunts the player for the territory (the night rule, or guarding its meal).</summary>
+    public bool TerritoryHunt => _territoryHunt;
 
     /// <summary>Builds the pack for its id and the seed: size, the alpha, the coats, the rare alpha.</summary>
     public WolfPackBrain(WolfSettings s, int seed, string packId, Vector2 home, Func<WolfMember, float>? healthOf = null, bool forceRare = false)
@@ -270,6 +304,30 @@ public sealed class WolfPackBrain
             m.ActivityLeft = 0.5f + R(m, 5) * 4;
             Members.Add(m);
         }
+        // the pups (pedido 2026-12-02): after the adults, by the den; they never fight
+        int pups = Pups(s, seed, packId);
+        for (int j = 0; j < pups; j++)
+        {
+            var m = new WolfMember { Index = n + j, Pup = true };
+            m.Salt = (int)(FaunaRoll.Hash(seed, packId, 70 + j) & 0xFFFF);
+            m.Coat = FaunaRoll.Roll01(seed, packId + "#" + m.Index, 61) < s.BlackShare ? WolfCoat.Negro : WolfCoat.Cinza;
+            m.HealthMax = m.Health = healthOf?.Invoke(m) ?? s.PupHealth;
+            float a = R(m, 1) * Mathf.Tau, r = s.PupDenRadius * (0.3f + 0.7f * R(m, 2));
+            m.Spot = home + new Vector2(Mathf.Cos(a) * r, Mathf.Sin(a) * r * 0.65f);
+            m.Pos = m.Spot; m.Goal = m.Spot;
+            m.Facing = R(m, 3) < 0.5f ? Vector2.Left : Vector2.Right;
+            m.State = WolfState.Rest;
+            m.ActivityLeft = 0.5f + R(m, 5) * 3;
+            Members.Add(m);
+        }
+    }
+
+    /// <summary>How many pups the pack has: <c>pup_chance</c> per pack, then <c>pups_min</c>–<c>pups_max</c> (fixed by the seed and the place).</summary>
+    public static int Pups(WolfSettings s, int seed, string packId)
+    {
+        if (s.PupChance <= 0 || FaunaRoll.Roll01(seed, packId, 53) >= s.PupChance) return 0;
+        int lo = Math.Max(0, s.PupsMin), hi = Math.Max(lo, s.PupsMax);
+        return lo + (int)(FaunaRoll.Roll01(seed, packId, 54) * (hi - lo + 1)) % (hi - lo + 1);
     }
 
     /// <summary>How many wolves the pack has (fixed by the seed and the place).</summary>
@@ -288,8 +346,16 @@ public sealed class WolfPackBrain
 
     /// <summary>The alpha (index 0), alive or not.</summary>
     public WolfMember Alpha => Members[0];
-    /// <summary>The living wolves.</summary>
-    public IEnumerable<WolfMember> Alive => Members.Where(m => m.Alive);
+    /// <summary>The living adult wolves (the pups never fight: see <see cref="HasPups"/>).</summary>
+    public IEnumerable<WolfMember> Alive => Members.Where(m => m.Alive && !m.Pup);
+    /// <summary>The adults, alive or not.</summary>
+    public IEnumerable<WolfMember> Adults => Members.Where(m => !m.Pup);
+    /// <summary>True when <paramref name="p"/> is inside the hunt territory (<c>hunt_territory_radius</c> round the den).</summary>
+    public bool InTerritory(Vector2 p) => p.DistanceTo(Home) <= _s.HuntTerritoryRadius;
+    // at night (night_no_retreat) the pack does not give up while you are inside its territory
+    private bool NoRetreatNow(Vector2 player) => _night && _s.NightNoRetreat && InTerritory(player);
+    // inside the territory, or close to the meal the pack guards
+    private bool Trespassing(Vector2 player) => InTerritory(player) || (_feedId != null && player.DistanceTo(_feedAt) <= _s.FeedGuardRadius);
 
     /// <summary>True in the night hours (decision 3, B: the pack is more aggressive at night).</summary>
     public static bool IsNight(WolfSettings s, float hour) => hour >= 0 && (s.NightFrom > s.NightTo ? hour >= s.NightFrom || hour < s.NightTo : hour >= s.NightFrom && hour < s.NightTo);
@@ -317,8 +383,9 @@ public sealed class WolfPackBrain
     // the pack has lost enough to give up: a share of the wolves, a share of the summed health, or the alpha
     private bool Beaten()
     {
-        int n = Members.Count, alive = Alive.Count();
-        float hp = Members.Sum(m => Mathf.Max(0, m.Health)), max = Members.Sum(m => m.HealthMax);
+        var adults = Adults.ToList();
+        int n = adults.Count, alive = Alive.Count();
+        float hp = adults.Sum(m => Mathf.Max(0, m.Health)), max = adults.Sum(m => m.HealthMax);
         return !Alpha.Alive || n - alive >= Mathf.CeilToInt(n * _s.RetreatLosses) || hp <= max * _s.RetreatHealth;
     }
 
@@ -346,22 +413,46 @@ public sealed class WolfPackBrain
             if (Phase == PackPhase.Alarm && _phaseTime >= _s.AlertSeconds) StartHunt(player, chooseAway);
         }
 
-        // the deer: at dusk and night, rested, with a herd in range
-        if (Phase == PackPhase.Calm && _s.DeerHunt && _huntRest <= 0 && IsHuntHour(_s, hour) && deer is { Count: > 0 }) { SetPhase(PackPhase.HuntDeer); _orbit = 0; foreach (var m in Alive) Enter(m, WolfState.Chase); AssignSlots(); }
+        // pedido 2026-12-02: at night the player inside the hunt territory is hunted at once (no need to be noticed); at any
+        // hour the pack eating stops to attack whoever comes into the territory or close to its meal
+        if (Alive.Any() && Phase is not (PackPhase.Hunt or PackPhase.Retreat))
+        {
+            if ((_night && InTerritory(player)) || (Phase == PackPhase.Feed && Trespassing(player)))
+            {
+                foreach (var m in Alive) m.AlertAt = Mathf.Min(m.AlertAt, _clock);
+                _territoryHunt = true; StartHunt(player, chooseAway);
+            }
+        }
+
+        // the prey: any animal inside the hunt territory (any hour), or a deer herd in range at dusk and night; rested
+        bool territoryPrey = deer != null && deer.Any(x => x.Territory && !x.Antlered);
+        if (Phase == PackPhase.Calm && _huntRest <= 0 && deer is { Count: > 0 } && (territoryPrey || (_s.DeerHunt && IsHuntHour(_s, hour))))
+        {
+            SetPhase(PackPhase.HuntDeer); _orbit = 0; _focus = null; foreach (var m in Alive) Enter(m, WolfState.Chase); AssignSlots();
+        }
+        // a meal left behind (the pack ran or fought): back to it when nobody is near
+        if (Phase is PackPhase.Calm or PackPhase.Return && _feedId != null && !Trespassing(player) && Alive.Any()) { SetPhase(PackPhase.Feed); foreach (var m in Alive) Enter(m, WolfState.Feed); }
 
         switch (Phase)
         {
             case PackPhase.Hunt:
-                if (Beaten()) { StartRetreat(player, chooseAway); break; }
-                if (player.DistanceTo(Home) > _s.LeashRadius && Center().DistanceTo(Home) > _s.LeashRadius * 0.6f) { GoHome(); break; }
+            {
+                if (_territoryHunt && !Trespassing(player)) { GoHome(); break; } // out of the territory: they let you go
+                if (!NoRetreatNow(player) && Beaten()) { StartRetreat(player, chooseAway); break; }
+                if (NoRetreatNow(player)) _territoryHunt = true; // a night hunt inside the territory goes on to the end
+                if (!_territoryHunt && player.DistanceTo(Home) > _s.LeashRadius && Center().DistanceTo(Home) > _s.LeashRadius * 0.6f) { GoHome(); break; }
                 RingCenter = player;
                 break;
+            }
             case PackPhase.HuntDeer:
                 if (deer is not { Count: > 0 } || _phaseTime > _s.HuntGiveUpSeconds) { _huntRest = _s.HuntRestSeconds; GoHome(); break; }
-                RingCenter = deer.Aggregate(Vector2.Zero, (a, x) => a + x.Pos) / deer.Count;
+                if (_focus == null || !deer.Any(x => x.Id == _focus)) _focus = PickFocus(deer);
+                RingCenter = _focus != null ? deer.First(x => x.Id == _focus).Pos : deer.Aggregate(Vector2.Zero, (a, x) => a + x.Pos) / deer.Count;
                 break;
             case PackPhase.Feed:
-                if (_phaseTime >= _s.FeedSeconds) { _huntRest = _s.HuntRestSeconds; GoHome(); }
+                if (_feedId == null) { GoHome(); break; }
+                if (Alive.Any(m => m.Pos.DistanceTo(_feedAt) <= _s.FeedReach)) _feedTime += dt; // the clock runs while they are at the carcass
+                if (_feedTime >= _s.FeedSeconds) { MealEaten = _feedId; _feedId = null; _feedTime = 0; _huntRest = _s.HuntRestSeconds; GoHome(); }
                 break;
             case PackPhase.Retreat:
                 if (_phaseTime >= _s.RegroupSeconds && Alive.All(m => m.State != WolfState.Cover)) GoHome();
@@ -376,7 +467,7 @@ public sealed class WolfPackBrain
         if (Phase is PackPhase.Hunt or PackPhase.HuntDeer && biting < Math.Max(1, _s.MaxBiters)) PickBiter(player, deer);
 
         foreach (var m in Members)
-            steps[m.Index] = !m.Alive ? default : Phase switch
+            steps[m.Index] = !m.Alive ? default : m.Pup ? PupStep(m, dt) : Phase switch
             {
                 PackPhase.Hunt or PackPhase.HuntDeer => Fight(m, dt, Phase == PackPhase.Hunt ? player : RingCenter, playerCanBeHit, deer),
                 PackPhase.Alarm => AlarmStep(m, dt, player),
@@ -403,7 +494,7 @@ public sealed class WolfPackBrain
 
     private void StartHunt(Vector2 player, Func<Vector2, Vector2, Vector2>? chooseAway)
     {
-        if (_wounded || Beaten()) { StartRetreat(player, chooseAway); return; } // a beaten pack does not come back for more
+        if (!NoRetreatNow(player) && (_wounded || Beaten())) { StartRetreat(player, chooseAway); return; } // a beaten pack does not come back for more (by day)
         SetPhase(PackPhase.Hunt);
         RingCenter = player;
         Vector2 c = Center() - player; _orbit = c.LengthSquared() > 1 ? c.Angle() : 0;
@@ -422,21 +513,37 @@ public sealed class WolfPackBrain
 
     private void StartRetreat(Vector2 player, Func<Vector2, Vector2, Vector2>? chooseAway)
     {
-        _wounded = true; Retreats++;
+        _wounded = true; Retreats++; _territoryHunt = false;
         Vector2 c = Center(), away = c - player; away = away.LengthSquared() > 1 ? away.Normalized() : (Home - player).Normalized();
         _retreatTo = chooseAway?.Invoke(c, away) ?? c + away * _s.RetreatDistance;
         SetPhase(PackPhase.Retreat);
         foreach (var m in Alive) Enter(m, m.Alpha && Alive.Count() > 1 ? WolfState.Cover : WolfState.Retreat);
     }
 
-    private void GoHome() { SetPhase(PackPhase.Return); foreach (var m in Alive) { m.Cycle++; Enter(m, WolfState.Return); } }
+    private void GoHome() { _territoryHunt = false; _focus = null; SetPhase(PackPhase.Return); foreach (var m in Alive) { m.Cycle++; Enter(m, WolfState.Return); } }
 
-    /// <summary>A deer the pack bit fell: they gather and eat.</summary>
-    public void PreyKilled(Vector2 at)
+    /// <summary>An animal the pack bit fell: they gather on its carcass (<paramref name="id"/>) and eat for <c>feed_seconds</c>.</summary>
+    public void PreyKilled(Vector2 at, string? id = null)
     {
         if (Phase != PackPhase.HuntDeer) return;
-        _feedAt = at; SetPhase(PackPhase.Feed);
+        _feedAt = at; _feedId = id ?? "?"; _feedTime = 0; _focus = null; SetPhase(PackPhase.Feed);
         foreach (var m in Alive) Enter(m, WolfState.Feed);
+    }
+
+    /// <summary>The meal is gone (the player took what was left): the pack stops coming back to it.</summary>
+    public void MealGone()
+    {
+        _feedId = null; _feedTime = 0;
+        if (Phase == PackPhase.Feed) { _huntRest = _s.HuntRestSeconds; GoHome(); }
+    }
+
+    // the animal the pack goes for: the nearest inside the territory (not a stag); null = the herd as a whole
+    private string? PickFocus(IReadOnlyList<WolfPrey> prey)
+    {
+        Vector2 c = Center();
+        string? best = null; float bd = float.MaxValue;
+        foreach (var x in prey) if (x.Territory && !x.Antlered && x.Pos.DistanceTo(c) < bd) { bd = x.Pos.DistanceTo(c); best = x.Id; }
+        return best;
     }
 
     // the next bite: the alpha every few bites (the heavier one), otherwise the nearest wolf ready in the ring
@@ -453,10 +560,11 @@ public sealed class WolfPackBrain
         Enter(who, WolfState.Tell);
     }
 
-    // the deer a wolf goes for: the nearest without antlers
-    private static Vector2? Prey(WolfMember m, IReadOnlyList<WolfPrey>? deer)
+    // the animal a wolf goes for: the pack's focus, else the nearest without antlers
+    private Vector2? Prey(WolfMember m, IReadOnlyList<WolfPrey>? deer)
     {
         if (deer == null) return null;
+        if (_focus != null) foreach (var x in deer) if (x.Id == _focus) return x.Pos;
         Vector2? best = null; float bd = float.MaxValue;
         foreach (var x in deer) if (!x.Antlered && m.Pos.DistanceTo(x.Pos) < bd) { bd = m.Pos.DistanceTo(x.Pos); best = x.Pos; }
         return best;
@@ -466,15 +574,15 @@ public sealed class WolfPackBrain
 
     private float Cooldown(WolfMember m) => _s.AttackCooldown * (_buff > 0 ? _s.HowlCooldownMult : 1) * (_night ? _s.NightCooldownMult : 1) * (m.Alpha && Crimson ? _s.RareCooldownMult : 1);
 
-    /// <summary>The bite's damage of a member (the alpha's heavier; the Carmesim's heavier still).</summary>
-    public float BiteDamage(WolfMember m) => m.Alpha ? _s.AlphaBiteDamage * (Crimson ? _s.RareDamageMult : 1) : _s.BiteDamage;
+    /// <summary>The bite's damage of a member on the player (the alpha's heavier; the Carmesim's heavier still; × <c>pup_damage_mult</c> while a pup lives).</summary>
+    public float BiteDamage(WolfMember m) => (m.Alpha ? _s.AlphaBiteDamage * (Crimson ? _s.RareDamageMult : 1) : _s.BiteDamage) * (HasPups ? _s.PupDamageMult : 1);
 
     private Step Fight(WolfMember m, float dt, Vector2 target, bool canHit, IReadOnlyList<WolfPrey>? deer)
     {
         Vector2 to = target - m.Pos;
         float dist = to.Length();
         bool onDeer = Phase == PackPhase.HuntDeer;
-        float radius = (onDeer ? _s.DeerCircleRadius : _s.CircleRadius) * (m.Alpha ? _s.AlphaCircleMult : 1);
+        float radius = (onDeer ? (_focus != null ? _s.PreyCircleRadius : _s.DeerCircleRadius) : _s.CircleRadius) * (m.Alpha ? _s.AlphaCircleMult : 1);
         Vector2 slot = target + Vector2.Right.Rotated(_orbit + m.Slot) * radius;
         switch (m.State)
         {
@@ -569,6 +677,35 @@ public sealed class WolfPackBrain
         if (v.Length() < 6) { m.Facing = FaceTo(m.Facing, _feedAt - m.Pos); return default; }
         m.Facing = FaceTo(m.Facing, v);
         return new Step(v.Normalized() * _s.CircleSpeed, false, null);
+    }
+
+    // a pup (pedido 2026-12-02): by the den, lying or playing in short runs; when the pack fights it lies low at its spot
+    private Step PupStep(WolfMember m, float dt)
+    {
+        if (Phase is PackPhase.Alarm or PackPhase.Hunt or PackPhase.Retreat)
+        {
+            Vector2 back = m.Spot - m.Pos;
+            if (back.Length() > 5) { if (m.State != WolfState.Return) Enter(m, WolfState.Return); m.Facing = FaceTo(m.Facing, back); return new Step(back.Normalized() * _s.PupSpeed, false, null); }
+            if (m.State != WolfState.Rest) { Enter(m, WolfState.Rest); m.ActivityLeft = 1; }
+            return default;
+        }
+        if (m.State is not (WolfState.Rest or WolfState.Patrol)) { Enter(m, WolfState.Rest); m.ActivityLeft = 1; }
+        m.ActivityLeft -= dt;
+        if (m.State == WolfState.Patrol)
+        {
+            Vector2 g = m.Goal - m.Pos;
+            if (g.Length() < 3 || m.StateTime > 3) { m.Cycle++; Enter(m, WolfState.Rest); m.ActivityLeft = Mathf.Lerp(_s.PupRestSecondsMin, _s.PupRestSecondsMax, R(m, 12)); return default; }
+            m.Facing = FaceTo(m.Facing, g);
+            return new Step(g.Normalized() * _s.PupSpeed, false, null);
+        }
+        if (m.ActivityLeft <= 0)
+        {
+            m.Cycle++;
+            float a = R(m, 13) * Mathf.Tau, r = _s.PupDenRadius * R(m, 14);
+            m.Goal = Home + new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.65f) * r;
+            Enter(m, WolfState.Patrol);
+        }
+        return default;
     }
 
     private Step ReturnStep(WolfMember m, float dt)
