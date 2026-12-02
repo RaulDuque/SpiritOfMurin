@@ -9,7 +9,7 @@
 A primeira progressão põe, por cima do trecho jogável da Planície:
 - **nível e XP do personagem**, com pontos de atributo para seis atributos: VIT, INT, CON, AGI, SOR e KI;
 - **vigor e Ki** como recursos visíveis no HUD;
-- **quatro proficiências que sobem pelo uso:** Esfolar, Preparo de Caça, Erboristeria e Rastreamento;
+- **ofícios (proficiências) que sobem pelo uso, com nível de 1 a 50 (T20):** Esfolar, Preparo de Caça, Erboristeria, Rastreamento, Lenhador, Minerador e Fabricação (Alquimista reservado para as poções);
 - **níveis das criaturas**, revelados ao focar o animal;
 - **trilhas de pegadas** que levam a animais reais;
 - **os primeiros usos dos materiais:** assar carne, tiras de amarração e a Bolsa Simples;
@@ -32,7 +32,7 @@ O jogador lê uma pegada, segue a direção e encontra a toca. Volta à fogueira
   - primeira vez que examina cada trilha: 3;
   - cada planta nova: 1;
   - cada carne assada: 2;
-  - cada prática nova de proficiência: 1.
+  - cada marco de ofício (T20, só nos marcos): Iniciante 10, Adepto 25, Mestre 50.
 - **O HUD mostra** "Nv N · XP x/y (faltam z)" e, havendo pontos, "· N pontos (C)".
 
 ### 3.2 Atributos
@@ -77,17 +77,46 @@ Os valores de base são os do personagem de nível 1 atual: Vida 10, velocidade 
 - **Onde vale:** só na Planície (e nas cavernas, que são a mesma cena). O Vale e os campos de teste não ligam a recuperação.
 - Código: `src/Progression/RecoveryRules.cs` (contas puras e `RecoveryData`), `Player.UpdateRecovery`.
 
-### 3.4 Proficiências
-- Cada proficiência sobe por prática: Esfolar, Preparo de Caça e Erboristeria em 1/4/9 práticas para os graus 1/2/3; Rastreamento em 1/3/6.
-- Cada prática é registrada pela coisa em que foi feita: a carcaça, a planta, a trilha. Reabrir a mesma carcaça ou reexaminar a mesma pegada não dá prática nem XP.
-- A ficha mostra o grau, o progresso ("3/4 para Adepto") e o benefício atual.
+### 3.4 Proficiências (ofícios) — T20, decisões do criador de 2026-12-02
 
-| Grau | Esfolar | Preparo de Caça | Erboristeria | Rastreamento |
-|---|---|---|---|---|
-| 0 Bruto | Pele Rasgada / Couro Rasgado (só para tiras) | 1 carne; a carne assada recupera o vigor base | erva amassada (cura 3) | animal e direção |
-| 1 Iniciante | Pele Comum / Couro Comum; com Ki, um grau acima | +25% de vigor ao assar | cortada no talo (cura 4) | distância; as 3 próximas pegadas brilham |
-| 2 Adepto | Pele Fina / Couro Grosso (intactos) | 2 carnes; +50% | bem colhida (cura 5) | revela o nível do animal |
-| 3 Mestre | extração espiritual com Ki (Presa Espiritual) | 2 carnes; +75% | seiva viva (cura 6, mais rápido) | a trilha inteira à frente fica brilhando |
+**Curva.** Cada ofício tem nível de 1 a 50. A prática do nível L ao L+1 é `round(10 × 1,07^(L−1))`: 10 no nível 1, 18 no 10, 51 no 25, 140 no 40, 257 no 49. Os graus são marcos: **Iniciante no nível 10** (119 de prática), **Adepto no 25** (582), **Mestre no 40** (1855); o nível 50 pede 3787. Todos os ofícios, inclusive os quatro antigos, usam a mesma curva. Dados: `plains_progression.json → skill_curve`.
+
+**Ofícios.** Esfolar, Preparo de Caça, Erboristeria, Rastreamento, **Lenhador**, **Minerador** e **Fabricação**. **Alquimista** existe nos dados com `hidden: true` e não aparece na ficha até as poções.
+
+**De onde vem a prática** (`skill_practice`):
+- **Lenhador e Minerador:** cada golpe conta o trabalho que tirou de verdade (`per_work` 1 por unidade), limitado ao que faltava no alvo. Um veio minerado pela metade guarda o trabalho feito (WorldState), e terminar depois só conta o resto. Ao derrubar ou esgotar, +4 (`finish_bonus`). Ferramenta melhor e Reforço de Ki terminam antes, com o mesmo total por árvore ou veio. Golpe sem trabalho (ferramenta errada, toco, ar, pedra sem veio) dá zero. A família do elemento escolhe o ofício (`by_family`: árvore e bambu → Lenhador, rocha → Minerador).
+- **Fabricação:** cada receita feita na bancada dá +1 por ingrediente gasto e +2 por peça pronta (`craft_per_input`, `craft_per_piece`). O lote é o da receita (não há fabricação em lote além disso). Equipar a peça e usar os bolsos G e H não contam.
+- **Ofícios antigos:** +10 por coisa nova (`per_key`; a chave registra a carcaça, a parte, a planta ou a trilha, e reabrir não conta). Assar carne dá +3 por peça ao Preparo de Caça (`cook_per_piece`, sem chave: cada carne é nova).
+- **Variedade:** +10 uma vez por identidade nova em cada ofício (`variety_bonus`). A identidade é a espécie do elemento (`species` no JSON: pinheiro, salgueiro, bambu, ferro, quartzo…; as variantes contam como a mesma), o animal da carcaça ou da trilha, a planta, a carne assada ou a peça fabricada (`discovery` da receita; vazio = o item que sai).
+- A prática tem casas decimais. A ficha mostra uma casa ("3,5/10").
+
+**Quanto custa cada marco** (hipóteses: recurso comum, ferramenta qualquer, um bônus de variedade de +10 contado uma vez):
+
+| Marco | Prática | Pinheiros (6 + 4) | Salgueiros (5 + 4) | Rochas de ferro (7 + 4) | Veios grandes de ferro (11 + 4) | Peças (~5 cada, 11 identidades) | Carcaças esfoladas (10) |
+|---|---|---|---|---|---|---|---|
+| Nível 10 · Iniciante | 119 | 11 | 13 | 10 | 8 | 8 | 10 |
+| Nível 25 · Adepto | 582 | 58 | 64 | 52 | 39 | 95 | 57 |
+| Nível 40 · Mestre | 1855 | 185 | 205 | 168 | 123 | 349 | 184 |
+| Nível 50 | 3787 | 378 | 420 | 344 | 252 | 736 | 377 |
+
+Variar acelera: o primeiro pinheiro, o primeiro salgueiro e o primeiro bambu dão +10 cada ao Lenhador; cada minério novo dá +10 ao Minerador.
+
+**Benefícios por grau** (texto e números em dados, `skills.<id>.benefits`; o código lê o grau 0–3 como antes):
+
+| Grau | Esfolar | Preparo de Caça | Erboristeria | Rastreamento | Lenhador | Minerador | Fabricação |
+|---|---|---|---|---|---|---|---|
+| 0 Bruto | Pele Rasgada / Couro Rasgado (só para tiras) | 1 carne; a carne assada recupera o vigor base | erva amassada (cura 3) | animal e direção | o que a árvore tem | o que o veio tem | as receitas conhecidas |
+| 1 Iniciante | Pele Comum / Couro Comum; com Ki, um grau acima | +25% de vigor ao assar; ossos dos animais grandes | cortada no talo (cura 4) | distância; as 3 próximas pegadas brilham | +5% de chance de resina, casca ou broto | +5% de chance de achado | reservado (durabilidade, T18b) |
+| 2 Adepto | Pele Fina / Couro Grosso (intactos) | 2 carnes; +50% | bem colhida (cura 5) | revela o nível do animal | +1 tora (ou vara de bambu) | +1 minério | reservado (T18b) |
+| 3 Mestre | extração espiritual com Ki (Presa Espiritual) | 2 carnes; +75% | seiva viva (cura 6, mais rápido) | a trilha inteira à frente fica brilhando | +1 tora e +10% de chance | +1 minério e +10% de chance | reservado (T18b) |
+
+O +1 vai para o material principal do elemento (a última entrada de `drops`: a tora, o minério). A chance soma ao bônus do elemento e respeita o teto (`cap`) dele (`extra_yield`, `bonus_chance`).
+
+**XP do personagem.** Só nos marcos: Iniciante +10, Adepto +25, Mestre +50 (`xp.skill_milestone`). A XP passa por `GainXp`. Na trava do reino (T13, nível 10) vai para a reserva como qualquer XP. **Os ofícios não param na trava:** a prática e os níveis de ofício continuam subindo. Cortar árvores e fabricar mantêm a XP que já tinham (`xp` de cada elemento, `first_craft`).
+
+**Jornadas antigas.** O grau que a jornada tinha (pelos limiares antigos, `skills.<id>.thresholds`) vira o nível do marco, com a barra no começo: Iniciante → 10, Adepto → 25, Mestre → 40. Assim todos os benefícios continuam, inclusive a extração espiritual do Mestre. Um Bruto guarda a prática antiga × 10, abaixo do Iniciante. As chaves antigas continuam valendo (nada já praticado conta de novo). A jornada passa a gravar `skill_practice`, `skill_variety` e `skill_last`. O campo `practice` antigo continua escrito, arredondado.
+
+**Na ficha (C).** Abaixo dos atributos fica uma linha compacta por ofício: nome, grau, nível, barra desenhada e prática atual/necessária do nível ("3,5/10"; "máximo" no 50). As colunas são medidas com a fonte em uso, para caber "Preparo de Caça" e "Rastreamento". W/S ou o mouse selecionam a linha. A caixa da direita mostra o grau e o nível, o benefício de agora, o próximo marco (nível, grau, quanto falta e o benefício) e o último ganho, com o motivo (por exemplo "+1 de prática: golpe em Pinheiro (3/6 do trabalho)"). Antes do primeiro ganho, mostra como o ofício sobe. A ficha tem 600 px de largura, e o reino fica sob a caixa da direita.
 
 - **Carcaças:** cada parte é controlada separadamente. Coelho: pele e carne. Javali: couro, Carne Rija e presas (o que o brief prevê). Uma carcaça usada pela metade volta só com o que falta.
 
@@ -158,7 +187,7 @@ Os valores de base são os do personagem de nível 1 atual: Vida 10, velocidade 
 | AGI | `1 + min(0,4, 0,04·AGI)` velocidade; `1 + min(0,4, 0,05·AGI)` passo; `1 − min(0,4, 0,05·AGI)` recuperação | AGI 1 → 109,2 px/s |
 | Chance secundária | `min(0,9, 0,10 + 0,05·SOR)`; o sorteio é fixo por (semente, id) | SOR 1 → 15%. Mais SOR só acrescenta objetos que dão o secundário |
 | Ki máximo | `100 + 15·KI` | KI 1 → 115 |
-| Grau de proficiência | número de limiares atingidos pela prática | Esfolar com 1 prática: Iniciante |
+| Nível de ofício (T20) | prática do nível L ao L+1 = round(10 × 1,07^(L−1)); grau = marcos atingidos em 10 / 25 / 40 | 119 de prática: nível 10, Iniciante |
 | Vigor da carne assada | `vigor_do_item · (1 + 0,25·Preparo)` | Carne Macia com Preparo 1: 31 |
 | Nível da criatura | `min + floor(sorteio(semente, "lvl:"+id) · (max − min + 1))` | javalis da semente 20261126: Nv 3–5 |
 
@@ -212,7 +241,10 @@ Tudo está em `assets/data/plains/plains_progression.json`, com o esquema no blo
 | `recovery.vigor_regen_mult` | 0,4–1 | Lentidão do Vigor (1 = como antes do pedido 2026-12-02) |
 | `recovery.ki_free_regen_mult` | 0–1 | 0 faz o Ki depender só do Vigor e da meditação |
 | `recovery.enabled` | true/false | Liga ou desliga a recuperação paga com Vigor |
-| `skills.*.thresholds` | crescentes | Quantas práticas por grau |
+| `skill_curve` | base > 0, growth ≥ 1, grade_levels crescentes ≤ max_level | Ritmo dos ofícios e onde ficam os graus (T20) |
+| `skill_practice` | ≥ 0 | Prática por trabalho, ao terminar, por variedade, por chave, por carne assada, por ingrediente e por peça (T20) |
+| `skills.*.benefits`, `extra_yield`, `bonus_chance`, `hidden` | 4 entradas por grau | O que cada grau dá; Alquimista escondido (T20) |
+| `skills.*.thresholds` | crescentes | Só para converter jornadas de antes da T20 |
 | `creatures.*` | — | Faixas de nível e força por nível. Não mexem nos tempos de aviso |
 
 ## 8. Acceptance Criteria

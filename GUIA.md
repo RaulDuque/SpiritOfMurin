@@ -40,7 +40,7 @@ Leia nesta ordem. Os itens marcados com ★ são obrigatórios antes de mexer em
     - `campaign-prologue.md`: prólogo no Vale e a passagem para a Planície;
     - `prototype-recovery.md`: o que foi trazido do protótipo de navegador para o Godot;
     - `plains-first-stretch.md`: mundo por semente, coleta, criaturas;
-    - `plains-progression.md`: XP, atributos, proficiências;
+    - `plains-progression.md`: XP, atributos, ofícios (proficiências de 1 a 50 com os graus como marcos, T20);
     - `display-and-map.md`: tela cheia, minimapa e mapa;
     - `clima-e-agua.md`: profundidade da água, vegetação reativa, lagos, peixes e clima (T09);
     - `escavacao.md`: a pá, as pistas no chão, os buracos e os lugares subterrâneos (T10);
