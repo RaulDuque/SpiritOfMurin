@@ -102,6 +102,42 @@ você pedir: `T10`; nada disto foi observado em jogo)
 - [ ] [olho] Mapa de testes: os quatro pontos na borda norte do quadrado ((−46…−40, −12)) — cobre pequeno, cobre médio, raiz,
   sílex.
 
+**Vitais e lobos** ([relatório](../relatorios/2026-12-02-vitais-lobos.md); nada disto foi observado em jogo)
+- [ ] [auto] Com Vida 3/10, a Vida sobe 0,25/s até 5 e cada ponto custa 6 de Vigor. Com Ki 20, o Ki sobe até 50. Com
+  veneno o Ki não sobe; com Vigor 0 nada sobe; um golpe pausa tudo por 5 s. A ficha mostra Vigor 8,4/s.
+- [ ] [auto] Os testes antigos que zeram `KiRegen` (`NovidadesCheck`, `TechCheck`, `AtributosCheck`) podem precisar de
+  `Player.Recovery = null`.
+- [ ] [olho] O trecho verde na barra de Vida durante a recuperação; o ritmo de luta com o Vigor 40% mais lento.
+- [ ] [auto] À noite, a 320 px da toca, a alcateia ataca sem alerta, não recua com perdas e volta para a toca quando você
+  sai. De dia, igual à T08f.
+- [ ] [auto] Coelho, javali, raposa, faisão e cervo no território são caçados. A alcateia come 60 s e a carcaça perde
+  partes e some, sem voltar. Entrando no território enquanto comem, eles atacam. Matando ou espantando os lobos antes do
+  fim, as partes que sobraram saem com E ou K.
+- [ ] [olho] Filhotes: pequenos, na toca, sem lutar; "Protegendo filhotes" no foco; mordida ×1,3; a morte persiste. Conferir
+  se a alcateia não caça demais quando há javalis ou tocas perto da toca.
+
+**T12 — Masmorra do Eco** ([relatório](../relatorios/2026-12-02-t12-masmorra.md); solução em
+[SOLUCAO](../relatorios/2026-12-02-t12-masmorra-SOLUCAO.md); grupo novo para o Painel quando você pedir: `T12`; nada disto
+foi observado em jogo)
+- [ ] [auto] A laje: cada tentativa errada mostra a luz parando com faíscas e não abre. A certa abre e grava
+  `Opened["passagem_funda"]`; continua aberta depois de meditar e continuar. Uma jornada antiga com a pista da T11 carrega
+  com a laje fechada.
+- [ ] [auto] As cavernas geradas (selos de desmoronamento, grade e Ki) continuam só com a pista.
+- [ ] [auto] Planta nas sementes 20261126 e 777: 6–7 salas; a sentinela e o tesouro alcançáveis sem o atalho; o atalho
+  mais curto que a volta (`DungeonLayout.ReturnLengths`); nenhuma armadilha fecha o caminho por completo.
+- [ ] [auto] `TrapCycle`: aviso → ativo → pausa nos tempos dos dados; parado na placa, um disparo machuca uma vez;
+  `uma_vez` fica gasta depois de recarregar; desarmar só na pausa; no ar, a placa não dispara.
+- [ ] [auto] A estátua: aviso, arco, abertura, aparo; não sai da câmara; caída continua caída e o portão desce.
+- [ ] [auto] O baú: 60 Moedas, 2 Pepitas de Ouro, 3 Cobre, 2 Cristais e a página "Fragmento do Eco" (Pista) uma vez só,
+  também apertando E de novo, saindo, desmaiando ou meditando. O primeiro salto cria a técnica e marca "Decifrado";
+  salvar entre os dois momentos volta igual.
+- [ ] [auto] A porta abre só pelo lado do tesouro e continua aberta; o mapa mostra as salas vistas, os "?" e o atalho.
+- [ ] [auto] Subir pelos degraus volta à Gruta do Eco ao lado da laje; sair da gruta volta à boca certa (também a do Mapa
+  de testes); desmaiar volta à esteira. As jazidas rachadas da gruta continuam rachadas.
+- [ ] [olho] Os desenhos novos (laje, marca, placas, lâminas, dardos, estátua, pisos, baú) e a leitura dos avisos na pouca
+  luz; com o Modo de Assistência, a área desenhada bate com o dano.
+- [ ] [olho] Os controles remapeados aparecem nos textos da laje e do Livro.
+
 **T11 — cavernas, Gruta do Eco, fauna das grutas** ([relatório](../relatorios/2026-12-01-t11-caverna.md); grupo novo para o
 Painel quando você pedir: `T11`; nada disto foi observado em jogo)
 - [ ] [auto] Nas sementes 20261126 e 777, a Gruta do Eco fica a 3–5 blocos, fora do riacho, lagos, bosque, encosta dos

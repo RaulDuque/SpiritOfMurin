@@ -1,6 +1,6 @@
 # Tarefas do SpiritOfMurin — ponto de retomada
 
-*Atualizado em 2026-12-01, no fim da T11. Leia isto primeiro ao voltar ao projeto, de qualquer sessão ou ferramenta.*
+*Atualizado em 2026-12-02, no fim da T12. Leia isto primeiro ao voltar ao projeto, de qualquer sessão ou ferramenta.*
 
 **Em 1 minuto:**
 - **Em andamento:** a **[T08](T08-fauna-expandida-chefes.md)**. As sub-entregas **T08a (faisões)** e **T08b (víbora e tartaruga)** terminaram em 2026-11-28; a **T08c (gafanhoto, louva-a-deus e o Aparo)**, em 2026-11-29; a **T08d (raposa e a caça ao coelho)** , a **T08e (Bosque do Orvalho, cervos em manada e Cervo de Cristal)** , a **T08f (lobos, Alfa e Alfa Carmesim na Encosta Cinzenta)** , a **T08g (Falcão-de-Vento e Asas-de-Nuvem)** e a **T08i (Coelho Lunar, Casca-de-Ferro e Rastreamento grau 3)** foram implementadas e testadas em 2026-11-30. Da T08 só restam a T08h (patos, bloqueada pela T09) e a T08j (inimigo humano, bloqueada pela T14).
@@ -8,8 +8,10 @@
 - **Feita: T08h — patos no lago** (2026-11-30, [relatório](../relatorios/2026-11-30-t08h-patos.md), [prancha](../relatorios/2026-11-30-t08h-prancha-patos.html)). Implementada e compilada; testes aguardam você.
 - **Feita: T10 — pá, escavação e prospecção** (2026-11-30, [relatório](../relatorios/2026-11-30-t10-escavacao.md), [prancha](../relatorios/2026-11-30-t10-prancha-escavacao.html)). Implementada e compilada; testes aguardam você.
 - **Feita: T11 — cavernas geradas, a Gruta do Eco e a fauna das grutas** (2026-12-01, [relatório](../relatorios/2026-12-01-t11-caverna.md), [prancha](../relatorios/2026-12-01-t11-prancha-caverna.html)). Implementada e compilada; testes aguardam você.
-- **Próxima: T12 — a dungeon atrás da passagem funda** (`gruta_do_eco/passagem_funda` → `masmorra_do_eco`; para você, labirintos com armadilhas, tesouros e sentinelas). A **T08j** continua presa à **T14**.
-- **Próximos prompts a mandar:** prontos em [proximos-prompts.md](proximos-prompts.md) (T12). **Testes só quando você pedir** (CLAUDE.md → "Protocolos de teste").
+- **Feita: T12 — a Masmorra do Eco** (2026-12-02, [relatório](../relatorios/2026-12-02-t12-masmorra.md), [solução](../relatorios/2026-12-02-t12-masmorra-SOLUCAO.md), [GDD](../../design/gdd/masmorras.md)). Implementada e compilada; testes aguardam você.
+- **Feito no mesmo dia: vitais pagos com Vigor e lobos que caçam, devoram e protegem filhotes** ([relatório](../relatorios/2026-12-02-vitais-lobos.md)). Testes aguardam você.
+- **Próxima: T13 — reinos de cultivo e a trava do nível 10.** A **T08j** continua presa à **T14**.
+- **Próximos prompts a mandar:** prontos em [proximos-prompts.md](proximos-prompts.md) (T13, com as decisões que faltam). **Testes só quando você pedir** (CLAUDE.md → "Protocolos de teste").
 - **Resumo de 2026-11-30:** [resumo-do-dia](../relatorios/2026-11-30-resumo-do-dia.md). **Testes:** a T08d à T08i e a conferência manual foram testadas e aprovadas em 2026-11-30 ([relatório](../relatorios/2026-11-30-testes-t08.md)). Pendentes agora: só a mudança da pasta Atlas e os minérios novos ([testes-pendentes.md](testes-pendentes.md)).
 - **O que você pode testar agora:** a seção "Pronto" abaixo. Tudo abre pelo **PainelDeTestes.exe → Jogar** (ou **Inspeção** para ver os elementos).
 - **O que depende de você:** a seção "Decisões abertas".
@@ -28,9 +30,9 @@ Cada tarefa tem um id estável (T01, T02…). As que têm trabalho suficiente ga
 | ✓ | ~~T08h — patos no lago~~ | pronta em 2026-11-30 (testes aguardam você) |
 | ✓ | ~~[T10](T10-escavacao-cavernas-dungeons.md) — pá, escavação e prospecção~~ | pronta em 2026-11-30 (testes aguardam você) |
 | ✓ | ~~[T11](T11-primeira-caverna.md) — cavernas geradas, Gruta do Eco, fauna das grutas~~ | pronta em 2026-12-01 (testes aguardam você) |
-| 8 | **[T12](T12-primeira-dungeon.md) — dungeon com tesouro, materiais, técnicas e armadilhas** ([prompt](proximos-prompts.md#t12--dungeon-de-tesouro)) | Abre a passagem da T11 |
+| ✓ | ~~[T12](T12-primeira-dungeon.md) — a Masmorra do Eco~~ | pronta em 2026-12-02 (testes aguardam você) |
 | — | **T08j — inimigo humano, elite e chefe** | Continua presa à T14 (NPCs) |
-| 9 | **[T13](T13-reinos-cultivo-nivel10.md) — nível 10, reinos e missão de avanço** | Precisa da ficha da T06 |
+| 9 | **[T13](T13-reinos-cultivo-nivel10.md) — nível 10, reinos e missão de avanço** ([prompt](proximos-prompts.md#t13--reinos-de-cultivo-e-trava-do-nível-10)) | **A próxima.** Precisa da ficha da T06 |
 | 10 | **[T14](T14-npcs-biomas-assentamentos.md) → [T15](T15-primeiro-vilarejo.md) → [T16](T16-cidade-e-leilao.md) — NPCs, vilarejo, cidade** | O vilarejo usa as moedas e os materiais |
 | — | **[T17](T17-organizar-elementos-antigos.md) — levar os elementos antigos ao padrão** | Por partes, junto da entrega que mexer em cada família |
 

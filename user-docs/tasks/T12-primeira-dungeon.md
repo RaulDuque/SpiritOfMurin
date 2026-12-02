@@ -1,6 +1,6 @@
 # T12 — Primeira dungeon de tesouro
 
-**Estado:** planejada (a passagem da T11 existe: `gruta_do_eco/passagem_funda` → `masmorra_do_eco`, selada pela marca de Ki; ver [relatório da T11](../relatorios/2026-12-01-t11-caverna.md)) · **Frente:** D · **Depende de:** T11 · **Origem:** pedido 14 item 6.D (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`); regras comuns em `user-docs/tasks/T10-escavacao-cavernas-dungeons.md`; Pilares 2 e 3 em `design/gdd/game-concept.md`
+**Estado:** **feita em 2026-12-02** ([relatório sem spoiler](../relatorios/2026-12-02-t12-masmorra.md), [solução](../relatorios/2026-12-02-t12-masmorra-SOLUCAO.md), [GDD](../../design/gdd/masmorras.md), [pedido e decisões](../relatorios/prompts/30-t12-masmorra.md)); testes aguardam o criador · **Frente:** D · **Depende de:** T11 · **Origem:** pedido 14 item 6.D (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`); regras comuns em `user-docs/tasks/T10-escavacao-cavernas-dungeons.md`; Pilares 2 e 3 em `design/gdd/game-concept.md`
 
 ## Objetivo do jogador
 
@@ -36,7 +36,7 @@ Abrir a passagem fechada da primeira caverna (T11) usando a pista que viu, desce
 - **T11** (caverna e passagem), **T10** (regras e save), **T07** (combate).
 - **T13** opcional: se o fragmento for ligado ao cultivo.
 
-## Decisões abertas (do criador)
+## Decisões (tomadas em 2026-12-02: ver [pedido 30](../relatorios/prompts/30-t12-masmorra.md))
 
 1. **Qual técnica (ou fragmento) a primeira dungeon guarda?** A) um fragmento de técnica nova de espada; B) um fragmento de movimento (Qinggong básico, citado em `gpt.md`) — recomendado, abre caminho para a furtividade; C) uma pista ligada à missão de avanço de reino (T13). *Como é segredo de jogo, a solução fica em arquivo `*-SOLUCAO.md`, nunca no relatório comum.*
 2. **Guarda da dungeon:** A) estátua animada (eco da Estátua da Mestra); B) espadachim antigo (humano, eco do Sênior); C) criatura grande de caverna. Recomendado: A.

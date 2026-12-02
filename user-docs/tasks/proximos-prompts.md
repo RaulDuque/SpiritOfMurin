@@ -1,10 +1,11 @@
 # Próximos prompts (prontos para mandar)
 
-*Escrito em 2026-11-30, no fim da T09; atualizado no fim da T08h, da T10 e da T11. A ordem vem de [README](README.md) → "Ordem das próximas entregas":*
+*Escrito em 2026-11-30, no fim da T09; atualizado no fim da T08h, da T10, da T11 e da T12. A ordem vem de [README](README.md) → "Ordem das próximas entregas":*
 1. ~~**T08h (patos)**~~: feita em 2026-11-30;
 2. ~~**T10 (pá, escavação e prospecção)**~~: feita em 2026-11-30;
 3. ~~**T11 (cavernas, Gruta do Eco)**~~: feita em 2026-12-01;
-4. **T12 (dungeon com tesouro, materiais, técnicas e armadilhas)**: a próxima.
+4. ~~**T12 (Masmorra do Eco)**~~: feita em 2026-12-02;
+5. **T13 (reinos de cultivo e trava do nível 10)**: a próxima.
 
 *A T08j (inimigo humano, elite e chefe) continua presa à T14.*
 
@@ -47,39 +48,58 @@ pedido e as respostas estão em `user-docs/relatorios/prompts/29-t11-caverna.md`
 
 ---
 
-## T12 — Dungeon de tesouro
+## T12 — Masmorra do Eco ✓
+
+*Executada em 2026-12-02 ([relatório](../relatorios/2026-12-02-t12-masmorra.md), [GDD](../../design/gdd/masmorras.md)); o
+pedido e as cinco decisões estão em `user-docs/relatorios/prompts/30-t12-masmorra.md`.*
+
+---
+
+## T13 — Reinos de cultivo e trava do nível 10
 
 ```text
-Tarefa T12 do SpiritOfMurin — Primeira dungeon de tesouro, atrás da passagem funda da Gruta do Eco.
+Tarefa T13 do SpiritOfMurin — Reinos de cultivo e a trava do nível 10.
 
-Leia GUIA.md, CLAUDE.md, user-docs/tasks/README.md, user-docs/tasks/T12-primeira-dungeon.md, design/gdd/escavacao.md
-("Lugares subterrâneos"), design/gdd/cavernas.md e os relatórios da T10 e da T11 (user-docs/relatorios/2026-12-01-t11-caverna.md).
-Use as regras comuns de user-docs/tasks/proximos-prompts.md.
+Quero chegar ao nível 10 e sentir que o corpo atingiu o limite do reino: continuar andando, lutando, caçando e coletando,
+mas entender que o nível 11 só vem depois de uma missão de avanço. Na ficha quero ver em que reino estou, que o limite foi
+alcançado e onde procurar a pista da missão, sem marcador que aponte o caminho. Ao romper, quero ganhar algo nas mãos, não
+só números.
 
-O que a T11 deixou:
-- A passagem real: gruta_do_eco/passagem_funda (PlaceDef.PassageId), com leads_to = masmorra_do_eco
-  (assets/data/lugares/lugares.json). As cavernas geradas usam caverna@tx,ty/passagem_funda → masmorra@caverna@tx,ty.
-- O selo da Gruta do Eco: a laje com a marca de Ki (CaveSeal, desenho em src/Elements/Solo/CavernaArt.cs → Selo "ki").
-  Os outros tipos: "desmoronamento" e "grade" (caverna.json → seals, seal_clues).
-- A pista que o jogador já leva: "Na passagem funda da Gruta do Eco, uma laje lisa com uma marca que brilha fraco:
-  responde ao Ki, mas falta algo para guiá-lo." — no caderno (id selo:gruta_do_eco), no mapa na boca da caverna e em
-  PlaceState.Seen["selo"].
-- O interior na mesma cena (src/Caves/CaveWorld.cs, PlainsGame.Cave.cs: EnterCave/LeaveCave, ActiveObjects, a memória por
-  lugar em PlaceState), a fauna em dados com comportamento comum (CaveBrain/CaveCreature; caverna.json → species), a planta
-  gerada (CaveLayout) e Underground.LargeVein (use habitat "dungeon" para as jazidas grandes de dungeon).
-- A visão do criador (2026-12-01): as dungeons são geradas como LABIRINTOS cheios de armadilhas, tesouros e sentinelas,
-  dentro das cavernas.
+1. Base e regra de tempo
+Parta da origin/main atualizada (com a T12). Leia GUIA.md, CLAUDE.md, docs/elementos/PADRAO.md,
+user-docs/tasks/T13-reinos-cultivo-nivel10.md, design/gdd/plains-progression.md (inclui a recuperação paga com Vigor de
+2026-12-02), design/gdd/game-concept.md (Pilar 1, Core Mechanics 5) e design/gdd/masmorras.md. Use uma worktree separada e
+preserve as minhas edições manuais. Não crie nem execute testes, não abra o jogo: só a compilação final (dotnet build).
+Registre o que conferir em user-docs/tasks/testes-pendentes.md.
 
-Implemente: abrir o selo da Gruta do Eco (a marca de Ki pede algo que guie o Ki — pergunte o quê) e a dungeon labirinto
-gerada pela semente atrás dela (masmorra_do_eco, PlaceDef próprio em lugares.json): salas com armadilhas que se leem antes
-(o vocabulário de aviso da T07: faixa, "!", tempo de leitura), sentinelas, escolha entre ir mais fundo ou voltar, um atalho
-de retorno que fica aberto, baús com materiais (inclui as jazidas grandes de habitat dungeon), moedas e um fragmento de
-técnica que se descobre experimentando (Livro de Técnicas, sem spoiler nos relatórios). Baús abertos, armadilhas
-desarmadas, sentinelas abatidas e o atalho persistem (PlaceState). Os outros selos (desmoronamento, grade) podem ficar
-fechados com a pista, ou ganhar o seu modo de abrir — pergunte.
+2. O que construir
+- Separar no modelo, no save e na ficha: nível do personagem, reino de cultivo, proficiência e nível de criatura.
+- Teto do reino em dados (primeiro reino: 10). No nível 10, um aviso único, a barra de XP travada e o jogo normal.
+- Na ficha: o reino, "Limite: nível 10" e onde procurar a pista.
+- A missão de avanço registrada uma única vez; ao concluir, libera o nível 11 e aplica o prêmio nas mãos.
+- Preservar o retorno enfraquecido das técnicas no nível 3, o Livro (inclusive o Fragmento do Eco e o Salto Leve) e as
+  jornadas antigas (uma jornada acima do teto migra sem perder nada).
+- Nomes, tetos, textos e números em dados, conforme o padrão de elementos.
 
-Decisões a perguntar: o que abre a marca de Ki, que técnica o fragmento revela, quanto vale o tesouro (economia), se as
-armadilhas tiram Vida ou só empurram, que sentinelas guardam a dungeon.
+3. Decisões que ainda preciso tomar (pergunte uma por vez, com recomendação; avance nas partes independentes)
+1) Nomes dos primeiros reinos: A) clássicos (Refinamento do Corpo → Condensação de Ki → Fundação); B) do Dao da Espada
+   (Lâmina Bruta → Lâmina Desperta → Lâmina Silenciosa); C) da natureza (Raiz → Caule → Flor).
+2) A missão de ruptura do primeiro reino: A) meditação de compreensão (juntar três compreensões no mundo e meditar na
+   esteira); B) prova de combate (por exemplo, o Alfa da alcateia ou a Estátua da Mestra com uma técnica); C) busca de um
+   ingrediente raro e uma luta interna.
+3) A XP recebida durante a trava: A) acumula até um limite e entra depois da ruptura; B) é descartada; C) vira outra coisa.
+4) O prêmio nas mãos: A) uma técnica volta da forma enfraquecida para a plena; B) um novo cancelamento ou passo; C) um
+   elemento de Ki. Diga como ele se distingue do Salto Leve e do Reforço de Ki.
+5) Onde fica a pista: A) uma inscrição perto da esteira; B) um eremita na primeira vila (T15); C) uma marca numa masmorra
+   (a Masmorra do Eco já existe).
+6) A recuperação de Vida e Ki paga com Vigor (2026-12-02) muda com o reino? A) não; B) o reino melhora os números; C) um
+   reino novo libera a recuperação acima da metade.
+7) A segunda masmorra: qual forma de entrar (a laje só pelo lado certo, o sulco com o Disparo de Ki, ou outra) e se entra
+   nesta tarefa ou numa T12b.
+
+4. Fechamento
+Atualize o design, o guia, o índice e as pendências. Feche com commits atômicos e push para a main. Envie o commit, o
+relatório (soluções em *-SOLUCAO.md, se houver segredo), o resultado real da compilação e o próximo prompt.
 ```
 
 ---
