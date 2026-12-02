@@ -8,6 +8,16 @@ Quero colocar duas picaretas do mesmo material na bolsa, reparar a mais gasta e 
 
 Para as duas famílias aprovadas, descreva a diferença de distância e ritmo que o jogador percebe no primeiro duelo. Faça lâmina ou ponta desenhada e alcance de contato concordarem nas oito direções. Registre a descoberta da técnica no Livro e separe o gesto secreto no relatório de solução. Ao migrar o save, preserve também o estado de ruptura e da masmorra.
 
+## Integração com a T19 e os ofícios
+
+Parta da main com `80bbc69` ou posterior e leia o [relatório do acampamento](../../user-docs/relatorios/2026-12-02-t19-acampamento.md). Inclua no desgaste o gorro e o colete de pele, com os desenhos A aprovados e os espaços cabeça e corpo. Ao continuar uma jornada antiga com o colete vestido e outro igual na bolsa, a migração deve conservar a quantidade e identificar qual exemplar está em uso. Repita o carregamento sem gerar unidades extras. A Agulha de Osso já é consumida na costura; preserve esse custo único.
+
+Se eu escolher o reparo na fogueira, integre-o à lista que a interação já abre. Mostre a unidade selecionada, ingredientes, durabilidade antes/depois e eventual alteração do máximo. Confira o estado da fogueira no momento de confirmar e explicite se é preciso chama. Considere o combustível de 24 horas, o reacendimento com lenha e a chuva em local sem abrigo. Recolher continua devolvendo quatro pedras. Uma recusa mantém tanto a peça quanto os materiais. Preserve os preparos de cozinha e a espantada dos morcegos pela fumaça.
+
+Apresente os benefícios de Fabricação nos marcos 10, 25 e 40 usando uma peça concreta e os números antes/depois. Mostre como ficaria um reparo da mesma picareta em cada grau e pergunte qual regra quero aprovar. Defina se consertar concede prática e como evitar ganhar repetidamente ao tentar reparar uma peça cheia. Traga à decisão os bônus provisórios de Lenhador e Minerador (+5% de chance no Iniciante, +1 material no Adepto, +1 material e +10% no Mestre). Registre separadamente a aprovação ainda pendente da XP e dos ofícios dos preparos da T19; ela não bloqueia a durabilidade.
+
+Mantenha na lista de pendências a conferência da interação E na fogueira, que agora abre a lista de ações. Nesta rodada faça somente a compilação final, sem criar, alterar ou executar testes.
+
 ## Pedido de implementação
 
 Quero armas que mudam o jeito de lutar (alcance, ritmo, técnica) e quero saber quanto cada peça aguenta: duas picaretas
