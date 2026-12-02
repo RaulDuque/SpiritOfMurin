@@ -37,6 +37,7 @@ func _init() -> void:
 		"reinforce": [key(KEY_SHIFT)], # held with the cut: the Reforço de Ki (Shift by default, shared with sneak on purpose)
 		"sheet": [key(KEY_C)],
 		"heal": [key(KEY_H)],
+		"eat": [key(KEY_G)], # T06b: the Bolsa Simples' food pocket (the creator chose G, 2026-12-02)
 		"book": [key(KEY_B)],
 		"map": [key(KEY_M)],
 		"fullscreen": [key(KEY_F11)],

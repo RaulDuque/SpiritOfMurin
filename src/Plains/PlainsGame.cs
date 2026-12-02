@@ -519,6 +519,7 @@ public partial class PlainsGame : Node2D, IMapSource
             LossApplied = d.LossApplied; TechniquesReturned = d.TechniquesReturned;
         }
         RestoreRealm(d); // T13: the realm (journeys from before: the first realm, their level kept)
+        RestorePockets(d); // T06b: which pockets the journey was told about
         PlaceLakes(d); // T09: where the lakes may go (an older journey keeps what it saw), before the grove looks for its place
         PlaceGrove(d); // T08e: the Bosque do Orvalho, before the first block is made
         PlaceWolfDen(d); // T08f: the Encosta Cinzenta, after the grove
@@ -563,6 +564,7 @@ public partial class PlainsGame : Node2D, IMapSource
         RefreshHands(); RefreshRows(); RefreshSheet();
         if (_returnOnStart) ReturnTechniques();
         CheckRealmCap(); // T13: a journey loaded at the limit gets the notice if it never had it
+        AnnouncePockets(made: false); // T06b: a bag from before gets its food pocket, said once
         if (TestMap) SetupTestMap(); // every item in the bag and a showcase by the campfire
         if (awaken != null)
         {
@@ -731,6 +733,7 @@ public partial class PlainsGame : Node2D, IMapSource
         else if (e.IsActionPressed("book")) { ToggleBook(); Handled(); }
         else if (e.IsActionPressed("lock")) { ToggleFocus(); Handled(); }
         else if (e.IsActionPressed("heal")) { QuickHeal(); Handled(); }
+        else if (e.IsActionPressed("eat")) { QuickEat(); Handled(); } // T06b: the food pocket
         else if (e.IsActionPressed("target_next")) { Choice.Step(1); Handled(); }
         else if (e.IsActionPressed("target_prev")) { Choice.Step(-1); Handled(); }
         else if (QuickPressed(e) is int slot) { UseQuick(slot); Handled(); }
@@ -1596,6 +1599,7 @@ public partial class PlainsGame : Node2D, IMapSource
         SnapshotCreek(save); // T08b: the venom left
         SnapshotBleed(save); // 2026-12-02: the bleeding left
         SnapshotRealm(save); // T13: the realm, the stone read, the understandings, the breakthroughs
+        SnapshotPockets(save); // T06b
         SnapshotLakes(save); // T09: where the lakes may not go
         SnapshotWeather(save); // T09: the weather clock and the puddles
         SnapshotDucks(save); // T08h: the flocks away from their lake
@@ -1619,7 +1623,7 @@ public partial class PlainsGame : Node2D, IMapSource
     }
 
     private void RefreshHands() => Hud.SetHands((EquippedItem.Length > 0 ? Catalog.Get(EquippedItem).Name : Player.Equipped == Player.Weapon.Sword ? "espada" : "vazias")
-        + (Inventory.Count("bolsa_simples") > 0 ? Bindings.F(" · Bolsa Simples ([heal])") : ""));
+        + (HasPocket("erva") || HasPocket("comida") ? Bindings.F(" · Bolsa Simples ([heal] erva, [eat] comida)") : ""));
 
     /// <summary>
     /// Puts an item in the hand (its <c>equip</c>: knife, axe, pickaxe) or empties the hand (""). The tool's numbers
@@ -1647,7 +1651,7 @@ public partial class PlainsGame : Node2D, IMapSource
         if (d.HealNow > 0) parts.Add($"+{d.HealNow * (d.Medicine ? Stats.MedicinePotency : 1):0.0} Vida na hora");
         if (d.VigorNow > 0) parts.Add($"+{HarvestRules.CookedVigor(Data, d.VigorNow, Skills.Grade("preparo")):0} vigor");
         if (d.Antidote) parts.Add("neutraliza o veneno da víbora"); // T08b
-        if (d.Passive.Length > 0) parts.Add(d.Passive);
+        if (d.Passive.Length > 0) parts.Add(Bindings.F(d.Passive)); // T06b: the passive names keys with tokens ([heal], [eat]), so a remap shows
         return parts.Count == 0 ? "" : "Efeito: " + string.Join(", ", parts) + ".";
     }
 
@@ -1762,7 +1766,7 @@ public partial class PlainsGame : Node2D, IMapSource
             GainXp(Data.Xp.MeatCooked, "carne assada");
         }
         else if (_crafted.Add(r.Id)) GainXp(Data.Xp.FirstCraft, $"primeira {o.Name}");
-        if (r.Output == "bolsa_simples") Hud.Toast(Bindings.F("A bolsa vai na cintura: [heal] usa a melhor erva sem abrir o inventário."));
+        if (Catalog.Get(r.Output).Pockets.Count > 0) AnnouncePockets(made: true); // T06b: the two pockets, said once
         RefreshRows();
         return true;
     }
@@ -1841,11 +1845,17 @@ public partial class PlainsGame : Node2D, IMapSource
     public void RefreshQuickBar()
     {
         var list = new List<QuickBar.Slot>();
-        if (Inventory.Count("bolsa_simples") > 0)
+        if (HasPocket("erva"))
         {
             var herbs = Inventory.Entries.Where(e => Catalog.Get(e.Id).QuickSlot).ToList();
             string icon = herbs.Count > 0 ? herbs[0].Id : "grama_sangue_q1";
             list.Add(new QuickBar.Slot(Bindings.Key1("heal"), icon, herbs.Sum(h => h.Count), "erva"));
+        }
+        if (HasPocket("comida")) // T06b: the food pocket, showing the food it would eat now and how much food is in the bag
+        {
+            var foods = Inventory.Entries.Where(e => Catalog.Get(e.Id) is { VigorNow: > 0, QuickSlot: false, Category: "consumivel" }).ToList();
+            string icon = BestFood()?.Id ?? "carne_macia_assada";
+            list.Add(new QuickBar.Slot(Bindings.Key1("eat"), icon, foods.Sum(f => f.Count), "comida"));
         }
         var slots = QuickSlots();
         for (int i = 0; i < slots.Length; i++)
@@ -1877,14 +1887,15 @@ public partial class PlainsGame : Node2D, IMapSource
         if (Player.OnWater != WaterState.None) parts.Add(Player.OnWater == WaterState.Walk ? "[sneak] segurado: sobre a água" : "[sneak] andar sobre a água");
         if (Focused == null && GetTree().Cached("creatures").OfType<IHittable>().Any(h => h.CanBeHit && h.GlobalPosition.DistanceTo(Player.GlobalPosition) < FocusRadius)) parts.Add("[lock] focar");
         else if (Focused != null) parts.Add("[cut] corte · [step] passo");
-        if (Inventory.Count("bolsa_simples") > 0 && Player.Health < Player.MaxHealth && Inventory.Entries.Any(e => Catalog.Get(e.Id).QuickSlot)) parts.Add("[heal] erva");
+        if (HasPocket("erva") && Player.Health < Player.MaxHealth && Inventory.Entries.Any(e => Catalog.Get(e.Id).QuickSlot)) parts.Add("[heal] erva");
+        if (HasPocket("comida") && Player.Vigor < Player.MaxVigor * 0.5f && BestFood() != null) parts.Add("[eat] comida"); // T06b
         return string.Join(" · ", parts);
     }
 
-    /// <summary>H: with the Bolsa Simples, uses the best herb without opening the inventory.</summary>
+    /// <summary>H: with the Bolsa Simples (its herb pocket, T06b), uses the best herb without opening the inventory.</summary>
     public bool QuickHeal()
     {
-        if (Inventory.Count("bolsa_simples") <= 0) { Hud.Toast(Bindings.F("Sem bolsa, as ervas ficam no fundo do inventário ([inventory]). Fabrique uma Bolsa Simples.")); return false; }
+        if (!HasPocket("erva")) { Hud.Toast(Bindings.F("Sem bolsa, as ervas ficam no fundo do inventário ([inventory]). Fabrique uma Bolsa Simples.")); return false; }
         var best = Inventory.Entries.Select(e => Catalog.Get(e.Id)).Where(d => d.QuickSlot).OrderByDescending(d => d.RegenAmount + d.HealNow).FirstOrDefault();
         if (best == null) { Hud.Toast("A bolsa está sem ervas."); return false; }
         return UseItem(best.Id);

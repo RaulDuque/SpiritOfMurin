@@ -113,6 +113,8 @@ public sealed class ItemDef
     public bool QuickSlot { get; set; }
     /// <summary>Permanent effect of carrying the item (text), or empty.</summary>
     public string Passive { get; set; } = "";
+    /// <summary>T06b: what the item keeps at hand: "erva" (H uses the best herb) and "comida" (the eat key eats the food most needed). Empty for most items.</summary>
+    public List<string> Pockets { get; set; } = new();
     /// <summary>T08b: true when using it neutralizes the viper's venom (the Raiz Amarga).</summary>
     public bool Antidote { get; set; }
     /// <summary>T11: true for the torch: using it adds to the swordsman's light for a while (<c>caverna.json</c> → <c>torch</c>).</summary>

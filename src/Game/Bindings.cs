@@ -25,7 +25,7 @@ public static class Bindings
     {
         new("move_up", "Andar: cima"), new("move_down", "Andar: baixo"), new("move_left", "Andar: esquerda"), new("move_right", "Andar: direita"),
         new("cut", "Corte"), new("step", "Passo"), new("parry", "Aparo (com a lâmina, de frente)"), new("ki", "Ki (onda; esfolar com Ki)"), new("lock", "Travar no alvo / focar"),
-        new("use", "Examinar / pegar"), new("heal", "Bálsamo / erva da bolsa"), new("sneak", "Andar quieto (Planície)"), new("reinforce", "Modificador do Reforço de Ki (com o corte)"),
+        new("use", "Examinar / pegar"), new("heal", "Bálsamo / erva da bolsa"), new("eat", "Comida da bolsa (T06b)"), new("sneak", "Andar quieto (Planície)"), new("reinforce", "Modificador do Reforço de Ki (com o corte)"),
         new("inventory", "Inventário"), new("sheet", "Ficha"), new("book", "Livro de Técnicas"), new("map", "Mapa"),
         new("menu", "Pausa"), new("fullscreen", "Tela cheia"),
         new("target_next", "Próximo alvo do E"), new("target_prev", "Alvo anterior do E"), new("bag_tab", "Bolsa: próxima aba"),

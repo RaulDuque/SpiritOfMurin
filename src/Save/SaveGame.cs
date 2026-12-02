@@ -71,6 +71,8 @@ public sealed class SaveData
     public List<string> PracticeKeys { get; set; } = new();
     /// <summary>Recipes already made once (first-craft XP).</summary>
     public List<string> Crafted { get; set; } = new();
+    /// <summary>T06b: the Bolsa Simples' pockets already explained ("erva", "comida"); null for journeys from before.</summary>
+    public List<string>? PocketsTold { get; set; }
 
     // ---- the campaign (format 2) ----
 
