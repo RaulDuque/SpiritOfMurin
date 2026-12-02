@@ -8,6 +8,14 @@ Na frente de um pinheiro, mostre o resultado para a ferramenta que tenho agora, 
 
 Resolva custo, trabalho e desgaste como um único golpe. Defina o comportamento ao faltar Ki antes de gastar a durabilidade; mostre o motivo. Se duas formas visuais do mesmo alvo recebem contato no mesmo golpe, conte o trabalho uma vez. Ao voltar à espada, o contador de cargas segue exatamente a decisão aprovada. O avanço de ofício da T20 usa o trabalho realmente descontado do alvo.
 
+## Integração com a T18b
+
+Parta da main contendo `c476b4a` ou posterior. Leia o [relatório da T18b](../../user-docs/relatorios/2026-12-02-t18b-durabilidade-armas.md) e o [design da durabilidade](../../design/gdd/durabilidade.md). Use a unidade equipada no save de formato 3, o desgaste em `src/Items/Durability.cs` e o fluxo de contato em `src/Plains/PlainsGame.Durability.cs`. O reforço substitui o custo normal pelo custo reforçado daquele golpe. Evite descontar os dois pelo mesmo contato. Preserve o máximo atual após consertos, o desgaste separado de cada unidade e a regra existente do atalho ao quebrar. Uma troca para a ferramenta reserva só pode afetar o próximo golpe.
+
+Antes de fixar os parâmetros, mostre lado a lado um pinheiro inteiro, um veio já rachado e uma ferramenta quase quebrada. Use o saldo de Ki disponível, o trabalho restante e a durabilidade atual da peça. Por exemplo, com gasto proposto de 2 por golpe, uma picareta com 1 restante exige uma decisão explícita: recusar o reforço ou permitir um último golpe que a quebre. Use a mesma política na previsão e no contato. Se o jogador optar pelo golpe normal, ele deve conseguir ver quantos golpes e quanto desgaste faltam por esse caminho.
+
+Mantenha o total de prática condicionado ao trabalho produtivo e os bônus de Lenhador e Minerador aprovados na T18b. Reparar segue a prática própria de Fabricação. Registre a regra especial da túnica verde e os ofícios dos preparos da T19 como decisões pendentes independentes. Bastão e Pesada ficam para a entrega de armas. Os testes existentes do formato antigo e da bolsa continuam na lista de pendências. Nesta rodada não os altere. Faça apenas a compilação final; repita somente se for preciso corrigir falha de compilação.
+
 ## Pedido de implementação
 
 Quero aplicar Ki no machado e na picareta para precisar de menos golpes, pagando Ki e um pouco mais de desgaste. Quero
