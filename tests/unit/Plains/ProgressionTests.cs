@@ -113,7 +113,7 @@ public static class ProgressionTests
         Assert.Equal(0, other, "second carcass: practice, no new grade");
         Assert.Equal(2, p.Practice("esfolar"), "practice");
         Assert.Equal(1, p.Grade("esfolar"), "grade");
-        Assert.Equal(4, p.NextThreshold("esfolar"), "next threshold");
+        Assert.Equal(4, p.NextGradeLevel("esfolar"), "next threshold"); // T20: API renamed; the assertions of this test still describe the grades of before (testes-pendentes.md → T20)
         Assert.Equal(1, p.AddPractice("rastreamento", "trail@1,1"), "rastreamento: first trail reaches Iniciante");
         Assert.Equal(-1, p.AddPractice("rastreamento", "trail@1,1"), "rastreamento: the same trail again gives nothing");
     }

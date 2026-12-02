@@ -506,7 +506,8 @@ public partial class PlainsGame : Node2D, IMapSource
             state.Restore(d.Collected, d.Dead.ToDictionary(kv => kv.Key, kv => new Vector2(kv.Value[0], kv.Value[1])), d.PartsTaken, d.Trails);
             state.RestoreWork(d.Worked); // trees cut, rocks broken (journeys from before: none)
             Stats.Restore(d.Level, d.Xp, d.Points, d.TotalXp, d.Attributes);
-            Skills.Restore(d.Practice, d.PracticeKeys);
+            if (d.SkillPractice != null) Skills.Restore(new Proficiencies.Saved(d.SkillPractice, d.PracticeKeys, d.SkillVariety ?? new(), d.SkillLast ?? new()));
+            else Skills.RestoreLegacy(d.Practice, d.PracticeKeys); // T20: a journey from before: the old grade becomes the milestone's level
             Inventory.Restore(d.Inventory.Select(i => (i.Id, i.Count)));
             foreach (var c in d.Crafted) _crafted.Add(c);
             Spot = new Vector2(d.Spot[0], d.Spot[1]);
@@ -724,7 +725,7 @@ public partial class PlainsGame : Node2D, IMapSource
         {
             if (e.IsActionPressed("move_up")) { Hud.MoveSheet(-1); RefreshSheet(); }
             else if (e.IsActionPressed("move_down")) { Hud.MoveSheet(1); RefreshSheet(); }
-            else if (e.IsActionPressed("use") || e.IsActionPressed("ui_accept")) SpendPoint(PlayerStats.AttributeIds[Hud.SheetSelected]);
+            else if (e.IsActionPressed("use") || e.IsActionPressed("ui_accept")) { if (Hud.SheetSelected < PlayerStats.AttributeIds.Length) SpendPoint(PlayerStats.AttributeIds[Hud.SheetSelected]); } // T20: a proficiency line has no point to spend
             else return;
             Handled(); return;
         }
@@ -754,7 +755,7 @@ public partial class PlainsGame : Node2D, IMapSource
         switch (panel)
         {
             case "inv": ActOnSelection(); break;
-            case "sheet": RefreshSheet(); SpendPoint(PlayerStats.AttributeIds[Mathf.Clamp(i, 0, PlayerStats.AttributeIds.Length - 1)]); break;
+            case "sheet": RefreshSheet(); if (i < PlayerStats.AttributeIds.Length) SpendPoint(PlayerStats.AttributeIds[i]); break;
             case "sheethover": RefreshSheet(); break;
             case "bagtab": SetBagTab(i); break;
             case "book": Hud.ShowBook(BookRows()); break;
@@ -920,23 +921,48 @@ public partial class PlainsGame : Node2D, IMapSource
         if (Stats.AtCap) { if (!wasCapped || !Realm.CapNoticeShown) CheckRealmCap(); if (wasCapped) RefreshSheet(); } // T13: the limit, said once
     }
 
-    /// <summary>Practice in a skill for something new (a key that never counts twice). Returns true when it counted.</summary>
-    public bool Practice(string skill, string key)
+    /// <summary>
+    /// Practice in a skill for something new (a key that never counts twice): <see cref="SkillPractice.PerKey"/>, plus the
+    /// variety bonus the first time of <paramref name="variety"/> (an animal kind, a plant). Returns true when it counted.
+    /// </summary>
+    public bool Practice(string skill, string key, string? variety = null) =>
+        Train(skill, Data.SkillPractice.PerKey, key, variety, skill switch { "esfolar" => "peça esfolada", "preparo" => "parte aproveitada", "erboristeria" => "planta colhida", "rastreamento" => "pista nova", _ => "prática" }).Counted;
+
+    /// <summary>
+    /// T20: adds practice to a skill and tells it: a grade reached (a milestone) gives its XP through <see cref="GainXp"/>
+    /// (so the realm's limit keeps it in reserve) and says the benefit; a level gained says the level; otherwise a short
+    /// line unless <paramref name="quiet"/> (a strike of the axe adds a fraction quietly). The skill keeps growing at the
+    /// realm's limit: only the character's XP follows the T13 rules. Returns what happened.
+    /// </summary>
+    public Proficiencies.Gain Train(string skill, float amount, string? key, string? variety, string reason, bool quiet = false)
     {
-        int r = Skills.AddPractice(skill, key);
-        if (r < 0) return false;
+        var g = Skills.Add(skill, amount, key, variety);
+        if (!g.Counted) return g;
         var def = Data.Skill(skill);
-        string xp = Data.Xp.Practice > 0 ? $", +{Data.Xp.Practice} XP" : "";
-        if (r > 0) Hud.Toast($"{def.Name}: {Data.GradeName(r)}{xp}! {Proficiencies.Benefit(skill, r)}");
-        else
+        float found = g.Discovery ? Data.SkillPractice.VarietyBonus : 0;
+        string text = $"+{SkillNum(g.Amount)} de prática: {reason}" + (g.Discovery ? $" (inclui +{SkillNum(found)} pela primeira vez: {VarietyName(variety!)})" : "");
+        Skills.SetLastGain(skill, text);
+        if (g.GradeUp)
         {
-            int? next = Skills.NextThreshold(skill);
-            Hud.Toast($"{def.Name} +1 prática{xp}" + (next is { } n ? $" ({Skills.Practice(skill)}/{n} para {Data.GradeName(Skills.Grade(skill) + 1)})" : ""));
+            int xp = SkillDef.ByGrade(Data.Xp.SkillMilestone, g.GradeAfter);
+            Hud.Toast(Bindings.F($"{def.Name}: {Data.GradeName(g.GradeAfter)} (nível {g.LevelAfter})!" + (xp > 0 ? $" +{xp} XP." : "") + $" {Data.SkillBenefit(skill, g.GradeAfter)}"), important: true);
+            GainXp(xp, $"{def.Name} {Data.GradeName(g.GradeAfter)}", quiet: true);
         }
-        GainXp(Data.Xp.Practice, "prática", quiet: true);
+        else if (g.LevelUp) Hud.Toast($"{def.Name}: nível {g.LevelAfter} ({text}).");
+        else if (!quiet) Hud.Toast($"{def.Name} {text}");
         RefreshSheet();
-        return true;
+        return g;
     }
+
+    /// <summary>A practice number as the sheet writes it: one decimal when it has one, with the chosen separator.</summary>
+    public static string SkillNum(float v) => v.ToString("0.#", SpiritOfMurin.Game.UiFont.Culture);
+
+    // the name of a variety identity: an animal kind, an item (a plant, a recipe's output) or a species of element
+    private string VarietyName(string v) =>
+        Data.Creatures.TryGetValue(v, out var c) ? c.Name : Catalog.Items.TryGetValue(v, out var it) ? it.Name : v.Replace('_', ' ');
+
+    // the animal of a track (the Rastreamento variety)
+    private static string TrackKind(TrackPrint t) => t.Hoof ? "boar" : t.FoxPaw ? "fox" : t.HawkMark ? "hawk" : t.WolfPaw ? "wolf" : t.DeerHoof ? "deer" : "rabbit";
 
     private void OnCreatureSpawned(Node n)
     {
@@ -1064,8 +1090,10 @@ public partial class PlainsGame : Node2D, IMapSource
     public WorkResult StrikeElement(WorldElement e)
     {
         var tool = ToolInHand;
+        float workBefore = e.Work;
         var res = e.Strike(tool?.Kind ?? "", tool?.Power ?? 1, Player.GlobalPosition);
         bool rock = e.Def.Family == "rocha";
+        if (res is WorkResult.Worked or WorkResult.Depleted) TrainWork(e, e.Work - workBefore, res == WorkResult.Depleted);
         switch (res)
         {
             case WorkResult.Worked:
@@ -1087,12 +1115,38 @@ public partial class PlainsGame : Node2D, IMapSource
         return res;
     }
 
+    /// <summary>
+    /// T20: Lenhador / Minerador from a strike: the work it really removed (limited to what was left, so a vein half mined
+    /// and finished later never counts twice; a better tool or the Ki only finishes it sooner), the finishing bonus when it
+    /// fell and the variety bonus the first time of its species. A strike that did no work never gets here.
+    /// </summary>
+    private void TrainWork(WorldElement e, float work, bool finished)
+    {
+        if (Data.SkillOfFamily(e.Def.Family) is not { } skill) return;
+        var sp = Data.SkillPractice;
+        float done = Mathf.Max(0, work) * sp.PerWork;
+        float amount = done + (finished ? sp.FinishBonus : 0);
+        string reason = finished ? $"{e.Def.Name} {(e.Def.Family == "rocha" ? "esgotado" : "derrubado")} ({SkillNum(done)} do golpe + {SkillNum(sp.FinishBonus)} ao terminar)"
+            : $"golpe em {e.Def.Name} ({SkillNum(e.Work)}/{SkillNum(e.Def.Toughness)} do trabalho)";
+        Train(skill, amount, null, e.Def.Identity, reason, quiet: !finished);
+    }
+
     // the strike that used an element up: its materials, once (the work is saved as full, so it never gives again)
     private void OnElementUsedUp(WorldElement e)
     {
         SaveWork(e);
         OnVeinMinedOut(e); // T10: a vein uncovered by the shovel empties its hole
-        var got = ResourceRules.Yield(e.Def, SeedInUse, e.PlaceId, Stats.Get("sor"));
+        // T20: the Lenhador / Minerador grade adds to the yield (plains_progression.json → skills.<id>.extra_yield, bonus_chance)
+        string? craft = Data.SkillOfFamily(e.Def.Family);
+        int craftGrade = craft != null ? Skills.Grade(craft) : 0;
+        var got = ResourceRules.Yield(e.Def, SeedInUse, e.PlaceId, Stats.Get("sor"), craft != null ? SkillDef.ByGrade(Data.Skill(craft).BonusChance, craftGrade) : 0);
+        int extra = craft != null ? SkillDef.ByGrade(Data.Skill(craft).ExtraYield, craftGrade) : 0;
+        if (extra > 0 && e.Def.Drops.Count > 0)
+        {
+            string main = e.Def.Drops[^1].Item; // the last drop is the main one: the log of a tree, the ore of a vein
+            int at = got.FindIndex(x => x.Item == main);
+            if (at >= 0) got[at] = (got[at].Item, got[at].Count + extra); else got.Add((main, extra));
+        }
         var parts = new List<string>();
         foreach (var (item, count) in got)
         {
@@ -1351,7 +1405,7 @@ public partial class PlainsGame : Node2D, IMapSource
         { Hud.Toast("Sorte: havia mais um."); AddItem(item); }
         if (plant)
         {
-            Practice("erboristeria", p.FeatureId);
+            Practice("erboristeria", p.FeatureId, p.ItemId);
             GainXp(Data.Xp.HerbHarvested, "planta nova");
         }
         return true;
@@ -1374,7 +1428,7 @@ public partial class PlainsGame : Node2D, IMapSource
                 Ki -= h.KiSpent;
                 if (h.KiSpent > 0) Hud.Toast($"Um fio de Ki guia a lâmina (−{h.KiSpent:0} Ki): o material sai um grau acima.");
                 AddItem(h.Item);
-                Practice("esfolar", c.CreatureId);
+                Practice("esfolar", c.CreatureId, kind);
                 break;
             }
             case "meat":
@@ -1385,7 +1439,7 @@ public partial class PlainsGame : Node2D, IMapSource
                 if (Data.Bones.Kinds.Contains(kind) && Skills.Grade("preparo") >= Data.Bones.MinGrade) AddItem(Data.Bones.Item, Data.Bones.Count);
                 if (Data.Secondary.TryGetValue(kind, out var sec) && HarvestRules.HasSecondary(SeedInUse, c.CreatureId, Stats.SecondaryChance))
                 { Hud.Toast("Sorte: um tendão inteiro."); AddItem(sec); }
-                Practice("preparo", c.CreatureId);
+                Practice("preparo", c.CreatureId, kind);
                 break;
             }
             case "feathers" when kind == "duck": // T08h: the duck's feathers (Penas de Faisão: the creator's decision), the Pato-de-Jade's Penas de Jade
@@ -1404,7 +1458,7 @@ public partial class PlainsGame : Node2D, IMapSource
             }
             case "gland": // T08b: the viper's venom gland (Preparo de Caça; Extração and Alquimia do not exist yet)
                 AddItem(c.Rare ? "glandula_jade" : "glandula_veneno");
-                Practice("preparo", c.CreatureId);
+                Practice("preparo", c.CreatureId, kind);
                 if (c.Rare) Hud.Toast("Glândula de Jade: base de antídotos e de revestir lâminas, mais adiante.", important: true);
                 break;
             case "shell": // T08b: the turtle's shell, by hand
@@ -1413,11 +1467,11 @@ public partial class PlainsGame : Node2D, IMapSource
                 break;
             case "herb": // T08b: the Musgo-Antigo's herb, if it was not picked alive
                 AddItem("erva_agua");
-                Practice("erboristeria", c.CreatureId + "#erva");
+                Practice("erboristeria", c.CreatureId + "#erva", "erva_agua");
                 break;
             case "chitin": // T08c: the chitin, with a blade (Esfolar; the Extração does not exist yet)
                 AddItem(kind == "mantis" ? "quitina_jade" : "quitina_leve");
-                Practice("esfolar", c.CreatureId);
+                Practice("esfolar", c.CreatureId, kind);
                 if (kind == "mantis") Hud.Toast("Quitina de Jade: leve e dura, guardada para mais adiante.", important: true);
                 break;
             case "leg": // T08c: the serrated leg comes off by hand — an improvised blade (equip it from the bag)
@@ -1428,7 +1482,7 @@ public partial class PlainsGame : Node2D, IMapSource
             {
                 var hs = HawkSettings.Current;
                 AddItem("penas_voo", hs.FlightFeathers + hs.FlightFeathersPerGrade * Skills.Grade("esfolar"));
-                Practice("esfolar", c.CreatureId);
+                Practice("esfolar", c.CreatureId, kind);
                 break;
             }
             case "plume": // T08g: the Asas-de-Nuvem's Pluma Leve, by hand
@@ -1437,20 +1491,20 @@ public partial class PlainsGame : Node2D, IMapSource
                 break;
             case "talons": // T08g: the talons, with a blade (Preparo de Caça)
                 AddItem("garras_falcao");
-                Practice("preparo", c.CreatureId + "#garras");
+                Practice("preparo", c.CreatureId + "#garras", kind);
                 break;
             case "fangs": // T08f: the wolf's fangs, with a blade (Preparo de Caça); the alpha's two pairs
                 AddItem("presas_lobo", kind == "wolf_alpha" ? 2 : 1);
-                Practice("preparo", c.CreatureId + "#presas");
+                Practice("preparo", c.CreatureId + "#presas", kind);
                 break;
             case "bloodfang": // T08f: the Alfa Carmesim's Presa Sangrenta
                 AddItem("presa_sangrenta");
-                Practice("preparo", c.CreatureId + "#presas");
+                Practice("preparo", c.CreatureId + "#presas", kind);
                 Hud.Toast("Presa Sangrenta: o vermelho do Alfa Carmesim não sai dela. Rara.", important: true);
                 break;
             case "antlers": // T08e: the stag's antlers, with a blade (Preparo de Caça)
                 AddItem("chifre_cervo");
-                Practice("preparo", c.CreatureId + "#galhada");
+                Practice("preparo", c.CreatureId + "#galhada", kind);
                 break;
             case "crystal": // T08e: the Cervo de Cristal's antlers: whole only with a steady hand (Esfolar), or a thread of Ki
             {
@@ -1459,14 +1513,14 @@ public partial class PlainsGame : Node2D, IMapSource
                 var h = HarvestRules.Skin(Data, "deer_crystal", g, withKi, Ki);
                 Ki -= h.KiSpent;
                 AddItem(h.Item);
-                Practice("esfolar", c.CreatureId + "#cristal");
+                Practice("esfolar", c.CreatureId + "#cristal", kind);
                 Hud.Toast(h.Item == "chifre_cristal" ? "Chifre de Cristal, inteiro: o Ki ainda corre dentro dele. Um catalisador espiritual, guardado para mais adiante."
                     : Bindings.F("O cristal trinca na lâmina: só lascas. Com Esfolar Adepto (ou guiando o Ki com [ki]) ele sai inteiro."), important: true);
                 break;
             }
             case "teeth": // T08d: the fox's teeth, with a blade (Preparo de Caça)
                 AddItem("dentes_raposa");
-                Practice("preparo", c.CreatureId + "#dentes");
+                Practice("preparo", c.CreatureId + "#dentes", kind);
                 break;
             case "tail": // T08d: the fox's tail, by hand
                 AddItem(c.Rare ? "cauda_raposa_prateada" : "cauda_raposa");
@@ -1536,7 +1590,7 @@ public partial class PlainsGame : Node2D, IMapSource
         if (t.CreatureId.Length > 0) SeenAnimals.Add(t.CreatureId); // tracked: it shows on the map
         if (World.State.MarkTrailExamined(t.TrailId))
         {
-            Practice("rastreamento", t.TrailId);
+            Practice("rastreamento", t.TrailId, TrackKind(t));
             GainXp(Data.Xp.TrailExamined, "pista nova");
         }
         return true;
@@ -1579,7 +1633,7 @@ public partial class PlainsGame : Node2D, IMapSource
     public SaveData Snapshot()
     {
         var (collected, dead, parts, trails) = World.State.Snapshot();
-        var (practice, keys) = Skills.Snapshot();
+        var skills = Skills.Snapshot();
         var save = new SaveData
         {
             Seed = SeedInUse, Spot = new[] { Spot.X, Spot.Y }, Hour = Sky.Hour,
@@ -1591,7 +1645,8 @@ public partial class PlainsGame : Node2D, IMapSource
             WolfDen = Gen.DenAnchor is { } den ? new[] { den.X, den.Y } : null, // T08f
             Health = Player.Health, Vigor = Player.Vigor, Ki = Ki,
             Level = Stats.Level, Xp = Stats.Xp, Points = Stats.Points, TotalXp = Stats.TotalXp, Attributes = Stats.Attributes,
-            Practice = practice, PracticeKeys = keys, Crafted = _crafted.ToList(),
+            Practice = skills.Practice.ToDictionary(kv => kv.Key, kv => (int)kv.Value), PracticeKeys = skills.Keys,
+            SkillPractice = skills.Practice, SkillVariety = skills.Variety, SkillLast = skills.Last, Crafted = _crafted.ToList(),
             Region = "planicie", Phase = "planicie", Book = Book, LossApplied = LossApplied, TechniquesReturned = TechniquesReturned,
             Explored = Explored.Select(c => new[] { c.X, c.Y }).ToList(), SeenAnimals = SeenAnimals.OrderBy(a => a).ToList(), Markers = MapMarkers.Select(m => new[] { m.X, m.Y }).ToList(), Clues = Clues.ToList(), Coins = Wallet.Coins,
         };
@@ -1762,10 +1817,19 @@ public partial class PlainsGame : Node2D, IMapSource
         Hud.Toast($"{(r.Station == "fogueira" ? "Assou" : "Fabricou")} {r.Count} {o.Name} ({used}). {Effect(o)}".Trim());
         if (r.Station == "fogueira")
         {
-            Practice("preparo", $"cook#{Stats.TotalXp}"); // every piece cooked is new meat; TotalXp grows with each cook
+            // every piece cooked is new meat: no key (T20), the first of each kind gives the variety bonus
+            Train("preparo", Data.SkillPractice.CookPerPiece * r.Count, null, r.Output, $"assar {r.Count} {o.Name}");
             GainXp(Data.Xp.MeatCooked, "carne assada");
         }
-        else if (_crafted.Add(r.Id)) GainXp(Data.Xp.FirstCraft, $"primeira {o.Name}");
+        else
+        {
+            // T20: Fabricação once per recipe made: the inputs used and the pieces finished, the discovery once per identity
+            // (equipping the piece or using the pockets G and H never comes here)
+            int inputs = r.Inputs.Values.Sum();
+            Train("fabricacao", Data.SkillPractice.CraftPerInput * inputs + Data.SkillPractice.CraftPerPiece * r.Count, null,
+                r.Discovery.Length > 0 ? r.Discovery : r.Output, $"fabricar {r.Count} {o.Name} ({inputs} ingrediente{(inputs == 1 ? "" : "s")})");
+            if (_crafted.Add(r.Id)) GainXp(Data.Xp.FirstCraft, $"primeira {o.Name}");
+        }
         if (Catalog.Get(r.Output).Pockets.Count > 0) AnnouncePockets(made: true); // T06b: the two pockets, said once
         RefreshRows();
         return true;
@@ -1916,29 +1980,52 @@ public partial class PlainsGame : Node2D, IMapSource
 
     private void RefreshSheet()
     {
+        var shown = Skills.Shown.ToList();
+        int attrs = PlayerStats.AttributeIds.Length;
         var rows = PlayerStats.AttributeIds.Select(a =>
             new PlainsHud.Row(false, a, $"{PlayerStats.Names[a].Short} {Stats.Get(a),2}   {PlayerStats.Names[a].Long}", "", Stats.Points > 0)).ToList();
-        string sel = PlayerStats.AttributeIds[Mathf.Clamp(Hud.SheetSelected, 0, PlayerStats.AttributeIds.Length - 1)];
-        float herb = Catalog.Get(HarvestRules.HerbItem(Data, 1)).RegenAmount;
-        var detail = new List<string> { Stats.Points > 0 ? $"Ao gastar 1 ponto em {PlayerStats.Names[sel].Short}:" : $"Sem pontos. Com 1 ponto em {PlayerStats.Names[sel].Short}:" };
-        detail.AddRange(Stats.Preview(sel, herb).Select(l => "  " + l));
+        rows.AddRange(shown.Select(s => new PlainsHud.Row(false, "oficio:" + s, Data.Skill(s).Name, "", false))); // T20: one line per proficiency
+        int at = Mathf.Clamp(Hud.SheetSelected, 0, rows.Count - 1);
+        var detail = new List<string>();
+        if (at >= attrs) detail.AddRange(SkillDetail(shown[at - attrs])); // T20: the selected proficiency: next benefit, last gain
+        else
+        {
+            string sel = PlayerStats.AttributeIds[at];
+            float herb = Catalog.Get(HarvestRules.HerbItem(Data, 1)).RegenAmount;
+            detail.Add(Stats.Points > 0 ? $"Ao gastar 1 ponto em {PlayerStats.Names[sel].Short}:" : $"Sem pontos. Com 1 ponto em {PlayerStats.Names[sel].Short}:");
+            detail.AddRange(Stats.Preview(sel, herb).Select(l => "  " + l));
+            detail.AddRange(SheetExtras(sel)); // the next point's effect on the hand and the ceiling of CON (T06)
+        }
         detail.Add("");
         detail.AddRange(RealmSheetLines()); // T13: the realm, the limit, the kept XP, the clue
-        detail.Add("");
-        detail.Add("Proficiências (sobem pelo uso):");
-        foreach (var s in Proficiencies.SkillIds)
-        {
-            int g = Skills.Grade(s); int? next = Skills.NextThreshold(s);
-            string prog = next is { } n ? $"{Skills.Practice(s)}/{n} para {Data.GradeName(g + 1)}" : "grau máximo";
-            detail.Add($"  {Data.Skill(s).Name} — {Data.GradeName(g)} ({prog}): {Proficiencies.Benefit(s, g)}");
-        }
-        // the next point's effect on the hand and the ceiling of CON (T06), after the sheet's own preview
-        detail.InsertRange(Mathf.Min(detail.Count, 1 + Stats.Preview(sel, herb).Count), SheetExtras(sel));
         string header = $"{PlainsHud.LifeFull(Player.Health, Player.MaxHealth)} · Vigor {Mathf.FloorToInt(Player.Vigor)}/{Stats.MaxVigor:0} · Ki {Mathf.FloorToInt(Player.Ki)}/{Stats.MaxKi:0} · XP {Stats.Xp}/{Stats.XpToNext(Stats.Level)} (faltam {Stats.XpMissing}) · Pontos: {Stats.Points}";
         Hud.Sheet.Points = Stats.Points;
         Hud.Sheet.Lines.Clear();
         foreach (var a in PlayerStats.AttributeIds) Hud.Sheet.Lines.Add(new SheetPanel.Line(PlayerStats.Names[a].Short, Stats.Get(a), a == "ki" ? "Reserva de energia" : PlayerStats.Names[a].Long));
+        Hud.Sheet.Skills.Clear();
+        foreach (var s in shown)
+        {
+            var (have, need, max) = Skills.Bar(s);
+            Hud.Sheet.Skills.Add(new SheetPanel.SkillLine(Data.Skill(s).Name, Data.GradeName(Skills.Grade(s)), Skills.Level(s), have, need, max,
+                max ? "máximo" : $"{SkillNum(have)}/{need}"));
+        }
         Hud.SetSheet($"Ficha — Nível {Stats.Level} · {RealmNow.Name}", header, rows, string.Join("\n", detail));
+    }
+
+    // T20: the preview box of a selected proficiency: grade and level, what it gives now, the next milestone, the last gain
+    private List<string> SkillDetail(string skill)
+    {
+        var def = Data.Skill(skill);
+        int g = Skills.Grade(skill), level = Skills.Level(skill);
+        var l = new List<string> { $"{def.Name} · {Data.GradeName(g)} · nível {level}" };
+        string now = Data.SkillBenefit(skill, g);
+        if (now.Length > 0) l.Add("Agora: " + now);
+        if (Skills.NextGradeLevel(skill) is { } next)
+            l.Add($"Nível {next} ({Data.GradeName(g + 1)}, faltam {SkillNum(Skills.MissingToNextGrade(skill))}): " + Data.SkillBenefit(skill, g + 1));
+        else l.Add(level >= Data.SkillCurve.MaxLevel ? "Grau e nível máximos." : $"Grau máximo. O nível segue até {Data.SkillCurve.MaxLevel}.");
+        string last = Skills.LastGain(skill);
+        l.Add(last.Length > 0 ? "Último ganho: " + last : "Sobe com: " + def.How);
+        return l;
     }
 
     // what one more point means for the thing in hand (FOR) and how far CON still goes (T06), with the real formulas

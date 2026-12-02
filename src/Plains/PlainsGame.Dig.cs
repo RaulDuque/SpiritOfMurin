@@ -255,7 +255,7 @@ public partial class PlainsGame
         World.State.SetDig(r);
         if (find.Item == "moedas") ReceiveCoins(find.Count, "moedas antigas enterradas");
         else AddItem(find.Item, find.Count);
-        if (find.Item is "raiz_amarga" or "grama_sangue") Practice("erboristeria", r.Id);
+        if (find.Item is "raiz_amarga" or "grama_sangue") Practice("erboristeria", r.Id, find.Item);
         Sfx?.Play("pickup");
         s.Refresh();
         return true;

@@ -502,7 +502,7 @@ public partial class InsetosCheck
         await Shot("11-escolha-carcaca-erva");
         herb.QueueFree(); await Phys(2);
         int q0 = _g.Inventory.Count("quitina_leve"), p0 = _g.Inventory.Count("pata_serrilhada");
-        int practice0 = _g.Skills.Practice("esfolar");
+        float practice0 = _g.Skills.Practice("esfolar");
         _g.TryInteract(false); await Phys(2);
         _g.TryInteract(false); await Phys(2);
         var next = _g.ChosenTarget();

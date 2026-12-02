@@ -115,7 +115,7 @@ public partial class PlainsGame
         if (t.CreatureId.Length > 0) SeenAnimals.Add(t.CreatureId);
         if (World.State.MarkTrailExamined(t.TrailId))
         {
-            Practice("rastreamento", t.TrailId);
+            Practice("rastreamento", t.TrailId, TrackKind(t));
             GainXp(Data.Xp.TrailExamined, "pista nova");
         }
         return true;

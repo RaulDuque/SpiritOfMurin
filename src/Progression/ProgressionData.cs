@@ -17,8 +17,11 @@ public sealed class XpRewards
     public int HerbHarvested { get; set; } = 1;
     /// <summary>XP for each piece of meat cooked.</summary>
     public int MeatCooked { get; set; } = 2;
-    /// <summary>XP for each new practice in a proficiency (skinning, butchering, a plant, a trail, a roast).</summary>
-    public int Practice { get; set; } = 1;
+    /// <summary>
+    /// T20 (decision of 2026-12-02: only at the milestones): XP for reaching each grade of a proficiency, by grade (index 0
+    /// unused, 1 Iniciante, 2 Adepto, 3 Mestre). It goes through the normal XP, so the realm's limit (T13) keeps it in reserve.
+    /// </summary>
+    public int[] SkillMilestone { get; set; } = { 0, 10, 25, 50 };
 }
 
 /// <summary>Level-1 values of the character.</summary>
@@ -85,13 +88,69 @@ public sealed class PerPoint
     public float KiMaxKi { get; set; } = 15;
 }
 
-/// <summary>A proficiency's name and practice thresholds for grades 1, 2, 3.</summary>
+/// <summary>
+/// A proficiency (T20): its name, whether the sheet shows it, the text of each grade's benefit and the yield it adds when
+/// it is the craft of an element (Lenhador, Minerador). The level comes from <see cref="SkillCurve"/>.
+/// </summary>
 public sealed class SkillDef
 {
     /// <summary>Name shown to the player.</summary>
     public string Name { get; set; } = "";
-    /// <summary>Practice needed for grades 1, 2 and 3.</summary>
+    /// <summary>
+    /// The practice of the old grades 1, 2 and 3 (before T20). Only read to convert an old journey: the grade it had
+    /// becomes the level of that milestone.
+    /// </summary>
     public int[] Thresholds { get; set; } = { 1, 4, 9 };
+    /// <summary>How it grows, one line (the sheet shows it before the first gain).</summary>
+    public string How { get; set; } = "";
+    /// <summary>True keeps the skill out of the sheet (Alquimista, until the potions exist).</summary>
+    public bool Hidden { get; set; }
+    /// <summary>What each grade (0 Bruto … 3 Mestre) gives, one line each, shown in the sheet and when a grade is reached.</summary>
+    public string[] Benefits { get; set; } = System.Array.Empty<string>();
+    /// <summary>Lenhador / Minerador: units of the element's main material (its last drop: the log, the ore) added, by grade (0-3).</summary>
+    public int[] ExtraYield { get; set; } = System.Array.Empty<int>();
+    /// <summary>Lenhador / Minerador: chance added to each bonus material of the element, by grade (0-3).</summary>
+    public float[] BonusChance { get; set; } = System.Array.Empty<float>();
+
+    /// <summary>A per-grade value of an array (0 when the array is shorter).</summary>
+    public static T ByGrade<T>(T[] a, int grade) where T : struct => a.Length == 0 ? default : a[System.Math.Clamp(grade, 0, a.Length - 1)];
+}
+
+/// <summary>
+/// T20: the proficiencies' level curve. Practice from level L to L+1 = round(<see cref="Base"/> × <see cref="Growth"/>^(L−1));
+/// the grades are milestones at <see cref="GradeLevels"/> (Iniciante, Adepto, Mestre).
+/// </summary>
+public sealed class SkillCurve
+{
+    /// <summary>Practice from level 1 to 2.</summary>
+    public float Base { get; set; } = 10;
+    /// <summary>Growth per level.</summary>
+    public float Growth { get; set; } = 1.07f;
+    /// <summary>The highest level.</summary>
+    public int MaxLevel { get; set; } = 50;
+    /// <summary>The levels of the grades Iniciante, Adepto and Mestre.</summary>
+    public int[] GradeLevels { get; set; } = { 10, 25, 40 };
+}
+
+/// <summary>T20: how much practice each kind of work gives (<c>plains_progression.json</c> → <c>skill_practice</c>).</summary>
+public sealed class SkillPractice
+{
+    /// <summary>The proficiency of each element family ("arvore" → "lenhador", "rocha" → "minerador").</summary>
+    public Dictionary<string, string> ByFamily { get; set; } = new() { ["arvore"] = "lenhador", ["bambu"] = "lenhador", ["rocha"] = "minerador" };
+    /// <summary>Practice per unit of work a strike really removed (limited to what was left).</summary>
+    public float PerWork { get; set; } = 1;
+    /// <summary>Practice for finishing an element (the tree falls, the vein runs out).</summary>
+    public float FinishBonus { get; set; } = 4;
+    /// <summary>Practice once per new identity (species of tree, ore, animal kind, plant, recipe).</summary>
+    public float VarietyBonus { get; set; } = 10;
+    /// <summary>Practice of the old skills for each new thing (a carcass part, a plant, a trail).</summary>
+    public float PerKey { get; set; } = 10;
+    /// <summary>Preparo de Caça: practice per piece cooked at the fire.</summary>
+    public float CookPerPiece { get; set; } = 3;
+    /// <summary>Fabricação: practice per input unit consumed.</summary>
+    public float CraftPerInput { get; set; } = 1;
+    /// <summary>Fabricação: practice per piece finished.</summary>
+    public float CraftPerPiece { get; set; } = 2;
 }
 
 /// <summary>A creature's level range and what each level above the minimum changes.</summary>
@@ -148,8 +207,12 @@ public sealed class ProgressionData
     public BaseStats Base { get; set; } = new();
     /// <summary>Effect of each point.</summary>
     public PerPoint PerPoint { get; set; } = new();
-    /// <summary>Proficiencies by id (esfolar, preparo, erboristeria, rastreamento).</summary>
+    /// <summary>Proficiencies by id (esfolar, preparo, erboristeria, rastreamento, lenhador, minerador, fabricacao, alquimia).</summary>
     public Dictionary<string, SkillDef> Skills { get; set; } = new();
+    /// <summary>T20: the proficiencies' level curve.</summary>
+    public SkillCurve SkillCurve { get; set; } = new();
+    /// <summary>T20: the practice each kind of work gives.</summary>
+    public SkillPractice SkillPractice { get; set; } = new();
     /// <summary>Names of grades 0-3.</summary>
     public string[] GradeNames { get; set; } = { "Bruto", "Iniciante", "Adepto", "Mestre" };
     /// <summary>Hide item by creature kind and Esfolar grade (0-3).</summary>
@@ -182,6 +245,16 @@ public sealed class ProgressionData
 
     /// <summary>Name of a grade (0-3).</summary>
     public string GradeName(int g) => GradeNames[System.Math.Clamp(g, 0, GradeNames.Length - 1)];
+
+    /// <summary>T20: what a grade (0-3) of a skill gives, from the data ("" when not written).</summary>
+    public string SkillBenefit(string id, int grade)
+    {
+        var b = Skill(id).Benefits;
+        return b.Length == 0 ? "" : b[System.Math.Clamp(grade, 0, b.Length - 1)];
+    }
+
+    /// <summary>T20: the proficiency trained by working an element of <paramref name="family"/>, or null.</summary>
+    public string? SkillOfFamily(string family) => SkillPractice.ByFamily.TryGetValue(family, out var s) && s.Length > 0 ? s : null;
 }
 
 

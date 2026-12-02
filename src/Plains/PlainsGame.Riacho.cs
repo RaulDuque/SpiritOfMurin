@@ -90,7 +90,7 @@ public partial class PlainsGame
         if (!World.State.MarkPartTaken(t.CreatureId, "herb")) { t.HerbPicked = true; return false; }
         t.HerbPicked = true;
         AddItem("erva_agua");
-        Practice("erboristeria", t.CreatureId + "#erva");
+        Practice("erboristeria", t.CreatureId + "#erva", "erva_agua");
         GainXp(Data.Xp.HerbHarvested, "erva espiritual");
         Hud.Toast("Você colhe a Erva de Água sem assustá-la. A tartaruga segue o seu caminho.", important: true);
         return true;

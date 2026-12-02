@@ -138,6 +138,8 @@ public sealed class RecipeDef
     public string Station { get; set; } = "";
     /// <summary>T10: an item the journey must have found before the recipe shows (the Pá Velha teaches the Pá Lapidada), or empty.</summary>
     public string Requires { get; set; } = "";
+    /// <summary>T20: the Fabricação discovery identity (the bonus is given once per identity). Empty = the output item.</summary>
+    public string Discovery { get; set; } = "";
 }
 
 /// <summary>The items and recipes, loaded from <c>res://assets/data/plains/plains_items.json</c>.</summary>

@@ -35,9 +35,10 @@ public static class ResourceRules
     /// <summary>
     /// What an element gives when used up: each drop between min and max and each bonus whose roll falls under its
     /// chance. Every roll is fixed by (seed, element place id, item), so the same element always gives the same
-    /// (no reloading for a better roll) and more SOR can only add a bonus, never take one away.
+    /// (no reloading for a better roll) and more SOR can only add a bonus, never take one away. <paramref name="bonusAdd"/>
+    /// (T20: the Lenhador / Minerador grade) adds to every bonus chance, still under its cap.
     /// </summary>
-    public static List<(string Item, int Count)> Yield(ElementDef e, int seed, string placeId, int sor)
+    public static List<(string Item, int Count)> Yield(ElementDef e, int seed, string placeId, int sor, float bonusAdd = 0)
     {
         var got = new List<(string, int)>();
         foreach (var d in e.Drops)
@@ -47,7 +48,7 @@ public static class ResourceRules
             if (n > 0) got.Add((d.Item, Mathf.Min(n, d.Max)));
         }
         foreach (var b in e.Bonus)
-            if (Roll(seed, placeId, "bonus:" + b.Item) < BonusChance(b, sor)) got.Add((b.Item, b.Count));
+            if (Roll(seed, placeId, "bonus:" + b.Item) < Mathf.Min(b.Cap, BonusChance(b, sor) + Mathf.Max(0, bonusAdd))) got.Add((b.Item, b.Count));
         return got;
     }
 

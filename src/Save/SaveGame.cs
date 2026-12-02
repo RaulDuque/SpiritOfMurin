@@ -69,6 +69,16 @@ public sealed class SaveData
     public Dictionary<string, int> Practice { get; set; } = new();
     /// <summary>What already gave practice (so it never counts twice).</summary>
     public List<string> PracticeKeys { get; set; } = new();
+    /// <summary>
+    /// T20: practice per proficiency with fractions (the level comes from the curve). Null for a journey from before T20:
+    /// it is converted from <see cref="Practice"/> (the old grade becomes the milestone's level), which is still written,
+    /// rounded down, for whoever reads it.
+    /// </summary>
+    public Dictionary<string, float>? SkillPractice { get; set; }
+    /// <summary>T20: the variety identities that already gave their bonus ("lenhador:pinheiro").</summary>
+    public List<string>? SkillVariety { get; set; }
+    /// <summary>T20: the text of each proficiency's last gain (shown in the sheet).</summary>
+    public Dictionary<string, string>? SkillLast { get; set; }
     /// <summary>Recipes already made once (first-craft XP).</summary>
     public List<string> Crafted { get; set; } = new();
     /// <summary>T06b: the Bolsa Simples' pockets already explained ("erva", "comida"); null for journeys from before.</summary>

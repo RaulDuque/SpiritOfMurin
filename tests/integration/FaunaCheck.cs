@@ -431,7 +431,7 @@ public partial class FaunaCheck : Node
         var halves = new List<float>(); bool contains = true;
         foreach (int prac in new[] { 0, 1000 })
         {
-            _g.Skills.Restore(new Dictionary<string, int> { ["rastreamento"] = prac }, System.Array.Empty<string>());
+            _g.Skills.RestoreLegacy(new Dictionary<string, int> { ["rastreamento"] = prac }, System.Array.Empty<string>());
             await Teleport(print.GlobalPosition + new Vector2(0, 8), Vector2.Up);
             while (_g.Hud.AnyPanelOpen) { await Tap(Godot.Key.Escape); await Frames(3); }
             var chosen = _g.ChosenTarget();

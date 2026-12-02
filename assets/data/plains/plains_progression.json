@@ -4,11 +4,14 @@
     "about": "Progressão da Planície: nível e XP do personagem, atributos, vigor e Ki, proficiências, níveis das criaturas e materiais por grau. Lido por src/Progression/ProgressionData.cs. Esquema e fórmulas em design/gdd/plains-progression.md.",
     "xp_base / xp_growth": "XP para ir do nível L ao L+1 = round(xp_base * xp_growth^(L-1))",
     "points_per_level": "pontos de atributo ganhos a cada nível",
-    "xp": "XP por ação: caça por nível da criatura, primeira fabricação de cada receita, primeira pista de cada trilha, cada planta nova, cada carne assada, cada prática nova de proficiência",
+    "xp": "XP por ação: caça por nível da criatura, primeira fabricação de cada receita, primeira pista de cada trilha, cada planta nova, cada carne assada, cada marco de ofício (skill_milestone)",
     "level_diff_step / level_diff_min / level_diff_max": "multiplicador de XP da caça = clamp(1 + level_diff_step * (nível da criatura - nível do personagem), min, max)",
     "base": "valores do personagem de nível 1 (a Vida e a velocidade vêm do PlayerTuning.tres)",
     "per_point": "efeito de cada ponto investido em cada atributo. FOR: dano corpo a corpo (fração por ponto; o Ki não entra). CON: vigor e menos dano recebido (fração por ponto, até con_reduction_cap). SOR: material secundário e chance de crítico (crit_chance da base + sor_crit_chance por ponto, até crit_cap; o crítico multiplica o dano por crit_multiplier)",
-    "skills.<id>.thresholds": "prática acumulada para chegar aos graus 1, 2 e 3",
+    "skill_curve": "T20 (decisão do criador, 2026-12-02): níveis de ofício de 1 a max_level; prática do nível L ao L+1 = round(base * growth^(L-1)); os graus Iniciante, Adepto e Mestre são marcos nos níveis de grade_levels. Com 10 / 1,07 / 50 / [10,25,40]: 119 de prática até o nível 10, 582 até o 25, 1855 até o 40, 3787 até o 50",
+    "skill_practice": "T20: quanto cada trabalho ensina. by_family: o ofício de cada família de elemento. per_work: prática por unidade de trabalho que o golpe tirou de verdade (limitada ao que faltava; ferramenta melhor ou Ki só terminam antes). finish_bonus: ao derrubar a árvore ou esgotar o veio. variety_bonus: uma vez por identidade nova (espécie do elemento, animal, planta, receita). per_key: os ofícios antigos, por coisa nova (parte de carcaça, planta, pista). cook_per_piece: Preparo de Caça por carne assada. craft_per_input / craft_per_piece: Fabricação por ingrediente gasto e por peça pronta",
+    "skills.<id>": "name: nome na ficha. how: como sobe (a ficha mostra antes do primeiro ganho). hidden: true tira da ficha (Alquimista até as poções). benefits: o que cada grau dá (Bruto, Iniciante, Adepto, Mestre), uma linha cada. extra_yield / bonus_chance (Lenhador, Minerador): unidades a mais do material principal e chance somada a cada bônus do elemento, por grau. thresholds: só para converter jornadas de antes da T20 (o grau antigo vira o nível do marco)",
+    "xp.skill_milestone": "T20 (decisão do criador: XP só nos marcos): XP do personagem ao chegar a cada grau de ofício (índice 1 Iniciante, 2 Adepto, 3 Mestre). Passa pela XP normal: na trava do reino (T13) vai para a reserva",
     "creatures.<id>": "faixa de nível e o efeito de cada nível acima do mínimo",
     "recovery": "Pedido do criador 2026-12-02 (vitais): o corpo se recupera sozinho gastando Vigor. Lido por src/Progression/RecoveryRules.cs (RecoveryData); regras em design/gdd/plains-progression.md §3.3.1",
     "recovery.enabled": "true liga a recuperação de Vida e Ki paga com Vigor; false desliga (a recuperação livre do Ki e a do Vigor continuam)",
@@ -29,7 +32,7 @@
     "trail_examined": 3,
     "herb_harvested": 1,
     "meat_cooked": 2,
-    "practice": 1
+    "skill_milestone": [0, 10, 25, 50]
   },
   "level_diff_step": 0.15,
   "level_diff_min": 0.4,
@@ -65,11 +68,97 @@
     "crit_cap": 0.40,
     "ki_max_ki": 15
   },
+  "skill_curve": { "base": 10, "growth": 1.07, "max_level": 50, "grade_levels": [10, 25, 40] },
+  "skill_practice": {
+    "by_family": { "arvore": "lenhador", "bambu": "lenhador", "rocha": "minerador" },
+    "per_work": 1,
+    "finish_bonus": 4,
+    "variety_bonus": 10,
+    "per_key": 10,
+    "cook_per_piece": 3,
+    "craft_per_input": 1,
+    "craft_per_piece": 2
+  },
   "skills": {
-    "esfolar":     { "name": "Esfolar",         "thresholds": [1, 4, 9] },
-    "preparo":     { "name": "Preparo de Caça", "thresholds": [1, 4, 9] },
-    "erboristeria":{ "name": "Erboristeria",    "thresholds": [2, 5, 10] },
-    "rastreamento":{ "name": "Rastreamento",    "thresholds": [1, 3, 6] }
+    "esfolar": {
+      "name": "Esfolar", "thresholds": [1, 4, 9],
+      "how": "esfolar cada carcaça nova (+10; +10 a primeira de cada animal).",
+      "benefits": [
+        "Bruto: a pele sai rasgada (só serve para tiras).",
+        "Iniciante: pele comum. Com Ki ([ki] na carcaça), preserva um grau acima.",
+        "Adepto: couro intacto (Pele Fina, Couro Grosso).",
+        "Mestre: extração espiritual com Ki (Presa Espiritual do javali)."
+      ]
+    },
+    "preparo": {
+      "name": "Preparo de Caça", "thresholds": [1, 4, 9],
+      "how": "tirar carne e partes de cada caça nova (+10) e assar carne (+3 por peça).",
+      "benefits": [
+        "Bruto: uma carne por caça; a carne assada recupera o vigor base.",
+        "Iniciante: a carne que você assar recupera +25% de vigor; ossos dos animais grandes.",
+        "Adepto: duas carnes por caça; +50% de vigor ao assar.",
+        "Mestre: duas carnes; +75% de vigor ao assar."
+      ]
+    },
+    "erboristeria": {
+      "name": "Erboristeria", "thresholds": [2, 5, 10],
+      "how": "colher cada planta nova (+10; +10 a primeira de cada erva).",
+      "benefits": [
+        "Bruto: a erva sai amassada (cura 3).",
+        "Iniciante: cortada no talo (cura 4).",
+        "Adepto: bem colhida (cura 5).",
+        "Mestre: seiva viva (cura 6, mais rápido)."
+      ]
+    },
+    "rastreamento": {
+      "name": "Rastreamento", "thresholds": [1, 3, 6],
+      "how": "examinar cada trilha nova (+10; +10 a primeira de cada animal).",
+      "benefits": [
+        "Bruto: a pegada diz o animal e a direção.",
+        "Iniciante: diz a distância e a próxima pegada brilha.",
+        "Adepto: revela o nível do animal pela pegada.",
+        "Mestre: a trilha inteira à frente fica brilhando."
+      ]
+    },
+    "lenhador": {
+      "name": "Lenhador",
+      "how": "cada golpe de machado conta o trabalho que tirou; +4 ao derrubar; +10 na primeira árvore de cada espécie.",
+      "benefits": [
+        "Bruto: a árvore dá o que tem.",
+        "Iniciante: +5% de chance de resina, casca ou broto.",
+        "Adepto: +1 tora (ou vara de bambu) por árvore.",
+        "Mestre: +1 tora e +10% de chance de resina, casca ou broto."
+      ],
+      "extra_yield": [0, 0, 1, 1],
+      "bonus_chance": [0, 0.05, 0.05, 0.10]
+    },
+    "minerador": {
+      "name": "Minerador",
+      "how": "cada golpe de picareta conta o trabalho que tirou; +4 ao esgotar o veio; +10 no primeiro veio de cada minério.",
+      "benefits": [
+        "Bruto: o veio dá o que tem.",
+        "Iniciante: +5% de chance de achado no veio.",
+        "Adepto: +1 minério por veio.",
+        "Mestre: +1 minério e +10% de chance de achado."
+      ],
+      "extra_yield": [0, 0, 1, 1],
+      "bonus_chance": [0, 0.05, 0.05, 0.10]
+    },
+    "fabricacao": {
+      "name": "Fabricação",
+      "how": "fabricar uma receita (+1 por ingrediente, +2 por peça; +10 na primeira peça de cada tipo).",
+      "benefits": [
+        "Bruto: fabrica as receitas que conhece.",
+        "Iniciante: (reservado) a durabilidade das peças chega com a T18b.",
+        "Adepto: (reservado) peças mais resistentes, com a T18b.",
+        "Mestre: (reservado) a melhor qualidade de peça, com a T18b."
+      ]
+    },
+    "alquimia": {
+      "name": "Alquimista", "hidden": true,
+      "how": "preparar poções (ainda não existem).",
+      "benefits": ["Bruto.", "Iniciante.", "Adepto.", "Mestre."]
+    }
   },
   "grade_names": ["Bruto", "Iniciante", "Adepto", "Mestre"],
   "hides": {

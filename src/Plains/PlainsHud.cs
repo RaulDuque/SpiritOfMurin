@@ -249,7 +249,7 @@ public partial class PlainsHud : CanvasLayer
             m.Box.Position = new Vector2(Mathf.Round((W - m.Box.Size.X) / 2), Mathf.Round(Mathf.Max(18, (H - m.Box.Size.Y) / 2 - 6)));
         Map.Size = new Vector2(Mathf.Min(W - 40, 900), H - 46); Map.Position = new Vector2(Mathf.Round((W - Map.Size.X) / 2), 22);
         Bag.Size = new Vector2(Mathf.Min(W - 40, 560), Mathf.Min(H - 46, 330)); Bag.Position = new Vector2(Mathf.Round((W - Bag.Size.X) / 2), Mathf.Round(Mathf.Max(22, (H - Bag.Size.Y) / 2)));
-        Sheet.Size = new Vector2(Mathf.Min(W - 40, 500), Mathf.Min(H - 40, 320)); Sheet.Position = new Vector2(Mathf.Round((W - Sheet.Size.X) / 2), Mathf.Round(Mathf.Max(20, (H - Sheet.Size.Y) / 2)));
+        Sheet.Size = new Vector2(Mathf.Min(W - 40, 600), Mathf.Min(H - 40, 320)); // T20: 600 wide, the proficiency lines and the preview side by side Sheet.Position = new Vector2(Mathf.Round((W - Sheet.Size.X) / 2), Mathf.Round(Mathf.Max(20, (H - Sheet.Size.Y) / 2)));
         Book.Size = new Vector2(Mathf.Min(W - 40, 820), H - 46); Book.Position = new Vector2(Mathf.Round((W - Book.Size.X) / 2), 22);
         Controls.Size = new Vector2(Mathf.Min(W - 24, 560), H - 34); Controls.Position = new Vector2(Mathf.Round((W - Controls.Size.X) / 2), 14);
     }
@@ -324,7 +324,7 @@ public partial class PlainsHud : CanvasLayer
 
         _inv = MakeMenu("Inventário", "W/S escolher · E usar, equipar ou fabricar · I fechar", new Vector2(130, 30), new Vector2(380, 290));
         _inv.Empty = "(vazio: procure sílex e galhos na margem do riacho)";
-        _sheet = MakeMenu("Ficha", "W/S escolher atributo · E gastar 1 ponto · C fechar", new Vector2(110, 22), new Vector2(420, 310));
+        _sheet = MakeMenu("Ficha", "W/S escolher atributo ou ofício · E gastar 1 ponto · C fechar", new Vector2(110, 22), new Vector2(420, 310));
         _title = MakeMenu("SpiritOfMurin — Planície Verdejante", "W/S escolher · E ou Enter confirmar", new Vector2(170, 110), new Vector2(300, 130));
         _story = MakeMenu("", "E, Enter ou Esc: continuar", new Vector2(130, 90), new Vector2(380, 150));
         _story.Title.AddThemeColorOverride("font_color", new Color("#d4fbf6"));
@@ -521,7 +521,7 @@ public partial class PlainsHud : CanvasLayer
     {
         _controls.Text = ControlsLine();
         _inv.Help.Text = Bindings.F("[move_up]/[move_down] escolher · [use] ou clique: usar, equipar, fabricar · [inventory] fechar");
-        _sheet.Help.Text = Bindings.F("[move_up]/[move_down] escolher atributo · [use] ou clique: gastar 1 ponto · [sheet] fechar");
+        _sheet.Help.Text = Bindings.F("[move_up]/[move_down] escolher atributo ou ofício · [use] ou clique: gastar 1 ponto · [sheet] fechar");
         _title.Help.Text = Bindings.F("[move_up]/[move_down] escolher · [use] ou Enter confirmar");
         _story.Help.Text = Bindings.F("[use], Enter ou Esc: continuar");
         _pause.Help.Text = Bindings.F("[move_up]/[move_down] ou mouse escolher · [use], Enter ou clique confirmar · Esc voltar");

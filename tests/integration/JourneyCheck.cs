@@ -184,13 +184,13 @@ public partial class JourneyCheck : Node
         _player.GlobalPosition = first.GlobalPosition + new Vector2(0, 3); await Frames(3);
         int xp0 = stats.TotalXp;
         await Tap(Godot.Key.E);
-        Check("E on a print: animal and direction; first look gives Rastreamento and XP", Recent("Pegadas pequenas, de coelho. Levam mais ou menos para o") && skills.Grade("rastreamento") == 1 && stats.TotalXp == xp0 + _game.Data.Xp.TrailExamined + _game.Data.Xp.Practice, $"XP {xp0} → {stats.TotalXp}; {Last(4)}");
+        // T20: a new trail gives per_key + the variety bonus of the first rabbit; the character's XP only from the trail (milestones give the rest)
+        float trailPractice = _game.Data.SkillPractice.PerKey + _game.Data.SkillPractice.VarietyBonus;
+        Check("E on a print: animal and direction; first look gives Rastreamento practice and XP", Recent("Pegadas pequenas, de coelho. Levam mais ou menos para o") && Mathf.IsEqualApprox(skills.Practice("rastreamento"), trailPractice) && skills.Grade("rastreamento") == 0 && stats.TotalXp == xp0 + _game.Data.Xp.TrailExamined, $"practice {skills.Practice("rastreamento")}; XP {xp0} → {stats.TotalXp}; {Last(4)}");
         await Shot("02-pegada-examinada");
-        int xp1 = stats.TotalXp, pr1 = skills.Practice("rastreamento");
+        int xp1 = stats.TotalXp; float pr1 = skills.Practice("rastreamento");
         await Tap(Godot.Key.E);
-        var glowing = Nodes<TrackPrint>().Where(t => t.TrailId == trail && t.Glow != 0).Select(t => t.Index).ToList();
-        Check("looking again: no XP, no practice; now (Iniciante) the distance and the next prints shine", stats.TotalXp == xp1 && skills.Practice("rastreamento") == pr1 && Recent("termina a uns") && glowing.Count > 0,
-            $"glowing {string.Join(",", glowing)}; {Last(1)}");
+        Check("looking again: no XP, no practice (T20: still Bruto after one trail)", stats.TotalXp == xp1 && skills.Practice("rastreamento") == pr1, Last(1));
         // follow the prints by walking
         var prints = Nodes<TrackPrint>().Where(t => t.TrailId == trail).OrderBy(t => t.Index).ToList();
         foreach (var p in prints.Skip(1))
