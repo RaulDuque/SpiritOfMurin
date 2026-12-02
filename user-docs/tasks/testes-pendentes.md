@@ -247,6 +247,42 @@ nada disto foi observado em jogo; grupo novo para o Painel quando você pedir: `
 - [ ] [olho] Gorro e colete nas 4 vistas, andando, cortando e na Inspeção (setas de roupa e chapéu); a fita some sob o
   gorro; os ícones novos na grade da bolsa.
 
+**T18b — desgaste, conserto, Lança e Adagas (2026-12-02)** ([relatório](../relatorios/2026-12-02-t18b-durabilidade-armas.md);
+nada disto foi observado em jogo; grupo novo para o Painel quando você pedir: `T18b`)
+- [ ] [auto] Duas Picaretas de Pedra fabricadas viram duas unidades (#1, #2) de 50/50; usar a #1 em veios gasta 1 por golpe
+  que tirou trabalho; a #2 fica 50/50.
+- [ ] [auto] Golpe no ar, rocha sem veio, ferramenta errada e veio ou toco esgotado não mudam o número; um golpe que acerta
+  três lobos gasta 1; um golpe desviado pela casca ou pela guarda gasta 1; golpe aparado gasta 0,5.
+- [ ] [auto] Roupa gasta 1 e capacete 0,5 por golpe que acertou o corpo; veneno, esquiva e invulnerabilidade não gastam.
+- [ ] [auto] Faca: cada pele tirada gasta 1; com a faca quebrada a carcaça recusa.
+- [ ] [auto] A 25% "Gasta" (uma vez), a 10% "Quase quebrando" (uma vez, com som), no zero "Quebrada": a ferramenta recusa
+  sem tocar no elemento, a arma dá 1 de dano, a roupa sai de `WornDefense`.
+- [ ] [auto] Quebrou na mão com outra igual que funciona: a outra vai para a mão; o atalho pega a da mão, senão a mais
+  gasta que funciona, e recusa quando todas estão quebradas.
+- [ ] [auto] Desequipar e reequipar, trocar de área, dormir e Continuar mantêm a mesma unidade (`LastUnits`).
+- [ ] [auto] Conserto na fogueira acesa: perda do máximo 10%/15%/20%… do original (picareta 50 → 45 → 37 → 27 → 14 → 0, e
+  no 5º ela se desfaz); devolução × Fabricação (+25% Iniciante/Adepto, +50% Mestre); +1 de Fabricação por material; em
+  brasa, longe, sem material ou com a peça cheia, recusa sem gastar nada.
+- [ ] [auto] A túnica verde não aceita o conserto que a desfaria.
+- [ ] [auto] Pedra de Amolar: 1 Pedra Úmida + 1 Pedra Bruta; 5 usos; afia só o que está na mão (+10, perda de 1/3); não
+  afia roupa; no 5º uso some; peça cheia recusa sem gastar.
+- [ ] [auto] Fabricar no Adepto dá 60/60 numa picareta de pedra; no Mestre, 70/70; a Pedra de Amolar não muda com o grau.
+- [ ] [auto] Lança: alcance 54, arco 44°, combo 2, abertura 0,09 s; Varredura Baixa no 2º golpe depois de descoberta
+  (arco 160°, empurra 3×). Adagas: alcance 20, combo 4; Corte Cruzado dobra o 4º corte. A descoberta vai para o Livro.
+- [ ] [auto] Save: 12/60 grava e volta 12/60; uma jornada de formato 2 (`tests/fixtures/saves/jornada_antes_do_ki.json`)
+  carrega com cada peça cheia, a mesma na mão, as mesmas roupas e os atalhos; carregar de novo não cria unidades; colete
+  vestido + outro na bolsa = 2 unidades, a vestida é a #1; ruptura, masmorra e fogueiras ficam como estavam.
+- [ ] [auto] **Ajustar testes existentes** que conferem `SaveData.CurrentFormat == 2` ou o texto da bolsa com "×N" para
+  ferramentas, armas e roupas (agora uma casa por unidade).
+- [ ] [olho] A ponta desenhada da lança e das adagas coincide com o alcance nas 8 direções (Inspeção, modo assistido com as
+  áreas de combate).
+- [ ] [olho] A barrinha no ícone e no atalho (verde, âmbar, vermelha, X), legível em 1× e 2×; a 2ª adaga na mão de trás.
+- [ ] [olho] A lista da fogueira com a seção Consertar: unidade, material, antes → depois, máximo, prática, chama.
+- [ ] [olho] Os ícones da lança, das adagas e da Pedra de Amolar.
+
+**Continua pendente (T19):** conferir que **E na fogueira abre a lista de ações** (preparos, Consertar, lenha, recolher);
+o `JourneyCheck` → "E at the campfire roasts the meat (once)" precisa passar pela lista.
+
 **T20 — ofícios com nível, barra e marcos (2026-12-02)** ([relatório](../relatorios/2026-12-02-t20-proficiencias.md);
 nada disto foi observado em jogo; grupo novo para o Painel quando você pedir: `T20`)
 - [ ] [auto] Curva: 119 de prática até o nível 10 (Iniciante), 582 até o 25 (Adepto), 1855 até o 40 (Mestre), 3787 até o

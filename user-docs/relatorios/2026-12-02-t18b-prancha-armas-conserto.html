@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>T18b — prancha: famílias de arma e conserto</title>
+<style>
+  :root { --bg:#16140f; --panel:#221f18; --ink:#efe6cf; --dim:#a99f86; --jade:#2f7a53; --gold:#d8b25a; --red:#c4553f; --blue:#4d8fd6; }
+  body { background:var(--bg); color:var(--ink); font:15px/1.45 system-ui, sans-serif; margin:0; padding:24px 32px 80px; }
+  body.gray { filter:grayscale(1); } body.deut { filter:url(#deut); }
+  h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:19px; margin:36px 0 8px; border-bottom:1px solid #3a352a; padding-bottom:4px; }
+  h3 { margin:0 0 6px; font-size:17px; }
+  .sub { color:var(--dim); margin-bottom:16px; } .toggles button { background:#2d291f; color:var(--ink); border:1px solid #4a4434; padding:4px 10px; margin-right:6px; cursor:pointer; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(560px,1fr)); gap:18px; }
+  .card { background:var(--panel); border:1px solid #3a352a; border-radius:6px; padding:14px 16px; }
+  .card.ref { opacity:.82; border-style:dashed; }
+  .tag { display:inline-block; font-size:12px; padding:1px 7px; border-radius:9px; background:#3a352a; color:var(--dim); margin-left:6px; }
+  .tag.rec { background:var(--jade); color:#fff; }
+  .row { display:flex; gap:14px; align-items:flex-start; }
+  canvas.px { image-rendering:pixelated; background:#2d3a26; border:1px solid #3a352a; }
+  table { border-collapse:collapse; width:100%; font-size:14px; margin-top:6px; }
+  td, th { border-bottom:1px solid #3a352a; padding:4px 6px; text-align:left; vertical-align:top; } th { color:var(--dim); font-weight:600; }
+  .num { font-variant-numeric:tabular-nums; text-align:right; }
+  .duel { background:#1b1913; border-left:3px solid var(--gold); padding:6px 10px; margin-top:8px; font-size:14px; }
+  .legend span { display:inline-block; margin-right:12px; font-size:12px; color:var(--dim); }
+  .legend i { display:inline-block; width:12px; height:10px; margin-right:4px; vertical-align:middle; }
+  .opt { background:var(--panel); border:1px solid #3a352a; border-radius:6px; padding:12px 14px; }
+  .opt h3 .letter { color:var(--gold); }
+  .game { font-family:"Silkscreen", ui-monospace, monospace; background:#0f0e0b; border:2px solid #5b5039; color:#f3e9cf; padding:10px 12px; font-size:13px; line-height:1.55; width:420px; }
+  .game .sel { background:#3b3424; } .game .ok { color:#8fd18a; } .game .no { color:#e07a62; } .game .dim { color:#9a8f74; }
+  .bar { display:inline-block; width:120px; height:8px; background:#3a352a; vertical-align:middle; position:relative; }
+  .bar b { position:absolute; left:0; top:0; bottom:0; } .bar s { position:absolute; top:0; bottom:0; background:#8fd18a; opacity:.55; text-decoration:none; }
+  .note { color:var(--dim); font-size:13px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="deut"><feColorMatrix type="matrix" values="0.367 0.861 -0.228 0 0  0.280 0.673 0.047 0 0  -0.012 0.043 0.969 0 0  0 0 0 1 0"/></filter></svg>
+
+<h1>T18b: famílias de arma e conserto</h1>
+<div class="sub">Prancha para as decisões da T18b (2026-12-02). Nada disto está no jogo ainda. Os números do sabre, da faca, do aparo e do lobo
+são os de hoje (<code>assets/data/equipamento/armas/*.json</code>, <code>plains_lobo.json</code>, <code>plains_fauna.json</code>). Os das famílias novas
+são propostas e ficam em dados.
+<div class="toggles" style="margin-top:8px">Ver em:
+<button onclick="document.body.className=''">cor</button><button onclick="document.body.className='gray'">cinza</button><button onclick="document.body.className='deut'">daltonismo (deuteranopia)</button></div></div>
+
+<div class="card" style="border-color:#2f7a53;margin-top:10px"><b>Escolhas do criador (2026-12-02):</b> gostou das quatro famílias; entram agora
+<b>Haste</b> e <b>Adagas</b> (Bastão e Pesada na próxima entrega de armas). Conserto <b>A + B</b>. No zero, <b>Quebrada</b>. Cada conserto tira
+10%, 15%, 20%… do máximo original e a peça some no máximo 0 (a Pedra de Amolar perde um terço disso). No prólogo nada se desgasta.
+Atalho <b>A</b>. Fabricação <b>Regra 1</b>. Conserto dá +1 por material; Lenhador e Minerador aprovados.
+Atenção: a seção 3 mostra o conserto sem a perda do máximo (a regra veio depois); o jogo usa a regra do criador.</div>
+
+<h2>1. Como ler cada família</h2>
+<div class="legend">
+  <span><i style="background:#d8b25a"></i>alcance da lâmina, em escala (1 px do jogo = 2 px aqui)</span>
+  <span><i style="background:#c4553f;opacity:.5"></i>o lobo: anel onde ele circula (72 px), a finta (26 px) e o bote (84 px a partir do anel)</span>
+  <span><i style="background:#6b7f9a"></i>preparo (o golpe ainda não corta)</span>
+  <span><i style="background:#d8b25a"></i>lâmina viva</span>
+  <span><i style="background:#c4553f"></i><b>abertura</b>: a lâmina já passou e você ainda não pode dar o passo</span>
+  <span><i style="background:#4a4434"></i>volta (o passo já cancela)</span>
+</div>
+<p class="note">A <b>abertura</b> é o que o duelo cobra. O lobo avisa o bote 0,55 s antes de saltar e fica 0,9 s parado depois do salto.
+A pergunta de cada família é esta: <i>"se eu golpear quando ele avisar, consigo sair antes da mordida?"</i> (golpe até poder cancelar + passo de 0,16 s, comparado com 0,55 s).</p>
+
+<div class="grid" id="fams"></div>
+
+<h2>2. Lado a lado</h2>
+<table id="cmp"></table>
+<p class="note">"Combo inteiro": soma dos golpes encadeados no primeiro instante possível, com a volta completa só no último.
+O dano usa os números das armas, sem o multiplicador de FOR.</p>
+
+<h2>3. Conserto sem vila</h2>
+<div class="grid">
+  <div class="opt"><h3><span class="letter">A</span> Na fogueira, com o material da peça <span class="tag rec">recomendo A + B</span></h3>
+    E na fogueira abre a lista que já existe (a dos preparos). Entra uma seção <b>Consertar</b>, com uma linha por peça gasta, e cada unidade aparece separada.
+    Precisa de chama: com a fogueira em brasa, a linha diz "Ponha lenha para consertar". A chuva apaga a fogueira sem abrigo, como hoje. Volta bastante por material.
+    <div class="game" style="margin-top:10px">
+      <div class="dim">FOGUEIRA · acesa (19 h de lenha)</div>
+      <div>— Preparos —</div>
+      <div class="dim">  Caldo de Ossos · tenho 1 de 2 Ossos</div>
+      <div>— Consertar —</div>
+      <div class="sel">▶ Picareta de Pedra #2 <span class="bar"><b style="width:28%;background:#e0a040"></b><s style="left:28%;width:40%"></s></span></div>
+      <div>   14/50 → <span class="ok">34/50</span> · gasta 1 Sílex <span class="ok">(tenho 3)</span></div>
+      <div class="dim">   máximo continua 50 · Fabricação +1</div>
+      <div>  Túnica de Viajante #1 · 18/100 → 48/100</div>
+      <div>   gasta 1 Tira de Amarração <span class="no">(tenho 0)</span></div>
+      <div class="dim">E consertar · Esc sair</div>
+    </div>
+  </div>
+  <div class="opt"><h3><span class="letter">B</span> Pedra de Amolar, pela bolsa, em qualquer lugar</h3>
+    Fabrica-se com 1 Pedra Úmida + 1 Pedra Bruta. Pela bolsa (ou atalho), afia a <b>lâmina ou ferramenta na mão</b>: devolve pouco e gasta um uso da pedra (5 usos).
+    Não conserta roupa nem capacete. Serve para o meio da caverna, longe da fogueira.
+    <div class="game" style="margin-top:10px">
+      <div class="dim">BOLSA · Pedra de Amolar (5 usos)</div>
+      <div class="sel">▶ Afiar o que está na mão: Picareta de Pedra #2</div>
+      <div>   14/50 → <span class="ok">24/50</span> · gasta 1 uso (restam 4)</div>
+      <div class="dim">   roupas e capacetes: só na fogueira</div>
+    </div>
+  </div>
+  <div class="opt"><h3><span class="letter">C</span> Só o ferreiro (T15)</h3>
+    Nada conserta até a vila. Com "Quebrada" no zero, a peça fica parada na bolsa até lá. Isto contraria "sem precisar da vila"; aparece aqui só para comparar.
+  </div>
+</div>
+
+<h2>4. Fabricação nos marcos 10, 25 e 40: a mesma Picareta de Pedra</h2>
+<p class="note">Base proposta: Picareta de Pedra com máximo 50; conserto na fogueira, 1 Sílex devolve 20; Pedra de Amolar devolve 10 por uso.
+A tabela mostra a mesma picareta, gasta até 14/50, em cada grau. Escolha uma das três regras.</p>
+<table>
+  <tr><th>Grau (nível)</th><th>Regra 1 — peça nova mais forte <span class="tag rec">recomendo</span></th><th>Regra 2 — conserto rende mais</th><th>Regra 3 — as duas, menores</th></tr>
+  <tr><td>Bruto (1–9)</td><td>sai 50/50 · conserto 14 → 34</td><td>sai 50/50 · conserto 14 → 34</td><td>sai 50/50 · conserto 14 → 34</td></tr>
+  <tr><td>Iniciante (10)</td><td>conserto rende +25%: 14 → <b>39</b> (1 Sílex)</td><td>conserto +25%: 14 → <b>39</b></td><td>conserto +15%: 14 → <b>37</b></td></tr>
+  <tr><td>Adepto (25)</td><td>peça nova sai com máximo +20%: <b>60/60</b>; conserto +25%: 14 → 39</td><td>conserto +50%: 14 → <b>44</b></td><td>peça nova +10% (<b>55/55</b>); conserto +15%: 14 → 37</td></tr>
+  <tr><td>Mestre (40)</td><td>peça nova +40%: <b>70/70</b>; conserto +50%: 14 → <b>44</b></td><td>conserto +100%: 14 → <b>50</b> (cheia com 1 Sílex)</td><td>peça nova +20% (<b>60/60</b>); conserto +30%: 14 → 40</td></tr>
+</table>
+<p class="note">O máximo maior vale para peças <b>fabricadas</b> depois do marco, e cada unidade guarda o seu (uma picareta feita no Bruto continua 50).
+A peça achada (sabre, Pá Velha) não muda. Na Regra 1 a mesma picareta feita no Mestre dura uns 10 veios de ferro em vez de 7.</p>
+
+<h3 style="margin-top:18px">Prática ao consertar (proposta)</h3>
+<ul>
+  <li>Consertar dá Fabricação <b>+1 por material gasto</b>, sem o +2 da peça pronta e sem o +10 de novidade.</li>
+  <li>Peça cheia: a linha diz "Inteira: nada a consertar", nada se gasta e não há prática. Por isso tentar consertar uma peça cheia não rende nada.</li>
+  <li>A Pedra de Amolar dá +1 por uso só quando devolveu pelo menos 1 ponto.</li>
+</ul>
+<h3>Lenhador e Minerador (provisórios desde a T20, sem mudança aqui)</h3>
+<p>Iniciante: +5% de chance de achado. Adepto: +1 material. Mestre: +1 material e +10% de chance. Só confirme ou peça ajuste; a durabilidade não depende disso.</p>
+
+<script>
+const LOBO = { circle:72, feint:26, lunge:84, tell:0.55, recover:0.9, step:0.16, hp:5 };
+const F = [
+ { id:'sabre', ref:true, name:'Sabre de Ferro Gasto (hoje)', fam:'longa', reach:38, arc:75, dmg:2, chain:3, s:.08, a:.09, r:.26, c:.14, tx:.03, tr:.1, tc:.07, mult:2,
+   how:'Achado na trouxa da margem.', tech:'Meia-Lua (já existe): o 3º corte varre 240°.',
+   duel:'Referência. Corta à frente num arco de 150°. Três cortes encadeados; o terceiro dobra o dano e trava um pouco mais.' },
+ { id:'faca', ref:true, name:'Faca de Pedra (hoje)', fam:'curta', reach:22, arc:75, dmg:1, chain:2, s:.05, a:.07, r:.15, c:.11,
+   how:'1 Sílex + 1 Galho Rijo.', tech:'—', duel:'Referência. Rápida e curta: precisa encostar no lobo.' },
+ { id:'haste', name:'Haste · Lança de Bambu', fam:'haste', reach:54, arc:22, dmg:2, chain:2, s:.12, a:.09, r:.32, c:.30,
+   how:'1 Vara de Bambu + 1 Sílex + 1 Tira de Amarração.', tech:'Varredura Baixa (descobre-se usando): o 2º golpe vira uma varrida baixa de 160° que empurra 20 px e derruba filhotes.',
+   duel:'Você alcança o lobo <b>enquanto ele finta</b> (ele chega a 26 px; a ponta vai a 54). Mas a estocada é estreita (44°), lenta para sair, e deixa 0,09 s de abertura: estocar no aviso do bote ainda dá tempo de sair (0,46 s &lt; 0,55 s), mas com pouca folga. Com dois lobos de lados diferentes, a lança só pega um.' },
+ { id:'bastao', name:'Bastão · Bastão de Pinho', fam:'bastao', reach:40, arc:80, dmg:1, chain:3, s:.08, a:.10, r:.22, c:.15, tx:.02, tr:.06, tc:.04, mult:2, push:3,
+   how:'1 Tora + 1 Tira de Amarração.', tech:'Guarda Giratória (descobre-se usando): o aparo fica aberto o dobro e segura dois golpes seguidos.',
+   duel:'Dano baixo, mas cada golpe <b>empurra 3×</b> mais: o lobo é jogado para fora do alcance da mordida e precisa recomeçar a volta. Ritmo igual ao do sabre, sem abertura. Ganha tempo, mas mata devagar (4 golpes num lobo).' },
+ { id:'dupla', name:'Adagas · Adagas de Osso', fam:'dupla', reach:20, arc:75, dmg:1, chain:4, s:.04, a:.06, r:.12, c:.09,
+   how:'2 Ossos + 2 Tiras de Amarração.', tech:'Corte Cruzado (descobre-se usando): o 4º corte acerta duas vezes no mesmo quadro.',
+   duel:'É preciso <b>entrar</b>: 20 px é menos que a finta do lobo. Em troca, quatro cortes saem em 0,49 s sem nenhuma abertura, e você pode dar o passo quase a qualquer momento. O momento certo é logo depois do bote, quando ele fica 0,9 s parado: cabem dois combos.' },
+ { id:'pesada', name:'Pesada · Clava de Presa', fam:'pesada', reach:32, arc:60, dmg:4, chain:1, s:.20, a:.10, r:.42, c:.42,
+   how:'1 Tora + 1 Presa de Javali + 1 Tira de Amarração.', tech:'Golpe de Cima (descobre-se usando): segurar o golpe 0,4 s atordoa 1,2 s.',
+   duel:'Um golpe só, de dano 4: quase derruba um lobo de uma vez e abre a casca da tartaruga. Mas o preparo é longo e a abertura é de 0,12 s. Golpear no aviso do bote <b>não</b> dá tempo de sair (0,58 s &gt; 0,55 s): é preciso golpear antes do aviso ou depois do salto.' },
+];
+function t1(f){ return f.s+f.a+f.r; }
+function combo(f){ let t=0, d=0; for(let n=1;n<=f.chain;n++){ const last=n===f.chain, heavy=f.chain>=3&&last; const s=f.s+(heavy?f.tx||0:0), a=f.a+(heavy?f.tx||0:0), r=f.r+(heavy?f.tr||0:0), c=f.c+(heavy?f.tc||0:0);
+  t += last ? s+a+r : c; d += f.dmg*(heavy?(f.mult||1):1); } return {t,d}; }
+function opening(f){ return Math.max(0, f.c-(f.s+f.a)); }
+function escape(f){ return f.c+LOBO.step; }
+
+function drawReach(f){
+  const W=360,H=230,cx=150,cy=118,k=1.5, cv=document.createElement('canvas'); cv.width=W; cv.height=H; cv.className='px'; const g=cv.getContext('2d');
+  g.fillStyle='#2d3a26'; g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(196,85,63,.55)'; g.setLineDash([4,4]); g.beginPath(); g.arc(cx,cy,LOBO.circle*k,0,7); g.stroke();
+  g.beginPath(); g.arc(cx,cy,LOBO.feint*k,0,7); g.stroke(); g.setLineDash([]);
+  const ang=0, half=f.arc*Math.PI/180; g.fillStyle='rgba(216,178,90,.35)'; g.beginPath(); g.moveTo(cx,cy); g.arc(cx,cy,f.reach*k,ang-half,ang+half); g.closePath(); g.fill();
+  g.strokeStyle='#d8b25a'; g.lineWidth=2; g.beginPath(); g.arc(cx,cy,f.reach*k,ang-half,ang+half); g.stroke(); g.lineWidth=1;
+  // player
+  g.fillStyle='#f5eedc'; g.fillRect(cx-4,cy-9,8,14); g.fillStyle='#1c4f35'; g.fillRect(cx-4,cy-1,8,2); g.fillStyle='#e2b58e'; g.fillRect(cx-3,cy-13,6,5);
+  // wolf at circle & feint
+  function wolf(x,y,a){ g.fillStyle='rgba(120,120,130,'+a+')'; g.fillRect(x-7,y-4,14,8); g.fillRect(x-10,y-6,5,5); }
+  wolf(cx+LOBO.circle*k,cy,1); wolf(cx+LOBO.feint*k+6,cy+22,.6);
+  g.fillStyle='#efe6cf'; g.font='11px system-ui'; g.fillText('lobo circulando (72)',cx+LOBO.circle*k-60,cy-14);
+  g.fillText('finta (26)',cx+LOBO.feint*k-4,cy+40);
+  g.fillStyle='#d8b25a'; g.fillText('alcance '+f.reach+' px · arco '+(f.arc*2)+'°',6,H-8);
+  g.fillStyle='#c4553f'; g.fillText('bote: 84 px',W-74,H-8);
+  return cv;
+}
+function drawTime(f){
+  const W=360,H=78, sc=300/0.75, cv=document.createElement('canvas'); cv.width=W; cv.height=H; cv.className='px'; cv.style.background='#1b1913'; const g=cv.getContext('2d');
+  const y=14,h=16, x0=40; g.fillStyle='#efe6cf'; g.font='11px system-ui'; g.fillText('1 golpe',2,y+12);
+  g.fillStyle='#6b7f9a'; g.fillRect(x0,y,f.s*sc,h);
+  g.fillStyle='#d8b25a'; g.fillRect(x0+f.s*sc,y,f.a*sc,h);
+  const op=opening(f); g.fillStyle='#c4553f'; g.fillRect(x0+(f.s+f.a)*sc,y,op*sc,h);
+  g.fillStyle='#4a4434'; g.fillRect(x0+(f.s+f.a+op)*sc,y,Math.max(0,t1(f)-(f.s+f.a+op))*sc,h);
+  g.strokeStyle='#fff'; g.beginPath(); g.moveTo(x0+f.c*sc,y-4); g.lineTo(x0+f.c*sc,y+h+4); g.stroke();
+  g.fillStyle='#efe6cf'; g.fillText('passo livre em '+f.c.toFixed(2)+' s',x0+f.c*sc+4,y-3);
+  // wolf tell bar
+  const y2=48; g.fillText('lobo',2,y2+10); g.fillStyle='rgba(196,85,63,.35)'; g.fillRect(x0,y2,LOBO.tell*sc,12); g.fillStyle='#c4553f'; g.fillRect(x0+LOBO.tell*sc,y2,3,12);
+  g.fillStyle='#8fd18a'; g.fillRect(x0+escape(f)*sc-1,y2-2,3,16);
+  g.fillStyle='#efe6cf'; g.fillText('aviso 0,55 s → mordida', x0+4, y2+10);
+  g.fillStyle= escape(f)<=LOBO.tell ? '#8fd18a':'#e07a62'; g.fillText((escape(f)<=LOBO.tell?'sai a tempo: ':'não sai: ')+escape(f).toFixed(2)+' s', x0+LOBO.tell*sc+8, y2+24>H?H-2:y2+24);
+  return cv;
+}
+function sprite(f){
+  // a tiny side view of the weapon, pixels (the 8-direction art comes after the choice)
+  const P = {
+    sabre:['....................','.................wW.','...............wW...','.............wW.....','...........wW.......','.........wW.........','.......gG...........','......bG............'],
+    faca:['....................','....................','....................','..........sS........','........sS..........','.......bb...........','......bb............','....................'],
+    haste:['.....................s','...................sS.','.................tY...','...............YY....','.............YY......','...........YY........','.........YY..........','.......YY............'],
+    bastao:['....................','..................PP','................PP..','..............PP....','............tt......','..........PP........','........PP..........','......PP............'],
+    dupla:['....................','..o.......o.........','...oO.......oO......','....oO.......oO.....','.....tt.......tt....','......bb.......bb...','....................','....................'],
+    pesada:['................kKk.','...............kPPk.','..............PPPk..','.............PPk....','...........PP.......','.........tt.........','.......PP...........','.....PP.............'],
+  }[f.id];
+  const C={w:'#c9ccd2',W:'#8b8f98',g:'#6a5a3a',G:'#8a7448',b:'#4a3320',s:'#b8b0a0',S:'#7c766a',Y:'#c9b26a',t:'#e6dcc0',P:'#9a6a3c',o:'#ebe3cf',O:'#bdb39b',k:'#f2ecd8',K:'#cfc5a8'};
+  const k=4, w=P[0].length, cv=document.createElement('canvas'); cv.width=w*k; cv.height=P.length*k; cv.className='px'; const g=cv.getContext('2d');
+  g.fillStyle='#2d3a26'; g.fillRect(0,0,cv.width,cv.height);
+  P.forEach((row,y)=>[...row].forEach((ch,x)=>{ if(C[ch]){ g.fillStyle=C[ch]; g.fillRect(x*k,y*k,k,k);} }));
+  return cv;
+}
+const host=document.getElementById('fams');
+for(const f of F){
+  const el=document.createElement('div'); el.className='card'+(f.ref?' ref':'');
+  const cb=combo(f);
+  el.innerHTML=`<h3>${f.name}${f.ref?'<span class="tag">referência</span>':''}${(f.id==='haste'||f.id==='dupla')?'<span class="tag rec">recomendo</span>':''}</h3>`;
+  const row=document.createElement('div'); row.className='row';
+  const left=document.createElement('div'); left.appendChild(drawReach(f)); left.appendChild(document.createElement('br')); left.appendChild(drawTime(f));
+  const right=document.createElement('div'); right.appendChild(sprite(f));
+  right.insertAdjacentHTML('beforeend',`<table>
+   <tr><td>Alcance</td><td class="num">${f.reach} px</td></tr>
+   <tr><td>Dano por golpe</td><td class="num">${f.dmg}</td></tr>
+   <tr><td>Golpes no combo</td><td class="num">${f.chain}</td></tr>
+   <tr><td>Um golpe inteiro</td><td class="num">${t1(f).toFixed(2)} s</td></tr>
+   <tr><td>Combo inteiro</td><td class="num">${cb.t.toFixed(2)} s · dano ${cb.d}</td></tr>
+   <tr><td>Abertura</td><td class="num">${opening(f).toFixed(2)} s</td></tr>
+   ${f.push?`<tr><td>Empurrão</td><td class="num">${f.push}×</td></tr>`:''}
+  </table><div class="note" style="margin-top:6px">${f.how}</div><div class="note">Técnica: ${f.tech}</div>`);
+  row.appendChild(left); row.appendChild(right); el.appendChild(row);
+  el.insertAdjacentHTML('beforeend',`<div class="duel"><b>No primeiro duelo com o lobo:</b> ${f.duel}</div>`);
+  host.appendChild(el);
+}
+const t=document.getElementById('cmp');
+t.innerHTML='<tr><th>Família</th><th class="num">Alcance</th><th class="num">Arco</th><th class="num">1 golpe</th><th class="num">Combo</th><th class="num">Dano do combo</th><th class="num">Abertura</th><th class="num">Sai no aviso do lobo?</th><th class="num">Golpes num lobo (5)</th></tr>'+
+ F.map(f=>{const c=combo(f); let hits=0,dd=0; while(dd<LOBO.hp){ const n=hits%f.chain+1; dd+=f.dmg*(f.chain>=3&&n===f.chain?(f.mult||1):1); hits++; } return `<tr><td>${f.name}</td><td class="num">${f.reach}</td><td class="num">${f.arc*2}°</td><td class="num">${t1(f).toFixed(2)} s</td><td class="num">${c.t.toFixed(2)} s</td><td class="num">${c.d}</td><td class="num">${opening(f).toFixed(2)} s</td><td class="num">${escape(f)<=LOBO.tell?'sim':'não'} (${escape(f).toFixed(2)})</td><td class="num">${hits}</td></tr>`}).join('');
+</script>
+</body>
+</html>

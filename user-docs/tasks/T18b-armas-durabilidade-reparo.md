@@ -1,6 +1,6 @@
 # T18b — Novas armas, durabilidade e reparo
 
-**Estado:** planejada · **Frente:** personagem · **Continua:** [T18](T18-equipamento-visual.md) (armas, roupas e capacetes trocáveis) · **Depende de:** T18, T06 (bolsa e atalhos), T05 (ferramentas) · **É base para:** T05b (Ki nas ferramentas), T18c (materiais raros) · **Origem:** pedido do criador de 2026-12-02 ("armas, durabilidade e reparo") · **Tamanho estimado:** 4 sessões (unidades e save; desgaste e reparo; bolsa e avisos; famílias de armas)
+**Estado:** feita em 2026-12-02 (implementada e compilada; testes aguardam o criador; [relatório](../relatorios/2026-12-02-t18b-durabilidade-armas.md), [GDD](../../design/gdd/durabilidade.md), [prancha](../relatorios/2026-12-02-t18b-prancha-armas-conserto.html)) · **Frente:** personagem · **Continua:** [T18](T18-equipamento-visual.md) (armas, roupas e capacetes trocáveis) · **Depende de:** T18, T06 (bolsa e atalhos), T05 (ferramentas) · **É base para:** T05b (Ki nas ferramentas), T18c (materiais raros) · **Origem:** pedido do criador de 2026-12-02 ("armas, durabilidade e reparo") · **Tamanho estimado:** 4 sessões (unidades e save; desgaste e reparo; bolsa e avisos; famílias de armas)
 
 ## Objetivo do jogador
 
@@ -68,7 +68,15 @@ um aviso antes de uma ferramenta quebrar e ter um jeito de consertá-la, com o q
 - **T15 (depois):** ferreiro que conserta e melhora.
 - **T05b e T18c dependem desta tarefa.**
 
-## Decisões abertas (do criador)
+## Decisões do criador (2026-12-02)
+
+Famílias: **Haste e Adagas** agora (gostou das quatro; Bastão e Pesada na próxima entrega de armas, com os números da
+prancha). Conserto: **A + B**. No zero: **B**. Máximo: **regra do criador**: cada conserto tira 10%, 15%, 20%… do máximo
+original, a peça some no máximo 0, e a Pedra de Amolar perde um terço disso. Túnica e espada: **no prólogo nada se
+desgasta; depois, tudo**. Atalho: **A**. Fabricação: **Regra 1**. Prática do conserto: **+1 por material**; Lenhador e
+Minerador aprovados.
+
+## Decisões abertas (do criador, antes da entrega)
 
 1. **O que acontece no zero?**
    - A) a peça some e devolve parte do material (por exemplo, a picareta de pedra devolve 1 Galho Rijo);
