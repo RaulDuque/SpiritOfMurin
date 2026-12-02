@@ -1,6 +1,6 @@
 # T05b — Reforço de Ki nas ferramentas
 
-**Estado:** planejada · **Frente:** mundo · **Continua:** [T05](T05-recursos-arvores-pedras-bambus.md) (machado, picareta, golpes por elemento) · **Depende de:** T18b (desgaste por unidade), T05 · **Combina com:** T20 (prática de Lenhador e Minerador) · **Origem:** pedido do criador de 2026-12-02 ("Reforço de Ki nas ferramentas") · **Tamanho estimado:** 1,5 sessão
+**Estado:** feita em 2026-12-02 (implementada e compilada; testes aguardam o criador; [relatório](../relatorios/2026-12-02-t05b-reforco-ki-ferramentas.md), [prancha](../relatorios/2026-12-02-t05b-prancha-reforco-ferramentas.html), [GDD](../../design/gdd/world-resources.md)) · **Frente:** mundo · **Continua:** [T05](T05-recursos-arvores-pedras-bambus.md) (machado, picareta, golpes por elemento) · **Depende de:** T18b (desgaste por unidade), T05 · **Combina com:** T20 (prática de Lenhador e Minerador) · **Origem:** pedido do criador de 2026-12-02 ("Reforço de Ki nas ferramentas") · **Tamanho estimado:** 1,5 sessão
 
 ## Objetivo do jogador
 
@@ -63,7 +63,14 @@ O salgueiro mostra por que a comparação precisa vir dos dados: com ele, o refo
   não acelera nem atrasa a prática (decisão da T20).
 - **T13:** o reino não muda esta conta, a menos que o criador decida.
 
-## Decisões abertas (do criador)
+## Decisões do criador (2026-12-02)
+
+Custo **A** (×1,5, 6 Ki por golpe reforçado, desgaste 2). Último golpe econômico **ligado**; na implementação, ele virou "o
+reforço só paga quando poupa golpe" (o ajuste está no relatório, para você confirmar). Peça quase quebrada: **o golpe
+reforçado sai e a quebra**. Como ligar: **A**. Cargas de combate: **A**, ficam para a arma. **Pá e bambu** entram. Com a
+faca, o gesto **decide pelo entorno**.
+
+## Decisões abertas (do criador, antes da entrega)
 
 1. **Como ligar o reforço na ferramenta?**
    - A) o mesmo gesto do Reforço de Ki (Shift + corte); com ferramenta na mão, ele vira "Reforço da ferramenta": não paga

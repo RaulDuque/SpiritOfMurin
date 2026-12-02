@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>T05b — prancha: quando vale gastar Ki na ferramenta</title>
+<style>
+  :root { --bg:#16140f; --panel:#221f18; --ink:#efe6cf; --dim:#a99f86; --jade:#2f7a53; --gold:#d8b25a; --red:#c4553f; --blue:#4d8fd6; }
+  body { background:var(--bg); color:var(--ink); font:15px/1.45 system-ui, sans-serif; margin:0; padding:24px 32px 80px; }
+  body.gray { filter:grayscale(1); } body.deut { filter:url(#deut); }
+  h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:19px; margin:32px 0 8px; border-bottom:1px solid #3a352a; padding-bottom:4px; }
+  h3 { margin:0 0 6px; font-size:17px; }
+  .sub { color:var(--dim); margin-bottom:14px; max-width:1100px; }
+  .toggles button { background:#2d291f; color:var(--ink); border:1px solid #4a4434; padding:4px 10px; margin-right:6px; cursor:pointer; }
+  .grid { display:grid; grid-template-columns:repeat(3, minmax(330px,1fr)); gap:16px; }
+  .card { background:var(--panel); border:1px solid #3a352a; border-radius:6px; padding:14px 16px; }
+  .knobs { background:var(--panel); border:1px solid #3a352a; border-radius:6px; padding:10px 14px; display:flex; flex-wrap:wrap; gap:18px; align-items:center; }
+  .knobs label { font-size:14px; } .knobs input[type=number] { width:56px; background:#0f0e0b; color:var(--ink); border:1px solid #4a4434; padding:2px 4px; }
+  .knobs select { background:#0f0e0b; color:var(--ink); border:1px solid #4a4434; }
+  .presets button { background:#2d291f; color:var(--ink); border:1px solid #4a4434; padding:3px 9px; margin-right:4px; cursor:pointer; }
+  .way { margin-top:10px; } .way b.t { display:inline-block; width:92px; color:var(--dim); font-weight:600; }
+  .pips { display:inline-flex; gap:3px; vertical-align:middle; }
+  .pip { width:22px; height:22px; border-radius:3px; font-size:11px; display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .pip.n { background:#5d5646; color:#efe6cf; } .pip.r { background:var(--blue); color:#fff; }
+  .pip.brk { outline:2px solid var(--red); outline-offset:1px; } .pip.miss { background:transparent; border:1px dashed #5d5646; color:#7a705a; }
+  .line { font-size:14px; margin:4px 0 0 92px; } .line .bad { color:#e07a62; } .line .ok { color:#8fd18a; }
+  .bar { display:inline-block; width:140px; height:8px; background:#3a352a; vertical-align:middle; position:relative; margin:0 4px; }
+  .bar b { position:absolute; left:0; top:0; bottom:0; }
+  .verdict { background:#1b1913; border-left:3px solid var(--gold); padding:6px 10px; margin-top:10px; font-size:14px; }
+  .game { font-family:"Silkscreen", ui-monospace, monospace; background:#0f0e0b; border:2px solid #5b5039; color:#f3e9cf; padding:8px 10px; font-size:12px; line-height:1.55; margin-top:10px; }
+  .game .dim { color:#9a8f74; } .game .blue { color:#9cc8ff; } .game .no { color:#e07a62; }
+  table { border-collapse:collapse; width:100%; font-size:14px; margin-top:6px; }
+  td, th { border-bottom:1px solid #3a352a; padding:4px 6px; text-align:left; vertical-align:top; } th { color:var(--dim); font-weight:600; }
+  .num { font-variant-numeric:tabular-nums; text-align:right; }
+  .opt { background:var(--panel); border:1px solid #3a352a; border-radius:6px; padding:12px 14px; }
+  .tag { display:inline-block; font-size:12px; padding:1px 7px; border-radius:9px; background:#3a352a; color:var(--dim); margin-left:6px; }
+  .tag.rec { background:var(--jade); color:#fff; }
+  .note { color:var(--dim); font-size:13px; }
+  .legend span { display:inline-flex; align-items:center; gap:4px; margin-right:14px; font-size:13px; color:var(--dim); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="deut"><feColorMatrix type="matrix" values="0.367 0.861 -0.228 0 0  0.280 0.673 0.047 0 0  -0.012 0.043 0.969 0 0  0 0 0 1 0"/></filter></svg>
+
+<h1>T05b: quando vale gastar Ki na ferramenta</h1>
+<div class="sub">Prancha para fixar os custos do Reforço de Ki nas ferramentas (2026-12-02). Nada disto está no jogo ainda. Os números dos alvos e das
+ferramentas são os de hoje: pinheiro com resistência 6, veio de estanho médio com 6, jazida grande de jade com 14. O Machado e a Picareta de Pedra
+têm força 1, a Picareta Lapidada tem 2 (<code>assets/data/elements/**</code>, <code>plains_items.json</code>). O Ki máximo é 100 e volta 0,5 por
+segundo sem fazer nada, então 24 de Ki levam uns 48 s para voltar. A conta é a mesma que o jogo vai usar, tanto na previsão quanto no golpe:
+cada golpe que acerta trabalho faz <i>força × multiplicador</i> se for reforçado, e o número de golpes é arredondado para cima.
+<div class="toggles" style="margin-top:8px"><button onclick="document.body.className=''">cor</button><button onclick="document.body.className='gray'">cinza</button><button onclick="document.body.className='deut'">daltonismo (deuteranopia)</button></div></div>
+
+<div class="card" style="border-color:#2f7a53;margin:10px 0">
+<b>Escolhas do criador (2026-12-02):</b> custo <b>A</b> (×1,5, 6 Ki por golpe, desgaste 2). <b>Último golpe econômico ligado</b>. Na implementação,
+ele virou "o reforço só paga quando poupa golpe": o jogo acha o menor número de golpes que o Ki permite e chega nele com o mínimo de golpes
+reforçados, esses primeiro. Num alvo em que reforçar não poupa nada (a relva com a Pá Velha), nenhum golpe é reforçado. <b>Peça quase quebrada:
+o golpe reforçado sai e a quebra.</b> Gesto <b>A</b> (o mesmo do Reforço, paga por golpe produtivo, 6 golpes). Cargas de combate <b>ficam para a arma</b>.
+<b>Pá e bambu</b> entram. Com a faca, o gesto <b>decide pelo entorno</b> (bicho ameaçando perto: combate; senão: ferramenta, só no bambu).
+Os controles abaixo já começam com essas escolhas e calculam como o jogo.</div>
+
+<div class="knobs">
+  <span class="presets">Propostas:
+    <button onclick="preset(1.5,6,1,2)">A · 1,5 × e 6 Ki, desgaste dobrado</button>
+    <button onclick="preset(2.0,10,1,2)">B · 2,0 × e 10 Ki, desgaste dobrado</button>
+    <button onclick="preset(1.5,6,1,1)">C · 1,5 × e 6 Ki, desgaste igual</button></span>
+  <label>multiplicador <input id="mult" type="number" step="0.25" value="1.5"></label>
+  <label>Ki por golpe <input id="kph" type="number" step="1" value="6"></label>
+  <label>desgaste normal <input id="wn" type="number" step="0.5" value="1"></label>
+  <label>desgaste reforçado <input id="wr" type="number" step="0.5" value="2"></label>
+  <label>Ki disponível <input id="ki" type="number" step="5" value="100"></label>
+  <label><input id="smart" type="checkbox" checked> só reforça quando poupa golpe</label>
+  <label>peça sem o desgaste reforçado:
+    <select id="brk"><option value="allow" selected>o golpe reforçado sai e a quebra (escolhido)</option><option value="normal">o reforço recusa, o golpe sai normal</option></select></label>
+</div>
+<div class="legend" style="margin-top:8px">
+  <span><i class="pip r" style="width:14px;height:14px"></i>golpe reforçado</span>
+  <span><i class="pip n" style="width:14px;height:14px"></i>golpe normal</span>
+  <span><i class="pip n brk" style="width:14px;height:14px"></i>a peça chega a 0 (Quebrada) neste golpe</span>
+  <span><i class="pip miss" style="width:14px;height:14px"></i>trabalho que ficou por fazer</span>
+</div>
+
+<h2>1. Os três casos, lado a lado</h2>
+<div class="grid" id="cases"></div>
+
+<h2>2. Em uma linha: quanto Ki custa cada golpe poupado</h2>
+<table id="summary"><thead><tr><th>Caso</th><th class="num">Golpes poupados</th><th class="num">Ki gasto</th><th class="num">Ki por golpe poupado</th><th class="num">Desgaste a mais</th><th>Leitura</th></tr></thead><tbody></tbody></table>
+<p class="note">Regra de bolso com a proposta A: o reforço compensa quando o alvo está inteiro e é grande. Num alvo quase no fim, ele poupa 1 golpe
+ou nenhum, e o "último golpe econômico" evita gastar Ki à toa.</p>
+
+<h2>3. Decisões que estes exemplos levantam</h2>
+<div class="grid" style="grid-template-columns:repeat(2,minmax(420px,1fr))">
+  <div class="opt"><h3>Último golpe econômico <span class="tag rec">escolhido: ligado (regra final: só reforça quando poupa golpe)</span></h3>
+  Se o golpe normal já termina o alvo (o que falta é ≤ força), o golpe sai normal: não gasta Ki e gasta o desgaste normal. No veio rachado, isso
+  baixa o custo de 18 Ki e 6 de desgaste para 12 Ki e 5 de desgaste, com o mesmo número de golpes. A previsão mostra a mesma sequência.</div>
+  <div class="opt"><h3>Peça sem o desgaste reforçado <span class="tag rec">escolhido: o golpe reforçado sai e a quebra</span></h3>
+  Picareta com 1 e o reforço custando 2: <b>A)</b> o reforço recusa ("a picareta não aguenta o reforço"), o golpe sai normal e gasta 1, ou
+  <b>B)</b> o golpe reforçado sai, faz o trabalho reforçado e a peça fica Quebrada (o desgaste desconta só até 0). Com A, o reforço nunca é o
+  que quebra a peça. Com o desgaste em número inteiro, nos dois casos a peça termina em 0. A diferença é quanto trabalho esse último golpe faz.</div>
+</div>
+<p class="note">As outras perguntas da ficha (como ligar, as cargas de combate, a pá e o bambu) não mudam estes números. Elas vêm uma por vez, depois.</p>
+
+<script>
+const CASES = [
+  { name:'Pinheiro inteiro', tool:'Machado de Pedra', power:1, tough:6, done:0, dur:60, max:60,
+    why:'O caso do "6 · reforçado 4" da ficha. A peça está cheia e o alvo está inteiro.' },
+  { name:'Veio de estanho médio, já rachado', tool:'Picareta de Pedra', power:1, tough:6, done:2, dur:38, max:50,
+    why:'Um veio exposto pela pá, com 2 de 6 já feitos. A conta usa só o que falta: 4.' },
+  { name:'Jazida grande de jade, picareta quase quebrada', tool:'Picareta Lapidada', power:2, tough:14, done:0, dur:9, max:140,
+    why:'Na caverna, com a peça em 9/140. Reforçada, ela acaba no fim do trabalho. Normal, sobram 2.' },
+];
+const $ = id => document.getElementById(id);
+function preset(m,k,wn,wr){ $('mult').value=m; $('kph').value=k; $('wn').value=wn; $('wr').value=wr; draw(); }
+function plan(c, reinforce, P){
+  let left=c.tough-c.done, dur=c.dur, ki=P.ki, seq=[], kiUsed=0, wear=0, broke=-1, note='';
+  while(left>1e-6 && dur>0){
+    let r = reinforce && ki>=P.kph;
+    if(r && P.smart && !saves(left, c.power, Math.max(1, Math.floor((ki+1e-4)/P.kph)), P.mult)) r=false;
+    if(r && dur<P.wr && P.brk==='normal'){ r=false; note='o reforço recusou no fim: a peça não aguentava o desgaste reforçado'; }
+    if(reinforce && ki<P.kph && !note) note='faltou Ki: os golpes seguintes saíram normais';
+    const cost = r?P.wr:P.wn;
+    left -= c.power*(r?P.mult:1); if(r){ ki-=P.kph; kiUsed+=P.kph; }
+    const spent=Math.min(cost,dur); wear+=spent; dur-=cost;
+    seq.push(r?'r':'n'); if(dur<=1e-6){ dur=0; broke=seq.length-1; }
+  }
+  return { seq, kiUsed, wear, broke, left:Math.max(0,left), dur };
+}
+// the game's rule (src/Items/ToolKi.cs → Saves): the fewest strikes the Ki allows, with the fewest reinforced ones, those first
+function fewest(left, p, r, m){ if(left<=1e-4) return 0; for(let t=1;t<999;t++){ const rr=Math.min(t,Math.max(0,r)); if(p*(rr*m+t-rr)>=left-1e-4) return t; } return 999; }
+function saves(left, p, r, m){ if(r<=0||m<=1||left<=1e-4) return false; const b=fewest(left,p,r,m); for(let x=0;x<=r;x++) if(fewest(left,p,x,m)===b) return x>0; return true; }
+function pips(p, c){
+  let h=p.seq.map((s,i)=>`<div class="pip ${s}${i===p.broke?' brk':''}">${i+1}</div>`).join('');
+  if(p.left>1e-6) h+=`<div class="pip miss" title="trabalho que ficou por fazer">${p.left.toFixed(1).replace('.',',')}</div>`;
+  return `<span class="pips">${h}</span>`;
+}
+function bar(dur,max){ const f=dur/max, col=dur<=0?'#c4553f':f<=0.10?'#c4553f':f<=0.25?'#d8b25a':'#5fae6a';
+  return `<span class="bar"><b style="width:${Math.max(0,f)*100}%;background:${col}"></b></span>`; }
+function fmt(x){ return (Math.round(x*10)/10).toString().replace('.',','); }
+function draw(){
+  const P={ mult:+$('mult').value, kph:+$('kph').value, wn:+$('wn').value, wr:+$('wr').value, ki:+$('ki').value, smart:$('smart').checked, brk:$('brk').value };
+  let html='', rows='';
+  for(const c of CASES){
+    const n=plan(c,false,P), r=plan(c,true,P);
+    const st = p => p.left>1e-6 ? `<span class="bad">não termina: a peça quebra no ${p.broke+1}º golpe</span>` : p.broke>=0 ? `<span class="bad">termina e a peça fica Quebrada (0/${c.max})</span>` : `<span class="ok">termina; a peça fica em ${fmt(p.dur)}/${c.max}</span>`;
+    const saved = n.seq.length - r.seq.length;
+    let verdict;
+    if(r.left>1e-6) verdict='Reforçar não termina o trabalho: a peça quebra antes. Bata normal.';
+    else if(saved<=0) verdict='O reforço não poupa nenhum golpe aqui.';
+    else if(r.broke>=0 && n.broke<0) verdict=`Poupa ${saved} golpe(s), mas a peça termina Quebrada. Normal, ela sobrevive com ${fmt(n.dur)}. Vale só se a pressa importar mais que a peça.`;
+    else verdict=`Poupa ${saved} golpe(s) por ${r.kiUsed} Ki (${fmt(r.kiUsed/saved)} Ki por golpe poupado) e ${fmt(r.wear-n.wear)} de desgaste a mais.`;
+    html += `<div class="card"><h3>${c.name}</h3><div class="note">${c.tool} · força ${c.power} · ${c.done>0?`trabalho ${c.done}/${c.tough} (falta ${c.tough-c.done})`:`resistência ${c.tough}`} · peça ${c.dur}/${c.max} ${bar(c.dur,c.max)}</div>
+      <div class="note" style="margin-top:4px">${c.why}</div>
+      <div class="way"><b class="t">normal</b>${pips(n,c)}</div>
+      <div class="line">${n.seq.length} golpes · 0 Ki · desgaste ${fmt(n.wear)} · ${st(n)}</div>
+      <div class="way"><b class="t">reforçado</b>${pips(r,c)}</div>
+      <div class="line">${r.seq.length} golpes · ${r.kiUsed} Ki · desgaste ${fmt(r.wear)} · ${st(r)}${r.left<=1e-6? ' '+bar(r.dur,c.max):''}</div>
+      ${r.seq.length && (r.seq.includes('n')) ? `<div class="line note">${r.seq.filter(s=>s==='n').length} golpe(s) normal(is) dentro do reforço${P.smart?' (o último golpe econômico, ou recusa)':''}.</div>`:''}
+      <div class="verdict">${verdict}</div>
+      <div class="game"><span class="dim">${c.name.split(',')[0]} · ${c.tool} ${c.dur}/${c.max}</span><br>
+        normal: ${n.seq.length} golpes, desgaste ${fmt(n.wear)}${n.broke>=0?' <span class="no">(quebra)</span>':''}<br>
+        <span class="blue">reforçado: ${r.seq.length} golpes, ${r.kiUsed} Ki, desgaste ${fmt(r.wear)}</span>${r.broke>=0?' <span class="no">(quebra)</span>':''}</div>
+    </div>`;
+    rows += `<tr><td>${c.name}</td><td class="num">${saved}</td><td class="num">${r.kiUsed}</td><td class="num">${saved>0?fmt(r.kiUsed/saved):'—'}</td><td class="num">${fmt(r.wear-n.wear)}</td><td>${verdict}</td></tr>`;
+  }
+  $('cases').innerHTML=html; document.querySelector('#summary tbody').innerHTML=rows;
+}
+for(const id of ['mult','kph','wn','wr','ki','smart','brk']) $(id).addEventListener('input', draw);
+draw();
+</script>
+</body>
+</html>

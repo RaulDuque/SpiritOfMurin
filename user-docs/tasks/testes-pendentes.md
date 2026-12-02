@@ -247,6 +247,29 @@ nada disto foi observado em jogo; grupo novo para o Painel quando você pedir: `
 - [ ] [olho] Gorro e colete nas 4 vistas, andando, cortando e na Inspeção (setas de roupa e chapéu); a fita some sob o
   gorro; os ícones novos na grade da bolsa.
 
+**T05b — Reforço de Ki nas ferramentas (2026-12-02)** ([relatório](../relatorios/2026-12-02-t05b-reforco-ki-ferramentas.md); nada disto foi observado em jogo; grupo novo
+para o Painel quando você pedir: `T05b`)
+- [ ] [auto] Machado de Pedra 60/60, pinheiro inteiro, Ki 100: a previsão diz "normal: 6 golpes, desgaste 6 · reforçado: 4
+  golpes, 24 Ki, desgaste 8"; com o Lapidado, 3 e 2 (12 Ki, desgaste 4). Pela metade, a conta usa o que falta.
+- [ ] [auto] Reforço ligado: o pinheiro cai em 4 golpes, o Ki cai 24, o machado perde 8, e o Lenhador ganha a mesma prática
+  de trabalho do caminho normal (6 de trabalho + o bônus ao terminar).
+- [ ] [auto] Salgueiro com o reforço: R R n n (12 Ki, desgaste 6); relva com a Pá Velha: nenhum golpe reforçado, 0 Ki.
+- [ ] [auto] Reforço ligado e golpe no ar, no toco, num veio esgotado, na rocha com o machado, numa pedra sem veio: Ki,
+  durabilidade e contador iguais; a frase do motivo aparece.
+- [ ] [auto] Sem Ki para o golpe: sai normal (trabalho 1, desgaste 1), avisa uma vez por gesto.
+- [ ] [auto] Picareta Lapidada 9/140 na jade grande: a previsão diz que termina quebrada; o golpe reforçado com 1 restante
+  sai, faz o trabalho reforçado e a deixa em 0 (Quebrada), sem desgaste negativo.
+- [ ] [auto] Um golpe que pega um lobo e um pinheiro: desgaste total 2 (não 3); Ki pago uma vez. Duas árvores no mesmo
+  arco: Ki pago uma vez.
+- [ ] [auto] Picareta quebra no golpe e a reserva vai para a mão: o resto daquele golpe não trabalha nem gasta a reserva.
+- [ ] [auto] Reforço de combate na espada (3 cargas), troca para o machado, golpes em árvore, volta à espada: 3 cargas.
+- [ ] [auto] Faca sem bicho perto: o gesto liga o Reforço da ferramenta (só bambu: 2 golpes, 12 Ki); com um bicho
+  ameaçando perto, o gesto é o Reforço de combate.
+- [ ] [auto] Trocar de item desliga o reforço; trocar de unidade do mesmo item não desliga; 6 golpes reforçados e acaba.
+- [ ] [auto] A pá reforçada: encosta (3) em 2 golpes, 12 Ki, desgaste 4; a etiqueta "cavar (3 golpes · reforçado 2)".
+- [ ] [olho] O brilho azul na cabeça do machado, da picareta, da pá e da faca nas 8 direções; "ferramenta N" na linha do Ki;
+  a seção "Reforço da ferramenta" na bolsa.
+
 **T18b — desgaste, conserto, Lança e Adagas (2026-12-02)** ([relatório](../relatorios/2026-12-02-t18b-durabilidade-armas.md);
 nada disto foi observado em jogo; grupo novo para o Painel quando você pedir: `T18b`)
 - [ ] [auto] Duas Picaretas de Pedra fabricadas viram duas unidades (#1, #2) de 50/50; usar a #1 em veios gasta 1 por golpe
