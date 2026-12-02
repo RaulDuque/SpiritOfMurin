@@ -12,6 +12,7 @@
     "combo_window": "Passo da Lâmina Silenciosa: segundos entre passo lateral → corte → Ki",
     "stagger": "Passo da Lâmina Silenciosa e Disparo Concentrado: segundos de guarda quebrada",
     "ki_reinforce": "Reforço de Ki: segure o modificador (Shift) e aperte o corte. hold: segundos do gesto; ki_cost: gasto único ao completar; charges: golpes corpo a corpo reforçados (cada golpe executado gasta uma, mesmo errando; cada corte do combo conta); bonus: dano extra por golpe reforçado (fração, sem arredondar: a vida dos alvos aceita frações); chance: probabilidade de romper a guarda atingida, uma rolagem por golpe e guarda; stagger: segundos de guarda aberta na ruptura",
+    "ki_reinforce.tool": "T05b (decisões do criador, 2026-12-02): o mesmo gesto (modificador + corte) com machado, picareta ou pá na mão, ou com a faca quando nenhum bicho ameaça por perto, liga o Reforço da ferramenta. Não cobra Ki ao ligar. ki_per_hit: Ki de cada golpe reforçado que tira trabalho do alvo; work_mult: o trabalho do golpe reforçado = power × isto; hits: quantos golpes produtivos um gesto cobre (acaba antes se a ferramenta sair da mão); applies_to: tipos de ferramenta; only_on: um tipo limitado a famílias de elemento (a faca só no bambu; a pá trabalha a 'terra'); economic_last_hit: true = o reforço só paga quando poupa golpe: o jogo acha o menor número de golpes que o Ki da barra permite e o alcança com o mínimo de golpes reforçados, esses primeiro; os outros saem normais (sem Ki, desgaste normal). O caso simples: o golpe normal já termina o alvo; break_on_reinforced: true = uma peça com menos durabilidade que o desgaste reforçado ainda dá o golpe reforçado e fica Quebrada (o desgaste para em 0), false = o reforço recusa e o golpe sai normal; reinforced_wear_mult: desgaste reforçado de uma ferramenta sem durability.per_use_reinforced (per_use × isto). Golpe no ar, em toco, em veio esgotado ou com a ferramenta errada não gasta nada. Golpes de ferramenta nunca gastam as cargas do Reforço de combate (ficam para a arma)",
     "salto_leve": "T12, o fragmento da Masmorra do Eco (a solução fica em user-docs/relatorios/*-SOLUCAO.md). distance: px percorridos no ar; time: segundos no ar; height: altura do corpo (px; a sombra fica no chão); window: segundos depois de um passo em que o segundo vira o salto; vigor_cost / ki_cost: custo de cada salto. No ar as placas não sentem o pé e a água rasa não atrasa; golpes, lâminas e dardos continuam acertando",
     "ki_charge": "técnica secreta: segure o botão de Ki. ki_cost é o custo TOTAL da carga completa (já inclui o disparo); hold: segundos segurando antes de a carga começar (um toque mais curto é o disparo comum); drain: Ki por segundo puxado para a palma; damage: dano da carga completa (a parcial dá dano proporcional ao Ki investido, mínimo 1); só a carga completa rompe a guarda (stagger); min_ki: o mínimo de Ki na barra para a carga começar e na palma para o disparo sair (abaixo dele, segurar vira o disparo comum com a recusa \"falta Ki\", e soltar devolve o Ki; 0 = o custo do disparo comum da mesma versão)"
   },
@@ -39,7 +40,18 @@
   "ki_reinforce": {
     "name": "Reforço de Ki",
     "full": { "ki_cost": 75, "vigor_cost": 0, "hold": 0.35, "charges": 3, "bonus": 0.10, "chance": 0.05, "stagger": 1.0 },
-    "weak": { "ki_cost": 75, "vigor_cost": 0, "hold": 0.35, "charges": 3, "bonus": 0.10, "chance": 0.05, "stagger": 1.0 }
+    "weak": { "ki_cost": 75, "vigor_cost": 0, "hold": 0.35, "charges": 3, "bonus": 0.10, "chance": 0.05, "stagger": 1.0 },
+    "tool": {
+      "name": "Reforço da ferramenta",
+      "ki_per_hit": 6,
+      "work_mult": 1.5,
+      "hits": 6,
+      "applies_to": ["machado", "picareta", "pa", "faca"],
+      "only_on": { "faca": ["bambu"] },
+      "economic_last_hit": true,
+      "break_on_reinforced": true,
+      "reinforced_wear_mult": 2
+    }
   },
   "salto_leve": {
     "name": "Salto Leve",

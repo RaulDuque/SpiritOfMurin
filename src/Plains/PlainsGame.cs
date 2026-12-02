@@ -487,6 +487,7 @@ public partial class PlainsGame : Node2D, IMapSource
         Player.TechniqueRefused += (_, m) => { Hud.Toast(m); Sfx?.Play("fizzle"); };
         Player.SecretFound += OnSecret;
         Player.ReinforceResult += (ok, m) => { Hud.Toast(m); Sfx?.Play(ok ? "chime" : "fizzle"); };
+        WireToolKi(); // T05b: the same gesture with a tool in hand
         Player.ChargeCancelled += back => { if (back > 0.5f) Hud.Toast($"A concentração se desfaz: {back:0} de Ki voltam à barra."); };
         Player.KiFired += OnKiShot;
         Panels = new GamePanels(Hud, Player, this, MapZoomDefault);
@@ -667,6 +668,7 @@ public partial class PlainsGame : Node2D, IMapSource
         Hud.SetEnergy(Player.Vigor, Player.MaxVigor, Ki, Stats.MaxKi);
         Hud.SetCharge(Player.ChargeInvested, Player.ChargeCost);
         Hud.SetReinforce(Player.ReinforceCharges);
+        UpdateToolKi(); // T05b
         Hud.SetLevel(Stats.Level, Stats.Xp, Stats.AtCap ? Stats.StoredXpMax : Stats.XpToNext(Stats.Level), Stats.Points, Stats.AtCap); // T13: the limit shows on the bar
         UpdateUnderstandings(dt); // T13: the stone by the mat and the understandings
         UpdateWaves(dt);
@@ -1093,6 +1095,7 @@ public partial class PlainsGame : Node2D, IMapSource
         }
         if (InCave) CarveSeal(origin, dir, reach); // T12: the blade carves the slab's broken groove
         TryDig(dir, swing); // T10: the shovel opens the ground at a point within its reach (when nothing else took the strike)
+        NoteToolKiSwing(swing, origin, dir, reach); // T05b: what a reinforced swing met (to say why it cost nothing)
         if (_hitThisSwing.Count > 0 && _practicedSwing != swing) { _practicedSwing = swing; PracticeWeapon(); } // T18: the sabre's techniques come with use
     }
 
@@ -1110,11 +1113,26 @@ public partial class PlainsGame : Node2D, IMapSource
             if (Time.GetTicksMsec() - _refusedAt > 1500) { _refusedAt = Time.GetTicksMsec(); Hud.Toast($"{UnitName(HandUnitNow!)} está quebrada: conserte na fogueira acesa ou com a Pedra de Amolar."); }
             return WorkResult.WrongTool;
         }
+        // T18b + T05b: the reserve unit that took the hand in the middle of a swing only strikes from the next swing on
+        if (tool != null && SwappedThisSwing(_lastSwing)) return WorkResult.NotWorkable;
         float workBefore = e.Work;
-        var res = e.Strike(tool?.Kind ?? "", tool?.Power ?? 1, Player.GlobalPosition);
+        string kind = tool?.Kind ?? ""; float power = tool?.Power ?? 1;
+        // T05b: cost, work and wear are one decision, taken only for a strike that will really work the target (pure probe first)
+        ToolKiStrike? ks = null;
+        var probe = ResourceRules.Strike(e.Def, e.Work, kind, power);
+        if (tool != null && probe.Result is WorkResult.Worked or WorkResult.Depleted)
+        {
+            var k = ToolKiForStrike(_lastSwing, e.Def.Family, e.Def.Toughness - e.Work, tool);
+            ks = k; power = k.Power;
+        }
+        var res = e.Strike(kind, power, Player.GlobalPosition);
         bool rock = e.Def.Family == "rocha";
-        if (res is WorkResult.Worked or WorkResult.Depleted) TrainWork(e, e.Work - workBefore, res == WorkResult.Depleted);
-        if (res is WorkResult.Worked or WorkResult.Depleted && e.Work > workBefore) WearHandOnce(_lastSwing, HandPerUse); // T18b: only a strike with real work wears the tool
+        if (res is WorkResult.Worked or WorkResult.Depleted) TrainWork(e, e.Work - workBefore, res == WorkResult.Depleted); // T20: the work really taken off (the Ki finishes sooner, never adds practice)
+        if (res is WorkResult.Worked or WorkResult.Depleted && e.Work > workBefore)
+        {
+            if (ks is { Reinforced: true }) PayToolKi(_lastSwing); // T05b: the Ki of a reinforced strike that worked
+            WearHandOnce(_lastSwing, ks?.Wear ?? HandPerUse); // T18b: only a strike with real work wears the tool (T05b: the reinforced wear in place of the plain one)
+        }
         switch (res)
         {
             case WorkResult.Worked:
@@ -1126,11 +1144,13 @@ public partial class PlainsGame : Node2D, IMapSource
                 // T10: the shovel on a rock says what to do: a vein is the pickaxe's (and how to get it in hand); plain rock and wood are not for it
                 string refusal = tool?.Kind == "pa" ? (rock && e.Def.Veined ? "O veio está exposto. Use a picareta." + PickaxeHint() : rock ? "Rocha dura demais para a pá." : "A pá não corta madeira.")
                     : e.Def.Refusal.Length > 0 ? e.Def.Refusal : $"{e.Def.Name}: essa ferramenta não serve.";
+                if (ToolKiOn) { refusal += HudSettings.Current.ToolKi.NothingSpent; ToolKiSaid(_lastSwing); } // T05b
                 if (Time.GetTicksMsec() - _refusedAt > 1500) { _refusedAt = Time.GetTicksMsec(); Hud.Toast(refusal); }
                 break;
             case WorkResult.NotWorkable when rock && tool?.Kind == "picareta":
                 Sfx?.Play("stone");
-                if (Time.GetTicksMsec() - _refusedAt > 1500) { _refusedAt = Time.GetTicksMsec(); Hud.Toast("Esta pedra não tem veio: procure uma rocha com o veio claro à vista."); }
+                if (ToolKiOn) ToolKiSaid(_lastSwing); // T05b
+                if (Time.GetTicksMsec() - _refusedAt > 1500) { _refusedAt = Time.GetTicksMsec(); Hud.Toast("Esta pedra não tem veio: procure uma rocha com o veio claro à vista." + (ToolKiOn ? HudSettings.Current.ToolKi.NothingSpent : "")); }
                 break;
         }
         return res;
@@ -1368,7 +1388,7 @@ public partial class PlainsGame : Node2D, IMapSource
             t = we;
             var tool = ToolInHand;
             text = tool != null && we.Def.Tools.Contains(tool.Kind)
-                ? Bindings.F($"[cut] · {(we.Def.Family == "rocha" ? "quebrar" : "cortar")} {we.Def.Name.ToLowerInvariant()} ({Mathf.CeilToInt((we.Def.Toughness - we.Work) / Mathf.Max(0.01f, tool.Power))} golpes)")
+                ? Bindings.F($"[cut] · {(we.Def.Family == "rocha" ? "quebrar" : "cortar")} {we.Def.Name.ToLowerInvariant()} ({WorkStrikesShort(we, tool)})") // T05b: the same count as the strike
                 : tool?.Kind == "pa" && we.Def.Veined ? $"{we.Def.Name}: o veio está exposto. Use a picareta{PickaxeKey()}." // T10
                 : $"{we.Def.Name}: precisa de {string.Join(" ou ", we.Def.Tools.Select(k => k switch { "machado" => "um machado", "picareta" => "uma picareta", "faca" => "uma faca", _ => k }))}";
         }
@@ -2005,6 +2025,7 @@ public partial class PlainsGame : Node2D, IMapSource
         if (t != null && prompt != null) parts.Add(prompt.Replace(" · ", "  "));
         if (Interactables().Count > 1) parts.Add("roda: trocar alvo");
         if (t == null && NearestWorkable() is { } we && ToolInHand is { } tool && we.Def.Tools.Contains(tool.Kind)) parts.Add($"[cut] {(we.Def.Family == "rocha" ? "quebrar" : "cortar")}");
+        if (t is WorldElement fe && ElementForecast(fe) is { } fc) parts.Add(fc); // T05b: plain × reinforced, from what is left
         else if (t == null && prompt == null && Player.Equipped == Player.Weapon.Shovel) parts.Add("[cut] cavar"); // T10
         if (Player.OnWater != WaterState.None) parts.Add(Player.OnWater == WaterState.Walk ? "[sneak] segurado: sobre a água" : "[sneak] andar sobre a água");
         if (Focused == null && GetTree().Cached("creatures").OfType<IHittable>().Any(h => h.CanBeHit && h.GlobalPosition.DistanceTo(Player.GlobalPosition) < FocusRadius)) parts.Add("[lock] focar");

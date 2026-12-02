@@ -488,6 +488,15 @@ public partial class PlainsHud : CanvasLayer
         if (!day) c.DrawCircle(p + new Vector2(1.5f, -1), 2.2f, new Color(0.07f, 0.075f, 0.06f));
     }
 
+    /// <summary>T05b: the Reforço da ferramenta's productive strikes left (0 = off), shown on the Ki line.</summary>
+    public void SetToolReinforce(int left)
+    {
+        if (left == _toolKi) return;
+        _toolKi = left;
+        _ki.Text = KiLine();
+    }
+    private int _toolKi;
+
     /// <summary>Shows the Reforço de Ki charges left next to the Ki line (0 hides them).</summary>
     public void SetReinforce(int charges)
     {
@@ -499,7 +508,8 @@ public partial class PlainsHud : CanvasLayer
     // the Ki line: the bar's amount, the Ki gathered in the palm (charged shot) and the Reforço charges left
     private string KiLine() => $"Ki {Mathf.FloorToInt(_kiNow)}/{_maxKi:0}"
         + (_palm > 0.5f ? (_palm >= _palmCost - 0.01f ? $" · palma {_palmCost:0} PRONTO" : $" · palma {Mathf.FloorToInt(_palm)}/{_palmCost:0}") : "")
-        + (_reinforce > 0 ? $" · reforço {_reinforce}" : "");
+        + (_reinforce > 0 ? $" · reforço {_reinforce}" : "")
+        + (_toolKi > 0 ? $" · ferramenta {_toolKi}" : "");
 
     /// <summary>The Ki line now (checks).</summary>
     public string KiText => _ki.Text;

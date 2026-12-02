@@ -341,6 +341,20 @@ public partial class Player : CharacterBody2D
 
     private TechniqueParams? ReinforceParams => Tech?.Data.KiReinforce.Full;
 
+    // ---- T05b: the same gesture with a tool in hand (the Reforço da ferramenta; the region pays per productive strike)
+    private bool _toolGesture;
+    /// <summary>
+    /// Asked when the gesture starts: true = with what is in hand now the gesture is the Reforço da ferramenta (the
+    /// region decides: a tool, or the knife with no animal threatening). Null or false = the Reforço de Ki of combat.
+    /// </summary>
+    public Func<bool>? ToolGesture { get; set; }
+    /// <summary>Raised when the tool gesture completes (nothing spent here: the region charges each productive strike).</summary>
+    public event Action? ToolGestureDone;
+    /// <summary>True while the region's Reforço da ferramenta is on: the blue glow goes to the tool's head.</summary>
+    public bool ToolReinforced { get; set; }
+    /// <summary>True with an axe, a pickaxe or a shovel in hand: their strikes never spend the combat charges (decision 2 A).</summary>
+    public bool ToolHeld => Equipped is Weapon.Axe or Weapon.Pickaxe or Weapon.Shovel;
+
     // ---- the sheet's combat numbers (pedido 14). The region with a sheet (the Planície) sets them from
     // PlayerStats; without one (the prologue) they stay neutral: no FOR bonus, no critical, all damage taken.
 
@@ -371,6 +385,8 @@ public partial class Player : CharacterBody2D
     private void BeginReinforce()
     {
         if (ReinforceParams == null) return;
+        if (ToolGesture?.Invoke() == true) { _toolGesture = true; _reinforcing = true; _reinforceT = 0; return; } // T05b
+        _toolGesture = false;
         if (ReinforceCharges > 0) { ReinforceResult?.Invoke(false, $"O Reforço de Ki ainda está ativo: {ReinforceCharges} golpe(s) reforçado(s)."); _guard = true; return; }
         _reinforcing = true; _reinforceT = 0;
     }
@@ -383,6 +399,13 @@ public partial class Player : CharacterBody2D
         _reinforceT += dt;
         if (_reinforceT < rp.Hold) return;
         _reinforcing = false; _guard = true; // holding on never activates it again
+        if (_toolGesture)
+        {
+            _toolGesture = false;
+            ToolGestureDone?.Invoke(); // T05b: the region turns the tool's reinforcement on (no Ki up front)
+            if (Tech!.State("ki_reinforce") == TechniqueState.Unknown) SecretFound?.Invoke("ki_reinforce"); // ReinforceParams came from Tech
+            return;
+        }
         if (Ki < rp.KiCost) { ReinforceResult?.Invoke(false, $"{Tech!.Data.KiReinforce.Name}: falta Ki ({Mathf.FloorToInt(Ki)}/{rp.KiCost:0})."); return; }
         Ki -= rp.KiCost;
         ReinforceCharges = rp.Charges;
@@ -393,7 +416,7 @@ public partial class Player : CharacterBody2D
     // a strike that starts spends one charge, whether it lands or not
     private void SpendReinforce(Act a)
     {
-        if (ReinforceCharges <= 0) return;
+        if (ReinforceCharges <= 0 || ToolHeld) return; // T05b: a tool's strike keeps the combat charges for the weapon
         ReinforceCharges--; a.Reinforced = true;
     }
 
@@ -1388,7 +1411,8 @@ public partial class Player : CharacterBody2D
             robe.FrontSleeve(p, f, new Vector2(x + leanX + (side ? -s * 1f : nx * 6), sy + 2), hand);
 
             // the Reforço de Ki: a blue glow around the blade while strikes are reinforced (and growing during the gesture)
-            float glow = ReinforceCharges > 0 || StrikeReinforced ? 1f : _reinforcing ? ReinforceProgress : 0f;
+            // T05b: the combat charges kept while a tool is in hand do not light it; the tool's own reinforcement does
+            float glow = (ReinforceCharges > 0 && !ToolHeld) || StrikeReinforced || ToolReinforced ? 1f : _reinforcing ? ReinforceProgress : 0f;
             if (glow > 0 && weapon != null)
             {
                 float pulse = 0.75f + 0.25f * Mathf.Sin(_time * 9f);
@@ -1409,6 +1433,18 @@ public partial class Player : CharacterBody2D
                     p.GlowLine(hand.X - d.X, hand.Y - d.Y, tip.X + d.X * 2, tip.Y + d.Y * 2, new Color(ReinforceHalo, 0.45f * glow * pulse), 3);
                 }
                 Vector2 n = new(-d.Y, d.X);
+                if (ToolReinforced)
+                {
+                    // T05b: the tool's head (the end of the haft) glows brighter: a round halo where the stone bites
+                    float r = 3.5f + 0.8f * pulse;
+                    for (int k = 0; k < 6; k++)
+                    {
+                        float a = k * Mathf.Pi / 3 + _time * 2f;
+                        Vector2 q = tip + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                        p.GlowLine(tip.X, tip.Y, q.X, q.Y, new Color(ReinforceHalo, 0.35f * glow * pulse), 3);
+                    }
+                    p.GlowLine(tip.X, tip.Y, tip.X, tip.Y, new Color(ReinforceLight, 0.9f * glow), 2);
+                }
                 for (int k = 0; k < 3; k++)
                 {
                     float t = Mathf.PosMod(_time * 1.6f + k / 3f, 1f);

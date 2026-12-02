@@ -16,6 +16,8 @@ public sealed class DurabilityDef
     public float PerUse { get; set; } = 1;
     /// <summary>What a strike the blade parried takes (decision: half).</summary>
     public float Parried { get; set; } = 0.5f;
+    /// <summary>T05b: what a reinforced strike with real work takes (0 = per_use × <c>ki_reinforce.tool.reinforced_wear_mult</c>).</summary>
+    public float PerUseReinforced { get; set; }
     /// <summary>The repair at the fire: material, how many, how much it gives back.</summary>
     public RepairDef? Repair { get; set; }
     /// <summary>True for a thing used up by its uses (the Pedra de Amolar): at 0 it is gone instead of broken.</summary>

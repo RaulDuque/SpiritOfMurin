@@ -71,6 +71,8 @@ public sealed class TechniqueDef
     public TechniqueParams Full { get; set; } = new();
     /// <summary>Weakened version (after the seal, from the unlock level).</summary>
     public TechniqueParams Weak { get; set; } = new();
+    /// <summary>T05b: only on the Reforço de Ki — the same gesture with a tool in hand (<c>ki_reinforce.tool</c>).</summary>
+    public SpiritOfMurin.Items.ToolKiSettings? Tool { get; set; }
 }
 
 /// <summary>The prologue techniques, from <c>res://assets/data/combat_techniques.json</c> (snake_case).</summary>

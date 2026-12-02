@@ -164,16 +164,23 @@ public partial class PlainsGame
         var (site, tile, at, why) = DigTarget(dir);
         if (why != null)
         {
+            if (ToolKiOn) { ToolKiSaid(swing); why += HudSettings.Current.ToolKi.NothingSpent; } // T05b
             LastDig = why;
             Sfx?.Play("fizzle");
             if (Time.GetTicksMsec() - _digToastAt > 1500) { _digToastAt = Time.GetTicksMsec(); Hud.Toast(why); }
             return;
         }
-        DigAt(site, tile, at, tool.Power);
+        // T05b: the shovel's reinforcement — one decision for the strike, paid only when the ground really opens
+        float power = tool.Power; ToolKiStrike? ks = null;
+        if (DigLeft(site, tile) is { } left && left > 0) { var k = ToolKiForStrike(swing, "terra", left, tool); ks = k; power = k.Power; }
+        var before = World.State.DigOf(DigRules.SpotId(site?.Tile ?? tile))?.Work ?? 0;
+        DigAt(site, tile, at, power, ks?.Wear ?? -1);
+        float after = World.State.DigOf(DigRules.SpotId(site?.Tile ?? tile))?.Work ?? 0;
+        if (ks is { Reinforced: true } && after > before) PayToolKi(swing);
     }
 
     /// <summary>One strike of a shovel of <paramref name="power"/> on a spot (new when <paramref name="site"/> is null). Returns the stage after it.</summary>
-    public DigStage DigAt(DigSite? site, Vector2I tile, Vector2 at, float power)
+    public DigStage DigAt(DigSite? site, Vector2I tile, Vector2 at, float power, float wear = -1)
     {
         string id = DigRules.SpotId(tile);
         var r = World.State.DigOf(id);
@@ -199,7 +206,7 @@ public partial class PlainsGame
         }
         float dugBefore = r.Work;
         r.Work = Mathf.Min(r.Toughness, r.Work + Mathf.Max(0.01f, power));
-        if (r.Work > dugBefore) WearHand(HandPerUse); // T18b: a strike that really opened the ground wears the shovel
+        if (r.Work > dugBefore) WearHand(wear >= 0 ? wear : HandPerUse); // T18b: a strike that really opened the ground wears the shovel (T05b: the reinforced wear when reinforced)
         r.Stage = DigRules.StageAfter(r.Work, r.Toughness, r.FindNow);
         World.State.SetDig(r);
         if (site == null) { site = World.NewDigSite(id, tile, r.At); World.AddToBlock(site, tile); }
@@ -341,8 +348,11 @@ public partial class PlainsGame
         if (r is { Stage: DigStage.Revealed } && r.FindNow.IsVein) return ("O veio está exposto: use a picareta.", at);
         if (r is { Stage: DigStage.Revealed or DigStage.Exhausted }) return null;
         float tough = r?.Toughness ?? DigRules.Toughness(DigData, Gen.DigHabitat(tile.X, tile.Y));
-        int left = Mathf.CeilToInt((tough - (r?.Work ?? 0)) / Mathf.Max(0.01f, tool.Power) - 0.0001f);
-        return (Bindings.F($"[cut] · cavar ({Mathf.Max(1, left)} golpe{(left == 1 ? "" : "s")})"), at);
+        // T05b: the same count as the strike, plain × reinforced (the footer has the Ki and the wear)
+        var f = ToolKiForecast(tool, "terra", Mathf.Max(0, tough - (r?.Work ?? 0)));
+        int left = Mathf.Max(1, f.Plain.Strikes);
+        string reinf = ToolKiRules.Applies(ToolKiS, tool.Kind, "terra") && f.Reinforced.Strikes < f.Plain.Strikes ? $" · reforçado {f.Reinforced.Strikes}" : "";
+        return (Bindings.F($"[cut] · cavar ({left} golpe{(left == 1 ? "" : "s")}{reinf})"), at);
     }
 
     // T10: the veins uncovered and not yet mined out, in their ore's colour (the decision: only the confirmed vein goes on the map)

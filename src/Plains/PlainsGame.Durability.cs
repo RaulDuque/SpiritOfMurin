@@ -126,10 +126,25 @@ public partial class PlainsGame
     // one contact per swing, however many bodies or things it reached
     private void WearHandOnce(int swing, float amount)
     {
-        if (swing == _woreSwing) return;
-        _woreSwing = swing;
+        var u = HandUnitNow;
+        if (swing == _woreSwing)
+        {
+            // T05b: one contact per swing. A reinforced strike after a plain contact in the same swing tops up to its own
+            // cost (never both), and only on the unit that struck
+            if (u == null || u.Uid != _woreUid || amount <= _woreAmount + 0.0001f) return;
+            float extra = amount - _woreAmount; _woreAmount = amount;
+            WearHand(extra);
+            return;
+        }
+        _woreSwing = swing; _woreAmount = amount; _woreUid = u?.Uid ?? -1;
         WearHand(amount);
     }
+
+    private float _woreAmount;
+    private int _woreUid = -1;
+
+    /// <summary>T05b: true when the unit in hand is not the one that took this swing's wear (a reserve that took the hand when the other broke).</summary>
+    private bool SwappedThisSwing(int swing) => swing == _woreSwing && _woreUid > 0 && HandUnitNow?.Uid != _woreUid;
 
     private float HandPerUse => HandUnitNow is { } u ? Catalog.Get(u.Id).Durability?.PerUse ?? 1 : 0;
 
@@ -216,6 +231,7 @@ public partial class PlainsGame
             string word = st == WearState.Fine ? "" : $" ({DurabilityRules.Word(st)})";
             var lines = DurabilityLines(u);
             if (DurabilityCompare(u) is { } dc) lines.Add(dc);
+            lines.AddRange(ToolKiBagLines(d, u)); // T05b: plain × reinforced with this unit
             if (d.Sharpen) lines.AddRange(WhetstoneLines());
             bool sibling = !on && ((d.Wear != null && IsWorn(d.Id)) || (d.Wear == null && EquippedItem == d.Id));
             if (sibling) lines.Add(new(d.Wear != null ? "Outra unidade da peça que você veste: vestir troca por esta." : "Outra unidade da que está na mão: equipar troca por esta.", PlainsHud.BagLineKind.Plain));

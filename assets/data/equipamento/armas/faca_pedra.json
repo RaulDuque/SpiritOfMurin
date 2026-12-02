@@ -6,5 +6,5 @@
   "equip": "knife",
   "tool": { "kind": "faca", "power": 1 },
   "weapon": { "art": "faca_pedra", "kind": "curta", "reach": 22, "damage": 1, "chain": 2, "startup": 0.05, "active": 0.07, "recovery": 0.15, "cancel_at": 0.11, "lunge": 4 },
-  "durability": { "max": 80, "repair": { "item": "silex", "count": 1, "restores": 25 } }
+  "durability": { "max": 80, "per_use": 1, "per_use_reinforced": 2, "repair": { "item": "silex", "count": 1, "restores": 25 } }
 }
