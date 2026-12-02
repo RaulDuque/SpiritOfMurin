@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Owned By**: art-director
-> **Last Updated**: 2026-11-25
+> **Last Updated**: 2026-12-02 (T06b: 7.3 e 7.4, escolhas do criador nas pranchas; versão anterior em `historico/2026-12-02-art-bible-v5-antes-da-t06b.md`)
 > **Art Director Sign-Off (AD-ART-BIBLE)**: REVISED 2026-11-25 — CONCERNS em Seções 1, 2 e 4.6/4.8 corrigidos (ver `user-docs/relatorios/2026-11-25-ad-art-bible-revisao.md`)
 
 `/art-bible` writes these nine sections in this order and replaces each
@@ -609,14 +609,19 @@ Esta seção tem duas visões, escritas separadamente: a de **arte** e a de **UX
 #### 7.3 Tipografia
 
 - Fonte **bitmap pixel de licença livre** (OFL ou equivalente) com os acentos do português (ã, â, ç, é, ê, õ, ú). Sai a Courier New.
-- Hierarquia em px nativos (640×360):
+- **Escolha do criador (T06b, 2026-12-02): Silkscreen** (OFL 1.1, `assets/fonts/silkscreen/`, licença em `OFL.txt`), escolhida na prancha `user-docs/relatorios/2026-12-02-t06b-prancha-fontes.html` entre Tiny5, Micro 5, Silkscreen e VT323. Ela tem a grade de 8 px e só maiúsculas (as minúsculas são versaletes). Por isso, todo texto sai em **múltiplos de 8 px**: um tamanho intermediário (9, 10, 12) borraria o pixel.
+- Hierarquia em px nativos (640×360), com a Silkscreen:
 
 | Nível | Tamanho | Uso |
 |---|---|---|
 | Nome de arte | 16 px | letras de pincel desenhadas como imagem (conjunto limitado) |
-| Título de menu | 12 px | títulos de painel e de capítulo do livro |
-| Texto | 8–9 px | corpo de texto, descrições |
+| Título de menu | 16 px | títulos de painel (Bolsa, Ficha, Livro, Mapa, Controles); antes 12 px, que a Silkscreen não desenha nítido |
+| Texto | 8 px | corpo de texto, descrições, números de golpe comum |
 | Mínimo absoluto | 8 px | dicas de tecla, contadores |
+| Número grande | 16 px | golpe crítico e dano recebido |
+
+- Os tamanhos ficam em dados (`plains_hud.json` → `font`) e a fonte é trocada só ali. Os símbolos que a Silkscreen não tem (→ ↓ − ⋮ ▸ ✓ ✗) vêm da fonte anterior.
+- Números com **vírgula** decimal (1,1), escolha do criador.
 
 - O pincel dá a textura do traço; as letras continuam legíveis, sem caligrafia cursiva.
 
@@ -624,6 +629,9 @@ Esta seção tem duas visões, escritas separadamente: a de **arte** e a de **UX
 
 - **Técnicas:** o arco a nanquim — mesma curvatura, sentido e ponto de partida da pedra (o livro repete a pedra).
 - **Itens:** silhueta preenchida de 16×16, contorno de tinta de 1 px, 2–3 tons.
+  - **Silhueta antes da cor (T06b):** dois itens que andam juntos na bolsa precisam se distinguir **em cinza** e a 1×. Sílex = lasca triangular azulada; Pedra Bruta = bloco arredondado com rachadura; Minério de Ferro = rocha escura com cristais de ferrugem saindo; Pepita = pequena e com brilho; Grama = maço amarrado; Raiz Amarga = raiz deitada com o miolo amarelo; picareta = arco com duas pontas; machado = lâmina larga de um lado só. Cada minério de cultivo tem silhueta própria, tirada do nome.
+  - As marcas da casa ficam nas **bordas e cantos** (quantidade numa etiqueta de tinta embaixo à direita, atalho numa etiqueta de jade em cima à direita, canto de jade para o que está na mão, moldura interna de jade para o foco). O **centro** fica livre para o desenho.
+  - Os desenhos novos são grades de pixels em `src/Game/ItemIcons.cs`; a prancha `2026-12-02-t06b-prancha-icones.html` mostra as mesmas grades.
 - **Teclas:** tecla desenhada, a única forma "moderna" (Seção 3, Princípio 6).
 - **Reconhecimento:** selo vermelho quadrado.
 

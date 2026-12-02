@@ -92,7 +92,9 @@
 |---|---|
 | Reinos de cultivo, teto do nível, missão de ruptura (T13) | dados em `assets/data/reinos/reinos.json`, regras em `src/Progression/Realms.cs` e `PlayerStats` (teto), jogo em `src/Plains/PlainsGame.Realm.cs`, design em `design/gdd/reinos-cultivo.md` |
 | Sangramento (morcego, 2026-12-02) | dados em `assets/data/caverna/caverna.json` (`bleed`, `species.morcego`), regras em `src/Combat/Bleed.cs`, jogo em `src/Plains/PlainsGame.Bleed.cs` |
-| Itens e receitas da Planície | dados em `assets/data/plains/plains_items.json`, catálogo em `src/Items/ItemCatalog.cs`, ícones em `src/Game/ItemIcons.cs` |
+| Itens e receitas da Planície | dados em `assets/data/plains/plains_items.json`, catálogo em `src/Items/ItemCatalog.cs`, ícones em `src/Game/ItemIcons.cs` (T06b: sílex, pedra bruta, minério de ferro, pepita, grama, Raiz Amarga, picaretas, machados, os 11 minérios de cultivo e as Penas de Jade são grades de pixels no fim do arquivo; prancha em `user-docs/relatorios/2026-12-02-t06b-prancha-icones.html`) |
+| Bolsos da Bolsa Simples (T06b: erva com H, comida com G) | dados em `plains_items.json` → `bolsa_simples.pockets`, tecla `eat` em `tools/godot/setup_input.gd` e `src/Game/Bindings.cs`, jogo em `src/Plains/PlainsGame.Pockets.cs` |
+| Fonte do jogo (T06b: Silkscreen) e separador decimal | arquivo e licença em `assets/fonts/silkscreen/`, tamanhos em `assets/data/plains/plains_hud.json` → `font`, troca em `src/Game/UiFont.cs` (chamada no início por `DisplayManager`); prancha em `user-docs/relatorios/2026-12-02-t06b-prancha-fontes.html` |
 | Itens do prólogo | `src/Vale/ValeState.cs` (`ValeItems`), ícones em `ItemIcons.cs` |
 | Técnicas (`thrust`, `ki_wave`, `side_step`, `dash`, `lamina`, `ki_charge`, `ki_reinforce`) | números em `assets/data/combat_techniques.json`, regras em `src/Combat/TechniqueData.cs`, execução em `src/Player/Player.cs` e `src/Combat/KiWave.cs`, página em `src/Game/BookPanel.cs` |
 | Atributos (FOR, VIT, INT, CON, AGI, SOR, KI), XP, proficiências | `assets/data/plains/plains_progression.json`, `src/Progression/` |

@@ -29,7 +29,9 @@ Jogar olhando para o personagem, não para menus. A bolsa diz em termos de jogo 
 1. **Bolsa (I ou Tab).**
    - Abre sempre na aba **Tudo**. As abas são Tudo, Equipamentos, Ferramentas, Consumíveis, Materiais e Fabricação. A categoria vem do campo `category` de cada item em `plains_items.json`.
    - Troca de aba: Tab (Shift+Tab volta) ou clique.
-   - As moedas ficam no alto. O item na mão tem ✓.
+   - As moedas ficam no alto. O item na mão tem um canto de jade no alto à esquerda da casa (antes ✓; T06b).
+   - **Marcas da casa (T06b):** a quantidade numa etiqueta de tinta embaixo à direita, o atalho numa etiqueta de jade em cima à direita e, no foco, uma moldura interna de jade. O centro fica livre para o desenho do item.
+   - **Ícones (T06b):** os pares que se confundiam (sílex × pedra bruta, minério de ferro × pepita, erva × Raiz Amarga, picareta × machado) e os minérios sem desenho têm silhueta própria, escolhida pelo criador na prancha de ícones.
    - Ao selecionar algo que vai na mão, o detalhe compara com o que está na mão, em golpes, para cada elemento trabalhável que um dos dois trabalha. Depois vêm o alcance (se mudar) e o dano em animais, com FOR incluído.
 2. **Fabricação.**
    - Cada receita lista os ingredientes como "✓/✗ Nome: tenho X de Y", a fogueira quando precisa, e a comparação do resultado com a ferramenta da mão.
@@ -41,6 +43,9 @@ Jogar olhando para o personagem, não para menus. A bolsa diz em termos de jogo 
    - **No mundo**, o atalho usa ou equipa o item. Com a pilha vazia ele diz "acabou"; sem item ligado, ele explica como ligar.
    - O que cada atalho guarda fica nas preferências (`quick_slots`) e vale depois de fechar e abrir o jogo.
    - O **H** continua sendo a erva e exige a Bolsa Simples. A barra de atalhos mostra o H, quando houver a Bolsa, e cada atalho em uso, com a quantidade (0 em vermelho, apagado).
+   - **Bolso de comida (T06b, escolha do criador):** a Bolsa Simples tem dois bolsos (`pockets: ["erva", "comida"]`). A ação `eat` (tecla **G**, trocável em Esc → Controles) come a comida que completa o Vigor que falta: a menor que basta; se nenhuma basta, a maior. Com o Vigor cheio, diz "O vigor já está cheio." e não gasta nada. A barra de atalhos mostra o G com a comida que seria comida agora e o total de comida.
+   - O bolso é explicado **uma vez**: ao fabricar a bolsa (os dois bolsos) ou, numa jornada de antes que já tinha a bolsa, ao carregar (só o bolso de comida). Duas bolsas não somam.
+   - Sem capacidade e sem peso: nenhum item fica preso (decisão de manter fora até o criador pedir).
 4. **Ficha (C).**
    - Mostra os 7 atributos, cada um com "+" no fim da linha.
    - Passar o mouse ou W/S seleciona. Clicar no "+" ou E/Enter gasta 1 ponto. Sem pontos, os "+" ficam apagados e não fazem nada.
@@ -58,7 +63,8 @@ Jogar olhando para o personagem, não para menus. A bolsa diz em termos de jogo 
    - "J cortar/quebrar" diante de um recurso com a ferramenta certa;
    - Shift na água funda;
    - Espaço com um animal perto, ou corte e passo em combate;
-   - H quando há erva e falta Vida.
+   - H quando há erva e falta Vida;
+   - G quando há comida e o Vigor está abaixo da metade (T06b).
 
    Depois vêm o que o K faz e os painéis. A lista completa fica em Esc.
 8. **Ganhos sobre a cabeça.** Materiais, moedas e XP sobem da cabeça. O mesmo ganho, dentro da janela `gain_seconds`, soma na mesma linha. As mensagens comuns e as importantes têm tempos próprios, em `plains_hud.json`.
@@ -101,6 +107,12 @@ Jogar olhando para o personagem, não para menus. A bolsa diz em termos de jogo 
 | `category` de cada item | `plains_items.json` | equipamento, ferramenta, consumivel, material | em que aba aparece |
 | teclas dos atalhos e da roda | `tools/godot/setup_input.gd` (padrões) e Esc → Controles | — | quais teclas |
 | `InteractRadius` | `PlainsGame` (export) | 20–34 px | o que entra na lista de alvos |
+| `font.file` | `plains_hud.json` | um .ttf de pixel, ou vazio | a fonte do jogo (vazio volta à padrão do Godot) |
+| `font.size_body` / `size_title` | idem | múltiplos de 8 com a Silkscreen | texto comum / títulos dos painéis |
+| `font.size_numbers` / `size_numbers_big` | idem | 8 / 16 | golpe comum / crítico e dano recebido |
+| `font.decimal_separator` | idem | "," ou "." | separador de todo número mostrado |
+| `pockets` | `plains_items.json` → `bolsa_simples` | "erva", "comida" | o que a bolsa deixa à mão |
+| tecla `eat` | `tools/godot/setup_input.gd` e Esc → Controles | — | o bolso de comida (G) |
 
 ## 8. Acceptance Criteria
 
@@ -115,3 +127,11 @@ Verificados por `tests/integration/InventarioCheck.cs` (fases bolsa, atalhos, at
 7. Três galhos seguidos: um "+3 Galho Rijo". Junto à carcaça, o rodapé diz "tirar…" e "K esfolar com Ki"; longe, não.
 8. Bolsa, ficha e pausa: E, atalho, Esc e cliques ficam nos painéis, sem cortar, sem Ki e sem coletar.
 9. Percurso contínuo nas duas sementes. A jornada antiga carrega.
+
+**T06b (aguardam teste quando o criador pedir):**
+
+10. Com a bolsa aberta na aba Consumíveis, a Raiz Amarga se distingue da Grama sem ler o nome; o mesmo para sílex × pedra bruta, minério × pepita e picareta × machado. Os minérios de cultivo têm desenho próprio.
+11. Bolsa, ficha, Livro, rodapé, ganhos e números de combate saem na Silkscreen, com acentos, em janela e em tela cheia; títulos em 16 px e texto em 8 px.
+12. Com Vigor 20/60 e Carne Macia Assada (25) e Carne Rija Assada (40) na bolsa, G come a Rija; com Vigor 50/60, come a Macia. Com o Vigor cheio, nada é gasto.
+13. Trocar o G em Esc → Controles muda a tecla do bolso, o texto da bolsa e a barra de atalhos.
+14. Uma jornada de antes da T06b com a Bolsa Simples ganha o aviso do bolso de comida uma vez; ao carregar de novo, não repete.
