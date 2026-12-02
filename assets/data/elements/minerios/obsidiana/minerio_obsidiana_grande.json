@@ -2,6 +2,7 @@
   "id": "minerio_obsidiana_grande",
   "name": "Portão Sem Sombra",
   "family": "rocha",
+  "species": "obsidiana",
   "art": "veio_obsidiana_grande",
   "habitats": {
     "caverna": 0.15,

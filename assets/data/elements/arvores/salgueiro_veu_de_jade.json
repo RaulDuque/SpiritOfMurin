@@ -2,6 +2,7 @@
   "id": "salgueiro_veu_de_jade",
   "name": "Véu de Jade",
   "family": "arvore",
+  "species": "salgueiro",
   "art": "salgueiro_veu_de_jade",
   "so_teste": true,
   "habitats": {

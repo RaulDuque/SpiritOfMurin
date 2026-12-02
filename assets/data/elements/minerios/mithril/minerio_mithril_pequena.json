@@ -2,6 +2,7 @@
   "id": "minerio_mithril_pequena",
   "name": "Pluma de Metal",
   "family": "rocha",
+  "species": "mithril",
   "art": "veio_mithril_pequena",
   "habitats": {
     "encosta": 0.18

@@ -2,6 +2,7 @@
   "id": "minerio_jade_pequena",
   "name": "Escama de Jade",
   "family": "rocha",
+  "species": "jade",
   "art": "veio_jade_pequena",
   "habitats": {
     "orvalho": 0.35,

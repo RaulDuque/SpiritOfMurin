@@ -52,6 +52,11 @@ public sealed class ElementDef
     public bool SoTeste { get; set; }
     /// <summary>Family: "arvore", "rocha", "bambu", "arbusto".</summary>
     public string Family { get; set; } = "";
+    /// <summary>
+    /// T20: the identity of the Lenhador / Minerador variety bonus ("pinheiro", "salgueiro", "ferro"): the first element of
+    /// a species gives the bonus once, its variants count as the same. Empty = the element's own id.
+    /// </summary>
+    public string Species { get; set; } = "";
     /// <summary>Art id (which drawing class).</summary>
     public string Art { get; set; } = "";
     /// <summary>Where the generator may place it: habitat ("grass", "bank", "bushes", "mud") → weight among its family.</summary>
@@ -84,6 +89,9 @@ public sealed class ElementDef
     public bool Veined { get; set; }
     /// <summary>Free notes for the art (colours, sizes), read by the art class; keys are the art's own.</summary>
     public Dictionary<string, JsonElement> Look { get; set; } = new();
+
+    /// <summary>T20: the variety identity (<see cref="Species"/>, or the id).</summary>
+    public string Identity => Species.Length > 0 ? Species : Id;
 
     /// <summary>True when a tool can work it.</summary>
     public bool Workable => Toughness > 0 && Tools.Count > 0;

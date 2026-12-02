@@ -2,6 +2,7 @@
   "id": "salgueiro_anciaos",
   "name": "Salgueiro dos Anciãos",
   "family": "arvore",
+  "species": "salgueiro",
   "art": "salgueiro_bosque",
   "habitats": {
     "bank": 0.3,

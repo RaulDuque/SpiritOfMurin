@@ -2,6 +2,7 @@
   "id": "minerio_ouro_grande",
   "name": "Terraço das Nuvens",
   "family": "rocha",
+  "species": "ouro",
   "art": "veio_ouro_grande",
   "habitats": {
     "caverna": 0.25,

@@ -2,6 +2,7 @@
   "id": "minerio_ouro_media",
   "name": "Espiral Auspiciosa",
   "family": "rocha",
+  "species": "ouro",
   "art": "veio_ouro_media",
   "habitats": {
     "bank": 0.2,

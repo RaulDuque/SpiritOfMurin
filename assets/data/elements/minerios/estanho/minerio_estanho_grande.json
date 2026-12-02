@@ -2,6 +2,7 @@
   "id": "minerio_estanho_grande",
   "name": "Bosque Oco",
   "family": "rocha",
+  "species": "estanho",
   "art": "veio_estanho_grande",
   "habitats": {
     "caverna": 0.35,

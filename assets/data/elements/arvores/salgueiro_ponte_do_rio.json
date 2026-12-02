@@ -2,6 +2,7 @@
   "id": "salgueiro_ponte_do_rio",
   "name": "Ponte do Rio",
   "family": "arvore",
+  "species": "salgueiro",
   "art": "salgueiro_ponte_do_rio",
   "so_teste": true,
   "habitats": {

@@ -2,6 +2,7 @@
   "id": "minerio_quartzo_grande",
   "name": "Flor do Lago Imóvel",
   "family": "rocha",
+  "species": "quartzo",
   "art": "veio_quartzo_grande",
   "habitats": {
     "caverna": 0.18,

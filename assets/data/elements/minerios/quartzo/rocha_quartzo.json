@@ -2,6 +2,7 @@
   "id": "rocha_quartzo",
   "name": "Lótus Entreaberta",
   "family": "rocha",
+  "species": "quartzo",
   "art": "veio_quartzo_media",
   "habitats": {
     "encosta": 0.105,

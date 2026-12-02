@@ -2,6 +2,7 @@
   "id": "salgueiro_guardiao_oco",
   "name": "Guardião Oco",
   "family": "arvore",
+  "species": "salgueiro",
   "art": "salgueiro_guardiao_oco",
   "so_teste": true,
   "habitats": {

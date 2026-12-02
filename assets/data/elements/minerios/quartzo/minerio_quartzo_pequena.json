@@ -2,6 +2,7 @@
   "id": "minerio_quartzo_pequena",
   "name": "Botão de Orvalho",
   "family": "rocha",
+  "species": "quartzo",
   "art": "veio_quartzo_pequena",
   "habitats": {
     "encosta": 0.15,

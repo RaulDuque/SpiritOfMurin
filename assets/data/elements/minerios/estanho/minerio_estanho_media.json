@@ -2,6 +2,7 @@
   "id": "minerio_estanho_media",
   "name": "Gomos Gêmeos",
   "family": "rocha",
+  "species": "estanho",
   "art": "veio_estanho_media",
   "habitats": {
     "bank": 0.45,

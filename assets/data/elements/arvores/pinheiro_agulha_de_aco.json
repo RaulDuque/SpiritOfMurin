@@ -2,6 +2,7 @@
   "id": "pinheiro_agulha_de_aco",
   "name": "Agulha de Aço",
   "family": "arvore",
+  "species": "pinheiro",
   "art": "pinheiro_agulha_de_aco",
   "so_teste": true,
   "habitats": {

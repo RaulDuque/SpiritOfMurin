@@ -2,6 +2,7 @@
   "id": "salgueiro_broto_da_fonte",
   "name": "Broto da Fonte",
   "family": "arvore",
+  "species": "salgueiro",
   "art": "salgueiro_broto_da_fonte",
   "so_teste": true,
   "habitats": {

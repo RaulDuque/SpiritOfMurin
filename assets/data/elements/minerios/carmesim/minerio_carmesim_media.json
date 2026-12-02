@@ -2,6 +2,7 @@
   "id": "minerio_carmesim_media",
   "name": "Chifres de Sangue",
   "family": "rocha",
+  "species": "carmesim",
   "art": "veio_carmesim_media",
   "habitats": {
     "encosta": 0.11

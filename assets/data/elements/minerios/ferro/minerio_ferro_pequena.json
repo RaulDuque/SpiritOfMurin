@@ -2,6 +2,7 @@
   "id": "minerio_ferro_pequena",
   "name": "Gume Enterrado",
   "family": "rocha",
+  "species": "ferro",
   "art": "veio_ferro_pequena",
   "habitats": {
     "encosta": 0.15,

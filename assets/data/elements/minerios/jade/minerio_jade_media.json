@@ -2,6 +2,7 @@
   "id": "minerio_jade_media",
   "name": "Leque da Carpa",
   "family": "rocha",
+  "species": "jade",
   "art": "veio_jade_media",
   "habitats": {
     "orvalho": 0.3,

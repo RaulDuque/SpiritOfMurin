@@ -2,6 +2,7 @@
   "id": "pinheiro_escada_da_serra",
   "name": "Escada da Serra",
   "family": "arvore",
+  "species": "pinheiro",
   "art": "pinheiro_escada_da_serra",
   "so_teste": true,
   "habitats": {

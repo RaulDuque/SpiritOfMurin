@@ -2,6 +2,7 @@
   "id": "salgueiro",
   "name": "Salgueiro de margem",
   "family": "arvore",
+  "species": "salgueiro",
   "art": "salgueiro",
   "habitats": { "bank": 1.5, "grass": 0.15 },
   "base_half_width": 8, "base_height": 11,

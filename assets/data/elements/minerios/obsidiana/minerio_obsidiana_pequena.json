@@ -2,6 +2,7 @@
   "id": "minerio_obsidiana_pequena",
   "name": "Farpa do Umbral",
   "family": "rocha",
+  "species": "obsidiana",
   "art": "veio_obsidiana_pequena",
   "habitats": {
     "encosta": 0.25

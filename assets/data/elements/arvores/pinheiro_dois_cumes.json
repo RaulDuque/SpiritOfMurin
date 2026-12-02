@@ -2,6 +2,7 @@
   "id": "pinheiro_dois_cumes",
   "name": "Pinheiro dos Dois Cumes",
   "family": "arvore",
+  "species": "pinheiro",
   "art": "pinheiro_bosque",
   "so_teste": true,
   "habitats": {

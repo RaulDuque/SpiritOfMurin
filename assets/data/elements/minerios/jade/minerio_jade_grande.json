@@ -2,6 +2,7 @@
   "id": "minerio_jade_grande",
   "name": "Cauda da Ascensão",
   "family": "rocha",
+  "species": "jade",
   "art": "veio_jade_grande",
   "habitats": {
     "caverna": 0.25,

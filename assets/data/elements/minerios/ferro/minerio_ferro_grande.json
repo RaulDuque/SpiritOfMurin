@@ -2,6 +2,7 @@
   "id": "minerio_ferro_grande",
   "name": "Cemitério de Gumes",
   "family": "rocha",
+  "species": "ferro",
   "art": "veio_ferro_grande",
   "habitats": {
     "caverna": 0.09,

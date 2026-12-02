@@ -2,6 +2,7 @@
   "id": "minerio_cobre_media",
   "name": "Raiz Bifurcada",
   "family": "rocha",
+  "species": "cobre",
   "art": "veio_cobre_media",
   "habitats": {
     "encosta": 0.35,

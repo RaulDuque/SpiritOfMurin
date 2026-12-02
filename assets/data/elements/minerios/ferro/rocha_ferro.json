@@ -2,6 +2,7 @@
   "id": "rocha_ferro",
   "name": "Guarda Partida",
   "family": "rocha",
+  "species": "ferro",
   "art": "veio_ferro_media",
   "habitats": {
     "encosta": 0.105,

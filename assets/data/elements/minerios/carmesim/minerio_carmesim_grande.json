@@ -2,6 +2,7 @@
   "id": "minerio_carmesim_grande",
   "name": "Coroa do Dragão",
   "family": "rocha",
+  "species": "carmesim",
   "art": "veio_carmesim_grande",
   "habitats": {
     "caverna": 0.08,

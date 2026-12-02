@@ -2,6 +2,7 @@
   "id": "minerio_ouro_pequena",
   "name": "Nuvem de Ouro",
   "family": "rocha",
+  "species": "ouro",
   "art": "veio_ouro_pequena",
   "habitats": {
     "bank": 0.25,

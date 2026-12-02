@@ -2,6 +2,7 @@
   "id": "pinheiro_serra_alta",
   "name": "Pinheiro da Serra Alta",
   "family": "arvore",
+  "species": "pinheiro",
   "art": "pinheiro_bosque",
   "habitats": {
     "encosta": 0.5,

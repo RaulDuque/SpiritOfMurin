@@ -2,6 +2,7 @@
   "id": "salgueiro_remanso",
   "name": "Salgueiro do Remanso",
   "family": "arvore",
+  "species": "salgueiro",
   "art": "salgueiro_bosque",
   "habitats": {
     "orvalho": 0.8,

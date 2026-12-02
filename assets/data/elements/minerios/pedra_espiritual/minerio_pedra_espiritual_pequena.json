@@ -2,6 +2,7 @@
   "id": "minerio_pedra_espiritual_pequena",
   "name": "Semente de Qi",
   "family": "rocha",
+  "species": "pedra_espiritual",
   "art": "veio_pedra_espiritual_pequena",
   "habitats": {
     "orvalho": 0.25,

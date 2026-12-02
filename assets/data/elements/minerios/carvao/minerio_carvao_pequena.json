@@ -2,6 +2,7 @@
   "id": "minerio_carvao_pequena",
   "name": "Brasa Selada",
   "family": "rocha",
+  "species": "carvao",
   "art": "veio_carvao_pequena",
   "habitats": {
     "encosta": 0.45,

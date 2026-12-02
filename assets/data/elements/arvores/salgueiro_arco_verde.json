@@ -2,6 +2,7 @@
   "id": "salgueiro_arco_verde",
   "name": "Salgueiro do Arco Verde",
   "family": "arvore",
+  "species": "salgueiro",
   "art": "salgueiro_bosque",
   "habitats": {
     "orvalho": 1.0,

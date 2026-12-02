@@ -2,6 +2,7 @@
   "id": "minerio_mithril_media",
   "name": "Asa Recolhida",
   "family": "rocha",
+  "species": "mithril",
   "art": "veio_mithril_media",
   "habitats": {
     "encosta": 0.14

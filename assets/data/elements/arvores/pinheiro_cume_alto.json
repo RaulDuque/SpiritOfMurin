@@ -2,6 +2,7 @@
   "id": "pinheiro_cume_alto",
   "name": "Pinheiro do Cume Alto",
   "family": "arvore",
+  "species": "pinheiro",
   "art": "pinheiro_bosque",
   "habitats": {
     "encosta": 0.18,

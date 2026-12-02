@@ -2,6 +2,7 @@
   "id": "pinheiro_irmaos_da_geada",
   "name": "Irmãos da Geada",
   "family": "arvore",
+  "species": "pinheiro",
   "art": "pinheiro_irmaos_da_geada",
   "so_teste": true,
   "habitats": {

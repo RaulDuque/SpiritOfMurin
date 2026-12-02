@@ -2,6 +2,7 @@
   "id": "minerio_cobre_grande",
   "name": "Árvore dos Meridianos",
   "family": "rocha",
+  "species": "cobre",
   "art": "veio_cobre_grande",
   "habitats": {
     "caverna": 0.4,

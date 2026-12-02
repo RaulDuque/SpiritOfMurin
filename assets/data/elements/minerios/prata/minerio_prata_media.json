@@ -2,6 +2,7 @@
   "id": "minerio_prata_media",
   "name": "Foice do Poente",
   "family": "rocha",
+  "species": "prata",
   "art": "veio_prata_media",
   "habitats": {
     "encosta": 0.25,

@@ -2,6 +2,7 @@
   "id": "minerio_carmesim_pequena",
   "name": "Presa Rubra",
   "family": "rocha",
+  "species": "carmesim",
   "art": "veio_carmesim_pequena",
   "habitats": {
     "encosta": 0.15

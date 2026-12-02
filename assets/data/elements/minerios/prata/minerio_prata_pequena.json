@@ -2,6 +2,7 @@
   "id": "minerio_prata_pequena",
   "name": "Unha da Lua",
   "family": "rocha",
+  "species": "prata",
   "art": "veio_prata_pequena",
   "habitats": {
     "encosta": 0.3,

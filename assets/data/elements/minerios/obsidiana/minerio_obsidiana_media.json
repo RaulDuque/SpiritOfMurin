@@ -2,6 +2,7 @@
   "id": "minerio_obsidiana_media",
   "name": "Pilares do Silêncio",
   "family": "rocha",
+  "species": "obsidiana",
   "art": "veio_obsidiana_media",
   "habitats": {
     "encosta": 0.2

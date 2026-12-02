@@ -2,6 +2,7 @@
   "id": "minerio_carvao_grande",
   "name": "Boca da Fornalha",
   "family": "rocha",
+  "species": "carvao",
   "art": "veio_carvao_grande",
   "habitats": {
     "caverna": 0.45,

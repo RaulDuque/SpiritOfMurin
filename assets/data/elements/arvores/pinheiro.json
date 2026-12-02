@@ -2,6 +2,7 @@
   "id": "pinheiro",
   "name": "Pinheiro",
   "family": "arvore",
+  "species": "pinheiro",
   "art": "pinheiro",
   "habitats": { "encosta": 1.0, "grass": 1.0, "bushes": 0.6, "bank": 0.5 },
   "base_half_width": 7, "base_height": 11,

@@ -2,6 +2,7 @@
   "id": "salgueiro_lanterna_de_primavera",
   "name": "Lanterna de Primavera",
   "family": "arvore",
+  "species": "salgueiro",
   "art": "salgueiro_lanterna_de_primavera",
   "so_teste": true,
   "habitats": {

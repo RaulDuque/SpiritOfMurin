@@ -2,6 +2,7 @@
   "id": "minerio_cobre_pequena",
   "name": "Broto de Cobre",
   "family": "rocha",
+  "species": "cobre",
   "art": "veio_cobre_pequena",
   "habitats": {
     "encosta": 0.4,

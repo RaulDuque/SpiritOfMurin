@@ -2,6 +2,7 @@
   "id": "minerio_prata_grande",
   "name": "Eclipse Partido",
   "family": "rocha",
+  "species": "prata",
   "art": "veio_prata_grande",
   "habitats": {
     "caverna": 0.3,

@@ -2,6 +2,7 @@
   "id": "minerio_mithril_grande",
   "name": "Voo da Garça",
   "family": "rocha",
+  "species": "mithril",
   "art": "veio_mithril_grande",
   "habitats": {
     "caverna": 0.1,

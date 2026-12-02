@@ -2,6 +2,7 @@
   "id": "minerio_estanho_pequena",
   "name": "Nó de Junco",
   "family": "rocha",
+  "species": "estanho",
   "art": "veio_estanho_pequena",
   "habitats": {
     "bank": 0.5,

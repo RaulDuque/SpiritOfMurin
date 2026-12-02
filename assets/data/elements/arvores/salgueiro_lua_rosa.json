@@ -2,6 +2,7 @@
   "id": "salgueiro_lua_rosa",
   "name": "Salgueiro da Lua Rosa",
   "family": "arvore",
+  "species": "salgueiro",
   "art": "salgueiro_bosque",
   "habitats": {
     "orvalho": 0.6,

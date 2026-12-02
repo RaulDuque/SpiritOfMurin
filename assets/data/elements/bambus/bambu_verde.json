@@ -2,6 +2,7 @@
   "id": "bambu_verde",
   "name": "Touceira de bambu",
   "family": "bambu",
+  "species": "bambu",
   "art": "bambu",
   "habitats": { "bank": 1.0, "grass": 0.25 },
   "base_half_width": 14, "base_height": 6,

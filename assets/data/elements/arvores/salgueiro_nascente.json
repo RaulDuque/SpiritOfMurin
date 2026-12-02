@@ -2,6 +2,7 @@
   "id": "salgueiro_nascente",
   "name": "Salgueiro da Nascente",
   "family": "arvore",
+  "species": "salgueiro",
   "art": "salgueiro_bosque",
   "habitats": {
     "orvalho": 0.8,

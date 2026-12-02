@@ -2,6 +2,7 @@
   "id": "pinheiro_leque_do_penhasco",
   "name": "Leque do Penhasco",
   "family": "arvore",
+  "species": "pinheiro",
   "art": "pinheiro_leque_do_penhasco",
   "so_teste": true,
   "habitats": {
