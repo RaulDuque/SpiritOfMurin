@@ -159,6 +159,7 @@ public partial class PlainsGame
         if (Player.Equipped != Player.Weapon.Shovel || swing == _dugSwing || ToolInHand is not { } tool) return;
         _dugSwing = swing;
         if (_hitThisSwing.Count > 0) return; // a rock, a tree or an animal took the strike
+        if (HandBroken) { if (Time.GetTicksMsec() - _digToastAt > 1500) { _digToastAt = Time.GetTicksMsec(); Hud.Toast($"{UnitName(HandUnitNow!)} está quebrada: não cava até ser consertada."); } return; } // T18b
         if (InCave) { if (Time.GetTicksMsec() - _digToastAt > 1500) { _digToastAt = Time.GetTicksMsec(); Hud.Toast("O chão da caverna é pedra: a pá não abre aqui. Os veios se mineram com a picareta."); } return; } // T11
         var (site, tile, at, why) = DigTarget(dir);
         if (why != null)
@@ -196,7 +197,9 @@ public partial class PlainsGame
                 Say(site?.Closed == true ? "A terra assentou aqui: o que havia já foi recolhido." : "Não há mais nada neste buraco.");
                 return r.Stage;
         }
+        float dugBefore = r.Work;
         r.Work = Mathf.Min(r.Toughness, r.Work + Mathf.Max(0.01f, power));
+        if (r.Work > dugBefore) WearHand(HandPerUse); // T18b: a strike that really opened the ground wears the shovel
         r.Stage = DigRules.StageAfter(r.Work, r.Toughness, r.FindNow);
         World.State.SetDig(r);
         if (site == null) { site = World.NewDigSite(id, tile, r.At); World.AddToBlock(site, tile); }

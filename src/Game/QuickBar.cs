@@ -14,7 +14,7 @@ namespace SpiritOfMurin.Game;
 public partial class QuickBar : Control
 {
     /// <summary>One shortcut shown: key label, item picture, how many, the item's name.</summary>
-    public readonly record struct Slot(string Key, string Icon, int Count, string Name);
+    public readonly record struct Slot(string Key, string Icon, int Count, string Name, float Wear = -1, bool Broken = false);
 
     /// <summary>The shortcuts shown, in order.</summary>
     public List<Slot> Slots { get; } = new();
@@ -43,6 +43,7 @@ public partial class QuickBar : Control
                 ItemIcons.Draw(this, s.Icon, r.GetCenter() + new Vector2(0, -1), 1);
                 if (s.Count <= 0) DrawRect(r.Grow(-1), new Color(0, 0, 0, 0.45f));
             }
+            if (s.Wear >= 0) BagPanel.DrawWearBar(this, new Rect2(r.Position.X + 2, r.End.Y - 3, r.Size.X - 4, 2), s.Wear, s.Broken); // T18b
             DrawString(font, new Vector2(r.Position.X + 2, r.Position.Y + 8), s.Key, HorizontalAlignment.Left, -1, UiFont.Px(7), KeyC);
             string n = s.Count.ToString();
             float w = font.GetStringSize(n, HorizontalAlignment.Left, -1, UiFont.Px(7)).X;

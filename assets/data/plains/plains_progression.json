@@ -146,12 +146,12 @@
     },
     "fabricacao": {
       "name": "Fabricação",
-      "how": "fabricar uma receita (+1 por ingrediente, +2 por peça; +10 na primeira peça de cada tipo).",
+      "how": "fabricar uma receita (+1 por ingrediente, +2 por peça; +10 na primeira peça de cada tipo); consertar (+1 por material gasto, T18b).",
       "benefits": [
         "Bruto: fabrica as receitas que conhece.",
-        "Iniciante: (reservado) a durabilidade das peças chega com a T18b.",
-        "Adepto: (reservado) peças mais resistentes, com a T18b.",
-        "Mestre: (reservado) a melhor qualidade de peça, com a T18b."
+        "Iniciante: o conserto rende +25% (T18b).",
+        "Adepto: as peças fabricadas saem com +20% de durabilidade máxima; o conserto rende +25%.",
+        "Mestre: as peças fabricadas saem com +40% de durabilidade máxima; o conserto rende +50%."
       ]
     },
     "alquimia": {

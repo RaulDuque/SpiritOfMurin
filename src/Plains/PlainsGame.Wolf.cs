@@ -77,9 +77,9 @@ public partial class PlainsGame
         : Bindings.F($"{w.DisplayName} (Nv {w.Level}) abatido{(w.Rare ? "!" : ".")} [use] na carcaça: couro, carne e {(w.Rare ? "a presa sangrenta" : "as presas")}{(w.Rare ? " (o Couro Rúnico pede Esfolar Adepto, ou Iniciante com [ki])" : "")}.");
 
     /// <summary>The decision of 2026-11-30: a cut that lands pushes the animal back a little (a blow on a guard glances off and never comes here; never the turtle's shell).</summary>
-    private void Knockback(IHittable h, Vector2 origin)
+    private void Knockback(IHittable h, Vector2 origin, float mult = 1)
     {
-        float px = FaunaSettings.Current.HitKnockbackPx;
+        float px = FaunaSettings.Current.HitKnockbackPx * Mathf.Max(0, mult); // T18b: the weapon's push (and the spear's sweep)
         // only a cut that landed comes here (one that met a guard glanced off before): the boar or the stag the cut itself
         // just set warning must still be pushed, so the guard is not looked at again
         if (px <= 0 || h is not CharacterBody2D body || h is Turtle or SpiritOfMurin.Dungeons.Sentinel) return; // T12: the stone statue is not pushed

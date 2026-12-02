@@ -30,7 +30,7 @@ public partial class PlainsHud : CanvasLayer
     /// <param name="Slot">The item shortcut that holds this item ("1", "Q"…), or "".</param>
     public readonly record struct Row(bool IsRecipe, string Id, string Text, string Detail, bool Enabled, string Group = "",
         string Icon = "", int Count = 0, bool Equipped = false, string Action = "", string Name = "", string Need = "",
-        IReadOnlyList<BagLine>? Lines = null, string Slot = "");
+        IReadOnlyList<BagLine>? Lines = null, string Slot = "", float Wear = -1, bool Broken = false);
 
     /// <summary>A line of the bag's detail and how it reads: a heading, fine, missing, better, worse, plain.</summary>
     public readonly record struct BagLine(string Text, BagLineKind Kind);

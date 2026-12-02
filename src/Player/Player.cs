@@ -90,7 +90,7 @@ public partial class Player : CharacterBody2D
     public float BladeArcDegrees => _act is { Kind: ActionKind.Thrust } ? 20f : CutArcDegrees;
 
     /// <summary>Half angle, degrees, of a cut now: the Meia-Lua's wide sweep on its last cut (T18), else the tuning's.</summary>
-    public float CutArcDegrees => _act is { Kind: ActionKind.Cut, Wide: true } ? WideCutDegrees : Tuning.HitArcDegrees;
+    public float CutArcDegrees => _act is { Kind: ActionKind.Cut, Wide: true } ? WideCutDegrees : HeldBlade is { Arc: > 0 } nb ? nb.Arc : Tuning.HitArcDegrees; // T18b: the spear's narrow thrust
 
     /// <summary>The Meia-Lua (T18, a technique of the sabre found by practice): the last cut's half angle (0 = not known), its extra Vigor and the trail's multiplier. Set by the region from <c>_tecnicas_armas.json</c>.</summary>
     public float WideCutDegrees { get; set; }
@@ -460,7 +460,7 @@ public partial class Player : CharacterBody2D
     /// lunge and the damage multiplier.
     /// </summary>
     public sealed record BladeStats(float Reach, int Damage, int Chain, float Startup, float Active, float Recovery, float CancelAt, float Lunge,
-        float ThirdExtra = 0, float ThirdRecovery = 0, float ThirdCancel = 0, float ThirdLunge = 0, int ThirdMult = 1, bool Short = false);
+        float ThirdExtra = 0, float ThirdRecovery = 0, float ThirdCancel = 0, float ThirdLunge = 0, int ThirdMult = 1, bool Short = false, float Arc = 0);
 
     /// <summary>The blade in hand's numbers; null = the tuning's sword (long blade) or knife (short), as before T18.</summary>
     public BladeStats? Blade { get; set; }
@@ -978,8 +978,9 @@ public partial class Player : CharacterBody2D
                     Recovery = (bs.Recovery + (last ? bs.ThirdRecovery : 0f)) * RecoveryMultiplier, CancelAt = (bs.CancelAt + (last ? bs.ThirdCancel : 0f)) * RecoveryMultiplier,
                     Lunge = last ? bs.ThirdLunge : bs.Lunge,
                 };
-                // the Meia-Lua: the last cut sweeps wide when the technique is known and the extra Vigor is there
-                if (last && WideCutDegrees > 0 && SpendVigor(WideCutVigor)) _act.Wide = true;
+                // the Meia-Lua (and T18b the spear's Varredura Baixa): the last cut of the chain sweeps wide when the technique is
+                // known and the extra Vigor is there
+                if (n == bs.Chain && WideCutDegrees > 0 && SpendVigor(WideCutVigor)) _act.Wide = true;
             }
             else if (ShortTool)
                 _act = new Act
@@ -1071,12 +1072,17 @@ public partial class Player : CharacterBody2D
         {
             a.Live = true;
             MoveAndCollide(Facing * a.Lunge);
-            float side = a.Kind == ActionKind.Thrust ? 0f : a.N % 2 == 1 ? 55f : -55f;
+            // T18b: the spear's narrow thrust leaves a short streak along the line, out where its point reaches; the daggers' cut
+            // sits close like the knife's
+            bool narrow = a.Kind == ActionKind.Cut && !a.Wide && HeldBlade is { Arc: > 0 and < 40 };
+            bool close = ShortTool || HeldBlade is { Reach: < 26 };
+            float side = a.Kind == ActionKind.Thrust || narrow ? 0f : a.N % 2 == 1 ? 55f : -55f;
+            float far = narrow ? Mathf.Max(22f, LongReach - 12f) : 22f;
             _slashes.Add(new Slash
             {
-                World = GlobalPosition + (ShortTool ? new Vector2(Facing.X * 14f, -12f + Facing.Y * 10f) : new Vector2(Facing.X * 22f, -14f + Facing.Y * 16f)),
-                Angle = Facing.Angle() + Mathf.DegToRad(side) + Mathf.Pi / 2f,
-                Length = a.Kind == ActionKind.Thrust ? SlashThrust : ShortTool ? SlashKnife : a.Wide ? SlashSwordThird * WideCutTrail : a.N == 3 ? SlashSwordThird : SlashSword,
+                World = GlobalPosition + (close ? new Vector2(Facing.X * 14f, -12f + Facing.Y * 10f) : new Vector2(Facing.X * far, -14f + Facing.Y * far * 0.73f)),
+                Angle = Facing.Angle() + Mathf.DegToRad(side) + (narrow ? 0f : Mathf.Pi / 2f),
+                Length = a.Kind == ActionKind.Thrust ? SlashThrust : narrow ? SlashThrust * 1.6f : close ? SlashKnife : a.Wide ? SlashSwordThird * WideCutTrail : a.N == 3 ? SlashSwordThird : SlashSword,
                 Life = SlashLife, Max = SlashLife, Reinforced = a.Reinforced,
             });
         }
@@ -1284,7 +1290,9 @@ public partial class Player : CharacterBody2D
         bool side = f.View == Elements.FighterView.Side;
         if (_act is { Kind: ActionKind.Cut } cut)
         {
-            float k = Mathf.Clamp((cut.T - cut.Startup) / cut.Active, 0f, 1f), from = cut.N % 2 == 1 ? -75f : 75f;
+            // T18b: a narrow weapon (the spear) swings only across its own arc, so the drawn point stays where it hits
+            float sweep = !cut.Wide && HeldBlade is { Arc: > 0 } nb ? Mathf.Min(75f, nb.Arc) : 75f;
+            float k = Mathf.Clamp((cut.T - cut.Startup) / cut.Active, 0f, 1f), from = cut.N % 2 == 1 ? -sweep : sweep;
             float a = face + Mathf.DegToRad(from + (-from * 2f) * k);
             f.Hand = new Vector2(x + leanX + Mathf.Cos(a) * 11, sy + 4 + Mathf.Sin(a) * 8);
             f.Tip = f.Hand + new Vector2(Mathf.Cos(a) * 20, Mathf.Sin(a) * 14) * len;

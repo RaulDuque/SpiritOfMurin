@@ -337,6 +337,12 @@ public partial class PlainsGame
             lines.Add(new(r.Count > 1 ? "Cada porção, agora:" : "Ao comer, agora:", PlainsHud.BagLineKind.Head));
             lines.AddRange(fx.Select(t => new PlainsHud.BagLine(t, t.Contains("não") || t.Contains("já") ? PlainsHud.BagLineKind.Missing : PlainsHud.BagLineKind.Better)));
         }
+        // T18b: a piece that wears comes out with the maximum of the Fabricação grade (Rule 1: Adepto +20%, Mestre +40%)
+        if (r.Station != "fogueira" && Wears(r.Output) && o.Durability is { Consumable: false } od)
+        {
+            int g = Skills.Grade("fabricacao"), made = DurabilityRules.CraftedMax(od.Max, g, DurRules);
+            lines.Add(new(made > od.Max ? $"Sai com durabilidade {made}/{made} (Fabricação {Data.GradeName(g)}: base {od.Max})" : $"Sai com durabilidade {made}/{made}", PlainsHud.BagLineKind.Plain));
+        }
         var (skill, amount, variety, isNew) = RecipePractice(r);
         float bonus = isNew ? Data.SkillPractice.VarietyBonus : 0;
         lines.Add(new($"Prática: {Data.Skill(skill).Name} +{SkillNum(amount + bonus)}" + (isNew ? $" (inclui +{SkillNum(bonus)} pela primeira vez: {VarietyName(variety)})" : ""), PlainsHud.BagLineKind.Plain));
@@ -369,6 +375,7 @@ public partial class PlainsGame
                 Icon: r.Output, Count: r.Count, Action: "Cozinhar", Name: $"Cozinhar {o.Name}", Need: need, Lines: lines));
             first = false;
         }
+        rows.AddRange(RepairRows(lit, near)); // T18b: repairs at the fire (decision 2 A), each unit with what it spends and gets back
         if (rec != null)
         {
             var wood = Camp.RefuelItems.FirstOrDefault(i => Inventory.Count(i) >= Camp.RefuelCount);
@@ -384,7 +391,7 @@ public partial class PlainsGame
                 Icon: Camp.PickupReturns.Keys.FirstOrDefault() ?? "pedra_bruta", Action: "Recolher", Name: "Recolher a fogueira",
                 Lines: new List<PlainsHud.BagLine> { new($"Volta para a bolsa: {back}", PlainsHud.BagLineKind.Ok), new("A lenha queimada se perde. Não dá prática.", PlainsHud.BagLineKind.Plain) }));
         }
-        if (rows.Count == 0) rows.Add(new PlainsHud.Row(false, "fogueira:nada", "Nada para cozinhar: traga carne crua, ervas ou ossos.", "", false));
+        if (rows.Count == 0) rows.Add(new PlainsHud.Row(false, "fogueira:nada", "Nada para cozinhar nem consertar: traga carne crua, ervas, ossos ou uma peça gasta.", "", false));
         return rows;
     }
 

@@ -35,7 +35,15 @@ public partial class PlainsGame
         const string dir = ItemCatalog.EquipmentFolder;
         if (Godot.FileAccess.FileExists($"{dir}/_regras.json")) EquipData = EquipRules.ParseSettings(Godot.FileAccess.GetFileAsString($"{dir}/_regras.json"));
         if (Godot.FileAccess.FileExists($"{dir}/_tecnicas_armas.json")) WeaponTechs = EquipRules.ParseTechniques(Godot.FileAccess.GetFileAsString($"{dir}/_tecnicas_armas.json"));
+        WearColours = (EquipData.Durability.WarnAt, EquipData.Durability.DangerAt); // T18b: the bag's bar
     }
+
+    /// <summary>T18b: the fractions at which the durability bar turns amber ("Gasta") and red ("Quase quebrando").</summary>
+    public static (float Warn, float Danger) WearColours { get; private set; } = (0.25f, 0.10f);
+
+    /// <summary>T18b: how many times the common push a strike that lands gives now (the weapon's, times the sweep's while it sweeps).</summary>
+    private float WeaponPush => _weaponPush * (Player.WideCut ? _widePush : 1);
+    private float _weaponPush = 1, _widePush = 1;
 
     /// <summary>The piece worn in <paramref name="slot"/> (the base robe for an empty body slot; null for a bare head).</summary>
     public ItemDef? WornIn(string slot)
@@ -61,8 +69,10 @@ public partial class PlainsGame
         string slot = d.Wear.Slot;
         if (d.Base) { if (Wearing[slot].Length == 0) return false; Wearing[slot] = ""; }      // back to the green tunic
         else if (Inventory.Count(id) <= 0) return false;
+        else if (Wearing[slot] == id && _preferUnit > 0 && _preferUnit != WornUnit(slot)?.Uid) WearingUnits[slot] = _preferUnit; // T18b: another unit of the same piece
         else Wearing[slot] = Wearing[slot] == id ? "" : id;
         ApplyWear();
+        _preferUnit = 0;
         var now = WornIn(slot);
         Hud.Toast(slot == "cabeca"
             ? (now == null ? "Tirou o chapéu." : $"Vestiu: {now.Name}.")
@@ -78,13 +88,14 @@ public partial class PlainsGame
     {
         foreach (var slot in EquipRules.Slots)
             if (Wearing[slot].Length > 0 && (Inventory.Count(Wearing[slot]) <= 0 || Catalog.Get(Wearing[slot]).Wear?.Slot != slot)) Wearing[slot] = ""; // lost or wrong: off
+        foreach (var slot in EquipRules.Slots) TakeWearUnit(slot); // T18b: which unit of it
         Player.Outfit = WornIn("corpo")?.Wear?.Art is { Length: > 0 } a ? a : SpiritOfMurin.Elements.RoupaArts.Default;
         Player.Hat = WornIn("cabeca")?.Wear?.Art;
         ApplyStats();
     }
 
     /// <summary>Damage held back by the worn pieces (fraction).</summary>
-    public float WornDefense => EquipRules.Defense(EquipRules.Slots.Select(WornIn), EquipData);
+    public float WornDefense => EquipRules.Defense(EquipRules.Slots.Select(s => WornUnit(s)?.Broken == true ? null : WornIn(s)), EquipData); // T18b: a broken piece holds nothing
 
     /// <summary>Extra Vigor fraction of the worn pieces.</summary>
     public float WornWeight => EquipRules.Weight(EquipRules.Slots.Select(WornIn));
@@ -95,10 +106,16 @@ public partial class PlainsGame
         var w = d?.Weapon;
         Player.Blade = EquipRules.Blade(w);
         Player.WeaponArt = w?.Art is { Length: > 0 } art ? art : null;
-        var wide = w == null ? null : WeaponTechs.Values.FirstOrDefault(t => t.Id == "meia_lua" && t.WeaponKind == w.Art && KnownWeaponTechs.Contains(t.Id));
+        // the techniques found for this weapon: a wide last cut (the sabre's Meia-Lua, T18b the spear's Varredura Baixa) and a
+        // doubled last cut (T18b: the daggers' Corte Cruzado)
+        var known = w == null ? new List<WeaponTechniqueDef>() : WeaponTechs.Values.Where(t => t.Playable && t.WeaponKind == w.Art && KnownWeaponTechs.Contains(t.Id)).ToList();
+        var wide = known.FirstOrDefault(t => t.ArcDegrees > 0);
         Player.WideCutDegrees = wide?.ArcDegrees ?? 0;
         Player.WideCutVigor = wide?.VigorExtra ?? 0;
         Player.WideCutTrail = wide?.Trail ?? 1;
+        _widePush = wide is { Push: > 0 } ? wide.Push : 1;
+        _weaponPush = w is { Push: > 0 } ? w.Push : 1;
+        if (known.FirstOrDefault(t => t.LastMult > 0) is { } cross && Player.Blade is { } b) Player.Blade = b with { ThirdMult = cross.LastMult };
     }
 
     // a swing of the weapon in hand hit something: practice toward its techniques
@@ -110,7 +127,8 @@ public partial class PlainsGame
         foreach (var t in EquipRules.Found(WeaponTechs, art, WeaponHits[art]).ToList())
         {
             if (!KnownWeaponTechs.Add(t.Id)) continue;
-            Book.Add(new BookEntry { Name = t.Name, Kind = "técnica da arma", Key = $"com {Catalog.Get(EquippedItem).Name}: o 3º corte do combo", Where = $"Descoberta por você na Planície Verdejante, de tanto usar o sabre. {t.Description}", State = "Plena" });
+            string weapon = Catalog.Get(EquippedItem).Name;
+            Book.Add(new BookEntry { Name = t.Name, Kind = "técnica da arma", Key = $"com {weapon}: {(t.Key.Length > 0 ? t.Key : "o último golpe do combo")}", Where = $"Descoberta por você na Planície Verdejante, de tanto usar {weapon}. {t.Description}", State = "Plena" });
             Hud.Toast($"Técnica descoberta: {t.Name}! {t.Description} (Livro de Técnicas)", important: true);
             ApplyWeapon(Catalog.Get(EquippedItem));
         }

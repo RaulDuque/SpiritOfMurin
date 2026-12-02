@@ -4,5 +4,6 @@
   "description": "A sua túnica marfim de debrum jade, com a faixa verde e a fivela dourada. Sempre com você.",
   "onde": "Você já a veste. Tirar outra roupa a devolve.",
   "base": true,
-  "wear": { "slot": "corpo", "art": "tunica_verde", "defense": 0, "weight": 0 }
+  "wear": { "slot": "corpo", "art": "tunica_verde", "defense": 0, "weight": 0 },
+  "durability": { "max": 120, "repair": { "item": "tira_amarracao", "count": 1, "restores": 30 } }
 }

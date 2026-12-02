@@ -40,7 +40,7 @@ public sealed class SavedFire
 public sealed class SaveData
 {
     /// <summary>Current format. Format 1 (Planície only, before the campaign) still loads, as a Planície journey.</summary>
-    public const int CurrentFormat = 2;
+    public const int CurrentFormat = 3; // T18b: the units of the pieces that wear
 
     /// <summary>Always "spiritofmurin".</summary>
     public string Game { get; set; } = "spiritofmurin";
@@ -198,6 +198,16 @@ public sealed class SaveData
     public string? InsidePlace { get; set; }
     /// <summary>Clues found in the Planície, oldest first (the map's "última pista").</summary>
     public List<SpiritOfMurin.Vale.Clue> Clues { get; set; } = new();
+    /// <summary>T18b: the units of the pieces that wear (null in a journey from before: every piece becomes full).</summary>
+    public List<SpiritOfMurin.Items.ItemUnit>? Units { get; set; }
+    /// <summary>T18b: the next unit number.</summary>
+    public int UnitSeq { get; set; }
+    /// <summary>T18b: the unit in the hand (0: none).</summary>
+    public int HandUnit { get; set; }
+    /// <summary>T18b: the unit worn in each slot.</summary>
+    public Dictionary<string, int>? WearingUnits { get; set; }
+    /// <summary>T18b: the last unit held or worn of each item (taken again when the piece goes back to the hand or the body).</summary>
+    public Dictionary<string, int>? LastUnits { get; set; }
 }
 
 /// <summary>T08h: a duck flock that migrated: the lake it is on now (<c>lago@cx,cy</c>; empty = gone from the region) and the journey time it goes home.</summary>
@@ -231,6 +241,7 @@ public static class SaveGame
             var d = JsonSerializer.Deserialize<SaveData>(KiMigration.Migrate(text), Json); // journeys from before Qi → Ki
             if (d is not { Game: "spiritofmurin" } || d.Spot.Length != 2 || d.Format is < 1 or > SaveData.CurrentFormat) return null;
             if (d.Format == 1) { d.Region = "planicie"; d.Phase = "planicie"; d.Format = SaveData.CurrentFormat; } // migration: the journey stays in the Planície
+            if (d.Format == 2) d.Format = SaveData.CurrentFormat; // T18b: no units yet; the Planície makes each piece full (PlainsGame.RestoreUnits)
             return d;
         }
         catch (JsonException) { return null; }

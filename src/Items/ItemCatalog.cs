@@ -58,6 +58,10 @@ public sealed class WeaponDef
     public int ThirdMult { get; set; } = 1;
     /// <summary>The weapon's own techniques (ids in <c>assets/data/equipamento/_tecnicas_armas.json</c>), discovered in play.</summary>
     public List<string> Techniques { get; set; } = new();
+    /// <summary>T18b: half angle (degrees) of the strike's arc; 0 = the common cut's (75). The spear's thrust is narrow.</summary>
+    public float Arc { get; set; }
+    /// <summary>T18b: how many times the common push a strike that lands gives (1 = the common one).</summary>
+    public float Push { get; set; } = 1;
 }
 
 /// <summary>
@@ -129,6 +133,10 @@ public sealed class ItemDef
     public float VenomWardSeconds { get; set; }
     /// <summary>T19: what using the item puts on the ground ("campfire": the Fogueira de Pedras' preview); empty for none.</summary>
     public string Place { get; set; } = "";
+    /// <summary>T18b: how much the piece takes and how it is repaired; null = it never wears (materials, food).</summary>
+    public DurabilityDef? Durability { get; set; }
+    /// <summary>T18b: true for the Pedra de Amolar: using it sharpens the blade or tool in hand.</summary>
+    public bool Sharpen { get; set; }
     /// <summary>True when using the item does something (it is then consumed; a placed thing only once it is confirmed).</summary>
     public bool Usable => RegenAmount > 0 || HealNow > 0 || VigorNow > 0 || Antidote || Torch || KiNow > 0 || KiRegenAmount > 0 || VenomWardSeconds > 0 || Place.Length > 0;
     /// <summary>T19: true for a preparation that restores Ki or fights the venom but gives no Vigor (the G pocket never eats it).</summary>

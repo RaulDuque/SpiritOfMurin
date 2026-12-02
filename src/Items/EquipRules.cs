@@ -26,6 +26,12 @@ public sealed class WeaponTechniqueDef
     public float VigorExtra { get; set; }
     /// <summary>Meia-Lua: the trail's length multiplier.</summary>
     public float Trail { get; set; } = 1;
+    /// <summary>T18b (Corte Cruzado): the last cut of the combo hits this many times its damage (0 = unchanged).</summary>
+    public int LastMult { get; set; }
+    /// <summary>T18b (Varredura Baixa): the wide cut pushes this many times the common push (0 = unchanged).</summary>
+    public float Push { get; set; }
+    /// <summary>T18b: the Livro's "how": when it works ("o 2º golpe do combo").</summary>
+    public string Key { get; set; } = "";
     /// <summary>True when the technique exists in the game now.</summary>
     public bool Playable => State == "jogavel";
 }
@@ -44,6 +50,8 @@ public sealed class EquipSettings
     public float DefenseCap { get; set; } = 0.4f;
     /// <summary>What the traveller's bundle holds (item ids).</summary>
     public List<string> Trouxa { get; set; } = new();
+    /// <summary>T18b: the rules of wear and repair.</summary>
+    public DurabilitySettings Durability { get; set; } = new();
 }
 
 /// <summary>
@@ -92,7 +100,7 @@ public static class EquipRules
 
     /// <summary>The body's numbers for a weapon (null when it has none).</summary>
     public static Characters.Player.BladeStats? Blade(WeaponDef? w) => w == null ? null : new(w.Reach, w.Damage, w.Chain, w.Startup, w.Active, w.Recovery, w.CancelAt, w.Lunge,
-        w.ThirdExtra, w.ThirdRecovery, w.ThirdCancel, w.ThirdLunge, System.Math.Max(1, w.ThirdMult), w.Kind == "curta");
+        w.ThirdExtra, w.ThirdRecovery, w.ThirdCancel, w.ThirdLunge, System.Math.Max(1, w.ThirdMult), w.Kind == "curta", w.Arc);
 
     /// <summary>One comparison line of the bag: what, now, after, and whether it gets better or worse.</summary>
     public readonly record struct Diff(string What, string Now, string After, bool Better, bool Worse);
@@ -116,6 +124,11 @@ public static class EquipRules
         Add("Cortes no combo", now?.Chain ?? 0, other.Chain, "0", true);
         Add("Dano do combo", ChainDamage(now) * damageMultiplier, ChainDamage(other) * damageMultiplier, "0.#", true);
         Add("Tempo de um corte (s)", now == null ? 0 : now.Startup + now.Active + now.Recovery, other.Startup + other.Active + other.Recovery, "0.00", false);
+        // T18b: the arc (the spear's thrust is narrow) and the opening after the blade (time stuck before a step)
+        float ArcOf(WeaponDef? w) => w == null ? 0 : (w.Arc > 0 ? w.Arc : 75) * 2;
+        if (now == null || System.Math.Abs(ArcOf(now) - ArcOf(other)) > 0.01f) Add("Arco do golpe (graus)", ArcOf(now), ArcOf(other), "0", true);
+        float Open(WeaponDef? w) => w == null ? 0 : System.Math.Max(0, w.CancelAt - (w.Startup + w.Active));
+        if (now == null || System.Math.Abs(Open(now) - Open(other)) > 0.001f) Add("Abertura depois do golpe (s)", Open(now), Open(other), "0.00", false);
         return l;
     }
 

@@ -3,5 +3,6 @@
   "name": "Gorro de Pele",
   "description": "Copa de pelo pardo de coelho e aba virada de pelo creme, costurada com agulha de osso. Esquenta e quase não pesa.",
   "onde": "Fabricar: 1 Pele Comum (ou 1 Pele de Raposa) + 1 Tira de Amarração + 1 Agulha de Osso, gasta (aba Fabricação).",
-  "wear": { "slot": "cabeca", "art": "gorro_pele", "defense": 0.03, "weight": 0.0 }
+  "wear": { "slot": "cabeca", "art": "gorro_pele", "defense": 0.03, "weight": 0.0 },
+  "durability": { "max": 60, "per_use": 0.5, "repair": { "item": "tira_amarracao", "count": 1, "restores": 20 } }
 }

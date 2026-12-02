@@ -408,7 +408,10 @@ public partial class PlainsGame : Node2D, IMapSource
         Player.Tech = Tech;
         Player.LockTarget = () => Focused as Node2D;
         (_saveStatus, _saved) = Preloaded != null ? (SaveStatus.Ok, Preloaded) : SaveGame.Read(SavePath);
+        Inventory.Changed += (id, _) => OnInventoryChanged(id); // T18b: the units follow the bag (before the rows are drawn)
         Inventory.Changed += (_, _) => { if (Started) RefreshRows(); };
+        Player.Hurt += _ => { if (Started) WearClothes(); }; // T18b: a hit that landed wears what is worn
+        Player.Parried += _ => { if (Started) WearParried(); }; // T18b: a parried strike wears the blade by half
         if (Start == StartMode.Awaken && AwakenFrom != null) Begin(null, AwakenFrom);
         else if (Start == StartMode.Continue && _saved != null) Begin(_saved);
         else if (Start == StartMode.New || (Start == StartMode.Continue && _saved == null)) Begin(null);
@@ -520,6 +523,7 @@ public partial class PlainsGame : Node2D, IMapSource
             Wallet.Set(d.Coins);
             LossApplied = d.LossApplied; TechniquesReturned = d.TechniquesReturned;
         }
+        RestoreUnits(d); // T18b: each piece's unit and wear (journeys from before: every piece full)
         RestoreRealm(d); // T13: the realm (journeys from before: the first realm, their level kept)
         RestorePockets(d); // T06b: which pockets the journey was told about
         PlaceLakes(d); // T09: where the lakes may go (an older journey keeps what it saw), before the grove looks for its place
@@ -1062,6 +1066,7 @@ public partial class PlainsGame : Node2D, IMapSource
     private void OnBlade(Vector2 origin, Vector2 dir, float reach, int damage, int swing)
     {
         _swingNoise = 0.6f; // T11: a strike is a noise (the bats)
+        if (HandBroken) damage = System.Math.Min(damage, DurRules.BrokenDamage); // T18b: a broken weapon
         if (swing != _lastSwing) { _lastSwing = swing; _hitThisSwing.Clear(); }
         CutGrass(origin, dir, reach, swing); // T09: the grass in the blade's arc
         foreach (var n in GetTree().Cached("creatures"))
@@ -1075,7 +1080,8 @@ public partial class PlainsGame : Node2D, IMapSource
             var r = Player.ResolveStrike(damage, melee: true); // Reforço, FOR, critical
             var res = h is IDirectionalHit dh ? dh.ReceiveHitFrom(r.Amount, origin) : h.ReceiveHit(r.Amount); // the boar's hide, the turtle's shell (T08b)
             if (res is HitResult.Damaged or HitResult.Killed) { Numbers.Dealt(h.GlobalPosition + new Vector2(0, -h.BodyRadius - 14), r); Sfx?.Play("hit"); }
-            if (res == HitResult.Damaged) Knockback(h, origin); // T08f: the cut pushes it back a little
+            if (res == HitResult.Damaged) Knockback(h, origin, WeaponPush); // T08f: the cut pushes it back a little (T18b: the weapon's and the sweep's push)
+            if (res != HitResult.None) WearHandOnce(swing, HandPerUse); // T18b: a contact (a guard or a shell too), once per swing
         }
         // the world's elements (pedido 14, Entrega 5): a tree, a rock, a bamboo clump within the blade's arc
         foreach (var n in GetTree().Cached("elements"))
@@ -1097,10 +1103,18 @@ public partial class PlainsGame : Node2D, IMapSource
     public WorkResult StrikeElement(WorldElement e)
     {
         var tool = ToolInHand;
+        if (tool != null && HandBroken && e.Def.Tools.Contains(tool.Kind))
+        {
+            // T18b: a broken tool refuses the work (nothing is spent, the element is untouched)
+            Sfx?.Play(e.Def.Family == "rocha" ? "stone" : "parry");
+            if (Time.GetTicksMsec() - _refusedAt > 1500) { _refusedAt = Time.GetTicksMsec(); Hud.Toast($"{UnitName(HandUnitNow!)} está quebrada: conserte na fogueira acesa ou com a Pedra de Amolar."); }
+            return WorkResult.WrongTool;
+        }
         float workBefore = e.Work;
         var res = e.Strike(tool?.Kind ?? "", tool?.Power ?? 1, Player.GlobalPosition);
         bool rock = e.Def.Family == "rocha";
         if (res is WorkResult.Worked or WorkResult.Depleted) TrainWork(e, e.Work - workBefore, res == WorkResult.Depleted);
+        if (res is WorkResult.Worked or WorkResult.Depleted && e.Work > workBefore) WearHandOnce(_lastSwing, HandPerUse); // T18b: only a strike with real work wears the tool
         switch (res)
         {
             case WorkResult.Worked:
@@ -1423,6 +1437,7 @@ public partial class PlainsGame : Node2D, IMapSource
     {
         string part = c.Parts[0], kind = c.Kind;
         if (!Blade && !ByHand(part)) { Hud.Toast("Sem lâmina não dá para aproveitar a caça."); return false; } // T08a/T08b: feathers, shell and herb come off by hand
+        if (part == "hide" && HandBroken) { Hud.Toast($"{UnitName(HandUnitNow!)} está quebrada: não esfola até ser consertada."); return false; } // T18b
         if (!World.State.MarkPartTaken(c.CreatureId, part)) { c.Parts.RemoveAt(0); return false; }
         c.Parts.RemoveAt(0);
         switch (part)
@@ -1437,6 +1452,7 @@ public partial class PlainsGame : Node2D, IMapSource
                 if (h.KiSpent > 0) Hud.Toast($"Um fio de Ki guia a lâmina (−{h.KiSpent:0} Ki): o material sai um grau acima.");
                 AddItem(h.Item);
                 Practice("esfolar", c.CreatureId, kind);
+                WearHand(HandPerUse); // T18b: each carcass skinned wears the blade
                 break;
             }
             case "meat":
@@ -1652,6 +1668,7 @@ public partial class PlainsGame : Node2D, IMapSource
             Explored = Explored.Select(c => new[] { c.X, c.Y }).ToList(), SeenAnimals = SeenAnimals.OrderBy(a => a).ToList(), Markers = MapMarkers.Select(m => new[] { m.X, m.Y }).ToList(), Clues = Clues.ToList(), Coins = Wallet.Coins,
         };
         SnapshotEquipment(save); // T18
+        SnapshotUnits(save); // T18b
         SnapshotCreek(save); // T08b: the venom left
         SnapshotBleed(save); // 2026-12-02: the bleeding left
         SnapshotRealm(save); // T13: the realm, the stone read, the understandings, the breakthroughs
@@ -1692,6 +1709,7 @@ public partial class PlainsGame : Node2D, IMapSource
     {
         var d = itemId.Length > 0 ? Catalog.Get(itemId) : null;
         EquippedItem = d == null || d.Equip.Length == 0 ? "" : itemId;
+        TakeHandUnit(EquippedItem); // T18b: which unit of it
         Player.Equipped = d?.Equip switch { "knife" => Player.Weapon.Knife, "axe" => Player.Weapon.Axe, "pickaxe" => Player.Weapon.Pickaxe, "shovel" => Player.Weapon.Shovel, "weapon" => Player.Weapon.Sword, _ => Player.Weapon.None };
         ApplyWeapon(d); // T18: the weapon's drawing, numbers and techniques
         Player.ToolReach = d?.Tool?.Reach ?? 0; Player.ToolDamage = d?.Tool?.Damage ?? 0;
@@ -1770,6 +1788,7 @@ public partial class PlainsGame : Node2D, IMapSource
                     : d.Usable ? (id.StartsWith("carne") || id.StartsWith("broto") || id.StartsWith("caldo") ? "Comer" : id.StartsWith("cha_") || id.StartsWith("infusao") ? "Beber" : "Usar") : "";
                 string detail = (d.Description + " " + Effect(d)).Trim() + (action.Length > 0 ? "" : id.StartsWith("carne") ? " Crua: asse na fogueira (Fabricação) para poder comer." : " Material: serve para fabricar.");
                 int slot = System.Array.IndexOf(slots, id);
+                if (Wears(id)) { rows.AddRange(UnitRows(d, slot >= 0 ? QuickKey(slot) : "")); continue; } // T18b: one slot per unit
                 rows.Add(new PlainsHud.Row(false, id, $"{d.Name} ×{count}{tag}", detail, d.Wear != null ? !(worn && d.Base) : !inHand, Icon: id, Count: count, Equipped: inHand, Action: action, Name: d.Name,
                     Lines: CompareLines(d).Concat(EquipCompareLines(d)).Concat(EffectNowLines(d)).ToList(), Slot: slot >= 0 ? QuickKey(slot) : ""));
             }
@@ -1806,6 +1825,7 @@ public partial class PlainsGame : Node2D, IMapSource
         if (Hud.Rows.Count == 0) return;
         var row = Hud.Rows[Hud.Selected];
         if (row.Id.StartsWith("fogueira:")) { FireAction(row.Id); return; } // T19: firewood, taking the fire down
+        if (row.Id.StartsWith("conserto:")) { if (int.TryParse(row.Id["conserto:".Length..], out int uid)) RepairAtFire(uid); return; } // T18b
         if (row.IsRecipe) Craft(row.Id);
         else UseItem(row.Id);
     }
@@ -1816,7 +1836,10 @@ public partial class PlainsGame : Node2D, IMapSource
         var r = Catalog.Recipes.FirstOrDefault(x => x.Id == recipeId);
         if (r == null || !RecipeKnown(r)) return false;
         if (!NearStation(r.Station)) { Hud.Toast("Isso se faz junto a uma fogueira acesa (a da clareira ou uma que você montou)."); return false; }
-        if (!Inventory.Craft(r))
+        if (r.Station != "fogueira") _craftGrade = Skills.Grade("fabricacao"); // T18b: a piece made now gets the grade's maximum
+        bool made = Inventory.Craft(r);
+        _craftGrade = -1;
+        if (!made)
         {
             var missing = r.Inputs.Where(kv => Inventory.Count(kv.Key) < kv.Value).Select(kv => Catalog.Get(kv.Key).Name);
             Hud.Toast("Falta: " + string.Join(", ", missing));
@@ -1851,13 +1874,23 @@ public partial class PlainsGame : Node2D, IMapSource
     /// <summary>Uses or equips an item by id. Returns true when something happened.</summary>
     public bool UseItem(string id)
     {
+        // T18b: a bag row of one unit ("picareta_pedra@7") equips or wears that unit
+        int at = id.IndexOf('@');
+        if (at > 0) { int.TryParse(id[(at + 1)..], out _preferUnit); id = id[..at]; }
+        else _preferUnit = 0;
         var d = Catalog.Get(id);
+        if (d.Sharpen) { _preferUnit = 0; bool sharp = Sharpen(); RefreshRows(); return sharp; } // T18b: the Pedra de Amolar
         if (d.Wear != null) { bool changed = ToggleWear(id); RefreshRows(); return changed; } // T18: robe and hat
         if (Inventory.Count(id) <= 0) return false;
         if (d.Equip.Length > 0)
         {
-            Equip(EquippedItem == id ? "" : id);
-            Hud.Toast(EquippedItem == id ? $"{d.Name} na mão." : "Mãos vazias.");
+            // T18b: the same unit again empties the hand; another unit of the item in hand changes to it; the shortcut (no
+            // unit asked) takes the hand's, else the most worn that still works, and refuses when they are all broken
+            bool sameUnit = EquippedItem == id && (_preferUnit == 0 || _preferUnit == HandUnit);
+            if (!sameUnit && _preferUnit == 0 && Wears(id) && DurabilityRules.PickForShortcut(Units.Of(id), EquippedItem == id ? HandUnit : 0, DurRules.QuickSlotPick) == null)
+            { Hud.Toast($"{d.Name}: {(Units.Of(id).Count > 1 ? "todas quebradas" : "quebrada")}. Conserte na fogueira acesa{(d.Wear == null ? " ou com a Pedra de Amolar" : "")}."); return false; }
+            Equip(sameUnit ? "" : id);
+            Hud.Toast(EquippedItem == id ? (HandUnitNow is { } hu ? $"{UnitName(hu)} na mão ({hu.Shown}/{hu.Max})." : $"{d.Name} na mão.") : "Mãos vazias.");
             RefreshRows();
             return true;
         }
@@ -1902,6 +1935,8 @@ public partial class PlainsGame : Node2D, IMapSource
     {
         if (Hud.Rows.Count == 0 || Hud.Rows[Hud.Selected].IsRecipe) return;
         string id = Hud.Rows[Hud.Selected].Id;
+        if (id.Contains('@')) id = id[..id.IndexOf('@')]; // T18b: the shortcut keeps the item; it picks the unit when used
+        if (id.StartsWith("conserto:") || id.StartsWith("fogueira:")) return;
         var p = Prefs.Load();
         string key = (slot + 1).ToString();
         bool off = p.QuickSlots.TryGetValue(key, out var was) && was == id;
@@ -1941,7 +1976,12 @@ public partial class PlainsGame : Node2D, IMapSource
         }
         var slots = QuickSlots();
         for (int i = 0; i < slots.Length; i++)
-            if (slots[i].Length > 0) list.Add(new QuickBar.Slot(QuickKey(i), slots[i], Inventory.Count(slots[i]), Catalog.Get(slots[i]).Name));
+            if (slots[i].Length > 0)
+            {
+                // T18b: the bar under a piece's icon is the unit the shortcut would take now
+                var pick = Wears(slots[i]) ? DurabilityRules.PickForShortcut(Units.Of(slots[i]), EquippedItem == slots[i] ? HandUnit : 0, DurRules.QuickSlotPick) ?? Units.Of(slots[i]).FirstOrDefault() : null;
+                list.Add(new QuickBar.Slot(QuickKey(i), slots[i], Inventory.Count(slots[i]), Catalog.Get(slots[i]).Name, pick?.Fraction ?? -1, pick?.Broken ?? false));
+            }
         Hud.Quick.Set(list);
     }
 

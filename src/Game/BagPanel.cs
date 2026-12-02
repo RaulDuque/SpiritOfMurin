@@ -225,5 +225,21 @@ public partial class BagPanel : Control
         }
         if (row.Equipped)
             for (int k = 0; k < 7; k++) DrawRect(new Rect2(r.Position.X, r.Position.Y + k, 7 - k, 1), Jade); // the corner: in the hand
+        if (row.Wear >= 0) DrawWearBar(this, new Rect2(r.Position.X + 3, r.End.Y - 4, r.Size.X - (row.Count > 1 ? 18 : 6), 2), row.Wear, row.Broken); // T18b
+    }
+
+    /// <summary>The durability bar (T18b): green, amber at "Gasta" (25%), red at "Quase quebrando" (10%), a red cross when broken.</summary>
+    public static void DrawWearBar(CanvasItem ci, Rect2 r, float fraction, bool broken)
+    {
+        var rules = Plains.PlainsGame.WearColours;
+        ci.DrawRect(r, new Color(0, 0, 0, 0.55f));
+        if (broken)
+        {
+            ci.DrawRect(new Rect2(r.Position, new Vector2(r.Size.X, r.Size.Y)), new Color("#7a2a22"));
+            for (int k = 0; k < 4; k++) { ci.DrawRect(new Rect2(r.End.X - 5 + k, r.Position.Y - 5 + k, 1, 1), new Color("#e0503a")); ci.DrawRect(new Rect2(r.End.X - 2 - k, r.Position.Y - 5 + k, 1, 1), new Color("#e0503a")); }
+            return;
+        }
+        Color c = fraction <= rules.Danger ? new Color("#e0503a") : fraction <= rules.Warn ? new Color("#e0a040") : new Color("#6fbf5a");
+        ci.DrawRect(new Rect2(r.Position, new Vector2(Mathf.Max(1, Mathf.Round(r.Size.X * Mathf.Clamp(fraction, 0, 1))), r.Size.Y)), c);
     }
 }
