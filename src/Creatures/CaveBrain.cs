@@ -83,7 +83,7 @@ public sealed class CaveBrain
         _cool = Mathf.Max(0, _cool - dt);
         Vector2 to = player - Position;
         float dist = to.Length();
-        if (S.Attack == "revoada") return Bat(dt, dist, noise, sneaking);
+        if (S.Attack == "revoada") return Bat(dt, dist, noise, sneaking, player);
         float sense = S.Perceive * (sneaking ? 0.5f : 1f);
         bool homeFar = player.DistanceTo(Home) > S.Leash;
         switch (State)
@@ -125,7 +125,7 @@ public sealed class CaveBrain
     }
 
     // the bats: hanging still; a noise (or the swordsman close without Shift) sends them flying round their roost for a while
-    private Step Bat(float dt, float dist, bool noise, bool sneaking)
+    private Step Bat(float dt, float dist, bool noise, bool sneaking, Vector2 player)
     {
         if (State is CaveState.Rest or CaveState.Return)
         {
@@ -138,12 +138,20 @@ public sealed class CaveBrain
             }
             else return new Step(Vector2.Zero, false);
         }
-        if (StateTime > _recoverFor) { Enter(CaveState.Return); return new Step(Vector2.Zero, false); }
+        // 2026-12-02: a provoked bat keeps fluttering round the swordsman while he stays inside its leash
+        bool chasing = Provoked && S.Damage > 0 && player.DistanceTo(Home) <= S.Leash;
+        if (chasing && StateTime > _recoverFor) _recoverFor = StateTime + 1.5f;
+        if (StateTime > _recoverFor) { Enter(CaveState.Return); Provoked = false; return new Step(Vector2.Zero, false); }
         float t = StateTime * 2.6f + _seed;
-        var target = Home + new Vector2(Mathf.Cos(t) * 46, Mathf.Sin(t * 1.7f) * 28);
+        Vector2 centre = chasing ? player : Home;
+        float rx = chasing ? 22 : 46, ry = chasing ? 14 : 28;
+        var target = centre + new Vector2(Mathf.Cos(t) * rx, Mathf.Sin(t * 1.7f) * ry);
         var v = target - Position;
         Facing = v.LengthSquared() > 0.01f ? v.Normalized() : Facing;
-        return new Step(v.LengthSquared() > 4 ? v.Normalized() * S.Speed : Vector2.Zero, false);
+        // the bite: a passing flier close enough, once per bite_cooldown (never every frame)
+        bool bite = false;
+        if (S.Damage > 0 && _cool <= 0 && dist < S.BodyRadius + S.BiteReach) { bite = true; _cool = Mathf.Max(0.2f, S.BiteCooldown); AttackDir = dist > 0.01f ? (player - Position) / dist : Facing; }
+        return new Step(v.LengthSquared() > 4 ? v.Normalized() * S.Speed : Vector2.Zero, bite);
     }
 
     private void StartRecover(float extra) { _recoverFor = S.RecoverSeconds + extra; Enter(CaveState.Recover); }
@@ -153,6 +161,15 @@ public sealed class CaveBrain
 
     /// <summary>The swordsman parried the attack: a longer opening.</summary>
     public void Parried() { if (State is CaveState.Attack or CaveState.Warn) StartRecover(S.ParriedExtra); }
+
+    /// <summary>Regains Vida (a bat's bite that hurt), never above the maximum. Returns what was regained.</summary>
+    public float Heal(float amount)
+    {
+        if (Health <= 0 || amount <= 0) return 0;
+        float before = Health;
+        Health = Mathf.Min(HealthMax, Health + amount);
+        return Health - before;
+    }
 
     /// <summary>A blow: health down; it wakes and turns to fight (bats fly off). Returns what happened.</summary>
     public HitResult TakeHit(float damage)

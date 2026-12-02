@@ -78,6 +78,14 @@ public sealed class CaveSpeciesDef
     public Dictionary<string, int> Drops { get; set; } = new();
     /// <summary>XP when it falls.</summary>
     public int Xp { get; set; } = 10;
+    /// <summary>"revoada" with damage &gt; 0 (2026-12-02, the bat): px beyond the body where a passing flier bites.</summary>
+    public float BiteReach { get; set; } = 8;
+    /// <summary>"revoada" with damage &gt; 0: seconds between two bites of the same flier (one contact never repeats every frame).</summary>
+    public float BiteCooldown { get; set; } = 1.4f;
+    /// <summary>Vida the biter regains on a bite that hurt (read before the contact; never above its maximum). 0 = none.</summary>
+    public float HealOnBite { get; set; }
+    /// <summary>When true, a bite that hurt from a biter already at full Vida makes the swordsman bleed.</summary>
+    public bool BleedWhenFull { get; set; }
 }
 
 /// <summary>T11: where the mouths go on the Planície.</summary>
@@ -184,6 +192,8 @@ public sealed class CaveSettings
     public TorchDef Torch { get; set; } = new();
     /// <summary>The sounds.</summary>
     public CaveSoundDef Sound { get; set; } = new();
+    /// <summary>The bleeding a bite can leave (2026-12-02, the bat).</summary>
+    public Combat.BleedSettings Bleed { get; set; } = new();
     /// <summary>Chamber radius (px): min and max; the mining chamber and the lair are made a bit larger.</summary>
     public float ChamberMin { get; set; } = 70;
     /// <summary>Largest chamber radius (px).</summary>

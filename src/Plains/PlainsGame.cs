@@ -546,6 +546,7 @@ public partial class PlainsGame : Node2D, IMapSource
             Ki = Mathf.Clamp(d.Ki, 0, Stats.MaxKi);
         }
         RestoreCreek(d); // T08b
+        RestoreBleed(d);
         SetupWeather(d); // T09: the weather clock comes back with the journey
         RestoreDucks(d); // T08h: the flocks away from their lake
         RestoreEquipment(d); // T18: what is worn, the practice and the weapon techniques (older journeys: the green tunic, bare head)
@@ -632,6 +633,7 @@ public partial class PlainsGame : Node2D, IMapSource
                 Player.GlobalPosition = Spot;
                 Player.Revive();
                 CureVenom(); // T08b: waking at the mat, the venom is gone
+                StopBleeding(); // ... and the bleeding stops
                 Player.InputLocked = Hud.AnyPanelOpen;
                 Hud.Toast("Você volta a si junto à esteira de meditação.");
             }
@@ -645,6 +647,7 @@ public partial class PlainsGame : Node2D, IMapSource
             if (_rising) { Player.Lying = Mathf.Max(0, Player.Lying - dt / 0.9f); if (Player.Lying <= 0) { _rising = false; Hud.Toast("Você se levanta. Mãos vazias."); } }
         }
         UpdateVenom(dt); // T08b
+        UpdateBleed(dt); // 2026-12-02: the bat's bleeding
         Hud.SetHealth(Player.Health, Player.MaxHealth, Player.PendingRegen + Player.RecoveryPreview); // herbs + the body's own recovery (pedido 2026-12-02)
         Hud.SetEnergy(Player.Vigor, Player.MaxVigor, Ki, Stats.MaxKi);
         Hud.SetCharge(Player.ChargeInvested, Player.ChargeCost);
@@ -1585,6 +1588,7 @@ public partial class PlainsGame : Node2D, IMapSource
         };
         SnapshotEquipment(save); // T18
         SnapshotCreek(save); // T08b: the venom left
+        SnapshotBleed(save); // 2026-12-02: the bleeding left
         SnapshotLakes(save); // T09: where the lakes may not go
         SnapshotWeather(save); // T09: the weather clock and the puddles
         SnapshotDucks(save); // T08h: the flocks away from their lake

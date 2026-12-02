@@ -293,7 +293,8 @@ public partial class PlainsGame
     private void HookCaveCreature(CaveCreature c)
     {
         c.Died += OnCaveCreatureDied;
-        c.HitPlayer += cc => { Sfx?.Play("hurt"); Hud.Toast(cc.Def.Attack == "bote" ? "O bote acertou! Quando ela erguer as patas, saia do alcance." : "A arrancada acertou! Quando ele firmar o corpo, saia da linha."); };
+        HookBite(c); // 2026-12-02: the bat's bite heals it or makes you bleed
+        c.HitPlayer += cc => { Sfx?.Play("hurt"); Hud.Toast(cc.Def.Attack == "bote" ? "O bote acertou! Quando ela erguer as patas, saia do alcance." : cc.Def.Attack == "revoada" ? "Uma mordida de morcego!" : "A arrancada acertou! Quando ele firmar o corpo, saia da linha."); };
         c.WasParried += cc => { Sfx?.Play("parry"); Hud.Toast($"Aparado! {cc.Def.Name} perde o equilíbrio: golpeie agora."); };
     }
 

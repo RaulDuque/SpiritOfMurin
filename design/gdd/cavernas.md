@@ -133,7 +133,7 @@ No fundo, uma passagem fechada deixa uma pista que dá vontade de voltar.
 | Aranha de Caverna | bote curto | ergue as patas dianteiras | recua para a parede |
 | Urso das Grutas | arrancada pesada | ergue-se nas patas de trás | cai de quatro, cabeça baixa, longa |
 | Lobo das Sombras | salto | agacha com o pelo eriçado | vira a cabeça, curta |
-| Morcego | revoada (sem dano) | — | — |
+| Morcego | revoada; mordida de 1 (2026-12-02) | — | — |
 
 - **Comportamento comum:** repouso → percebe (a `perceive` px; metade com Shift) → aviso de `warn_seconds` (a direção
   fica travada no início) → ataque de `attack_distance` → abertura de `recover_seconds`, com `parried_extra` a mais se
@@ -143,6 +143,16 @@ No fundo, uma passagem fechada deixa uma pista que dá vontade de voltar.
 - **Integração:** os bichos entram no foco (nome, nível, temperamento), no dano, no aparo de frente, na assistência
   (faixa de ameaça durante o aviso; anel verde-jade na abertura) e na barra de Vida.
 - **Morcegos:** revoam quando há barulho (correr sem Shift, golpear, minerar) ou com o personagem bem perto.
+- **Mordida do morcego (2026-12-02):** 5 de Vida máxima. Revoando, um morcego que passa encostado morde (1 de dano), no
+  máximo uma vez a cada `bite_cooldown` s. A Vida dele é lida **antes** do contato e só conta a mordida que causou dano
+  (aparo, esquiva e invulnerabilidade impedem tudo): ferido, recupera exatamente `heal_on_bite` (1), até 5; de 4/5 vai a
+  5/5 e só cura; já em 5/5, faz **sangrar**. Atingido, o morcego revoa em volta do personagem (não do poleiro) enquanto ele
+  estiver dentro da coleira. Dados: `caverna.json` → `species.morcego`.
+- **Sangramento:** só tira Vida, em pulsos (`bleed.tick_damage` a cada `tick_every` s, por `seconds`), nunca abaixo de
+  `health_floor`. `reapply` decide o que faz uma nova aplicação (renova, soma até `max_seconds`, ignora). No HUD, rótulo
+  "Sangrando N s" e barra vermelhos, e gotas sobre a Vida; o veneno continua verde-amarelado. Com `blocks_life_recovery`
+  a recuperação de Vida paga com Vigor espera enquanto sangra (o Ki segue igual). A Raiz Amarga continua curando só o
+  veneno; acordar na esteira estanca. O tempo restante vai no save (`bleed`).
 - **Ao cair:** os `drops` vão direto para a bolsa, uma vez, junto com o XP.
 
 ## 4. Fórmulas

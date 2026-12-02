@@ -101,6 +101,8 @@ public sealed class SaveData
     public int Coins { get; set; }
     /// <summary>T08b: seconds of the viper's venom left (journeys from before: 0).</summary>
     public float Poison { get; set; }
+    /// <summary>2026-12-02: seconds of the bat's bleeding left (journeys from before: 0).</summary>
+    public float Bleed { get; set; }
     /// <summary>Work done on the world's elements by place id (trees cut, rocks broken; pedido 14). Older journeys: empty.</summary>
     public Dictionary<string, float> Worked { get; set; } = new();
     /// <summary>The item in hand (its id), so two axes are told apart; empty in older journeys (then <see cref="Equipped"/> decides).</summary>

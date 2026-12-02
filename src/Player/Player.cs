@@ -573,6 +573,9 @@ public partial class Player : CharacterBody2D
     /// <summary>When true the Vigor-fueled Ki recovery is blocked (the venom, T08b).</summary>
     public bool KiRecoveryBlocked { get; set; }
 
+    /// <summary>When true the Vigor-fueled Vida recovery waits (the bat's bleeding, 2026-12-02; <c>bleed.blocks_life_recovery</c>).</summary>
+    public bool LifeRecoveryBlocked { get; set; }
+
     /// <summary>True while the Vida recovery is running (and paying Vigor) this frame.</summary>
     public bool RecoveringLife { get; private set; }
 
@@ -593,7 +596,7 @@ public partial class Player : CharacterBody2D
         if (r == null || !r.Enabled || MaxVigor <= 0 || Health <= 0) { _lifeRun = _kiRun = false; return; }
         if (_recoverWait > 0) { _recoverWait -= dt; return; }
         float lifeStop = Progression.RecoveryRules.StopFraction(r.LifeLow, r.StopAt);
-        _lifeRun = Progression.RecoveryRules.Runs(_lifeRun, Health, MaxHealth, r.LifeLow, r.StopAt);
+        _lifeRun = !LifeRecoveryBlocked && Progression.RecoveryRules.Runs(_lifeRun, Health, MaxHealth, r.LifeLow, r.StopAt);
         if (_lifeRun)
         {
             var st = Progression.RecoveryRules.Advance(Health, MaxHealth, lifeStop, r.LifePerSecond, r.VigorPerLife, Vigor, dt);

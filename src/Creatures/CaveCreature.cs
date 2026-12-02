@@ -29,6 +29,10 @@ public partial class CaveCreature : CharacterBody2D, IHittable, IGuarded
     public CaveLightDef Light { get; set; } = new();
     /// <summary>Raised when its attack reaches the swordsman (not parried).</summary>
     public event Action<CaveCreature>? HitPlayer;
+    /// <summary>Raised when a bite that hurt healed this creature (the bat, 2026-12-02): the Vida regained.</summary>
+    public event Action<CaveCreature, float>? Healed;
+    /// <summary>Raised when a bite that hurt came from this creature at full Vida and should make the swordsman bleed.</summary>
+    public event Action<CaveCreature>? Bled;
     /// <summary>Raised when its attack was parried.</summary>
     public event Action<CaveCreature>? WasParried;
 
@@ -103,7 +107,18 @@ public partial class CaveCreature : CharacterBody2D, IHittable, IGuarded
         if (step.HitPlayer)
         {
             if (Target.TryParry(GlobalPosition)) { Brain.Parried(); WasParried?.Invoke(this); }
-            else if (Def.Damage > 0 && Target.TakeDamage(Def.Damage, GlobalPosition - Brain.AttackDir * 10)) HitPlayer?.Invoke(this);
+            else
+            {
+                // 2026-12-02 (the bat): the Vida is read before the contact; only a bite that really hurt counts
+                float before = Brain.Health;
+                bool full = before >= Brain.HealthMax - 0.001f;
+                if (Def.Damage > 0 && Target.TakeDamage(Def.Damage, GlobalPosition - Brain.AttackDir * 10))
+                {
+                    HitPlayer?.Invoke(this);
+                    if (Def.HealOnBite > 0 && !full) { float got = Brain.Heal(Def.HealOnBite); if (got > 0) { _flash = 0.15f; Healed?.Invoke(this, got); } }
+                    else if (Def.BleedWhenFull && full) Bled?.Invoke(this);
+                }
+            }
         }
         if (_glow != null) _glow.Energy = Brain.State switch { CaveState.Warn => Light.WarnGlowEnergy * (0.4f + 0.6f * Brain.WarnProgress), CaveState.Attack => Light.WarnGlowEnergy, _ => 0 };
         this.RedrawIfOnScreen();
