@@ -4,6 +4,7 @@ using Godot;
 using SpiritOfMurin.Caves;
 using SpiritOfMurin.Characters;
 using SpiritOfMurin.Creatures;
+using SpiritOfMurin.Dungeons;
 using SpiritOfMurin.Elements;
 using SpiritOfMurin.Game;
 using SpiritOfMurin.Save;
@@ -132,6 +133,8 @@ public partial class PlainsGame
         cave.PlaceId = m.Id; cave.CaveName = def.Name; cave.Seal = def.Seal; cave.Layout = layout; cave.Settings = CaveData; cave.State = state;
         cave.Elements = Elements; cave.Seed = SeedInUse; cave.Target = Player; cave.Noise = () => CaveNoise;
         cave.DripLanded = OnDrip;
+        PrepareSeal(cave, def, state); // T12: the slab that answers to the groove, and the whole mark on the lair's wall
+        _caveMouth = m;
         cave.Position = new Vector2(CaveData.InteriorAt.Length > 0 ? CaveData.InteriorAt[0] : 0, CaveData.InteriorAt.Length > 1 ? CaveData.InteriorAt[1] : 300000);
         cave.Name = "Caverna";
         GetNode<Node2D>("World").AddChild(cave);
@@ -255,6 +258,7 @@ public partial class PlainsGame
         var ch = lay.Chambers[idx];
         var st = Below.StateOf(cave.PlaceId);
         if (!PlaceState.Mark(st.Seen, ch.Id)) return;
+        if (cave is DungeonWorld) { if (DungeonData.RoomWords.TryGetValue(ch.Id, out var w)) Hud.Toast(w); return; } // T12: each room its word
         string? say = ch.Role switch
         {
             ChamberRole.Bifurcacao => ForkWords(lay, idx),
@@ -347,13 +351,15 @@ public partial class PlainsGame
     {
         var cave = Cave!;
         int idx = cave.ChamberAt(Player.GlobalPosition);
-        string where = idx >= 0 ? cave.Layout.Chambers[idx].RoleName : "num túnel";
+        string where = idx >= 0 ? cave.Layout.Chambers[idx].RoleName : cave is DungeonWorld ? "num corredor" : "num túnel";
+        if (cave is DungeonWorld) return $"{cave.CaveName}: {where}. A subida para a gruta fica na antessala.";
         return $"{cave.CaveName}: {where}. A saída é onde entra a luz de fora.";
     }
 
     // the cave's map: the chambers found, the tunnels between them, the ways not yet taken ("?"), the exit, the seal once seen
     private void DrawCaveMap(MapView v)
     {
+        if (Cave is DungeonWorld dw) { DrawDungeonMap(v, dw); return; } // T12
         var cave = Cave!;
         var L = cave.Layout;
         var st = Below.StateOf(cave.PlaceId);
@@ -384,6 +390,8 @@ public partial class PlainsGame
         v.WorldIcon(o + L.Exit, MapIcon.Cave);
         v.WorldLabel(o + L.Exit + new Vector2(0, 30), "saída", MapView.Ink);
         if (st.Seen.Contains("selo")) v.WorldIcon(o + L.Seal, MapIcon.Clue);
+        if (st.Opened.Contains("passagem_funda")) v.WorldLabel(o + L.Seal + new Vector2(0, -26), "descida", MapView.Ink); // T12: the slab open
+        if (st.Seen.Contains("marca") && cave.WallMarkAt() is { } mk) v.WorldIcon(o + mk, MapIcon.Clue); // T12: the whole mark
         foreach (var vn in L.Veins)
         {
             if (!Seen(vn.Chamber)) continue;
@@ -411,7 +419,7 @@ public partial class PlainsGame
         var tile = new Vector2I(TestArea.Position.X + 34, TestArea.Position.Y + 3);
         var m = new CaveMouth { Id = first.Id, Name = first.Name, Tile = tile, Size = first.Size, Seal = first.Seal, First = true };
         World.Objects.AddChild(new CaveMouthNode { Mouth = m, Position = m.Threshold(Gen.Settings.TileSize), Name = "Mapa_caverna" });
-        Title("T11 — CAVERNA: E na boca entra na Gruta do Eco (a mesma da campanha) · sair: E na luz da entrada · dados: caverna.json, lugares.json · desenho: src/Elements/Rocks/BocaCavernaArt.cs, src/Elements/Fauna/*Art.cs",
+        Title("T11/T12 — CAVERNA e MASMORRA: E na boca entra na Gruta do Eco (a mesma da campanha); no fundo, a laje leva à Masmorra do Eco (a mesma memória) · sair: E na luz da entrada · dados: caverna.json, masmorra.json, lugares.json · desenho: src/Elements/Rocks/BocaCavernaArt.cs, src/Elements/Masmorra/*Art.cs",
             m.Threshold(Gen.Settings.TileSize) + new Vector2(-360, -110));
     }
 }

@@ -41,7 +41,7 @@ public partial class PlainsGame : Node2D, IMapSource
     /// <inheritdoc />
     public Vector2 MapFacing => Player.Facing;
     /// <inheritdoc />
-    public string MapTitle => InCave ? $"{Cave!.CaveName} · câmaras descobertas" : $"Planície Verdejante · semente {SeedInUse}";
+    public string MapTitle => InCave ? $"{Cave!.CaveName} · {(Cave is SpiritOfMurin.Dungeons.DungeonWorld ? "salas descobertas" : "câmaras descobertas")}" : $"Planície Verdejante · semente {SeedInUse}";
     /// <inheritdoc />
     public string MapLegend => "Chão: relva · areia: margem · azul: água e vau · marrom: lamaçal · verde-escuro: arbustos";
     /// <inheritdoc />
@@ -455,6 +455,7 @@ public partial class PlainsGame : Node2D, IMapSource
             ulong now = Time.GetTicksMsec();
             if (now - _parryToastAt > 2500 || _parryToastAt == 0) { _parryToastAt = now; Hud.Toast("Aparado! A lâmina segura o golpe."); }
         };
+        Player.Leapt += OnLeapt; // T12: the first light leap names the technique
         Player.Fainted += () => { _faintTimer = 2.2f; Player.InputLocked = true; Hud.Overlay("Você desmaiou…", 1.4f); };
         Spot = Gen.StartPixel;
         Ki = Stats.MaxKi;
@@ -619,7 +620,8 @@ public partial class PlainsGame : Node2D, IMapSource
         }
         UpdateFocus();
         UpdatePrompt();
-        Hud.SetKiKeyHint(KiKeyAction == "esfolar" ? "[ki] esfolar com Ki" : $"[ki] disparo de Ki{(Tech.State("ki_wave") == TechniqueState.Sealed ? " (selado)" : "")}");
+        UpdateDungeon(); // T12: the leap's knowledge
+        Hud.SetKiKeyHint(KiKeyAction == "laje" ? "[ki] dar Ki à laje" : KiKeyAction == "esfolar" ? "[ki] esfolar com Ki" : $"[ki] disparo de Ki{(Tech.State("ki_wave") == TechniqueState.Sealed ? " (selado)" : "")}");
     }
 
     /// <inheritdoc />
@@ -702,12 +704,13 @@ public partial class PlainsGame : Node2D, IMapSource
     }
 
     /// <summary>What K will do here: "esfolar" next to a carcass (skin with Ki), otherwise "disparo" (the ki shot).</summary>
-    public string KiKeyAction => NearestInteractable() is Carcass ? "esfolar" : "disparo";
+    public string KiKeyAction => SlabNear() != null ? "laje" : NearestInteractable() is Carcass ? "esfolar" : "disparo";
 
     /// <summary>K: skins with Ki next to a carcass, otherwise asks for the ki shot. One press, one action.</summary>
     public void KiKey()
     {
         if (KiKeyAction == "esfolar") TryInteract(true);
+        else if (KiKeyAction == "laje" && SlabNear() is { } s) GuideKi(s); // T12: the Ki given to the slab
         else Player.BeginKi();
     }
 
@@ -988,6 +991,7 @@ public partial class PlainsGame : Node2D, IMapSource
             _hitThisSwing.Add(e.PlaceId);
             StrikeElement(e);
         }
+        if (InCave) CarveSeal(origin, dir, reach); // T12: the blade carves the slab's broken groove
         TryDig(dir, swing); // T10: the shovel opens the ground at a point within its reach (when nothing else took the strike)
         if (_hitThisSwing.Count > 0 && _practicedSwing != swing) { _practicedSwing = swing; PracticeWeapon(); } // T18: the sabre's techniques come with use
     }
@@ -1065,6 +1069,7 @@ public partial class PlainsGame : Node2D, IMapSource
         if (h is Deer dr) return $"{dr.DisplayName} · Nv {h.Level} · {dr.Temper}";
         if (h is Wolf wl) return $"{wl.DisplayName} · Nv {h.Level} · {wl.Temper}"; // T08f
         if (h is CaveCreature cc) return $"{cc.DisplayName} · Nv {h.Level} · {cc.Def.Temper}"; // T11
+        if (h is SpiritOfMurin.Dungeons.Sentinel sn) return $"{sn.Def.Name} · Nv {h.Level} · {sn.Def.Temper}"; // T12
         if (h is Hawk hk) return $"{hk.DisplayName} · Nv {h.Level} · {c.Temper}"; // T08g // T08e: the doe, the fawn, the stag, the Cervo de Cristal
         return $"{(h is Fox { Rare: true } ? "Raposa Prateada" : c.Name)} · Nv {h.Level} · {c.Temper}";
     }
@@ -1085,6 +1090,13 @@ public partial class PlainsGame : Node2D, IMapSource
         var found = new List<(Node2D N, float Score)>();
         foreach (var n in ActiveObjects.GetChildren())
         {
+            if (n is SpiritOfMurin.Dungeons.IPlaceUse pu) // T12: a chest, the shortcut's door, a trap to disarm, the glint, the mark on the wall
+            {
+                var pn = (Node2D)n;
+                float pd = pn.GlobalPosition.DistanceTo(Player.GlobalPosition);
+                if (!pn.IsQueuedForDeletion() && (pu.Usable || n is SpiritOfMurin.Dungeons.ShortcutDoor) && pd <= InteractRadius + pu.UseReach) found.Add((pn, pd));
+                continue;
+            }
             if (n is CaveMouthNode or CaveExit or CaveSeal or CaveReward) // T11: a mouth, the exit, the seal, the dead end's reward
             {
                 var cn = (Node2D)n;
@@ -1138,6 +1150,9 @@ public partial class PlainsGame : Node2D, IMapSource
         TrackPrint => "pegada",
         Campfire => "fogueira",
         MeditationMat => "esteira",
+        SpiritOfMurin.Dungeons.DungeonStairs => "subida", // T12
+        SpiritOfMurin.Dungeons.IPlaceUse pu => pu.UseName, // T12
+        CaveSeal { Guided: true, Opened: true } => "descida",
         CaveMouthNode cm => $"entrada da {cm.Mouth.Name}", CaveExit => "saída", CaveSeal => "passagem fechada", CaveReward => "algo brilhando", // T11
         _ => n.Name,
     };
@@ -1201,6 +1216,10 @@ public partial class PlainsGame : Node2D, IMapSource
             Campfire => Bindings.F("[use] · assar carne"),
             MeditationMat => Bindings.F("[use] · meditar (grava a jornada)"),
             CaveMouthNode cm => Bindings.F($"[use] · entrar na {cm.Mouth.Name}"), // T11
+            SpiritOfMurin.Dungeons.DungeonStairs => Bindings.F("[use] · subir para a Gruta do Eco"), // T12
+            SpiritOfMurin.Dungeons.IPlaceUse pu => pu.UseHint(Player.GlobalPosition), // T12
+            CaveSeal { Guided: true, Opened: true } => Bindings.F("[use] · descer"),
+            CaveSeal { Guided: true } => Bindings.F("[use] · examinar a laje · [ki] dar Ki à laje"),
             CaveExit => Bindings.F("[use] · sair para a Planície"),
             CaveSeal => Bindings.F("[use] · examinar a passagem fechada"),
             CaveReward => Bindings.F("[use] · pegar"),
@@ -1239,8 +1258,10 @@ public partial class PlainsGame : Node2D, IMapSource
         switch (withKi ? NearestInteractable() : ChosenTarget())
         {
             case CaveMouthNode cm when !withKi: return EnterCave(cm.Mouth); // T11
-            case CaveExit when !withKi: LeaveCave(); return true;
+            case CaveExit when !withKi: if (Cave is SpiritOfMurin.Dungeons.DungeonWorld) LeaveDungeon(); else LeaveCave(); return true; // T12: the stairway goes back up to the cave
+            case CaveSeal { Guided: true } gs when !withKi: return UseGuidedSeal(gs); // T12
             case CaveSeal cs when !withKi: return ExamineSeal(cs);
+            case SpiritOfMurin.Dungeons.IPlaceUse pu when !withKi: return UsePlace(pu); // T12
             case CaveReward cr when !withKi: return TakeCaveReward(cr);
             case Pickup p: return withKi ? false : TakePickup(p);
             case Carcass c: return TakePart(c, withKi);

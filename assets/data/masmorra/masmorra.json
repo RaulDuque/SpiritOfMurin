@@ -1,0 +1,98 @@
+{
+  "_doc": {
+    "about": "T12 — a Masmorra do Eco (e as próximas masmorras de tesouro): a planta gerada pela semente e pelo id do lugar, as armadilhas, a sentinela, o baú e o selo da laje da Gruta do Eco. Lido por src/Dungeons/DungeonSettings.cs. Distâncias em px (um ladrilho tem 32 px), tempos em segundos. Regras: design/gdd/masmorras.md.",
+    "rooms_min / rooms_max": "quantas salas a planta tem (6 = as seis de sempre; 7 = mais uma passagem entre a galeria e a sentinela). Sorteado pela semente e pelo id do lugar",
+    "jitter": "quanto cada sala pode se deslocar do lugar padrão (px), para cada semente dar uma planta um pouco diferente",
+    "size_jitter": "quanto o tamanho de cada sala varia (fração: 0.1 = até 10% maior ou menor)",
+    "corridor_half": "meia largura dos corredores (px)",
+    "rooms.<papel>": "o tamanho padrão de cada sala [largura, altura] e o deslocamento do centro [x, y] em relação à antessala (x é espelhado pela semente). Papéis: antessala, placas, galeria, desvio, sentinela, tesouro, passagem",
+    "plates_min / plates_max": "quantas placas de pressão o corredor das placas tem",
+    "gallery_strips_min / gallery_strips_max": "quantas faixas de lâmina ou dardo atravessam a galeria",
+    "gallery_dart_chance": "a chance de cada faixa da galeria ser de dardos em vez de lâmina",
+    "traps.<id>": "cada tipo de armadilha. kind: placa (afunda sob o pé), lamina (corre no trilho da parede) ou dardo (sai da abertura da parede). mode: ciclo (repete sozinha), pisar (dispara quando alguém pisa e se rearma depois da pausa) ou uma_vez (dispara uma vez e fica gasta para sempre). disarmable: true deixa desarmar com [use] durante a pausa (fica desarmada para sempre). warn: o aviso (o sinal antes do dano); active: o tempo que machuca; pause: a pausa segura depois; reach: o alcance (placa: raio da área atingida; lâmina e dardo: comprimento da faixa); width: a largura da faixa (lâmina e dardo); trigger: o raio da placa sob o pé; damage: o dano de um disparo (um disparo conta um contato só, mesmo parado em cima)",
+    "sentinel": "a Estátua da Mestra na câmara da sentinela. wake: o despertar (poeira e olhos); perceive: a que distância ela desperta; reach / arc_degrees: o corte em arco (alcance e abertura total em graus); warn: o aviso (poeira caindo dos ombros, olhos acesos, a lâmina erguida); track_fraction: até que fração do aviso ela segue você (depois a direção trava); active: o corte; recover / parried_extra: a abertura (pedra trincada) e quanto a mais se aparada; cooldown: espera até o próximo aviso; speed: passo lento; leash: não sai da câmara (raio a partir do centro); health / damage / body_radius / level; drops: o que dá ao cair (id → quantidade); xp",
+    "treasure": "o baú da sala do tesouro (uma vez só, tudo junto): coins (Moedas, pela carteira), items (id → quantidade; ids publicados de plains_items.json) e fragment (a técnica que o fragmento revela)",
+    "detour_cache": "o brilho no desvio opcional: coins e items, uma vez",
+    "seal": "a laje da passagem funda da Gruta do Eco. carve_strikes: quantos cortes riscam a falha do sulco; ki_cost: o Ki que a laje toma a cada tentativa; side_margin: de que lado do centro da laje (px) conta como 'junto à concavidade'; inscription: o enigma gravado na laje (aparece ao examinar)",
+    "light": "a luz própria da masmorra: braziers (os braseiros de cada sala), brazier_radius, brazier_energy",
+    "room_words": "a frase que cada sala diz na primeira vez (o mapa e o reconhecimento)"
+  },
+  "rooms_min": 6,
+  "rooms_max": 7,
+  "jitter": 18,
+  "size_jitter": 0.1,
+  "corridor_half": 22,
+  "rooms": {
+    "antessala": { "size": [220, 170], "at": [0, 0] },
+    "placas": { "size": [270, 120], "at": [-320, 0] },
+    "desvio": { "size": [190, 150], "at": [-350, 230] },
+    "galeria": { "size": [150, 290], "at": [-320, -270] },
+    "passagem": { "size": [140, 140], "at": [-320, -480] },
+    "sentinela": { "size": [270, 230], "at": [0, -470] },
+    "tesouro": { "size": [190, 160], "at": [320, -210] }
+  },
+  "plates_min": 4,
+  "plates_max": 6,
+  "gallery_strips_min": 2,
+  "gallery_strips_max": 3,
+  "gallery_dart_chance": 0.4,
+  "traps": {
+    "dardo_antessala": { "kind": "dardo", "mode": "ciclo", "disarmable": true, "warn": 1.0, "active": 0.5, "pause": 2.0, "reach": 0, "width": 18, "trigger": 0, "damage": 2 },
+    "placa": { "kind": "placa", "mode": "pisar", "disarmable": false, "warn": 0.75, "active": 0.35, "pause": 1.2, "reach": 26, "width": 0, "trigger": 12, "damage": 2 },
+    "lamina": { "kind": "lamina", "mode": "ciclo", "disarmable": false, "warn": 0.8, "active": 0.4, "pause": 1.5, "reach": 0, "width": 16, "trigger": 0, "damage": 3 },
+    "dardo_galeria": { "kind": "dardo", "mode": "ciclo", "disarmable": false, "warn": 0.9, "active": 0.5, "pause": 1.4, "reach": 0, "width": 16, "trigger": 0, "damage": 2 },
+    "dardo_desvio": { "kind": "dardo", "mode": "ciclo", "disarmable": true, "warn": 0.8, "active": 0.6, "pause": 1.3, "reach": 0, "width": 18, "trigger": 0, "damage": 2 },
+    "placa_desvio": { "kind": "placa", "mode": "uma_vez", "disarmable": false, "warn": 0.9, "active": 0.4, "pause": 1.0, "reach": 34, "width": 0, "trigger": 14, "damage": 4 }
+  },
+  "sentinel": {
+    "name": "Estátua da Mestra",
+    "temper": "Guardiã",
+    "level": 6,
+    "health": 18,
+    "damage": 4,
+    "body_radius": 12,
+    "perceive": 120,
+    "wake": 1.4,
+    "speed": 26,
+    "reach": 58,
+    "arc_degrees": 150,
+    "warn": 1.0,
+    "track_fraction": 0.6,
+    "active": 0.22,
+    "recover": 1.5,
+    "parried_extra": 0.9,
+    "cooldown": 0.9,
+    "leash": 120,
+    "drops": { "pedra_bruta": 3, "quartzo": 1 },
+    "xp": 60
+  },
+  "treasure": {
+    "coins": 60,
+    "items": { "pepita_ouro": 2, "minerio_cobre": 3, "cristal_opaco": 2 },
+    "fragment": "salto_leve"
+  },
+  "detour_cache": {
+    "coins": 8,
+    "items": { "quartzo": 1 }
+  },
+  "seal": {
+    "carve_strikes": 2,
+    "ki_cost": 10,
+    "side_margin": 4,
+    "inscription": "Na laje, sob a marca, letras gastas: “O rio partido não chega ao mar. Feche a margem com o fio; depois deixe correr da nascente.”"
+  },
+  "light": {
+    "braziers": true,
+    "brazier_radius": 150,
+    "brazier_energy": 0.55
+  },
+  "room_words": {
+    "antessala": "Uma antessala de pedra lavrada. Na parede, uma fresta escura. Daqui, longe dela, dá para ver o que ela faz.",
+    "placas": "Lajes soltas no piso do corredor, cada uma um dedo mais alta que as outras.",
+    "galeria": "Uma galeria comprida. Trilhos riscam as paredes de um lado ao outro.",
+    "desvio": "Um desvio estreito. Lá no fundo, algo brilha entre o entulho, e há um veio grande na parede.",
+    "sentinela": "Uma câmara redonda. No centro, em guarda, uma estátua com o coque e a postura da Mestra.",
+    "tesouro": "A sala do tesouro. Um baú sobre um degrau, e uma porta de pedra com a tranca deste lado.",
+    "passagem": "Uma passagem baixa. O eco dos seus passos volta duas vezes."
+  }
+}

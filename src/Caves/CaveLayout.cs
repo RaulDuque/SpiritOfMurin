@@ -24,6 +24,18 @@ public enum ChamberRole
     Funda,
     /// <summary>A side chamber (medium and large caves): more creatures, veins, pools.</summary>
     Lateral,
+    /// <summary>T12 dungeon: the anteroom (the way back up; the first trap seen from a safe spot).</summary>
+    Antessala,
+    /// <summary>T12 dungeon: the corridor of pressure plates.</summary>
+    Placas,
+    /// <summary>T12 dungeon: the gallery of blades or darts.</summary>
+    Galeria,
+    /// <summary>T12 dungeon: the optional detour (a large vein, a glint of treasure, a trap).</summary>
+    Desvio,
+    /// <summary>T12 dungeon: the sentinel's chamber.</summary>
+    Sentinela,
+    /// <summary>T12 dungeon: the treasure room (the shortcut back opens from here).</summary>
+    Tesouro,
 }
 
 /// <summary>T11: one chamber of a cave (local px; the entrance's centre is the origin).</summary>
@@ -45,15 +57,29 @@ public sealed class Chamber
     public float PoolRadius { get; set; }
     /// <summary>The wobble of its outline (seeded phases).</summary>
     public float P1, P2;
+    /// <summary>T12: half the size of a built (rectangular) room; zero for a natural chamber (round, wobbly).</summary>
+    public Vector2 Half { get; init; }
+    /// <summary>T12: true for a built room (rectangular).</summary>
+    public bool Built => Half != Vector2.Zero;
 
     /// <summary>The outline's radius in a direction.</summary>
     public float EdgeAt(float angle) => Radius * (1 + 0.12f * Mathf.Sin(3 * angle + P1) + 0.07f * Mathf.Sin(5 * angle + P2));
+
+    /// <summary>True when a local point is inside the chamber (its wobbly outline, or its rectangle when built).</summary>
+    public bool Holds(Vector2 p)
+    {
+        var v = p - Center;
+        if (Built) return Mathf.Abs(v.X) <= Half.X && Mathf.Abs(v.Y) <= Half.Y;
+        return v.Length() <= EdgeAt(v.Angle());
+    }
 
     /// <summary>The role in words (the toast and the map).</summary>
     public string RoleName => Role switch
     {
         ChamberRole.Entrada => "entrada", ChamberRole.Bifurcacao => "bifurcação", ChamberRole.Mineracao => "câmara do veio", ChamberRole.Beco => "beco",
-        ChamberRole.Toca => "toca", ChamberRole.Funda => "passagem funda", ChamberRole.Lateral => "câmara lateral", _ => "passagem",
+        ChamberRole.Toca => "toca", ChamberRole.Funda => "passagem funda", ChamberRole.Lateral => "câmara lateral",
+        ChamberRole.Antessala => "antessala", ChamberRole.Placas => "corredor das placas", ChamberRole.Galeria => "galeria", ChamberRole.Desvio => "desvio",
+        ChamberRole.Sentinela => "câmara da sentinela", ChamberRole.Tesouro => "sala do tesouro", _ => "passagem",
     };
 }
 
@@ -122,9 +148,8 @@ public sealed class CaveLayout
         for (int i = 0; i < Chambers.Count; i++)
         {
             var c = Chambers[i];
-            var v = p - c.Center;
-            float d = v.Length();
-            if (d <= c.EdgeAt(v.Angle()) && d < bestD) { bestD = d; best = i; }
+            float d = (p - c.Center).Length();
+            if (c.Holds(p) && d < bestD) { bestD = d; best = i; }
         }
         return best;
     }
@@ -332,6 +357,9 @@ public sealed class CaveLayout
                 }
         }
     }
+
+    /// <summary>T12: sets the floor grid built elsewhere (the dungeon's plan uses the same grid as a cave).</summary>
+    public void SetGrid(Vector2 origin, int w, int h, byte[] grid) { GridOrigin = origin; W = w; H = h; Grid = grid; }
 
     /// <summary>A fixed hash of the seed and the cave's id (the cave's own random numbers).</summary>
     public static uint Hash(int seed, string id)

@@ -229,6 +229,8 @@ public static class ItemIcons
                 O(-3, -4, 6, 8); R(-2, -4, 4, 2, "#e8a13a"); R(-3, -2, 6, 4, "#d4862a"); R(-2, 2, 4, 2, "#a8641a"); R(-1, -3, 1, 2, "#ffe08a"); break;
             case "pedra_bruta": // a rough grey chunk
                 O(-5, -4, 10, 8); R(-5, -2, 10, 6, "#8a877a"); R(-3, -4, 6, 2, "#a3a091"); R(-5, 2, 10, 2, "#5d5b51"); R(2, -1, 2, 1, "#3b3a34"); break;
+            case "pepita_ouro": // T12: a gold nugget from a dungeon's chest
+                O(-4, -3, 8, 7); R(-4, -2, 8, 5, "#c9a03a"); R(-3, -3, 5, 2, "#e8c25a"); R(1, 0, 3, 3, "#9a7426"); R(-2, -2, 1, 1, "#fff3c4"); break;
             case "quartzo": // a pale crystal
                 O(-3, -6, 6, 11); R(-2, -6, 4, 2, "#f4fbff"); R(-3, -4, 6, 7, "#cfe6ee"); R(1, -4, 2, 7, "#9fc4d2"); R(-2, 3, 4, 2, "#8a877a"); R(-1, -3, 1, 3, "#ffffff"); break;
             case "minerio_ferro": // a heavy dark lump with rust stains (/create rocha, pedido 14)

@@ -39,6 +39,15 @@ public partial class CaveWorld : Node2D
     public Player? Target { get; set; }
     /// <summary>True when the swordsman makes noise (the bats).</summary>
     public Func<bool>? Noise { get; set; }
+    /// <summary>T12: the slab of its deep passage answers to the groove (its passage leads to a dungeon); the lair's wall shows the whole mark.</summary>
+    public bool SealGuided { get; set; }
+    /// <summary>T12: the groove's cup side (−1 left, +1 right).</summary>
+    public int SealSide { get; set; } = -1;
+    /// <summary>T12: the gap carved so far (0 → 1).</summary>
+    public float SealCarved { get; set; }
+    /// <summary>T12: the slab already open.</summary>
+    public bool SealOpen { get; set; }
+
     /// <summary>A drop just hit the water at this point (the game plays the drip, softer when far).</summary>
     public Action<Vector2>? DripLanded { get; set; }
 
@@ -47,10 +56,13 @@ public partial class CaveWorld : Node2D
     /// <summary>Raised for each creature made (the game hooks its blows and its death).</summary>
     public event Action<CaveCreature>? CreatureSpawned;
 
+    /// <summary>T12: raises <see cref="VeinSpawned"/> (a subclass's own veins).</summary>
+    protected void RaiseVein(WorldElement e) => VeinSpawned?.Invoke(e);
+
     /// <summary>The y-sorted layer: the swordsman, the creatures, the veins, the seal.</summary>
-    public Node2D Objects { get; private set; } = null!;
+    public Node2D Objects { get; protected set; } = null!;
     /// <summary>The daylight at the entrance.</summary>
-    public PointLight2D EntranceLight { get; private set; } = null!;
+    public PointLight2D EntranceLight { get; protected set; } = null!;
     /// <summary>The exit (world px).</summary>
     public Vector2 ExitAt => GlobalPosition + Layout.Exit;
     /// <summary>Where the swordsman appears (world px).</summary>
@@ -63,7 +75,7 @@ public partial class CaveWorld : Node2D
     public Color VeinColor { get; private set; } = new("#b0a07a");
 
     /// <summary>Builds everything from the plan. Call once, after it entered the tree.</summary>
-    public void Build()
+    public virtual void Build()
     {
         AddChild(new CaveGround { Layout = Layout, ZIndex = -10, Name = "Chao" });
         AddChild(BuildWalls());
@@ -83,7 +95,9 @@ public partial class CaveWorld : Node2D
         }
         AddChild(new CaveWater { Layout = Layout, Settings = Settings.Sound, Chips = VeinColor, Seed = Seed, Landed = p => DripLanded?.Invoke(GlobalPosition + p), ZIndex = -9, Name = "Agua" });
         Objects.AddChild(new CaveExit { Position = Layout.Exit, Name = "Saida" });
-        Objects.AddChild(new CaveSeal { Kind = Seal, Dir = Layout.SealDir, Examined = State.Seen.Contains("selo"), Position = Layout.Seal + Layout.SealDir * 16, Name = "Selo" });
+        Objects.AddChild(new CaveSeal { Kind = Seal, Dir = Layout.SealDir, Examined = State.Seen.Contains("selo"), Position = Layout.Seal + Layout.SealDir * 16, Name = "Selo",
+            Guided = SealGuided, Lado = SealSide, Riscado = SealCarved, Opened = SealOpen });
+        if (SealGuided && WallMarkAt() is { } mark) Objects.AddChild(new CaveWallMark { Lado = SealSide, Position = mark, Name = "MarcaParede" });
         if (!State.Collected.Contains("beco")) Objects.AddChild(new CaveReward { Position = Layout.Reward, Name = "Beco" });
         foreach (var c in Layout.Creatures)
         {
@@ -102,11 +116,25 @@ public partial class CaveWorld : Node2D
         AddChild(EntranceLight);
     }
 
+    /// <summary>T12: where the whole mark is carved: on the lair's upper wall (the first wall straight above its centre), or null.</summary>
+    public Vector2? WallMarkAt()
+    {
+        int lair = Layout.IndexOf(ChamberRole.Toca);
+        if (lair < 0) return null;
+        var c = Layout.Chambers[lair].Center;
+        for (float y = 0; y < Layout.Chambers[lair].Radius * 2; y += CaveLayout.Cell)
+        {
+            var p = c + new Vector2(0, -y);
+            if (Layout.Under(p) == CaveLayout.Wall) return p + new Vector2(0, CaveLayout.Cell + 14);
+        }
+        return null;
+    }
+
     /// <summary>A fixed number in [0, 1) for this cave and a salt.</summary>
     public float CaveRoll(string salt) => (CaveLayout.Hash(Seed, PlaceId + "|" + salt) & 0xFFFFFF) / 16777216f;
 
     // the walls that touch the floor collide (rows of them merged into rectangles); the rock beyond is only dark
-    private StaticBody2D BuildWalls()
+    protected StaticBody2D BuildWalls()
     {
         var body = new StaticBody2D { Name = "Paredes", CollisionLayer = 1, CollisionMask = 0 };
         var L = Layout;
@@ -238,7 +266,11 @@ public partial class CaveExit : Node2D
     }
 }
 
-/// <summary>T11: the seal of the deep passage (E examines it: a clue, on the map too). It blocks the way; the T12 opens it.</summary>
+/// <summary>
+/// T11: the seal of the deep passage (E examines it: a clue, on the map too). It blocks the way. T12: when the passage leads
+/// to a known dungeon (the Gruta do Eco's slab), the slab is <see cref="Guided"/>: its groove has a broken stretch the blade
+/// carves closed, and Ki given by the cup's side runs along it; the whole groove opens the slab (it sinks into the floor).
+/// </summary>
 public partial class CaveSeal : StaticBody2D
 {
     /// <summary>"ki", "desmoronamento" or "grade".</summary>
@@ -247,17 +279,71 @@ public partial class CaveSeal : StaticBody2D
     public Vector2 Dir { get; set; } = Vector2.Up;
     /// <summary>True once examined (the mark shines brighter).</summary>
     public bool Examined { get; set; }
-    private float _t;
+    /// <summary>T12: true when this slab answers to the groove (its passage leads to a dungeon of this journey).</summary>
+    public bool Guided { get; set; }
+    /// <summary>T12: the side the groove starts (the cup): −1 left, +1 right.</summary>
+    public int Lado { get; set; } = -1;
+    /// <summary>T12: the gap carved (0 → 1).</summary>
+    public float Riscado { get; set; }
+    /// <summary>T12: true once open (it lets the swordsman down).</summary>
+    public bool Opened { get; set; }
+    private float _t, _light = -1, _stop = 1, _open;
+    private bool _reverse;
+    private CollisionShape2D? _shape;
     /// <inheritdoc />
     public override void _Ready()
     {
         CollisionLayer = 1; CollisionMask = 0;
-        AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = 18 }, Position = new Vector2(0, -6) });
+        _shape = new CollisionShape2D { Shape = new CircleShape2D { Radius = 18 }, Position = new Vector2(0, -6) };
+        AddChild(_shape);
+        if (Opened) { _open = 1; _shape.SetDeferred(CollisionShape2D.PropertyName.Disabled, true); }
     }
+
+    /// <summary>T12: the light runs in the groove from the cup (or from the ring, <paramref name="fromCup"/> false) and stops at <paramref name="stopAt"/> (1 = all the way).</summary>
+    public void Run(bool fromCup, float stopAt) { _light = 0; _reverse = !fromCup; _stop = Mathf.Clamp(stopAt, 0, 1); }
+
+    /// <summary>T12: the slab opens (sinks into the floor) and lets the swordsman pass.</summary>
+    public void OpenUp() { Opened = true; _shape?.SetDeferred(CollisionShape2D.PropertyName.Disabled, true); }
+
     /// <inheritdoc />
-    public override void _Process(double delta) { _t += (float)delta; QueueRedraw(); }
+    public override void _Process(double delta)
+    {
+        float dt = (float)delta;
+        _t += dt;
+        if (_light >= 0) { _light += dt / 0.9f; if (_light > _stop + 0.6f) _light = -1; }
+        if (Opened && _open < 1) _open = Mathf.Min(1, _open + dt / 1.6f);
+        QueueRedraw();
+    }
+
     /// <inheritdoc />
-    public override void _Draw() => CavernaArt.Selo(this, Kind, _t, Examined);
+    public override void _Draw()
+    {
+        if (!Guided) { CavernaArt.Selo(this, Kind, _t, Examined); return; }
+        LajeArt.Laje(this, new LajeEstado { Lado = Lado, Riscado = Riscado, Luz = Mathf.Max(0, _light), Contrario = _reverse, Para = _stop, Aberta = _open, Examinada = Examined, T = _t });
+    }
+}
+
+/// <summary>
+/// T12: the mark carved on the lair's wall in a cave whose slab answers to the groove: the same groove, whole, starting in a
+/// small cup; now and then a faint light runs along it from the cup to the ring. E looks at it closely (a note).
+/// </summary>
+public partial class CaveWallMark : Node2D, SpiritOfMurin.Dungeons.IPlaceUse
+{
+    /// <summary>The cup's side: −1 left, +1 right.</summary>
+    public int Lado { get; set; } = -1;
+    private float _t;
+    /// <inheritdoc />
+    public override void _Process(double delta) { _t += (float)delta; this.RedrawIfOnScreen(); }
+    /// <inheritdoc />
+    public override void _Draw() => LajeArt.MarcaParede(this, Lado, _t);
+    /// <inheritdoc />
+    public string UseName => "marca na parede";
+    /// <inheritdoc />
+    public string UseHint(Vector2 at) => Game.Bindings.F("[use] · olhar a marca de perto");
+    /// <inheritdoc />
+    public float UseReach => 18;
+    /// <inheritdoc />
+    public bool Usable => true;
 }
 
 /// <summary>T11: the dead end's reward (E takes it, once: <c>PlaceState.Collected</c> "beco").</summary>

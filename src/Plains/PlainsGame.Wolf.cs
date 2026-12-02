@@ -82,7 +82,7 @@ public partial class PlainsGame
         float px = FaunaSettings.Current.HitKnockbackPx;
         // only a cut that landed comes here (one that met a guard glanced off before): the boar or the stag the cut itself
         // just set warning must still be pushed, so the guard is not looked at again
-        if (px <= 0 || h is not CharacterBody2D body || h is Turtle) return;
+        if (px <= 0 || h is not CharacterBody2D body || h is Turtle or SpiritOfMurin.Dungeons.Sentinel) return; // T12: the stone statue is not pushed
         Vector2 away = body.GlobalPosition - origin;
         if (away.LengthSquared() < 0.01f) return;
         body.MoveAndCollide(away.Normalized() * px);

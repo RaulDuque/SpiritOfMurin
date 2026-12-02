@@ -38,6 +38,7 @@
     "resina":             { "category": "material", "name": "Resina de Pinho", "description": "Seiva grossa que escorre do corte. Material raro (cola e tochas, mais adiante)." },
     "pedra_bruta":        { "category": "material", "name": "Pedra Bruta", "description": "Pedaço de rocha que dá para polir. Material de lâminas de pedra." },
     "quartzo":            { "category": "material", "name": "Cristal de Quartzo", "description": "Achado no veio da rocha. Material raro (catalisador e venda, mais adiante)." },
+    "pepita_ouro":        { "category": "material", "name": "Pepita de Ouro", "description": "Ouro achado no tesouro de uma masmorra. Um material comum de troca: vale Moedas na vila, mais adiante." },
     "minerio_cobre": {"category": "material", "name": "Cobre dos Meridianos", "description": "Material de cultivo extraído de Cobre dos Meridianos."},
     "minerio_estanho": {"category": "material", "name": "Estanho do Bambu Oco", "description": "Material de cultivo extraído de Estanho do Bambu Oco."},
     "carvao": {"category": "material", "name": "Carvão da Fornalha Yin", "description": "Material de cultivo extraído de Carvão da Fornalha Yin."},

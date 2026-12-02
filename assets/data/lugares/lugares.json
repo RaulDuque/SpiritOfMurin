@@ -6,10 +6,11 @@
     "places[].kind": "caverna, dungeon ou tumulo (as jazidas grandes desse habitat podem nascer lá dentro)",
     "places[].scene": "a cena que o lugar abre (res://src/...tscn)",
     "places[].tile": "o ladrilho da boca na superfície [tx, ty]; relativo à âncora quando anchor não é vazio",
-    "places[].anchor": "\"\" (tile absoluto), \"encosta\" (a partir da Encosta Cinzenta) ou \"primeira\" (T11: a boca que a semente encaixa a 3–5 blocos da clareira; tile fica [0, 0])",
+    "places[].anchor": "\"\" (tile absoluto), \"encosta\" (a partir da Encosta Cinzenta), \"primeira\" (T11: a boca que a semente encaixa a 3–5 blocos da clareira; tile fica [0, 0]) ou \"dentro\" (T12: sem boca na superfície; entra-se por outro lugar, como a masmorra pela laje da gruta)",
     "places[].exit": "a direção para onde o personagem olha ao sair [x, y]",
     "places[].exit_distance": "a que distância (px) do centro da boca ele aparece ao sair",
     "places[].leads_to": "outro lugar a que este leva (a passagem da caverna para a dungeon), ou vazio",
+    "masmorra_do_eco": "T12: a primeira masmorra de tesouro. Não tem boca na superfície (anchor \"dentro\"): desce-se pela laje aberta da passagem funda da Gruta do Eco e sobe-se de volta para ela. A planta, as armadilhas, a sentinela e o tesouro estão em assets/data/masmorra/masmorra.json",
     "places[].size / seal": "T11: tamanho (pequena, media, grande) e o selo da passagem funda (ki, desmoronamento, grade). As outras cavernas não ficam aqui: a semente as gera (src/Plains/PlainsGenerator.Caves.cs), com id caverna@tx,ty"
   },
   "places": [
@@ -31,6 +32,25 @@
       "leads_to": "masmorra_do_eco",
       "size": "pequena",
       "seal": "ki"
+    },
+    {
+      "id": "masmorra_do_eco",
+      "name": "Masmorra do Eco",
+      "kind": "dungeon",
+      "scene": "",
+      "tile": [
+        0,
+        0
+      ],
+      "anchor": "dentro",
+      "exit": [
+        0,
+        1
+      ],
+      "exit_distance": 40,
+      "leads_to": "",
+      "size": "pequena",
+      "seal": ""
     }
   ]
 }
