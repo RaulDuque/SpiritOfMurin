@@ -4,6 +4,9 @@
 e em `user-docs/tasks/T18-equipamento-visual.md`. Os valores ficam em `assets/data/equipamento/`. O desenho e a edição
 das camadas estão descritos em `docs/elementos/EQUIPAMENTO.md`.*
 
+> **T18b (2026-12-02):** desgaste, conserto, unidades por peça e as famílias Haste (Lança de Bambu) e Adagas (Adagas
+> de Osso) estão em [durabilidade.md](durabilidade.md).
+
 ## 1. Overview
 
 O protagonista passa a ser desenhado em camadas (corpo, cabeça e cabelo, roupa, chapéu, arma), sem mudar nenhum pixel do

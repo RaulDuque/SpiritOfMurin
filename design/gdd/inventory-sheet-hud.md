@@ -2,6 +2,11 @@
 
 *Criado: 2026-11-27 (T06 = entrega 6 da campanha) · Status: implementado · Decisões: `user-docs/tasks/T06-inventario-ficha-hud.md` ("Decisões tomadas"), tomadas sobre a prancha `user-docs/relatorios/2026-11-27-t06-prancha-bolsa.html`.*
 
+> **T18b (2026-12-02):** ferramentas, armas, roupas e capacetes aparecem na bolsa **uma casa por unidade**, com
+> "Durabilidade atual/máximo" no detalhe, uma barrinha no ícone (verde; âmbar em "Gasta"; vermelha em "Quase quebrando";
+> X em "Quebrada") e a comparação de durabilidade com a peça em uso. A barrinha aparece também nos atalhos e mostra a
+> unidade que o atalho pegaria. A Pedra de Amolar se usa pela bolsa ("Afiar"). Regras em [durabilidade.md](durabilidade.md).
+
 ## 1. Overview
 
 A interface da Planície responde rápido a quatro perguntas:

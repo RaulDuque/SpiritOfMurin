@@ -206,7 +206,7 @@ queimada se perde. Recolher não dá prática.
 ## 6. Dependencies
 - T18 (espaços, camadas, comparação), T08f (ossos, agulha), T08b (veneno, Raiz Amarga), T09 (clima e relógio), T11/T12
   (cavernas, masmorras, morcegos), T20 (prática por ofício, marcos e XP), T06b (bolsos G/H, atalhos).
-- T18b (futuro): desgaste das roupas e da agulha; benefícios de grau da Fabricação.
+- T18b (feita, [durabilidade.md](durabilidade.md)): desgaste do gorro e do colete; seção "Consertar" na lista da fogueira (precisa de chama); benefícios de grau da Fabricação. A agulha continua gasta só na costura.
 
 ## 7. Tuning Knobs
 Todos em `acampamento.json`, com explicação no `_doc` do arquivo: `max_fires`, `min_distance_between`, `preview_ahead`,

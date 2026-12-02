@@ -106,9 +106,14 @@ Variar acelera: o primeiro pinheiro, o primeiro salgueiro e o primeiro bambu dã
 | Grau | Esfolar | Preparo de Caça | Erboristeria | Rastreamento | Lenhador | Minerador | Fabricação |
 |---|---|---|---|---|---|---|---|
 | 0 Bruto | Pele Rasgada / Couro Rasgado (só para tiras) | 1 carne; a carne assada recupera o vigor base | erva amassada (cura 3) | animal e direção | o que a árvore tem | o que o veio tem | as receitas conhecidas |
-| 1 Iniciante | Pele Comum / Couro Comum; com Ki, um grau acima | +25% de vigor ao assar; ossos dos animais grandes | cortada no talo (cura 4) | distância; as 3 próximas pegadas brilham | +5% de chance de resina, casca ou broto | +5% de chance de achado | reservado (durabilidade, T18b) |
-| 2 Adepto | Pele Fina / Couro Grosso (intactos) | 2 carnes; +50% | bem colhida (cura 5) | revela o nível do animal | +1 tora (ou vara de bambu) | +1 minério | reservado (T18b) |
-| 3 Mestre | extração espiritual com Ki (Presa Espiritual) | 2 carnes; +75% | seiva viva (cura 6, mais rápido) | a trilha inteira à frente fica brilhando | +1 tora e +10% de chance | +1 minério e +10% de chance | reservado (T18b) |
+| 1 Iniciante | Pele Comum / Couro Comum; com Ki, um grau acima | +25% de vigor ao assar; ossos dos animais grandes | cortada no talo (cura 4) | distância; as 3 próximas pegadas brilham | +5% de chance de resina, casca ou broto | +5% de chance de achado | conserto rende +25% (T18b) |
+| 2 Adepto | Pele Fina / Couro Grosso (intactos) | 2 carnes; +50% | bem colhida (cura 5) | revela o nível do animal | +1 tora (ou vara de bambu) | +1 minério | peça nova +20% de máximo; conserto +25% |
+| 3 Mestre | extração espiritual com Ki (Presa Espiritual) | 2 carnes; +75% | seiva viva (cura 6, mais rápido) | a trilha inteira à frente fica brilhando | +1 tora e +10% de chance | +1 minério e +10% de chance | peça nova +40% de máximo; conserto +50% |
+
+T18b (decisões do criador, 2026-12-02): a Fabricação segue a **Regra 1** da prancha. Os números ficam em
+`assets/data/equipamento/_regras.json` → `durability.repair_bonus_by_grade` e `max_bonus_by_grade`. Consertar dá +1 de
+Fabricação por material gasto; uma peça cheia não se conserta e não dá prática. Os bônus de **Lenhador e Minerador** acima
+foram **aprovados como estão**. Detalhes em [durabilidade.md](durabilidade.md).
 
 O +1 vai para o material principal do elemento (a última entrada de `drops`: a tora, o minério). A chance soma ao bônus do elemento e respeita o teto (`cap`) dele (`extra_yield`, `bonus_chance`).
 
