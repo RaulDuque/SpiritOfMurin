@@ -36,7 +36,7 @@ Voltar ao jogo · Mapa (M) · Tela cheia (F11) · Controles (a lista completa) �
 ### Mapa (M)
 - **WASD:** move o mapa. **Roda do mouse ou + / −:** zoom. **C:** recentraliza no personagem. **X ou clique esquerdo:** põe ou tira um marcador. **M ou Esc:** fecha.
 - **Vale:** os tiles já vistos (raio de 8×6 tiles ao redor do caminho percorrido), os nomes dos lugares vistos, a esteira de meditação e o ponto de missões em andamento.
-- **Planície:** os blocos (16×16 tiles) em que o personagem entrou, coloridos pelo terreno da semente (relva, margem, água, vau, lamaçal, arbustos), mais a fogueira, a esteira, as tocas e os javalis vivos nesses blocos, e a "clareira".
+- **Planície:** os blocos (16×16 tiles) em que o personagem entrou, coloridos pelo terreno da semente (relva, margem, água, vau, lamaçal, arbustos), mais a fogueira, a esteira e os javalis vivos nesses blocos, e a "clareira". T13 (2026-12-02): as tocas de coelho e as ervas não têm mais desenho no mapa nem no minimapa (`plains_hud.json` → `map_icons.dens` / `map_icons.herbs`, `false` por padrão); continuam no cenário, na coleta, nas pegadas e nas pistas.
 - **Salvos com a jornada:** os blocos explorados e os marcadores (`explored`, `markers`; no Vale, `vale.seen` e `vale.markers`).
 
 ## 4. Formulas

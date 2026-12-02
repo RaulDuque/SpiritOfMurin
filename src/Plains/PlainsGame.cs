@@ -45,7 +45,9 @@ public partial class PlainsGame : Node2D, IMapSource
     /// <inheritdoc />
     public string MapLegend => "Chão: relva · areia: margem · azul: água e vau · marrom: lamaçal · verde-escuro: arbustos";
     /// <inheritdoc />
-    public IReadOnlyList<MapIcon> LegendIcons { get; } = new[] { MapIcon.Player, MapIcon.Campfire, MapIcon.Mat, MapIcon.Burrow, MapIcon.Boar, MapIcon.Herb, MapIcon.Coins, MapIcon.Vein, MapIcon.Cave, MapIcon.Marker, MapIcon.Clue };
+    public IReadOnlyList<MapIcon> LegendIcons => _legendIcons ??= new[] { MapIcon.Player, MapIcon.Campfire, MapIcon.Mat, MapIcon.Burrow, MapIcon.Boar, MapIcon.Herb, MapIcon.Coins, MapIcon.Vein, MapIcon.Cave, MapIcon.Marker, MapIcon.Clue }
+        .Where(i => i switch { MapIcon.Burrow => HudSettings.Current.MapIcons.Dens, MapIcon.Herb => HudSettings.Current.MapIcons.Herbs, _ => true }).ToArray(); // T13: no legend line for a picture the map does not draw
+    private MapIcon[]? _legendIcons;
     /// <inheritdoc />
     public string MapWhere
     {
@@ -185,13 +187,19 @@ public partial class PlainsGame : Node2D, IMapSource
                         var k = data[lx, ly];
                         var col = TileColor(k);
                         // T09: a lake has its own blue on the map and the minimap (plains_worldgen.json → lakes → map_deep / map_shallow)
-                        if (k is TileKind.Water or TileKind.Ford && Gen.IsLake(c.X * n + lx, c.Y * n + ly)) col = new Color(k == TileKind.Water ? Gen.Settings.Lakes.MapDeep : Gen.Settings.Lakes.MapShallow);
+                        if (k is TileKind.Water or TileKind.Ford && Gen.LakeAt(c.X * n + lx, c.Y * n + ly) is { } seen)
+                        {
+                            col = new Color(k == TileKind.Water ? Gen.Settings.Lakes.MapDeep : Gen.Settings.Lakes.MapShallow);
+                            _mapLakes.Add(seen.Id); // T13: a lake whose water you have seen shows whole on the map
+                        }
                         img.SetPixel(lx, ly, col);
                     }
                 _mapTex[c] = tex = ImageTexture.CreateFromImage(img);
             }
             v.WorldTexture(new Vector2(c.X * n * ts, c.Y * n * ts), new Vector2(n * ts, n * ts), tex);
         }
+        DrawSeenLakes(v, n, ts);
+        var shown = HudSettings.Current.MapIcons; // T13: the dens and the herbs have no picture unless plains_hud.json → map_icons asks
         foreach (var c in Explored)
             foreach (var f in _mapChunks[c].Features)
                 switch (f.Kind)
@@ -199,21 +207,55 @@ public partial class PlainsGame : Node2D, IMapSource
                     // each kind of place has its own picture (pedido 14.2; drawn in Game/MapIcons.cs)
                     case FeatureKind.Campfire: v.WorldIcon(f.Position, MapIcon.Campfire); break;
                     case FeatureKind.MeditationMat: v.WorldIcon(f.Position, MapIcon.Mat); break;
-                    case FeatureKind.Burrow: v.WorldIcon(f.Position, MapIcon.Burrow); break;
+                    case FeatureKind.Burrow: if (shown.Dens) v.WorldIcon(f.Position, MapIcon.Burrow); break;
                     case FeatureKind.Boar: if (BoarOnMap(f)) v.WorldIcon(f.Position, MapIcon.Boar); break;
-                    case FeatureKind.Herb: if (!World.State.IsCollected(f.Id)) v.WorldIcon(f.Position, MapIcon.Herb); break;
+                    case FeatureKind.Herb: if (shown.Herbs && !World.State.IsCollected(f.Id)) v.WorldIcon(f.Position, MapIcon.Herb); break;
                     case FeatureKind.CoinPouch: if (!World.State.IsCollected(f.Id)) v.WorldIcon(f.Position, MapIcon.Coins); break;
                 }
         DrawDigMap(v); // T10: the veins uncovered (only the confirmed ones)
         DrawCaveMouths(v); // T11: the mouths found, with their names
         v.WorldLabel(Gen.StartPixel + new Vector2(0, -40), "clareira", MapView.Ink);
-        // T09: the lakes whose middle you have seen get their name
-        var seenLakes = new HashSet<string>();
-        foreach (var c in Explored)
+        // T09: the lakes get their name; T13: once any of their water is on the map (a vast lake's middle is rarely walked),
+        // over the north shore, with the size class's name ("lago grande", "lago vasto")
+        foreach (var id in _mapLakes)
+            if (Gen.LakeById(id) is { } lake)
+                v.WorldLabel(lake.CentrePixel(ts) + new Vector2(0, -lake.EdgeAt(-Mathf.Pi / 2) * ts - 20), lake.MapLabel, MapView.Ink);
+    }
+
+    // T13: the lakes seen, in the chunks you never walked: only their water (the land stays blank), so a big lake you saw
+    // from one shore shows its whole outline; built once per chunk, from the lake's own shape (no chunk is generated)
+    private readonly HashSet<string> _mapLakes = new();
+    private readonly Dictionary<Vector2I, ImageTexture?> _mapLakeTex = new();
+    private void DrawSeenLakes(MapView v, int n, int ts)
+    {
+        var deep = new Color(Gen.Settings.Lakes.MapDeep);
+        var shallow = new Color(Gen.Settings.Lakes.MapShallow);
+        foreach (var id in _mapLakes)
         {
-            var lake = Gen.LakeAt(c.X * n + n / 2, c.Y * n + n / 2);
-            if (lake == null || !seenLakes.Add(lake.Id)) continue;
-            if (Explored.Contains(Gen.ChunkOfPixel(lake.CentrePixel(ts)))) v.WorldLabel(lake.CentrePixel(ts) + new Vector2(0, -lake.Radius * ts - 20), "lago", MapView.Ink);
+            if (Gen.LakeById(id) is not { } lake) continue;
+            float r = lake.Reach;
+            var c0 = Gen.ChunkOfTile(Mathf.FloorToInt(lake.Centre.X - r), Mathf.FloorToInt(lake.Centre.Y - r));
+            var c1 = Gen.ChunkOfTile(Mathf.FloorToInt(lake.Centre.X + r), Mathf.FloorToInt(lake.Centre.Y + r));
+            for (int cy = c0.Y; cy <= c1.Y; cy++)
+                for (int cx = c0.X; cx <= c1.X; cx++)
+                {
+                    var c = new Vector2I(cx, cy);
+                    if (Explored.Contains(c)) continue;
+                    if (!_mapLakeTex.TryGetValue(c, out var tex))
+                    {
+                        Image? img = null;
+                        for (int ly = 0; ly < n; ly++)
+                            for (int lx = 0; lx < n; lx++)
+                            {
+                                var d = lake.DepthAt(c.X * n + lx, c.Y * n + ly);
+                                if (d is not (WaterDepth.Deep or WaterDepth.Shallow)) continue;
+                                img ??= Image.CreateEmpty(n, n, false, Image.Format.Rgba8);
+                                img.SetPixel(lx, ly, d == WaterDepth.Deep ? deep : shallow);
+                            }
+                        _mapLakeTex[c] = tex = img == null ? null : ImageTexture.CreateFromImage(img);
+                    }
+                    if (tex != null) v.WorldTexture(new Vector2(c.X * n * ts, c.Y * n * ts), new Vector2(n * ts, n * ts), tex);
+                }
         }
     }
 

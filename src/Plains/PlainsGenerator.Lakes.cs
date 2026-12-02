@@ -37,6 +37,12 @@ public sealed class Lake
     public float InletExtra { get; init; }
     /// <summary>How far inside the deep water a diver needs to be (tiles) to go under.</summary>
     public float DiveMargin { get; init; }
+    /// <summary>T13: the size class the lake was drawn from ("pequeno", "medio", "grande", "vasto"; "" for a lake of the first generation or the test map's).</summary>
+    public string SizeClass { get; init; } = "";
+    /// <summary>T13: the lake's name on the map (M): "lago", or the class's <c>map_label</c> ("lago grande", "lago vasto").</summary>
+    public string MapLabel { get; init; } = "lago";
+    /// <summary>T13: which generation of the rules drew it (1 = T09's radius_min/radius_max, kept for what older journeys saw; 2 = the size classes).</summary>
+    public int Generation { get; init; } = 2;
     /// <summary>True for the test map's fixed lake (<see cref="PlainsGenerator.PinLake"/>): it always has its duck flock (T08h).</summary>
     public bool Pinned { get; init; }
     internal float A1, A2, A3, P1, P2, P3;
@@ -126,6 +132,34 @@ public sealed class Lake
     public Vector2 CentrePixel(int tileSize) => Centre * tileSize;
 }
 
+/// <summary>
+/// T13: one size class of the lakes (<c>plains_worldgen.json</c> → <c>lakes</c> → <c>size_classes</c>): how often it is
+/// drawn and the shape of its lakes. Distances in tiles.
+/// </summary>
+public sealed class LakeSizeClass
+{
+    /// <summary>Stable id ("pequeno", "medio", "grande", "vasto").</summary>
+    public string Id { get; set; } = "";
+    /// <summary>The lake's name on the map (M).</summary>
+    public string MapLabel { get; set; } = "lago";
+    /// <summary>Relative weight of the draw (the classes need not add up to anything).</summary>
+    public float Weight { get; set; } = 1;
+    /// <summary>Smallest mean radius of the water (tiles).</summary>
+    public float RadiusMin { get; set; } = 5;
+    /// <summary>Largest mean radius of the water (tiles).</summary>
+    public float RadiusMax { get; set; } = 9;
+    /// <summary>How wavy the outline is (0-0.4); negative = the block's <c>wobble</c>.</summary>
+    public float Wobble { get; set; } = -1;
+    /// <summary>The shallow rim (tiles); negative = the block's <c>shallow_band</c>.</summary>
+    public float ShallowBand { get; set; } = -1;
+    /// <summary>How many shallow inlets (0-3); negative = the block's <c>inlets</c>.</summary>
+    public int Inlets { get; set; } = -1;
+    /// <summary>Extra shallow width in an inlet (tiles); negative = the block's <c>inlet_extra</c>.</summary>
+    public float InletExtra { get; set; } = -1;
+    /// <summary>How many reed patches on the bank (0-5); negative = the block's <c>reed_patches</c>.</summary>
+    public int ReedPatches { get; set; } = -1;
+}
+
 /// <summary>T09: the lakes' rules, read from <c>plains_worldgen.json</c> → <c>lakes</c>. Distances in tiles.</summary>
 public sealed class LakeSettings
 {
@@ -159,6 +193,15 @@ public sealed class LakeSettings
     public float PlaceGap { get; set; } = 3;
     /// <summary>How far inside the deep water (tiles) a diver must be to go under (the ducks).</summary>
     public float DiveMargin { get; set; } = 1;
+    /// <summary>
+    /// T13: the size classes of the lakes of a new journey (and of the cells an older journey never came near), smallest
+    /// first. Empty: the first generation's <see cref="RadiusMin"/>/<see cref="RadiusMax"/> everywhere.
+    /// </summary>
+    public List<LakeSizeClass> SizeClasses { get; set; } = new();
+    /// <summary>T13: tiles kept between a lake's reach and the border of its cell (the first generation keeps 2).</summary>
+    public float CellMargin { get; set; } = 2;
+    /// <summary>T13: when the class drawn does not fit (the creek, the grove, a fixed place), try the next smaller class before giving up the lake.</summary>
+    public bool FallbackSmaller { get; set; } = true;
     /// <summary>The lake's deep water on the map and the minimap (#rrggbb): its own blue, not the creek's.</summary>
     public string MapDeep { get; set; } = "#4f7f96";
     /// <summary>The lake's shallow rim on the map (#rrggbb).</summary>
@@ -171,6 +214,25 @@ public sealed partial class PlainsGenerator
     private readonly Dictionary<Vector2I, Lake> _pinned = new();
     private readonly object _lakeLock = new();
     private HashSet<Vector2I> _lakeBlocked = new();
+    private HashSet<Vector2I> _lakeLegacy = new();
+
+    /// <summary>T13: the generation of the lake rules a new journey uses (2 = the size classes).</summary>
+    public const int LakeGenerationCurrent = 2;
+
+    /// <summary>
+    /// T13: the cells of lakes that keep the first generation's lake (an older journey's cells near what it explored, so a
+    /// lake it saw keeps its exact outline). Every other cell draws its lake from the size classes. Kept in the save.
+    /// </summary>
+    public IReadOnlyCollection<Vector2I> LakeLegacyCells => _lakeLegacy;
+
+    /// <summary>T13: sets the cells that keep the first generation's lake (see <see cref="LakeLegacyCells"/>).</summary>
+    public void SetLakeLegacyCells(IEnumerable<Vector2I> cells) { _lakeLegacy = new HashSet<Vector2I>(cells); InvalidateLakes(); }
+
+    /// <summary>T13: the cell of lakes that holds a world tile.</summary>
+    public Vector2I LakeCellOfTile(int tx, int ty) { int cs = LakeCellTiles; return new Vector2I(Mathf.FloorToInt((float)tx / cs), Mathf.FloorToInt((float)ty / cs)); }
+
+    /// <summary>T13: the side of a cell of lakes, in chunks.</summary>
+    public int LakeCellChunks => Math.Max(1, Settings.Lakes.CellChunks);
 
     /// <summary>
     /// The chunks where no lake may appear (an older journey's explored chunks and the chunks it touched, so a lake never
@@ -261,34 +323,96 @@ public sealed partial class PlainsGenerator
     }
 
     // one cell's lake: drawn by the seed, then checked against the waking clearing, the creek, the grove, the slope, the fixed
-    // places and what an older journey saw (none of these reads TileAt, so this never recurses)
+    // places and what an older journey saw (none of these reads TileAt, so this never recurses). Every lake stays inside its
+    // own cell (its reach plus a margin), so a tile only ever asks its own cell, whatever the lake's size
     private Lake? MakeLake(Vector2I cell)
     {
         var s = Settings.Lakes;
+        if (Rand01(cell.X, cell.Y, 700) >= s.Chance) return null;
+        if (s.SizeClasses.Count == 0 || _lakeLegacy.Contains(cell)) return MakeLakeV1(cell);
+        return MakeLakeV2(cell);
+    }
+
+    // T09's lake, unchanged (generation 1): an older journey's cells keep it, so what it saw keeps its exact outline
+    private Lake? MakeLakeV1(Vector2I cell)
+    {
+        var s = Settings.Lakes;
         int salt = 700;
-        if (Rand01(cell.X, cell.Y, salt) >= s.Chance) return null;
         float radius = Mathf.Lerp(s.RadiusMin, s.RadiusMax, Rand01(cell.X, cell.Y, salt + 1));
         float wob = Mathf.Clamp(s.Wobble, 0, 0.4f);
-        var lake = new Lake
-        {
-            Id = $"lago@{cell.X},{cell.Y}",
-            Radius = radius, Shallow = s.ShallowBand, Bank = s.BankWidth, InletExtra = s.InletExtra, DiveMargin = s.DiveMargin,
-            A1 = wob * (0.4f + 0.6f * Rand01(cell.X, cell.Y, salt + 2)), A2 = wob * 0.6f * Rand01(cell.X, cell.Y, salt + 3), A3 = wob * 0.35f * Rand01(cell.X, cell.Y, salt + 4),
-            P1 = Rand01(cell.X, cell.Y, salt + 5) * Mathf.Tau, P2 = Rand01(cell.X, cell.Y, salt + 6) * Mathf.Tau, P3 = Rand01(cell.X, cell.Y, salt + 7) * Mathf.Tau,
-            Centre = Vector2.Zero,
-        };
+        float a1 = wob * (0.4f + 0.6f * Rand01(cell.X, cell.Y, salt + 2)), a2 = wob * 0.6f * Rand01(cell.X, cell.Y, salt + 3), a3 = wob * 0.35f * Rand01(cell.X, cell.Y, salt + 4);
+        var probe = new Lake { Radius = radius, Bank = s.BankWidth, InletExtra = s.InletExtra, A1 = a1, A2 = a2, A3 = a3 };
         int cs = LakeCellTiles;
-        float margin = lake.Reach + 2;
+        float margin = probe.Reach + 2;
         float span = Math.Max(0, cs - 2 * margin);
         var centre = new Vector2(cell.X * cs + margin + Rand01(cell.X, cell.Y, salt + 8) * span, cell.Y * cs + margin + Rand01(cell.X, cell.Y, salt + 9) * span);
-        lake = new Lake
+        var lake = new Lake
         {
-            Id = lake.Id, Radius = lake.Radius, Shallow = lake.Shallow, Bank = lake.Bank, InletExtra = lake.InletExtra, DiveMargin = lake.DiveMargin,
-            A1 = lake.A1, A2 = lake.A2, A3 = lake.A3, P1 = lake.P1, P2 = lake.P2, P3 = lake.P3, Centre = centre,
+            Id = $"lago@{cell.X},{cell.Y}", Generation = 1,
+            Radius = radius, Shallow = s.ShallowBand, Bank = s.BankWidth, InletExtra = s.InletExtra, DiveMargin = s.DiveMargin,
+            A1 = a1, A2 = a2, A3 = a3,
+            P1 = Rand01(cell.X, cell.Y, salt + 5) * Mathf.Tau, P2 = Rand01(cell.X, cell.Y, salt + 6) * Mathf.Tau, P3 = Rand01(cell.X, cell.Y, salt + 7) * Mathf.Tau,
+            Centre = centre,
             Inlets = Angles(cell, salt + 10, Math.Clamp(s.Inlets, 0, 3)), Reeds = Angles(cell, salt + 20, Math.Clamp(s.ReedPatches, 0, 5)),
             View = Rand01(cell.X, cell.Y, salt + 30) * Mathf.Tau,
         };
         return LakeFits(lake) ? lake : null;
+    }
+
+    // T13 (generation 2): a size class drawn by its weight (seed + cell), a radius inside the class, the outline, inlets and
+    // reeds of the class; a lake too big for its cell shrinks to fit; one that is refused tries the smaller classes
+    private Lake? MakeLakeV2(Vector2I cell)
+    {
+        var s = Settings.Lakes;
+        var classes = s.SizeClasses;
+        float total = 0;
+        foreach (var c in classes) total += Math.Max(0, c.Weight);
+        if (total <= 0) return MakeLakeV1(cell);
+        float pick = Rand01(cell.X, cell.Y, 741) * total;
+        int chosen = classes.Count - 1;
+        for (int i = 0; i < classes.Count; i++) { pick -= Math.Max(0, classes[i].Weight); if (pick < 0) { chosen = i; break; } }
+        for (int i = chosen; i >= 0; i--)
+        {
+            if (i != chosen && classes[i].Weight <= 0) continue;
+            var lake = LakeOfClass(cell, classes[i]);
+            if (lake != null && LakeFits(lake)) return lake;
+            if (!s.FallbackSmaller) break;
+        }
+        return null;
+    }
+
+    // one lake of a size class in a cell (generation 2), before the checks
+    private Lake? LakeOfClass(Vector2I cell, LakeSizeClass k)
+    {
+        var s = Settings.Lakes;
+        int salt = 740;
+        float wob = Mathf.Clamp(k.Wobble >= 0 ? k.Wobble : s.Wobble, 0, 0.4f);
+        float shallow = k.ShallowBand >= 0 ? k.ShallowBand : s.ShallowBand;
+        float inletExtra = k.InletExtra >= 0 ? k.InletExtra : s.InletExtra;
+        int inlets = Math.Clamp(k.Inlets >= 0 ? k.Inlets : s.Inlets, 0, 3), reeds = Math.Clamp(k.ReedPatches >= 0 ? k.ReedPatches : s.ReedPatches, 0, 5);
+        float a1 = wob * (0.4f + 0.6f * Rand01(cell.X, cell.Y, salt + 2)), a2 = wob * 0.6f * Rand01(cell.X, cell.Y, salt + 3), a3 = wob * 0.35f * Rand01(cell.X, cell.Y, salt + 4);
+        float radius = Mathf.Lerp(Math.Min(k.RadiusMin, k.RadiusMax), Math.Max(k.RadiusMin, k.RadiusMax), Rand01(cell.X, cell.Y, salt + 1));
+        int cs = LakeCellTiles;
+        float cellMargin = Math.Max(0, s.CellMargin);
+        // the biggest radius whose reach (outline, inlets, bank) still fits the cell with its margin on both sides
+        float wavy = 1 + Math.Abs(a1) + Math.Abs(a2) + Math.Abs(a3);
+        float fit = (cs / 2f - cellMargin - inletExtra - s.BankWidth - 1) / wavy;
+        if (fit < 2) return null;
+        radius = Math.Min(radius, fit);
+        var probe = new Lake { Radius = radius, Bank = s.BankWidth, InletExtra = inletExtra, A1 = a1, A2 = a2, A3 = a3 };
+        float margin = probe.Reach + cellMargin;
+        float span = Math.Max(0, cs - 2 * margin);
+        var centre = new Vector2(cell.X * cs + margin + Rand01(cell.X, cell.Y, salt + 8) * span, cell.Y * cs + margin + Rand01(cell.X, cell.Y, salt + 9) * span);
+        return new Lake
+        {
+            Id = $"lago@{cell.X},{cell.Y}", Generation = 2, SizeClass = k.Id, MapLabel = string.IsNullOrEmpty(k.MapLabel) ? "lago" : k.MapLabel,
+            Radius = radius, Shallow = shallow, Bank = s.BankWidth, InletExtra = inletExtra, DiveMargin = s.DiveMargin,
+            A1 = a1, A2 = a2, A3 = a3,
+            P1 = Rand01(cell.X, cell.Y, salt + 5) * Mathf.Tau, P2 = Rand01(cell.X, cell.Y, salt + 6) * Mathf.Tau, P3 = Rand01(cell.X, cell.Y, salt + 7) * Mathf.Tau,
+            Centre = centre,
+            Inlets = Angles(cell, salt + 10, inlets), Reeds = Angles(cell, salt + 20, reeds),
+            View = Rand01(cell.X, cell.Y, salt + 30) * Mathf.Tau,
+        };
     }
 
     private float[] Angles(Vector2I cell, int salt, int n)

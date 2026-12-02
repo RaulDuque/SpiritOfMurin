@@ -95,8 +95,53 @@ forte, o coelho não ouve você chegar.
   - `reed_patches` moitas de juncos (na margem e na água rasa em frente);
   - uma clareira com vista para o fundo, sem objetos.
   A margem fora disso segue as chances do habitat `bank`: tartarugas, salgueiros e pedras.
-- **Mapa:** os ladrilhos do lago usam `map_deep` e `map_shallow` no mapa (M) e no minimapa, só nos blocos explorados.
-  "lago" aparece escrito quando você já viu o meio dele.
+- **Mapa:** os ladrilhos do lago usam `map_deep` e `map_shallow` no mapa (M) e no minimapa. T13: quando um bloco
+  explorado mostra água de um lago, o lago inteiro aparece no mapa, também nos blocos ainda não andados (só a água; a
+  terra em volta continua em branco). O nome aparece sobre a margem norte: "lago", "lago grande" ou "lago vasto"
+  (`map_label` da classe).
+
+### 3.6a Tamanhos dos lagos (T13, 2026-12-02)
+Pedido do criador: lagos visivelmente maiores, com variedade, incluindo lagos grandes onde dá para nadar sem chegar logo
+à outra margem.
+
+- **Medidas:** 1 ladrilho = 32 px; 1 bloco = 16 ladrilhos (512 px); 1 quadrado de lagos = `cell_chunks` (6) blocos =
+  96 ladrilhos.
+- **Classes** (`lakes.size_classes`): cada quadrado sorteia uma classe pelo peso, depois o raio dentro da faixa da classe.
+  Tudo vem da semente e das coordenadas do quadrado (sais 740 a 750; a chance de ter lago continua no sal 700, então os
+  quadrados com lago são os mesmos de antes, onde o lago couber).
+- **Cada classe** pode trazer a sua ondulação, faixa rasa, enseadas e juncos. Os lagos grandes têm mais enseadas e mais
+  juncos, e o contorno um pouco mais calmo.
+- **Cabe no quadrado:** um lago nunca passa da borda do seu quadrado (alcance + `cell_margin` dos dois lados). Um raio que
+  não cabe encolhe até caber. Por isso cada ladrilho só consulta o lago do próprio quadrado, e a busca entre blocos não
+  precisa crescer. `LakesNear` já soma o alcance (`Reach`) de cada lago.
+- **Recusa:** um lago recusado pelo riacho, pela clareira, pelo bosque, pela encosta ou por um lugar fixo tenta a classe
+  menor (`fallback_smaller`). Os lagos vastos ficam no meio do quadrado e são os mais recusados perto do riacho.
+
+| | Raio médio (ladrilhos) | Diâmetro médio (ladrilhos) | Diâmetro (blocos) | Peso antes das recusas |
+|---|---|---|---|---|
+| **Antes (T09, geração 1)** | 5–9 | 10–18 | 0,6–1,1 | (um só tamanho) |
+| pequeno | 4–6 | 8–12 | 0,5–0,75 | 30 |
+| médio | 7–10 | 14–20 | 0,9–1,25 | 30 |
+| grande | 12–17 | 24–34 | 1,5–2,1 | 25 |
+| vasto | 20–27 | 40–54 | 2,5–3,4 | 15 |
+
+O contorno ondulado chega a ~1,3–1,4 vez o raio médio em alguns pontos: o lago antigo mais largo media ~26 ladrilhos
+(1,6 bloco), e um vasto chega a ~70 (4,4 blocos).
+
+- **Nadar:** nadando a 105 px/s × `swim_speed` 0,45 ≈ 47 px/s (~1,5 ladrilho/s), atravessar o fundo de um lago vasto
+  leva de 25 a 35 s (o antigo maior levava ~10 s). Nadar não gasta Vigor nem Ki e não afoga. Não dá para atacar, mas os
+  bichos de terra não entram na água funda. Então um lago vasto é um lugar longo, não uma armadilha. Andar sobre a água
+  com Shift gasta `walk_ki_per_second` (10 Ki/s); com o Ki zerado, você afunda e nada.
+- **Jornada antiga (gerações):** o save grava `lake_generation` (2) e `lake_legacy_cells`. Uma jornada gravada com lagos,
+  mas antes da T13 (`lake_blocked` presente, sem geração), escolhe na primeira carga os quadrados que guardam o lago da
+  geração 1 (o código de antes, com `radius_min`/`radius_max`):
+  - todo quadrado a até 1 bloco de um bloco explorado ou tocado;
+  - os quadrados da Pá Velha, da primeira gruta e dos buracos cavados;
+  - os lagos dos bandos de patos fora de casa (o de origem e o de destino).
+  Esses quadrados mantêm o contorno exato. O resto do mundo ganha os tamanhos novos, e a regra de `lake_blocked` continua
+  valendo. Uma jornada de antes dos lagos não viu nenhum, então recebe os tamanhos novos fora dos blocos que conhece.
+  Não mude `radius_min`, `radius_max`, `wobble`, `shallow_band`, `inlets`, `inlet_extra` nem `reed_patches` do bloco
+  `lakes`: eles desenham os lagos da geração 1 que as jornadas antigas já viram.
 
 ### 3.7 Peixes
 - Um cardume (`FishShoal`) por lago perto de você (`fish.near_px`), com `min`–`max` dorsos escuros que nadam devagar na
@@ -151,6 +196,11 @@ forte, o coelho não ouve você chegar.
 - **Lago e bosque:** um mundo novo escolhe o bosque já vendo os lagos (o bosque evita água). Depois, um lago que caia na
   folga do bosque é recusado. Os dois resultados são estáveis entre cargas, porque o bosque fica gravado.
 - **Jornada antiga sem lagos:** nenhum lago nos blocos explorados ou tocados. Fora deles, lagos aparecem normalmente.
+- **Lago grande e quadrado (T13):** o raio que não cabe no quadrado encolhe. Um lago nunca é cortado reto na borda do
+  quadrado.
+- **Jornada antiga com lagos (T13):** os quadrados perto do que ela conhece guardam o lago da T09. Patos, bocas de
+  caverna achadas, buracos e a Pá Velha ficam onde estavam. Uma boca ainda não achada, longe de tudo, pode mudar de lugar
+  junto com o lago novo.
 - **Mapa de testes:** o quadrado carimbado recusa lagos, então o mapa ganha um lago fixo (`PinLake`) a oeste do quadrado.
 - **Vale:** ao sair da Planície, `FaunaWeather`, `Wind.Strength` e `VegetationTouch` voltam ao normal (`_ExitTree`).
 - **Muitos corpos:** a vegetação lê só o que está a `near_px` de você. As ondinhas têm teto.
@@ -170,7 +220,8 @@ forte, o coelho não ouve você chegar.
   - `fish`: quantidade, velocidade, fuga, retorno, cor;
   - `shallow_speed`.
 - `plains_worldgen.json` → `lakes`: densidade, distância, tamanho, forma, faixas, enseadas, juncos, folgas, mergulho e
-  cores do mapa.
+  cores do mapa. T13: `size_classes` (peso, raio, forma e nome no mapa de cada tamanho), `cell_margin`,
+  `fallback_smaller`.
 - `plains_clima.json`: estados (peso, duração, vento, chuva, escurecimento, relâmpago), transição, início calmo, noite,
   relâmpago, chuva, poças e bichos.
 

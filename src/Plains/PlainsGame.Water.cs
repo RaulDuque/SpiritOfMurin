@@ -51,14 +51,55 @@ public partial class PlainsGame
     }
 
     // T09: where the lakes may go — a new journey anywhere the rules allow; an older journey (no record yet) never over the
-    // chunks it explored or touched (what it saw and mined stays as it was); the record is kept in the save
+    // chunks it explored or touched (what it saw and mined stays as it was); the record is kept in the save.
+    // T13: the lakes grew (size classes, generation 2). A journey written with lakes but before the T13 may have seen T09
+    // lakes: every cell of lakes near what it knows keeps the T09 lake, outline and all (see LegacyLakeCells); the rest of
+    // the world draws the new sizes. A journey from before the lakes saw none, so it gets the new sizes away from its chunks
     private void PlaceLakes(SaveData? d)
     {
-        if (d == null) { Gen.SetLakeBlocked(System.Array.Empty<Vector2I>()); return; }
-        if (d.LakeBlocked != null) { Gen.SetLakeBlocked(d.LakeBlocked.Where(c => c.Length == 2).Select(c => new Vector2I(c[0], c[1]))); return; }
+        if (d == null) { Gen.SetLakeLegacyCells(System.Array.Empty<Vector2I>()); Gen.SetLakeBlocked(System.Array.Empty<Vector2I>()); return; }
+        if (d.LakeBlocked != null)
+        {
+            Gen.SetLakeLegacyCells(d.LakeGeneration >= PlainsGenerator.LakeGenerationCurrent
+                ? (d.LakeLegacyCells ?? new()).Where(c => c.Length == 2).Select(c => new Vector2I(c[0], c[1]))
+                : LegacyLakeCells(d));
+            Gen.SetLakeBlocked(d.LakeBlocked.Where(c => c.Length == 2).Select(c => new Vector2I(c[0], c[1])));
+            return;
+        }
+        Gen.SetLakeLegacyCells(System.Array.Empty<Vector2I>());
         var blocked = new HashSet<Vector2I>(Explored);
         foreach (var t in OccupiedTiles(d)) blocked.Add(Gen.ChunkOfTile(t.X, t.Y));
         Gen.SetLakeBlocked(blocked);
+    }
+
+    // T13: the cells of lakes an older journey (lakes, but no size classes) may have seen or relies on: every cell within one
+    // chunk of an explored or touched chunk (the view reaches past the chunk you stand in), the cells of the Pá Velha, of the
+    // first cave and of the holes dug, and the lakes of the duck flocks that are away (their home and where they went)
+    private HashSet<Vector2I> LegacyLakeCells(SaveData d)
+    {
+        int cc = Gen.LakeCellChunks;
+        var cells = new HashSet<Vector2I>();
+        void Chunk(Vector2I c)
+        {
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                    cells.Add(new Vector2I(Mathf.FloorToInt((float)(c.X + dx) / cc), Mathf.FloorToInt((float)(c.Y + dy) / cc)));
+        }
+        void Tile(int tx, int ty) => Chunk(Gen.ChunkOfTile(tx, ty));
+        foreach (var c in Explored) Chunk(c);
+        foreach (var c in d.LakeBlocked ?? new()) if (c.Length == 2) Chunk(new Vector2I(c[0], c[1]));
+        foreach (var t in OccupiedTiles(d)) Tile(t.X, t.Y);
+        if (d.OldShovel is { Length: 2 } o) Tile(o[0], o[1]);
+        if (d.CaveFirst is { Length: 2 } f) Tile(f[0], f[1]);
+        foreach (var r in d.Digs ?? new()) if (DigRules.TileOf(r.Id) is { } t) Tile(t.X, t.Y);
+        foreach (var (flock, away) in d.DucksAway ?? new())
+        {
+            if (flock.StartsWith("duckflock@") && flock["duckflock@".Length..].Split(',') is { Length: 2 } p && int.TryParse(p[0], out int hx) && int.TryParse(p[1], out int hy))
+                cells.Add(Gen.LakeCellOfTile(hx, hy));
+            if (away.Lake.StartsWith("lago@") && away.Lake["lago@".Length..].Split(',') is { Length: 2 } q && int.TryParse(q[0], out int lx) && int.TryParse(q[1], out int ly))
+                cells.Add(new Vector2I(lx, ly));
+        }
+        return cells;
     }
 
     // every frame (from the ambience): the step's depth and speed, the ripples, the contacts for the plants, the fish
@@ -201,5 +242,10 @@ public partial class PlainsGame
         foreach (var id in _shoals.Keys.Where(k => !keep.Contains(k)).ToList()) { _shoals[id].QueueFree(); _shoals.Remove(id); }
     }
 
-    private void SnapshotLakes(SaveData d) => d.LakeBlocked = Gen.LakeBlocked.OrderBy(c => c.X).ThenBy(c => c.Y).Select(c => new[] { c.X, c.Y }).ToList();
+    private void SnapshotLakes(SaveData d)
+    {
+        d.LakeBlocked = Gen.LakeBlocked.OrderBy(c => c.X).ThenBy(c => c.Y).Select(c => new[] { c.X, c.Y }).ToList();
+        d.LakeGeneration = PlainsGenerator.LakeGenerationCurrent; // T13
+        d.LakeLegacyCells = Gen.LakeLegacyCells.OrderBy(c => c.X).ThenBy(c => c.Y).Select(c => new[] { c.X, c.Y }).ToList();
+    }
 }
