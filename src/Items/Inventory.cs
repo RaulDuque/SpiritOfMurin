@@ -50,7 +50,7 @@ public sealed class Inventory
     }
 
     /// <summary>True when every input of the recipe is held.</summary>
-    public bool CanCraft(RecipeDef r) => r.Inputs.All(kv => Count(kv.Key) >= kv.Value);
+    public bool CanCraft(RecipeDef r) => r.Inputs.All(kv => Count(kv.Key) >= kv.Value) && r.Needs.All(kv => Count(kv.Key) >= kv.Value); // T19: the needs stay in the bag
 
     /// <summary>Consumes the recipe's inputs once and adds its output. Returns false and changes nothing when short of materials.</summary>
     public bool Craft(RecipeDef r)

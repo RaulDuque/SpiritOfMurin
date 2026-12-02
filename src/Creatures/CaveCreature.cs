@@ -39,6 +39,15 @@ public partial class CaveCreature : CharacterBody2D, IHittable, IGuarded
     /// <summary>The behaviour.</summary>
     public CaveBrain Brain { get; private set; } = null!;
 
+    /// <summary>
+    /// T19: the smoke of the lit campfires (set by the region): given the bat's and its target's positions, the fire whose
+    /// smoke reaches them, or null. A bat with smoke on it flies away from the fire instead of attacking.
+    /// </summary>
+    public static Func<Vector2, Vector2, Vector2?>? Smoke { get; set; }
+
+    /// <summary>T19: how fast (px/s) a bat leaves the smoke (<c>acampamento.json → caves.flee_speed</c>).</summary>
+    public static float SmokeFleeSpeed { get; set; } = 70;
+
     private float _t, _flash;
     private PointLight2D? _glow;
 
@@ -94,6 +103,17 @@ public partial class CaveCreature : CharacterBody2D, IHittable, IGuarded
         float dt = (float)delta;
         _t += dt; _flash = Mathf.Max(0, _flash - dt);
         if (Brain.Health <= 0 || Target == null) return;
+        // T19: a lit campfire's smoke: a bat near it, or hunting someone beside it, keeps away from the fire
+        if (Flies && Smoke?.Invoke(GlobalPosition, Target.GlobalPosition) is { } fire)
+        {
+            Vector2 away = GlobalPosition - fire;
+            Velocity = (away.LengthSquared() > 0.01f ? away.Normalized() : Vector2.Up) * SmokeFleeSpeed;
+            MoveAndSlide();
+            Brain.Position = GlobalPosition;
+            if (_glow != null) _glow.Energy = 0;
+            this.RedrawIfOnScreen();
+            return;
+        }
         bool sneak = InputMap.HasAction("sneak") && Input.IsActionPressed("sneak");
         Brain.Position = GlobalPosition;
         var step = Brain.Tick(dt, Target.GlobalPosition, sneak, Noise?.Invoke() ?? false);

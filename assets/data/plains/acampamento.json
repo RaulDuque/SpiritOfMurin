@@ -1,0 +1,40 @@
+{
+  "_doc": {
+    "about": "T19 — a fogueira que o jogador monta (Fogueira de Pedras). Lido por src/Plains/CampSettings.cs. Regras em design/gdd/acampamento.md. Decisões do criador de 2026-12-02: combustível B (queima e reacende com lenha), chuva C (apaga só sem abrigo), recolher B (devolve as pedras), caverna e masmorra C (em qualquer lugar, a fumaça espanta os morcegos)",
+    "kit_item": "o item que se gasta ao confirmar a fogueira (plains_items.json)",
+    "max_fires": "quantas fogueiras montadas a jornada pode ter ao mesmo tempo (acesas ou apagadas; recolher libera uma)",
+    "min_distance_between": "distância mínima (px) entre duas fogueiras, contando a da clareira",
+    "preview_ahead": "a prévia fica esta distância (px) à frente dos pés, na direção em que o personagem olha",
+    "cook_radius": "até quantos px de uma fogueira acesa dá para cozinhar (antes fixo em 48 no código)",
+    "valid_ground": "os chãos da Planície que aceitam fogo: grass (relva), bank (margem seca). Os outros recusam com o texto de ground_reasons",
+    "ground_reasons": "o motivo que a prévia vermelha mostra em cada chão recusado (water, ford, mud, bushgrass) e no junco do lago (reed)",
+    "tree_clearance": "px: mais perto que isto de uma árvore, bambu ou rocha em pé, recusa (rente a uma árvore)",
+    "place_clearance": "px: mais perto que isto de um ponto marcado (a esteira, a fogueira da clareira, a trouxa, a pedra da víbora, a árvore antiga, a pá velha, um sinal de escavação, a boca de uma caverna), recusa",
+    "burn_hours": "horas de jogo que uma fogueira queima depois de acesa ou reacendida (um dia tem 24; o relógio é o da jornada e corre com o bloco descarregado)",
+    "refuel_items": "o que serve de lenha para reacender (um deles, refuel_count unidades)",
+    "rain": "policy: sem_abrigo (decisão C), nunca ou chuva_forte. puts_out_from: a partir de quanta chuva (0-1; chuva leve 0,35, forte 0,85) ela apaga. shelter_radius: uma árvore em pé até esta distância abriga a fogueira (calculado quando ela é montada e de novo quando o bloco carrega). Dentro de caverna e masmorra sempre há abrigo",
+    "pickup_returns": "o que volta para a bolsa ao recolher (decisão B: as pedras; a lenha queimada se perde)",
+    "caves": "allowed: pode montar em caverna e masmorra (decisão C). exit_clearance: px longe da saída (a soleira) e da passagem selada. smoke_radius: a fumaça espanta os morcegos até esta distância da fogueira acesa (eles não entram nem atacam quem está perto dela). flee_speed: px/s com que eles se afastam"
+  },
+  "kit_item": "fogueira_pedras",
+  "max_fires": 5,
+  "min_distance_between": 96,
+  "preview_ahead": 22,
+  "cook_radius": 48,
+  "valid_ground": ["grass", "bank"],
+  "ground_reasons": {
+    "water": "Na água não: o fogo não pega.",
+    "ford": "No vau alagado não: a lenha encharca.",
+    "mud": "Na lama alagada não: a lenha encharca.",
+    "bushgrass": "Entre as touceiras não: o capim seco pega fogo.",
+    "reed": "No junco da margem não: o chão está alagado."
+  },
+  "tree_clearance": 18,
+  "place_clearance": 40,
+  "burn_hours": 24,
+  "refuel_items": ["galho_rijo", "tora"],
+  "refuel_count": 1,
+  "rain": { "policy": "sem_abrigo", "puts_out_from": 0.3, "shelter_radius": 44 },
+  "pickup_returns": { "pedra_bruta": 4 },
+  "caves": { "allowed": true, "exit_clearance": 48, "smoke_radius": 90, "flee_speed": 70 }
+}

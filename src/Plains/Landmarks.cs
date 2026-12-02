@@ -64,10 +64,20 @@ public partial class TrackPrint : Node2D
     public override void _Draw() => SpiritOfMurin.Elements.PegadaArt.Draw(this, _time); // src/Elements/Fauna/PegadaArt.cs
 }
 
-/// <summary>The campfire at the clearing: E roasts raw meat (the fogueira recipes).</summary>
+/// <summary>
+/// A campfire: the clearing's (fixed, always lit) or one the player built with the Fogueira de Pedras (T19:
+/// <see cref="FireId"/> set, lit while it has fuel, embers when it is out). E opens the list of what can be cooked.
+/// <b>Where to change it:</b> the drawing in <see cref="_Draw"/> (the stones, the logs, the flame; the embers when out);
+/// the rules of a built fire in <c>assets/data/plains/acampamento.json</c>.
+/// </summary>
 public partial class Campfire : StaticBody2D
 {
     private float _time;
+    /// <summary>T19: the built fire's id in the journey ("" for the clearing's fire).</summary>
+    public string FireId { get; set; } = "";
+    /// <summary>T19: true while it burns (the clearing's always does); out, only the embers glow and nothing cooks.</summary>
+    public bool Lit { get; set; } = true;
+    private static readonly Color Ash = new("#4a4740"), Char = new("#2a2420");
     private static readonly Color Stone = new("#6b6a60"), StoneDark = new("#3b3a34"), Log = new("#5a3e28"), Ember = new("#c9532e"), Flame = new("#e8a13a"), FlameHi = new("#f4dc8a"), Outline = new("#16140f");
 
     /// <inheritdoc />
@@ -79,7 +89,7 @@ public partial class Campfire : StaticBody2D
     public void SetNight(float darkness, float radius, float energy)
     {
         if (_light == null) { _light = SoftLight.Make(radius, new Color("#ffb060")); _light.Position = new Vector2(0, -10); AddChild(_light); }
-        _light.Energy = energy * darkness * (0.9f + 0.1f * Mathf.Sin(_time * 11));
+        _light.Energy = Lit ? energy * darkness * (0.9f + 0.1f * Mathf.Sin(_time * 11)) : energy * darkness * 0.12f * (0.8f + 0.2f * Mathf.Sin(_time * 3)); // T19: out, the embers barely glow
     }
 
     /// <summary>The light's strength now (checks).</summary>
@@ -94,6 +104,14 @@ public partial class Campfire : StaticBody2D
     public override void _Draw()
     {
         for (int i = 0; i < 7; i++) { float a = i * Mathf.Tau / 7; R(Mathf.Cos(a) * 9 - 2, Mathf.Sin(a) * 4 - 4, 4, 3, i % 2 == 0 ? Stone : StoneDark); }
+        if (!Lit)
+        {
+            // T19: out: charred logs on grey ash, a few embers breathing (the fire waits for firewood)
+            R(-7, -5, 14, 2, Outline); R(-6, -5, 12, 1, Char); R(-2, -7, 4, 3, Char); R(-5, -4, 10, 1, Ash);
+            float e = 0.45f + 0.35f * Mathf.Sin(_time * 2.5f);
+            R(-3, -5, 1, 1, new Color(Ember, e)); R(1, -6, 1, 1, new Color(Ember, 1 - e * 0.6f)); R(3, -5, 1, 1, new Color(Flame, e * 0.7f));
+            return;
+        }
         R(-7, -5, 14, 2, Outline); R(-6, -5, 12, 1, Log); R(-2, -7, 4, 4, Log);
         float k = Mathf.Sin(_time * 9) * 1.2f, k2 = Mathf.Sin(_time * 13 + 1) * 1f;
         R(-4, -10 + k, 8, 6, Ember); R(-3, -13 + k2, 6, 7, Flame); R(-1, -15 + k, 3, 6, FlameHi);

@@ -360,6 +360,7 @@ public partial class PlainsGame
     // the cave's map: the chambers found, the tunnels between them, the ways not yet taken ("?"), the exit, the seal once seen
     private void DrawCaveMap(MapView v)
     {
+        DrawPlacedFires(v); // T19: the fires built in this place
         if (Cave is DungeonWorld dw) { DrawDungeonMap(v, dw); return; } // T12
         var cave = Cave!;
         var L = cave.Layout;

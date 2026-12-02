@@ -214,6 +214,7 @@ public partial class PlainsGame : Node2D, IMapSource
                 }
         DrawDigMap(v); // T10: the veins uncovered (only the confirmed ones)
         DrawCaveMouths(v); // T11: the mouths found, with their names
+        DrawPlacedFires(v); // T19: the fires you built
         v.WorldLabel(Gen.StartPixel + new Vector2(0, -40), "clareira", MapView.Ink);
         // T09: the lakes get their name; T13: once any of their water is on the map (a vast lake's middle is rarely walked),
         // over the north shore, with the size class's name ("lago grande", "lago vasto")
@@ -551,6 +552,8 @@ public partial class PlainsGame : Node2D, IMapSource
         RestoreCreek(d); // T08b
         RestoreBleed(d);
         SetupWeather(d); // T09: the weather clock comes back with the journey
+        SetupCamp(d); // T19: the fires built (after the weather: their fuel runs on its clock)
+        RestoreFood(d); // T19: the tea's Ki still coming back, the infusion's protection
         RestoreDucks(d); // T08h: the flocks away from their lake
         RestoreEquipment(d); // T18: what is worn, the practice and the weapon techniques (older journeys: the green tunic, bare head)
         Player.GlobalPosition = Spot;
@@ -634,6 +637,7 @@ public partial class PlainsGame : Node2D, IMapSource
             _faintTimer -= dt;
             if (_faintTimer <= 0)
             {
+                CancelPlacing("A fogueira ficou guardada na bolsa."); // T19
                 if (InCave) LeaveCave(fainted: true); // T11: fainting below wakes at the mat, like anywhere (what was done below stays in memory)
                 Player.GlobalPosition = Spot;
                 Player.Revive();
@@ -653,6 +657,8 @@ public partial class PlainsGame : Node2D, IMapSource
         }
         UpdateVenom(dt); // T08b
         UpdateBleed(dt); // 2026-12-02: the bat's bleeding
+        UpdateFood(dt); // T19: the tea's Ki (paused by the venom), the infusion's protection
+        UpdateCamp(dt); // T19: the preview, the built fires near you, their fuel and the rain
         Hud.SetHealth(Player.Health, Player.MaxHealth, Player.PendingRegen + Player.RecoveryPreview); // herbs + the body's own recovery (pedido 2026-12-02)
         Hud.SetEnergy(Player.Vigor, Player.MaxVigor, Ki, Stats.MaxKi);
         Hud.SetCharge(Player.ChargeInvested, Player.ChargeCost);
@@ -697,6 +703,7 @@ public partial class PlainsGame : Node2D, IMapSource
             return;
         }
         if (!Started || _faintTimer > 0) return;
+        if (PlacingInput(e)) { Handled(); return; } // T19: E builds the fire, Esc or the bag key cancels
         if (Panels.Input(e)) { Handled(); return; }
         if (Hud.BookOpen)
         {
@@ -1311,6 +1318,7 @@ public partial class PlainsGame : Node2D, IMapSource
 
     private void UpdatePrompt()
     {
+        if (_placing && !Hud.AnyPanelOpen) { Target.Show(System.Array.Empty<string>(), 0, Vector2.Zero); PlacingPrompt(); return; } // T19: the preview's own prompt
         Node2D? t = null;
         if (!Hud.AnyPanelOpen)
         {
@@ -1328,7 +1336,7 @@ public partial class PlainsGame : Node2D, IMapSource
             Turtle tu => HerbPrompt(tu),
             DigSite ds => ds.CanExamine ? Bindings.F("[use] · examinar o chão") : Bindings.F($"[use] · recolher {FindName(ds.Record?.FindNow ?? DigFind.Nothing)}"), // T10
             TrackPrint => Bindings.F("[use] · examinar a pegada"),
-            Campfire => Bindings.F("[use] · assar carne"),
+            Campfire cf => Bindings.F(cf.Lit ? "[use] · cozinhar" : "[use] · fogueira apagada: reacender ou recolher"), // T19
             MeditationMat => Bindings.F("[use] · meditar (grava a jornada)"),
             CaveMouthNode cm => Bindings.F($"[use] · entrar na {cm.Mouth.Name}"), // T11
             SpiritOfMurin.Dungeons.DungeonStairs => Bindings.F("[use] · subir para a Gruta do Eco"), // T12
@@ -1383,7 +1391,7 @@ public partial class PlainsGame : Node2D, IMapSource
             case Turtle tu when !withKi: return PickHerb(tu); // T08b
             case TrackPrint t when !withKi: return Examine(t);
             case DigSite ds when !withKi: return ds.CanExamine ? ExamineDig(ds) : TakeDigFind(ds); // T10
-            case Campfire when !withKi: return Cook();
+            case Campfire cf when !withKi: return OpenFireMenu(cf); // T19: the list of what can be cooked here
             case MeditationMat m when !withKi: return Meditate(m);
         }
         if (withKi) Hud.Toast(Bindings.F("[ki]: aplique Ki ao esfolar, junto a uma carcaça."));
@@ -1604,15 +1612,8 @@ public partial class PlainsGame : Node2D, IMapSource
         return names[i];
     }
 
-    private bool NearStation(string station) => station.Length == 0 ||
-        (station == "fogueira" && World.Objects.GetChildren().OfType<Campfire>().Any(f => f.GlobalPosition.DistanceTo(Player.GlobalPosition) < 48));
-
-    private bool Cook()
-    {
-        var r = Catalog.Recipes.FirstOrDefault(x => x.Station == "fogueira" && Inventory.CanCraft(x));
-        if (r == null) { Hud.Toast("Nada para assar: traga Carne Macia ou Carne Rija."); return false; }
-        return Craft(r.Id);
-    }
+    // T19: a lit fire (the clearing's or one built, in the place you are in) within acampamento.json → cook_radius
+    private bool NearStation(string station) => station.Length == 0 || (station == "fogueira" && LitFireNear() != null);
 
     private bool Meditate(MeditationMat m)
     {
@@ -1660,6 +1661,8 @@ public partial class PlainsGame : Node2D, IMapSource
         SnapshotDucks(save); // T08h: the flocks away from their lake
         SnapshotCaves(save); // T11: the blocks a cave may not use, the Gruta do Eco's tile
         SnapshotDigs(save); // T10: the holes, the signs' blocked tiles, the Pá Velha, the places below
+        SnapshotCamp(save); // T19: the fires built, with their fuel and shelter
+        SnapshotFood(save); // T19: the tea's Ki and the infusion's protection
         return save;
     }
 
@@ -1670,6 +1673,7 @@ public partial class PlainsGame : Node2D, IMapSource
     {
         if (Hud.SheetOpen) Hud.ShowSheet(false);
         bool open = !Hud.InventoryOpen;
+        _cookFire = null; // T19: the bag key opens the normal bag (the fire's list opens with E at a fire)
         if (open) { Hud.Bag.ActiveTab = 0; Hud.SetRows(new()); } // the bag opens on "Tudo" (T06)
         RefreshRows();
         Hud.ShowInventory(open);
@@ -1718,6 +1722,7 @@ public partial class PlainsGame : Node2D, IMapSource
     {
         int n = BagRules.Tabs.Length;
         Hud.Bag.ActiveTab = ((t % n) + n) % n;
+        _cookFire = null; // T19: changing the tab leaves the fire's list
         Hud.SetRows(new()); // the selection goes back to the first slot
         RefreshRows();
     }
@@ -1751,6 +1756,7 @@ public partial class PlainsGame : Node2D, IMapSource
         var rows = new List<PlainsHud.Row>();
         string tab = BagTab;
         var slots = QuickSlots();
+        if (_cookFire != null) { Hud.SetRows(FireRows()); Hud.SetMoney(Wallet.Coins); RefreshHands(); return; } // T19: E at a fire
         if (tab != "fabricacao")
             foreach (var (id, count) in BagEntries())
             {
@@ -1759,12 +1765,13 @@ public partial class PlainsGame : Node2D, IMapSource
                 bool worn = d.Wear != null && IsWorn(id); // T18: the robe and the hat on the body
                 bool inHand = id == EquippedItem || worn;
                 string tag = d.Wear != null ? (worn ? (d.Wear.Slot == "cabeca" ? "  [na cabeça]" : "  [vestindo]") : Bindings.F("  [[use]: vestir]"))
-                    : d.Equip.Length > 0 ? (inHand ? "  [na mão]" : Bindings.F("  [[use]: equipar]")) : d.Usable ? Bindings.F("  [[use]: usar]") : "";
-                string action = d.Wear != null ? (worn ? (d.Base ? "Vestindo" : "Tirar") : "Vestir") : d.Equip.Length > 0 ? (inHand ? "Na mão" : "Equipar") : d.Usable ? (id.StartsWith("carne") || id.StartsWith("broto") ? "Comer" : "Usar") : "";
+                    : d.Equip.Length > 0 ? (inHand ? "  [na mão]" : Bindings.F("  [[use]: equipar]")) : d.Place.Length > 0 ? Bindings.F("  [[use]: montar]") : d.Usable ? Bindings.F("  [[use]: usar]") : "";
+                string action = d.Wear != null ? (worn ? (d.Base ? "Vestindo" : "Tirar") : "Vestir") : d.Equip.Length > 0 ? (inHand ? "Na mão" : "Equipar") : d.Place.Length > 0 ? "Montar"
+                    : d.Usable ? (id.StartsWith("carne") || id.StartsWith("broto") || id.StartsWith("caldo") ? "Comer" : id.StartsWith("cha_") || id.StartsWith("infusao") ? "Beber" : "Usar") : "";
                 string detail = (d.Description + " " + Effect(d)).Trim() + (action.Length > 0 ? "" : id.StartsWith("carne") ? " Crua: asse na fogueira (Fabricação) para poder comer." : " Material: serve para fabricar.");
                 int slot = System.Array.IndexOf(slots, id);
                 rows.Add(new PlainsHud.Row(false, id, $"{d.Name} ×{count}{tag}", detail, d.Wear != null ? !(worn && d.Base) : !inHand, Icon: id, Count: count, Equipped: inHand, Action: action, Name: d.Name,
-                    Lines: CompareLines(d).Concat(EquipCompareLines(d)).ToList(), Slot: slot >= 0 ? QuickKey(slot) : ""));
+                    Lines: CompareLines(d).Concat(EquipCompareLines(d)).Concat(EffectNowLines(d)).ToList(), Slot: slot >= 0 ? QuickKey(slot) : ""));
             }
         else
         {
@@ -1775,10 +1782,12 @@ public partial class PlainsGame : Node2D, IMapSource
                 var needs = BagRules.Needs(r, Inventory.Count, Catalog);
                 string where = r.Station == "fogueira" ? " · na fogueira" : "";
                 bool can = Inventory.CanCraft(r) && NearStation(r.Station);
-                string need = !Inventory.CanCraft(r) ? "Falta: " + string.Join(", ", needs.Where(n => !n.Ok).Select(n => $"{n.Needed - n.Have} {n.Name}")) : !NearStation(r.Station) ? "Só junto à fogueira." : "";
+                string need = !Inventory.CanCraft(r) ? "Falta: " + string.Join(", ", needs.Where(n => !n.Ok).Select(n => $"{n.Needed - n.Have} {n.Name}").Concat(r.Needs.Where(kv => Inventory.Count(kv.Key) < kv.Value).Select(kv => $"{Catalog.Get(kv.Key).Name} (fica na bolsa)"))) : !NearStation(r.Station) ? "Só junto a uma fogueira acesa." : "";
                 var lines = new List<PlainsHud.BagLine> { new("Ingredientes:", PlainsHud.BagLineKind.Head) };
                 lines.AddRange(needs.Select(n => new PlainsHud.BagLine((n.Ok ? "✓ " : "✗ ") + n.Line, n.Ok ? PlainsHud.BagLineKind.Ok : PlainsHud.BagLineKind.Missing)));
-                if (r.Station == "fogueira") lines.Add(new(NearStation(r.Station) ? "✓ junto à fogueira" : "✗ só junto à fogueira", NearStation(r.Station) ? PlainsHud.BagLineKind.Ok : PlainsHud.BagLineKind.Missing));
+                lines.AddRange(r.Needs.Select(kv => new PlainsHud.BagLine($"{(Inventory.Count(kv.Key) >= kv.Value ? "✓" : "✗")} {Catalog.Get(kv.Key).Name} na bolsa (não se gasta)", Inventory.Count(kv.Key) >= kv.Value ? PlainsHud.BagLineKind.Ok : PlainsHud.BagLineKind.Missing))); // T19
+                if (r.Station == "fogueira") lines.Add(new(NearStation(r.Station) ? "✓ junto a uma fogueira acesa" : "✗ só junto a uma fogueira acesa", NearStation(r.Station) ? PlainsHud.BagLineKind.Ok : PlainsHud.BagLineKind.Missing));
+                lines.AddRange(RecipeOutcomeLines(r)); // T19: what it makes, one portion's effect now, the practice
                 lines.AddRange(CompareLines(o)); lines.AddRange(EquipCompareLines(o)); // T18: weapons and clothes compare too
                 string inputs = string.Join(" + ", r.Inputs.Select(kv => $"{Catalog.Get(kv.Key).Name} {Inventory.Count(kv.Key)}/{kv.Value}"));
                 rows.Add(new PlainsHud.Row(true, r.Id, $"{(r.Count > 1 ? r.Count + "× " : "")}{o.Name}  ({inputs}){where}", $"Resultado: {r.Count} {o.Name}. {o.Description} {Effect(o)}".Trim(), can, first ? "Fabricar" : "",
@@ -1796,6 +1805,7 @@ public partial class PlainsGame : Node2D, IMapSource
     {
         if (Hud.Rows.Count == 0) return;
         var row = Hud.Rows[Hud.Selected];
+        if (row.Id.StartsWith("fogueira:")) { FireAction(row.Id); return; } // T19: firewood, taking the fire down
         if (row.IsRecipe) Craft(row.Id);
         else UseItem(row.Id);
     }
@@ -1805,7 +1815,7 @@ public partial class PlainsGame : Node2D, IMapSource
     {
         var r = Catalog.Recipes.FirstOrDefault(x => x.Id == recipeId);
         if (r == null || !RecipeKnown(r)) return false;
-        if (!NearStation(r.Station)) { Hud.Toast("Isso se faz na fogueira da clareira."); return false; }
+        if (!NearStation(r.Station)) { Hud.Toast("Isso se faz junto a uma fogueira acesa (a da clareira ou uma que você montou)."); return false; }
         if (!Inventory.Craft(r))
         {
             var missing = r.Inputs.Where(kv => Inventory.Count(kv.Key) < kv.Value).Select(kv => Catalog.Get(kv.Key).Name);
@@ -1814,20 +1824,23 @@ public partial class PlainsGame : Node2D, IMapSource
         }
         var o = Catalog.Get(r.Output);
         string used = string.Join(", ", r.Inputs.Select(kv => $"{Catalog.Get(kv.Key).Name} −{kv.Value}"));
-        Hud.Toast($"{(r.Station == "fogueira" ? "Assou" : "Fabricou")} {r.Count} {o.Name} ({used}). {Effect(o)}".Trim());
+        bool meat = r.Output.StartsWith("carne");
+        Hud.Toast($"{(r.Station == "fogueira" ? (meat ? "Assou" : "Preparou") : "Fabricou")} {r.Count} {o.Name} ({used}). {Effect(o)}".Trim());
+        // T20/T19: the practice goes to the recipe's proficiency (recipes[].skill; empty: preparo at the fire, fabricacao at
+        // the bench), once per recipe made; building, refuelling or taking down a fire and wearing a piece never come here
+        var (skill, amount, variety, _) = RecipePractice(r);
         if (r.Station == "fogueira")
         {
-            // every piece cooked is new meat: no key (T20), the first of each kind gives the variety bonus
-            Train("preparo", Data.SkillPractice.CookPerPiece * r.Count, null, r.Output, $"assar {r.Count} {o.Name}");
-            GainXp(Data.Xp.MeatCooked, "carne assada");
+            // every piece cooked is new: no key (T20), the first of each kind gives the variety bonus
+            Train(skill, amount, null, variety, $"{(meat ? "assar" : "preparar")} {r.Count} {o.Name}");
+            GainXp(Data.Xp.MeatCooked, meat ? "carne assada" : "preparo na fogueira");
         }
         else
         {
             // T20: Fabricação once per recipe made: the inputs used and the pieces finished, the discovery once per identity
             // (equipping the piece or using the pockets G and H never comes here)
             int inputs = r.Inputs.Values.Sum();
-            Train("fabricacao", Data.SkillPractice.CraftPerInput * inputs + Data.SkillPractice.CraftPerPiece * r.Count, null,
-                r.Discovery.Length > 0 ? r.Discovery : r.Output, $"fabricar {r.Count} {o.Name} ({inputs} ingrediente{(inputs == 1 ? "" : "s")})");
+            Train(skill, amount, null, variety, $"fabricar {r.Count} {o.Name} ({inputs} ingrediente{(inputs == 1 ? "" : "s")})");
             if (_crafted.Add(r.Id)) GainXp(Data.Xp.FirstCraft, $"primeira {o.Name}");
         }
         if (Catalog.Get(r.Output).Pockets.Count > 0) AnnouncePockets(made: true); // T06b: the two pockets, said once
@@ -1849,19 +1862,24 @@ public partial class PlainsGame : Node2D, IMapSource
             return true;
         }
         if (d.Torch) { Inventory.Remove(id); LightTorch(); RefreshQuickBar(); return true; } // T11: the torch
+        if (d.Place == "campfire") return StartPlacing(); // T19: the kit is spent only when the place is confirmed
         if (!d.Usable) { Hud.Toast($"{d.Name}: {d.Description}"); return false; }
         bool heals = d.RegenAmount > 0 || d.HealNow > 0;
         bool cures = d.Antidote && Venom.Active; // T08b: the Raiz Amarga is worth using at full Vida when poisoned
-        if (d.Antidote && !heals && !cures) { Hud.Toast("Não há veneno para neutralizar."); return false; }
-        if (heals && !cures && Player.Health + Player.PendingRegen >= Player.MaxHealth) { Hud.Toast("A Vida já está cheia."); return false; }
+        bool wards = d.VenomWardSeconds > 0; // T19: the infusion protects even with no venom now
+        if (d.Antidote && !heals && !cures && !wards) { Hud.Toast("Não há veneno para neutralizar."); return false; }
+        if (FoodRefusal(d) is { } no) { Hud.Toast(no); return false; } // T19: the tea with venom or with the Ki full
+        if (heals && !cures && !wards && Player.Health + Player.PendingRegen >= Player.MaxHealth) { Hud.Toast("A Vida já está cheia."); return false; }
         if (!heals && d.VigorNow > 0 && Player.Vigor >= Player.MaxVigor - 0.5f) { Hud.Toast("O vigor já está cheio."); return false; }
+        string before = string.Join(" · ", EffectNow(d)); // T19: the numbers of the moment, said in the toast
         Inventory.Remove(id);
         float pot = d.Medicine ? Stats.MedicinePotency : 1f;
         if (d.HealNow > 0) Player.Heal(d.HealNow * pot);
         if (d.RegenAmount > 0) Player.AddRegen(d.RegenAmount * pot, d.RegenSeconds);
         if (d.VigorNow > 0) Player.RestoreVigor(HarvestRules.CookedVigor(Data, d.VigorNow, Skills.Grade("preparo")));
-        if (cures && CureVenom()) Hud.Toast("O amargor corta o veneno: neutralizado.", important: true);
-        Hud.Toast($"Usou {d.Name}. {Effect(d)}   (resta {Inventory.Count(id)})");
+        ApplyFoodEffects(d); // T19: Ki and the protection against the next bite
+        if (cures && CureVenom()) Hud.Toast(d.Id == "raiz_amarga" ? "O amargor corta o veneno: neutralizado." : $"{d.Name}: o veneno foi neutralizado.", important: true);
+        Hud.Toast($"Usou {d.Name}. {(before.Length > 0 ? before : Effect(d))}   (resta {Inventory.Count(id)})");
         return true;
     }
 
@@ -1953,6 +1971,7 @@ public partial class PlainsGame : Node2D, IMapSource
         else if (Focused != null) parts.Add("[cut] corte · [step] passo");
         if (HasPocket("erva") && Player.Health < Player.MaxHealth && Inventory.Entries.Any(e => Catalog.Get(e.Id).QuickSlot)) parts.Add("[heal] erva");
         if (HasPocket("comida") && Player.Vigor < Player.MaxVigor * 0.5f && BestFood() != null) parts.Add("[eat] comida"); // T06b
+        if (t == null && ShortcutEffects() is { Length: > 0 } fx) parts.Add(fx); // T19: what the shortcuts' preparations would do now
         return string.Join(" · ", parts);
     }
 

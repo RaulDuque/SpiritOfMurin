@@ -19,6 +19,11 @@
     "items.<id>.tool.vigor": "T10: Vigor de cada golpe desta ferramenta; 0 ou ausente = cut_vigor_cost de plains_progression.json (o mesmo do machado e da picareta)",
     "recipes[].station": "lugar necessário (fogueira) ou vazio",
     "items.<id>.torch": "T11: true para a tocha: usar aumenta a luz do personagem (caverna.json → torch: raio, energia, segundos)",
+    "items.<id>.ki_now / ki_regen_amount / ki_regen_seconds": "T19: ao usar: Ki recuperado na hora / aos poucos ao longo destes segundos. Com veneno não funciona (a bolsa recusa e diz o motivo)",
+    "items.<id>.venom_ward_seconds": "T19: ao usar: por estes segundos o próximo bote da víbora não envenena (a infusão; antidote neutraliza o veneno que já está no corpo)",
+    "items.<id>.place": "T19: campfire = usar o item abre a prévia da fogueira no chão (verde pode, vermelha não, com o motivo); E confirma e só então gasta o kit. Regras em acampamento.json",
+    "recipes[].needs": "T19: itens que precisam estar na bolsa e não são gastos (a Carapaça Rachada como tigela do caldo)",
+    "recipes[].skill": "T19: o ofício que a receita treina. Vazio: fogueira = preparo (cook_per_piece por peça), bancada = fabricacao (craft_per_input + craft_per_piece). Os chás e a infusão treinam erboristeria (cook_per_piece por peça)",
     "recipes[].requires": "T10: a receita só aparece depois que a jornada achou este item (a Pá Lapidada, depois da Pá Velha)"
   },
   "items": {
@@ -114,7 +119,11 @@
     "presas_lobo":        { "category": "material", "name": "Presas de Lobo", "description": "Um par de caninos longos. Para pontas de flecha, adagas ou amuletos, mais adiante.", "onde": "Carcaça de lobo: E com uma lâmina (Preparo de Caça), depois da carne. O Alfa dá dois pares." },
     "presa_sangrenta":    { "category": "material", "name": "Presa Sangrenta", "description": "A presa do Alfa Carmesim, manchada de um vermelho que não sai. Rara, para mais adiante.", "onde": "Carcaça do Alfa Carmesim: E com uma lâmina (Preparo de Caça)." },
     "ossos":              { "category": "material", "name": "Ossos", "description": "Ossos limpos e retos de um animal grande. Para agulhas de costura agora e arcos curtos mais adiante.", "onde": "Carcaça de javali, cervo ou lobo: sai junto com a carne quando o Preparo de Caça é Iniciante ou mais." },
-    "agulha_osso":        { "category": "material", "name": "Agulha de Osso", "description": "Uma agulha fina, lixada na pedra. Para costurar couro em roupas e bolsas, mais adiante.", "onde": "Fabricação (inventário): 1 Ossos." },
+    "agulha_osso":        { "category": "material", "name": "Agulha de Osso", "description": "Uma agulha fina, lixada na pedra. Costura o gorro e o colete de pele; cada peça gasta uma.", "onde": "Fabricação (inventário): 1 Ossos dá 2 agulhas." },
+    "fogueira_pedras":    { "category": "ferramenta", "name": "Fogueira de Pedras", "description": "Uma roda de pedras e lenha amarrada. Use para montar uma fogueira no chão: a prévia fica verde onde pode, vermelha onde não pode, com o motivo; E confirma.", "place": "campfire", "onde": "Fabricação (inventário): 4 Pedras Brutas + 2 Galhos Rijos." },
+    "caldo_ossos":        { "category": "consumivel", "name": "Caldo de Ossos", "description": "Ossos e carne fervidos na carapaça. Devolve a Vida aos poucos, mais que uma erva.", "regen_amount": 8, "regen_seconds": 10.0, "medicine": true, "onde": "Na fogueira: 1 Ossos + 1 Carne Macia ou Rija, com a Carapaça Rachada na bolsa (tigela, não se gasta)." },
+    "cha_erva_agua":      { "category": "consumivel", "name": "Chá de Erva de Água", "description": "Erva de Água e broto de bambu na água quente. Devolve o Ki aos poucos; com veneno não faz efeito.", "ki_regen_amount": 30, "ki_regen_seconds": 8.0, "onde": "Na fogueira: 1 Erva de Água + 1 Broto de Bambu." },
+    "infusao_amarga":     { "category": "consumivel", "name": "Infusão Amarga", "description": "Raiz amarga e casca de salgueiro. Neutraliza o veneno e, por um tempo, o próximo bote não envenena. Não estanca sangramento.", "antidote": true, "venom_ward_seconds": 20.0, "onde": "Na fogueira: 1 Raiz Amarga + 1 Casca de Salgueiro." },
     "penas_voo":          { "category": "material", "name": "Penas de Voo", "description": "Penas longas e firmes da asa do falcão. Melhores que as de faisão para flechas, mais adiante.", "onde": "Carcaça do Falcão-de-Vento: E com uma lâmina (Esfolar: mais penas inteiras a cada grau). Os falcões circulam alto sobre os Campos das Tocas e as áreas abertas; acerte-os no chão, depois do rasante." },
     "garras_falcao":      { "category": "material", "name": "Garras de Falcão", "description": "As quatro garras curvas de um pé do falcão. Para ganchos, pontas e amuletos, mais adiante.", "onde": "Carcaça do Falcão-de-Vento: E com uma lâmina (Preparo de Caça)." },
     "pluma_leve":         { "category": "material", "name": "Pluma Leve", "description": "Uma pluma branco-azulada do Falcão Asas-de-Nuvem: quase não pesa, e o ar parece segui-la. Material raro para técnicas de movimento e agilidade, mais adiante.", "onde": "Carcaça do Falcão Asas-de-Nuvem (raro: 1 em 100 territórios): E à mão." },
@@ -147,6 +156,14 @@
     { "id": "assar_raposa", "output": "carne_raposa_assada", "count": 1, "inputs": { "carne_raposa": 1 }, "station": "fogueira" },
     { "id": "assar_cervo", "output": "carne_cervo_assada", "count": 1, "inputs": { "carne_cervo": 1 }, "station": "fogueira" },
     { "id": "assar_lobo", "output": "carne_lobo_assada", "count": 1, "inputs": { "carne_lobo": 1 }, "station": "fogueira" },
-    { "id": "agulha_osso", "output": "agulha_osso", "count": 2, "inputs": { "ossos": 1 } }
+    { "id": "agulha_osso", "output": "agulha_osso", "count": 2, "inputs": { "ossos": 1 } },
+    { "id": "fogueira_pedras", "output": "fogueira_pedras", "count": 1, "inputs": { "pedra_bruta": 4, "galho_rijo": 2 } },
+    { "id": "caldo_ossos_macia", "output": "caldo_ossos", "count": 1, "inputs": { "ossos": 1, "carne_macia": 1 }, "needs": { "carapaca_rachada": 1 }, "station": "fogueira", "skill": "preparo" },
+    { "id": "caldo_ossos_rija", "output": "caldo_ossos", "count": 1, "inputs": { "ossos": 1, "carne_rija": 1 }, "needs": { "carapaca_rachada": 1 }, "station": "fogueira", "skill": "preparo" },
+    { "id": "cha_erva_agua", "output": "cha_erva_agua", "count": 1, "inputs": { "erva_agua": 1, "broto_bambu": 1 }, "station": "fogueira", "skill": "erboristeria" },
+    { "id": "infusao_amarga", "output": "infusao_amarga", "count": 1, "inputs": { "raiz_amarga": 1, "casca_salgueiro": 1 }, "station": "fogueira", "skill": "erboristeria" },
+    { "id": "gorro_pele", "output": "gorro_pele", "count": 1, "inputs": { "pele_comum": 1, "tira_amarracao": 1, "agulha_osso": 1 } },
+    { "id": "gorro_pele_raposa", "output": "gorro_pele", "count": 1, "inputs": { "pele_raposa": 1, "tira_amarracao": 1, "agulha_osso": 1 }, "discovery": "gorro_pele" },
+    { "id": "colete_pele", "output": "colete_pele", "count": 1, "inputs": { "couro_resistente": 1, "tira_amarracao": 2, "agulha_osso": 1 } }
   ]
 }

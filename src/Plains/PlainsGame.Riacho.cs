@@ -47,6 +47,7 @@ public partial class PlainsGame
     private void OnViperBit(Viper v)
     {
         Sfx?.Play("hurt");
+        if (VenomWard > 0) { Hud.Toast("A mordida dói, mas a infusão protege: o veneno não pega."); return; } // T19: the infusion's protection
         float before = Venom.Seconds;
         float now = Venom.Bite();
         var s = ViperSettings.Current.Venom;

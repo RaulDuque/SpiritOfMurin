@@ -119,8 +119,20 @@ public sealed class ItemDef
     public bool Antidote { get; set; }
     /// <summary>T11: true for the torch: using it adds to the swordsman's light for a while (<c>caverna.json</c> → <c>torch</c>).</summary>
     public bool Torch { get; set; }
-    /// <summary>True when using the item does something (it is then consumed).</summary>
-    public bool Usable => RegenAmount > 0 || HealNow > 0 || VigorNow > 0 || Antidote || Torch;
+    /// <summary>T19: Ki restored at once when used (the tea; nothing while poisoned).</summary>
+    public int KiNow { get; set; }
+    /// <summary>T19: Ki restored gradually over <see cref="KiRegenSeconds"/> (paused while poisoned).</summary>
+    public int KiRegenAmount { get; set; }
+    /// <summary>T19: seconds the gradual Ki takes.</summary>
+    public float KiRegenSeconds { get; set; }
+    /// <summary>T19: seconds during which the viper's next bite does not poison (the infusion).</summary>
+    public float VenomWardSeconds { get; set; }
+    /// <summary>T19: what using the item puts on the ground ("campfire": the Fogueira de Pedras' preview); empty for none.</summary>
+    public string Place { get; set; } = "";
+    /// <summary>True when using the item does something (it is then consumed; a placed thing only once it is confirmed).</summary>
+    public bool Usable => RegenAmount > 0 || HealNow > 0 || VigorNow > 0 || Antidote || Torch || KiNow > 0 || KiRegenAmount > 0 || VenomWardSeconds > 0 || Place.Length > 0;
+    /// <summary>T19: true for a preparation that restores Ki or fights the venom but gives no Vigor (the G pocket never eats it).</summary>
+    public bool Remedy => VigorNow <= 0 && (KiNow > 0 || KiRegenAmount > 0 || VenomWardSeconds > 0 || Antidote);
 }
 
 /// <summary>A crafting recipe: materials consumed once, item produced.</summary>
@@ -140,6 +152,12 @@ public sealed class RecipeDef
     public string Requires { get; set; } = "";
     /// <summary>T20: the Fabricação discovery identity (the bonus is given once per identity). Empty = the output item.</summary>
     public string Discovery { get; set; } = "";
+    /// <summary>T19: items that must be in the bag but are not consumed (the Carapaça Rachada as the broth's bowl).</summary>
+    public Dictionary<string, int> Needs { get; set; } = new();
+    /// <summary>T19: the proficiency the recipe trains; empty = <c>preparo</c> at the fire, <c>fabricacao</c> elsewhere.</summary>
+    public string Skill { get; set; } = "";
+    /// <summary>T19: the proficiency in effect (<see cref="Skill"/> or the station's default).</summary>
+    public string SkillInUse => Skill.Length > 0 ? Skill : Station == "fogueira" ? "preparo" : "fabricacao";
 }
 
 /// <summary>The items and recipes, loaded from <c>res://assets/data/plains/plains_items.json</c>.</summary>

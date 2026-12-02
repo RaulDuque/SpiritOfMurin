@@ -15,6 +15,23 @@ public sealed class SavedItem
     public int Count { get; set; }
 }
 
+/// <summary>T19: a campfire the player built (its identity, where it is, its fuel and its shelter).</summary>
+public sealed class SavedFire
+{
+    /// <summary>Stable id in the journey ("fogueira#3").</summary>
+    public string Id { get; set; } = "";
+    /// <summary>"" on the Planície; the place id of a cave or dungeon.</summary>
+    public string Place { get; set; } = "";
+    /// <summary>Position (world px; inside a place, the place's own world position).</summary>
+    public float X { get; set; }
+    /// <summary>Position (world px).</summary>
+    public float Y { get; set; }
+    /// <summary>The journey clock (the weather's seconds) until which it burns; at or below the clock it is out (embers).</summary>
+    public float FuelUntil { get; set; }
+    /// <summary>True when a standing tree shelters it from the rain (always inside a place).</summary>
+    public bool Sheltered { get; set; }
+}
+
 /// <summary>
 /// The Planície journey as written when meditating (format 1 of the Godot game; snake_case JSON in
 /// <c>user://</c>). It holds what the creator asked to keep: seed, meditation spot, what was collected
@@ -115,6 +132,16 @@ public sealed class SaveData
     public float Poison { get; set; }
     /// <summary>2026-12-02: seconds of the bat's bleeding left (journeys from before: 0).</summary>
     public float Bleed { get; set; }
+    /// <summary>T19: the campfires built (journeys from before: none).</summary>
+    public List<SavedFire>? Fires { get; set; }
+    /// <summary>T19: the next built fire's number (ids never repeat).</summary>
+    public int FireSeq { get; set; }
+    /// <summary>T19: Ki still to come back from a tea, and how fast (per second).</summary>
+    public float KiRegenLeft { get; set; }
+    /// <summary>T19: Ki per second of the tea still running.</summary>
+    public float KiRegenRate { get; set; }
+    /// <summary>T19: seconds left of the infusion's protection against the next bite.</summary>
+    public float VenomWard { get; set; }
     /// <summary>T13: the realm's id (journeys from before: null = the first realm, migrated keeping the level).</summary>
     public string? Realm { get; set; }
     /// <summary>T13: the limit notice was shown.</summary>

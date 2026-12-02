@@ -86,6 +86,27 @@ public static class ItemIcons
                 }
             case "ossos": // T08f: two crossed bones
                 O(-5, -4, 10, 8); R(-5, -4, 2, 2, "#e2dcc4"); R(-3, -2, 6, 2, "#e2dcc4"); R(3, 0, 2, 2, "#e2dcc4"); R(3, -4, 2, 2, "#c8c0a4"); R(-5, 0, 2, 2, "#c8c0a4"); break;
+            case "fogueira_pedras": // T19: the kit: a ring of stones with two crossed logs tied on top
+                O(-6, -1, 12, 6); O(-4, -6, 8, 4);
+                R(-6, 1, 3, 3, "#6b6a60"); R(-2, 2, 4, 3, "#3b3a34"); R(3, 1, 3, 3, "#6b6a60"); R(-4, -1, 3, 2, "#3b3a34"); R(1, -1, 3, 2, "#6b6a60");
+                R(-4, -6, 8, 2, "#5a3e28"); R(-3, -4, 6, 2, "#7a5a3a"); R(-1, -6, 2, 4, "#c9b48a"); break;
+            case "caldo_ossos": // T19: broth in the cracked shell: a pale bone across, steam
+                O(-6, -1, 12, 6); R(-6, -1, 12, 6, "#6b5a3a"); R(-5, 0, 10, 2, "#c99a5a"); R(-5, 0, 10, 1, "#e0b878"); R(-3, -2, 6, 2, "#e2dcc4"); R(-6, 4, 12, 1, "#4a3d28");
+                R(-2, -6, 1, 3, "#d8d0c0"); R(1, -7, 1, 3, "#d8d0c0"); break;
+            case "cha_erva_agua": // T19: a clay cup of pale jade tea with a leaf and steam
+                O(-4, -2, 8, 7); R(-4, -2, 8, 7, "#8a5a3a"); R(-3, -1, 6, 2, "#8fe8c8"); R(-3, -1, 6, 1, "#b8f4dc"); R(4, 0, 2, 3, "#8a5a3a"); R(-4, 4, 8, 1, "#5a3a24");
+                R(-1, -2, 2, 1, "#3f8f5a"); R(-2, -6, 1, 3, "#d8d0c0"); R(1, -7, 1, 3, "#d8d0c0"); break;
+            case "infusao_amarga": // T19: a dark cup, bitter brown with a curl of root and willow bark
+                O(-4, -2, 8, 7); R(-4, -2, 8, 7, "#5a4632"); R(-3, -1, 6, 2, "#7a4a2a"); R(-3, -1, 6, 1, "#9a6a3a"); R(4, 0, 2, 3, "#5a4632"); R(-4, 4, 8, 1, "#3a2c20");
+                R(-2, -4, 1, 3, "#c9a46a"); R(1, -5, 2, 1, "#8a7a5a"); R(2, -4, 1, 2, "#8a7a5a"); break;
+            case "gorro_pele": // T19: the fur cap: brown crown, cream turned-up band, the seam
+                O(-5, -5, 10, 9);
+                R(-3, -5, 6, 1, "#7d6247"); R(-4, -4, 8, 3, "#7d6247"); R(-2, -4, 3, 2, "#a08263"); R(0, -4, 1, 3, "#2e2219"); R(-5, -1, 10, 1, "#7d6247");
+                R(-5, 0, 10, 3, "#cdbd9e"); R(-4, 0, 3, 1, "#e8dcc2"); R(1, 0, 3, 1, "#e8dcc2"); R(-5, 3, 10, 1, "#a8977a"); break;
+            case "colete_pele": // T19: the wolf-leather vest folded: two leather panels, the grey fur collar, the cord
+                O(-6, -6, 12, 12); R(-6, -6, 12, 12, "#5f4c3d"); R(-6, -6, 3, 12, "#3b2f26"); R(3, -6, 3, 12, "#7d6752");
+                R(-1, -4, 2, 10, "#f5eedc"); R(-6, -6, 12, 2, "#8a857b"); R(-4, -6, 3, 1, "#b4ae9f"); R(1, -6, 3, 1, "#b4ae9f");
+                R(1, -2, 1, 1, "#c9b48a"); R(1, 1, 1, 1, "#c9b48a"); R(1, 4, 1, 1, "#c9b48a"); break;
             case "agulha_osso": // T08f: a thin bone needle with its eye
                 O(-1, -6, 2, 12); R(-1, -6, 2, 11, "#e2dcc4"); R(-1, -5, 1, 1, "#16140f"); R(0, 4, 1, 2, "#a8a28a"); break;
             case "couro_macio_rasgado": case "couro_macio": case "couro_macio_intacto": // T08e: a soft tan hide, pale belly; holes in the torn one, a sheen on the whole one
