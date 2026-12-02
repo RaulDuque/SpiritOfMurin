@@ -1,6 +1,6 @@
 # T06b — Bolsa, ícones e tipografia
 
-**Estado:** planejada · **Frente:** interface · **Continua:** [T06](T06-inventario-ficha-hud.md) (bolsa, ficha, HUD) · **Depende de:** T06 · **Ajuda:** T18b, T18c, T19, T20 (todas mostram mais números na bolsa e na ficha) · **Origem:** pedido do criador de 2026-12-02 ("bolsa, ícones e tipografia"); `design/art/art-bible.md` §7.3 e §7.4 · **Tamanho estimado:** 2,5 sessões (prancha de ícones; prancha de fontes e troca; utilidade da bolsa)
+**Estado:** pronta em 2026-12-02 ([relatório](../relatorios/2026-12-02-t06b-bolsa-icones-fontes.md); testes aguardam o criador) · **Frente:** interface · **Continua:** [T06](T06-inventario-ficha-hud.md) (bolsa, ficha, HUD) · **Depende de:** T06 · **Ajuda:** T18b, T18c, T19, T20 (todas mostram mais números na bolsa e na ficha) · **Origem:** pedido do criador de 2026-12-02 ("bolsa, ícones e tipografia"); `design/art/art-bible.md` §7.3 e §7.4 · **Tamanho estimado:** 2,5 sessões (prancha de ícones; prancha de fontes e troca; utilidade da bolsa)
 
 ## Objetivo do jogador
 

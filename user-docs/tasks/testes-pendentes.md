@@ -116,6 +116,26 @@ você pedir: `T10`; nada disto foi observado em jogo)
 - [ ] [olho] Filhotes: pequenos, na toca, sem lutar; "Protegendo filhotes" no foco; mordida ×1,3; a morte persiste. Conferir
   se a alcateia não caça demais quando há javalis ou tocas perto da toca.
 
+**T06b — bolsa, ícones e tipografia (2026-12-02)** ([relatório](../relatorios/2026-12-02-t06b-bolsa-icones-fontes.md);
+nada disto foi observado em jogo; grupo novo para o Painel quando você pedir: `T06b`)
+- [ ] [olho] A bolsa abre com a Silkscreen: título em 16 px, texto em 8 px, nítidos em janela (F11 desligado) e em tela
+  cheia; acentos de "Poção", "Minério", "Nível" e "Compreensões" aparecem inteiros.
+- [ ] [olho] Ficha (C), Livro (B), Mapa (M), Controles (Esc) e o rodapé: nenhum texto passa da borda ou some (a
+  Silkscreen é mais larga que a fonte antiga); os símbolos → ✓ ✗ − aparecem (vêm da fonte antiga).
+- [ ] [olho] Números de combate: golpe comum em 8 px, crítico e dano recebido em 16 px, com contorno, legíveis sobre a
+  grama e na gruta; "3,5" com vírgula.
+- [ ] [olho] Na aba Consumíveis, a Raiz Amarga se distingue da Grama sem ler; na aba Materiais, sílex × pedra bruta e
+  minério × pepita; na aba Ferramentas, picareta × machado. Os minérios de cultivo têm desenho próprio.
+- [ ] [olho] Marcas da casa: quantidade embaixo à direita, atalho em cima à direita, canto de jade no que está na mão,
+  moldura interna no foco; nenhuma cobre o centro do desenho.
+- [ ] [auto] Bolso de comida: com Vigor 20/60, Carne Macia Assada e Carne Rija Assada na bolsa, G come a Rija; com 50/60,
+  a Macia; com o Vigor cheio, nada é gasto e aparece "O vigor já está cheio.". Sem bolsa, G explica que falta a bolsa.
+- [ ] [auto] G remapeado em Esc → Controles: o texto da bolsa (passive), a barra de atalhos e o rodapé mostram a tecla nova;
+  o conflito com outra ação é avisado como nas outras teclas.
+- [ ] [auto] Jornada de antes da T06b com a Bolsa Simples: carrega com todos os itens, o aviso do bolso de comida aparece
+  uma vez e não volta ao carregar de novo; fabricar a bolsa numa jornada nova dá um aviso com os dois bolsos.
+- [ ] [auto] `DamageRules.Format(3.5f)` = "3,5" e `decimal_separator: "."` dá "3.5" (todo número mostrado segue o campo).
+
 **Rodada da T13 (2026-12-02)** ([relatório](../relatorios/2026-12-02-t13-reinos.md); solução em
 [SOLUCAO](../relatorios/2026-12-02-t13-reinos-SOLUCAO.md); grupos novos para o Painel quando você pedir: `KiToque`,
 `Lagos`, `Sono`, `Morcego`, `Reinos`; nada disto foi observado em jogo)
