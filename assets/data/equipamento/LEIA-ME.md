@@ -12,7 +12,7 @@ cada camada, com três exemplos: `docs/elementos/EQUIPAMENTO.md`. Para criar uma
 | `onde` | onde se consegue (aparece na bolsa e no relatório) |
 | `base` | `true` só na túnica verde: nunca sai da bolsa e é vestida quando nada mais está no corpo |
 | `equip`, `tool` | só na faca: `knife` e o bloco de ferramenta da T05 (corta bambu, esfola) |
-| `durability` | T18b: quanto a peça aguenta. `max` (peça nova; o grau de Fabricação de quem fabrica soma), `per_use` (o que um uso que conta gasta; padrão 1, o capacete 0,5), `parried` (golpe aparado; padrão 0,5), `repair` (`item`, `count`, `restores`: o conserto na fogueira). Sem `durability`, a peça não se desgasta |
+| `durability` | T18b: quanto a peça aguenta. `max` (peça nova; o grau de Fabricação de quem fabrica soma), `per_use` (o que um uso que conta gasta; padrão 1, o capacete 0,5), `parried` (golpe aparado; padrão 0,5), `repair` (`item`, `count`, `restores`: o conserto na fogueira), `per_use_reinforced` (T05b: o desgaste do golpe reforçado da ferramenta, no lugar do `per_use`; a faca usa 2). Sem `durability`, a peça não se desgasta |
 
 **`weapon`** (armas):
 

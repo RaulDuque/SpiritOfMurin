@@ -126,6 +126,10 @@ masmorra, lugares, fogueiras, reino.
 - **Atalho com todas quebradas:** recusa com o motivo e não troca a mão. Pela bolsa, ainda se pode empunhar a quebrada.
 - **Colete vestido e outro igual na bolsa (jornada antiga):** duas unidades cheias; a vestida é a #1.
 - **Agulha de Osso:** continua gasta só na costura; o conserto nunca pede agulha.
+- **Golpe reforçado (T05b):** com o Reforço da ferramenta, um golpe com trabalho de verdade gasta `per_use_reinforced`
+  (2 nas ferramentas e na faca) **no lugar** do `per_use`, uma vez por golpe e só na unidade que golpeou. Se o mesmo golpe já
+  tinha gastado o normal num bicho, o reforçado cobra só a diferença. Uma peça com menos que isso ainda dá o golpe
+  reforçado e fica Quebrada (o desgaste para em 0). Regras em [world-resources.md](world-resources.md) §3, item 9.
 
 ## 6. Dependencies
 
@@ -133,7 +137,8 @@ masmorra, lugares, fogueiras, reino.
 - T06/T06b (`inventory-sheet-hud.md`): bolsa, comparação, atalhos, ícones e marcas da casa.
 - T19 (`acampamento.md`): a lista da fogueira, combustível de 24 h, reacender, chuva sem abrigo; recolher devolve 4 pedras.
 - T20 (`plains-progression.md`): `Train` e os graus de Fabricação.
-- Depois: T05b (Ki nas ferramentas), T18c (materiais raros), T15 (ferreiro), próxima entrega de armas (Bastão, Pesada).
+- T05b (feita, [world-resources.md](world-resources.md) §3, item 9): o Reforço da ferramenta e o desgaste reforçado.
+- Depois: T18c (materiais raros), T15 (ferreiro), próxima entrega de armas (Bastão, Pesada).
 
 ## 7. Tuning Knobs
 
@@ -150,6 +155,7 @@ masmorra, lugares, fogueiras, reino.
 | Prática do conserto | `_regras.json` | `durability.practice_per_material` |
 | Qual unidade o atalho pega | `_regras.json` | `durability.quick_slot_pick` (`mais_gasta` ou `menos_gasta`) |
 | Peças que nunca desgastam | `_regras.json` | `durability.never_wear` |
+| Desgaste do golpe reforçado (T05b) | a ferramenta (`plains_items.json`, `faca_pedra.json`) | `durability.per_use_reinforced`; sem ele, `per_use × combat_techniques.json → ki_reinforce.tool.reinforced_wear_mult` |
 | Números da lança e das adagas | `assets/data/equipamento/armas/lanca_bambu.json`, `adagas_osso.json` | `weapon.*` (`arc` = meio arco, `push`) |
 | Técnicas novas | `_tecnicas_armas.json` | `varredura_baixa`, `corte_cruzado` |
 | Comprimento desenhado | `src/Elements/Armas/LancaBambuArt.cs`, `AdagasOssoArt.cs` | `Length` = (alcance − 11) / 20 |
