@@ -774,6 +774,8 @@ public partial class Player : CharacterBody2D
         else if (_act.Kind is ActionKind.Step or ActionKind.Recoil) Velocity = _act.StepVelocity;
         else Velocity = Vector2.Zero;
         if (_act is { Kind: ActionKind.Recoil } rc) rc.StepVelocity *= 0.86f;
+        if (Leaping) { Velocity = LeapVelocity; _moving = false; } // T12: the light leap carries the body over the floor
+        UpdateLeap(dt);
         if (_act == null || _act.Kind is not (ActionKind.Side or ActionKind.Dash)) MoveAndSlide();
 
         if (LockTarget?.Invoke() is { } lockedOn && IsInstanceValid(lockedOn) && _act is not { Kind: ActionKind.Side or ActionKind.Dash })
@@ -967,7 +969,9 @@ public partial class Player : CharacterBody2D
         }
         else
         {
+            if (TryLeap(move)) return; // T12: two steps in one breath — the second leaves the ground (once its fragment is found)
             if (!SpendVigor(StepVigorCost)) return;
+            _lastStepAt = _time;
             Vector2 dir = move != Vector2.Zero ? move.Normalized() : -Facing;
             if (move != Vector2.Zero) Facing = dir;
             _act = new Act { Kind = ActionKind.Step, Startup = Tuning.StepTime, CancelAt = Tuning.StepTime * 0.85f * RecoveryMultiplier,

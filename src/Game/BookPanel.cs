@@ -88,6 +88,7 @@ public sealed class BookPage
         "Passo da Lâmina Silenciosa" => (new() { ("dir", "lado"), ("plus", ""), ("key", "step"), ("then", ""), ("key", "cut"), ("then", ""), ("key", "ki") }, "Quebra a guarda. O ki segue o corte sem ruído."),
         "Reforço de Ki" => (new() { ("key", "reinforce"), ("plus", ""), ("hold", "cut") }, Bindings.F("Segure [reinforce] e aperte [cut]: o Ki percorre a lâmina. Os próximos golpes corpo a corpo saem reforçados; cada golpe gasta uma carga, mesmo errando.")),
         "Disparo de Ki Concentrado" => (new() { ("hold", "ki"), ("then", ""), ("release", "ki") }, Bindings.F("Segure [ki]: o Ki sai da barra e se junta na palma (dá para mirar). Solte para disparar. Um toque rápido continua sendo o disparo comum.")),
+        "Salto Leve" => (new() { ("key", "step"), ("then", ""), ("key", "step") }, Bindings.F("Aperte [step] de novo enquanto o primeiro passo ainda corre: o segundo não toca o chão. Passa por cima das placas e da água rasa; golpes, lâminas e dardos ainda acertam.")),
         _ => (new(), ""),
     };
 
@@ -104,6 +105,7 @@ public sealed class BookPage
             "thrust" => $"custo: {p.KiCost:0} Ki, {p.VigorCost:0} vigor · alcance {p.Reach:0} px · dano {p.Damage}",
             "lamina" => $"dano {p.Damage} · alcance {p.Range:0} px · guarda quebrada {p.Stagger:0.#} s",
             "ki_reinforce" => $"custo: {p.KiCost:0} Ki, uma vez por ativação · {p.Charges} golpes reforçados · +{p.Bonus * 100:0}% de dano · {p.Chance * 100:0}% de chance de romper a guarda atingida ({p.Stagger:0.#} s aberta)",
+            "salto_leve" => $"custo: {p.VigorCost:0} vigor{(p.KiCost > 0 ? $", {p.KiCost:0} Ki" : "")} · {p.Distance:0} px em {p.Time:0.##} s · altura {p.Height:0} px · segundo passo em até {p.Window:0.##} s",
             "ki_charge" => $"carga completa: {p.KiCost:0} Ki no total (já inclui o disparo){(p.VigorCost > 0 ? $" + {p.VigorCost:0} vigor" : "")} · dano {p.Damage} · alcance {p.Range:0} px · rompe a guarda ({p.Stagger:0.#} s aberta) | carga parcial: dano proporcional ao Ki investido, sem ruptura",
             _ => "",
         };

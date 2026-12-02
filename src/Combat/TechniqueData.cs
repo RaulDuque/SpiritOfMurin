@@ -50,6 +50,10 @@ public sealed class TechniqueParams
     public float Bonus { get; set; }
     /// <summary>Reinforce: chance (0-1) that a reinforced strike breaks the guard it meets, rolled once per strike and guard.</summary>
     public float Chance { get; set; }
+    /// <summary>Light leap (T12): how high the body goes, px.</summary>
+    public float Height { get; set; }
+    /// <summary>Light leap (T12): seconds after a step in which a second step becomes the leap.</summary>
+    public float Window { get; set; }
 }
 
 /// <summary>A technique's name and its two versions.</summary>
@@ -87,11 +91,13 @@ public sealed class TechniqueData
     public TechniqueDef KiCharge { get; set; } = new();
     /// <summary>The Reforço de Ki (modifier + cut): hold = the gesture's seconds.</summary>
     public TechniqueDef KiReinforce { get; set; } = new();
+    /// <summary>T12: the light leap (the Masmorra do Eco's fragment): two steps in one breath.</summary>
+    public TechniqueDef SaltoLeve { get; set; } = new();
 
     /// <summary>The definition by id.</summary>
     public TechniqueDef Get(string id) => id switch
     {
-        "ki_wave" => KiWave, "side_step" => SideStep, "dash" => Dash, "thrust" => Thrust, "lamina" => Lamina, "ki_charge" => KiCharge, "ki_reinforce" => KiReinforce, _ => new TechniqueDef { Name = id },
+        "ki_wave" => KiWave, "side_step" => SideStep, "dash" => Dash, "thrust" => Thrust, "lamina" => Lamina, "ki_charge" => KiCharge, "ki_reinforce" => KiReinforce, "salto_leve" => SaltoLeve, _ => new TechniqueDef { Name = id },
     };
 
     /// <summary>Parses the data.</summary>
