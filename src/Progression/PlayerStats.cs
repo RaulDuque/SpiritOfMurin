@@ -137,7 +137,9 @@ public sealed class PlayerStats
     /// <summary>Chance of a secondary material.</summary>
     public float SecondaryChance => Mathf.Min(0.9f, _d.Base.SecondaryChance + Get("sor") * _d.PerPoint.SorSecondaryChance);
     /// <summary>Maximum Ki.</summary>
-    public float MaxKi => _d.Base.MaxKi + Get("ki") * _d.PerPoint.KiMaxKi;
+    public float MaxKi => _d.Base.MaxKi + Get("ki") * _d.PerPoint.KiMaxKi + BonusMaxKi;
+    /// <summary>Atelier 04: Ki ceiling gained for good outside the attributes (the Fragmento de Ki of the escarpment).</summary>
+    public float BonusMaxKi { get; set; }
     /// <summary>FOR: multiplier of melee damage (sword, knife, cuts and thrusts; not the Ki shots).</summary>
     public float MeleeDamageMultiplier => 1 + Get("for") * _d.PerPoint.ForMeleeDamage;
     /// <summary>CON: fraction of a hit's damage that is still taken (1 = all of it).</summary>
@@ -172,6 +174,7 @@ public sealed class PlayerStats
     {
         var c = new PlayerStats(_d, _baseHealth);
         c.Restore(Level, Xp, Points, TotalXp, _attr);
+        c.BonusMaxKi = BonusMaxKi;
         return c;
     }
 }

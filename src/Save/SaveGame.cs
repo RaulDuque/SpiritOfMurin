@@ -168,6 +168,12 @@ public sealed class SaveData
     public List<string> WeaponTechniques { get; set; } = new();
     /// <summary>T08e: the Bosque do Orvalho's centre tile [x, y], chosen once for the journey (older journeys: null, chosen at the next load away from what they touched).</summary>
     public int[]? Grove { get; set; }
+    /// <summary>Atelier 04: the crossings' corner tiles [x, y] by crossing id, chosen once for the journey (older journeys: null, chosen at the next load away from what they touched).</summary>
+    public Dictionary<string, int[]>? Crossings { get; set; }
+    /// <summary>Atelier 04: correct executions of each weakened technique (side_step, dash) toward its mastery. Null in older journeys (nothing practised).</summary>
+    public Dictionary<string, int>? TechPractice { get; set; }
+    /// <summary>Atelier 04: the bank (−1/+1) the last counted long step landed on, by crossing id (the other bank rearms it).</summary>
+    public Dictionary<string, int>? CrossingBanks { get; set; }
     /// <summary>T08f: the Encosta Cinzenta's den tile [x, y], chosen once for the journey (older journeys: null, chosen at the next load).</summary>
     public int[]? WolfDen { get; set; }
     /// <summary>T09: the chunks where no lake may appear ([x, y]): an older journey's explored and touched chunks, fixed at its first load with lakes. Null in journeys from before the lakes.</summary>

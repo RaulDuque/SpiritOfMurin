@@ -73,6 +73,26 @@ public sealed class TechniqueDef
     public TechniqueParams Weak { get; set; } = new();
     /// <summary>T05b: only on the Reforço de Ki — the same gesture with a tool in hand (<c>ki_reinforce.tool</c>).</summary>
     public SpiritOfMurin.Items.ToolKiSettings? Tool { get; set; }
+    /// <summary>Maestria (atelier 04): how the weakened version comes back to full by correct use; null = only the realm's reward.</summary>
+    public TechniqueMastery? Mastery { get; set; }
+}
+
+/// <summary>
+/// Maestria (atelier 04, decisões do criador 2026-12-03): the weakened technique comes back to full after
+/// <see cref="Goal"/> correct executions, firmed only once the body is in <see cref="Realm"/> or beyond.
+/// </summary>
+public sealed class TechniqueMastery
+{
+    /// <summary>Correct executions that bring the full version back.</summary>
+    public int Goal { get; set; }
+    /// <summary>Realm id the body must have reached for the mastery to firm (empty = none). The practice counts before it.</summary>
+    public string Realm { get; set; } = "";
+    /// <summary>Side step: seconds after the step in which a blow on the same animal counts as using the opening.</summary>
+    public float OpeningWindow { get; set; }
+    /// <summary>The correct execution, in the Livro's words (tokens like [step] go through the remapped keys).</summary>
+    public string Practice { get; set; } = "";
+    /// <summary>What changes when it is mastered (the Livro's words).</summary>
+    public string Changes { get; set; } = "";
 }
 
 /// <summary>The prologue techniques, from <c>res://assets/data/combat_techniques.json</c> (snake_case).</summary>

@@ -39,6 +39,7 @@ public sealed partial class PlainsGenerator
                 foreach (var feature in RawFeaturesAt(tx, ty)) yield return feature;
             yield break;
         }
+        if (InCrossing(tx, ty)) yield break; // atelier 04: the ditch and the escarpment stand on clean ground
         bool any = false;
         foreach (var f in BaseFeaturesAt(tx, ty)) { if (f.Kind != FeatureKind.Hawk) any = true; yield return f; } // a hawk lives in the air
         if (any) yield break;

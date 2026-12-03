@@ -54,11 +54,13 @@ public partial class PlainsGame
         Hud.AddChild(_labMenu);
         var popup = _labMenu.GetPopup();
         for (int i = 0; i < choices.Length; i++) popup.AddItem(choices[i].Name, i);
+        popup.AddItem("Travessias dos passos", choices.Length); // atelier 04: the crossings' demonstration
         popup.IdPressed += id => Callable.From(() =>
         {
             var next = GD.Load<PackedScene>("res://src/Plains/Plains.tscn").Instantiate<PlainsGame>();
             next.TestMap = true;
-            next.Exercise = choices[(int)id].Feature;
+            next.Exercise = id < choices.Length ? choices[(int)id].Feature : null;
+            next.DemoCrossings = id == choices.Length;
             var result = GetTree().ChangeSceneToNode(next);
             if (result != Error.Ok) { next.Free(); Hud.Toast("Falha ao trocar de cenário."); }
         }).CallDeferred();
@@ -371,6 +373,7 @@ public partial class PlainsGame
         MasterEverything();
         if (Laboratory)
         {
+            if (DemoCrossings) SetupMasteryDemo(); // atelier 04: apart from the campaign
             SetupLabMenu();
             RefreshRows(); RefreshQuickBar(); RefreshHands();
             return;

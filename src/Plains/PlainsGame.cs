@@ -507,6 +507,7 @@ public partial class PlainsGame : Node2D, IMapSource
         Player.SecretFound += OnSecret;
         Player.ReinforceResult += (ok, m) => { Hud.Toast(m); Sfx?.Play(ok ? "chime" : "fizzle"); };
         WireToolKi(); // T05b: the same gesture with a tool in hand
+        WireMastery(); // atelier 04: the practice of the weakened steps
         Player.ChargeCancelled += back => { if (back > 0.5f) Hud.Toast($"A concentração se desfaz: {back:0} de Ki voltam à barra."); };
         Player.KiFired += OnKiShot;
         Panels = new GamePanels(Hud, Player, this, MapZoomDefault);
@@ -551,6 +552,8 @@ public partial class PlainsGame : Node2D, IMapSource
         if (!Laboratory) PlaceWolfDen(d); // T08f: the Encosta Cinzenta, after the grove
         PlaceCaves(d); // T11: where the mouths may go (an older journey keeps what it knows), before the Pá Velha looks for its tile
         PlaceDigs(d); // T10: the holes, the signs an older journey keeps off its places, the Pá Velha, the places below
+        PlaceCrossings(d); // atelier 04: the ditch and the escarpment (an older journey gets them away from what it touched), the practice
+        BuildCrossings();
         if (awaken != null)
         {
             // the prologue's equipment and items were lost in the explosion; the book survives, sealed
@@ -591,6 +594,7 @@ public partial class PlainsGame : Node2D, IMapSource
         Player.GetNode<Camera2D>("Camera").ResetSmoothing();
         RefreshHands(); RefreshRows(); RefreshSheet();
         if (_returnOnStart) ReturnTechniques();
+        CheckAllMastery(); // atelier 04: a journey loaded with the practice complete and the realm reached
         CheckRealmCap(); // T13: a journey loaded at the limit gets the notice if it never had it
         AnnouncePockets(made: false); // T06b: a bag from before gets its food pocket, said once
         if (TestMap) SetupTestMap(); // every item in the bag and a showcase by the campfire
@@ -684,6 +688,7 @@ public partial class PlainsGame : Node2D, IMapSource
         UpdateBleed(dt); // 2026-12-02: the bat's bleeding
         UpdateFood(dt); // T19: the tea's Ki (paused by the venom), the infusion's protection
         UpdateCamp(dt); // T19: the preview, the built fires near you, their fuel and the rain
+        UpdateCrossings(dt); // atelier 04: falls into a gap, the long step's practice, the way down, the Fragmento
         Hud.SetHealth(Player.Health, Player.MaxHealth, Player.PendingRegen + Player.RecoveryPreview); // herbs + the body's own recovery (pedido 2026-12-02)
         Hud.SetEnergy(Player.Vigor, Player.MaxVigor, Ki, Stats.MaxKi);
         Hud.SetCharge(Player.ChargeInvested, Player.ChargeCost);
@@ -886,7 +891,7 @@ public partial class PlainsGame : Node2D, IMapSource
                     res = lb.ReceiveHitThrough(r.Amount);
                 }
                 else res = h.ReceiveHit(r.Amount);
-                if (res is HitResult.Damaged or HitResult.Killed) Numbers.Dealt(h.GlobalPosition + new Vector2(0, -h.BodyRadius - 14), r);
+                if (res is HitResult.Damaged or HitResult.Killed) { Numbers.Dealt(h.GlobalPosition + new Vector2(0, -h.BodyRadius - 14), r); NoteOpeningHit(h); }
                 hit = true;
                 if (!w.Shot.Lamina) { w.Stop(); break; }
             }
@@ -913,6 +918,8 @@ public partial class PlainsGame : Node2D, IMapSource
     public List<BookPage> BookRows()
     {
         var pages = BookPage.Build(Book, Tech, null, plains: true);
+        foreach (var page in pages) // atelier 04: the correct execution, the progress, the next effect, what changed
+            if (Book.FirstOrDefault(b => b.Name == page.Id) is { Tech.Length: > 0 } entry) page.Numbers.AddRange(MasteryLines(entry.Tech));
         if (pages.Count == 0) pages.Add(new BookPage { Id = "", Name = "(vazio)", Text = "(vazio)", Kind = "fragmento", Enabled = false, Origin = "Esta jornada começou direto na Planície: o Livro não traz páginas do Vale." });
         return pages;
     }
@@ -1101,7 +1108,7 @@ public partial class PlainsGame : Node2D, IMapSource
                 Hud.Toast(h is Deer ? "O golpe reforçado rompe a defesa do cervo!" : "O golpe reforçado rompe a defesa do javali!");
             var r = Player.ResolveStrike(damage, melee: true); // Reforço, FOR, critical
             var res = h is IDirectionalHit dh ? dh.ReceiveHitFrom(r.Amount, origin) : h.ReceiveHit(r.Amount); // the boar's hide, the turtle's shell (T08b)
-            if (res is HitResult.Damaged or HitResult.Killed) { Numbers.Dealt(h.GlobalPosition + new Vector2(0, -h.BodyRadius - 14), r); Sfx?.Play("hit"); }
+            if (res is HitResult.Damaged or HitResult.Killed) { Numbers.Dealt(h.GlobalPosition + new Vector2(0, -h.BodyRadius - 14), r); Sfx?.Play("hit"); NoteOpeningHit(h); }
             if (res == HitResult.Damaged) Knockback(h, origin, WeaponPush); // T08f: the cut pushes it back a little (T18b: the weapon's and the sweep's push)
             if (res != HitResult.None) WearHandOnce(swing, HandPerUse); // T18b: a contact (a guard or a shell too), once per swing
         }
@@ -1720,6 +1727,7 @@ public partial class PlainsGame : Node2D, IMapSource
         SnapshotDigs(save); // T10: the holes, the signs' blocked tiles, the Pá Velha, the places below
         SnapshotCamp(save); // T19: the fires built, with their fuel and shelter
         SnapshotFood(save); // T19: the tea's Ki and the infusion's protection
+        SnapshotMastery(save); // atelier 04: the practice, the crossings' places and banks
         return save;
     }
 

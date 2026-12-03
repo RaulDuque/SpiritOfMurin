@@ -1,0 +1,57 @@
+{
+  "_doc": {
+    "about": "Maestria e travessias (atelier 04, decisões do criador 2026-12-03). Dois lugares opcionais da Planície onde o Passo longo atravessa um vão de verdade. Lido por src/Plains/CrossingSettings.cs; o lugar é escolhido uma vez por jornada (src/Plains/PlainsGenerator.Crossings.cs) e gravado no save; o nó e as regras ficam em src/Plains/Crossing.cs e src/Plains/PlainsGame.Mastery.cs; o desenho em src/Elements/Rocks/TravessiaArt.cs. Regras: design/gdd/maestria-travessias.md. A solução fica em user-docs/relatorios/*-SOLUCAO.md.",
+    "crossings": "cada travessia. id = nome estável (vai no save; nunca muda); name = nome mostrado; size = largura e altura do lugar em ladrilhos (32 px); distance_min / distance_max = ladrilhos entre o despertar (0,0) e o canto do lugar; angle = ângulo preferido (graus; 0 = leste, 90 = sul), tentado primeiro e depois alternando para os lados; gap = o vão em px a partir do canto do lugar [x, y, largura, altura] (a largura é o que o passo precisa vencer: o corpo sai a 7 px da borda e precisa pousar inteiro, 7 px além da outra); walls = paredes de rocha [x, y, largura, altura] em px (fecham o alto da escarpa); plateau = o alto da escarpa [x, y, largura, altura] em px (ninguém fica nele sem atravessar); descent = o degrau de pedra do alto [x, y, largura, altura] em px e descent_to = onde o corpo chega embaixo [x, y] (a volta segura, só de descida); prints = marcas de pé da Mestra [x, y] em px (a primeira na borda de cá, a segunda onde o passo pleno pousa); supports = os apoios baixos (pedras chatas) [x, y] em px; prize = o que fica no alto (vazio = nada); hint = o texto ao chegar perto pela primeira vez; hint_examine = o texto das marcas examinadas; clue = a pista do mapa",
+    "clear_margin": "ladrilhos de relva limpa em volta de cada lugar (sem lugar fixo, água, lago, gruta, bosque, encosta nem o que a jornada antiga tocou)",
+    "hint_radius": "px do centro do vão em que a primeira chegada dá o aviso e a pista",
+    "fall_text / short_text": "o que aparece quando o passo termina dentro do vão (o corpo volta à margem de onde saiu, sem dano e sem prática)",
+    "fragment": "o Fragmento de Ki do alto da escarpa: max_ki = Ki máximo a mais, para sempre; uma vez por jornada (id gravado nos coletados)"
+  },
+  "clear_margin": 2,
+  "hint_radius": 120,
+  "fall_text": "O passo não alcança a outra margem: você se agarra à borda e volta para onde saiu.",
+  "short_text": "Largo demais para o passo de agora.",
+  "fragment": { "id": "fragmento_ki_escarpa", "name": "Fragmento de Ki", "max_ki": 10,
+    "taken": "Fragmento de Ki: o Ki guardado na pedra entra no seu dantian. Ki máximo +{ki}.",
+    "page": "Fragmento de Ki" },
+  "crossings": [
+    {
+      "id": "travessia_apoios",
+      "name": "Vala dos Apoios Baixos",
+      "size": [7, 7],
+      "distance_min": 9,
+      "distance_max": 20,
+      "angle": 200,
+      "gap": [96, 32, 32, 160],
+      "walls": [],
+      "plateau": [0, 0, 0, 0],
+      "descent": [0, 0, 0, 0],
+      "descent_to": [0, 0],
+      "prints": [],
+      "supports": [[80, 64], [144, 64], [80, 112], [144, 112], [80, 160], [144, 160]],
+      "prize": "",
+      "hint": "Uma vala estreita, com pedras chatas e baixas dos dois lados. Daria para atravessar com um passo longo ([sneak] + direção + [step]).",
+      "hint_examine": "Os apoios estão gastos no meio, como se alguém treinasse aqui ida e volta.",
+      "clue": "A Vala dos Apoios Baixos: um vão de um palmo largo, bom para treinar o Passo longo de margem a margem."
+    },
+    {
+      "id": "travessia_escarpa",
+      "name": "Escarpa dos Degraus",
+      "size": [10, 9],
+      "distance_min": 18,
+      "distance_max": 34,
+      "angle": 20,
+      "gap": [96, 0, 64, 256],
+      "walls": [[160, 0, 160, 32], [160, 224, 160, 32], [288, 32, 32, 192]],
+      "plateau": [160, 32, 128, 192],
+      "descent": [256, 192, 32, 32],
+      "descent_to": [336, 272],
+      "prints": [[84, 128], [196, 128]],
+      "supports": [],
+      "prize": "fragment",
+      "hint": "Uma escarpa partida. Do outro lado, no alto, uma pedra brilha com Ki. Na borda de cá, marcas de pé gastas na rocha.",
+      "hint_examine": "Duas marcas de pé da Mestra: uma aqui na borda, a outra lá no alto, do outro lado do vão. Foi um passo só.",
+      "clue": "A Escarpa dos Degraus: no alto, além do vão, uma pedra com Ki. A Mestra atravessou num passo só."
+    }
+  ]
+}

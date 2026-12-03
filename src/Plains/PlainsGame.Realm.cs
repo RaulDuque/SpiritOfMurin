@@ -191,6 +191,7 @@ public partial class PlainsGame
         Player.RecoveryRateMult = RealmNow.RecoveryMult;
         RestoreToFull(bt.RewardTechnique, force: true);
         foreach (var t in bt.RewardAlso) RestoreToFull(t, force: false);
+        CheckAllMastery(); // atelier 04: a step whose practice was complete firms with the new realm
         string after = RealmTechniqueLine(bt.RewardTechnique);
         Hud.Banner(Realms.Text("breakthrough_banner", next: RealmNow.Name), 3.4f);
         Hud.Toast(Realms.Text("breakthrough_toast", next: RealmNow.Name), important: true);

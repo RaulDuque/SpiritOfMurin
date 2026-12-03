@@ -1,0 +1,96 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using SpiritOfMurin.Characters;
+using SpiritOfMurin.Elements;
+
+namespace SpiritOfMurin.Plains;
+
+/// <summary>
+/// Maestria e travessias (atelier 04): one crossing in the world — the gap (a body on <see cref="Player.LedgeLayer"/>, which
+/// walking and the Salto Leve do not pass and the side step and the long step glide over, and on the water layer so the
+/// animals keep off it), the rock walls that close the high ground, and the drawing (<see cref="TravessiaArt"/>). The rules
+/// (falls, practice, the way down, the prize) are the game's: <c>PlainsGame.Mastery.cs</c>. Placed at the crossing's corner.
+/// </summary>
+public partial class Crossing : Node2D
+{
+    /// <summary>The data.</summary>
+    public CrossingDef Def { get; set; } = new();
+    /// <summary>True while the prize is still on the high ground (the glow shows).</summary>
+    public bool PrizeThere { get; set; }
+    /// <summary>True once the Mestra's footprints were read (they shine a little).</summary>
+    public bool PrintsRead { get; set; }
+
+    private float _t;
+
+    /// <summary>The gap in world pixels.</summary>
+    public Rect2 GapWorld => Offset(CrossingDef.R(Def.Gap));
+    /// <summary>The high ground in world pixels (zero size: none).</summary>
+    public Rect2 PlateauWorld => Offset(CrossingDef.R(Def.Plateau));
+    /// <summary>The way down in world pixels (zero size: none).</summary>
+    public Rect2 DescentWorld => Offset(CrossingDef.R(Def.Descent));
+    /// <summary>Where the way down lands, world pixels.</summary>
+    public Vector2 DescentToWorld => GlobalPosition + (Def.DescentTo is { Length: 2 } d ? new Vector2(d[0], d[1]) : Vector2.Zero);
+    /// <summary>The Mestra's footprints, world pixels.</summary>
+    public IEnumerable<Vector2> PrintsWorld => Def.Prints.Where(p => p.Length == 2).Select(p => GlobalPosition + new Vector2(p[0], p[1]));
+    /// <summary>The prize's spot (the high ground's centre), world pixels.</summary>
+    public Vector2 PrizeWorld => PlateauWorld.GetCenter();
+
+    private Rect2 Offset(Rect2 r) => new(r.Position + GlobalPosition, r.Size);
+
+    /// <inheritdoc />
+    public override void _Ready()
+    {
+        ZIndex = -4;
+        var gap = CrossingDef.R(Def.Gap);
+        if (gap.Size.X > 0)
+        {
+            var body = new StaticBody2D { Name = "Vao", CollisionLayer = Player.LedgeLayer | PlainsWorld.WaterLayer, CollisionMask = 0 };
+            body.AddChild(new CollisionShape2D { Shape = new RectangleShape2D { Size = gap.Size }, Position = gap.GetCenter() });
+            AddChild(body);
+        }
+        int i = 0;
+        foreach (var w in Def.Walls)
+        {
+            var r = CrossingDef.R(w);
+            if (r.Size.X <= 0) continue;
+            var body = new StaticBody2D { Name = $"Parede{i++}", CollisionLayer = 1, CollisionMask = 0 };
+            body.AddChild(new CollisionShape2D { Shape = new RectangleShape2D { Size = r.Size }, Position = r.GetCenter() });
+            AddChild(body);
+        }
+    }
+
+    /// <inheritdoc />
+    public override void _Process(double delta) { _t += (float)delta; if (Def.Prize.Length > 0 || Def.Prints.Count > 0) QueueRedraw(); }
+
+    /// <inheritdoc />
+    public override void _Draw()
+    {
+        var plateau = CrossingDef.R(Def.Plateau);
+        if (plateau.Size.X > 0) TravessiaArt.Plato(this, plateau);
+        var gap = CrossingDef.R(Def.Gap);
+        bool chasm = plateau.Size.X > 0; // the escarpment's gap is a real fall; the ditch has a floor
+        if (gap.Size.X > 0)
+        {
+            if (chasm)
+            {
+                // this side: stone steps up to the edge, the landing where the footprint is
+                var up = new Rect2(gap.Position.X - 64, gap.Position.Y + gap.Size.Y * 0.5f - 40, 40, 80);
+                TravessiaArt.Degraus(this, up, 4, alongX: true);
+                DrawRect(new Rect2(gap.Position.X - 24, gap.Position.Y + gap.Size.Y * 0.5f - 40, 24, 80), TravessiaArt.RochaClara);
+            }
+            TravessiaArt.Vao(this, gap, _t, chasm);
+        }
+        foreach (var w in Def.Walls) { var r = CrossingDef.R(w); if (r.Size.X > 0) TravessiaArt.Parede(this, r); }
+        var down = CrossingDef.R(Def.Descent);
+        if (down.Size.X > 0) TravessiaArt.Degraus(this, down, 3, alongX: true);
+        foreach (var s in Def.Supports.Where(s => s.Length == 2)) TravessiaArt.Apoio(this, new Vector2(s[0], s[1]));
+        var prints = Def.Prints.Where(p => p.Length == 2).Select(p => new Vector2(p[0], p[1])).ToList();
+        for (int k = 0; k < prints.Count; k++)
+        {
+            Vector2 dir = k + 1 < prints.Count ? prints[k + 1] - prints[k] : k > 0 ? prints[k] - prints[k - 1] : Vector2.Right;
+            TravessiaArt.PegadaMestra(this, prints[k], dir, PrintsRead);
+        }
+        if (PrizeThere && plateau.Size.X > 0) TravessiaArt.Fragmento(this, plateau.GetCenter(), _t);
+    }
+}

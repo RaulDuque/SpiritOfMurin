@@ -86,6 +86,19 @@ public partial class Player : CharacterBody2D
     /// <summary>Collision layer of gaps a side step or a dash may cross (bit value).</summary>
     public const uint GapLayer = 16;
 
+    /// <summary>
+    /// Maestria (atelier 04): collision layer of the Planície's crossings (a ditch, an escarpment's chasm). Walking and the
+    /// Salto Leve stop at its edge; the side step and the long step glide over it like the Vale's gap. Its own bit, so the
+    /// Planície's deep water (<c>PlainsWorld.WaterLayer</c>, the same value as <see cref="GapLayer"/>) never blocks the body.
+    /// </summary>
+    public const uint LedgeLayer = 64;
+
+    /// <summary>True while a side step or a long step carries the body (it may be over a gap).</summary>
+    public bool Gliding => _act is { Kind: ActionKind.Side or ActionKind.Dash };
+
+    /// <summary>True while a long step carries the body.</summary>
+    public bool Dashing => _act is { Kind: ActionKind.Dash };
+
     /// <summary>Half angle, degrees, of the blade's arc for the current action (the thrust is narrow).</summary>
     public float BladeArcDegrees => _act is { Kind: ActionKind.Thrust } ? 20f : CutArcDegrees;
 
@@ -1054,7 +1067,7 @@ public partial class Player : CharacterBody2D
     private void Glide(Vector2 to)
     {
         uint mask = CollisionMask;
-        CollisionMask = mask & ~GapLayer;
+        CollisionMask = mask & ~(GapLayer | LedgeLayer);
         MoveAndCollide(to - GlobalPosition);
         CollisionMask = mask;
     }

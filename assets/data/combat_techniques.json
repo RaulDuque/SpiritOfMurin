@@ -13,6 +13,7 @@
     "stagger": "Passo da Lâmina Silenciosa e Disparo Concentrado: segundos de guarda quebrada",
     "ki_reinforce": "Reforço de Ki: segure o modificador (Shift) e aperte o corte. hold: segundos do gesto; ki_cost: gasto único ao completar; charges: golpes corpo a corpo reforçados (cada golpe executado gasta uma, mesmo errando; cada corte do combo conta); bonus: dano extra por golpe reforçado (fração, sem arredondar: a vida dos alvos aceita frações); chance: probabilidade de romper a guarda atingida, uma rolagem por golpe e guarda; stagger: segundos de guarda aberta na ruptura",
     "ki_reinforce.tool": "T05b (decisões do criador, 2026-12-02): o mesmo gesto (modificador + corte) com machado, picareta ou pá na mão, ou com a faca quando nenhum bicho ameaça por perto, liga o Reforço da ferramenta. Não cobra Ki ao ligar. ki_per_hit: Ki de cada golpe reforçado que tira trabalho do alvo; work_mult: o trabalho do golpe reforçado = power × isto; hits: quantos golpes produtivos um gesto cobre (acaba antes se a ferramenta sair da mão); applies_to: tipos de ferramenta; only_on: um tipo limitado a famílias de elemento (a faca só no bambu; a pá trabalha a 'terra'); economic_last_hit: true = o reforço só paga quando poupa golpe: o jogo acha o menor número de golpes que o Ki da barra permite e o alcança com o mínimo de golpes reforçados, esses primeiro; os outros saem normais (sem Ki, desgaste normal). O caso simples: o golpe normal já termina o alvo; break_on_reinforced: true = uma peça com menos durabilidade que o desgaste reforçado ainda dá o golpe reforçado e fica Quebrada (o desgaste para em 0), false = o reforço recusa e o golpe sai normal; reinforced_wear_mult: desgaste reforçado de uma ferramenta sem durability.per_use_reinforced (per_use × isto). Golpe no ar, em toco, em veio esgotado ou com a ferramenta errada não gasta nada. Golpes de ferramenta nunca gastam as cargas do Reforço de combate (ficam para a arma)",
+    "mastery": "Maestria (atelier 04, decisões do criador 2026-12-03): como a versão enfraquecida volta a plena pelo uso correto. goal: execuções corretas; realm: id do reino (assets/data/reinos/reinos.json) a partir do qual o domínio firma (a prática conta antes; vazio = sem requisito); opening_window: passo lateral, segundos depois do passo em que um golpe no mesmo animal aproveita a abertura; practice: a execução correta, como o Livro mostra; changes: o que muda ao dominar. Contagem e travessias: src/Plains/PlainsGame.Mastery.cs; regras: design/gdd/maestria-travessias.md",
     "salto_leve": "T12, o fragmento da Masmorra do Eco (a solução fica em user-docs/relatorios/*-SOLUCAO.md). distance: px percorridos no ar; time: segundos no ar; height: altura do corpo (px; a sombra fica no chão); window: segundos depois de um passo em que o segundo vira o salto; vigor_cost / ki_cost: custo de cada salto. No ar as placas não sentem o pé e a água rasa não atrasa; golpes, lâminas e dardos continuam acertando",
     "ki_charge": "técnica secreta: segure o botão de Ki. ki_cost é o custo TOTAL da carga completa (já inclui o disparo); hold: segundos segurando antes de a carga começar (um toque mais curto é o disparo comum); drain: Ki por segundo puxado para a palma; damage: dano da carga completa (a parcial dá dano proporcional ao Ki investido, mínimo 1); só a carga completa rompe a guarda (stagger); min_ki: o mínimo de Ki na barra para a carga começar e na palma para o disparo sair (abaixo dele, segurar vira o disparo comum com a recusa \"falta Ki\", e soltar devolve o Ki; 0 = o custo do disparo comum da mesma versão)"
   },
@@ -25,12 +26,25 @@
   "side_step": {
     "name": "Passo Lateral",
     "full": { "ki_cost": 0, "vigor_cost": 0, "angle": 95, "time": 0.16, "iframes": 0.14, "radius_min": 46, "radius_max": 92 },
-    "weak": { "ki_cost": 15, "vigor_cost": 12, "angle": 55, "time": 0.18, "iframes": 0.08, "radius_min": 40, "radius_max": 70 }
+    "weak": { "ki_cost": 15, "vigor_cost": 12, "angle": 55, "time": 0.18, "iframes": 0.08, "radius_min": 40, "radius_max": 70 },
+    "mastery": {
+      "goal": 100,
+      "realm": "refinamento_ki",
+      "opening_window": 1.2,
+      "practice": "Com o alvo travado ([lock]), contorne com [step] a guarda ativa de um animal (a investida anunciada, a galhada baixa) e acerte o flanco logo depois. Conta uma vez por passo.",
+      "changes": "Volta a contornar 95° sem custo, com mais tempo intocável."
+    }
   },
   "dash": {
     "name": "Passo longo",
     "full": { "ki_cost": 0, "vigor_cost": 0, "distance": 112, "time": 0.18 },
-    "weak": { "ki_cost": 10, "vigor_cost": 14, "distance": 60, "time": 0.16 }
+    "weak": { "ki_cost": 10, "vigor_cost": 14, "distance": 60, "time": 0.16 },
+    "mastery": {
+      "goal": 150,
+      "realm": "refinamento_ki",
+      "practice": "Segure [sneak], escolha a direção e aperte [step] para transpor um vão de verdade, pousando inteiro na outra margem. Conta uma vez por travessia; a margem de onde saiu rearma quando você volta a ela pelo passo.",
+      "changes": "Volta a alcançar 112 px sem custo: vãos que antes eram largos demais."
+    }
   },
   "thrust": {
     "name": "Estocada",
