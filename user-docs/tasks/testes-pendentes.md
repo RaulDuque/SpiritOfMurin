@@ -337,6 +337,23 @@ nada disto foi observado em jogo; grupo novo para o Painel quando você pedir: `
   último ganho ao passar o mouse ou com W/S; o reino aparece sob a caixa.
 - [ ] [olho] Alquimista não aparece na ficha.
 
+**Atelier 04 — maestria pelo uso e travessias** ([relatório](../relatorios/2026-12-03-atelier04-maestria-travessias.md),
+[solução](../relatorios/2026-12-03-atelier04-maestria-travessias-SOLUCAO.md); grupo sugerido para o Painel: `Maestria`)
+- [ ] [auto] `MasteryRules.CrossedTo`: vala de 32 px atravessada do x 89 ao 149 conta (+1); do 89 ao 131 (diagonal fraca) não
+  conta; pela ponta do vão não conta; ida e volta dão +1 e −1.
+- [ ] [auto] `MasteryProgress`: a mesma margem duas vezes seguidas conta uma só; o contador para na meta; Restore com null
+  começa vazio.
+- [ ] [auto] Vala com o passo fraco: cada travessia inteira soma 1 ao Passo longo; parede, pausa no ar e queda não somam.
+- [ ] [auto] Escarpa com o passo fraco: o corpo cai e volta à borda de onde saiu, sem dano; com o pleno pousa no alto.
+- [ ] [auto] Passo Lateral: conta só com guarda ativa (javali anunciando a investida) e golpe no mesmo animal em 1,2 s.
+- [ ] [auto] Meta sem o Refinamento: continua Enfraquecida e avisa uma vez; a ruptura a deixa Plena na mesma meditação.
+- [ ] [auto] Fragmento de Ki: +10 de Ki máximo, uma vez; o bônus sobrevive a gravar e continuar.
+- [ ] [auto] Jornada antiga (`tests/fixtures/saves/*`): carrega, ganha as travessias fora do que tocou e mantém cada técnica
+  plena; a Gruta do Eco, o bosque, a encosta e os lagos continuam onde estavam.
+- [ ] [auto] Laboratório: abre vazio; "Travessias dos passos" põe a vala ao norte e a escarpa ao sul, passos a 3 do domínio.
+- [ ] [olho] Desenho da vala, dos apoios, da escarpa, dos degraus, das marcas da Mestra e do brilho do Fragmento.
+- [ ] [olho] Livro dos dois passos: execução correta com as teclas remapeadas, "Domínio: n/meta", efeito ao dominar.
+
 ## Verificado em 2026-11-30
 
 Tudo o que estava nesta lista antes destas duas entregas foi verificado em 2026-11-30. O relatório está em

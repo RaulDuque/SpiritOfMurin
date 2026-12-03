@@ -4,7 +4,7 @@
 
 | Ordem sugerida | Entrega |
 | --- | --- |
-| 1 | [Maestria e travessias](04-maestria-e-travessias.md) — recuperar o movimento do prólogo usando a técnica corretamente e alcançar uma área antes inacessível. |
+| ✓ | ~~[Maestria e travessias](04-maestria-e-travessias.md)~~ — feita em 2026-12-03 ([relatório](../../user-docs/relatorios/2026-12-03-atelier04-maestria-travessias.md)). |
 | 2 | [Objetos e paisagem](02-objetos-e-paisagem.md) — ícones, rocha e entrada da gruta no mundo real. |
 | 3 | [Encontros isolados e anatomia](05-encontros-isolados.md) — completar a leitura de ataque e oportunidade por espécie. |
 | 4 | [Integridade da jornada](06-integridade-da-jornada.md) — gravação interrompida e recuperação de jornada antiga. |
