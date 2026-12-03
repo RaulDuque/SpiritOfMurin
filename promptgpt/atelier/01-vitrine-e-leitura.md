@@ -2,7 +2,9 @@
 
 Trabalhe na origin/main atualizada em worktree separado. Preserve as artes manuais, a jornada e o mapa de nível 100. Leia DisplayManager.cs, PlainsGame.TestMap.cs, a T06b e o relatório da recuperação do protótipo. Comece pelo acabamento já publicado nesta rodada.
 
-Quero abrir o Mapa de Testes e escolher uma peça para experimentar em segundos. Organize a exposição em pátios identificáveis na entrada: ferramentas em cepos de trabalho, ervas numa bancada de secagem, peles num cavalete e armas em suportes. Deixe um caminho transitável entre as bancadas. Reserve a área nordeste para a boca da gruta e a oeste para o lago. Calcule a ocupação a partir do catálogo e das dimensões das células. Um item novo deve deslocar os seguintes sem invadir o pátio vizinho. Preserve a coleta pela interação, os IDs e todos os exemplares.
+Execute esta ficha apenas na Galeria de elementos, acessível pelo título. O botão Mapa de testes do Painel abre o laboratório vazio e deve continuar assim.
+
+Na Galeria quero escolher uma peça para experimentar em segundos. Organize a exposição em pátios identificáveis na entrada: ferramentas em cepos de trabalho, ervas numa bancada de secagem, peles num cavalete e armas em suportes. Deixe um caminho transitável entre as bancadas. Reserve a área nordeste para a boca da gruta e a oeste para o lago. Calcule a ocupação a partir do catálogo e das dimensões das células. Um item novo deve deslocar os seguintes sem invadir o pátio vizinho. Preserve a coleta pela interação, os IDs e todos os exemplares.
 
 Mostre o nome completo e o caminho de edição do exemplar focado num painel contextual que caiba no viewport. Priorize o objeto que o anel do E já indica. Respeite navegação por teclado, atalhos remapeados e zonas do HUD. Na fauna, agrupe as poses por espécie e separe a vitrine estática do encontro vivo. Mantenha os caminhos técnicos disponíveis na Inspeção.
 

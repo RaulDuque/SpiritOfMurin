@@ -71,6 +71,7 @@ public sealed partial class PlainsGenerator
     {
         get
         {
+            if (Empty) return null;
             if (_firstResolved) return _firstCave;
             _firstResolved = true;
             var t = _firstSaved ?? FindFirstCave();
@@ -99,6 +100,7 @@ public sealed partial class PlainsGenerator
     /// <summary>The generated cave of a cell (null when the cell has none).</summary>
     public CaveMouth? CaveOfCell(Vector2I cell)
     {
+        if (Empty) return null;
         if (_caveCells.TryGetValue(cell, out var c)) return c;
         _caveCells[cell] = null; // no recursion while it is being placed
         c = PlaceCellCave(cell);

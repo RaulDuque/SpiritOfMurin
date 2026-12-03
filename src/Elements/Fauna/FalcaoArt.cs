@@ -138,7 +138,7 @@ public static class FalcaoArt
     {
         var k = p.Forma.OuPadrao();
         var pal = p.AsasDeNuvem ? Nuvem : Vento;
-        _list = new List<Px>(); _side = p.Lado < 0 ? -1 : 1; _dy = -Mathf.Round(p.Altura);
+        _list ??= new List<Px>(); _side = p.Lado < 0 ? -1 : 1; _dy = -Mathf.Round(p.Altura);
         if (p.AsasDeNuvem && p.Fase is FalcaoFase.Planando or FalcaoFase.Guinchando or FalcaoFase.Mergulho or FalcaoFase.Subindo) Rastro(c, p, k);
         switch (p.Fase)
         {
@@ -187,8 +187,15 @@ public static class FalcaoArt
     {
         float L = k.Corpo + 2, half = L / 2, w = k.AsaMergulho;
         R(-half - k.Cauda + 2, -1, k.Cauda - 1, 2, pal.Cauda);
-        R(-half - 2, -w, half + 2, w - 1, pal.Asa); R(-half - 2, 2, half + 2, w - 1, pal.Asa); // folded wings swept back
-        R(-half - 2, -w, 2, 1, pal.Pontas, false); R(-half - 2, w, 2, 1, pal.Pontas, false);
+        for (int row = 1; row <= Mathf.RoundToInt(w); row++)
+        {
+            float fold = row / w;
+            float front = half - 1 - fold * L;
+            float back = -half - 1 - fold * k.Cauda;
+            Color feather = row == Mathf.RoundToInt(w) ? pal.Pontas : pal.Asa;
+            R(back, -row, front - back, 1, feather);
+            R(back, row, front - back, 1, feather);
+        }
         R(-half, -2, L, 4, pal.Dorso); R(-half + 1, -1, L - 2, 2, pal.Ventre, false);
         R(half, -1, 2, 3, pal.Dorso); R(half + 1, -1, 1, 1, Olho, false); R(half + 2, -1, k.Bico, 2, pal.Bico);
         R(half - 1, 2, 1, k.Garra + 1, pal.Bico); R(half + 1, 2, 1, k.Garra + 1, pal.Bico); // talons out
@@ -207,8 +214,13 @@ public static class FalcaoArt
         float flap = Mathf.Sin(p.T * 9) > 0 ? 1 : 0;
         float bodyTop = -9;
         // the raised wings (behind the body), the dark tips up
-        R(-5, bodyTop - 7 + flap, 5, 8, pal.Asa); R(-5, bodyTop - 7 + flap, 2, 2, pal.Pontas, false);
-        R(1, bodyTop - 6 - flap, 5, 7, pal.Asa); R(4, bodyTop - 6 - flap, 2, 2, pal.Pontas, false);
+        for (int row = 0; row < 7; row++)
+        {
+            float spread = row * k.Asa / 14;
+            float chord = 4 - row / 3;
+            R(-3 - spread, bodyTop - row + flap, chord, 2, row > 4 ? pal.Pontas : pal.Asa);
+            R(2 + spread, bodyTop - row - flap, chord, 2, row > 4 ? pal.Pontas : pal.Asa);
+        }
         // the body, upright, the streaked belly, the tail down behind
         R(-3, bodyTop, 6, 7, pal.Dorso); R(-1, bodyTop + 2, 3, 5, pal.Ventre, false); R(0, bodyTop + 3, 1, 1, pal.Estrias, false); R(1, bodyTop + 5, 1, 1, pal.Estrias, false);
         R(-4, bodyTop + 6, 2, k.Cauda - 1, pal.Cauda); R(-4, bodyTop + 7, 2, 1, pal.Barras, false);

@@ -1,8 +1,18 @@
 # Ateliê da Planície
 
-## Sequência para o criador
+## Próximos prompts após o laboratório vazio
 
-1. [Vitrine e janela](01-vitrine-e-leitura.md) — bancadas por ofício, inspeção de perto e contexto de cada encontro.
+| Ordem sugerida | Entrega |
+| --- | --- |
+| 1 | [Maestria e travessias](04-maestria-e-travessias.md) — recuperar o movimento do prólogo usando a técnica corretamente e alcançar uma área antes inacessível. |
+| 2 | [Objetos e paisagem](02-objetos-e-paisagem.md) — ícones, rocha e entrada da gruta no mundo real. |
+| 3 | [Encontros isolados e anatomia](05-encontros-isolados.md) — completar a leitura de ataque e oportunidade por espécie. |
+| 4 | [Integridade da jornada](06-integridade-da-jornada.md) — gravação interrompida e recuperação de jornada antiga. |
+| Independente | [T18c — materiais raros](../pos-t13/06-T18c-materiais-raros-propriedades.md) — começar pelas escolhas do criador. |
+
+## Fichas anteriores
+
+1. [Vitrine e janela](01-vitrine-e-leitura.md) — na galeria opcional, bancadas por ofício, inspeção de perto e contexto de cada encontro.
 2. [Objetos e paisagem](02-objetos-e-paisagem.md) — ampliar as famílias de ícones, a iluminação local e a transição entre exterior e subterrâneo.
 3. [Fauna e Murim](03-fauna-e-murim.md) — poses de leitura rápida e pistas de habitat. A silhueta do javali precisa anunciar onde vai bater.
 4. [Maestria e travessias](04-maestria-e-travessias.md) — transformar uso correto em domínio e dar ao jogador um lugar concreto ao qual voltar.

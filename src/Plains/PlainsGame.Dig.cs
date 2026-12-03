@@ -55,7 +55,7 @@ public partial class PlainsGame
         if (d?.DigBlocked != null) Gen.SetDigBlocked(d.DigBlocked.Where(c => c.Length == 2).Select(c => new Vector2I(c[0], c[1])));
         else Gen.SetDigBlocked(occupied ?? new HashSet<Vector2I>()); // a journey from before the shovel: no new sign over what it touched
         World.State.RestoreDigs(d?.Digs);
-        OldShovelTile = d?.OldShovel is { Length: 2 } o ? new Vector2I(o[0], o[1]) : Gen.OldShovelTile(occupied == null ? null : t => occupied.Contains(t));
+        OldShovelTile = Laboratory ? null : d?.OldShovel is { Length: 2 } o ? new Vector2I(o[0], o[1]) : Gen.OldShovelTile(occupied == null ? null : t => occupied.Contains(t));
         Below = Underground.Load();
         Below.Restore(d?.Places, d?.InsidePlace);
         Below.ResolveMouths(a => a == "encosta" ? Gen.DenAnchor : a == "primeira" ? Gen.FirstCave?.Tile : null); // T11: the Gruta do Eco
@@ -137,7 +137,7 @@ public partial class PlainsGame
         var tile = best?.Tile ?? Gen.TileOfPixel(p);
         best ??= GetTree().GetNodesInGroup("digsites").OfType<DigSite>().FirstOrDefault(s => s.Tile == tile && !s.IsQueuedForDeletion());
         if (best != null) return (best, best.Tile, best.GlobalPosition, null);
-        bool square = TestMap && TestArea.HasPoint(tile);
+        bool square = Gallery && TestArea.HasPoint(tile);
         string? why = Gen.DigRefusal(tile, ExtraDigRefusal, ignoreFixed: square);
         if (why == null && World.Objects.GetChildren().OfType<Pickup>().Any(k => !k.IsQueuedForDeletion() && k.GlobalPosition.DistanceTo(p) < 10))
             why = Bindings.F("Há algo no chão aqui: pegue antes ([use]).");

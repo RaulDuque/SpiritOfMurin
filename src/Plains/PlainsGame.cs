@@ -53,6 +53,7 @@ public partial class PlainsGame : Node2D, IMapSource
     {
         get
         {
+            if (Laboratory) return "Laboratório de testes";
             if (InCave) return CaveWhere(); // T11
             Vector2 p = Player.GlobalPosition, home = Gen.StartPixel;
             int steps = Mathf.RoundToInt(p.DistanceTo(home) / Gen.Settings.TileSize);
@@ -88,6 +89,13 @@ public partial class PlainsGame : Node2D, IMapSource
         Flocks = new Birds { Settings = Ambient, Around = Player, Sky = Sky, ZIndex = 30, Name = "Passaros" };
         Ripples = new Ripples { ZIndex = -4, Name = "Ondinhas" };
         foreach (var n in new Node[] { Leaves, Flocks, Ripples }) GetNode<Node2D>("World").AddChild(n);
+        if (Laboratory)
+        {
+            Leaves.Hide();
+            Leaves.SetProcess(false);
+            Flocks.Hide();
+            Flocks.SetProcess(false);
+        }
         PlayerLight = SoftLight.Make(Ambient.NightLight.PlayerRadius, new Color("#e8ecff"));
         PlayerLight.Position = new Vector2(0, -14);
         Player.AddChild(PlayerLight);
@@ -216,7 +224,7 @@ public partial class PlainsGame : Node2D, IMapSource
         DrawDigMap(v); // T10: the veins uncovered (only the confirmed ones)
         DrawCaveMouths(v); // T11: the mouths found, with their names
         DrawPlacedFires(v); // T19: the fires you built
-        v.WorldLabel(Gen.StartPixel + new Vector2(0, -40), "clareira", MapView.Ink);
+        v.WorldLabel(Gen.StartPixel + new Vector2(0, -40), Laboratory ? "origem" : "clareira", MapView.Ink);
         // T09: the lakes get their name; T13: once any of their water is on the map (a vast lake's middle is rarely walked),
         // over the north shore, with the size class's name ("lago grande", "lago vasto")
         foreach (var id in _mapLakes)
@@ -391,7 +399,15 @@ public partial class PlainsGame : Node2D, IMapSource
             if (a == "--new") Start = StartMode.New;
             else if (a == "--continue") Start = StartMode.Continue;
             else if (a.StartsWith("--save=")) SavePath = a["--save=".Length..];
-            else if (a == "--mapa-testes") { TestMap = true; Start = StartMode.New; SavePath = TestMapSave; Seed = TestMapSeed; ShowIntro = false; SaveGame.Erase(TestMapSave); } // the test map: a fresh journey of its own
+            else if (a == "--mapa-testes") TestMap = true;
+        }
+        if (TestMap)
+        {
+            Start = StartMode.New;
+            SavePath = TestMapSave;
+            Seed = TestMapSeed;
+            ShowIntro = false;
+            SaveGame.Erase(TestMapSave);
         }
         Catalog = ItemCatalog.Load();
         LoadEquipmentData(); // T18
@@ -456,8 +472,10 @@ public partial class PlainsGame : Node2D, IMapSource
         if (Started) return;
         Started = true;
         SeedInUse = d?.Seed ?? ResolveSeed(Seed);
-        Gen = new PlainsGenerator(SeedInUse, PlainsGenSettings.Load());
-        if (TestMap) StampTestArea(); // the test map's square of clean grass, before any chunk is made
+        Gen = new PlainsGenerator(SeedInUse, PlainsGenSettings.Load(), empty: Laboratory);
+        if (Laboratory && Exercise is { } subject)
+            Gen.AddStamp(new Vector2I(5, 0), TileKind.Grass, new[] { (subject, new Vector2(16, 16)) });
+        if (Gallery) StampTestArea(); // the test map's square of clean grass, before any chunk is made
         var state = new WorldState();
         World.Objects = GetNode<Node2D>("World/Objects");
         World.Player = Player;
@@ -529,8 +547,8 @@ public partial class PlainsGame : Node2D, IMapSource
         RestoreRealm(d); // T13: the realm (journeys from before: the first realm, their level kept)
         RestorePockets(d); // T06b: which pockets the journey was told about
         PlaceLakes(d); // T09: where the lakes may go (an older journey keeps what it saw), before the grove looks for its place
-        PlaceGrove(d); // T08e: the Bosque do Orvalho, before the first block is made
-        PlaceWolfDen(d); // T08f: the Encosta Cinzenta, after the grove
+        if (!Laboratory) PlaceGrove(d); // T08e: the Bosque do Orvalho, before the first block is made
+        if (!Laboratory) PlaceWolfDen(d); // T08f: the Encosta Cinzenta, after the grove
         PlaceCaves(d); // T11: where the mouths may go (an older journey keeps what it knows), before the Pá Velha looks for its tile
         PlaceDigs(d); // T10: the holes, the signs an older journey keeps off its places, the Pá Velha, the places below
         if (awaken != null)
@@ -627,6 +645,7 @@ public partial class PlainsGame : Node2D, IMapSource
     /// <inheritdoc />
     public override void _PhysicsProcess(double delta)
     {
+        if (_labMenu != null) _labMenu.Visible = !Hud.AnyPanelOpen;
         if (!Started) return;
         float dt = (float)delta;
         var c = Gen.ChunkOfPixel(Player.GlobalPosition);

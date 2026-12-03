@@ -70,9 +70,10 @@ public partial class CampaignRoot : Node
         var opts = new List<PlainsHud.Row>();
         if (Saved != null) opts.Add(new PlainsHud.Row(false, "continue", Describe(Saved), "", true));
         opts.Add(new PlainsHud.Row(false, "new", "Novo jogo", "", true));
-        opts.Add(new PlainsHud.Row(false, "testmap", "Mapa de testes (tudo lado a lado)", "", true)); // 2026-11-28: its own journey file
+        opts.Add(new PlainsHud.Row(false, "testmap", "Laboratório de testes (vazio)", "", true)); // 2026-11-28: its own journey file
         string msg = SaveStatus == SaveStatus.Damaged ? "A jornada salva estava danificada e não pôde ser carregada. Comece uma nova." : "";
         TitleHud.Visible = true;
+        opts.Add(new PlainsHud.Row(false, "testgallery", "Galeria de elementos", "", true));
         TitleHud.ShowTitle(opts, msg, "SpiritOfMurin");
     }
 
@@ -100,6 +101,7 @@ public partial class CampaignRoot : Node
                 break;
             case "new": NewGame(); break;
             case "testmap": StartTestMap(); break;
+            case "testgallery": StartTestMap(gallery: true); break;
             case "keep": ShowTitle(); break;
             case "erase": SaveGame.Erase(SavePath); Saved = null; NewGame(); break;
         }
@@ -150,12 +152,11 @@ public partial class CampaignRoot : Node
     }
 
     /// <summary>The test map: the Planície with everything side by side, in its own journey file (the creator's journey is not touched).</summary>
-    public void StartTestMap()
+    public void StartTestMap(bool gallery = false)
     {
         TitleHud.ShowTitle(null); TitleHud.Visible = false;
-        SaveGame.Erase(PlainsGame.TestMapSave);
         Plains = GD.Load<PackedScene>("res://src/Plains/Plains.tscn").Instantiate<PlainsGame>();
-        Plains.SavePath = PlainsGame.TestMapSave; Plains.ShowIntro = false; Plains.TestMap = true;
+        Plains.SavePath = PlainsGame.TestMapSave; Plains.ShowIntro = false; Plains.TestMap = true; Plains.Gallery = gallery;
         Plains.Seed = PlainsGame.TestMapSeed; Plains.Start = PlainsGame.StartMode.New;
         AddChild(Plains);
     }

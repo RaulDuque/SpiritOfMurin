@@ -33,6 +33,12 @@ public sealed partial class PlainsGenerator
     /// <summary>The objects whose owning tile is (tx, ty): the generated ones and, on an empty tile, a T10 dig sign.</summary>
     public IEnumerable<Feature> FeaturesAt(int tx, int ty)
     {
+        if (Empty)
+        {
+            if (IsForced(new Vector2I(tx, ty)))
+                foreach (var feature in RawFeaturesAt(tx, ty)) yield return feature;
+            yield break;
+        }
         bool any = false;
         foreach (var f in BaseFeaturesAt(tx, ty)) { if (f.Kind != FeatureKind.Hawk) any = true; yield return f; } // a hawk lives in the air
         if (any) yield break;
@@ -52,6 +58,7 @@ public sealed partial class PlainsGenerator
     /// </summary>
     public DigSign SignAt(int tx, int ty)
     {
+        if (Empty) return DigSign.None;
         var t = new Vector2I(tx, ty);
         if (StartDistance(tx, ty) < Dig.MinStartTiles || IsForced(t) || _digBlocked.Contains(t) || DigProtected?.Invoke(t) == true) return DigSign.None;
         if (CaveAt(tx, ty) != null) return DigSign.None; // T11: a cave's mouth and its apron

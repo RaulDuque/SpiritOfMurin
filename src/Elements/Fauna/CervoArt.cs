@@ -174,7 +174,7 @@ public static class CervoArt
     public static void Draw(CanvasItem c, CervoPose p)
     {
         var k = p.Forma.OuPadrao();
-        _list = new List<Px>(); _side = p.Lado < 0 ? -1 : 1; _flash = p.Flash; _kiHas = false;
+        _list ??= new List<Px>(); _side = p.Lado < 0 ? -1 : 1; _flash = p.Flash; _kiHas = false;
         float f = p.Papel switch { CervoPapel.Filhote => k.Filhote, CervoPapel.Macho => MachoEscala, _ => 1 };
         float L_ = Mathf.Round(k.Corpo * f), leg = Mathf.Round(k.Perna * f), neck = Mathf.Max(3, Mathf.Round(k.Pescoco * (p.Papel == CervoPapel.Filhote ? 0.75f : f)));
         float head = Mathf.Max(3, Mathf.Round(k.Cabeca * (p.Papel == CervoPapel.Filhote ? 0.85f : 1)));
@@ -213,18 +213,28 @@ public static class CervoArt
     {
         float x = -L / 2;
         if (p.Fase == CervoFase.Investida) { x -= 1; L += 2; }
-        R(x, top, L, bh, coat);
-        R(x + 1, top, L - 2, 1, dark, false);
-        R(x + 2, top + bh - 2, L - 4, 2, Barriga, false);
-        R(x, top + 1, 2, bh - 2, Garupa, false); // the white rump
+        R(x, top + 1, L, bh - 2, coat);
+        R(x + 2, top, L - 5, 2, coat);
+        R(x + 1, top + 2, 3, bh - 2, dark);
+        R(x + L - 5, top + 1, 4, bh, coat);
+        R(x + 2, top, L * 0.35f, 1, Barriga, false);
+        R(x + 4, top + bh - 2, L - 9, 1, Barriga, false);
+        R(x, top + 2, 2, bh - 3, Garupa, false); // the white rump
     }
 
     /// <summary>The legs for each pose (stride, bounds, planted, the pawing hoof).</summary>
     public static void Pernas(in CervoPose p, float L, float leg, float bodyBottom, Color coat, Color dark)
     {
         float fx = L / 2 - 3, bx = -L / 2 + 2; // front and back legs' x
-        float h = -bodyBottom; // from the ground to the body's underside
-        void Leg(float x, float dx, float lift, Color col) { R(x + dx, bodyBottom, 1.6f, Mathf.Max(1, h - lift - 1), col); R(x + dx, -1 - lift, 2, 1, Cascos, false); }
+        void Leg(float x, float dx, float lift, Color col)
+        {
+            float hoof = x + dx, ankle = -1 - lift;
+            float joint = x < 0 ? x - 2 : x + 1;
+            float jointY = Mathf.Lerp(bodyBottom, ankle, 0.48f);
+            CervoArt.L(x, bodyBottom, joint, jointY, col);
+            CervoArt.L(joint, jointY, hoof, ankle, col);
+            R(hoof, ankle, 2, 1, Cascos, false);
+        }
         switch (p.Fase)
         {
             case CervoFase.Correndo:

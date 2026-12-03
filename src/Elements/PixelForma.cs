@@ -42,6 +42,7 @@ internal sealed class PixelForma
     public void Pintar(CanvasItem c, Color[] pal, int lado = 1, float dx = 0, float dy = 0,
         float sx = 1, float sy = 1, float passo = 0, bool bravo = false, float flash = 0, float corte = float.MaxValue)
     {
+        dy = Mathf.Round(dy); // snap the origin once so adjacent rows share a pixel boundary
         foreach (var (x,y,w,cor) in linhas)
         {
             float a = Mathf.Round(x*sx), b = Mathf.Round((x+w)*sx);
@@ -53,7 +54,7 @@ internal sealed class PixelForma
             float deslocamento = x < 0 ? passo : -passo;
             Color tinta = bravo && cor == 7 ? JavaliArt.EyeAngry : pal[cor];
             if (flash > 0) tinta = tinta.Lerp(Colors.White, Mathf.Clamp(flash, 0, 1));
-            c.DrawRect(new Rect2(Mathf.Round(dx + (lado > 0 ? a : -b) + deslocamento), Mathf.Round(dy+cima), b-a, baixo-cima), tinta);
+            c.DrawRect(new Rect2(Mathf.Round(dx + deslocamento) + (lado > 0 ? a : -b), dy + cima, b-a, baixo-cima), tinta);
         }
     }
 }

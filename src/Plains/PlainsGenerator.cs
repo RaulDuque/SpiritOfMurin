@@ -73,7 +73,7 @@ public sealed partial class PlainsGenerator
     private readonly Dictionary<Vector2I, TileKind> _stampTiles = new();
 
     /// <summary>Creates a generator for a seed and a rule set.</summary>
-    public PlainsGenerator(int seed, PlainsGenSettings settings)
+    public PlainsGenerator(int seed, PlainsGenSettings settings, bool empty = false)
     {
         Seed = seed;
         Settings = settings;
@@ -82,8 +82,11 @@ public sealed partial class PlainsGenerator
         _fordPhase = (int)(Hash(seed, 0, 0, 103) % (uint)Math.Max(1, settings.FordSpacing));
         BushAnchor = Anchor(settings.BushAnchorAngle, 104);
         MudAnchor = Anchor(settings.MudAnchorAngle, 106);
-        PlaceStartGuarantees();
+        Empty = empty;
+        if (!Empty) PlaceStartGuarantees();
     }
+
+    public bool Empty { get; }
 
     // ------------------------------------------------------------------ hashing and noise
 
@@ -138,6 +141,7 @@ public sealed partial class PlainsGenerator
     public TileKind TileAt(int tx, int ty)
     {
         if (_stampTiles.TryGetValue(new Vector2I(tx, ty), out var stamped)) return stamped;
+        if (Empty) return TileKind.Grass;
         var s = Settings;
         float dx = Mathf.Abs(tx + 0.5f - CreekX(ty));
         if (dx < s.CreekHalfWidth) return IsFordRow(ty) ? TileKind.Ford : TileKind.Water;

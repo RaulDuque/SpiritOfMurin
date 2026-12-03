@@ -14,7 +14,7 @@ namespace SpiritOfMurin.Plains;
 /// <summary>
 /// The test map (pedido do criador, 2026-11-28): the Planície with a fenced-off square of clean grass west of the clearing,
 /// where everything of the game stands side by side with its name, to see manual edits at once. It opens from the title
-/// ("Mapa de testes"), from the Painel or with <c>-- --mapa-testes</c>; a fresh journey of its own every time
+/// ("Galeria de elementos"). The panel and --mapa-testes open the empty laboratory. Both use a fresh journey
 /// (<see cref="TestMapSave"/>, never the creator's journey).
 /// <list type="bullet">
 /// <item><b>Itens:</b> every item of the catalogue on the ground, in rows by the bag's tab (E picks it up); all of them in the bag too;</item>
@@ -36,6 +36,33 @@ public partial class PlainsGame
 
     /// <summary>True when the Planície was opened as the test map.</summary>
     public bool TestMap { get; set; }
+    public bool Gallery { get; set; }
+    private bool Laboratory => TestMap && !Gallery;
+    private FeatureKind? Exercise { get; set; }
+    private MenuButton? _labMenu;
+
+    private void SetupLabMenu()
+    {
+        var choices = new (string Name, FeatureKind? Feature)[]
+        {
+            ("Limpar laboratório", null), ("Pinheiro", FeatureKind.Pine), ("Rocha", FeatureKind.Boulder),
+            ("Javali", FeatureKind.Boar), ("Manada de cervos", FeatureKind.DeerHerd),
+            ("Alcateia", FeatureKind.WolfPack), ("Falcão", FeatureKind.Hawk),
+        };
+        _labMenu = new MenuButton { Text = "Cenário de teste ▾", AnchorLeft = 0.5f, AnchorRight = 0.5f,
+            OffsetLeft = -68, OffsetRight = 68, OffsetTop = 4 };
+        Hud.AddChild(_labMenu);
+        var popup = _labMenu.GetPopup();
+        for (int i = 0; i < choices.Length; i++) popup.AddItem(choices[i].Name, i);
+        popup.IdPressed += id => Callable.From(() =>
+        {
+            var next = GD.Load<PackedScene>("res://src/Plains/Plains.tscn").Instantiate<PlainsGame>();
+            next.TestMap = true;
+            next.Exercise = choices[(int)id].Feature;
+            var result = GetTree().ChangeSceneToNode(next);
+            if (result != Error.Ok) { next.Free(); Hud.Toast("Falha ao trocar de cenário."); }
+        }).CallDeferred();
+    }
 
     /// <summary>How many of each kind the test map puts in the bag: pieces and tools, things to use, materials.</summary>
     private const int MapPieces = 1, MapUsables = 5, MapMaterials = 10, MapCoins = 100;
@@ -342,6 +369,12 @@ public partial class PlainsGame
         ReceiveCoins(MapCoins);
         foreach (var t in WeaponTechs.Values.Where(t => t.Playable)) KnownWeaponTechs.Add(t.Id);
         MasterEverything();
+        if (Laboratory)
+        {
+            SetupLabMenu();
+            RefreshRows(); RefreshQuickBar(); RefreshHands();
+            return;
+        }
 
         Vector2 o = TestAreaPixel(TestArea.Position.X + 3, TestArea.Position.Y + 4);
         float y = o.Y;

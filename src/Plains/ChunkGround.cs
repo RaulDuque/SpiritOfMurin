@@ -26,6 +26,14 @@ public partial class ChunkGround : Node2D
     public override void _Draw()
     {
         int n = Data.Size, ts = Gen.Settings.TileSize;
+        if (Gen.Empty)
+        {
+            DrawRect(new Rect2(0, 0, n * ts, n * ts), Ground);
+            for (int y = 0; y < n; y += 2)
+                for (int x = 0; x < n; x += 2)
+                    DrawRect(new Rect2(x * ts, y * ts, 2, 1), Tuft);
+            return;
+        }
         for (int ly = 0; ly < n; ly++)
             for (int lx = 0; lx < n; lx++)
             {

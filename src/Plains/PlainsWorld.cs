@@ -122,11 +122,14 @@ public partial class PlainsWorld : Node2D
         _groundLayer.AddChild(ground);
         ch.Nodes.Add(ground);
         // T09: the grass and the reeds read the contacts (VegetationTouch) the game gathers each frame
-        var grass = new GrassSway { Data = data, Gen = Gen, Settings = Ambient, Player = Player, Position = ground.Position, Name = $"Grass_{k.X}_{k.Y}" };
-        _groundLayer.AddChild(grass);
-        ch.Nodes.Add(grass);
-        var water = BuildWater(data, k);
-        if (water != null) { AddChild(water); ch.Nodes.Add(water); }
+        if (!Gen.Empty)
+        {
+            var grass = new GrassSway { Data = data, Gen = Gen, Settings = Ambient, Player = Player, Position = ground.Position, Name = $"Grass_{k.X}_{k.Y}" };
+            _groundLayer.AddChild(grass);
+            ch.Nodes.Add(grass);
+            var water = BuildWater(data, k);
+            if (water != null) { AddChild(water); ch.Nodes.Add(water); }
+        }
         foreach (var f in data.Features)
         {
             Node? n = MakeNode(f);

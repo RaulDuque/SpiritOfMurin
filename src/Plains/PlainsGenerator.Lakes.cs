@@ -250,6 +250,7 @@ public sealed partial class PlainsGenerator
     /// <summary>The lake of a cell of lakes, or null (none drawn, or refused by a check).</summary>
     public Lake? LakeOfCell(Vector2I cell)
     {
+        if (Empty) return null;
         lock (_lakeLock)
         {
             if (_pinned.TryGetValue(cell, out var pin)) return pin;
