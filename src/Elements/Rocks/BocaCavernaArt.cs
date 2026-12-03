@@ -27,45 +27,34 @@ public static class BocaCavernaArt
         // the apron: flat stones leading to the threshold
         for (int i = 0; i < 6; i++)
         {
-            float x = -18 + (i * 13 + v) % 34, y = 4 + (i * 7) % 18;
+            float x = -18 + Mathf.PosMod(i * 13 + v, 34), y = 4 + (i * 7) % 18;
             R(c, x - 1, y - 1, 10, 6, Contorno); R(c, x, y, 8, 4, Laje); R(c, x, y, 8, 1, Luz);
         }
-        // the ridge: three stacked masses, wider at the bottom
-        float W = LarguraMeia;
-        R(c, -W - 1, -Altura * 0.62f - 1, W * 2 + 2, Altura * 0.62f + 2, Contorno);
-        R(c, -W, -Altura * 0.62f, W * 2, Altura * 0.62f, Rocha);
-        R(c, -W * 0.78f - 1, -Altura - 1, W * 1.56f + 2, Altura * 0.42f + 2, Contorno);
-        R(c, -W * 0.78f, -Altura, W * 1.56f, Altura * 0.42f, Rocha);
-        R(c, -W * 0.78f, -Altura, W * 1.56f, 2, Luz);
-        R(c, -W, -Altura * 0.62f, W * 2, 2, Luz);
-        // shades and cracks, fixed by the variation
-        for (int i = 0; i < 10; i++)
-        {
-            uint h = (uint)(v * 2654435761u + i * 40503u);
-            float x = -W + 4 + h % (uint)(W * 2 - 12), y = -Altura + 6 + (h >> 9) % (uint)(Altura - 14);
-            if (Mathf.Abs(x) < BocaMeia + 4 && y > -BocaAltura - 4) continue;
-            R(c, x, y, 6 + h % 8, 3, (h & 1) == 0 ? Sombra : Luz);
-            if ((h & 6) == 0) R(c, x + 2, y + 3, 1, 5, Contorno);
-        }
-        for (int i = 0; i < 5; i++) { uint h = (uint)(v * 97 + i * 131); R(c, -W + 6 + h % (uint)(W * 2 - 16), -Altura * 0.62f + 1, 5 + i % 3, 2, Musgo); }
-        R(c, -W, -4, W * 2, 4, Sombra); // the foot's shadow
-        // the recess: an arch, darker toward the back
-        R(c, -BocaMeia - 2, -BocaAltura - 2, BocaMeia * 2 + 4, BocaAltura + 2, Contorno);
-        R(c, -BocaMeia, -BocaAltura, BocaMeia * 2, BocaAltura, BocaBorda);
-        R(c, -BocaMeia + 4, -BocaAltura + 6, BocaMeia * 2 - 8, BocaAltura - 6, BocaFundo);
-        R(c, -BocaMeia + 2, -BocaAltura - 4, BocaMeia * 2 - 4, 3, Contorno); // the arch's top
-        R(c, -BocaMeia - 3, -2, BocaMeia * 2 + 6, 3, Laje); // the threshold's slab
-        Marco(c, W - 6, 0, time);
+        Face(c, Sombra, new(-74, -2), new(-71, -33), new(-57, -47), new(-49, -58), new(-25, -61), new(-11, -68), new(13, -63), new(30, -65), new(54, -49), new(65, -47), new(73, -25), new(74, 0), new(29, -2), new(12, -7), new(-19, -7), new(-42, 0));
+        Face(c, Rocha, new(-71, -6), new(-68, -31), new(-49, -52), new(-28, -57), new(-38, -30), new(-29, -23), new(-39, -9));
+        Face(c, Luz, new(-67, -30), new(-49, -55), new(-26, -61), new(-39, -48), new(-47, -44));
+        Face(c, Rocha, new(-42, -33), new(-26, -60), new(-11, -67), new(14, -62), new(23, -49), new(8, -43), new(-13, -40));
+        Face(c, Luz, new(-29, -53), new(-14, -65), new(12, -61), new(4, -56), new(-11, -59));
+        Face(c, Rocha, new(16, -45), new(28, -62), new(49, -49), new(61, -40), new(48, -29), new(31, -26));
+        Face(c, Luz, new(24, -51), new(30, -62), new(49, -48), new(38, -49));
+        Face(c, BocaBorda, new(-20, 0), new(-18, -23), new(-12, -36), new(-2, -41), new(10, -36), new(19, -22), new(21, 0));
+        Face(c, BocaFundo, new(-13, -1), new(-13, -21), new(-7, -30), new(1, -34), new(10, -27), new(15, -15), new(14, -1));
+        Face(c, Laje, new(-20, 0), new(-9, -4), new(17, -2), new(24, 1), new(4, 3));
+        Face(c, Musgo, new(-61, -37), new(-50, -46), new(-41, -47), new(-47, -42), new(-53, -40));
+        Face(c, Musgo, new(33, -49), new(40, -49), new(48, -45), new(42, -45), new(38, -47));
+        Marco(c, LarguraMeia - 6, 0, time);
     }
 
     /// <summary>The standing stone beside the mouth (seen from afar): tall, pale, a band of red ochre.</summary>
     public static void Marco(CanvasItem c, float x, float y, float time)
     {
-        R(c, x - 1, y - 88, 14, 88, Contorno);
-        R(c, x, y - 87, 12, 87, MarcoC);
-        R(c, x + 8, y - 87, 4, 87, Luz);
-        R(c, x, y - 87, 12, 2, Colors.White);
-        R(c, x, y - 64, 12, 5, Ocre);
-        R(c, x + 2, y - 40, 1, 9, Sombra);
+        c.DrawSetTransform(new Vector2(x, y));
+        Face(c, Sombra, new(-4, 0), new(-2, -69), new(3, -86), new(10, -80), new(13, -22), new(11, 0));
+        Face(c, MarcoC, new(-3, -2), new(-1, -69), new(3, -84), new(6, -73), new(5, -4));
+        Face(c, Ocre, new(-1, -59), new(6, -62), new(10, -60), new(10, -56), new(5, -58), new(-1, -54));
+        c.DrawSetTransform(Vector2.Zero);
     }
+
+    private static void Face(CanvasItem c, Color color, params Vector2[] points) =>
+        c.DrawColoredPolygon(points, color);
 }

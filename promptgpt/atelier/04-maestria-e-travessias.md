@@ -1,0 +1,11 @@
+# Maestria pelo uso correto e caminhos que se abrem
+
+Execute esta entrega em worktree separado da main. Leia as fichas do prólogo, das técnicas seladas e da ruptura, assets/data/reinos/reinos.json, TechniqueData, ValeGame, o Livro e a persistência das técnicas da Planície. A T18c de materiais continua em sua própria ficha.
+
+Quero voltar a um lugar por onde passei e reconhecer sozinho que meu passo agora me leva até a outra margem. Apresente as decisões ainda abertas sobre quantas execuções corretas levam ao domínio, eventual requisito de reino e recompensa do primeiro desvio. Explique com as distâncias reais da campanha.
+
+Diferencie Passo Lateral (deslocamento relativo ao alvo) e Passo Longo (travessia). Preserve o aprendizado original, o selo e a primeira ruptura do Ki. Registre prática no momento do resultado: contornar uma guarda ativa e aproveitar a abertura treina o lateral. Transpor um obstáculo verdadeiro de margem a margem treina o longo. Conte uma vez por ação concluída e use oportunidades novas ou desafios rearmados de forma explícita para permitir treino repetido. Apertar a tecla contra uma parede, pausar no ar ou cair não gera prática. Garanta uma rota de treino acessível com o passo enfraquecido antes da primeira barreira que exigir o pleno.
+
+Use os parâmetros reais de alcance, direção e aterrissagem. Cote duas travessias opcionais: uma entre apoios baixos para aprender e outra numa escarpa com degraus de pedra para voltar ao dominar. Do lado de cá deve ser possível ver o destino e ler uma pista, como as marcas de pé da Mestra. Escolha a largura do segundo vão entre os alcances efetivos do passo fraco e do pleno. Preserve volta segura, saves antigos, atalho já aberto e conclusão única do prêmio. Proteja a progressão principal contra bloqueios e observe como diagonal, nado, andar sobre água e Salto Leve interagem com cada acesso.
+
+Mostre no Livro a execução correta aprendida, o progresso, o próximo efeito e o que mudou ao dominar. Conserve o mistério das técnicas ainda secretas. Separe os números por técnica em dados e use as ações remapeadas. Em jornada antiga preserve cada técnica plena já obtida. No mapa de nível 100 use uma demonstração independente da campanha. Feche com relatório sem spoiler e soluções separadas. Apenas compilação final, sem criar ou executar testes, abrir o jogo ou o Painel.

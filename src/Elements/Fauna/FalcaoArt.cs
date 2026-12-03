@@ -164,9 +164,18 @@ public static class FalcaoArt
         // the tail, fanned and barred
         R(-half - k.Cauda, -2, k.Cauda, 4, pal.Cauda); R(-half - k.Cauda + 1, -2, 1, 4, pal.Barras, false); R(-half - k.Cauda + 3, -2, 1, 4, pal.Barras, false);
         // the wings: broad at the shoulder, the dark tips spread like fingers
-        R(-1, -far, 4, far - 1, pal.Asa); R(-1, -far, 2, 2, pal.Pontas, false); R(1, -far + 1, 1, 2, pal.Pontas, false);
-        R(-1, 2, 4, near - 1, pal.Asa); R(-1, near - 1, 2, 2, pal.Pontas, false); R(1, near - 2, 1, 2, pal.Pontas, false);
-        R(0, -far + 3, 2, far - 5, pal.Dorso, false);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            float reach = side < 0 ? far : near;
+            for (int row = 1; row <= reach; row++)
+            {
+                float t = row / reach;
+                float edge = 2 - 6 * t * t;
+                float chord = 2 + 4 * (1 - t);
+                R(edge - chord, side * row, chord, 1, t > .76f ? pal.Pontas : pal.Asa);
+                if (t < .68f) R(edge - 1, side * row, 1, 1, pal.Dorso, false);
+            }
+        }
         // the body and the head
         R(-half, -2, L, 4, pal.Dorso); R(-half + 1, -1, L - 3, 2, pal.Ventre, false); R(-half + 2, 0, 1, 1, pal.Estrias, false); R(-half + 4, -1, 1, 1, pal.Estrias, false);
         R(half - 1, -2, 3, 4, pal.Dorso); R(half + 1, -1, 1, 1, Olho, false);

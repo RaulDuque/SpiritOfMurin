@@ -578,7 +578,7 @@ public partial class PlainsHud : CanvasLayer
     public void SpeechAt(Vector2 screen) { if (_speech.Visible) _speech.Position = new Vector2(Mathf.Clamp(screen.X - 150, 4, Mathf.Max(4, _laidOut.X - 304)), Mathf.Max(30, screen.Y - 74)); }
 
     public void SetLevel(int level, int xp, int need, int points, bool capped = false) =>
-        _level.Text = (capped ? $"Nv {level} · LIMITE · XP guardada {xp}/{need}" : $"Nv {level} · XP {xp}/{need} (faltam {need - xp})") + (points > 0 ? Bindings.F($" · {points} ponto{(points > 1 ? "s" : "")} ([sheet])") : "");
+        _level.Text = (need == int.MaxValue ? $"Nv {level} · nível máximo" : capped ? $"Nv {level} · LIMITE · XP guardada {xp}/{need}" : $"Nv {level} · XP {xp}/{need} (faltam {need - xp})") + (points > 0 ? Bindings.F($" · {points} ponto{(points > 1 ? "s" : "")} ([sheet])") : "");
 
     /// <summary>Shows what the hands hold.</summary>
     public void SetHands(string text) => _hands.Text = "Mãos: " + text;
@@ -677,6 +677,7 @@ public partial class PlainsHud : CanvasLayer
     {
         Messages.Add(text);
         if (Messages.Count > 500) Messages.RemoveAt(0);
+        if (_toastLabels.Exists(entry => entry.L.Text == text)) return;
         var l = MakeLabel(9, Text); l.Text = text; l.HorizontalAlignment = HorizontalAlignment.Center;
         l.AutowrapMode = TextServer.AutowrapMode.WordSmart; l.CustomMinimumSize = new Vector2(400, 0);
         _toasts.AddChild(l);

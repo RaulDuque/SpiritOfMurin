@@ -46,11 +46,15 @@ public sealed class RochaArt : ElementArt
         for (int pass = 0; pass < 2; pass++)
             for (int r = 0; r < ht; r++)
             {
-                float k = (r - ht * 0.55f) / (ht * 0.55f), w = Mathf.Round(hw * Mathf.Sqrt(Mathf.Max(0, 1 - k * k * (k < 0 ? 1 : 0.35f))));
-                float yy = Mathf.Round(by - ht) + r; // round the top once: rounding each row put two rows on one pixel when ht ended in ,5 (striped slabs)
-                if (pass == 0) { Fill(c, -w - 1, yy - 1, w * 2 + 2, 3, Outline); continue; }
-                Fill(c, -w, yy, w * 2, 1, r < ht * 0.25f ? Greys[0] : r < ht * 0.65f ? Greys[1] : Greys[2]);
-                Fill(c, w - 3, yy, 3, 1, r < ht * 0.65f ? Greys[2] : Greys[3]);
+                float t = r / ht;
+                float left = Mathf.Round(-hw * Mathf.Min(1, .38f + 2.1f * t) + hw * .22f * Mathf.Max(0, t - .57f));
+                float right = Mathf.Round(hw * Mathf.Min(1, .14f + 2.7f * t) - hw * .35f * Mathf.Max(0, t - .67f));
+                float yy = Mathf.Round(by - ht) + r;
+                if (pass == 0) { Fill(c, left - 1, yy - 1, right - left + 2, 3, Outline); continue; }
+                float edge = Mathf.Clamp(Mathf.Round(hw * (.48f - t * .64f)), left, right);
+                Fill(c, left, yy, right - left, 1, t < .25f ? Greys[0] : Greys[1]);
+                Fill(c, edge, yy, right - edge, 1, t < .38f ? Greys[1] : Greys[2]);
+                if (t > .55f) Fill(c, right - 2, yy, 2, 1, Greys[3]);
             }
         if (size >= 1) { Fill(c, -4 + hv % 5, by - ht + 8, 1, 6, Greys[3]); Fill(c, -3 + hv % 5, by - ht + 13, 4, 1, Greys[3]); Fill(c, -7, by - ht + 4, 5, 1, Greys[0]); }
         return (by - ht, hw);

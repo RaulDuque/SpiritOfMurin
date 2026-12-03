@@ -83,6 +83,7 @@ public partial class PlainsGame : Node2D, IMapSource
     {
         Sky = new DayNight { Settings = Ambient, Name = "DiaNoite", Hour = d != null && awaken == null && d.Hour >= 0 ? d.Hour : Ambient.StartHour };
         AddChild(Sky);
+        GetNode<Node2D>("World").AddChild(new PlainsShadows { Game = this, ZIndex = -6 });
         Leaves = new LeafFx { Settings = Ambient, Around = Player, ZIndex = 15, Name = "Folhas" };
         Flocks = new Birds { Settings = Ambient, Around = Player, Sky = Sky, ZIndex = 30, Name = "Passaros" };
         Ripples = new Ripples { ZIndex = -4, Name = "Ondinhas" };

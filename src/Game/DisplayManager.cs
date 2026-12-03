@@ -45,6 +45,7 @@ public partial class DisplayManager : Node
         var win = GetWindow();
         OldStretch = args.Contains("--estica-antiga");
         win.ContentScaleAspect = OldStretch ? Window.ContentScaleAspectEnum.Keep : Window.ContentScaleAspectEnum.Expand;
+        win.ContentScaleStretch = OldStretch ? Window.ContentScaleStretchEnum.Integer : Window.ContentScaleStretchEnum.Fractional;
         win.SizeChanged += () => { Fit(); Callable.From(Report).CallDeferred(); };
         Fit();
         bool forcedWindow = args.Contains("--windowed") || args.Contains("--janela");

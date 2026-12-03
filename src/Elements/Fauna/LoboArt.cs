@@ -159,7 +159,7 @@ public static class LoboArt
     public readonly record struct Paleta(Color Pelo, Color Escuro, Color Claro, Color Focinho_);
 
     /// <summary>The black/charcoal wolf.</summary>
-    public static readonly Paleta Negro = new(new("#2e3442"), new("#1a1e27"), new("#55607a"), new("#11141a"));
+    public static readonly Paleta Negro = new(new("#414956"), new("#1a1e27"), new("#55607a"), new("#11141a"));
     /// <summary>The silver-grey/white wolf.</summary>
     public static readonly Paleta Cinza = new(new("#a2a7a6"), new("#6e7378"), new("#e6e8e0"), new("#3a3943"));
     /// <summary>The alpha: dark grey, lighter chest.</summary>
@@ -226,9 +226,12 @@ public static class LoboArt
     {
         float x = -L / 2;
         if (p.Fase == LoboFase.Bote) { x -= 2; L += 4; }
-        R(x, top, L, bh, pal.Pelo);
+        R(x + 1, top, L - 2, bh - 2, pal.Pelo);
+        R(x, top + 1, L * .34f, bh - 1, pal.Pelo);
+        R(x + L * .53f, top + 1, L * .44f, bh + 1, pal.Pelo);
+        R(x + L * .62f, top - 1, L * .27f, 2, pal.Claro);
         R(x + 1, top, L - 3, 1, pal.Escuro, false);
-        R(x + 3, top + bh - 1, L - 6, 1, pal.Claro, false);
+        R(x + L * .6f, top + bh, L * .25f, 1, pal.Escuro, false);
         if (p.Fase == LoboFase.Agachado) for (int i = 0; i < 4; i++) R(x + L * 0.35f + i * 2, top - 1, 1, 1, pal.Escuro); // hackles
         if (p.Carmesim)
             foreach (float s in Listras) { R(x + L * s, top, 1, bh - 1, ListraCor, false); R(x + L * s + 1, top, 1, 2, ListraLuz, false); }
@@ -237,7 +240,10 @@ public static class LoboArt
     /// <summary>The alpha's heavy shoulders and ruff (with the faint rust pigment; crimson on the Carmesim).</summary>
     public static void Ombros(in LoboPose p, float L, float top, Paleta pal)
     {
-        R(L / 2 - 6, top - 2, 6, 3, pal.Pelo);
+        R(L / 2 - 8, top - 2, 7, 6, pal.Pelo);
+        R(L / 2 - 7, top - 3, 4, 2, pal.Claro);
+        R(L / 2 - 5, top + 3, 4, 5, pal.Pelo);
+        R(L / 2 - 7, top + 3, 2, 3, pal.Escuro);
         R(L / 2 - 5, top - 2, 4, 1, p.Carmesim ? ListraCor : PigmentoAlfa, false);
         R(L / 2 - 2, top + 1, 2, 3, pal.Claro, false); // the ruff at the chest
     }
@@ -246,7 +252,9 @@ public static class LoboArt
     public static void Pernas(in LoboPose p, float L, float bodyBottom, Paleta pal)
     {
         float fx = L / 2 - 3, bx = -L / 2 + 2, h = -bodyBottom;
-        void Leg(float x, float dx, float lift, Color col) { R(x + dx, bodyBottom, 1.6f, Mathf.Max(1, h - lift - 1), col); R(x + dx, -1 - lift, 2, 1, pal.Focinho_, false); }
+        void Leg(float x, float dx, float lift, Color col) { float knee = x < 0 ? 2 : 0;
+            R(x + dx, bodyBottom, 2 + knee, Mathf.Max(1, (h - lift) * .5f), col);
+            R(x + dx - knee * .5f, bodyBottom + (h - lift) * .5f, 2, Mathf.Max(1, (h - lift) * .5f), col); R(x + dx, -1 - lift, 2, 1, pal.Focinho_, false); }
         switch (p.Fase)
         {
             case LoboFase.Bote:
@@ -287,10 +295,14 @@ public static class LoboArt
                 R(x - 1, top + 2, 2, len * 0.6f, pal.Escuro); // tucked under
                 return;
             case LoboFase.Alerta:
+            case LoboFase.Cercando:
+                R(x - len * .45f, top + 1, len * .6f, 3, pal.Pelo);
+                R(x - len * .8f, top + 3, len * .55f, 4, pal.Pelo);
+                R(x - len, top + 5, len * .35f, 2, p.Carmesim ? ListraCor : pal.Claro);
+                return;
             case LoboFase.Agachado:
             case LoboFase.Bote:
             case LoboFase.Correndo:
-            case LoboFase.Cercando:
             {
                 float lift = p.Fase == LoboFase.Alerta ? -1 : 0;
                 R(x - len, top + 1 + lift, len, 3, pal.Pelo); R(x - len, top + 1 + lift, 2, 3, pal.Escuro, false);
@@ -341,7 +353,10 @@ public static class LoboArt
                 hy = top - hh - sn - 1; hx = L / 2 - 2;
                 R(L / 2 - 4, top - 3, 4, 4, pal.Pelo);
                 R(hx, hy + sn, hw, hh, pal.Pelo);
-                R(hx + 1, hy, hw - 2, sn + 1, pal.Pelo); R(hx + 1, hy, hw - 2, 1, pal.Focinho_, false);
+                for (int i = 0; i < sn; i++)
+                    R(hx + hw - 2 + i, hy + sn - i, 3, 2, pal.Pelo);
+                R(hx + hw + sn - 3, hy + 1, 2, 1, pal.Focinho_, false);
+                R(hx + hw, hy + sn + 2, 3, 1, pal.Claro);
                 R(hx + hw - 1, hy + sn + 1, 1, 1, p.Carmesim ? OlhoCarmesim : Olho, false);
                 Orelhas(p, k, hx - 1, hy + sn, pal, f, true);
                 if (p.Carmesim) R(hx, hy + sn + hh - 1, hw, 1, ListraCor, false);

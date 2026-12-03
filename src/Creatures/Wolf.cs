@@ -91,6 +91,8 @@ public partial class WolfPack : Node2D, IRoamingGroup
     /// <inheritdoc />
     public override void _ExitTree()
     {
+        foreach (var wolf in Bodies)
+            if (wolf != null && IsInstanceValid(wolf)) wolf.Died -= World.Fell;
         foreach (var n in _owned) if (IsInstanceValid(n) && !n.IsQueuedForDeletion()) n.QueueFree();
         _owned.Clear();
     }
@@ -112,7 +114,7 @@ public partial class WolfPack : Node2D, IRoamingGroup
         {
             var b = Bodies[m.Index];
             if (b == null || !IsInstanceValid(b) || b.IsQueuedForDeletion()) { Bodies[m.Index] = null; continue; }
-            if (!b.IsInsideTree()) return;
+            if (!b.IsInsideTree()) continue;
             m.Pos = b.GlobalPosition;
         }
         Vector2 player = Target?.GlobalPosition ?? new Vector2(1e6f, 1e6f);
@@ -124,7 +126,7 @@ public partial class WolfPack : Node2D, IRoamingGroup
         foreach (var m in Brain.Members)
         {
             var w = Bodies[m.Index];
-            if (w == null) continue;
+            if (w == null || !w.IsInsideTree()) continue;
             w.Drive(dt, steps[m.Index], m);
             if (steps[m.Index].Bit is { } id) BitePrey(w, m, id);
         }
@@ -150,7 +152,13 @@ public partial class WolfPack : Node2D, IRoamingGroup
     // a bite on an animal: it is hurt (a kill by the pack gives the player no hunting XP); a kill feeds the pack on its carcass
     private void BitePrey(Wolf w, WolfMember m, string id)
     {
-        var h = GetTree().Cached("creatures").OfType<IHittable>().FirstOrDefault(x => x.CreatureId == id && x is not Wolf);
+        IHittable? h = null;
+        foreach (var node in GetTree().Cached("creatures"))
+            if (IsInstanceValid(node) && node is IHittable candidate && node is not Wolf && candidate.CreatureId == id)
+            {
+                h = candidate;
+                break;
+            }
         if (h == null || !h.CanBeHit) return;
         var at = ((Node2D)h).GlobalPosition;
         float dmg = (h is Deer ? Settings.DeerBiteDamage : Settings.PreyBiteDamage) * (m.Alpha ? 1.5f : 1);
@@ -330,10 +338,10 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
         if (v.LengthSquared() < 1) return v;
         if (Free(v.Normalized() * 12)) return v;
         int side = (Index & 1) == 0 ? 1 : -1;
-        foreach (float deg in new[] { 30f, 60f, 90f, 120f })
-            foreach (int sgn in new[] { side, -side })
+        for (int deg = 30; deg <= 120; deg += 30)
+            for (int turn = 0; turn < 2; turn++)
             {
-                var w = v.Rotated(Mathf.DegToRad(deg * sgn));
+                var w = v.Rotated(Mathf.DegToRad(deg * (turn == 0 ? side : -side)));
                 if (Free(w.Normalized() * 12)) return w;
             }
         return Vector2.Zero;
@@ -354,7 +362,12 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
     }
 
     /// <summary>The drawing's pose now.</summary>
-    public LoboPose Pose() => PoseOf(Alpha, Coat, Rare, Member.State, Member.Facing, _t, Velocity.LengthSquared() > 4, _flash, Member.StateTime, Pack.Settings, Pup);
+    private Vector2 _artFacing = Vector2.Right;
+    public LoboPose Pose()
+    {
+        if (Mathf.Abs(Member.Facing.X) > .05f) _artFacing = Member.Facing;
+        return PoseOf(Alpha, Coat, Rare, Member.State, _artFacing, _t, Velocity.LengthSquared() > 4, _flash, Member.StateTime, Pack.Settings, Pup);
+    }
 
     /// <summary>The drawing's pose for a wolf and a state (also the Inspeção's and the test map's). A pup's play runs are drawn running.</summary>
     public static LoboPose PoseOf(bool alpha, WolfCoat coat, bool rare, WolfState st, Vector2 facing, float t, bool moving, float flash, float stateTime, WolfSettings s, bool pup = false) => new()

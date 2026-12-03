@@ -44,8 +44,8 @@ public partial class PlainsGame
     private static readonly Rect2I TestArea = new(-48, -14, 39, 196); // T08e–T08i: taller, for the deer, the wolves, the hawk and the rare ones
 
     /// <summary>Spacing (px): items in a row, element columns (whole, half, used up), element rows, the gap between sections.</summary>
-    private const float ItemStep = 34, ElementCol = 70, ElementRow = 160, SectionGap = 80;
-    private const int ItemsPerRow = 14, ElementsPerRow = 4;
+    private const float ItemStep = 82, ElementCol = 70, ElementRow = 160, SectionGap = 80;
+    private const int ItemsPerRow = 12, ElementsPerRow = 4;
 
     private Vector2 TestAreaPixel(float tx, float ty) => new(tx * Gen.Settings.TileSize, ty * Gen.Settings.TileSize);
 
@@ -246,6 +246,7 @@ public partial class PlainsGame
         public string Text = "";
         /// <summary>Font size (px) and colour.</summary>
         public int Size = 6;
+        public float Width = 60;
         /// <summary>The text colour.</summary>
         public Color Ink = new("#ece5d0");
 
@@ -253,11 +254,27 @@ public partial class PlainsGame
         public override void _Draw()
         {
             var font = ThemeDB.FallbackFont;
-            string[] lines = Text.Split('\n');
-            for (int i = 0; i < lines.Length; i++)
+            int px = SpiritOfMurin.Game.UiFont.Px(Size);
+            var lines = new List<string>();
+            foreach (string paragraph in Text.Split('\n'))
+            {
+                string line = "";
+                foreach (string word in paragraph.Split(' '))
+                {
+                    string next = line.Length == 0 ? word : line + " " + word;
+                    if (line.Length > 0 && font.GetStringSize(next, fontSize: px).X > Width - 4)
+                    {
+                        lines.Add(line);
+                        line = word;
+                    }
+                    else line = next;
+                }
+                lines.Add(line);
+            }
+            for (int i = 0; i < lines.Count; i++)
             {
                 float w = font.GetStringSize(lines[i], HorizontalAlignment.Left, -1, SpiritOfMurin.Game.UiFont.Px(Size)).X;
-                var at = new Vector2(-w / 2, (i + 1) * (Size + 2));
+                var at = new Vector2(-w / 2, (i + 1) * (px + 2));
                 DrawStringOutline(font, at, lines[i], HorizontalAlignment.Left, -1, SpiritOfMurin.Game.UiFont.Px(Size), 3, new Color("#16140f"));
                 DrawString(font, at, lines[i], HorizontalAlignment.Left, -1, SpiritOfMurin.Game.UiFont.Px(Size), Ink);
             }
@@ -265,12 +282,18 @@ public partial class PlainsGame
     }
 
     private static MapLabel Tag(string text, Vector2 at, int size = 6, float width = 60, string color = "#ece5d0") =>
-        new() { Text = text, Position = at, Size = size, Ink = new Color(color), ZIndex = 20 };
+        new() { Text = text, Position = at, Size = size, Width = width, Ink = new Color(color), ZIndex = 20 };
 
     private void Title(string text, Vector2 at)
     {
         var holder = new Node2D { Position = at, ZIndex = 20, Name = "Mapa_titulo_" + World.Objects.GetChildCount() };
-        holder.AddChild(Tag(text, Vector2.Zero, 9, 520, "#ffd166"));
+        int cut = text.IndexOfAny(new[] { '—', '·', ':' });
+        string shortTitle = cut > 0 ? text[..cut].TrimEnd() : text;
+        if (shortTitle.StartsWith("T") && shortTitle.Length <= 8 && cut > 0)
+            shortTitle += " — " + text[(cut + 1)..].Trim().Split(new[] { ':', '(', '·' })[0].Trim();
+        if (shortTitle == "AO VIVO" || shortTitle == "ENCONTRO AO VIVO")
+            shortTitle = text[(cut + 1)..].Trim().Split('—')[0].Trim();
+        holder.AddChild(Tag(shortTitle, Vector2.Zero, 9, 520, "#ffd166"));
         World.Objects.AddChild(holder);
     }
 
@@ -345,12 +368,12 @@ public partial class PlainsGame
             for (int i = 0; i < items.Count; i++)
             {
                 var d = items[i];
-                var at = new Vector2(o.X + 80 + i % ItemsPerRow * ItemStep, y + i / ItemsPerRow * 40);
+                var at = new Vector2(o.X + 80 + i % ItemsPerRow * ItemStep, y + i / ItemsPerRow * 52);
                 var p = new Pickup { FeatureId = $"mapa#{d.Id}", ItemId = d.Id, Kind = FeatureKind.Bundle, IconItem = d.Id, Position = at, Name = $"Mapa_{d.Id}" };
                 p.AddChild(Tag(TwoLines(d.Name), new Vector2(0, -36), 5, ItemStep));
                 World.Objects.AddChild(p);
             }
-            y += Mathf.Ceil(items.Count / (float)ItemsPerRow) * 40;
+            y += Mathf.Ceil(items.Count / (float)ItemsPerRow) * 52;
         }
 
         // 2. the elements: every file (also "so_teste"), whole, half worked, used up
@@ -372,8 +395,7 @@ public partial class PlainsGame
                 World.Objects.AddChild(e);
             }
             var label = new Node2D { Position = new Vector2(cx + ElementCol, cy + 80), ZIndex = 20, Name = $"Mapa_el_nome_{d.Id}" };
-            string extra = d.SoTeste ? " · só teste" : d.Family == "sem dados" ? "" : $" · {d.Family}";
-            label.AddChild(Tag($"{d.Name}\n{d.Id} · arte {d.Art}{extra}", Vector2.Zero, 6, 190, d.SoTeste ? "#ffd166" : "#ece5d0"));
+            label.AddChild(Tag(d.Name, Vector2.Zero, 6, 190, d.SoTeste ? "#ffd166" : "#ece5d0"));
             World.Objects.AddChild(label);
         }
         y += Mathf.Ceil(defs.Count / (float)ElementsPerRow) * ElementRow + 40;
@@ -387,7 +409,7 @@ public partial class PlainsGame
             .OrderBy(t => typeof(Boar).IsAssignableFrom(t) ? 1 : 0).ThenBy(t => t == typeof(Rabbit) || t == typeof(Boar) ? 0 : 1).ThenBy(t => t.Name).ToList();
         for (int i = 0; i < kinds.Count; i++)
         {
-            var at = new Vector2(o.X + 40 + i * 64, y + 10);
+            var at = new Vector2(o.X + 40 + i * 90, y + 10);
             var n = (Node2D)System.Activator.CreateInstance(kinds[i])!;
             if (n is Rabbit r) { r.CreatureId = $"mapa#{kinds[i].Name}"; r.Level = 1; r.Tuning = World.RabbitTuning; r.Target = Player; r.BurrowAt = at; }
             if (n is Boar bo) { bo.CreatureId = $"mapa#{kinds[i].Name}"; bo.Level = 3; bo.Tuning = World.BoarTuning; bo.Target = Player; bo.HomeAt = at; }
@@ -410,7 +432,7 @@ public partial class PlainsGame
         for (int row = 0; row < 2; row++)
             for (int i = 0; i < fases.Length; i++)
             {
-                var at = new Vector2(o.X + 40 + i * 60, y + 10 + row * 50);
+                var at = new Vector2(o.X + 40 + i * 82, y + 10 + row * 50);
                 World.Objects.AddChild(new StillPheasant { Pose = new FaisaoPose { Fase = fases[i], Lado = 1, Altura = fases[i] == FaisaoFase.Voando ? 14 : fases[i] == FaisaoFase.Decolando ? 5 : 0, CaudaDeFogo = row == 1 }, Position = at, Name = $"Mapa_faisao_{row}_{i}" });
                 World.Objects.AddChild(LabelAt((row == 1 ? "Cauda-de-Fogo\n" : "Faisão\n") + fases[i].ToString().ToLowerInvariant(), at + new Vector2(0, 8)));
             }
@@ -420,7 +442,7 @@ public partial class PlainsGame
         for (int row = 0; row < 2; row++)
             for (int i = 0; i < vfases.Length; i++)
             {
-                var at = new Vector2(o.X + 40 + i * 60, y + 60 + row * 50);
+                var at = new Vector2(o.X + 40 + i * 82, y + 60 + row * 50);
                 World.Objects.AddChild(new StillCreek { Viper = new ViboraPose { Fase = vfases[i], Lado = 1, Bote = 1, T = 0.1f, Jade = row == 1, Curva = ViperSettings.Current.Curve.ToCurva() }, Grass = vfases[i] == ViboraFase.Alerta, Position = at, Name = $"Mapa_vibora_{row}_{i}" });
                 World.Objects.AddChild(LabelAt((row == 1 ? "Víbora Jade\n" : "Víbora\n") + vfases[i].ToString().ToLowerInvariant(), at + new Vector2(0, 8)));
             }
@@ -428,7 +450,7 @@ public partial class PlainsGame
         for (int row = 0; row < 2; row++)
             for (int i = 0; i < tfases.Length; i++)
             {
-                var at = new Vector2(o.X + 360 + i * 60, y + 60 + row * 50);
+                var at = new Vector2(o.X + 490 + i * 82, y + 60 + row * 50);
                 World.Objects.AddChild(new StillCreek { Turtle = new TartarugaPose { Fase = tfases[i], Lado = 1, Pescoco = 0.5f, MusgoAntigo = row == 1, Casco = TurtleSettings.Current.Shell.ToCasco() }, Position = at, Name = $"Mapa_tartaruga_{row}_{i}" });
                 World.Objects.AddChild(LabelAt((row == 1 ? "Musgo-Antigo\n" : "Tartaruga\n") + tfases[i].ToString().ToLowerInvariant(), at + new Vector2(0, 8)));
             }
@@ -439,14 +461,14 @@ public partial class PlainsGame
             (GafanhotoFase.Preparando, "ponto fixado", 1, true, 0), (GafanhotoFase.Saltando, "no ar", 1, false, 12), (GafanhotoFase.Pousando, "pousando", 0, false, 0), (GafanhotoFase.Desequilibrado, "errou", 0, false, 0) };
         for (int i = 0; i < gfases.Length; i++)
         {
-            var at = new Vector2(o.X + 40 + i * 60, y + 60);
+            var at = new Vector2(o.X + 40 + i * 82, y + 60);
             World.Objects.AddChild(new StillInsect { Hopper = new GafanhotoPose { Fase = gfases[i].F, Lado = 1, Dobra = gfases[i].Dobra, Fixo = gfases[i].Fixo, Altura = gfases[i].H, T = 0.1f, Forma = GrasshopperSettings.Current.Shape.ToForma() }, Tuft = i == 0, Position = at, Name = $"Mapa_gafanhoto_{i}" });
             World.Objects.AddChild(LabelAt("Gafanhoto\n" + gfases[i].Name, at + new Vector2(0, 8)));
         }
         var lfases = new (LouvaFase F, string Name, float G)[] { (LouvaFase.Guarda, "guarda alta", 0), (LouvaFase.Golpe1, "1º golpe", 1), (LouvaFase.Pausa, "pausa", 0), (LouvaFase.Golpe2, "2º golpe", 1), (LouvaFase.Aberta, "abertura", 0) };
         for (int i = 0; i < lfases.Length; i++)
         {
-            var at = new Vector2(o.X + 40 + i * 60, y + 120);
+            var at = new Vector2(o.X + 40 + i * 82, y + 120);
             World.Objects.AddChild(new StillInsect { Mantis = new LouvaPose { Fase = lfases[i].F, Lado = 1, Golpe = lfases[i].G, Forma = GrasshopperSettings.Current.MantisShape.ToForma() }, Position = at, Name = $"Mapa_louva_{i}" });
             World.Objects.AddChild(LabelAt("Louva-a-Deus Jade\n" + lfases[i].Name, at + new Vector2(0, 8)));
         }
@@ -515,7 +537,7 @@ public partial class PlainsGame
             for (int i = 0; i < wolfPoses.Length; i++)
             {
                 var (wp, wc, wr, wn) = wolfLooks[r];
-                var at = new Vector2(o.X + 40 + i * 60, y + 50 + r * 60);
+                var at = new Vector2(o.X + 40 + i * 82, y + 50 + r * 60);
                 World.Objects.AddChild(new StillWolf { Pose = new LoboPose { Papel = wp, Pelagem = wc, Carmesim = wr, Fase = wolfPoses[i].F, Lado = 1 }, Position = at, Name = $"Mapa_lobo_{r}_{i}" });
                 if (i == 0 || r == 0) World.Objects.AddChild(LabelAt(i == 0 ? wn + "\n" + wolfPoses[i].Name : wolfPoses[i].Name, at + new Vector2(0, 8)));
             }

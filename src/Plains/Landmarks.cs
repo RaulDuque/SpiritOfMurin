@@ -81,7 +81,11 @@ public partial class Campfire : StaticBody2D
     private static readonly Color Stone = new("#6b6a60"), StoneDark = new("#3b3a34"), Log = new("#5a3e28"), Ember = new("#c9532e"), Flame = new("#e8a13a"), FlameHi = new("#f4dc8a"), Outline = new("#16140f");
 
     /// <inheritdoc />
-    public override void _Ready() => AddChild(new CollisionShape2D { Shape = new RectangleShape2D { Size = new Vector2(16, 6) }, Position = new Vector2(0, -3) });
+    public override void _Ready()
+    {
+        AddToGroup("shadow_campfires");
+        AddChild(new CollisionShape2D { Shape = new RectangleShape2D { Size = new Vector2(16, 6) }, Position = new Vector2(0, -3) });
+    }
 
     private PointLight2D? _light;
 
