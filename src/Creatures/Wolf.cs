@@ -366,11 +366,16 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
     public LoboPose Pose()
     {
         if (Mathf.Abs(Member.Facing.X) > .05f) _artFacing = Member.Facing;
-        return PoseOf(Alpha, Coat, Rare, Member.State, _artFacing, _t, Velocity.LengthSquared() > 4, _flash, Member.StateTime, Pack.Settings, Pup);
+        return PoseOf(Alpha, Coat, Rare, Member.State, _artFacing, _t, Velocity.LengthSquared() > 4, _flash, Member.StateTime, Pack.Settings, Pup, Member.Travel, Member.ExtraRecover);
     }
 
-    /// <summary>The drawing's pose for a wolf and a state (also the Inspeção's and the test map's). A pup's play runs are drawn running.</summary>
-    public static LoboPose PoseOf(bool alpha, WolfCoat coat, bool rare, WolfState st, Vector2 facing, float t, bool moving, float flash, float stateTime, WolfSettings s, bool pup = false) => new()
+    /// <summary>
+    /// The drawing's pose for a wolf and a state (also the Inspeção's and the test map's). A pup's play runs are drawn running.
+    /// Atelier 05: the pose follows the brain's instants — the weight sinks onto the hocks until the aim locks
+    /// (<c>tell_track_fraction</c>), the leap's progress is the distance run (<paramref name="travel"/>, or the seconds when
+    /// it is not known), and the recovery's lasts <c>recover_seconds</c> plus the extra a parry or a hit added (<paramref name="extra"/>).
+    /// </summary>
+    public static LoboPose PoseOf(bool alpha, WolfCoat coat, bool rare, WolfState st, Vector2 facing, float t, bool moving, float flash, float stateTime, WolfSettings s, bool pup = false, float travel = -1, float extra = 0) => new()
     {
         Papel = pup ? LoboPapel.Filhote : alpha ? LoboPapel.Alfa : LoboPapel.Comum,
         Pelagem = coat == WolfCoat.Cinza ? LoboPelagem.Cinza : LoboPelagem.Negro,
@@ -396,6 +401,13 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
         },
         Lado = facing.X < 0 ? -1 : 1, T = t, Carmesim = rare, Flash = flash, Marca = FaunaSettings.Current.ThreatMark,
         Aviso = st == WolfState.Tell ? Mathf.Clamp(stateTime / Mathf.Max(0.05f, s.TellSeconds), 0, 1) : 0,
+        Trava = s.TellTrackFraction,
+        Progresso = st switch
+        {
+            WolfState.Lunge => travel >= 0 ? Mathf.Clamp(travel / Mathf.Max(1, s.LungeDistance), 0, 1) : LoboArt.ProgressoBote(stateTime, s.LungeDistance, s.LungeSpeed),
+            WolfState.Recover => Mathf.Clamp(stateTime / Mathf.Max(0.05f, s.RecoverSeconds + extra), 0, 1),
+            _ => 0,
+        },
         Forma = s.Shape.ToForma(),
     };
 
