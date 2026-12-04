@@ -370,10 +370,13 @@ public partial class Deer : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
     public bool BreakGuard(float seconds) { bool b = Herd.Brain.Break(Index, seconds); if (b) _spark = 0.3f; return b; }
 
     /// <summary>The drawing's pose now (also the Inspeção's and the test map's).</summary>
-    public CervoPose Pose() => PoseOf(Role, Member.State, Member.Facing, _t, Velocity.LengthSquared() > 4, Rare, KiGlow, Dusk, _flash, _spark, Member.StateTime, Herd.Settings);
+    public CervoPose Pose() => PoseOf(Role, Member.State, Member.Facing, _t, Velocity.LengthSquared() > 4, Rare, KiGlow, Dusk, _flash, _spark, Member.StateTime, Herd.Settings, Member.Travel, Member.ExtraRecover);
 
     /// <summary>The drawing's pose for a role and a state.</summary>
-    public static CervoPose PoseOf(DeerRole role, DeerState st, Vector2 facing, float t, bool moving, bool rare, float glow, bool dusk, float flash, float spark, float stateTime, DeerSettings s) => new()
+    /// <remarks>Atelier 05: the warning's head and hooves follow the aim's lock (<c>warn_track_fraction</c>), the antlers tilt
+    /// with the facing's up/down part, the charge's progress is the distance run (<paramref name="travel"/>, or the seconds),
+    /// and the recovery lasts <c>recover_seconds</c> plus what a hit or a broken guard added (<paramref name="extra"/>).</remarks>
+    public static CervoPose PoseOf(DeerRole role, DeerState st, Vector2 facing, float t, bool moving, bool rare, float glow, bool dusk, float flash, float spark, float stateTime, DeerSettings s, float travel = -1, float extra = 0) => new()
     {
         Papel = role switch { DeerRole.Stag => CervoPapel.Macho, DeerRole.Fawn => CervoPapel.Filhote, _ => CervoPapel.Femea },
         Fase = st switch
@@ -394,6 +397,14 @@ public partial class Deer : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
         },
         Lado = facing.X < 0 ? -1 : 1, T = t, Cristal = rare, Brilho = glow, Entardecer = dusk, Flash = flash, Faisca = spark,
         Aviso = st == DeerState.Warn ? Mathf.Clamp(stateTime / Mathf.Max(0.05f, s.WarnSeconds), 0, 1) : 0,
+        Trava = s.WarnTrackFraction,
+        Mira = facing.LengthSquared() > 0.01f ? facing.Normalized().Y : 0,
+        Progresso = st switch
+        {
+            DeerState.Charge => travel >= 0 ? Mathf.Clamp(travel / Mathf.Max(1, s.ChargeDistance), 0, 1) : Mathf.Clamp(stateTime * s.ChargeSpeed / Mathf.Max(1, s.ChargeDistance), 0, 1),
+            DeerState.Recover => Mathf.Clamp(stateTime / Mathf.Max(0.05f, s.RecoverSeconds + extra), 0, 1),
+            _ => 0,
+        },
         Forma = s.Shape.ToForma(),
     };
 
