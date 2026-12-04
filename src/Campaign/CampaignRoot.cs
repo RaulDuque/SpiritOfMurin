@@ -33,6 +33,10 @@ public partial class CampaignRoot : Node
     public SaveStatus SaveStatus { get; private set; }
     /// <summary>The journey read at start (null when none).</summary>
     public SaveData? Saved { get; private set; }
+    /// <summary>Atelier 06: true when Continuar resumes the previous copy (the main file was missing or damaged).</summary>
+    public bool FromBackup { get; private set; }
+    /// <summary>Atelier 06: the title's short line about the journey ("" when the main file was fine).</summary>
+    public string LoadMessage { get; private set; } = "";
 
     private bool _confirmNew;
     private string _start = "title";
@@ -51,7 +55,8 @@ public partial class CampaignRoot : Node
         }
         TitleHud = GetNode<PlainsHud>("TitleHud");
         TitleHud.RowClicked += (panel, i) => { if (panel == "title" && TitleHud.Visible) Choose(TitleHud.TitleRows[i].Id); };
-        (SaveStatus, Saved) = SaveGame.Read(SavePath);
+        var loaded = SaveGame.Load(SavePath); // Atelier 06: the main file, else the previous copy (nothing is changed on disk)
+        (SaveStatus, Saved, FromBackup, LoadMessage) = (loaded.Status, loaded.Data, loaded.FromBackup, loaded.Message);
         if (_start == "new") NewGame();
         else if (_start == "continue" && Saved != null) Continue();
         else ShowTitle();
@@ -68,10 +73,10 @@ public partial class CampaignRoot : Node
     {
         _confirmNew = false;
         var opts = new List<PlainsHud.Row>();
-        if (Saved != null) opts.Add(new PlainsHud.Row(false, "continue", Describe(Saved), "", true));
+        if (Saved != null) opts.Add(new PlainsHud.Row(false, "continue", Describe(Saved) + (FromBackup ? " · cópia anterior" : ""), "", true));
         opts.Add(new PlainsHud.Row(false, "new", "Novo jogo", "", true));
         opts.Add(new PlainsHud.Row(false, "testmap", "Laboratório de testes (vazio)", "", true)); // 2026-11-28: its own journey file
-        string msg = SaveStatus == SaveStatus.Damaged ? "A jornada salva estava danificada e não pôde ser carregada. Comece uma nova." : "";
+        string msg = LoadMessage; // Atelier 06: recovered from the previous copy, or nothing readable (the player decides)
         TitleHud.Visible = true;
         opts.Add(new PlainsHud.Row(false, "testgallery", "Galeria de elementos", "", true));
         TitleHud.ShowTitle(opts, msg, "SpiritOfMurin");
@@ -94,16 +99,16 @@ public partial class CampaignRoot : Node
         switch (id)
         {
             case "continue": Continue(); break;
-            case "new" when Saved != null && !_confirmNew:
+            case "new" when (Saved != null || SaveStatus == SaveStatus.Damaged) && !_confirmNew: // Atelier 06: a damaged journey is also asked about
                 _confirmNew = true;
                 TitleHud.ShowTitle(new() { new(false, "keep", "Não, manter a jornada", "", true), new(false, "erase", "Sim, começar de novo", "", true) },
-                    "Começar uma nova jornada? A jornada salva será apagada.", "Novo jogo");
+                    "Começar uma nova jornada? A jornada salva e a cópia anterior serão apagadas.", "Novo jogo");
                 break;
             case "new": NewGame(); break;
             case "testmap": StartTestMap(); break;
             case "testgallery": StartTestMap(gallery: true); break;
             case "keep": ShowTitle(); break;
-            case "erase": SaveGame.Erase(SavePath); Saved = null; NewGame(); break;
+            case "erase": SaveGame.Erase(SavePath); Saved = null; FromBackup = false; SaveStatus = SaveStatus.None; LoadMessage = ""; NewGame(); break; // main, previous copy and temporaries
         }
     }
 

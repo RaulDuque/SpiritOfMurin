@@ -874,13 +874,18 @@ public partial class ValeGame : Node2D, IValeHost, IMapSource
         if (Fighters.Values.Any(f => f.Alive && f.Type != ValeFighter.Kind.Statue && f.State is ValeFighter.St.Guard or ValeFighter.St.Windup or ValeFighter.St.Strike or ValeFighter.St.Advance && f.GlobalPosition.DistanceTo(Player.GlobalPosition) < 260))
         { Hud.Toast("Não dá para meditar com um inimigo em guarda por perto."); return; }
         Player.Ki = Player.MaxKi; _decals.Meditated = 1.6f; Sfx.Play("chime");
-        bool ok = SaveGame.Write(SavePath, Snapshot());
-        if (ok) { Hud.Toast("Meditação gravada."); Hud.Toast("Se cair em duelo, volta à trilha. Se fechar o jogo, volta a esta pedra."); }
-        else Hud.Toast("A meditação não foi gravada: não foi possível escrever o arquivo.");
+        var w = SaveGame.Save(SavePath, Snapshot()); // Atelier 06: "gravada" only after the file was confirmed and in place
+        if (w.Ok) { Hud.Toast("Meditação gravada."); Hud.Toast("Se cair em duelo, volta à trilha. Se fechar o jogo, volta a esta pedra."); }
+        else Hud.Toast($"A meditação não foi gravada: {w.Message}. A jornada anterior continua salva.");
     }
 
     /// <summary>Writes a save at a phase of the ending (the safe point) — called by the finale.</summary>
-    public bool WritePhase(string phase) => SaveGame.Write(SavePath, Snapshot(phase));
+    public bool WritePhase(string phase)
+    {
+        var w = SaveGame.Save(SavePath, Snapshot(phase));
+        if (!w.Ok) Hud.Toast($"O fim do prólogo não foi gravado: {w.Message}."); // Atelier 06: the failure reaches the player
+        return w.Ok;
+    }
 
     /// <summary>The ending is over: hand the journey to the campaign.</summary>
     public void EndPrologue() => PrologueEnded?.Invoke(Snapshot("senior_won"));

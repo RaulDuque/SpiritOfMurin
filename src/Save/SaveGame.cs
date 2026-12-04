@@ -228,13 +228,78 @@ public sealed class DuckAway
 /// <summary>What reading the save found.</summary>
 public enum SaveStatus { None, Ok, Damaged }
 
-/// <summary>Writes and reads the journey file. Writing reads the file back and only reports success when it matches.</summary>
+/// <summary>Atelier 06: how a write ended.</summary>
+public enum SaveOutcome
+{
+    /// <summary>Written, read back, validated and in place of the previous journey.</summary>
+    Ok,
+    /// <summary>A later request was already written: this older one was dropped (the newer progress stays).</summary>
+    Superseded,
+    /// <summary>The disk is full: nothing replaced, the previous journey intact.</summary>
+    NoSpace,
+    /// <summary>The candidate could not be written: nothing replaced.</summary>
+    WriteFailed,
+    /// <summary>The candidate read back differently or did not load: nothing replaced.</summary>
+    VerifyFailed,
+    /// <summary>The candidate was good but could not take the main file's place: the previous journey intact.</summary>
+    ReplaceFailed,
+}
+
+/// <summary>Atelier 06: a write's outcome and, when it failed, a short message for the player.</summary>
+/// <param name="Outcome">How it ended.</param>
+/// <param name="Message">Short, for a toast ("" when it worked).</param>
+public readonly record struct SaveResult(SaveOutcome Outcome, string Message)
+{
+    /// <summary>True when the journey on disk now holds this progress or a newer one.</summary>
+    public bool Ok => Outcome is SaveOutcome.Ok or SaveOutcome.Superseded;
+}
+
+/// <summary>Atelier 06: what Continuar can resume.</summary>
+/// <param name="Status">Ok when a journey can be resumed; Damaged when files exist but none reads; None when there is none.</param>
+/// <param name="Data">The journey (null unless Ok).</param>
+/// <param name="FromBackup">True when the main file was missing or damaged and this is the previous copy.</param>
+/// <param name="MainStatus">What the main file was.</param>
+/// <param name="Message">A short line for the title ("" when the main file was fine or there is no journey).</param>
+public readonly record struct LoadResult(SaveStatus Status, SaveData? Data, bool FromBackup, SaveStatus MainStatus, string Message);
+
+/// <summary>
+/// Writes and reads the journey file. Atelier 06 — the last valid journey is never put at risk:
+/// <list type="number">
+/// <item>the candidate goes to an <b>exclusive temporary file in the same folder</b> (<c>&lt;file&gt;.tmp-&lt;pid&gt;-&lt;order&gt;-&lt;random&gt;</c>,
+/// created with CreateNew), flushed to the disk and closed;</item>
+/// <item>it is <b>read back and loaded by <see cref="FromJson"/></b>, the game's own loader; a difference or a failure discards it;</item>
+/// <item>only then it takes the main file's place: over a valid main file with <c>File.Replace</c>, which keeps the old
+/// main as the <b>previous copy</b> (<see cref="BackupSuffix"/>; Windows ReplaceFile, Linux link + rename); over a
+/// damaged or missing main file with a rename that overwrites (<c>File.Move</c>), leaving the previous copy as it was.</item>
+/// </list>
+/// Policy of the previous copy: one per journey, always the last valid main file that a successful write replaced; a
+/// damaged main file never becomes the previous copy. Requests are ordered when they are made: a request older than the
+/// last one written is dropped (<see cref="SaveOutcome.Superseded"/>), so an older write that ends last cannot overwrite
+/// newer progress. Reading for Continuar (<see cref="Load"/>) prefers a valid main file and falls back to the previous
+/// copy, without touching either. <see cref="Erase"/> removes the main file, its previous copy and its temporaries.
+/// </summary>
 public static class SaveGame
 {
     /// <summary>Default save path.</summary>
     public const string DefaultPath = "user://jornada_planicie.json";
 
+    /// <summary>Atelier 06: the previous copy's suffix (<c>jornada_planicie.json.anterior</c>).</summary>
+    public const string BackupSuffix = ".anterior";
+
+    /// <summary>Atelier 06: the temporaries' mark (<c>jornada_planicie.json.tmp-…</c>).</summary>
+    public const string TempMark = ".tmp-";
+
+    /// <summary>Atelier 06: how many times a refused replacement is tried (an antivirus or an indexer may hold the file a moment).</summary>
+    public const int ReplaceTries = 3;
+
+    /// <summary>Atelier 06: a leftover temporary older than this (a write cut off by a crash) is removed at the next write.</summary>
+    public static readonly TimeSpan StaleTemp = TimeSpan.FromMinutes(10);
+
     private static readonly JsonSerializerOptions Json = new(PlainsGenSettings.Json) { WriteIndented = true };
+    private static readonly System.Text.UTF8Encoding Utf8 = new(false);
+    private static readonly object Gate = new();
+    private static long _order;
+    private static readonly Dictionary<string, long> Written = new();
 
     /// <summary>Serialises a journey.</summary>
     public static string ToJson(SaveData d) => JsonSerializer.Serialize(d, Json);
@@ -253,20 +318,67 @@ public static class SaveGame
         catch (JsonException) { return null; }
     }
 
-    /// <summary>Writes the journey and reads it back. Returns false when it could not be written or read back the same.</summary>
-    public static bool Write(string path, SaveData d)
+    /// <summary>The previous copy of the journey at <paramref name="path"/>.</summary>
+    public static string BackupPath(string path) => path + BackupSuffix;
+
+    /// <summary>Writes the journey safely (see the class). Returns false when the journey on disk does not hold it.</summary>
+    public static bool Write(string path, SaveData d) => Save(path, d).Ok;
+
+    /// <summary>Atelier 06: writes the journey safely and says how it ended (the message is short, for a toast).</summary>
+    public static SaveResult Save(string path, SaveData d)
     {
+        long order = System.Threading.Interlocked.Increment(ref _order); // the request's place in line, taken when it is made
         d.SavedAt = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss");
-        string text = ToJson(d);
-        using (var f = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Write))
+        string text;
+        try { text = ToJson(d); }
+        catch (Exception e) when (e is NotSupportedException or InvalidOperationException) { return Fail(SaveOutcome.WriteFailed); }
+        string main = Disk(path);
+        lock (Gate)
         {
-            if (f == null) return false;
-            if (!f.StoreString(text)) return false;
+            if (Written.TryGetValue(main, out long last) && last > order) return new SaveResult(SaveOutcome.Superseded, "");
+            string dir = System.IO.Path.GetDirectoryName(main) ?? ".";
+            string tmp = System.IO.Path.Combine(dir, $"{System.IO.Path.GetFileName(main)}{TempMark}{Environment.ProcessId}-{order}-{Guid.NewGuid():N}");
+            try
+            {
+                System.IO.Directory.CreateDirectory(dir);
+                RemoveTemps(main, StaleTemp);
+                // 1. the candidate, alone in its own file, flushed and closed
+                using (var f = new System.IO.FileStream(tmp, System.IO.FileMode.CreateNew, System.IO.FileAccess.Write, System.IO.FileShare.None))
+                {
+                    f.Write(Utf8.GetBytes(text));
+                    f.Flush(flushToDisk: true);
+                }
+            }
+            catch (System.IO.IOException e) when (DiskFull(e)) { Delete(tmp); return Fail(SaveOutcome.NoSpace); }
+            catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { Delete(tmp); return Fail(SaveOutcome.WriteFailed); }
+            // 2. read back and loaded by the game's own loader
+            string back;
+            try { back = System.IO.File.ReadAllText(tmp, Utf8); }
+            catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { Delete(tmp); return Fail(SaveOutcome.VerifyFailed); }
+            if (back != text || FromJson(back) == null) { Delete(tmp); return Fail(SaveOutcome.VerifyFailed); }
+            // 3. in place of the main file (the valid one becomes the previous copy; a damaged or missing one is just replaced)
+            bool keepOld = System.IO.File.Exists(main) && Valid(main);
+            for (int attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    if (keepOld) System.IO.File.Replace(tmp, main, main + BackupSuffix, ignoreMetadataErrors: true);
+                    else System.IO.File.Move(tmp, main, overwrite: true);
+                    break;
+                }
+                catch (System.IO.IOException e) when (DiskFull(e)) { Delete(tmp); return Fail(SaveOutcome.NoSpace); }
+                catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
+                {
+                    if (attempt >= ReplaceTries) { Delete(tmp); return Fail(SaveOutcome.ReplaceFailed); }
+                    System.Threading.Thread.Sleep(60 * attempt);
+                }
+            }
+            Written[main] = order;
+            return new SaveResult(SaveOutcome.Ok, "");
         }
-        return Godot.FileAccess.FileExists(path) && Godot.FileAccess.GetFileAsString(path) == text;
     }
 
-    /// <summary>Reads the journey: status and data (null unless Ok).</summary>
+    /// <summary>Reads the main journey file only: status and data (null unless Ok). Continuar uses <see cref="Load"/>.</summary>
     public static (SaveStatus Status, SaveData? Data) Read(string path)
     {
         if (!Godot.FileAccess.FileExists(path)) return (SaveStatus.None, null);
@@ -274,9 +386,81 @@ public static class SaveGame
         return d == null ? (SaveStatus.Damaged, null) : (SaveStatus.Ok, d);
     }
 
-    /// <summary>Deletes the journey file (new game confirmed).</summary>
+    /// <summary>
+    /// Atelier 06: what Continuar resumes — the main file when it is valid; otherwise the previous copy when it is valid
+    /// (with a short message); otherwise nothing, saying whether a file exists that could not be read. Nothing is
+    /// changed on disk: the previous copy stays recoverable until a later write succeeds.
+    /// </summary>
+    public static LoadResult Load(string path)
+    {
+        var (status, data) = Read(path);
+        if (status == SaveStatus.Ok) return new LoadResult(SaveStatus.Ok, data, false, status, "");
+        var (bStatus, bData) = Read(BackupPath(path));
+        if (bStatus == SaveStatus.Ok)
+            return new LoadResult(SaveStatus.Ok, bData, true, status, status == SaveStatus.Damaged
+                ? "A jornada salva estava danificada. Continuar retoma a cópia anterior."
+                : "A jornada salva não foi encontrada. Continuar retoma a cópia anterior.");
+        if (status == SaveStatus.Damaged || bStatus == SaveStatus.Damaged)
+            return new LoadResult(SaveStatus.Damaged, null, false, status, "A jornada salva e a cópia anterior não puderam ser lidas. Começar outra jornada é escolha sua.");
+        return new LoadResult(SaveStatus.None, null, false, SaveStatus.None, "");
+    }
+
+    /// <summary>Deletes the journey: the main file, its previous copy and its temporaries (new game confirmed; the
+    /// laboratory's own file). Only the files of <paramref name="path"/> are touched.</summary>
     public static void Erase(string path)
     {
-        if (Godot.FileAccess.FileExists(path)) Godot.DirAccess.RemoveAbsolute(Godot.ProjectSettings.GlobalizePath(path));
+        string main = Disk(path);
+        lock (Gate)
+        {
+            Delete(main);
+            Delete(main + BackupSuffix);
+            RemoveTemps(main, TimeSpan.Zero);
+        }
     }
+
+    // ---- the disk ----
+
+    // a Godot path (user://, res://) as a path of the operating system; others as they are
+    private static string Disk(string path) => path.Contains("://") ? Godot.ProjectSettings.GlobalizePath(path) : path;
+
+    private static bool Valid(string file)
+    {
+        try { return FromJson(System.IO.File.ReadAllText(file, Utf8)) != null; }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    private static void Delete(string file)
+    {
+        try { if (System.IO.File.Exists(file)) System.IO.File.Delete(file); }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { /* left for the next write's clean-up */ }
+    }
+
+    // the temporaries of this journey only, older than the age given
+    private static void RemoveTemps(string main, TimeSpan olderThan)
+    {
+        string dir = System.IO.Path.GetDirectoryName(main) ?? ".";
+        if (!System.IO.Directory.Exists(dir)) return;
+        try
+        {
+            foreach (var t in System.IO.Directory.EnumerateFiles(dir, System.IO.Path.GetFileName(main) + TempMark + "*"))
+                if (DateTime.UtcNow - System.IO.File.GetLastWriteTimeUtc(t) >= olderThan) Delete(t);
+        }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { }
+    }
+
+    // Windows: ERROR_HANDLE_DISK_FULL (39), ERROR_DISK_FULL (112); Linux: ENOSPC (28)
+    private static bool DiskFull(System.IO.IOException e)
+    {
+        int code = e.HResult & 0xFFFF;
+        return code is 39 or 112 || (!OperatingSystem.IsWindows() && code == 28);
+    }
+
+    private static SaveResult Fail(SaveOutcome o) => new(o, o switch
+    {
+        SaveOutcome.NoSpace => "sem espaço no disco",
+        SaveOutcome.WriteFailed => "não foi possível escrever o arquivo",
+        SaveOutcome.VerifyFailed => "o arquivo gravado não conferiu",
+        SaveOutcome.ReplaceFailed => "não foi possível substituir a jornada anterior",
+        _ => "",
+    });
 }

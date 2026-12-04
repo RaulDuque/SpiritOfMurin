@@ -370,6 +370,7 @@ public partial class PlainsGame : Node2D, IMapSource
     private float _faintTimer;
     private SaveData? _saved;
     private SaveStatus _saveStatus;
+    private string _loadMessage = "";
     private bool _confirmNew;
     private float _riseHintAt, _riseClock;
     private bool _returnOnStart;
@@ -424,7 +425,8 @@ public partial class PlainsGame : Node2D, IMapSource
         Tech = new TechniqueSet(TechniqueData.Load());
         Player.Tech = Tech;
         Player.LockTarget = () => Focused as Node2D;
-        (_saveStatus, _saved) = Preloaded != null ? (SaveStatus.Ok, Preloaded) : SaveGame.Read(SavePath);
+        if (Preloaded != null) (_saveStatus, _saved) = (SaveStatus.Ok, Preloaded);
+        else { var loaded = SaveGame.Load(SavePath); (_saveStatus, _saved, _loadMessage) = (loaded.Status, loaded.Data, loaded.Message); } // Atelier 06: main, else the previous copy
         Inventory.Changed += (id, _) => OnInventoryChanged(id); // T18b: the units follow the bag (before the rows are drawn)
         Inventory.Changed += (_, _) => { if (Started) RefreshRows(); };
         Player.Hurt += _ => { if (Started) WearClothes(); }; // T18b: a hit that landed wears what is worn
@@ -439,7 +441,7 @@ public partial class PlainsGame : Node2D, IMapSource
     {
         _confirmNew = false;
         var opts = new List<PlainsHud.Row>();
-        string msg = _saveStatus == SaveStatus.Damaged ? "A jornada salva estava danificada e não pôde ser carregada. Comece uma nova." : "";
+        string msg = _loadMessage; // Atelier 06
         if (_saved != null)
         {
             string when = System.DateTime.TryParse(_saved.SavedAt, out var t) ? t.ToString("dd/MM 'às' HH:mm") : _saved.SavedAt;
@@ -455,14 +457,14 @@ public partial class PlainsGame : Node2D, IMapSource
         switch (id)
         {
             case "continue": Hud.ShowTitle(null); Begin(_saved); break;
-            case "new" when _saved != null && !_confirmNew:
+            case "new" when (_saved != null || _saveStatus == SaveStatus.Damaged) && !_confirmNew:
                 _confirmNew = true;
                 Hud.ShowTitle(new() { new(false, "keep", "Não, manter a jornada", "", true), new(false, "erase", "Sim, começar de novo", "", true) },
-                    "Começar uma nova jornada? A jornada salva será apagada.", "Novo jogo");
+                    "Começar uma nova jornada? A jornada salva e a cópia anterior serão apagadas.", "Novo jogo");
                 break;
             case "new": Hud.ShowTitle(null); Begin(null); break;
             case "keep": ShowTitle(); break;
-            case "erase": SaveGame.Erase(SavePath); _saved = null; Hud.ShowTitle(null); Begin(null); break;
+            case "erase": SaveGame.Erase(SavePath); _saved = null; _saveStatus = SaveStatus.None; _loadMessage = ""; Hud.ShowTitle(null); Begin(null); break;
         }
     }
 
@@ -607,7 +609,8 @@ public partial class PlainsGame : Node2D, IMapSource
             Hud.Toast("Você desperta na Planície Verdejante. A espada, a bolsa, tudo se perdeu na explosão.");
             Hud.Toast(Bindings.F("Só o Livro de Técnicas ficou: as páginas do Vale estão seladas ([book])."));
             AddClue("despertar", "Você acordou na clareira, de mãos vazias. Só o Livro ficou: as técnicas do Vale estão seladas até o nível " + Tech.Data.UnlockLevel + ".", Player.GlobalPosition);
-            SaveGame.Write(SavePath, Snapshot()); // the loss and the change of region happen once: from now on Continuar is here
+            var w = SaveGame.Save(SavePath, Snapshot()); // the loss and the change of region happen once: from now on Continuar is here
+            if (!w.Ok) Hud.Toast($"O despertar não foi gravado: {w.Message}. Medite numa esteira para gravar."); // Atelier 06
         }
         else
         {
@@ -1687,9 +1690,10 @@ public partial class PlainsGame : Node2D, IMapSource
         Ki = Stats.MaxKi;
         Player.RestoreVigor(Player.MaxVigor);
         m.Shine = 1.6f;
-        bool ok = SaveGame.Write(SavePath, Snapshot());
+        var w = SaveGame.Save(SavePath, Snapshot()); // Atelier 06: "gravada" only after the file was confirmed and in place
+        bool ok = w.Ok;
         if (ok) { Hud.Toast("Meditação gravada. Ki e vigor cheios."); Hud.Toast("Se cair, volta a esta esteira. Se fechar o jogo, Continuar volta aqui."); }
-        else Hud.Toast("A meditação não foi gravada: não foi possível escrever o arquivo. O jogo continua.");
+        else Hud.Toast($"A meditação não foi gravada: {w.Message}. A jornada anterior continua salva.");
         return ok;
     }
 
