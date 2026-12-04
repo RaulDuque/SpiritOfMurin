@@ -8,7 +8,9 @@ namespace SpiritOfMurin.Game;
 /// point and scaled by whole pixels. Each item has its own silhouette so it can be recognised in the bag:
 /// the knife, the herb, the meat, the hide, the flint, the branch, the coins and the prologue's items.
 /// Unknown ids get a plain bundle. T06b: the items that were confused in the bag (and the ores that had no picture) are
-/// drawn from pixel grids at the end of this file, chosen by the creator on the icon board.
+/// drawn from pixel grids at the end of this file, chosen by the creator on the icon board. Atelier 02: the hunt's cuts (raw
+/// and roasted), the folded hides, the roots and the campfire's preparations are grids in their own files,
+/// <c>src/Elements/Itens/Icones*Art.cs</c>, drawn first (board: <c>tools/pranchas/prancha_atelier02.py</c>).
 /// </summary>
 public static class ItemIcons
 {
@@ -19,6 +21,7 @@ public static class ItemIcons
     {
         void R(float x, float y, float w, float h, string col) => ci.DrawRect(new Rect2(c.X + x * s, c.Y + y * s, w * s, h * s), new Color(col));
         void O(float x, float y, float w, float h) => ci.DrawRect(new Rect2(c.X + (x - 1) * s, c.Y + (y - 1) * s, (w + 2) * s, (h + 2) * s), Ink);
+        if (DrawFamily(ci, id, c, s)) return; // atelier 02: the cuts, the hides, the roots and the preparations (src/Elements/Itens)
         if (DrawGrid(ci, id, c, s)) return; // T06b: the drawings chosen on the icon board (pixel grids, below)
         string key = id.StartsWith("grama_sangue") ? "grama" : id;
         switch (key)
@@ -39,19 +42,8 @@ public static class ItemIcons
                     string g = id == "quitina_jade" ? "#3fae7e" : "#7c9a46", d = id == "quitina_jade" ? "#1f6e4c" : "#4f6630";
                     O(-5, -4, 10, 7); R(-5, -3, 10, 6, g); R(-4, -4, 8, 1, g); R(-5, 2, 10, 1, d); R(-3, -2, 6, 1, id == "quitina_jade" ? "#92e6be" : "#a8be68"); R(-1, -3, 1, 5, d); break;
                 }
-            case "pele_raposa_rasgada": case "pele_raposa": case "pele_raposa_fina": case "pele_prateada_rasgada": case "pele_prateada": // T08d: a stretched pelt, red or silver, cream belly; rags for the torn one
-                {
-                    bool silver = id.StartsWith("pele_prateada"), torn = id.EndsWith("rasgada");
-                    string fur = silver ? "#8e8c88" : id == "pele_raposa_fina" ? "#d8702e" : "#c8642a", dark = silver ? "#4e4c4a" : "#94461e";
-                    O(-6, -4, 12, 9); R(-5, -4, 10, 9, fur); R(-6, -3, 1, 2, dark); R(5, -3, 1, 2, dark); R(-6, 3, 1, 2, dark); R(5, 3, 1, 2, dark);
-                    R(-2, -1, 4, 4, "#f0e2c8"); if (torn) { R(-3, -4, 1, 2, "#2a2118"); R(2, 2, 2, 1, "#2a2118"); }
-                    break;
-                }
             case "pelo_lunar": // T08i: a tuft of silver-white fur with a glint
                 O(-5, -4, 10, 8); R(-5, -3, 10, 6, "#c9d2dc"); R(-4, -4, 6, 2, "#eef3f8"); R(-2, 0, 5, 2, "#ffffff"); R(3, -4, 1, 1, "#cfe6ff"); R(-4, 2, 2, 1, "#9aa6b4"); break;
-            case "couro_casca_ferro": // T08i: a near-black hide with grey-metal plates
-                O(-6, -4, 12, 9); R(-5, -4, 10, 9, "#2b2826"); R(-6, -3, 1, 2, "#151316"); R(5, -3, 1, 2, "#151316"); R(-6, 3, 1, 2, "#151316"); R(5, 3, 1, 2, "#151316");
-                R(-4, -3, 3, 2, "#7e848c"); R(0, -3, 3, 2, "#7e848c"); R(-2, 0, 3, 2, "#7e848c"); R(-4, -3, 3, 1, "#c4cad2"); R(0, -3, 3, 1, "#c4cad2"); break;
             case "presa_pesada": // T08i: a long, dense, almost metallic tusk
                 O(-5, -5, 10, 10); R(-4, 2, 3, 3, "#8a7a6a"); R(-2, 0, 2, 3, "#f2ead4"); R(0, -2, 2, 3, "#f2ead4"); R(2, -4, 2, 3, "#e0d8c4"); R(3, -5, 1, 1, "#c4cad2"); R(-1, 1, 1, 1, "#c4cad2"); break;
             case "penas_voo": // T08g: two long flight feathers, barred
@@ -60,22 +52,6 @@ public static class ItemIcons
                 O(-4, -5, 8, 10); R(-1, -5, 2, 9, "#dfe9f2"); R(-3, -3, 2, 4, "#c8dcea"); R(1, -4, 2, 5, "#c8dcea"); R(0, 4, 1, 1, "#7f9fbe"); R(3, -2, 2, 1, "#bfe6ff"); break;
             case "garras_falcao": // T08g: curved yellow-black talons on a foot
                 O(-5, -4, 10, 8); R(-2, -4, 3, 4, "#e8c040"); R(-5, 0, 2, 3, "#2a2420"); R(-2, 0, 2, 4, "#2a2420"); R(1, 0, 2, 3, "#2a2420"); R(3, -1, 2, 2, "#2a2420"); break;
-            case "couro_resistente_rasgado": case "couro_resistente": case "couro_resistente_intacto": case "couro_runico": // T08f: a thick grey hide; holes in the torn one; crimson rune-stripes on the runic one
-                {
-                    bool runic = id == "couro_runico";
-                    string fur = runic ? "#2a1f26" : id == "couro_resistente_intacto" ? "#6a7080" : "#555b68", dark = runic ? "#140f13" : "#30343e";
-                    O(-6, -4, 12, 9); R(-5, -4, 10, 9, fur); R(-6, -3, 1, 2, dark); R(5, -3, 1, 2, dark); R(-6, 3, 1, 2, dark); R(5, 3, 1, 2, dark);
-                    R(-3, 0, 6, 3, runic ? "#4a3640" : "#9aa0ac");
-                    if (id == "couro_resistente_rasgado") { R(-3, -3, 1, 2, "#16140f"); R(2, 1, 2, 1, "#16140f"); }
-                    if (runic) { R(-4, -3, 1, 5, "#b4202c"); R(-1, -4, 1, 3, "#e2463a"); R(2, -3, 1, 5, "#b4202c"); R(-2, 2, 4, 1, "#b4202c"); }
-                    break;
-                }
-            case "carne_lobo": case "carne_lobo_assada": // T08f: a dark, sinewy cut
-                {
-                    bool roast = id.EndsWith("assada");
-                    O(-5, -3, 10, 7); R(-5, -3, 10, 7, roast ? "#6a3a20" : "#86302e"); R(-4, -2, 2, 1, roast ? "#b0803e" : "#d8a090"); R(1, -1, 3, 1, roast ? "#4a2410" : "#5a1c1c"); R(-2, 1, 4, 1, roast ? "#b0803e" : "#d8a090");
-                    break;
-                }
             case "presas_lobo": case "presa_sangrenta": // T08f: two long curved fangs (the blood one stained red)
                 {
                     bool blood = id == "presa_sangrenta";
@@ -90,15 +66,6 @@ public static class ItemIcons
                 O(-6, -1, 12, 6); O(-4, -6, 8, 4);
                 R(-6, 1, 3, 3, "#6b6a60"); R(-2, 2, 4, 3, "#3b3a34"); R(3, 1, 3, 3, "#6b6a60"); R(-4, -1, 3, 2, "#3b3a34"); R(1, -1, 3, 2, "#6b6a60");
                 R(-4, -6, 8, 2, "#5a3e28"); R(-3, -4, 6, 2, "#7a5a3a"); R(-1, -6, 2, 4, "#c9b48a"); break;
-            case "caldo_ossos": // T19: broth in the cracked shell: a pale bone across, steam
-                O(-6, -1, 12, 6); R(-6, -1, 12, 6, "#6b5a3a"); R(-5, 0, 10, 2, "#c99a5a"); R(-5, 0, 10, 1, "#e0b878"); R(-3, -2, 6, 2, "#e2dcc4"); R(-6, 4, 12, 1, "#4a3d28");
-                R(-2, -6, 1, 3, "#d8d0c0"); R(1, -7, 1, 3, "#d8d0c0"); break;
-            case "cha_erva_agua": // T19: a clay cup of pale jade tea with a leaf and steam
-                O(-4, -2, 8, 7); R(-4, -2, 8, 7, "#8a5a3a"); R(-3, -1, 6, 2, "#8fe8c8"); R(-3, -1, 6, 1, "#b8f4dc"); R(4, 0, 2, 3, "#8a5a3a"); R(-4, 4, 8, 1, "#5a3a24");
-                R(-1, -2, 2, 1, "#3f8f5a"); R(-2, -6, 1, 3, "#d8d0c0"); R(1, -7, 1, 3, "#d8d0c0"); break;
-            case "infusao_amarga": // T19: a dark cup, bitter brown with a curl of root and willow bark
-                O(-4, -2, 8, 7); R(-4, -2, 8, 7, "#5a4632"); R(-3, -1, 6, 2, "#7a4a2a"); R(-3, -1, 6, 1, "#9a6a3a"); R(4, 0, 2, 3, "#5a4632"); R(-4, 4, 8, 1, "#3a2c20");
-                R(-2, -4, 1, 3, "#c9a46a"); R(1, -5, 2, 1, "#8a7a5a"); R(2, -4, 1, 2, "#8a7a5a"); break;
             case "gorro_pele": // T19: the fur cap: brown crown, cream turned-up band, the seam
                 O(-5, -5, 10, 9);
                 R(-3, -5, 6, 1, "#7d6247"); R(-4, -4, 8, 3, "#7d6247"); R(-2, -4, 3, 2, "#a08263"); R(0, -4, 1, 3, "#2e2219"); R(-5, -1, 10, 1, "#7d6247");
@@ -109,21 +76,6 @@ public static class ItemIcons
                 R(1, -2, 1, 1, "#c9b48a"); R(1, 1, 1, 1, "#c9b48a"); R(1, 4, 1, 1, "#c9b48a"); break;
             case "agulha_osso": // T08f: a thin bone needle with its eye
                 O(-1, -6, 2, 12); R(-1, -6, 2, 11, "#e2dcc4"); R(-1, -5, 1, 1, "#16140f"); R(0, 4, 1, 2, "#a8a28a"); break;
-            case "couro_macio_rasgado": case "couro_macio": case "couro_macio_intacto": // T08e: a soft tan hide, pale belly; holes in the torn one, a sheen on the whole one
-                {
-                    string tan = id == "couro_macio_intacto" ? "#b07a48" : "#9a6a3e", dark = "#6e4a2a";
-                    O(-6, -4, 12, 9); R(-5, -4, 10, 9, tan); R(-6, -3, 1, 2, dark); R(5, -3, 1, 2, dark); R(-6, 3, 1, 2, dark); R(5, 3, 1, 2, dark);
-                    R(-3, 0, 6, 3, "#d8c09a");
-                    if (id == "couro_macio_rasgado") { R(-3, -3, 1, 2, "#2a2118"); R(2, 1, 2, 1, "#2a2118"); R(-1, 3, 1, 1, "#2a2118"); }
-                    if (id == "couro_macio_intacto") R(-4, -3, 4, 1, "#d6a878");
-                    break;
-                }
-            case "carne_cervo": case "carne_cervo_assada": // T08e: a dark, lean cut
-                {
-                    bool roast = id.EndsWith("assada");
-                    O(-5, -3, 10, 7); R(-5, -3, 10, 7, roast ? "#7a4022" : "#9a3a36"); R(-4, -2, 4, 1, roast ? "#c08a48" : "#e8b8a8"); R(2, 1, 2, 2, roast ? "#5a2e14" : "#6e2424");
-                    break;
-                }
             case "chifre_cervo": // T08e: an antler beam with its tines
                 O(-5, -5, 10, 10); R(-4, 3, 2, 2, "#9c8862"); R(-3, -1, 1, 4, "#d9c9a3"); R(-2, -3, 1, 2, "#d9c9a3"); R(-1, -5, 1, 2, "#d9c9a3");
                 R(-2, 0, 3, 1, "#d9c9a3"); R(0, -2, 3, 1, "#d9c9a3"); R(2, -4, 2, 1, "#d9c9a3"); break;
@@ -132,12 +84,6 @@ public static class ItemIcons
                 R(-2, 0, 3, 1, "#c8f2f4"); R(0, -2, 3, 1, "#c8f2f4"); R(2, -4, 2, 1, "#c8f2f4"); R(-3, 1, 1, 1, "#8ff7e4"); R(-1, -4, 1, 1, "#ffffff"); break;
             case "lascas_cristal": // T08e: shards of the cracked crystal
                 O(-5, -3, 10, 7); R(-5, 0, 3, 2, "#c8f2f4"); R(-1, -3, 2, 4, "#c8f2f4"); R(2, -1, 3, 3, "#a8dfe4"); R(0, -2, 1, 1, "#8ff7e4"); break;
-            case "carne_raposa": case "carne_raposa_assada": // T08d: a lean cut
-                {
-                    bool roast = id.EndsWith("assada");
-                    O(-5, -3, 10, 7); R(-5, -3, 10, 7, roast ? "#8a4a26" : "#b84a46"); R(-4, -2, 3, 1, roast ? "#c8904a" : "#f0c8b8"); R(2, 1, 2, 2, roast ? "#6a3618" : "#8a2e2e");
-                    break;
-                }
             case "dentes_raposa": // T08d: two thin fangs on a strip of gum
                 O(-4, -4, 8, 8); R(-4, -4, 8, 2, "#8a3e3a"); R(-3, -2, 1, 5, "#ece4d0"); R(2, -2, 1, 5, "#ece4d0"); R(-1, -2, 2, 2, "#ece4d0"); break;
             case "cauda_raposa": case "cauda_raposa_prateada": // T08d: the bushy tail, pale tip
@@ -169,27 +115,6 @@ public static class ItemIcons
                     O(-5, -6, 4, 12); O(1, -5, 4, 11);
                     R(-5, -6, 4, 12, f); R(-4, -6, 1, 12, "#e6dcc4"); R(-5, -2, 4, 1, d); R(-5, 2, 4, 1, d);
                     R(1, -5, 4, 11, f); R(2, -5, 1, 11, "#e6dcc4"); R(1, -1, 4, 1, d); R(1, 3, 4, 1, d);
-                    break;
-                }
-            case "carne_macia": case "carne_rija": case "carne_macia_assada": case "carne_rija_assada": case "carne_ave": case "carne_ave_assada": case "carne_tartaruga": case "carne_tartaruga_assada":
-                {
-                    bool roast = id.EndsWith("assada"), tough = id.Contains("rija");
-                    string flesh = roast ? (tough ? "#7a3f22" : "#9a5a2c") : tough ? "#a8383a" : "#d8606a", fat = roast ? "#c8904a" : "#f0c8b8";
-                    O(-5, -3, 9, 7); R(-5, -3, 9, 7, flesh); R(-4, -2, 3, 2, fat); R(1, 1, 2, 2, fat); R(4, -1, 3, 2, "#efe4c8"); R(6, -2, 1, 1, "#efe4c8"); R(6, 1, 1, 1, "#efe4c8");
-                    if (roast) { R(-5, 3, 9, 1, "#4a2a14"); }
-                    break;
-                }
-            case "pele_rasgada": case "pele_comum": case "pele_fina":
-                {
-                    string hide = id == "pele_fina" ? "#c8a878" : id == "pele_comum" ? "#a8845a" : "#8f6f4a";
-                    O(-6, -4, 12, 9); R(-5, -4, 10, 9, hide); R(-6, -3, 1, 2, hide); R(5, -3, 1, 2, hide); R(-6, 3, 1, 2, hide); R(5, 3, 1, 2, hide);
-                    R(-3, -2, 6, 1, "#d8c098"); if (id == "pele_rasgada") { R(1, 0, 1, 4, "#5a3a24"); R(2, 2, 2, 1, "#5a3a24"); }
-                    break;
-                }
-            case "couro_rasgado": case "couro_comum": case "couro_grosso":
-                {
-                    string lea = id == "couro_grosso" ? "#4a2e1c" : id == "couro_comum" ? "#6a4228" : "#7a5234";
-                    O(-6, -4, 12, 8); R(-6, -4, 12, 8, lea); R(-6, -4, 12, 1, "#8a6244"); R(-4, -1, 8, 1, "#3a2414"); if (id == "couro_rasgado") R(2, 0, 1, 4, "#2a1a10");
                     break;
                 }
             case "presa_javali": case "presa_espiritual":
@@ -228,10 +153,6 @@ public static class ItemIcons
                 O(-3, -6, 6, 11); R(-2, -6, 4, 2, "#f4fbff"); R(-3, -4, 6, 7, "#cfe6ee"); R(1, -4, 2, 7, "#9fc4d2"); R(-2, 3, 4, 2, "#8a877a"); R(-1, -3, 1, 3, "#ffffff"); break;
             case "vara_bambu": // a straight green rod with its rings
                 O(-7, -1, 14, 2); R(-7, -1, 14, 2, "#5f8f4a"); R(-7, -1, 14, 1, "#7fae5d"); R(-3, -1, 1, 2, "#3b6332"); R(2, -1, 1, 2, "#3b6332"); R(6, -1, 1, 2, "#d8d29a"); break;
-            case "casca_salgueiro": // a curled strip of grey bark
-                O(-5, -2, 10, 5); R(-5, -2, 10, 3, "#8a7a5e"); R(-5, 1, 10, 2, "#6a5a44"); R(-5, -2, 10, 1, "#a8987a"); R(3, -2, 2, 5, "#d8c08a"); break;
-            case "broto_bambu": // a pale shoot in green sheaths
-                O(-3, -5, 6, 10); R(-2, -5, 4, 3, "#e6e0a8"); R(-3, -2, 6, 5, "#7fae5d"); R(-3, 3, 6, 2, "#5f8f4a"); R(0, -2, 1, 5, "#4d7a3c"); break;
             // T18b — the spear, the bone daggers and the whetstone
             case "lanca_bambu": // a long pale bamboo shaft on the diagonal, dark nodes, a lashed flint point up-right
                 {
@@ -316,17 +237,8 @@ public static class ItemIcons
     private static readonly Dictionary<string, Grid> Grids = new()
     {
         // Sílex: a sharp bluish flake (proposal A)
-        ["carne_ave"] = new(new[] { ".........bb.", "........b.bb", ".......bb.b.", "...ffffbfb..", "..fmmmmmfb..", ".fmlmmmmd...", ".fmlmmmdf...", ".fmmmmdf....", "..fdddf.....", "...fff......" }, Pal(('f', "#4b2e29"), ('m', "#b44952"), ('l', "#efa7a0"), ('d', "#823748"), ('b', "#e9d8af"))),
-        ["carne_ave_assada"] = new(new[] { ".........bb.", "........b.bb", ".......bb.b.", "...ffffbfb..", "..fmmmmmfb..", ".fmlmmmmd...", ".fmlmmmdf...", ".fmmmmdf....", "..fdddf.....", "...fff......" }, Pal(('f', "#4b2e29"), ('m', "#ae6940"), ('l', "#e4ae69"), ('d', "#743c28"), ('b', "#e9d8af"))),
-        ["carne_macia"] = new(new[] { "....ffff....", "..fflllmff..", ".fmmllmmmdf.", "fmmmmmmllmdf", "fmlmmllmmmdf", ".fmlmmmmdff.", "..ffdddff...", "....fff....." }, Pal(('f', "#4b2e29"), ('m', "#b44952"), ('l', "#efa7a0"), ('d', "#823748"), ('b', "#e9d8af"))),
-        ["carne_macia_assada"] = new(new[] { "....ffff....", "..fflllmff..", ".fmmllmmmdf.", "fmmmmmmllmdf", "fmlmmllmmmdf", ".fmlmmmmdff.", "..ffdddff...", "....fff....." }, Pal(('f', "#4b2e29"), ('m', "#ae6940"), ('l', "#e4ae69"), ('d', "#743c28"), ('b', "#e9d8af"))),
-        ["carne_rija"] = new(new[] { ".........bb.", "......ffbb.b", "....ffmmbbb.", "..ffmlmmd...", ".fmlmmlmdf..", "fmmlmmmddf..", "fmmmlddff...", ".fdddff.....", "..fff......." }, Pal(('f', "#4b2e29"), ('m', "#b44952"), ('l', "#efa7a0"), ('d', "#823748"), ('b', "#e9d8af"))),
-        ["carne_rija_assada"] = new(new[] { ".........bb.", "......ffbb.b", "....ffmmbbb.", "..ffmlmmd...", ".fmlmmlmdf..", "fmmlmmmddf..", "fmmmlddff...", ".fdddff.....", "..fff......." }, Pal(('f', "#4b2e29"), ('m', "#ae6940"), ('l', "#e4ae69"), ('d', "#743c28"), ('b', "#e9d8af"))),
-        ["carne_tartaruga"] = new(new[] { "..fffff.....", ".fllmmmff...", "fmlmmlmmmff.", "fmmmllmmmdf.", ".fdmmmlmmdf.", "..ffdddmmdf.", "....ffdddf..", "......fff..." }, Pal(('f', "#4b2e29"), ('m', "#b44952"), ('l', "#efa7a0"), ('d', "#823748"), ('b', "#e9d8af"))),
-        ["carne_tartaruga_assada"] = new(new[] { "..fffff.....", ".fllmmmff...", "fmlmmlmmmff.", "fmmmllmmmdf.", ".fdmmmlmmdf.", "..ffdddmmdf.", "....ffdddf..", "......fff..." }, Pal(('f', "#4b2e29"), ('m', "#ae6940"), ('l', "#e4ae69"), ('d', "#743c28"), ('b', "#e9d8af"))),
         ["faca_pedra"] = new(new[] { "..........aa", ".........aba", "........abba", ".......abbca", "......abbca.", ".....abbca..", "....dacca...", "...edda.....", "..eed.......", ".eed........", ".dd........." }, Pal(('a', "#aec3c3"), ('b', "#809195"), ('c', "#465862"), ('d', "#806142"), ('e', "#caa775"))),
         ["galho_rijo"] = new(new[] { ".........ll.", ".....bb.ll..", ".....baab...", "..b..bba....", "..ab.bb.....", "...bbb......", "....baab....", "...ba..bb...", "..ba........", ".ba.........", "bb.........." }, Pal(('a', "#bc9062"), ('b', "#71533b"), ('c', "#637481"), ('d', "#5b4538"), ('e', "#c19e66"), ('l', "#dcc196"), ('m', "#a3764e"))),
-        ["pele_comum"] = new(new[] { "ba......ab..", ".baaaaabb...", "..almlma....", "...allma....", "...amlla....", "..ammmmma...", ".baammmaba..", "ba..aaa..ab." }, Pal(('a', "#bc9062"), ('b', "#71533b"), ('c', "#637481"), ('d', "#5b4538"), ('e', "#c19e66"), ('l', "#dcc196"), ('m', "#a3764e"))),
         ["silex"] = new(new[] { "..........a", ".........ab", "........abb", ".......abcb", "......abbcb", ".....abcbbb", "....abbcbbc", "...abcbbbcc", "..abbbcbbcc", ".abcbbbbccc", "abbbbbbcccc", "ddddddddddd" }, Flint),
         // Pedra Bruta: a rounded block with a crack (A)
         ["pedra_bruta"] = new(new[] { "...aaaaaa....", "..abbbbbbaa..", ".abbbbbbbbba.", "abbbbbkbbbbba", "bbbbbbbkbbbbb", "bbbbbbkbbbbbc", "bbbbbbbkbbbcc", "cbbbbbbbbbccc", ".ccbbbbbbccc.", "...ccccccc..." }, Stone),
@@ -339,8 +251,6 @@ public static class ItemIcons
         ["grama_sangue_q1"] = new(HerbRows, Herb("#c0382e")),
         ["grama_sangue_q2"] = new(HerbRows, Herb("#d8463a")),
         ["grama_sangue_q3"] = new(HerbRows, Herb("#ff6a5a")),
-        // Raiz Amarga (the antidote): a root lying down with the bitter yellow core showing (B)
-        ["raiz_amarga"] = new(new[] { "..ll........", ".l..l.......", "....b.......", "..bbbbbbbb..", ".bbBbbbbbbEE", "bbbbbbBbbEWE", ".bbbbbbbbbEE", "..bbbbbbbb..", "..b..b.b....", ".b...b..b..." }, Root),
         // Machado: the handle standing, a wide blade on one side only (A)
         ["machado_pedra"] = new(AxeRows, Tool(false)),
         ["machado_lapidado"] = new(AxeRows, Tool(true)),
@@ -364,7 +274,29 @@ public static class ItemIcons
     };
 
     /// <summary>True when <paramref name="id"/> has a grid drawing (it was drawn).</summary>
-    public static bool HasGrid(string id) => Grids.ContainsKey(id);
+    public static bool HasGrid(string id) => Grids.ContainsKey(id) || Family(id) != null;
+
+    // atelier 02: the families' grids (src/Elements/Itens), turned into this file's grids once
+    private static readonly Dictionary<string, Grid?> _family = new();
+
+    private static Grid? Family(string id)
+    {
+        if (_family.TryGetValue(id, out var g)) return g;
+        Elements.IconeGrade? src = Elements.IconesCarneArt.Grades.TryGetValue(id, out var a) ? a
+            : Elements.IconesPeleArt.Grades.TryGetValue(id, out var b) ? b
+            : Elements.IconesErvaArt.Grades.TryGetValue(id, out var e) ? e : null;
+        if (src != null) { var (cores, brilho) = src.Ler(); g = new Grid(src.Linhas, cores, brilho); }
+        return _family[id] = g;
+    }
+
+    private static bool DrawFamily(CanvasItem ci, string id, Vector2 c, float s)
+    {
+        if (Family(id) is not { } g) return false;
+        string key = "@" + id;
+        if (!_runs.TryGetValue(key, out var runs)) _runs[key] = runs = Build(g);
+        foreach (var r in runs) ci.DrawRect(new Rect2(c.X + r.X * s, c.Y + r.Y * s, r.W * s, s), r.C);
+        return true;
+    }
 
     /// <summary>Draws the grid of <paramref name="id"/> centred at <paramref name="c"/> (false: the id has no grid).</summary>
     private static bool DrawGrid(CanvasItem ci, string id, Vector2 c, float s)
