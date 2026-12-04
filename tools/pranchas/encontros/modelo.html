@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Atelier 05 — encontros isolados: aviso → ataque → recuperação</title>
+<style>
+  :root { --tinta:#ece5d0; --fundo:#1b1a17; --linha:#3a3630; --ouro:#ffd166; --vermelho:#e0402e; --verde:#8fd18a; }
+  body { margin:0; background:var(--fundo); color:var(--tinta); font:14px/1.45 system-ui, sans-serif; }
+  header, section { max-width:1500px; margin:0 auto; padding:16px 24px; }
+  h1 { font-size:22px; margin:0 0 6px; color:var(--ouro); }
+  h2 { font-size:18px; margin:18px 0 4px; color:var(--ouro); border-top:1px solid var(--linha); padding-top:14px; }
+  .onde { color:#b9b09a; font-family:ui-monospace, monospace; font-size:12px; }
+  ul.notas { margin:6px 0 10px 18px; padding:0; } ul.notas li { margin:2px 0; }
+  .ctrl { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin:10px 0; position:sticky; top:0; background:var(--fundo); padding:8px 0; z-index:2; border-bottom:1px solid var(--linha); }
+  .ctrl b { color:#b9b09a; font-weight:600; margin-right:4px; }
+  button { background:#2a2824; color:var(--tinta); border:1px solid var(--linha); border-radius:4px; padding:4px 10px; cursor:pointer; font:inherit; }
+  button.on { background:var(--ouro); color:#1b1a17; border-color:var(--ouro); }
+  table { border-collapse:separate; border-spacing:6px; }
+  th { text-align:center; font-weight:600; font-size:12px; color:#d8cfb8; vertical-align:bottom; }
+  th.lin { text-align:right; font-weight:500; color:#b9b09a; max-width:150px; }
+  td { vertical-align:top; text-align:center; }
+  td canvas { display:block; margin:0 auto; border:1px solid var(--linha); image-rendering:pixelated; }
+  .inst { font-size:11px; color:#a9a08a; max-width:180px; margin:3px auto 0; }
+  .tempo { display:flex; gap:4px; margin:8px 0 12px; max-width:900px; }
+  .fase { position:relative; height:26px; background:#2a2824; border:1px solid var(--linha); border-radius:3px; font-size:11px; padding:2px 6px; box-sizing:border-box; overflow:visible; }
+  .fase .m { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--vermelho); }
+  .fase .m span { position:absolute; top:28px; left:-20px; width:60px; text-align:center; color:var(--vermelho); font-size:10px; }
+  .faixa { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin:6px 0 4px; }
+  .faixa figure { margin:0; text-align:center; font-size:10px; color:#a9a08a; }
+  .faixa canvas { image-rendering:pixelated; display:block; margin:0 auto 2px; }
+  .leg { font-size:12px; color:#b9b09a; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Atelier 05 — encontros isolados: o que o animal percebeu, que ataque prepara, quando entrar</h1>
+  <p>Cada quadro foi desenhado pelos próprios arquivos de arte do jogo (<span class="onde">src/Elements/Fauna/LoboArt.cs, CervoArt.cs, FalcaoArt.cs</span>)
+  com as formas e os tempos dos JSON (<span class="onde">assets/data/plains/plains_lobo.json, plains_cervo.json, plains_falcao.json</span>).
+  Para atualizar depois de editar um desenho ou um número: <span class="onde">dotnet run --project tools/pranchas/encontros</span>.</p>
+  <p class="leg">O fundo e o tom valem para as tabelas ampliadas. As faixas “a 1×” mostram o tamanho real sobre relva, chão escuro e à noite.
+  A barra de tempo de cada espécie marca, em vermelho, o instante em que a pose muda (a mira trava, as dianteiras descem, as garras abrem, as asas abrem).</p>
+  <div class="ctrl">
+    <span><b>fundo</b><span id="bf"></span></span>
+    <span><b>hora</b><span id="bt"></span></span>
+    <span><b>ampliação</b><span id="bz"></span></span>
+  </div>
+</header>
+<main id="main"></main>
+<script>
+const D = /*DADOS*/null;
+let fundo = Object.keys(D.fundos)[0], tom = Object.keys(D.tons)[0], zoom = 4;
+
+function caixa(sec) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const q of sec.Quadros) for (const c of q.Cmds) {
+    const [k, x, y, w, h] = c;
+    const a = k === 'c' ? [x - w, y - w, x + w, y + w] : [x, y, x + w, y + h];
+    x0 = Math.min(x0, a[0]); y0 = Math.min(y0, a[1]); x1 = Math.max(x1, a[2]); y1 = Math.max(y1, a[3]);
+  }
+  const p = 4;
+  return { x: Math.floor(x0) - p, y: Math.floor(y0) - p, w: Math.ceil(x1 - x0) + 2 * p, h: Math.ceil(y1 - y0) + 2 * p };
+}
+
+function pinta(cv, cmds, b, z, bg, tone) {
+  cv.width = b.w * z; cv.height = b.h * z;
+  const g = cv.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.setTransform(z, 0, 0, z, 0, 0);
+  g.fillStyle = bg; g.fillRect(0, 0, b.w, b.h);
+  for (const [k, x, y, w, h, col] of cmds) {
+    g.fillStyle = col;
+    if (k === 'r') g.fillRect(x - b.x, y - b.y, w, h);
+    else { g.beginPath(); g.arc(x - b.x, y - b.y, w, 0, Math.PI * 2); g.fill(); }
+  }
+  if (tone && tone !== 'rgba(255,255,255,1)') {
+    g.globalCompositeOperation = 'multiply'; g.fillStyle = tone; g.fillRect(0, 0, b.w, b.h); g.globalCompositeOperation = 'source-over';
+  }
+}
+
+function botoes(id, opts, cur, set) {
+  const el = document.getElementById(id); el.innerHTML = '';
+  for (const o of opts) {
+    const b = document.createElement('button'); b.textContent = o; if (String(o) === String(cur)) b.className = 'on';
+    b.onclick = () => { set(o); desenha(); }; el.appendChild(b); el.append(' ');
+  }
+}
+
+function desenha() {
+  botoes('bf', Object.keys(D.fundos), fundo, v => fundo = v);
+  botoes('bt', Object.keys(D.tons), tom, v => tom = v);
+  botoes('bz', [2, 3, 4, 6], zoom, v => zoom = Number(v));
+  const main = document.getElementById('main'); main.innerHTML = '';
+  for (const sec of D.secoes) {
+    const b = caixa(sec);
+    const s = document.createElement('section');
+    s.innerHTML = `<h2>${sec.Titulo}</h2><div class="onde">onde editar: ${sec.Onde}</div><ul class="notas">${sec.Notas.map(n => `<li>${n}</li>`).join('')}</ul>`;
+    // the time bar: each state's seconds, the instant the pose changes
+    const total = sec.Linha_do_tempo.reduce((a, f) => a + f.s, 0);
+    const tb = document.createElement('div'); tb.className = 'tempo';
+    for (const f of sec.Linha_do_tempo) {
+      const d = document.createElement('div'); d.className = 'fase'; d.style.flex = String(f.s / total);
+      d.textContent = `${f.nome} ${f.s.toFixed(2)} s`;
+      if (f.marca >= 0) { const m = document.createElement('div'); m.className = 'm'; m.style.left = `${Math.min(100, 100 * f.marca / f.s)}%`; m.innerHTML = `<span>${f.rotulo} ${f.marca.toFixed(2)} s</span>`; d.appendChild(m); }
+      tb.appendChild(d);
+    }
+    s.appendChild(tb);
+    // the enlarged table: rows by variant, a header whenever the columns change
+    const rows = [...new Set(sec.Quadros.map(q => q.Linha))];
+    const t = document.createElement('table'); let last = '';
+    for (const r of rows) {
+      const qs = sec.Quadros.filter(q => q.Linha === r);
+      const key = qs.map(q => q.Coluna).join('|');
+      if (key !== last) { const h = t.insertRow(); h.innerHTML = '<th></th>' + qs.map(q => `<th>${q.Coluna}</th>`).join(''); last = key; }
+      const tr = t.insertRow(); tr.innerHTML = `<th class="lin">${r}</th>`;
+      for (const q of qs) {
+        const td = tr.insertCell(); const cv = document.createElement('canvas');
+        pinta(cv, q.Cmds, b, zoom, D.fundos[fundo], D.tons[tom]); td.appendChild(cv);
+        if (q.Instante && r === rows[0]) { const i = document.createElement('div'); i.className = 'inst'; i.textContent = q.Instante; td.appendChild(i); }
+      }
+    }
+    s.appendChild(t);
+    // at 1×: the first row of each kind on grass, on dark ground, at dusk and at night
+    const views = [['relva', 'dia'], ['chão escuro', 'dia'], ['relva', 'entardecer (19h)'], ['lama', 'noite (0h)']];
+    for (const [f, h] of views) {
+      const lab = document.createElement('div'); lab.className = 'leg'; lab.textContent = `a 1× — ${f}, ${h}`; s.appendChild(lab);
+      const fx = document.createElement('div'); fx.className = 'faixa';
+      for (const r of rows.slice(0, 4)) for (const q of sec.Quadros.filter(q => q.Linha === r)) {
+        const fig = document.createElement('figure'); const cv = document.createElement('canvas');
+        pinta(cv, q.Cmds, b, 1, D.fundos[f], D.tons[h]); fig.appendChild(cv); fx.appendChild(fig);
+      }
+      s.appendChild(fx);
+    }
+    main.appendChild(s);
+  }
+}
+desenha();
+</script>
+</body>
+</html>
