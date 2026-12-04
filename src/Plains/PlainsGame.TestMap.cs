@@ -147,6 +147,8 @@ public partial class PlainsGame
     {
         /// <summary>Who and what.</summary>
         public CervoPose Pose;
+        /// <summary>Atelier 05: true to keep the pose's instant (its time, warning and progress) instead of animating it.</summary>
+        public bool Fixo;
         private float _t, _watch;
         private static ulong _stamp;
         /// <inheritdoc />
@@ -165,9 +167,10 @@ public partial class PlainsGame
         /// <inheritdoc />
         public override void _Draw()
         {
-            var p = Pose; p.T = _t; p.Forma = DeerSettings.Current.Shape.ToForma();
+            var p = Pose; p.Forma = DeerSettings.Current.Shape.ToForma(); p.Trava = DeerSettings.Current.WarnTrackFraction;
+            if (!Fixo) p.T = _t;
             if (p.Cristal) p.Brilho = p.Entardecer ? 0.6f + 0.4f * Mathf.Sin(_t * 1.2f) : 0.25f;
-            if (p.Fase == CervoFase.Aviso) p.Aviso = Mathf.PosMod(_t, 1);
+            if (p.Fase == CervoFase.Aviso && !Fixo) p.Aviso = Mathf.PosMod(_t, 1);
             CervoArt.Draw(this, p);
         }
     }
@@ -180,6 +183,8 @@ public partial class PlainsGame
     {
         /// <summary>Who and what.</summary>
         public LoboPose Pose;
+        /// <summary>Atelier 05: true to keep the pose's instant (its time, warning and progress) instead of animating it.</summary>
+        public bool Fixo;
         private float _t, _watch;
         private static ulong _stamp;
         /// <inheritdoc />
@@ -198,7 +203,8 @@ public partial class PlainsGame
         /// <inheritdoc />
         public override void _Draw()
         {
-            var p = Pose; p.T = _t; p.Forma = WolfSettings.Current.Shape.ToForma(); p.Aviso = Mathf.PosMod(_t, 1); p.Marca = true;
+            var p = Pose; p.Forma = WolfSettings.Current.Shape.ToForma(); p.Trava = WolfSettings.Current.TellTrackFraction; p.Marca = true;
+            if (!Fixo) { p.T = _t; p.Aviso = Mathf.PosMod(_t, 1); }
             LoboArt.Draw(this, p);
         }
     }
@@ -211,6 +217,8 @@ public partial class PlainsGame
     {
         /// <summary>Who and what (the height too).</summary>
         public FalcaoPose Pose;
+        /// <summary>Atelier 05: true to keep the pose's instant (its time, warning, progress and seconds on the ground).</summary>
+        public bool Fixo;
         private float _t, _watch;
         private static ulong _stamp;
         /// <inheritdoc />
@@ -229,7 +237,8 @@ public partial class PlainsGame
         /// <inheritdoc />
         public override void _Draw()
         {
-            var p = Pose; p.T = _t; p.Forma = HawkSettings.Current.Shape.ToForma(); p.Aviso = Mathf.PosMod(_t, 1); p.Marca = true;
+            var p = Pose; p.Forma = HawkSettings.Current.Shape.ToForma(); p.Teto = HawkSettings.Current.Altitude; p.Marca = true;
+            if (!Fixo) { p.T = _t; p.Aviso = Mathf.PosMod(_t, 1); if (p.Fase == FalcaoFase.Pousado) p.NaFase = Mathf.PosMod(_t, 1.6f); }
             FalcaoArt.Draw(this, p);
         }
     }
@@ -246,11 +255,51 @@ public partial class PlainsGame
         }
     }
 
-    private Node2D LabelAt(string text, Vector2 at)
+    private Node2D LabelAt(string text, Vector2 at, float width = 90)
     {
         var holder = new Node2D { Position = at, ZIndex = 20 };
-        holder.AddChild(Tag(text, Vector2.Zero, 6, 90));
+        holder.AddChild(Tag(text, Vector2.Zero, 6, width));
         return holder;
+    }
+
+    /// <summary>
+    /// Atelier 05: a grid of still poses spaced by what it holds — each column as wide as its widest drawing (the art's own
+    /// <c>Caixa</c>, outline included) or its name in the label's font, whichever is wider; each row as tall as its tallest
+    /// drawing plus the names under it. So no drawing or name overlaps its neighbour whatever the shape in the JSON.
+    /// <paramref name="box"/> gives a cell's box (null: the cell is left empty), <paramref name="make"/> the node for it,
+    /// <paramref name="label"/> its name (null: none). Returns the grid's height.
+    /// </summary>
+    private float PoseGrid(Vector2 origin, int rows, int cols, System.Func<int, int, Rect2?> box, System.Func<int, int, Node2D> make, System.Func<int, int, string?> label)
+    {
+        const float Gap = 12;
+        var font = ThemeDB.FallbackFont;
+        int px = Game.UiFont.Px(6);
+        float TextW(string t) => t.Split('\n').Max(l => font.GetStringSize(l, HorizontalAlignment.Left, -1, px).X) + 6;
+        var colW = new float[cols];
+        float up = 0, down = 8; int lines = 1;
+        for (int c = 0; c < cols; c++)
+            for (int r = 0; r < rows; r++)
+            {
+                if (box(r, c) is { } b) { colW[c] = Mathf.Max(colW[c], b.Size.X); up = Mathf.Max(up, -b.Position.Y); down = Mathf.Max(down, b.End.Y + 4); }
+                if (label(r, c) is { } t) { colW[c] = Mathf.Max(colW[c], TextW(t)); lines = Mathf.Max(lines, t.Split('\n').Length); }
+            }
+        float rowH = up + down + lines * (px + 2) + Gap;
+        float x = origin.X;
+        for (int c = 0; c < cols; c++)
+        {
+            float w = colW[c] + Gap, cx = x + w / 2;
+            for (int r = 0; r < rows; r++)
+            {
+                if (box(r, c) is not { } b) continue;
+                float y = origin.Y + up + r * rowH;
+                var n = make(r, c);
+                n.Position = new Vector2(Mathf.Round(cx - (b.Position.X + b.Size.X / 2)), y);
+                World.Objects.AddChild(n);
+                if (label(r, c) is { } t) World.Objects.AddChild(LabelAt(t, new Vector2(cx, y + down - 6), w));
+            }
+            x += w;
+        }
+        return rows * rowH;
     }
 
     /// <summary>A class name in words: <c>CoelhoMeiaLuaArt</c> → "Coelho Meia Lua"; the base classes keep the game's names.</summary>
@@ -533,18 +582,25 @@ public partial class PlainsGame
         // redraws at once; the colours at the top of CervoArt.cs after a build), then a live herd in a small grove
         y += 40;
         Title("CERVOS — fêmea, filhote, macho e o Cervo de Cristal · desenho: src/Elements/Fauna/CervoArt.cs · forma: plains_cervo.json → shape (redesenha ao salvar)", new Vector2(o.X + 240, y - 10));
+        // atelier 05: the encounter's instants side by side — the bound's push-off and its moment in the air, the warning
+        // while aiming and once locked, the charge, the opening and its end; columns spaced by the drawings and the names
         var deerLooks = new (CervoPapel P, bool Cristal, string Name)[] { (CervoPapel.Femea, false, "Fêmea"), (CervoPapel.Filhote, false, "Filhote"), (CervoPapel.Macho, false, "Macho"), (CervoPapel.Macho, true, "Cervo de Cristal"), (CervoPapel.Femea, true, "Fêmea de Cristal") };
-        var deerPoses = new (CervoFase F, string Name)[] { (CervoFase.Pastando, "pasta"), (CervoFase.Olhando, "olha"), (CervoFase.Alerta, "alerta"), (CervoFase.Correndo, "foge"), (CervoFase.Firme, "defesa"), (CervoFase.Aviso, "aviso"), (CervoFase.Investida, "investida"), (CervoFase.Recuperando, "abertura"), (CervoFase.Deitado, "deitado") };
-        for (int r = 0; r < deerLooks.Length; r++)
-            for (int i = 0; i < deerPoses.Length; i++)
-            {
-                var (dp, dc, dn) = deerLooks[r];
-                if (dp != CervoPapel.Macho && deerPoses[i].F is CervoFase.Firme or CervoFase.Aviso or CervoFase.Investida or CervoFase.Recuperando) continue;
-                var at = new Vector2(o.X + 40 + i * 56, y + 50 + r * 56);
-                World.Objects.AddChild(new StillDeer { Pose = new CervoPose { Papel = dp, Fase = deerPoses[i].F, Lado = 1, Cristal = dc, Entardecer = dc && i == 1 }, Position = at, Name = $"Mapa_cervo_{r}_{i}" });
-                if (i == 0 || r == 0) World.Objects.AddChild(LabelAt(i == 0 ? dn + "\n" + deerPoses[i].Name : deerPoses[i].Name, at + new Vector2(0, 8)));
-            }
-        y += 5 * 56 + 40;
+        float tImpulso = 0.44f / CervoArt.SaltosPorSegundo, tAr = 0.8f / CervoArt.SaltosPorSegundo;
+        var deerPoses = new (CervoPose P, bool Fixo, string Name)[]
+        {
+            (new() { Fase = CervoFase.Pastando }, false, "pasta"), (new() { Fase = CervoFase.Olhando }, false, "olha"), (new() { Fase = CervoFase.Alerta }, false, "alerta"),
+            (new() { Fase = CervoFase.Correndo, T = tImpulso }, true, "foge: impulso"), (new() { Fase = CervoFase.Correndo, T = tAr }, true, "foge: no ar"),
+            (new() { Fase = CervoFase.Firme }, false, "defesa"), (new() { Fase = CervoFase.Aviso, Aviso = 0.3f, T = 0.05f }, true, "aviso: mira"),
+            (new() { Fase = CervoFase.Aviso, Aviso = 0.85f }, true, "aviso: travado"), (new() { Fase = CervoFase.Investida, T = tAr }, true, "investida"),
+            (new() { Fase = CervoFase.Recuperando, Progresso = 0.3f }, true, "abertura"), (new() { Fase = CervoFase.Recuperando, Progresso = 0.85f }, true, "abertura: fim"),
+            (new() { Fase = CervoFase.Deitado }, false, "deitado"),
+        };
+        CervoPose DeerCell(int r, int i) { var q = deerPoses[i].P; q.Papel = deerLooks[r].P; q.Cristal = deerLooks[r].Cristal; q.Lado = 1; q.Entardecer = deerLooks[r].Cristal && i == 1; q.Trava = DeerSettings.Current.WarnTrackFraction; q.Forma = DeerSettings.Current.Shape.ToForma(); return q; }
+        bool DeerSkip(int r, int i) => deerLooks[r].P != CervoPapel.Macho && deerPoses[i].P.Fase is CervoFase.Firme or CervoFase.Aviso or CervoFase.Investida or CervoFase.Recuperando;
+        y += 30 + PoseGrid(new Vector2(o.X + 10, y + 10), deerLooks.Length, deerPoses.Length,
+            (r, i) => DeerSkip(r, i) ? null : CervoArt.Caixa(DeerCell(r, i)),
+            (r, i) => new StillDeer { Pose = DeerCell(r, i), Fixo = deerPoses[i].Fixo, Name = $"Mapa_cervo_{r}_{i}" },
+            (r, i) => i == 0 ? deerLooks[r].Name + "\n" + deerPoses[i].Name : r == 0 ? deerPoses[i].Name : null);
         // the live herd: a pasture with a few trees, a rock and bushes between it and you, room to watch it run and regroup
         Title("ENCONTRO AO VIVO: manada de cervos (com o Cervo de Cristal) — observe parado, chegue com Shift, depois corra até ela · plains_cervo.json", new Vector2(o.X + 240, y - 10));
         Vector2 pasture = new(o.X + 520, y + 200);
@@ -567,17 +623,23 @@ public partial class PlainsGame
         // Carmesim on a stony slope south of the herd (within its hunting range: at dusk and night it goes after the deer)
         y += 40;
         Title("LOBOS — negro, cinzento, o Alfa e o Alfa Carmesim · desenho: src/Elements/Fauna/LoboArt.cs · forma: plains_lobo.json → shape (redesenha ao salvar)", new Vector2(o.X + 240, y - 10));
-        var wolfLooks = new (LoboPapel P, LoboPelagem C, bool Rare, string Name)[] { (LoboPapel.Comum, LoboPelagem.Negro, false, "Lobo Negro"), (LoboPapel.Comum, LoboPelagem.Cinza, false, "Lobo Cinzento"), (LoboPapel.Alfa, LoboPelagem.Negro, false, "Lobo Alfa"), (LoboPapel.Alfa, LoboPelagem.Negro, true, "Alfa Carmesim") };
-        var wolfPoses = new (LoboFase F, string Name)[] { (LoboFase.Deitado, "descanso"), (LoboFase.Farejando, "fareja"), (LoboFase.Alerta, "alerta"), (LoboFase.Uivando, "uivo"), (LoboFase.Cercando, "cerco"), (LoboFase.Agachado, "! bote"), (LoboFase.Bote, "bote"), (LoboFase.Recuperando, "abertura"), (LoboFase.Recuando, "recuo") };
-        for (int r = 0; r < wolfLooks.Length; r++)
-            for (int i = 0; i < wolfPoses.Length; i++)
-            {
-                var (wp, wc, wr, wn) = wolfLooks[r];
-                var at = new Vector2(o.X + 40 + i * 82, y + 50 + r * 60);
-                World.Objects.AddChild(new StillWolf { Pose = new LoboPose { Papel = wp, Pelagem = wc, Carmesim = wr, Fase = wolfPoses[i].F, Lado = 1 }, Position = at, Name = $"Mapa_lobo_{r}_{i}" });
-                if (i == 0 || r == 0) World.Objects.AddChild(LabelAt(i == 0 ? wn + "\n" + wolfPoses[i].Name : wolfPoses[i].Name, at + new Vector2(0, 8)));
-            }
-        y += 4 * 60 + 40;
+        // atelier 05: the ring, the warning while aiming and locked, the leap in the air and landing, the opening and its
+        // end; a last row mirrored to check the rows of pixels facing left
+        var wolfLooks = new (LoboPapel P, LoboPelagem C, bool Rare, int Lado, string Name)[] { (LoboPapel.Comum, LoboPelagem.Negro, false, 1, "Lobo Negro"), (LoboPapel.Comum, LoboPelagem.Cinza, false, 1, "Lobo Cinzento"), (LoboPapel.Alfa, LoboPelagem.Negro, false, 1, "Lobo Alfa"), (LoboPapel.Alfa, LoboPelagem.Negro, true, 1, "Alfa Carmesim"), (LoboPapel.Alfa, LoboPelagem.Negro, false, -1, "Alfa (espelhado)") };
+        var wolfPoses = new (LoboPose P, bool Fixo, string Name)[]
+        {
+            (new() { Fase = LoboFase.Deitado }, false, "descanso"), (new() { Fase = LoboFase.Farejando }, false, "fareja"), (new() { Fase = LoboFase.Alerta }, false, "alerta"),
+            (new() { Fase = LoboFase.Uivando }, false, "uivo"), (new() { Fase = LoboFase.Cercando }, false, "cerco"),
+            (new() { Fase = LoboFase.Agachado, Aviso = 0.25f }, true, "! mira"), (new() { Fase = LoboFase.Agachado, Aviso = 0.85f }, true, "! travado"),
+            (new() { Fase = LoboFase.Bote, Progresso = 0.4f }, true, "bote: no ar"), (new() { Fase = LoboFase.Bote, Progresso = 0.85f }, true, "bote: pousa"),
+            (new() { Fase = LoboFase.Recuperando, Progresso = 0.3f }, true, "abertura"), (new() { Fase = LoboFase.Recuperando, Progresso = 0.85f }, true, "abertura: fim"),
+            (new() { Fase = LoboFase.Recuando }, false, "recuo"),
+        };
+        LoboPose WolfCell(int r, int i) { var q = wolfPoses[i].P; q.Papel = wolfLooks[r].P; q.Pelagem = wolfLooks[r].C; q.Carmesim = wolfLooks[r].Rare; q.Lado = wolfLooks[r].Lado; q.Trava = WolfSettings.Current.TellTrackFraction; q.Forma = WolfSettings.Current.Shape.ToForma(); q.Marca = true; return q; }
+        y += 30 + PoseGrid(new Vector2(o.X + 10, y + 10), wolfLooks.Length, wolfPoses.Length,
+            (r, i) => LoboArt.Caixa(WolfCell(r, i)),
+            (r, i) => new StillWolf { Pose = WolfCell(r, i), Fixo = wolfPoses[i].Fixo, Name = $"Mapa_lobo_{r}_{i}" },
+            (r, i) => i == 0 ? wolfLooks[r].Name + "\n" + wolfPoses[i].Name : r == 0 ? wolfPoses[i].Name : null);
         Title("ENCONTRO AO VIVO: alcateia com o Alfa Carmesim — observe de longe com Shift; perto demais eles cercam · ao entardecer caçam a manada acima · plains_lobo.json", new Vector2(o.X + 240, y - 10));
         Vector2 denAt = new(o.X + 520, y + 220);
         if (rock != null)
@@ -594,15 +656,22 @@ public partial class PlainsGame
         // day at any hour: stand in the open and it dives at you; wait for it on the ground after the dive
         y += 40;
         Title("FALCÕES — Falcão-de-Vento e Asas-de-Nuvem · desenho: src/Elements/Fauna/FalcaoArt.cs · forma: plains_falcao.json → shape (redesenha ao salvar)", new Vector2(o.X + 240, y - 10));
-        var hawkPoses = new (FalcaoFase F, float H, string Name)[] { (FalcaoFase.Planando, 40, "voo circular"), (FalcaoFase.Guinchando, 40, "guincho (!)"), (FalcaoFase.Mergulho, 18, "rasante"), (FalcaoFase.Pousado, 0, "no chão (abertura)"), (FalcaoFase.Subindo, 14, "subindo") };
-        for (int r = 0; r < 2; r++)
-            for (int i = 0; i < hawkPoses.Length; i++)
-            {
-                var at = new Vector2(o.X + 50 + i * 90, y + 80 + r * 80);
-                World.Objects.AddChild(new StillHawk { Pose = new FalcaoPose { Fase = hawkPoses[i].F, Lado = 1, Altura = hawkPoses[i].H, AsasDeNuvem = r == 1 }, Position = at, Name = $"Mapa_falcao_{r}_{i}" });
-                if (i == 0 || r == 0) World.Objects.AddChild(LabelAt(i == 0 ? (r == 1 ? "Asas-de-Nuvem" : "Falcão-de-Vento") + "\n" + hawkPoses[i].Name : hawkPoses[i].Name, at + new Vector2(0, 8)));
-            }
-        y += 220;
+        // atelier 05: the circling span, the warning's start and its rigid wings, the dive and its open feet, the touch,
+        // the wings opening, the opening; a last row heading down the screen (the body along the approach)
+        var hawkPoses = new (FalcaoPose P, bool Fixo, string Name)[]
+        {
+            (new() { Fase = FalcaoFase.Planando, Altura = 40 }, false, "voo circular"), (new() { Fase = FalcaoFase.Guinchando, Altura = 40, Aviso = 0.1f }, true, "guincho (!)"),
+            (new() { Fase = FalcaoFase.Guinchando, Altura = 40, Aviso = 0.9f }, true, "asas rígidas"), (new() { Fase = FalcaoFase.Mergulho, Altura = 26, Progresso = 0.4f }, true, "mergulho"),
+            (new() { Fase = FalcaoFase.Mergulho, Altura = 6, Progresso = 0.9f }, true, "garras abertas"), (new() { Fase = FalcaoFase.Pousado, NaFase = 0.05f }, true, "pouso: contato"),
+            (new() { Fase = FalcaoFase.Pousado, NaFase = FalcaoArt.PousoContato + FalcaoArt.PousoAbrir * 0.5f }, true, "pouso: asas abrem"),
+            (new() { Fase = FalcaoFase.Pousado, NaFase = 1 }, false, "no chão (abertura)"), (new() { Fase = FalcaoFase.Subindo, Altura = 14 }, false, "subindo"),
+        };
+        var hawkRows = new (bool Rare, Vector2 Rumo, string Name)[] { (false, Vector2.Zero, "Falcão-de-Vento"), (true, Vector2.Zero, "Asas-de-Nuvem"), (false, Vector2.Down, "rumo para baixo") };
+        FalcaoPose HawkCell(int r, int i) { var q = hawkPoses[i].P; q.AsasDeNuvem = hawkRows[r].Rare; q.Rumo = hawkRows[r].Rumo; q.Lado = 1; q.Teto = HawkSettings.Current.Altitude; q.Forma = HawkSettings.Current.Shape.ToForma(); q.Marca = true; return q; }
+        y += 40 + PoseGrid(new Vector2(o.X + 10, y + 10), hawkRows.Length, hawkPoses.Length,
+            (r, i) => FalcaoArt.Caixa(HawkCell(r, i)),
+            (r, i) => new StillHawk { Pose = HawkCell(r, i), Fixo = hawkPoses[i].Fixo, Name = $"Mapa_falcao_{r}_{i}" },
+            (r, i) => i == 0 ? hawkRows[r].Name + "\n" + hawkPoses[i].Name : r == 0 ? hawkPoses[i].Name : null);
         Title("AO VIVO: Falcão Asas-de-Nuvem — fique em campo aberto: ele guincha (!) e mergulha; saia do ponto e acerte-o no chão · plains_falcao.json", new Vector2(o.X + 240, y - 10));
         Vector2 sky = new(o.X + 520, y + 200);
         var hawkNode = new Hawk { CreatureId = "hawk@mapa", World = World, Target = Player, HomeAt = sky, Rare = true, AlwaysDay = true, Level = 5, Name = "Mapa_falcao" };
