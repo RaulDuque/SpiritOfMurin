@@ -354,6 +354,20 @@ nada disto foi observado em jogo; grupo novo para o Painel quando você pedir: `
 - [ ] [olho] Desenho da vala, dos apoios, da escarpa, dos degraus, das marcas da Mestra e do brilho do Fragmento.
 - [ ] [olho] Livro dos dois passos: execução correta com as teclas remapeadas, "Domínio: n/meta", efeito ao dominar.
 
+**Atelier 02 — objetos e paisagem** ([relatório](../relatorios/2026-12-03-atelier02-objetos-paisagem.md),
+[prancha](../relatorios/2026-12-03-atelier02-prancha.html); grupos sugeridos para o Painel: `Inventario`, `T11`, `Maestria`)
+- [ ] [auto] Ícones: todo id de `plains_items.json` desenha (nenhum cai no pacote padrão); as grades de `src/Elements/Itens`
+  têm só cores da paleta (nenhum magenta).
+- [ ] [auto] Gruta do Eco: entrar pela soleira com E, como antes; o corpo entra no recesso e não atravessa a rocha.
+- [ ] [auto] Travessias: as mesmas da entrega do Atelier 04 (colisões e práticas inalteradas).
+- [ ] [olho] Ícones na bolsa real: carnes cruas × assadas, peles × couros, raiz, caldo, chá e infusão; quantidade e atalho
+  nos cantos.
+- [ ] [olho] Entrada da Gruta do Eco na Planície: lado alto, fraturas, cascalho, soleira livre, a pedra ocre de longe.
+- [ ] [olho] Pedras de manhã, ao meio-dia, de tarde, junto da fogueira e na chuva: flanco iluminado, contato, projetada.
+- [ ] [olho] Rachaduras de mineração legíveis em cada golpe; pistas e avisos de golpe nunca sob sombra.
+- [ ] [olho] Cenário de teste → Travessias dos passos: os dois apoios da vala, a face sul e o pouso da escarpa, as bordas
+  com a sombra girando.
+
 ## Verificado em 2026-11-30
 
 Tudo o que estava nesta lista antes destas duas entregas foi verificado em 2026-11-30. O relatório está em
