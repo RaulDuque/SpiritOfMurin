@@ -61,11 +61,22 @@ public partial class Crossing : Node2D
     }
 
     /// <inheritdoc />
-    public override void _Process(double delta) { _t += (float)delta; if (Def.Prize.Length > 0 || Def.Prints.Count > 0) QueueRedraw(); }
+    public override void _Process(double delta) { _t += (float)delta; QueueRedraw(); } // atelier 02: the shadows follow the light
+
+    /// <summary>Atelier 02: the light at the crossing (the game's sun and fires; neutral in a preview).</summary>
+    private TravessiaArt.Luz Light()
+    {
+        if (!SceneLight.Live) return TravessiaArt.Luz.Neutra;
+        var at = GlobalPosition + CrossingDef.R(Def.Gap).GetCenter();
+        var (unit, strength) = SceneLight.Shadow(at);
+        var (side, _) = SceneLight.LitSide(at);
+        return new TravessiaArt.Luz(unit, strength, side);
+    }
 
     /// <inheritdoc />
     public override void _Draw()
     {
+        var light = Light();
         var plateau = CrossingDef.R(Def.Plateau);
         if (plateau.Size.X > 0) TravessiaArt.Plato(this, plateau);
         var gap = CrossingDef.R(Def.Gap);
@@ -74,23 +85,37 @@ public partial class Crossing : Node2D
         {
             if (chasm)
             {
-                // this side: stone steps up to the edge, the landing where the footprint is
+                // this side: stone steps up to the edge, the takeoff ledge where the footprint is
                 var up = new Rect2(gap.Position.X - 64, gap.Position.Y + gap.Size.Y * 0.5f - 40, 40, 80);
                 TravessiaArt.Degraus(this, up, 4, alongX: true);
-                DrawRect(new Rect2(gap.Position.X - 24, gap.Position.Y + gap.Size.Y * 0.5f - 40, 24, 80), TravessiaArt.RochaClara);
+                TravessiaArt.Bordo(this, new Rect2(gap.Position.X - 24, gap.Position.Y + gap.Size.Y * 0.5f - 40, 24, 80));
             }
-            TravessiaArt.Vao(this, gap, _t, chasm);
+            TravessiaArt.Vao(this, gap, _t, chasm, light);
+            if (chasm)
+            {
+                bool right = plateau.Position.X >= gap.End.X - 1;
+                TravessiaArt.SombraNoVao(this, gap, 32, light, altoADireita: right);
+                TravessiaArt.BordaAlta(this, right ? new Rect2(gap.End.X, plateau.Position.Y, 6, plateau.Size.Y) : new Rect2(gap.Position.X - 6, plateau.Position.Y, 6, plateau.Size.Y));
+            }
         }
-        foreach (var w in Def.Walls) { var r = CrossingDef.R(w); if (r.Size.X > 0) TravessiaArt.Parede(this, r); }
+        foreach (var w in Def.Walls)
+        {
+            var r = CrossingDef.R(w);
+            if (r.Size.X <= 0) continue;
+            if (chasm && r.Position.Y >= plateau.End.Y - 1) TravessiaArt.FaceSul(this, r, light); // the face below the high ground: its height
+            else TravessiaArt.Parede(this, r);
+        }
         var down = CrossingDef.R(Def.Descent);
         if (down.Size.X > 0) TravessiaArt.Degraus(this, down, 3, alongX: true);
-        foreach (var s in Def.Supports.Where(s => s.Length == 2)) TravessiaArt.Apoio(this, new Vector2(s[0], s[1]));
+        foreach (var s in Def.Supports.Where(s => s.Length == 2)) TravessiaArt.Apoio(this, new Vector2(s[0], s[1]), light);
         var prints = Def.Prints.Where(p => p.Length == 2).Select(p => new Vector2(p[0], p[1])).ToList();
+        if (chasm && prints.Count >= 2 && plateau.HasPoint(prints[^1])) TravessiaArt.Pouso(this, prints[^1], gap.End.X); // where a full step lands
         for (int k = 0; k < prints.Count; k++)
         {
             Vector2 dir = k + 1 < prints.Count ? prints[k + 1] - prints[k] : k > 0 ? prints[k] - prints[k - 1] : Vector2.Right;
             TravessiaArt.PegadaMestra(this, prints[k], dir, PrintsRead);
         }
+        if (gap.Size.X > 0) TravessiaArt.Labios(this, gap); // last: the real edges stay readable over any shadow
         if (PrizeThere && plateau.Size.X > 0) TravessiaArt.Fragmento(this, plateau.GetCenter(), _t);
     }
 }
