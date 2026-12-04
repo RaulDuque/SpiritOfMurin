@@ -79,8 +79,10 @@ Compilação final: `dotnet build` com 0 erros e 0 avisos, na primeira tentativa
 
 ## Pontos para você observar
 
-- O Passo Lateral só pratica contra animais com guarda (javali, cervo, falcão, lobo, criaturas da gruta). Coelhos e
-  faisões não contam.
+- O Passo Lateral só pratica contra quem está **em guarda naquele instante**: o javali fora da abertura, o macho de cervo
+  no aviso e na investida, e os lutadores do Vale com guarda. Lobo, falcão, criaturas da gruta, coelhos e faisões não
+  têm guarda e não contam. *(Corrigido no Atelier 05: a versão anterior desta frase listava também falcão, lobo e
+  criaturas da gruta, o que o código nunca fez.)*
 - Um passo longo que pousa com o corpo meio na borda é empurrado para a terra firme, mas não conta. Só o pouso inteiro
   conta.
 - O Salto Leve para na borda dos vãos. Assim ele não substitui o passo longo no treino.

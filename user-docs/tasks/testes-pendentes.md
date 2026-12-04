@@ -368,6 +368,20 @@ nada disto foi observado em jogo; grupo novo para o Painel quando você pedir: `
 - [ ] [olho] Cenário de teste → Travessias dos passos: os dois apoios da vala, a face sul e o pouso da escarpa, as bordas
   com a sombra girando.
 
+**Atelier 05 — encontros isolados** ([relatório](../relatorios/2026-12-03-atelier05-encontros-isolados.md),
+[prancha](../relatorios/2026-12-03-atelier05-prancha.html); grupos sugeridos para o Painel: `T08e`, `T08f`, `T08g`, `Maestria`)
+Implementado. Testes aguardam solicitação do criador.
+- [ ] [auto] Lobo, cervo e falcão: dano, aparo, abertura e prática do Passo Lateral iguais aos de antes (nenhum número mudou).
+- [ ] [auto] Laboratório: abre vazio; Manada, Alcateia e Falcão trazem só o encontro escolhido; trocar ou limpar não deixa
+  alvo travado, rastro, carcaça nem ataque do cenário anterior.
+- [ ] [olho] Lobo: cerco baixo e lateral; anca descendo até a mira travar; salto alongado; dianteiras recebendo o peso;
+  dos dois lados, sem pixel solto; o Alfa pela crista e pelo peito à noite.
+- [ ] [olho] Cervo: focinho no capim; orelhas para a ameaça; cascos firmes e galhada na direção real (também acima e abaixo
+  de você); chão sob a barriga no salto; filhote no porte; Cervo de Cristal ao entardecer.
+- [ ] [olho] Falcão: envergadura no voo; corpo virando para a linha e asas rígidas no guincho; pulsos recolhidos e garras no
+  fim do mergulho; pés antes das asas no pouso; sombra × altura sobre relva, lama e chão escuro.
+- [ ] [olho] Galeria: colunas de cervos, lobos e falcões sem nome nem desenho sobrepostos, com a fonte real.
+
 ## Verificado em 2026-11-30
 
 Tudo o que estava nesta lista antes destas duas entregas foi verificado em 2026-11-30. O relatório está em
