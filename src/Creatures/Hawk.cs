@@ -187,10 +187,12 @@ public partial class Hawk : Node2D, IHittable, IDirectionalHit, IGuarded
     }
 
     /// <summary>The drawing's pose now.</summary>
-    public FalcaoPose Pose() => PoseOf(Brain.State, Brain.Facing, _t, Brain.Altitude, Rare, _flash, Brain.StateTime);
+    public FalcaoPose Pose() => PoseOf(Brain.State, Brain.Facing, _t, Brain.Altitude, Rare, _flash, Brain.StateTime, Brain.Progress);
 
-    /// <summary>The drawing's pose for a state (also the Inspeção's and the test map's).</summary>
-    public static FalcaoPose PoseOf(HawkState st, Vector2 facing, float t, float altitude, bool rare, float flash, float stateTime) => new()
+    /// <summary>The drawing's pose for a state (also the Inspeção's and the test map's). Atelier 05: seen from above the body
+    /// lies along <paramref name="facing"/> (in the warning that is the dive's line); the dive's and the climb's
+    /// <paramref name="progress"/> and the seconds on the ground time the talons, the touch and the wings.</summary>
+    public static FalcaoPose PoseOf(HawkState st, Vector2 facing, float t, float altitude, bool rare, float flash, float stateTime, float progress = 0) => new()
     {
         Fase = st switch
         {
@@ -203,6 +205,7 @@ public partial class Hawk : Node2D, IHittable, IDirectionalHit, IGuarded
         },
         Lado = facing.X < 0 ? -1 : 1, T = t, Altura = altitude, AsasDeNuvem = rare, Flash = flash, Marca = FaunaSettings.Current.ThreatMark,
         Aviso = st == HawkState.Spot ? Mathf.Clamp(stateTime / Mathf.Max(0.05f, HawkSettings.Current.TellSeconds), 0, 1) : 0,
+        Rumo = facing, Progresso = st is HawkState.Dive or HawkState.Climb ? progress : 0, NaFase = stateTime, Teto = HawkSettings.Current.Altitude,
         Forma = HawkSettings.Current.Shape.ToForma(),
     };
 

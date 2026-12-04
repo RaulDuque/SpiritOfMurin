@@ -141,6 +141,8 @@ public sealed class HawkBrain
     public string TargetKind => _target?.Kind ?? "";
     /// <summary>True when the last dive took a prey.</summary>
     public bool LastCaught => _caught;
+    /// <summary>Atelier 05: 0 … 1 through the dive (the descent done) or the climb — for the drawing only.</summary>
+    public float Progress { get; private set; }
     /// <summary>Dives made (checks).</summary>
     public int Dives { get; private set; }
 
@@ -192,6 +194,7 @@ public sealed class HawkBrain
             {
                 float total = Mathf.Max(_s.DiveMinSeconds, _diveFrom.DistanceTo(_aim) / Mathf.Max(1, _s.DiveSpeed));
                 float k = Mathf.Clamp(StateTime / total, 0, 1);
+                Progress = k;
                 Altitude = _alt0 * (1 - k) * (1 - k * 0.3f);
                 Vector2 want = _diveFrom.Lerp(_aim, k);
                 Vector2 v = (want - pos) / Mathf.Max(dt, 0.001f);
@@ -219,6 +222,7 @@ public sealed class HawkBrain
             case HawkState.Climb:
             {
                 float k = Mathf.Clamp(StateTime / Mathf.Max(0.1f, _s.ClimbSeconds), 0, 1);
+                Progress = k;
                 Altitude = _s.Altitude * k * k;
                 if (k >= 1) Enter(day ? HawkState.Soar : HawkState.Roost);
                 return Circle(dt, pos, 0.6f);
