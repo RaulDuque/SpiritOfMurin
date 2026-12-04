@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Owned By**: art-director
-> **Last Updated**: 2026-12-02 (T06b: 7.3 e 7.4, escolhas do criador nas pranchas; versão anterior em `historico/2026-12-02-art-bible-v5-antes-da-t06b.md`)
+> **Last Updated**: 2026-12-03 (atelier 02: 6.6 afloramentos, rochas, luz e travessias; versão anterior em `historico/2026-12-03-art-bible-v6-antes-do-atelier02.md`)
 > **Art Director Sign-Off (AD-ART-BIBLE)**: REVISED 2026-11-25 — CONCERNS em Seções 1, 2 e 4.6/4.8 corrigidos (ver `user-docs/relatorios/2026-11-25-ad-art-bible-revisao.md`)
 
 `/art-bible` writes these nine sections in this order and replaces each
@@ -583,6 +583,36 @@ Origem: retorno do criador sobre o protótipo (2026-11-25) — o bambuzal bloque
 - **A silhueta de um ator nunca fica mais de 50% escondida pelo cenário.** Atrás do cenário, a silhueta aparece através dele; a técnica (contorno desenhado por cima ou cenário translúcido) é decidida na Seção 8.
 - O tamanho exato da colisão é decisão de jogabilidade e técnica; fica registrado como dependência para o design do mundo.
 - **Água:** a travessia é decisão de design (provavelmente uma técnica de movimento). Regra visual: todo ponto de travessia se lê **pela linha** — pedras com contorno geométrico, uma pegada gravada na margem —, nunca só pela cor.
+
+### 6.6 Afloramentos, rochas, luz e travessias (atelier 02)
+
+Origem: pedido do criador no atelier 02 (2026-12-03), com a vala e a escarpa do atelier 04.
+
+- **Natural × lavrado.** Pedra natural (afloramentos, bocas de gruta, rochas) tem perfil irregular, um lado mais alto,
+  fraturas que **continuam de uma pedra à outra**, raízes descendo para as fendas e musgo nas frestas úmidas perto do
+  chão. **Blocos aparelhados, encaixes regulares, repetição geométrica e marcas de ferramenta ficam só para a masmorra
+  da Mestra** (6.1: a cantaria é da era dos mestres). Uma abertura natural nunca é um arco simétrico entre duas lajes retas.
+- **Boca de gruta:** soleira de **terra gasta e livre** (sem laje) e uma faixa estreita de **cascalho que rareia** ao longo da
+  trilha. A pedra alta e clara com a faixa ocre continua sendo a referência de longe. A abertura fica centrada no ponto de
+  interação.
+- **Rocha grande em três partes:** face superior (a mais clara), face lateral voltada à câmera (um flanco iluminado e outro na
+  sombra, pela luz do jogo) e base escura assentada. Os perfis: **exposta** (alta, com estratos e o pé um pouco recuado),
+  **enterrada** (baixa, com a relva subindo pelo pé) e **fraturada** (uma fratura do topo à base, a parte de lá um degrau
+  abaixo e lascas em volta).
+- **Duas sombras.** A **de contato** é uma faixa escura colada ao pé, sempre presente, inclusive na chuva. A **projetada**
+  gira com o sol e foge da fogueira, e a chuva a suaviza. As sombras ficam **abaixo** das pistas, das rachaduras de mineração
+  e dos avisos de golpe, sem nunca cobri-los.
+- **Rachadura de mineração:** traço escuro com um lábio claro do lado da luz, para ser lida tanto na face clara quanto no
+  flanco escuro, e mais larga quando a pedra está para ceder.
+- **Travessias** (complementa 6.5: o ponto de travessia se lê pela linha). As **bordas reais** do vão são linhas claras
+  desenhadas **por cima** de qualquer sombra, exatamente sobre a colisão.
+  - **Vala de treino (32 px):** chão de terra entre duas paredes internas. Os **dois apoios baixos** de cada margem são pedras
+    chatas com contorno, face superior gasta e clara no meio, face lateral curta, sombra de contato e uma sombra curta que
+    segue a luz.
+  - **Escarpa (64 px):** a altura se comunica pela **face de pedra ao sul do alto** (estratos, mais escura para o pé, sombra
+    na planície) e pela borda de rocha do lado do alto. O abismo escurece para o meio. A sombra do alto cai no vão do lado
+    oposto à luz, sempre mais escura que o fundo. No alto, um **pouso** de pedra clara e gasta marca onde o passo pleno chega,
+    a 7 px ou mais da borda.
 
 ## 7. UI/HUD Visual Direction
 
