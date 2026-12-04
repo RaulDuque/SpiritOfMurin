@@ -382,6 +382,31 @@ Implementado. Testes aguardam solicitação do criador.
   fim do mergulho; pés antes das asas no pouso; sombra × altura sobre relva, lama e chão escuro.
 - [ ] [olho] Galeria: colunas de cervos, lobos e falcões sem nome nem desenho sobrepostos, com a fonte real.
 
+**Atelier 06 — integridade da jornada** ([relatório](../relatorios/2026-12-03-atelier06-integridade-jornada.md);
+grupos sugeridos para o Painel: `Unidade`, `Jornada`)
+Implementado. Testes aguardam solicitação do criador.
+Roteiro de falhas. **Use só jornadas descartáveis**, com `--save=user://teste_falha_<n>.json` ou o laboratório, e só
+quando você autorizar. Cada caso usa um caminho próprio, e nenhum toca em `jornada_planicie.json*`.
+- [ ] [auto] Primeira gravação: sem arquivo, meditar → o principal existe e não há `.anterior` nem `.tmp-*`.
+- [ ] [auto] Segunda gravação: o principal novo e a `.anterior` igual ao principal de antes.
+- [ ] [auto] Principal danificado + `.anterior` válida: o título oferece "· cópia anterior" com a mensagem curta; meditar
+  troca o principal e mantém a `.anterior`.
+- [ ] [auto] Os dois danificados: o título explica, nada é apagado e o Novo jogo pede confirmação.
+- [ ] [auto] Novo jogo confirmado: somem o principal, a `.anterior` e os `.tmp-*` daquele caminho e só dele.
+- [ ] [auto] Encerramento simulado: deixar um `.tmp-*` parcial ao lado → o Continuar usa o principal; o temporário é
+  removido na próxima gravação depois de 10 minutos.
+- [ ] [auto] Validação: um candidato que não carrega por `FromJson` não substitui nada (`VerifyFailed`).
+- [ ] [auto] Substituição recusada (principal aberto com bloqueio exclusivo): `ReplaceFailed` depois de 3 tentativas, o
+  principal intacto e o temporário apagado.
+- [ ] [auto] Dois pedidos: um pedido mais antigo que chegue depois de um mais novo termina `Superseded` sem escrever.
+- [ ] [manual] Sem espaço: num pen drive ou disco virtual pequeno e cheio → o aviso "sem espaço no disco" aparece e a
+  jornada anterior continua.
+- [ ] [olho] Os avisos: "Meditação gravada" só depois do sucesso; nas falhas, o motivo curto.
+- [ ] [auto] Os quatro exemplos (Passo Longo 149/150, Fragmento recolhido, ferramenta meio gasta, jazida pela metade)
+  voltam iguais pelo principal e, se ele estiver danificado, pela `.anterior` (a meditação anterior).
+- [ ] [auto] Laboratório e galeria: trocar ou limpar o cenário apaga só `teste_mapa.json*`.
+- [ ] [manual] Linux: o mesmo roteiro, com atenção a `File.Replace` (link ou cópia) e ao ENOSPC.
+
 ## Verificado em 2026-11-30
 
 Tudo o que estava nesta lista antes destas duas entregas foi verificado em 2026-11-30. O relatório está em
