@@ -90,6 +90,13 @@ O passo a passo está na skill **`/subir-git`**. Os commits seguem
 `.claude/rules/commits-atomicos.md`: uma mudança lógica por commit, `git add`
 por arquivo e `git diff --staged` revisado antes de cada commit.
 
+### Pasta e branch de cada tarefa (regra do criador, 2026-12-04)
+
+- Trabalhe em `D:\Progr\SpiritOfMurin`, com **uma branch por tarefa nessa mesma pasta**.
+- Crie outra worktree ou outro clone **só quando o criador pedir**.
+- Se as edições locais do criador impedirem a troca de branch, **explique o conflito antes** de mover, guardar (stash) ou
+  descartar qualquer trabalho dele, e espere a decisão.
+
 > **First session?** Say "make me a game" (`/prototype`), or run `/start` to begin
 > the guided onboarding flow.
 
