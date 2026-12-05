@@ -7,6 +7,7 @@ using SpiritOfMurin.Creatures;
 using SpiritOfMurin.Dungeons;
 using SpiritOfMurin.Elements;
 using SpiritOfMurin.Game;
+using SpiritOfMurin.Save;
 using SpiritOfMurin.Vale;
 using SpiritOfMurin.World;
 
@@ -34,7 +35,32 @@ public partial class PlainsGame
 
     // ------------------------------------------------------------------ gate 1: the directional slab (in the cave)
 
-    // the cave the seed chose (a generated one with a grate, medium or large, nearest the clearing), when the place is known
+    /// <summary>
+    /// T12b: the entrance, before the first block. A journey that has one keeps it (id and tile from the save). A journey from
+    /// the first T12b build that already began the Masmorra do Sulco keeps the cave of that build's rule. Any other chooses once
+    /// (<see cref="PlainsGenerator.ChooseSulcoCave"/>) among the caves it never went into, so a grate already seen stays a
+    /// grate; when none fits, a mouth is made. Nothing in the empty laboratory.
+    /// </summary>
+    private void ChooseSulcoEntrance(SaveData? d)
+    {
+        if (Gen.Empty || Laboratory || !Below.Places.ContainsKey(SulcoPlace)) return;
+        if (d?.SulcoCaveId is { Length: > 0 } id && d.SulcoCaveTile is { Length: 2 } t)
+        {
+            Gen.SetSulcoCave(id, new Vector2I(t[0], t[1]), d.SulcoCaveSize ?? SulcoData.Entrance.FallbackSize);
+            return;
+        }
+        if (d != null && SulcoBegun() && Gen.LegacySulcoCave() is { } old) { Gen.SetSulcoCave(old.Id, old.Tile, old.Size); return; }
+        var e = SulcoData.Entrance;
+        Gen.ChooseSulcoCave(new SulcoSearch(e.RingsStart, e.RingsMax, e.Sizes, e.Seal, e.FallbackSize, e.FallbackFromChunks, e.FallbackSpanChunks),
+            m => !Below.States.ContainsKey(m.Id), OldShovelTile);
+    }
+
+    // a journey already went into the Masmorra do Sulco's gate (a clue about it, or anything in its memory)
+    private bool SulcoBegun() =>
+        Clues.Any(c => c.Id.StartsWith("sulco:")) || Below.States.TryGetValue(SulcoPlace, out var s)
+        && s.Opened.Count + s.Seen.Count + s.Collected.Count + s.Dead.Count + s.Disarmed.Count + s.Worked.Count > 0;
+
+    // the journey's entrance cave (chosen or kept), when the place is known
     private bool IsSulcoCave(CaveMouth m) => !m.First && Below.Places.ContainsKey(SulcoPlace) && Gen.SulcoCave?.Id == m.Id;
 
     // where the clues about the Masmorra do Sulco point (the chosen cave's mouth)

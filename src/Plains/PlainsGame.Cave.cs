@@ -76,6 +76,7 @@ public partial class PlainsGame
     {
         d.CaveBlocked = Gen.CaveBlocked.OrderBy(c => c.X).ThenBy(c => c.Y).Select(c => new[] { c.X, c.Y }).ToList();
         if (Gen.FirstCave is { } f) d.CaveFirst = new[] { f.Tile.X, f.Tile.Y };
+        if (Gen.SulcoCave is { } s) { d.SulcoCaveId = s.Id; d.SulcoCaveTile = new[] { s.Tile.X, s.Tile.Y }; d.SulcoCaveSize = s.Size; } // T12b
     }
 
     // ------------------------------------------------------------------ the surface

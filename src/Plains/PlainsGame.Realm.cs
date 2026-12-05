@@ -163,7 +163,7 @@ public partial class PlainsGame
     private void CheckEcoRetroactive()
     {
         if (!MissionOpen || Realm.Understood.Contains("eco")) return;
-        bool known = Book.Any(b => b.Name == FragmentPage || b.Tech == "salto_leve") || Below.Places.Keys.Any(id => Below.StateOf(id).Opened.Contains("passagem_funda"));
+        bool known = Book.Any(b => b.Name == FragmentPage || b.Tech == "salto_leve") || Below.Places.Keys.Any(id => Below.States.TryGetValue(id, out var st) && st.Opened.Contains("passagem_funda"));
         if (known) Understand("eco");
     }
 

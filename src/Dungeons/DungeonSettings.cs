@@ -131,6 +131,23 @@ public sealed class WatchersDef
 #pragma warning restore CS1591
 }
 
+/// <summary>
+/// T12b: where a dungeon's entrance is searched on the Planície (<c>entrance</c>): rings of cave cells round the clearing,
+/// the seal and sizes preferred, the limit, and the mouth made when nothing fits. See <c>PlainsGenerator.ChooseSulcoCave</c>.
+/// </summary>
+public sealed class DungeonEntranceDef
+{
+#pragma warning disable CS1591
+    public int RingsStart { get; set; } = 0;
+    public int RingsMax { get; set; } = 9;
+    public List<string> Sizes { get; set; } = new() { "media", "grande" };
+    public string Seal { get; set; } = "grade";
+    public string FallbackSize { get; set; } = "media";
+    public float FallbackFromChunks { get; set; } = 8;
+    public float FallbackSpanChunks { get; set; } = 40;
+#pragma warning restore CS1591
+}
+
 /// <summary>T12b: a page of the Livro given by a dungeon (the fragment's page, or the second realm's clue).</summary>
 public sealed class DungeonPageDef
 {
@@ -252,6 +269,7 @@ public sealed class DungeonSettings
     public DungeonPageDef FragmentPage { get; set; } = new();
     public DungeonPageDef StarsPage { get; set; } = new();
     public DungeonIds Ids { get; set; } = new();
+    public DungeonEntranceDef Entrance { get; set; } = new();
 #pragma warning restore CS1591
 
     /// <summary>A room's size and place (a default when the file lacks it).</summary>

@@ -58,6 +58,7 @@ public partial class PlainsGame
         OldShovelTile = Laboratory ? null : d?.OldShovel is { Length: 2 } o ? new Vector2I(o[0], o[1]) : Gen.OldShovelTile(occupied == null ? null : t => occupied.Contains(t));
         Below = Underground.Load();
         Below.Restore(d?.Places, d?.InsidePlace);
+        ChooseSulcoEntrance(d); // T12b: the Masmorra do Sulco's entrance (kept, or chosen once among the caves not visited)
         Below.ResolveMouths(a => a == "encosta" ? Gen.DenAnchor : a == "primeira" ? Gen.FirstCave?.Tile : null); // T11: the Gruta do Eco
         Gen.DigProtected = Below.IsMouth; // no sign on a mouth of a place below
         SpawnOldShovel();

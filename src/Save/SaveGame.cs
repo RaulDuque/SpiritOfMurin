@@ -192,6 +192,12 @@ public sealed class SaveData
     public List<int[]>? CaveBlocked { get; set; }
     /// <summary>T11: the Gruta do Eco's recess tile ([tx, ty]), kept once found. Null before the T11.</summary>
     public int[]? CaveFirst { get; set; }
+    /// <summary>T12b: the Masmorra do Sulco's entrance (the cave's id), chosen once per journey and kept. Null before it was chosen.</summary>
+    public string? SulcoCaveId { get; set; }
+    /// <summary>T12b: that cave's recess tile ([tx, ty]).</summary>
+    public int[]? SulcoCaveTile { get; set; }
+    /// <summary>T12b: that cave's size (used when the entrance is a mouth made because no generated cave fitted).</summary>
+    public string? SulcoCaveSize { get; set; }
     /// <summary>T10: the dig spots touched (the holes, their work, their finds and whether these were taken). Null in older journeys.</summary>
     public List<DigRecord>? Digs { get; set; }
     /// <summary>T10: the tiles where no dig sign may appear ([x, y]): what an older journey touched, fixed at its first load with the shovel. Null before the T10.</summary>

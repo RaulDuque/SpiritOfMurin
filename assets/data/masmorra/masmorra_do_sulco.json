@@ -16,7 +16,8 @@
     "gates.sulco": "portão 3, o sulco de Ki. length: o comprimento do sulco da boca até a porta redonda (px); mouth_radius: o quanto o pé do disparo pode sair do anel da boca; aim_degrees: o desvio máximo da direção do sulco; touch: px que acendem com a mão ([ki] na porta redonda); inscription; answers (short, outside, touch, open)",
     "fragment_page": "a página do Livro que o baú dá: name e where (o texto da tira de seda). Vira técnica na primeira execução",
     "stars_page": "a pista do segundo reino no Livro: name, full (o verso inteiro, a partir do Refinamento de Ki), partial (antes da ruptura), notice (o aviso curto quando a página se completa)",
-    "ids": "os ids desta masmorra no PlaceState: chest (o baú), shortcut (a porta do atalho), cache (o achado do fosso), gate (o portão de pedra dos vigias), laje / sombra / sulco (os três portões)"
+    "ids": "os ids desta masmorra no PlaceState: chest (o baú), shortcut (a porta do atalho), cache (o achado do fosso), gate (o portão de pedra dos vigias), laje / sombra / sulco (os três portões)",
+    "entrance": "qual caverna gerada recebe a laje, escolhida uma vez por jornada e gravada no save (id e ladrilho). A busca anda anel a anel de células de caverna em volta da clareira (anel 0 = as 4 células da clareira; o anel r é a borda do quadrado de células −r−1..r), a mais perto primeiro dentro de cada anel. Vale só caverna nunca visitada, nunca a Gruta do Eco. Preferência: seal + sizes, a partir de rings_start; esgotado o limite rings_max sem ela, uma dos sizes com qualquer selo; depois qualquer caverna gerada. Sem nenhuma, a alternativa garantida: uma boca nova com seal e fallback_size no primeiro ponto que caiba em anéis de chunks de fallback_from_chunks até fallback_from_chunks + fallback_span_chunks"
   },
   "plan": "sulco",
   "jitter": 12,
@@ -117,6 +118,15 @@
     "full": "Refinar o Ki não é ainda conhecê-lo. Ao longo dos meridianos dormem catorze estrelas; cada uma só acende quando o Ki corre o seu caminho de uma vez, da boca ao fim, como a luz neste sulco. Golpe repetido não as acorda; elas acordam no que o golpe sozinho não atravessa. Quem conta as acesas sabe quanto falta. O que se abre depois da última, a seda não diz: a tira está rasgada aí.",
     "partial": "No verso, caracteres miúdos que escorregam diante dos olhos. Dá para ler só o começo: ‘Refinar o Ki não é ainda…’. O resto ainda não se deixa ler.",
     "notice": "O verso da tira de seda agora se deixa ler inteiro. Veja “As Catorze Estrelas” no Livro."
+  },
+  "entrance": {
+    "rings_start": 0,
+    "rings_max": 9,
+    "sizes": ["media", "grande"],
+    "seal": "grade",
+    "fallback_size": "media",
+    "fallback_from_chunks": 8,
+    "fallback_span_chunks": 40
   },
   "ids": {
     "chest": "bau_sulco",

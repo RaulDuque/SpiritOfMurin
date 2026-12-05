@@ -6,6 +6,19 @@ using SpiritOfMurin.Caves;
 
 namespace SpiritOfMurin.Plains;
 
+/// <summary>
+/// T12b: how the Masmorra do Sulco's entrance is searched (<c>masmorra_do_sulco.json → entrance</c>): the rings of cave cells
+/// round the clearing, the seal and sizes preferred, and the made mouth when nothing fits.
+/// </summary>
+/// <param name="RingsStart">The first ring where a preferred cave is taken (the nearer ones still count as candidates).</param>
+/// <param name="RingsMax">The search's limit (rings of cells).</param>
+/// <param name="Sizes">The sizes preferred ("media", "grande").</param>
+/// <param name="Seal">The seal preferred ("grade"); also the made mouth's.</param>
+/// <param name="FallbackSize">The made mouth's size.</param>
+/// <param name="FallbackFromChunks">The made mouth's first ring (chunks from the clearing).</param>
+/// <param name="FallbackSpanChunks">How many chunks farther the made mouth may go.</param>
+public sealed record SulcoSearch(int RingsStart, int RingsMax, IReadOnlyCollection<string> Sizes, string Seal, string FallbackSize, float FallbackFromChunks, float FallbackSpanChunks);
+
 /// <summary>T11: a cave's mouth on the Planície (pure data, fixed by the seed): its id, name, the tile of its recess, size and seal.</summary>
 public sealed class CaveMouth
 {
@@ -52,7 +65,7 @@ public sealed partial class PlainsGenerator
         _caveBlocked = new HashSet<Vector2I>(blocked);
         _firstSaved = firstTile;
         _caveCells.Clear(); _firstCave = null; _firstResolved = false;
-        _sulcoCave = null; _sulcoResolved = false; // T12b
+        _sulcoCave = _sulcoExtra = null; // T12b: chosen or restored by the journey afterwards
     }
 
     // the objects of a tile: a cave's mouth owns its footprint (the mouth on its recess tile, nothing else around it)
@@ -123,6 +136,7 @@ public sealed partial class PlainsGenerator
             uint g = Hash(Seed, cell.X, cell.Y, 92 + k);
             var t = new Vector2I(cell.X * size + 6 + (int)(g % (uint)(size - 12)), cell.Y * size + 6 + (int)((g >> 12) % (uint)(size - 12)));
             if (first != null && (t - first.Tile).Length() < 24) continue;
+            if (_sulcoExtra != null && (t - _sulcoExtra.Tile).Length() < 24) continue; // T12b: the made entrance
             if (!CaveFits(t, cell)) continue;
             string sizeId = PickSize(Hash(Seed, t.X, t.Y, 93));
             string seal = PickSeal(Hash(Seed, t.X, t.Y, 94));
@@ -148,32 +162,111 @@ public sealed partial class PlainsGenerator
     }
 
     private CaveMouth? _sulcoCave;
-    private bool _sulcoResolved;
+    private CaveMouth? _sulcoExtra; // the mouth made for it when no generated cave fitted (kept in the save)
 
     /// <summary>
-    /// T12b: the generated cave whose deep passage leads to the Masmorra do Sulco: among the caves with a grate (<c>grade</c>),
-    /// medium or large, the one nearest the clearing (searched over <c>cells</c> cells round it, nearest first). Fixed by the seed
-    /// and the journey's blocked chunks; null when none fits. The others keep their seals and clues.
+    /// T12b: the cave whose deep passage leads to the Masmorra do Sulco, once the journey chose or restored it
+    /// (<see cref="ChooseSulcoCave"/>, <see cref="SetSulcoCave"/>); null before that, and in the empty laboratory.
     /// </summary>
-    public CaveMouth? SulcoCave
+    public CaveMouth? SulcoCave => _sulcoCave;
+
+    /// <summary>
+    /// T12b: restores the entrance kept in the save: the generated cave with that id at that tile, or, when the tile holds no
+    /// such cave (the entrance was made because none fitted), the same mouth made again there with a grate.
+    /// </summary>
+    public void SetSulcoCave(string id, Vector2I tile, string size)
     {
-        get
-        {
-            if (Empty) return null;
-            if (_sulcoResolved) return _sulcoCave;
-            _sulcoResolved = true;
-            const int cells = 4;
-            float best = float.MaxValue;
-            for (int cy = -cells; cy < cells; cy++)
-                for (int cx = -cells; cx < cells; cx++)
-                {
-                    if (CaveOfCell(new Vector2I(cx, cy)) is not { } c || c.Seal != "grade" || c.Size is not ("media" or "grande")) continue;
-                    float d = c.Tile.LengthSquared();
-                    if (d < best || d == best && string.CompareOrdinal(c.Id, _sulcoCave?.Id) < 0) { best = d; _sulcoCave = c; }
-                }
-            return _sulcoCave;
-        }
+        _sulcoExtra = null;
+        int cellSize = Mathf.Max(2, Caves.Placement.CellChunks) * Settings.ChunkTiles;
+        var cell = new Vector2I(Mathf.FloorToInt((float)tile.X / cellSize), Mathf.FloorToInt((float)tile.Y / cellSize));
+        if (CaveOfCell(cell) is { } c && c.Id == id && c.Tile == tile) { _sulcoCave = c; return; }
+        _sulcoCave = _sulcoExtra = new CaveMouth { Id = id, Name = CaveName(tile), Tile = tile, Size = size, Seal = "grade" };
     }
+
+    /// <summary>
+    /// T12b: the rule of the first T12b build (kept so a journey that already began the Masmorra do Sulco keeps its entrance):
+    /// among the cells −4..3 round the clearing, the cave with a grate, medium or large, nearest the clearing.
+    /// </summary>
+    public CaveMouth? LegacySulcoCave()
+    {
+        if (Empty) return null;
+        CaveMouth? found = null;
+        float best = float.MaxValue;
+        for (int cy = -4; cy < 4; cy++)
+            for (int cx = -4; cx < 4; cx++)
+            {
+                if (CaveOfCell(new Vector2I(cx, cy)) is not { } c || c.Seal != "grade" || c.Size is not ("media" or "grande")) continue;
+                float d = c.Tile.LengthSquared();
+                if (d < best || d == best && string.CompareOrdinal(c.Id, found?.Id) < 0) { best = d; found = c; }
+            }
+        return found;
+    }
+
+    /// <summary>
+    /// T12b: chooses the entrance once per journey, deterministically (seed, blocked chunks, <paramref name="available"/>).
+    /// The cells are searched ring by ring round the clearing, from <see cref="SulcoSearch.RingsStart"/> out to
+    /// <see cref="SulcoSearch.RingsMax"/> (the limit), nearest first inside each ring, ties by id. Preference: a cave with the
+    /// grate, of the sizes asked, in the nearest ring that has one; then, inside the limit, a cave of those sizes with any seal;
+    /// then any generated cave. Only caves <paramref name="available"/> says yes to (not visited) count, never the Gruta do
+    /// Eco. With none, a mouth with a grate is made: the first spot that fits on rings of chunks from
+    /// <see cref="SulcoSearch.FallbackFromChunks"/> outwards, away from the other caves and <paramref name="avoid"/>.
+    /// </summary>
+    public CaveMouth? ChooseSulcoCave(SulcoSearch s, Func<CaveMouth, bool> available, Vector2I? avoid = null)
+    {
+        _sulcoCave = _sulcoExtra = null;
+        if (Empty) return null;
+        int r0 = Math.Max(0, s.RingsStart), r1 = Math.Max(r0, s.RingsMax);
+        bool Usable(CaveMouth c) => !c.First && available(c);
+        bool Sized(CaveMouth c) => s.Sizes.Count == 0 || s.Sizes.Contains(c.Size);
+        var all = new List<(int Ring, CaveMouth Cave)>();
+        for (int r = 0; r <= r1; r++)
+        {
+            foreach (var c in RingCaves(r)) if (Usable(c)) all.Add((r, c));
+            if (r < r0) continue;
+            var pick = Best(all.Where(x => x.Cave.Seal == s.Seal && Sized(x.Cave)));
+            if (pick != null) return _sulcoCave = pick;
+        }
+        _sulcoCave = Best(all.Where(x => Sized(x.Cave))) ?? Best(all);
+        if (_sulcoCave != null) return _sulcoCave;
+        var t = SulcoFallbackTile(s, avoid);
+        return _sulcoCave = _sulcoExtra = new CaveMouth { Id = $"caverna@{t.X},{t.Y}", Name = CaveName(t), Tile = t, Size = s.FallbackSize, Seal = s.Seal };
+    }
+
+    // the nearest of the candidates (the ring first, then the distance to the clearing, then the id)
+    private static CaveMouth? Best(IEnumerable<(int Ring, CaveMouth Cave)> list) =>
+        list.OrderBy(x => x.Ring).ThenBy(x => x.Cave.Tile.LengthSquared()).ThenBy(x => x.Cave.Id, StringComparer.Ordinal).Select(x => x.Cave).FirstOrDefault();
+
+    // the generated caves of the cells on ring r (the square of cells −r−1..r round the clearing's corner)
+    private IEnumerable<CaveMouth> RingCaves(int r)
+    {
+        for (int cy = -r - 1; cy <= r; cy++)
+            for (int cx = -r - 1; cx <= r; cx++)
+            {
+                bool edge = cx == -r - 1 || cx == r || cy == -r - 1 || cy == r;
+                if (edge && CaveOfCell(new Vector2I(cx, cy)) is { } c) yield return c;
+            }
+    }
+
+    // the made mouth's spot: rings of chunks outwards, 24 directions each; first with every rule, then letting an older
+    // journey's known chunks be used, and at the very end the first ring's first spot (the entrance always exists)
+    private Vector2I SulcoFallbackTile(SulcoSearch s, Vector2I? avoid)
+    {
+        float a0 = Rand01(0, 0, 96) * Mathf.Tau;
+        float from = Mathf.Max(1, s.FallbackFromChunks);
+        foreach (bool strict in new[] { true, false })
+            for (float d = from; d <= from + s.FallbackSpanChunks + 0.001f; d += 0.5f)
+                for (int k = 0; k < 24; k++)
+                {
+                    var t = RingTile(a0 + k * Mathf.Tau / 24, d);
+                    if (avoid is { } av && (t - av).Length() < 6) continue;
+                    if (CavesNear(t, 24).Any()) continue;
+                    if (CaveFits(t, null, ignoreBlocked: !strict)) return t;
+                }
+        return RingTile(a0, from);
+    }
+
+    private Vector2I RingTile(float a, float chunks) =>
+        new(Mathf.RoundToInt(Mathf.Cos(a) * chunks * Settings.ChunkTiles), Mathf.RoundToInt(Mathf.Sin(a) * chunks * Settings.ChunkTiles));
 
     /// <summary>A generated cave's name, fixed by its tile ("Toca do Gotejo").</summary>
     public string CaveName(Vector2I t)
@@ -188,6 +281,7 @@ public sealed partial class PlainsGenerator
     public CaveMouth? CaveAt(int tx, int ty)
     {
         if (FirstCave is { } f && InFootprint(f.Tile, tx, ty)) return f;
+        if (_sulcoExtra is { } x && InFootprint(x.Tile, tx, ty)) return x;
         int size = Mathf.Max(2, Caves.Placement.CellChunks) * Settings.ChunkTiles;
         int cx = Mathf.FloorToInt((float)tx / size), cy = Mathf.FloorToInt((float)ty / size);
         for (int dy = -1; dy <= 1; dy++)
@@ -203,6 +297,7 @@ public sealed partial class PlainsGenerator
     public IEnumerable<CaveMouth> CavesNear(Vector2I tile, float radiusTiles)
     {
         if (FirstCave is { } f && (f.Tile - tile).Length() <= radiusTiles) yield return f;
+        if (_sulcoExtra is { } x && (x.Tile - tile).Length() <= radiusTiles) yield return x;
         int size = Mathf.Max(2, Caves.Placement.CellChunks) * Settings.ChunkTiles;
         int r = Mathf.CeilToInt(radiusTiles / size) + 1, cx = Mathf.FloorToInt((float)tile.X / size), cy = Mathf.FloorToInt((float)tile.Y / size);
         for (int dy = -r; dy <= r; dy++)
@@ -214,6 +309,7 @@ public sealed partial class PlainsGenerator
     public CaveMouth? CaveById(string id)
     {
         if (FirstCave is { } f && f.Id == id) return f;
+        if (_sulcoExtra is { } made && made.Id == id) return made;
         if (!id.StartsWith("caverna@")) return null;
         var p = id[8..].Split(',');
         if (p.Length != 2 || !int.TryParse(p[0], out int x) || !int.TryParse(p[1], out int y)) return null;
@@ -224,7 +320,7 @@ public sealed partial class PlainsGenerator
     private bool InFootprint(Vector2I a, int tx, int ty) => Math.Abs(tx - a.X) <= Caves.Placement.HalfWidth && ty >= a.Y - 3 && ty <= a.Y + 2;
 
     // a mouth fits when its footprint and a gap around it are open, dry, free ground nobody else claims
-    private bool CaveFits(Vector2I a, Vector2I? ownCell)
+    private bool CaveFits(Vector2I a, Vector2I? ownCell, bool ignoreBlocked = false)
     {
         var p = Caves.Placement;
         if (StartDistance(a.X, a.Y) < Settings.ClearingRadius + 6) return false;
@@ -239,7 +335,7 @@ public sealed partial class PlainsGenerator
             for (int dx = -hw; dx <= hw; dx++)
             {
                 var t = new Vector2I(a.X + dx, a.Y + dy);
-                if (IsForced(t) || _caveBlocked.Contains(ChunkOfTile(t.X, t.Y)) || IsFoxDen(t.X, t.Y)) return false;
+                if (IsForced(t) || !ignoreBlocked && _caveBlocked.Contains(ChunkOfTile(t.X, t.Y)) || IsFoxDen(t.X, t.Y)) return false;
                 if (TileAt(t.X, t.Y) is not (TileKind.Grass or TileKind.BushGrass or TileKind.Mud)) return false;
                 foreach (var f in RawFeaturesAt(t.X, t.Y))
                     if (f.Kind is not (FeatureKind.Flint or FeatureKind.Branch or FeatureKind.Pine or FeatureKind.Boulder or FeatureKind.Bush or FeatureKind.Bamboo
