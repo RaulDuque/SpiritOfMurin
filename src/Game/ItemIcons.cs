@@ -284,7 +284,8 @@ public static class ItemIcons
         if (_family.TryGetValue(id, out var g)) return g;
         Elements.IconeGrade? src = Elements.IconesCarneArt.Grades.TryGetValue(id, out var a) ? a
             : Elements.IconesPeleArt.Grades.TryGetValue(id, out var b) ? b
-            : Elements.IconesErvaArt.Grades.TryGetValue(id, out var e) ? e : null;
+            : Elements.IconesErvaArt.Grades.TryGetValue(id, out var e) ? e
+            : Elements.IconesPecasRarasArt.Grades.TryGetValue(id, out var r) ? r : null; // T18c: the rare-material pieces
         if (src != null) { var (cores, brilho) = src.Ler(); g = new Grid(src.Linhas, cores, brilho); }
         return _family[id] = g;
     }

@@ -108,6 +108,7 @@ public static class RoupaArts
         [Default] = new TunicaVerdeArt(),
         ["tunica_viajante"] = new TunicaViajanteArt(),
         ["colete_pele"] = new ColetePeleArt(), // T19
+        ["colete_casca_ferro"] = new ColeteCascaFerroArt(), // T18c
     };
 
     /// <summary>The robe drawn for <paramref name="art"/>; the green tunic for an unknown or empty id.</summary>

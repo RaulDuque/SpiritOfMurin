@@ -53,7 +53,8 @@ public partial class Inspecao : Node2D
     private static readonly (string Name, Player.Weapon W, float Reach, string? Art)[] Tools =
     {
         ("espada", Player.Weapon.Sword, 0, "espada"), ("faca", Player.Weapon.Knife, 0, "faca_pedra"), ("sabre", Player.Weapon.Sword, 0, "sabre_ferro"), ("lança", Player.Weapon.Sword, 0, "lanca_bambu"), ("adagas", Player.Weapon.Sword, 0, "adagas_osso"),
-        ("machado", Player.Weapon.Axe, 22, null), ("picareta", Player.Weapon.Pickaxe, 20, null), ("pá", Player.Weapon.Shovel, 20, null), ("mãos vazias", Player.Weapon.None, 0, null),
+        ("obsidiana", Player.Weapon.Knife, 0, "lamina_obsidiana"), // T18c
+        ("machado", Player.Weapon.Axe, 22, null), ("machado de jade", Player.Weapon.Axe, 24, "machado_jade"), /* T18c */ ("picareta", Player.Weapon.Pickaxe, 20, null), ("pá", Player.Weapon.Shovel, 20, null), ("mãos vazias", Player.Weapon.None, 0, null),
     };
 
     // ---- the swordsman (T18): robe, hat, pose and direction
@@ -153,7 +154,7 @@ public partial class Inspecao : Node2D
     private string Look()
     {
         var t = Tools[_tool];
-        string w = t.Art != null ? $"{t.Name} → src/Elements/Armas/{Art(t.Art)}Art.cs" : t.W is Player.Weapon.Axe or Player.Weapon.Pickaxe ? $"{t.Name} → src/Elements/Tools/ToolArt.cs" : t.W == Player.Weapon.Shovel ? $"{t.Name} → src/Elements/Tools/PaArt.cs" : t.Name;
+        string w = t.Art != null ? $"{t.Name} → src/Elements/{(t.W is Player.Weapon.Axe or Player.Weapon.Pickaxe ? "Tools" : "Armas")}/{Art(t.Art)}Art.cs" : t.W is Player.Weapon.Axe or Player.Weapon.Pickaxe ? $"{t.Name} → src/Elements/Tools/ToolArt.cs" : t.W == Player.Weapon.Shovel ? $"{t.Name} → src/Elements/Tools/PaArt.cs" : t.Name;
         string h = _hats[_hat] is { } hat ? $"{hat} → src/Elements/Capacetes/{Art(hat)}Art.cs" : "sem chapéu";
         return $"arma: {w}\nroupa:{_robes[_robe]} → src/Elements/Roupas/{Art(_robes[_robe])}Art.cs · chapéu: {h}\npose: {Poses[_pose].Name} · figura grande: {EightNames[_dir]} · cabeça e cabelo → src/Elements/Corpo/CabecaArt.cs";
     }

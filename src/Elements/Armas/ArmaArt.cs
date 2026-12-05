@@ -58,6 +58,8 @@ public static class ArmaArts
         ["machado"] = new FerramentaArmaArt("machado"),
         ["picareta"] = new FerramentaArmaArt("picareta"),
         ["pa"] = new PaArt(), // T10: the shovel (src/Elements/Tools/PaArt.cs)
+        ["machado_jade"] = new MachadoJadeArt(), // T18c: the jade axe (src/Elements/Tools/MachadoJadeArt.cs)
+        ["lamina_obsidiana"] = new LaminaObsidianaArt(), // T18c: the obsidian blade
     };
 
     /// <summary>The drawing for <paramref name="art"/>, or null (empty hands, or an unknown id).</summary>

@@ -1,0 +1,9 @@
+{
+  "id": "lamina_obsidiana",
+  "name": "Lâmina de Obsidiana",
+  "description": "Uma lasca longa de Obsidiana do Portão Sombrio num cabo curto amarrado. Corta fundo e quebra fácil.",
+  "onde": "Ainda não se fabrica: a receita (2 Obsidiana + 1 Galho Rijo + 1 Tira de Amarração) abre com o ferreiro (T15). A obsidiana sai dos veios Farpa do Umbral e Pilares do Silêncio (encosta dos lobos) e Portão Sem Sombra (grutas, masmorras, túmulos). Por enquanto: Laboratório → Peças raras.",
+  "material": "obsidiana",
+  "weapon": { "art": "lamina_obsidiana", "kind": "curta", "reach": 24, "damage": 3, "chain": 2, "startup": 0.06, "active": 0.07, "recovery": 0.17, "cancel_at": 0.12, "lunge": 5 },
+  "durability": { "max": 45, "per_use": 1, "repair": { "item": "obsidiana", "count": 1, "restores": 15 } }
+}

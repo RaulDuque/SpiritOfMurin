@@ -1,0 +1,9 @@
+{
+  "id": "colete_casca_ferro",
+  "name": "Colete Casca-de-Ferro",
+  "description": "O couro do Javali Casca-de-Ferro cortado em placas sobre a túnica, com as cerdas de agulha na gola. Uma couraça: segura muito e pesa.",
+  "onde": "Ainda não se fabrica: a receita (1 Couro Casca-de-Ferro + 2 Tiras de Amarração + 1 Agulha de Osso, gasta) abre com o ferreiro (T15). O couro sai da carcaça do Javali Casca-de-Ferro (raro: 1 em 50 javalis), com Esfolar Adepto ou Iniciante guiando o Ki. Por enquanto: Laboratório → Peças raras.",
+  "material": "couro_casca_ferro",
+  "wear": { "slot": "corpo", "art": "colete_casca_ferro", "defense": 0.16, "weight": 0.14 },
+  "durability": { "max": 200, "repair": { "item": "tira_amarracao", "count": 2, "restores": 40 } }
+}
