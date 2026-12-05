@@ -17,16 +17,18 @@
 | Baú, achado do fosso, atalho, portão de pedra, todos com ids próprios do Sulco | **Implementado** |
 | Sentido da Pedra (técnica do fragmento) e "As Catorze Estrelas" (pista no Livro) | **Implementado** |
 | Masmorra do Eco e a entrada vazia do laboratório | **Preservadas** (os ids, os dados e o código do Eco não mudaram) |
-| Porta no Mapa de testes para a caverna da laje | **Implementado** (caminho curto, abaixo) |
+| Porta na Galeria de elementos para a caverna da laje | **Implementado** (caminho curto, abaixo) |
+| Entrada em toda semente, gravada no save; jornadas antigas preservadas | **Implementado** (fechamento, abaixo) |
 | Compilação | `dotnet build`: **0 erros** (4 avisos antigos, de outros arquivos) |
 | Testes | **Implementado e compilado. Testes aguardam solicitação do criador.** Nenhum jogo, teste, simulação ou Painel foi aberto |
 | Observação real em jogo | **Nenhuma ainda.** Tudo abaixo é comportamento implementado, ainda não visto rodando |
 
 ## O que foi feito
 
-- **Onde fica.** A semente escolhe uma caverna gerada com grade, média ou grande, a mais perto da clareira. Nela, a grade
-  sai e a laje direcional fica de pé na câmara funda, com espaço para dar a volta. As outras cavernas não mudam. O lugar
-  novo em `lugares.json` é `masmorra_do_sulco`.
+- **Onde fica.** Cada jornada escolhe uma caverna gerada ainda não visitada, de preferência com grade, média ou grande, a
+  mais perto da clareira. A escolha fica gravada no save (detalhes em "Fechamento", abaixo). Nela, a grade sai e a laje
+  direcional fica de pé na câmara funda, com espaço para dar a volta. As outras cavernas não mudam. O lugar novo em
+  `lugares.json` é `masmorra_do_sulco`.
 - **Portão 1, a laje direcional:** solta, com duas faces gravadas (a de trás aparece quando você passa para trás dela).
   `[use]` lê o enigma e o põe no caderno; `[ki]` faz uma tentativa (10 Ki). A pedra responde de três formas diferentes.
   Aberta, vira degraus, e `[use]` desce.
@@ -61,26 +63,40 @@
   - a prancha da etapa 1 perdeu duas regras CSS vazias na linha 22 (`.x1 { } .x3 { }`), que não eram usadas (pedido do
     criador nesta sessão).
 
-## Decisões pendentes (nenhuma bloqueia)
+## Fechamento (decisões do criador, 2026-12-05)
 
-1. **Prévia na Inspeção** (`src/Dev/Inspecao.tscn`): os desenhos novos seguem o padrão de elementos (um `<Nome>Art` por
-   peça, dados em JSON), mas não ganharam aba na Inspeção, como já acontecia com a Masmorra do Eco. A prancha da etapa 1
-   e o Mapa de testes servem de prévia por enquanto. Quer uma aba "Masmorra" na Inspeção?
-2. **Semente sem caverna adequada:** se nenhuma caverna com grade, média ou grande, existir nas 8×8 células em volta da
-   clareira, a Masmorra do Sulco fica sem entrada nessa semente. Ampliar a busca ou aceitar qualquer tamanho?
-3. **Jornada antiga que já entrou na caverna escolhida:** a grade dela vira a laje (essa passagem nunca abria). Está ok?
+1. **Inspeção:** a aba "Masmorra" fica para depois. A prancha da etapa 1 e a porta da Galeria de elementos servem de prévia.
+2. **Entrada em toda semente** (`PlainsGenerator.ChooseSulcoCave`, números em `masmorra_do_sulco.json → entrance`):
+   - a busca anda anel a anel de células de caverna em volta da clareira, a mais perto primeiro, desempate pelo id;
+   - limite: `rings_max` = 9 anéis (20×20 células); preferência pela caverna com grade, média ou grande, no anel mais perto
+     que tiver uma; sem ela no limite, uma média ou grande com outro selo; depois qualquer caverna gerada;
+   - alternativa garantida: sem nenhuma caverna disponível, uma boca nova com grade, média, no primeiro ponto que caiba em
+     anéis de chunks a partir de `fallback_from_chunks` (8), longe das outras cavernas e da Pá Velha;
+   - escolhida, a entrada grava id, ladrilho e tamanho no save (`SulcoCaveId`, `SulcoCaveTile`, `SulcoCaveSize`) e volta
+     no mesmo lugar ao carregar (a boca nova é refeita no mesmo ladrilho).
+3. **Jornadas antigas:** só contam cavernas em que o jogador nunca entrou, então uma grade já vista continua grade. Uma
+   jornada com entrada gravada fica com ela e com todo o progresso. Uma jornada da primeira versão da T12b (sem entrada
+   gravada, mas com a masmorra já começada: uma pista `sulco:` ou algo na memória do lugar) fica com a caverna da regra
+   daquela versão.
+4. **Caminho curto:** conferido no código, do botão até a porta (abaixo). O laboratório continua abrindo vazio.
+5. **Ao lado:** a conferência retroativa do Eco (T13) criava, sem querer, uma memória vazia para cada lugar conhecido. Agora
+   ela só lê, para não confundir "caverna visitada" com "caverna conhecida".
 
 ## Caminho curto para experimentar
 
-1. Abra o **Mapa de testes** (Painel → Mapa de testes). A oeste da porta da Gruta do Eco há uma segunda boca, com o título
-   "T12b — MASMORRA DO SULCO". `[use]` entra na mesma caverna da campanha.
+1. No Painel de testes, clique em **"▶ Jogar"**. Na tela inicial do jogo, escolha **"Galeria de elementos"** (a última
+   opção). A porta fica na **Galeria**: não depende de cenário. O botão "Mapa de testes (todos os itens)" do Painel e a
+   opção "Laboratório de testes (vazio)" abrem o laboratório vazio, sem a porta.
+2. Na Galeria, a porta fica no canto nordeste do quadrado, a oeste da porta da Gruta do Eco, com o título
+   "T12b — MASMORRA DO SULCO". `[use]` entra na mesma caverna da campanha (a Galeria usa a semente fixa 20261126 e um
+   arquivo próprio, `user://teste_mapa.json`).
 2. Siga até a câmara funda, onde está a laje de pé. Leia com `[use]` e experimente com `[ki]`. As respostas aparecem na
    própria pedra e no caderno.
 3. Lá embaixo: olhe um ciclo do vapor do patamar de mosaico, atravesse o corredor pelas lajes sem trincas e suba pelo
    poço de luz.
-4. Para o portão 3 e os vigias você vai precisar do Disparo pleno (depois da ruptura). No Mapa de testes, a progressão
-   liberada ajuda a chegar lá mais rápido.
-5. Na campanha: entre nas cavernas perto da clareira até achar a que tem uma laje de pé no lugar da grade.
+4. Para o portão 3 e os vigias você vai precisar do Disparo pleno (depois da ruptura). Na Galeria, a progressão liberada
+   ajuda a chegar lá mais rápido.
+5. Na campanha: entre nas cavernas ainda não visitadas perto da clareira até achar a que tem uma laje de pé no lugar da grade.
 
 ## Quero mudar isto → arquivo → campo
 
@@ -107,7 +123,7 @@
 | Desenho da laje, relógio, sulco | `src/Elements/Masmorra/` | `LajeDirecionalArt`, `RelogioSombraArt`, `SulcoKiArt` |
 | Desenho das armadilhas e dos vigias | `src/Elements/Masmorra/` | `VaporArt`, `DesabaArt`, `CorrentezaArt`, `VigiaArt` |
 | Pisos das salas e patamar | `src/Elements/Masmorra/MasmorraArt.cs` | `Piso` (casos do Sulco), `Patamar` |
-| Qual caverna recebe a laje | `src/Plains/PlainsGenerator.Caves.cs` | `SulcoCave` (raio da busca `cells`) |
+| Qual caverna recebe a laje (limite, preferência, boca garantida) | `assets/data/masmorra/masmorra_do_sulco.json` | `entrance` (`rings_start`, `rings_max`, `sizes`, `seal`, `fallback_size`, `fallback_from_chunks`, `fallback_span_chunks`) |
 
 ## Arquivos
 

@@ -230,9 +230,15 @@ Disparo de hoje não chega ao fim e volta mais forte. Na câmara dos vigias, apr
 fica numa caverna gerada. São dois vigias que se revezam e as três armadilhas novas. O prêmio é o Sentido da Pedra mais a
 pista do segundo reino.
 
-- **Onde fica:** a semente escolhe **uma** caverna gerada com grade, média ou grande, a mais perto da clareira
-  (`PlainsGenerator.SulcoCave`, busca de 8×8 células em volta da origem). Nela, a grade sai e a laje direcional fica de pé
-  na câmara funda. As outras cavernas não mudam.
+- **Onde fica:** cada jornada escolhe **uma** caverna gerada, uma vez, e grava o id e o ladrilho dela no save
+  (`SulcoCaveId`, `SulcoCaveTile`, `SulcoCaveSize`); ao carregar, a entrada continua no mesmo lugar. A escolha é
+  determinística (`PlainsGenerator.ChooseSulcoCave`, números em `masmorra_do_sulco.json → entrance`): a busca anda anel a
+  anel de células de caverna em volta da clareira, até o limite `rings_max` (9 anéis: 20×20 células), a mais perto primeiro.
+  Só contam cavernas **nunca visitadas** e nunca a Gruta do Eco. Preferência: com grade, média ou grande, no anel mais
+  perto que tiver uma; esgotado o limite sem ela, uma média ou grande com qualquer selo; depois qualquer caverna gerada.
+  **Alternativa garantida:** sem nenhuma, o jogo abre uma boca nova com grade no primeiro ponto que caiba em anéis de chunks
+  a partir de `fallback_from_chunks`. Na caverna escolhida, a grade sai e a laje direcional fica de pé na câmara funda. As
+  outras cavernas não mudam.
 - **Portão 1, laje direcional:** solta no chão, com duas faces gravadas: três linhas de um lado e um círculo do outro.
   `[use]` lê o enigma, que vai para o caderno. `[ki]` é uma tentativa e custa `gates.laje.ki_cost`. A pedra responde de
   três jeitos: a luz contorna a borda até o outro lado e morre, a luz passa por cima e se perde, ou a luz desce até o chão
@@ -290,10 +296,12 @@ pista do segundo reino.
 
 ## T12b.5 Casos de borda
 
-- **Jornada antiga:** carrega com os três portões fechados e nada mexido lá dentro. Se ela já tinha entrado na caverna
-  escolhida, a grade agora é a laje (essa caverna nunca teve passagem aberta).
-- **Sem caverna adequada perto da clareira:** `SulcoCave` é nulo, e a masmorra fica sem entrada nessa semente (registrado
-  como observação a conferir).
+- **Jornada antiga:** carrega com os três portões fechados e nada mexido lá dentro. Uma caverna em que o jogador já entrou
+  (e viu a grade) fica como estava: a laje vai para uma caverna ainda inexplorada.
+- **Jornada que já tem entrada:** a entrada gravada no save não muda, nem o progresso nela. Uma jornada da primeira versão
+  da T12b, que ainda não gravava a entrada mas já começou a masmorra (uma pista `sulco:` ou algo na memória do lugar), fica
+  com a caverna da regra daquela versão.
+- **Nenhuma caverna disponível no limite:** a boca nova garantida (acima). O laboratório vazio continua sem entrada.
 - **Disparo com a porta redonda já aberta:** o sulco fica aceso fraco, sem resposta.
 - **Agachado com `[ki]` perto da laje:** a tecla vale para a laje (tem prioridade sobre o Sentido da Pedra).
 - **Um vigia cai no meio do turno:** o outro acende na hora e fica aceso de vez.

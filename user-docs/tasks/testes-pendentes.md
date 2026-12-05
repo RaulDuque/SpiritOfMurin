@@ -8,8 +8,13 @@ teste"), as entregas são só compiladas e os testes rodam **quando você pedir*
 
 **T12b — Masmorra do Sulco** ([relatório](../relatorios/2026-12-05-t12b-segunda-masmorra.md); a solução para conferir
 está no `*-SOLUCAO.md`; grupo novo para o Painel quando você pedir: `T12b`)
-- [ ] [auto] A semente escolhe uma caverna com grade, média ou grande; nela a grade some e a laje direcional fica de pé.
-  As outras cavernas e a Gruta do Eco não mudam. A porta "T12b — MASMORRA DO SULCO" do Mapa de testes leva à mesma caverna.
+- [ ] [auto] Toda semente ganha uma entrada: a caverna não visitada mais perto com grade, média ou grande (até 9 anéis),
+  senão as alternativas, senão a boca nova garantida; nela a grade some e a laje fica de pé. As outras cavernas e a Gruta
+  do Eco não mudam. Salvar e carregar mantém a entrada no mesmo ladrilho (também a boca nova).
+- [ ] [auto] Jornada antiga: uma caverna já visitada continua com a grade; a laje vai para uma inexplorada. Uma jornada da
+  primeira T12b com a masmorra começada fica com a mesma caverna e o progresso.
+- [ ] [auto] Painel → "▶ Jogar" → "Galeria de elementos": a porta "T12b — MASMORRA DO SULCO" leva à mesma caverna; o
+  "Laboratório de testes (vazio)" continua vazio.
 - [ ] [auto] Laje: as três respostas e a abertura; aberta, fica aberta ao voltar (`portao_laje`).
 - [ ] [auto] Relógio: sem sol à noite; as cinco respostas; a porta sobe e fica (`portao_sombra`).
 - [ ] [auto] Sulco: o Disparo enfraquecido para na porcentagem certa; o pleno abre (`portao_sulco`); a Lâmina não conta.
