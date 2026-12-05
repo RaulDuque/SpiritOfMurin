@@ -25,7 +25,7 @@ as peles da caça.
 1. Base e regra de tempo
 Parta da origin/main atualizada. Leia GUIA.md, CLAUDE.md, docs/elementos/PADRAO.md,
 user-docs/tasks/T19-fogueiras-comida-roupas-de-pele.md, design/gdd/plains-progression.md (§3.3.1 e §3.7),
-design/gdd/clima-e-agua.md (a fogueira e a chuva) e assets/data/equipamento/LEIA-ME.md. Use uma worktree separada e
+design/gdd/clima-e-agua.md (a fogueira e a chuva) e assets/data/equipamento/LEIA-ME.md. Use uma branch da tarefa na pasta `D:\Progr\SpiritOfMurin` e
 preserve as minhas edições manuais e a arte do protagonista. Não crie nem execute testes, não abra o jogo: só a
 compilação final (dotnet build). Registre o que conferir em user-docs/tasks/testes-pendentes.md.
 

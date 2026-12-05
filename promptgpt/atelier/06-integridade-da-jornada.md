@@ -1,6 +1,6 @@
 # Preservar a última jornada válida ao gravar
 
-Use uma worktree da main atual. Leia SaveGame.Write, Read, Erase, o menu Continuar e os caminhos de meditar, desmaiar e sair. Faça uma tabela curta dos caminhos de gravação, incluindo laboratório, galeria e testes com caminho próprio. Confirme o arquivo efetivamente usado em cada fluxo pelo código. Preserve o formato atual e os migradores.
+Use uma branch da tarefa na pasta `D:\Progr\SpiritOfMurin` a partir da origin/main atualizada. Leia SaveGame.Write, Read, Erase, o menu Continuar e os caminhos de meditar, desmaiar e sair. Faça uma tabela curta dos caminhos de gravação, incluindo laboratório, galeria e testes com caminho próprio. Confirme o arquivo efetivamente usado em cada fluxo pelo código. Preserve o formato atual e os migradores.
 
 O requisito é poder interromper uma gravação e ainda continuar a última jornada válida. Grave o candidato em um temporário único no mesmo diretório, feche, confira o conteúdo e faça a substituição apropriada para os alvos Windows e Linux. Resolva a primeira gravação, a falha ao substituir e a disputa entre dois pedidos de gravação. Escolha uma política explícita para a cópia anterior. Ao carregar, dê preferência ao principal válido e recupere a versão anterior apenas se preciso. Ao apagar uma jornada confirmada, remova também a cópia correspondente para impedir que a jornada reapareça. Falhas devem chegar ao chamador com uma mensagem curta, sem dizer ao jogador que salvou quando a gravação falhou.
 

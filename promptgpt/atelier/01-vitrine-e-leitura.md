@@ -1,6 +1,6 @@
 # Mapa de Testes e leitura em janela
 
-Trabalhe na origin/main atualizada em worktree separado. Preserve as artes manuais, a jornada e o mapa de nível 100. Leia DisplayManager.cs, PlainsGame.TestMap.cs, a T06b e o relatório da recuperação do protótipo. Comece pelo acabamento já publicado nesta rodada.
+Trabalhe na origin/main atualizada em uma branch da tarefa na pasta `D:\Progr\SpiritOfMurin`. Preserve as artes manuais, a jornada e o mapa de nível 100. Leia DisplayManager.cs, PlainsGame.TestMap.cs, a T06b e o relatório da recuperação do protótipo. Comece pelo acabamento já publicado nesta rodada.
 
 Execute esta ficha apenas na Galeria de elementos, acessível pelo título. O botão Mapa de testes do Painel abre o laboratório vazio e deve continuar assim.
 

@@ -23,7 +23,7 @@ sejam recompensados e que bater num toco esgotado não dê nada.
 1. Base e regra de tempo
 Parta da origin/main atualizada (com a T13 e a T06b publicada em 557749e ou posterior). Leia GUIA.md, CLAUDE.md,
 docs/elementos/PADRAO.md, user-docs/tasks/T20-proficiencias-longas.md, design/gdd/plains-progression.md (§3.1, §3.4 e
-§3.7) e o GDD dos reinos da T13. Use uma worktree separada e preserve as minhas edições manuais. Não crie nem execute
+§3.7) e o GDD dos reinos da T13. Use uma branch da tarefa na pasta `D:\Progr\SpiritOfMurin` e preserve as minhas edições manuais. Não crie nem execute
 testes, não abra o jogo: só a compilação final (dotnet build). Registre o que conferir em
 user-docs/tasks/testes-pendentes.md.
 

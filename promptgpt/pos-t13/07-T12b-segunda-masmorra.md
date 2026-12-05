@@ -17,7 +17,7 @@ masmorra e achar pelo menos uma armadilha nova, um guardião novo e um prêmio n
 1. Base e regra de tempo
 Parta da origin/main atualizada. Leia GUIA.md, CLAUDE.md, docs/elementos/PADRAO.md,
 user-docs/tasks/T12-primeira-dungeon.md, user-docs/tasks/T12b-segunda-masmorra.md, design/gdd/masmorras.md e
-design/gdd/cavernas.md. Não leia arquivos *-SOLUCAO.md nem seções de spoiler. Use uma worktree separada e preserve as
+design/gdd/cavernas.md. Não leia arquivos *-SOLUCAO.md nem seções de spoiler. Use uma branch da tarefa na pasta `D:\Progr\SpiritOfMurin` e preserve as
 minhas edições manuais e a arte do protagonista. Não crie nem execute testes, não abra o jogo: só a compilação final
 (dotnet build). Registre o que conferir em user-docs/tasks/testes-pendentes.md.
 

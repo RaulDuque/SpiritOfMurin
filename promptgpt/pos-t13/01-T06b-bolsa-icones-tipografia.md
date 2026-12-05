@@ -16,7 +16,7 @@ fazer a Bolsa Simples dê algo a mais do que a tecla H da erva.
 1. Base e regra de tempo
 Parta da origin/main atualizada. Leia GUIA.md, CLAUDE.md, docs/elementos/PADRAO.md,
 user-docs/tasks/T06-inventario-ficha-hud.md, user-docs/tasks/T06b-bolsa-icones-tipografia.md e, da bíblia de arte, só
-as seções 7.3 (tipografia) e 7.4 (ícones) de design/art/art-bible.md. Use uma worktree separada e preserve as minhas
+as seções 7.3 (tipografia) e 7.4 (ícones) de design/art/art-bible.md. Use uma branch da tarefa na pasta `D:\Progr\SpiritOfMurin` e preserve as minhas
 edições manuais e a arte do protagonista. Não crie nem execute testes, não abra o jogo: só a compilação final
 (dotnet build). Registre o que conferir em user-docs/tasks/testes-pendentes.md.
 

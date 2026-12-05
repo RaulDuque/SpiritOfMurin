@@ -1,6 +1,6 @@
 # Maestria pelo uso correto e caminhos que se abrem
 
-Execute esta entrega em worktree separado da main. Leia as fichas do prólogo, das técnicas seladas e da ruptura, assets/data/reinos/reinos.json, TechniqueData, ValeGame, o Livro e a persistência das técnicas da Planície. A T18c de materiais continua em sua própria ficha.
+Execute esta entrega em uma branch da tarefa na pasta `D:\Progr\SpiritOfMurin` a partir da origin/main atualizada. Leia as fichas do prólogo, das técnicas seladas e da ruptura, assets/data/reinos/reinos.json, TechniqueData, ValeGame, o Livro e a persistência das técnicas da Planície. A T18c de materiais continua em sua própria ficha.
 
 Quero voltar a um lugar por onde passei e reconhecer sozinho que meu passo agora me leva até a outra margem. Apresente as decisões ainda abertas sobre quantas execuções corretas levam ao domínio, eventual requisito de reino e recompensa do primeiro desvio. Explique com as distâncias reais da campanha.
 

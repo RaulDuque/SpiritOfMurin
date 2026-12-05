@@ -4,7 +4,7 @@ Pode começar pela correção do Disparo de Ki. Quero que um toque volte a dispa
 
 ## Base e ritmo de trabalho
 
-Parta da origin/main atualizada que contém a T12 (103b4e5). Leia GUIA.md, CLAUDE.md, docs/elementos/PADRAO.md, a ficha da T13, a seção T13 de user-docs/tasks/proximos-prompts.md e os relatórios 2026-12-02-vitais-lobos.md e 2026-12-02-t12-masmorra.md. Use worktree separada e preserve minhas edições em D:\Progr\SpiritOfMurin. Reaproveite código e dados existentes. Guarde as soluções secretas em arquivo separado.
+Parta da origin/main atualizada que contém a T12 (103b4e5). Leia GUIA.md, CLAUDE.md, docs/elementos/PADRAO.md, a ficha da T13, a seção T13 de user-docs/tasks/proximos-prompts.md e os relatórios 2026-12-02-vitais-lobos.md e 2026-12-02-t12-masmorra.md. Use uma branch da tarefa na pasta `D:\Progr\SpiritOfMurin` e preserve minhas edições em D:\Progr\SpiritOfMurin. Reaproveite código e dados existentes. Guarde as soluções secretas em arquivo separado.
 
 Eu decido quando testar. Não crie nem execute testes, não rode o Painel ou protocolos, não abra o jogo nem grave vídeos. Faça uma compilação final com dotnet build. Se falhar, corrija e compile novamente. Revise o código e registre os percursos para eu conferir depois. A compilação da T12 teve quatro avisos antigos. Informe o resultado real desta revisão.
 

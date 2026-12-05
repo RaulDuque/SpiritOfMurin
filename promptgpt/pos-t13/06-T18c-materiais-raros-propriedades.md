@@ -1,6 +1,6 @@
 # T18c — Equipamentos de materiais raros
 
-Execute somente esta entrega. Leia primeiro a [ficha do projeto](../../user-docs/tasks/T18c-materiais-raros-propriedades.md) e as decisões registradas desde a T13. Se a main já tiver parte do pedido, implemente apenas o que falta. Antes de publicar, incorpore com segurança os commits que o criador tiver enviado.
+Execute somente esta entrega. Leia primeiro a [ficha do projeto](../../user-docs/tasks/T18c-materiais-raros-propriedades.md) e as decisões registradas desde a T13. Se a main já tiver parte do pedido, implemente apenas o que falta. Siga a seção de pasta e branch do CLAUDE.md. Comece pela decisão de fabricação e aguarde minha resposta antes da próxima pergunta. Antes de publicar, incorpore com segurança os commits que o criador tiver enviado.
 
 ## Percurso que quero jogar
 
@@ -16,6 +16,8 @@ Use como referência o pinheiro inteiro com Machado de Pedra 60/60. O corte comu
 
 Aplique a propriedade da ferramenta que realmente acertou. Se ela quebrar e a reserva entrar na mão, a reserva começa a contribuir no golpe seguinte. Conserve a prática de Lenhador e Minerador proporcional ao trabalho efetivo, inclusive num veio parcialmente minerado. Ao salvar e continuar, mantenha o vínculo entre a peça, seu desgaste e suas propriedades no formato de save da T18b.
 
+Ao continuar pelo principal ou pela cópia anterior do Ateliê 06, recalcule os bônus com as peças daquela gravação. Preserve a prática pelo trabalho efetivo, o conserto e a abertura do laboratório vazio. Na prancha anterior à implementação, mostre cada candidata a 1× com a origem dos ingredientes.
+
 ## Pedido de implementação
 
 Quero que cada material raro tenha identidade (por exemplo, o jade conduz o Ki e o ferro resiste) e vire ferramentas,
@@ -26,7 +28,7 @@ jornada.
 1. Base e regra de tempo
 Parta da origin/main atualizada (com a T05b integrada). Leia GUIA.md, CLAUDE.md,
 docs/elementos/PADRAO.md, user-docs/tasks/T18c-materiais-raros-propriedades.md, assets/data/equipamento/LEIA-ME.md,
-design/gdd/plains-progression.md §3.2 e os relatórios da T18b e da T05b. Use uma worktree separada e preserve
+design/gdd/plains-progression.md §3.2 e os relatórios da T18b e da T05b. Use a branch `t18c/materiais-raros` na pasta `D:\Progr\SpiritOfMurin` e preserve
 as minhas edições manuais e a arte do protagonista. Não crie nem execute testes, não abra o jogo: só a compilação final
 (dotnet build). Registre o que conferir em user-docs/tasks/testes-pendentes.md.
 

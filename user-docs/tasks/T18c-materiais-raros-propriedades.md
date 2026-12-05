@@ -121,7 +121,7 @@ jornada.
 1. Base e regra de tempo
 Parta da origin/main atualizada (com a T18b pronta: confira no README de tasks). Leia GUIA.md, CLAUDE.md,
 docs/elementos/PADRAO.md, user-docs/tasks/T18c-materiais-raros-propriedades.md, assets/data/equipamento/LEIA-ME.md,
-design/gdd/plains-progression.md §3.2 e os relatórios da T18b e da T05b (se pronta). Use uma worktree separada e preserve
+design/gdd/plains-progression.md §3.2 e os relatórios da T18b e da T05b (se pronta). Use a branch `t18c/materiais-raros` na pasta `D:\Progr\SpiritOfMurin` e preserve
 as minhas edições manuais e a arte do protagonista. Não crie nem execute testes, não abra o jogo: só a compilação final
 (dotnet build). Registre o que conferir em user-docs/tasks/testes-pendentes.md.
 

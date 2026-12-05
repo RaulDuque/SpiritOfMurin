@@ -25,7 +25,7 @@ gasta no trabalho inteiro. Golpe no ar, no toco ou com a ferramenta errada não 
 1. Base e regra de tempo
 Parta da origin/main atualizada (com a T18b pronta: confira no README de tasks). Leia GUIA.md, CLAUDE.md,
 docs/elementos/PADRAO.md, user-docs/tasks/T05b-reforco-ki-ferramentas.md, design/gdd/world-resources.md e o relatório
-da T18b. Use uma worktree separada e preserve as minhas edições manuais. Não crie nem execute testes, não abra o jogo:
+da T18b. Use uma branch da tarefa na pasta `D:\Progr\SpiritOfMurin` e preserve as minhas edições manuais. Não crie nem execute testes, não abra o jogo:
 só a compilação final (dotnet build). Registre o que conferir em user-docs/tasks/testes-pendentes.md.
 
 2. O que construir

@@ -26,7 +26,7 @@ iguais podem estar em estados diferentes. Quero aviso antes de quebrar e um jeit
 1. Base e regra de tempo
 Parta da origin/main atualizada. Leia GUIA.md, CLAUDE.md, docs/elementos/PADRAO.md,
 user-docs/tasks/T18-equipamento-visual.md, user-docs/tasks/T18b-armas-durabilidade-reparo.md,
-assets/data/equipamento/LEIA-ME.md e design/gdd/inventory-sheet-hud.md. Use uma worktree separada e preserve as minhas
+assets/data/equipamento/LEIA-ME.md e design/gdd/inventory-sheet-hud.md. Use uma branch da tarefa na pasta `D:\Progr\SpiritOfMurin` e preserve as minhas
 edições manuais e a arte do protagonista. Não crie nem execute testes, não abra o jogo: só a compilação final
 (dotnet build). Registre o que conferir em user-docs/tasks/testes-pendentes.md.
 

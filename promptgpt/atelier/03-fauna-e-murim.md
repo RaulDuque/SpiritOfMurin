@@ -1,6 +1,6 @@
 # Fauna legível e identidade da Planície
 
-Leia as fichas T07 e T08 e compare a arte ativa da campanha com as variantes do Atlas na vitrine. Preserve a identidade do bicho, colisão, IA, alcance e intervalo dos golpes. Respeite as alterações manuais e faça a entrega em worktree separado.
+Leia as fichas T07 e T08 e compare a arte ativa da campanha com as variantes do Atlas na vitrine. Preserve a identidade do bicho, colisão, IA, alcance e intervalo dos golpes. Respeite as alterações manuais e faça a entrega em uma branch da tarefa na pasta `D:\Progr\SpiritOfMurin`.
 
 Comece pelo lobo e pelo falcão já revistos. No lobo contraste peito e cintura, jarrete flexionado, mandíbula do uivo, cauda solta ao cercar e cauda recolhida ao fugir. O Alfa deve ser reconhecível em silhueta. Use pigmento natural no Carmesim e reserve o sinal de ataque para o instante real do bote. No falcão diferencie rigorosamente asa de planeio, asa recolhida e garra estendida. Preserve a sombra de altura que ensina onde acaba o rasante.
 
