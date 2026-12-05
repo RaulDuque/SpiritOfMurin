@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>T12b — prancha da segunda masmorra (Masmorra do Sulco)</title>
+<style>
+  :root { --bg:#1b1a17; --card:#26241f; --ink:#e9e2d0; --dim:#a59c88; --jade:#6fd8d2; --threat:#ff5a4a; --open:#7ef2a0; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:24px 20px 60px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  h2 { font-size:19px; margin:34px 0 8px; border-bottom:1px solid #3a372f; padding-bottom:4px; }
+  h3 { font-size:15px; margin:14px 0 4px; color:var(--jade); }
+  p, li { color:var(--ink); max-width:72ch; }
+  .dim { color:var(--dim); }
+  .bar { position:sticky; top:0; z-index:5; background:#121110ee; border-bottom:1px solid #3a372f; padding:8px 20px; display:flex; gap:20px; align-items:center; flex-wrap:wrap; }
+  .bar label { cursor:pointer; user-select:none; }
+  .row { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; }
+  .card { background:var(--card); border:1px solid #3a372f; border-radius:6px; padding:10px 12px; }
+  .card .t { font-size:13px; color:var(--dim); margin-top:6px; max-width:44ch; }
+  canvas { display:block; image-rendering:pixelated; image-rendering:crisp-edges; background:#0c0b0a; }
+  .x1 { } .x3 { }
+  .legend span { display:inline-block; margin-right:14px; font-size:13px; }
+  .sw { display:inline-block; width:12px; height:12px; vertical-align:-2px; margin-right:4px; border:1px solid #0008; }
+  table { border-collapse:collapse; font-size:13px; margin:6px 0; }
+  td, th { border:1px solid #3a372f; padding:3px 8px; text-align:left; }
+  th { color:var(--dim); font-weight:600; }
+  .note { border-left:3px solid var(--jade); padding:4px 10px; background:#1f2b29; margin:10px 0; max-width:80ch; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <strong>T12b · prancha</strong>
+  <label><input type="checkbox" id="assist"> Modo de Assistência (áreas de perigo)</label>
+  <label><input type="checkbox" id="slow"> câmera lenta (½)</label>
+  <span class="dim">1× = um pixel do jogo (tela de 640×360). A coluna “3×” mostra o mesmo desenho do tamanho que aparece num monitor 1920×1080.</span>
+</div>
+<main>
+<h1>Masmorra do Sulco: entrada, portões, armadilhas e guardiões</h1>
+<p class="dim">Prancha feita antes do código, com as decisões do criador de 2026-12-05: masmorra maior, com três alas; as três formas de entrar viram três portões em sequência (laje direcional → relógio de sombra → sulco de Ki); a laje fica numa caverna gerada; dois guardiões que se revezam; três armadilhas reutilizáveis; o prêmio é um uso novo do Ki com uma pista do segundo reino. <b>Sem spoiler:</b> a prancha mostra como cada portão responde, mas não diz o que o abre. A solução fica só no arquivo <code>*-SOLUCAO.md</code>.</p>
+
+<h2>1. A planta: onze salas em três alas</h2>
+<div class="row">
+  <div class="card"><canvas id="plan" width="640" height="640"></canvas>
+  <div class="t">A posição de cada sala varia um pouco com a semente (e a planta pode ser espelhada). A ordem não muda. Cinza = sala; linha = corredor; barras coloridas = portões. O tracejado verde é o atalho, que só abre por dentro, da sala do tesouro.</div></div>
+  <div class="card" style="max-width:520px">
+    <h3>Ala 1: entrar e aprender</h3>
+    <ul>
+      <li><b>Antessala:</b> a escada desce num <b>patamar de mosaico, seguro</b>. Ao lado, uma faixa de frestas de <b>vapor</b>. Do patamar, o jogador vê um ciclo inteiro antes de cruzar.</li>
+      <li><b>Corredor que desaba:</b> lajes rachadas entre lajes inteiras. Quem pisa na rachada cai no <b>fosso</b>, sem dano, e volta por uma subida estreita. O fosso guarda um pequeno achado.</li>
+      <li><b>Poço de luz:</b> o sol entra por um poço no teto e bate num pilar. A <b>porta da sombra</b> é o 2º portão.</li>
+    </ul>
+    <h3>Ala 2: a água e o vapor</h3>
+    <ul>
+      <li><b>Sala do canal:</b> um canal atravessa o caminho. A <b>correnteza</b> sobe em ondas. À parte fica a <b>cisterna</b> (opcional), com um veio grande.</li>
+      <li><b>Galeria do vapor:</b> colunas de frestas em onda.</li>
+      <li><b>Sala do sulco:</b> um sulco reto no chão vai até a parede. É o 3º portão.</li>
+    </ul>
+    <h3>Ala 3: os vigias</h3>
+    <ul>
+      <li><b>Vestíbulo</b> → <b>câmara dos vigias</b> (os dois que se revezam) → portão de pedra → <b>sala do tesouro</b> → porta do atalho, que se destranca por dentro e leva de volta à antessala.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>2. Portão 1: a laje direcional (numa caverna gerada)</h2>
+<p>A semente escolhe <b>uma</b> caverna gerada com grade (a média ou grande mais perto da clareira). Nela, no lugar da grade, uma <b>laje de pé no meio da câmara funda</b>, com duas faces diferentes e espaço para dar a volta. Ela não se parece com a laje do Eco: fica solta, tem faces gravadas dos dois lados e nenhum sulco. Ler a laje põe o enigma no caderno. A cada tentativa a pedra responde, e a resposta mostra o que faltou sem dizer a solução. Aberta, ela afunda e vira degraus para sempre.</p>
+<div class="row" id="lajeRow"></div>
+
+<h2>3. Portão 2: a porta do relógio de sombra (poço de luz)</h2>
+<p>Um disco de luz de dia no chão, um pilar no centro, <b>cinco marcas</b> gravadas no arco de baixo e uma porta lisa com <b>uma ave gravada</b>. A sombra do pilar anda com a hora do jogo: longa e para a esquerda de manhã, curta ao meio-dia, para a direita à tarde. À noite, só um disco azul fraco e nenhuma sombra. A animação abaixo passa um dia de jogo em 16 s. No jogo, um dia dura 8 min.</p>
+<div class="row" id="sombraRow"></div>
+
+<h2>4. Portão 3: o sulco de Ki</h2>
+<p>Um sulco reto no chão, de <b>172 px</b>, começa num anel gravado (a boca) e termina numa porta redonda na parede. O Ki que entra pela boca acende o sulco até onde chegou e apaga, e o resto fica escuro. Encostar a mão com <code>[ki]</code> acende só um palmo. A porta pode ser achada e experimentada desde cedo; o jogador vê o quanto faltou e pode voltar quando tiver mais alcance.</p>
+<div class="row" id="sulcoRow"></div>
+
+<h2>5. As armadilhas novas (reutilizáveis)</h2>
+<p>As três seguem a mesma regra das armadilhas do Eco: <b>aviso → ativo → pausa</b>, cada uma com um sinal que funciona sem som. Com o Modo de Assistência ligado, a área marcada é <b>exatamente a que causa o efeito</b> (o mesmo círculo ou faixa que o código usa). Ela aparece fraca no aviso e forte no ativo. A barra embaixo de cada quadro mostra a fase. O traço verde marca quando dá para avançar.</p>
+<div class="legend"><span><i class="sw" style="background:#e6b450"></i>aviso</span><span><i class="sw" style="background:#ff5a4a"></i>ativo (atinge)</span><span><i class="sw" style="background:#7ef2a0"></i>pausa (pode avançar)</span></div>
+<div class="row" id="trapRow"></div>
+
+<h2>6. Os dois vigias que se revezam</h2>
+<p><b>Vigia do Sol</b> (bronze com brilho âmbar) e <b>Vigia da Lua</b> (bronze esverdeado com brilho azul), cada um no seu pedestal, ligados por um friso no chão. Só <b>um está aceso</b> por vez: ele anda, avisa, golpeia em arco e abre a guarda. O <b>apagado</b> fica no pedestal recarregando, e um anel enche no chão. O apagado é a abertura: recebe todo o dano. O aceso apara com faíscas, exceto no instante de abertura depois do golpe. A cada dois golpes, uma luz corre pelo friso (o aviso da troca) e os papéis se invertem. Caído, cada um continua caído. Quando sobra um, ele fica aceso e só abre a guarda depois do golpe, como a Estátua da Mestra. Quando os dois caem, o portão do tesouro desce.</p>
+<div class="row" id="vigiaRow"></div>
+
+<h2>7. O prêmio: um uso novo do Ki e uma pista do segundo reino</h2>
+<div class="row" id="premioRow"></div>
+<h3>A pista do segundo reino: o verso da tira de seda</h3>
+<div class="card" style="max-width:820px">
+  <p><b>Página do Livro: “As Catorze Estrelas”</b> (tipo <i>pista</i>, sem técnica e sem número).</p>
+  <p><b>Para quem já rompeu para o Refinamento de Ki</b>, o verso da seda se lê inteiro:</p>
+  <p style="font-style:italic">“Refinar o Ki não é ainda conhecê-lo. Ao longo dos meridianos dormem catorze estrelas; cada uma só acende quando o Ki corre o seu caminho de uma vez, da boca ao fim, como a luz neste sulco. Golpe repetido não as acorda; elas acordam no que o golpe sozinho não atravessa. Quem conta as acesas sabe quanto falta. O que se abre depois da última, a seda não diz: a tira está rasgada aí.”</p>
+  <p><b>Para quem ainda está na Reunião de Ki</b>, a página fica no Livro, mas o verso aparece assim:</p>
+  <p style="font-style:italic">“No verso, caracteres miúdos que escorregam diante dos olhos. Dá para ler só o começo: ‘Refinar o Ki não é ainda…’. O resto ainda não se deixa ler.”</p>
+  <p class="dim">Na ruptura, a página troca sozinha para o texto inteiro e aparece um aviso curto. O que ela revela a um cultivador do Refinamento é algo que ele ainda pode buscar dentro do próprio reino: as catorze estrelas ao longo dos meridianos, acesas por travessias completas, e não por repetição. Por enquanto é só texto, e as estrelas continuam como decisão futura (GDD dos reinos, §9). A próxima ruptura fica em aberto: a tira está rasgada justo ali.</p>
+</div>
+<div class="note">Os números da prancha são os que vão para <code>assets/data/masmorra/masmorra_do_sulco.json</code>. Mudar o desenho ou o tempo depois é editar um campo. A tabela “quero mudar isto → arquivo → campo” fica no relatório.</div>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let ASSIST = false, SPEED = 1;
+$("assist").onchange = e => ASSIST = e.target.checked;
+$("slow").onchange = e => SPEED = e.target.checked ? 0.5 : 1;
+
+// ------------------------------------------------------------ helpers
+const C = {
+  rock:"#1d1a17", floor:"#4a443a", floor2:"#433d34", seam:"#3a352d", mosaic:"#6c6252", mosaic2:"#8a7d64", wallFace:"#5b5246", wallTop:"#2c2823",
+  bronze:"#9a6b3a", bronze2:"#6e4a28", bronzeHi:"#d39a5a", verd:"#5f8a72", verd2:"#3f5f4f", sun:"#ffcf6a", moon:"#8fc6ff",
+  steam:"#f2f5f7", steamDim:"#c7d0d4", crackGlow:"#ff8a4a", water:"#2f5d78", water2:"#3f7c9c", foam:"#e8f4f8", ki:"#3fae9e", kiHi:"#a6f2e2",
+  threat:"#ff5a4a", open:"#7ef2a0", warn:"#e6b450", ink:"#e9e2d0", jade:"#6fd8d2", dust:"#c4bba9", dark:"#0f0d0c",
+};
+function hexA(h, a) { const n = parseInt(h.slice(1), 16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; }
+function px(g, x, y, w, h, col) { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+function disc(g, x, y, r, col) { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill(); }
+function ring(g, x, y, r, col, w=1, dash) { g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash||[]); g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.stroke(); g.setLineDash([]); }
+function line(g, x0, y0, x1, y1, col, w=1) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+function hash(i) { let x = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); return ((x ^ (x >>> 16)) >>> 0) / 4294967296; }
+function floor(g, w, h, kind) {
+  px(g, 0, 0, w, h, C.rock);
+  for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 16) {
+    const v = hash(x * 31 + y * 7);
+    px(g, x, y, 16, 16, kind === "mosaic" ? (v < 0.5 ? C.mosaic : C.mosaic2) : (v < 0.5 ? C.floor : C.floor2));
+    px(g, x, y, 16, 1, C.seam); px(g, x, y, 1, 16, C.seam);
+  }
+}
+// the swordsman for scale (a plain silhouette, 10 × 26 px; the real art is the game's own)
+function swordsman(g, x, y, lifted) {
+  const oy = lifted ? -6 : 0;
+  disc(g, x, y + 1, 5, "rgba(0,0,0,.35)");
+  px(g, x-3, y-8+oy, 6, 8, "#3b3a33"); px(g, x-4, y-18+oy, 8, 11, "#4f8a4a"); px(g, x-4, y-18+oy, 8, 1, "#6fb265");
+  px(g, x-3, y-25+oy, 6, 7, "#e2b48c"); px(g, x-3, y-26+oy, 6, 3, "#2a2420");
+}
+function phaseBar(g, x, y, w, def, t) {
+  const cyc = def.warn + def.active + def.pause, u = (t % cyc) / cyc;
+  const a = def.warn / cyc, b = (def.warn + def.active) / cyc;
+  px(g, x, y, w*a, 4, C.warn); px(g, x + w*a, y, w*(b-a), 4, C.threat); px(g, x + w*b, y, w*(1-b), 4, C.open);
+  px(g, x + w*u - 1, y - 2, 2, 8, "#fff");
+}
+function phaseOf(def, t) {
+  const cyc = def.warn + def.active + def.pause, k = ((t % cyc) + cyc) % cyc;
+  if (k < def.warn) return { f: 1, p: k / def.warn };
+  if (k < def.warn + def.active) return { f: 2, p: (k - def.warn) / def.active };
+  return { f: 0, p: (k - def.warn - def.active) / def.pause, s: k - def.warn - def.active };
+}
+// one panel: a 1× canvas and a 3× copy, drawn by fn(g, t)
+const panels = [];
+function panel(rowId, title, w, h, fn, text) {
+  const card = document.createElement("div"); card.className = "card";
+  const head = document.createElement("div"); head.innerHTML = `<b>${title}</b>`; card.appendChild(head);
+  const wrap = document.createElement("div"); wrap.className = "row"; wrap.style.gap = "12px";
+  const c1 = document.createElement("canvas"); c1.width = w; c1.height = h;
+  const c3 = document.createElement("canvas"); c3.width = w * 3; c3.height = h * 3;
+  const l1 = document.createElement("div"); l1.innerHTML = `<div class="dim" style="font-size:12px">1×</div>`; l1.appendChild(c1);
+  const l3 = document.createElement("div"); l3.innerHTML = `<div class="dim" style="font-size:12px">3× (monitor 1080p)</div>`; l3.appendChild(c3);
+  wrap.appendChild(l1); wrap.appendChild(l3); card.appendChild(wrap);
+  if (text) { const d = document.createElement("div"); d.className = "t"; d.style.maxWidth = (w * 4 + 20) + "px"; d.innerHTML = text; card.appendChild(d); }
+  $(rowId).appendChild(card);
+  const g1 = c1.getContext("2d"), g3 = c3.getContext("2d"); g3.imageSmoothingEnabled = false;
+  panels.push(t => { g1.save(); fn(g1, t); g1.restore(); g3.clearRect(0, 0, c3.width, c3.height); g3.drawImage(c1, 0, 0, c3.width, c3.height); });
+}
+
+// ------------------------------------------------------------ 1. the plan
+const ROOMS = { // relative to the anteroom (px), size [w,h]: the same table as masmorra_do_sulco.json → rooms
+  antessala:[0,0,300,200], desabamento:[-400,0,320,140], fosso:[-250,290,220,150], poco:[-400,-330,260,260],
+  canal:[-400,-690,320,220], cisterna:[-790,-690,200,180], vapores:[0,-700,280,200], sulco:[400,-690,240,280],
+  vestibulo:[400,-1010,180,140], guardioes:[400,-1320,320,280], tesouro:[800,-1320,220,170] };
+const NAMES = { antessala:"antessala", desabamento:"corredor que desaba", fosso:"fosso", poco:"poço de luz", canal:"canal", cisterna:"cisterna",
+  vapores:"galeria do vapor", sulco:"sala do sulco", vestibulo:"vestíbulo", guardioes:"câmara dos vigias", tesouro:"tesouro" };
+const LINKS = [["antessala","desabamento"],["desabamento","poco"],["fosso","desabamento",true],["poco","canal"],["canal","cisterna"],["canal","vapores"],
+  ["vapores","sulco"],["sulco","vestibulo"],["vestibulo","guardioes"],["guardioes","tesouro"]];
+(function plan() {
+  // framed by the real edges of the 11 rooms (plus the stairs below the anteroom), with a margin for the names
+  const cv = $("plan"), g = cv.getContext("2d"), W = cv.width, H = cv.height, M = { l: 24, r: 24, t: 34, b: 46 };
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const r of Object.values(ROOMS)) { x0 = Math.min(x0, r[0] - r[2] / 2); x1 = Math.max(x1, r[0] + r[2] / 2); y0 = Math.min(y0, r[1] - r[3] / 2); y1 = Math.max(y1, r[1] + r[3] / 2); }
+  y1 = Math.max(y1, 140); // the stairs at the anteroom's bottom
+  const s = Math.min((W - M.l - M.r) / (x1 - x0), (H - M.t - M.b) / (y1 - y0));
+  const ox = M.l + ((W - M.l - M.r) - (x1 - x0) * s) / 2 - x0 * s, oy = M.t + ((H - M.t - M.b) - (y1 - y0) * s) / 2 - y0 * s;
+  const P = (x, y) => [ox + x * s, oy + y * s];
+  g.fillStyle = "#0c0b0a"; g.fillRect(0, 0, W, H);
+  g.strokeStyle = "#2a2722"; g.setLineDash([2, 3]); { const [a, b] = P(x0, y0), [c, d] = P(x1, y1); g.strokeRect(a - 4.5, b - 4.5, c - a + 9, d - b + 9); } g.setLineDash([]);
+  g.lineCap = "square";
+  for (const [a, b] of LINKS) { const A = ROOMS[a], B = ROOMS[b]; const [ax, ay] = P(A[0], A[1]), [bx, by] = P(B[0], B[1]);
+    g.strokeStyle = "#6a604f"; g.lineWidth = 44 * s; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax, by); g.lineTo(bx, by); g.stroke(); }
+  // the shortcut (dashed): from the treasure down, then across to the anteroom
+  { const [a, b] = P(800, -1320), [c, d] = P(0, 0); g.setLineDash([5, 4]); g.strokeStyle = C.jade; g.lineWidth = 2; g.beginPath(); g.moveTo(a, b); g.lineTo(a, d); g.lineTo(c, d); g.stroke(); g.setLineDash([]); }
+  for (const [k, r] of Object.entries(ROOMS)) { const [x, y] = P(r[0] - r[2] / 2, r[1] - r[3] / 2);
+    g.fillStyle = k === "fosso" || k === "cisterna" ? "#5a5244" : "#8a7a5e"; g.fillRect(x, y, r[2] * s, r[3] * s);
+    g.fillStyle = "#111"; g.font = "bold 9px system-ui"; g.textAlign = "center"; g.fillText(NAMES[k], x + r[2] * s / 2, y + r[3] * s / 2 + 3); }
+  const label = (x, y, text, col, align = "left") => { g.fillStyle = col; g.font = "bold 10px system-ui"; g.textAlign = align; g.fillText(text, x, y); };
+  const bar = (x, y, w, h, col) => { const [a, b] = P(x, y); g.fillStyle = col; g.fillRect(a - w / 2, b - h / 2, w, h); return [a, b]; };
+  let q;
+  q = bar(-400, -470, 16, 5, C.sun); label(q[0] + 12, q[1] + 4, "porta da sombra (2)", C.sun);
+  q = bar(400, -840, 16, 5, C.ki); label(q[0] + 12, q[1] + 4, "porta do sulco (3)", C.ki);
+  q = bar(575, -1320, 5, 16, "#c9b48a"); label(q[0], q[1] + 22, "portão (cai com os dois vigias)", "#c9b48a", "center");
+  q = bar(196, 0, 5, 16, C.jade); label(q[0] + 8, q[1] - 10, "porta do atalho (abre por dentro)", C.jade);
+  { const [a, b] = P(800, -700); label(a + 6, b, "atalho", C.jade); }
+  { const [a, b] = P(-250, 150); label(a - 10, b + 4, "subida de volta ao corredor", "#cfc4a8", "right"); g.fillStyle = "#cfc4a8"; g.fillText("↑", a - 3, b + 4); }
+  { const [a, b] = P(-400, 0); label(a, b - 30, "cai no fosso ↓", C.threat, "center"); }
+  const [ex, ey] = P(0, 116); g.fillStyle = "#cfe9e2"; g.fillRect(ex - 8, ey - 2, 16, 6);
+  label(ex, ey + 18, "degraus ↑ para a caverna (laje = portão 1)", "#cfe9e2", "center");
+  label(W / 2, 18, "Masmorra do Sulco: as 11 salas (semente de referência, sem espelho)", C.ink, "center");
+})();
+
+// ------------------------------------------------------------ 2. the directional slab
+// LajeDirecionalArt: a free-standing slab, 34 px wide, 30 tall, seen in 3/4; two carved faces (front: three falling lines;
+// back: a single open circle). Ki on it lights the face touched; a wrong try sends the light around the rim to the other side,
+// where it dies. Open: it sinks into the floor and leaves steps.
+function laje(g, x, y, st, t) {
+  // st: {resp: 0..1 or -1, open: 0..1, back: bool (seen from behind)}
+  const sink = st.open * 26;
+  disc(g, x, y + 2, 20, "rgba(0,0,0,.35)");
+  if (st.open > 0) { // the steps it leaves
+    for (let i = 0; i < 4; i++) px(g, x - 14 + i, y - 6 + i * 3, 28 - i * 2, 3, i % 2 ? "#2c2823" : "#3a352d");
+  }
+  if (sink >= 26) return;
+  g.save(); g.beginPath(); g.rect(x - 30, y - 60, 60, 60 - 0); g.clip();
+  const top = y - 30 + sink;
+  px(g, x - 17, top, 34, 30, "#7d7465"); px(g, x - 17, top, 34, 2, "#a39886"); px(g, x - 17, top, 2, 30, "#91877a"); px(g, x + 15, top, 2, 30, "#5f574c");
+  px(g, x - 17, top + 28, 34, 2, "#4f483f");
+  // the carved face: front = three falling lines; back = an open circle
+  const lit = st.resp >= 0 ? Math.max(0, 1 - Math.abs(st.resp - 0.25) * 3) : 0;
+  const carve = lit > 0 ? hexA(C.kiHi, 0.4 + 0.6 * lit) : "#4a443a";
+  if (!st.back) { for (let i = 0; i < 3; i++) { px(g, x - 9 + i * 8, top + 7 + i * 2, 2, 12 - i * 2, carve); } }
+  else { ring(g, x, top + 14, 7, carve, 2); }
+  // the answer: the light leaves the face and runs around the rim to the other side, then dies
+  if (st.resp > 0.25 && st.resp < 1.1) {
+    const u = Math.min(1, (st.resp - 0.25) / 0.6), fade = st.resp > 0.85 ? 1 - (st.resp - 0.85) / 0.25 : 1;
+    const per = 34 * 2 + 30 * 2, run = u * per * 0.5;
+    for (let k = 0; k < run; k += 1) { // half the rim, from the bottom centre round the right side to the top and over
+      let px_, py_; const d = k;
+      if (d < 17) { px_ = x + d; py_ = top + 29; } else if (d < 47) { px_ = x + 16; py_ = top + 29 - (d - 17); } else { px_ = x + 16 - (d - 47); py_ = top; }
+      px(g, px_, py_, 1, 1, hexA(C.kiHi, fade * (0.3 + 0.7 * (k / Math.max(1, run)))));
+    }
+    if (u >= 1) for (let i = 0; i < 5; i++) px(g, x - 2 + hash(i + Math.floor(t * 9)) * 6, top - 2 - hash(i * 3) * 4, 1, 1, hexA(C.kiHi, fade));
+  }
+  g.restore();
+}
+panel("lajeRow", "fechada, de frente (como o jogador chega)", 110, 80, (g, t) => {
+  floor(g, 110, 80); laje(g, 55, 60, { resp: -1, open: 0, back: false }, t); swordsman(g, 55, 78);
+}, "A laje fica solta no meio da câmara funda. O jogador consegue dar a volta nela.");
+panel("lajeRow", "uma tentativa que não abre", 110, 80, (g, t) => {
+  floor(g, 110, 80); const k = (t % 3.2) / 2.2; laje(g, 55, 60, { resp: k < 1.2 ? k : -1, open: 0, back: false }, t); swordsman(g, 55, 78);
+}, "<code>[ki]</code> na laje: a face tocada acende, a luz escorre pela borda até o outro lado e morre lá, com faíscas. A pedra mostra o que faltou sem dizer o que fazer. O texto do caderno repete a resposta.");
+panel("lajeRow", "aberta (fica assim para sempre)", 110, 80, (g, t) => {
+  floor(g, 110, 80); const k = Math.min(1, (t % 5) / 1.6); laje(g, 55, 60, { resp: -1, open: k, back: true }, t);
+}, "Ela afunda no chão e deixa degraus. Com <code>[use]</code> nos degraus, o jogador desce para a antessala da masmorra. Na volta, aparece aqui, ao lado dos degraus.");
+
+// ------------------------------------------------------------ 3. the shadow clock
+const MARKS = [7, 9.5, 12, 14.5, 17]; // the hours whose shadow falls on each mark (the door's bird is one of them: only in the SOLUCAO)
+function shadowAt(hour) { // the dial's own projection: 180° at 6 h → 90° at noon → 0° at 18 h; longer near dawn and dusk
+  const ang = Math.PI - (hour - 6) / 12 * Math.PI, day = Math.max(0, Math.min(1, Math.sin((hour - 6) * Math.PI / 12) * 3));
+  const len = 30 + 34 * Math.abs(Math.cos((hour - 6) * Math.PI / 12));
+  return { ang, len, day };
+}
+function markGlyph(g, x, y, i, col) { // five simple glyphs: wave, leaf, bird, flame, fish
+  const P = [[-3,0,1,1],[-1,-1,1,1],[1,0,1,1],[3,-1,1,1]];
+  if (i === 0) for (const p of P) px(g, x + p[0], y + p[1], 2, 1, col);
+  if (i === 1) { px(g, x - 1, y - 3, 2, 6, col); px(g, x - 3, y - 1, 2, 2, col); px(g, x + 1, y - 2, 2, 2, col); }
+  if (i === 2) { px(g, x - 4, y - 2, 3, 1, col); px(g, x - 1, y - 1, 2, 2, col); px(g, x + 1, y - 2, 3, 1, col); }
+  if (i === 3) { px(g, x - 1, y - 3, 2, 2, col); px(g, x - 2, y - 1, 4, 3, col); }
+  if (i === 4) { px(g, x - 3, y - 1, 5, 2, col); px(g, x + 2, y - 2, 2, 4, col); }
+}
+function dial(g, cx, cy, hour, st, t) {
+  const sh = shadowAt(hour), R = 52;
+  // the light from the shaft: warm by day, a faint blue at night
+  disc(g, cx, cy, 84, sh.day > 0 ? hexA("#fff1c8", 0.12 + 0.18 * sh.day) : hexA(C.moon, 0.08));
+  ring(g, cx, cy, 84, hexA("#fff1c8", 0.2 * sh.day + 0.05), 1);
+  // the five marks on the lower arc (at the shadow's angle for each hour)
+  MARKS.forEach((h, i) => { const a = shadowAt(h).ang, mx = cx + Math.cos(a) * R, my = cy + Math.sin(a) * R * 0.75;
+    const glow = st.wrongMark === i ? 0.4 + 0.6 * Math.max(0, 1 - st.k) : 0;
+    px(g, mx - 6, my - 4, 12, 8, "#3a352d"); markGlyph(g, mx, my, i, glow > 0 ? hexA(C.sun, 0.4 + 0.6 * glow) : "#8a7d64"); });
+  // the shadow: a dark strip from the pillar's foot, its tip a little darker
+  if (sh.day > 0.05) {
+    const ex = cx + Math.cos(sh.ang) * sh.len, ey = cy + Math.sin(sh.ang) * sh.len * 0.75;
+    g.strokeStyle = `rgba(10,10,18,${0.55 * sh.day})`; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.moveTo(cx, cy); g.lineTo(ex, ey); g.stroke(); g.lineCap = "butt";
+    if (st.tip) disc(g, ex, ey, 3, hexA(C.sun, 0.5 * Math.max(0, 1 - st.k)));
+  }
+  // the pillar
+  px(g, cx - 4, cy - 30, 8, 30, "#8f887a"); px(g, cx - 4, cy - 30, 8, 2, "#b3aa98"); px(g, cx + 2, cy - 30, 2, 30, "#6a6357"); px(g, cx - 7, cy - 2, 14, 4, "#5f574c");
+}
+function shadowDoor(g, x, y, st) { // the smooth door with the bird; it trembles on a near try; open = slid up
+  const shake = st.tremble ? Math.round(Math.sin(st.k * 60) * (1 - st.k)) : 0;
+  px(g, x - 26, y - 6, 52, 8, C.wallTop);
+  if (st.open >= 1) return;
+  const h = 30 * (1 - st.open);
+  px(g, x - 22 + shake, y - h, 44, h, "#7a7264"); px(g, x - 22 + shake, y - h, 44, 1, "#9d9483");
+  if (h > 16) markGlyph(g, x + shake, y - h + 14, 2, st.bird ? hexA(C.sun, 0.4 + 0.6 * Math.max(0, 1 - st.k)) : "#4a443a");
+}
+panel("sombraRow", "um dia passando (16 s = 24 h do jogo)", 200, 200, (g, t) => {
+  floor(g, 200, 200); px(g, 0, 0, 200, 22, C.wallFace); px(g, 0, 20, 200, 2, C.wallTop);
+  const hour = (t / 16 * 24 + 6) % 24; shadowDoor(g, 100, 22, { open: 0, k: 1 }); dial(g, 100, 112, hour, { k: 1 }, t);
+  g.fillStyle = C.ink; g.font = "9px system-ui"; g.fillText(`${Math.floor(hour)}h${String(Math.floor(hour % 1 * 60)).padStart(2, "0")}`, 6, 194);
+}, "A sombra varre as cinco marcas ao longo do dia. A janela de cada marca dura cerca de 1,5 h de jogo (uns 30 s). Entre as marcas e à noite, a sombra não toca nenhuma.");
+panel("sombraRow", "tentativa: a marca não concorda", 200, 200, (g, t) => {
+  floor(g, 200, 200); px(g, 0, 0, 200, 22, C.wallFace); px(g, 0, 20, 200, 2, C.wallTop);
+  const k = (t % 2.6) / 1.6; shadowDoor(g, 100, 22, { open: 0, k, bird: true }); dial(g, 100, 112, 12, { k, wrongMark: 2 }, t);
+  swordsman(g, 100, 150);
+}, "<code>[use]</code> no chão do disco: a marca que a sombra cobre acende fraca, a ave da porta pisca e as duas se apagam. Elas não concordam.");
+panel("sombraRow", "tentativa: quase", 200, 200, (g, t) => {
+  floor(g, 200, 200); px(g, 0, 0, 200, 22, C.wallFace); px(g, 0, 20, 200, 2, C.wallTop);
+  const k = (t % 2.6) / 1.6; shadowDoor(g, 100, 22, { open: 0, k, tremble: true }); dial(g, 100, 112, 15.3, { k, tip: true }, t);
+  swordsman(g, 120, 150);
+}, "Quando falta só uma coisa, a porta estremece e a ponta da sombra brilha um instante. Aberta, a porta sobe para dentro da parede e fica assim.");
+
+// ------------------------------------------------------------ 4. the Ki groove
+const GROOVE = 172, RANGE_WEAK = 105, RANGE_FULL = 210;
+function groove(g, x, yMouth, lit, entered, open, t) {
+  const yEnd = yMouth - GROOVE;
+  // the round door at the wall
+  px(g, x - 20, yEnd - 26, 40, 26, C.wallFace);
+  if (open < 1) { const s = 1 - open; disc(g, x, yEnd - 12, 12 * s + 0.01, "#6d665a"); ring(g, x, yEnd - 12, 12 * s + 0.01, "#93897a"); ring(g, x, yEnd - 12, 5 * s + 0.01, lit >= GROOVE ? hexA(C.kiHi, 1) : "#4a443a", 1); }
+  else disc(g, x, yEnd - 12, 12, "#0c0b0a");
+  // the groove (dark) and the mouth's ring
+  px(g, x - 2, yEnd, 4, GROOVE, "#2b2621"); px(g, x - 2, yEnd, 1, GROOVE, "#1e1a17");
+  ring(g, x, yMouth, 9, "#2b2621", 2);
+  // the light: up to where the Ki got, then it fades
+  if (lit > 0) { const l = Math.min(lit, GROOVE); const a = entered ? 1 : 0.35;
+    px(g, x - 1, yMouth - l, 2, l, hexA(C.kiHi, 0.85 * a)); px(g, x - 2, yMouth - l, 4, 3, hexA("#ffffff", 0.8 * a));
+    if (entered) ring(g, x, yMouth, 9, hexA(C.kiHi, 0.8), 2); }
+}
+function wave(g, x, y, k) { for (let i = -7; i <= 7; i++) { const u = i / 7, b = (1 - u * u) * 4; px(g, x + i, y - b - 1, 3, 3, hexA(C.ki, k)); px(g, x + i, y - b, 2, 2, hexA(Math.abs(u) < .5 ? C.kiHi : C.ki, k)); } }
+function grooveScene(g, t, range, cycle) {
+  floor(g, 120, 230); px(g, 0, 0, 120, 30, C.wallFace); px(g, 0, 28, 120, 2, C.wallTop);
+  const k = t % cycle, sp = 150, went = Math.min(range, Math.max(0, (k - 0.4) * sp));
+  const fade = k - 0.4 - range / sp; const lit = fade < 0.8 ? went : 0;
+  const open = range >= GROOVE ? Math.min(1, Math.max(0, (fade - 0.5) / 1.2)) : 0;
+  groove(g, 60, 214, lit, true, open, t);
+  swordsman(g, 60, 222);
+  if (k > 0.4 && went < range) wave(g, 60, 214 - went - 12, 1 - went / range * 0.6);
+}
+panel("sulcoRow", "o Ki para no meio", 120, 230, (g, t) => grooveScene(g, t, RANGE_WEAK, 3.4),
+  "Um Ki que entra pela boca, mas não tem alcance: a luz sobe até onde ele chegou (aqui, cerca de 60% do sulco), fica um instante e apaga. O resto do sulco continua escuro, e o jogador vê o quanto faltou.");
+panel("sulcoRow", "o Ki corre até o fim", 120, 230, (g, t) => grooveScene(g, t, RANGE_FULL, 5),
+  "O Ki que percorre o sulco inteiro de uma vez acende o anel da porta, e ela afunda na parede para sempre.");
+panel("sulcoRow", "o Ki entra fora da boca", 120, 230, (g, t) => {
+  floor(g, 120, 230); px(g, 0, 0, 120, 30, C.wallFace); px(g, 0, 28, 120, 2, C.wallTop);
+  const k = t % 3, lit = k > 0.3 && k < 1.6 ? Math.min(90, (k - 0.3) * 150) : 0;
+  groove(g, 60, 214, 0, false, 0, t);
+  if (lit > 0) { px(g, 59, 214 - 80 - lit * 0.5, 2, lit * 0.5, hexA(C.kiHi, 0.3)); }
+  swordsman(g, 60, 150);
+}, "Disparado do meio do sulco, o Ki passa por cima. A luz só tremula fraca, e a boca não acende. <code>[ki]</code> com a mão no sulco acende um palmo e apaga.");
+
+// ------------------------------------------------------------ 5. the traps
+const VAPOR = { warn: 1.1, active: 0.7, pause: 1.6, reach: 20 };
+const DESABA = { warn: 0.6, active: 0.3, pause: 2.4, half: 15 };
+const CORRENTE = { warn: 1.2, active: 1.4, pause: 2.6, width: 44, push: 130 };
+// VaporArt: a short dark fissure; warning: it glows dull orange and thin wisps rise, louder hiss; active: a white column with a
+// damp ground circle (the struck area); pause: the floor around it dark and wet, then dry.
+function vapor(g, x, y, ph, t, id) {
+  const R = VAPOR.reach;
+  if (ASSIST && (ph.f === 1 || ph.f === 2)) { disc(g, x, y, R, hexA(C.threat, ph.f === 2 ? 0.45 : 0.12 + 0.25 * ph.p)); ring(g, x, y, R, hexA(C.threat, 0.85)); }
+  if (ph.f === 0 && ph.s < 0.9) disc(g, x, y, R * 0.8, `rgba(20,24,28,${0.35 * (1 - ph.s / 0.9)})`);
+  px(g, x - 8, y - 1, 16, 3, "#1a1714"); px(g, x - 5, y, 10, 1, "#0b0a09");
+  if (ph.f === 1) { px(g, x - 6, y, 12, 1, hexA(C.crackGlow, 0.3 + 0.6 * ph.p));
+    for (let i = 0; i < 4; i++) { const k = (t * 1.6 + hash(id * 9 + i)) % 1; px(g, x - 6 + i * 4 + Math.sin(t * 7 + i) * 1.5, y - 2 - k * (6 + 8 * ph.p), 1, 2, hexA(C.steamDim, (1 - k) * (0.4 + 0.5 * ph.p))); } }
+  if (ph.f === 2) { const rise = Math.min(1, ph.p * 5);
+    disc(g, x, y, R * 0.9, hexA(C.steam, 0.25));
+    for (let i = 0; i < 12; i++) { const k = (t * 2.4 + hash(id * 13 + i)) % 1, h = k * 44 * rise, w = 5 + k * 8;
+      disc(g, x + Math.sin(t * 5 + i * 1.7) * (2 + k * 5), y - 4 - h, w * 0.5, hexA(i % 3 ? C.steam : C.steamDim, 0.75 * (1 - k * 0.8))); } }
+}
+panel("trapRow", "jatos de vapor: vistos do patamar seguro", 180, 140, (g, t) => {
+  floor(g, 180, 140); for (let y = 100; y < 140; y += 16) for (let x = 0; x < 180; x += 16) { px(g, x, y, 16, 16, hash(x + y * 3) < .5 ? C.mosaic : C.mosaic2); px(g, x, y, 16, 1, C.seam); }
+  const cols = [30, 65, 100];
+  for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) vapor(g, cols[c], 30 + r * 28, phaseOf(VAPOR, t * 1 - c * 0.55), t, c * 3 + r);
+  swordsman(g, 140, 124);
+  phaseBar(g, 6, 132, 168, VAPOR, t);
+}, "Embaixo fica o <b>patamar de mosaico</b> onde a escada desce: nenhuma fresta alcança. As colunas disparam em onda. Na pausa o chão fica escuro e molhado, e a coluna seguinte ainda está no aviso. Números: aviso 1,1 s · ativo 0,7 s · pausa 1,6 s · raio 20 px · dano 2.");
+// DesabaArt: a cracked flag between whole ones; stepped on: it trembles and dusts (warning), drops (active: the hole), the hole
+// stays open in the pause, then the flag rises back. A light leap does not press it.
+function desaba(g, x, y, ph, t) {
+  const H = DESABA.half;
+  if (ASSIST && (ph.f === 1 || ph.f === 2 || ph.f === 3)) { px(g, x - H, y - H, H * 2, H * 2, hexA(C.threat, ph.f === 1 ? 0.15 + 0.25 * ph.p : 0.45)); g.strokeStyle = hexA(C.threat, 0.85); g.strokeRect(x - H + 0.5, y - H + 0.5, H * 2 - 1, H * 2 - 1); }
+  if (ph.f === 2 || ph.f === 3) { // the hole
+    px(g, x - H, y - H, H * 2, H * 2, "#050404"); px(g, x - H, y - H, H * 2, 3, "#2c2823");
+    if (ph.f === 2) { const d = ph.p * 10; px(g, x - H + 2 + d * 0.3, y - H + 3 + d, H * 2 - 4 - d * 0.6, H * 2 - 6 - d, hexA("#6c6252", 1 - ph.p)); }
+    return;
+  }
+  const sh = ph.f === 1 ? Math.round(Math.sin(t * 50) * 1) : 0;
+  px(g, x - H + sh, y - H, H * 2, H * 2, "#5a5246"); px(g, x - H + sh, y - H, H * 2, 1, "#6e6556");
+  const cr = ph.f === 1 ? "#0b0a09" : "#2a2622";
+  line(g, x - 10 + sh, y - 9, x - 2 + sh, y - 1, cr); line(g, x - 2 + sh, y - 1, x + 9 + sh, y + 3, cr); line(g, x - 2 + sh, y - 1, x - 4 + sh, y + 10, cr); line(g, x + 3 + sh, y - 12, x + 1 + sh, y - 4, cr);
+  if (ph.f === 1) for (let i = 0; i < 8; i++) px(g, x - H + hash(i * 7 + Math.floor(t * 12)) * H * 2, y + H - 2 - hash(i) * ph.p * 6, 1, 1, hexA(C.dust, 0.8));
+}
+panel("trapRow", "piso que desaba", 150, 140, (g, t) => {
+  floor(g, 150, 140);
+  // a cycle: step on → warning → hole → the flag rises back
+  const k = t % 4.6; let ph; if (k < 1.0) ph = { f: 0, p: 0 }; else if (k < 1.6) ph = { f: 1, p: (k - 1) / 0.6 }; else if (k < 1.9) ph = { f: 2, p: (k - 1.6) / 0.3 }; else if (k < 4.3) ph = { f: 3, p: (k - 1.9) / 2.4 }; else ph = { f: 0, p: 0 };
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { if ((i + j) % 2) continue; desaba(g, 27 + i * 32, 38 + j * 32, i === 1 && j === 1 ? ph : { f: 0 }, t); }
+  const walking = k < 1.6; if (walking) swordsman(g, 59 + Math.min(1, k) * 0, 70 + 6);
+  if (!walking && k < 2.0) { g.globalAlpha = Math.max(0, 1 - (k - 1.6) / 0.4); swordsman(g, 59, 76 + (k - 1.6) * 30); g.globalAlpha = 1; }
+  // the bar: armed (grey) → warning → hole → pause
+  px(g, 6, 132, 138, 4, "#555"); px(g, 6 + 138 * 1.0 / 4.6, 132, 138 * 0.6 / 4.6, 4, C.warn); px(g, 6 + 138 * 1.6 / 4.6, 132, 138 * 2.7 / 4.6, 4, C.threat);
+  px(g, 6 + 138 * k / 4.6 - 1, 130, 2, 8, "#fff");
+}, "As lajes <b>rachadas</b> se distinguem das inteiras pelas trincas escuras. Pisada, a laje treme e solta pó (0,6 s) e cai (0,3 s). O buraco fica aberto 2,4 s e a laje sobe de volta. Quem está em cima cai no <b>fosso</b>, sem dano, e volta pela subida estreita. O Salto Leve passa por cima sem afundar a laje.");
+// CorrentezaArt: the channel is always there (shallow: slower walk); warning: foam piles at the upstream end and dark streaks
+// run; active: the surge rushes down the channel, pushing whoever stands in it; pause: calm ripples.
+function correnteza(g, x0, y0, w, h, ph, t) {
+  px(g, x0, y0, w, h, C.water); px(g, x0, y0, 1, h, "#1e3a4c"); px(g, x0 + w - 1, y0, 1, h, "#1e3a4c");
+  for (let i = 0; i < 9; i++) { const sp = ph.f === 2 ? 140 : ph.f === 1 ? 30 + 40 * ph.p : 12, yy = y0 + ((t * sp + hash(i) * h) % h);
+    px(g, x0 + 4 + hash(i * 5) * (w - 10), yy, ph.f === 2 ? 6 : 3, 1, hexA(C.water2, 0.9)); }
+  if (ph.f === 1) { const fh = 3 + ph.p * 8; px(g, x0, y0, w, fh, hexA(C.foam, 0.5 + 0.4 * ph.p)); for (let i = 0; i < w; i += 3) px(g, x0 + i, y0 + fh, 2, 1 + (i * 7 % 3), hexA(C.foam, 0.6)); }
+  if (ph.f === 2) { for (let i = 0; i < 5; i++) { const yy = y0 + ((ph.p * 1.0 + i / 5) % 1) * h; px(g, x0, yy, w, 3, hexA(C.foam, 0.85)); px(g, x0 + 2, yy + 3, w - 4, 2, hexA(C.foam, 0.4)); } }
+  if (ASSIST && (ph.f === 1 || ph.f === 2)) { px(g, x0, y0, w, h, hexA(C.threat, ph.f === 2 ? 0.4 : 0.12 + 0.2 * ph.p)); g.strokeStyle = hexA(C.threat, 0.85); g.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1); }
+}
+panel("trapRow", "correnteza no canal", 150, 140, (g, t) => {
+  floor(g, 150, 140); const ph = phaseOf(CORRENTE, t);
+  correnteza(g, 64, 0, CORRENTE.width, 128, ph, t);
+  // a grate downstream
+  for (let i = 0; i < 6; i++) px(g, 66 + i * 7, 120, 2, 8, "#3a3f42");
+  const cross = ph.f === 0 ? Math.min(1, ph.s / 1.4) : 0; swordsman(g, ph.f === 0 ? 50 + cross * 50 : 50, 80);
+  phaseBar(g, 6, 132, 138, CORRENTE, t);
+}, "Na pausa, a água rasa só deixa o passo mais lento. No aviso, a espuma se junta no alto do canal e as listras escuras aceleram. No ativo, a onda desce e empurra quem está dentro para a grade, 130 px/s, com dano 1. Números: aviso 1,2 s · ativo 1,4 s · pausa 2,6 s · largura 44 px.");
+
+// ------------------------------------------------------------ 6. the two watchers
+const VIGIA = { reach: 52, arc: 120, warn: 0.9, active: 0.2, recover: 1.1, swapWarn: 1.2 };
+function vigia(g, x, y, kind, lit, phase, k, face, t) {
+  // kind 0 = Sol (amber), 1 = Lua (blue); phase: 0 idle, 1 warning, 2 strike, 3 opening, 4 dark/recharging, 5 fallen
+  const glow = kind === 0 ? C.sun : C.moon, body = kind === 0 ? C.bronze : C.verd, shade = kind === 0 ? C.bronze2 : C.verd2;
+  px(g, x - 14, y - 3, 28, 6, "#4a4740"); px(g, x - 14, y - 3, 28, 1, "#6f6a60");
+  if (phase === 5) { for (let i = 0; i < 8; i++) px(g, x - 12 + i * 7 % 24, y - 8 + i * 5 % 8, 4 + i % 3, 3, i % 2 ? body : shade); return; }
+  if (ASSIST && (phase === 1 || phase === 2)) { const r = VIGIA.reach * (phase === 2 ? 1 : 0.4 + 0.6 * k), a = VIGIA.arc / 2 * Math.PI / 180;
+    g.fillStyle = hexA(C.threat, phase === 2 ? 0.4 : 0.15 + 0.2 * k); g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, face - a, face + a); g.closePath(); g.fill();
+    g.strokeStyle = hexA(C.threat, .8); g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x, y); g.arc(x, y, VIGIA.reach, face - a, face + a); g.closePath(); g.stroke(); g.setLineDash([]); }
+  if (phase === 2) { const a = VIGIA.arc / 2 * Math.PI / 180; g.strokeStyle = hexA("#ffffff", 0.7); g.lineWidth = 2; g.beginPath(); g.arc(x, y - 10, 36, face - a + 2 * a * k - 0.5, face - a + 2 * a * k); g.stroke(); }
+  const dim = phase === 4;
+  // body: a squat bronze figure with a round shield-plate on the chest and a short blade
+  px(g, x - 6, y - 10, 12, 10, shade); px(g, x - 7, y - 22, 14, 13, body); px(g, x - 7, y - 22, 14, 1, kind === 0 ? C.bronzeHi : "#8fb79f");
+  px(g, x - 5, y - 30, 10, 8, body); px(g, x - 6, y - 32, 12, 3, shade);
+  disc(g, x, y - 16, 4, dim ? "#2c2a26" : hexA(glow, phase === 3 ? 0.35 : 0.9));
+  const up = phase === 1 ? -8 * k : phase === 2 ? 0 : -2, side = Math.cos(face) >= 0 ? 1 : -1;
+  px(g, x + side * 8, y - 22 + up, 2, 14, "#c8ccd0");
+  // eyes
+  const eye = dim ? 0.1 : phase === 1 ? 1 : phase === 3 ? 0.3 : 0.75;
+  px(g, x - 3, y - 27, 2, 1, hexA(glow, eye)); px(g, x + 1, y - 27, 2, 1, hexA(glow, eye));
+  if (phase === 1) px(g, x - 5, y - 28, 10, 3, hexA(glow, 0.18));
+  // the opening: cracks of light; with the assist mode a green ring
+  if (phase === 3) { line(g, x - 4, y - 21, x - 1, y - 15, hexA("#ffe2a8", .9 * (1 - k * .6))); line(g, x + 3, y - 19, x + 5, y - 13, hexA("#ffe2a8", .9 * (1 - k * .6))); if (ASSIST) ring(g, x, y, 17, hexA(C.open, 0.75 * (1 - k))); }
+  if (dim) { // recharging: a ring filling on the floor; with the assist mode the green "open" ring too
+    g.strokeStyle = hexA(glow, 0.7); g.lineWidth = 2; g.beginPath(); g.arc(x, y, 16, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); g.stroke();
+    if (ASSIST) ring(g, x, y, 19, hexA(C.open, 0.7), 1, [2, 2]); }
+}
+panel("vigiaRow", "o revezamento (ciclo completo)", 260, 170, (g, t) => {
+  floor(g, 260, 170);
+  const A = [70, 105], B = [190, 105];
+  // the frieze between the plinths
+  px(g, A[0], 112, B[0] - A[0], 2, "#3a352d");
+  const turn = 2 * (VIGIA.warn + VIGIA.active + VIGIA.recover + 0.4) , cyc = turn + VIGIA.swapWarn, k = t % (cyc * 2), half = k % cyc, who = k < cyc ? 0 : 1;
+  const act = who === 0 ? A : B, idle = who === 0 ? B : A;
+  let ph = 0, pk = 0, strike = half % (turn / 2);
+  if (half < turn) { const s = turn / 2; const q = half % s; if (q < 0.4) { ph = 0; } else if (q < 0.4 + VIGIA.warn) { ph = 1; pk = (q - 0.4) / VIGIA.warn; } else if (q < 0.4 + VIGIA.warn + VIGIA.active) { ph = 2; pk = (q - 0.4 - VIGIA.warn) / VIGIA.active; } else { ph = 3; pk = (q - 0.4 - VIGIA.warn - VIGIA.active) / VIGIA.recover; } }
+  const face = Math.PI / 2;
+  const swapping = half >= turn, sw = (half - turn) / VIGIA.swapWarn;
+  vigia(g, act[0], act[1], who, true, swapping ? 0 : ph, pk, face, t);
+  vigia(g, idle[0], idle[1], 1 - who, false, 4, swapping ? 1 : Math.min(1, half / turn), face, t);
+  if (swapping) { const x = idle[0] + (act[0] - idle[0]) * (1 - sw); px(g, Math.min(x, idle[0]) , 111, Math.abs(x - idle[0]) + 2, 4, hexA(who === 0 ? C.moon : C.sun, 0.9)); }
+  swordsman(g, 130, 160);
+  g.fillStyle = C.ink; g.font = "9px system-ui"; g.fillText(swapping ? "aviso da troca: a luz corre pelo friso" : ph === 1 ? "aviso: lâmina erguida, olhos acesos" : ph === 2 ? "golpe em arco" : ph === 3 ? "abertura: trincas de luz" : "aceso anda até você", 6, 12);
+}, "O aceso faz <b>dois golpes</b> (aviso 0,9 s · golpe 0,2 s · abertura 1,1 s). Enquanto isso, o anel do apagado enche. Na troca (1,2 s), a luz corre pelo friso do apagado para o aceso, e então eles trocam. Com o Modo de Assistência: em vermelho o arco do golpe (a mesma área do dano), em verde tracejado o apagado (a abertura) e o anel verde da abertura depois do golpe.");
+panel("vigiaRow", "um caiu: o outro fica sempre aceso", 160, 120, (g, t) => {
+  floor(g, 160, 120); vigia(g, 50, 80, 0, false, 5, 0, 0, t);
+  const k = t % 2.8; let ph = 0, pk = 0; if (k < 0.6) ph = 0; else if (k < 1.5) { ph = 1; pk = (k - 0.6) / 0.9; } else if (k < 1.7) { ph = 2; pk = (k - 1.5) / 0.2; } else { ph = 3; pk = (k - 1.7) / 1.1; }
+  vigia(g, 112, 80, 1, true, ph, pk, Math.PI, t); swordsman(g, 70, 110);
+}, "Caído, o vigia vira cacos e continua assim ao voltar. O que sobra só abre a guarda depois do golpe.");
+
+// ------------------------------------------------------------ 7. the prize
+panel("premioRow", "a tira de seda e o pulso do Ki", 200, 140, (g, t) => {
+  floor(g, 200, 140);
+  // a vein glimpsed through the stone (outlined), a hidden chamber's edge marked
+  const k = (t % 4) / 4, R = 20 + k * 90;
+  ring(g, 100, 100, R, hexA(C.jade, 0.7 * (1 - k)), 2);
+  const veins = [[40, 40], [160, 50], [150, 120]];
+  for (const [x, y] of veins) { const d = Math.hypot(x - 100, y - 100); if (d < R) { px(g, x - 6, y - 4, 12, 8, "#6a5a3a"); g.strokeStyle = hexA(C.jade, 0.9); g.strokeRect(x - 7.5, y - 5.5, 15, 11); px(g, x - 3, y - 2, 2, 2, "#e0b050"); px(g, x + 2, y, 2, 2, "#e0b050"); } }
+  swordsman(g, 100, 100);
+  // the silk strip
+  px(g, 12, 112, 30, 10, "#d9cdb0"); for (let i = 0; i < 4; i++) px(g, 15 + i * 6, 115 + (i % 2), 3, 1, "#4a3a2a");
+}, "<b>Fragmento do Sulco</b>: entra no Livro como Pista. Na primeira execução vira a técnica <b>Sentido da Pedra</b>: agachado (<code>[sneak]</code>), <code>[ki]</code> manda um pulso que, por 8 s, contorna os veios e jazidas no raio de 220 px através da pedra, e nas cavernas e masmorras mostra no mapa as salas ainda não vistas dentro do raio. Custo: 20 Ki. A mesma tira traz uma <b>pista do segundo reino</b> (Refinamento de Ki), que vai para o Livro como página própria (“As Catorze Estrelas”, texto abaixo), sem dar poder agora.");
+
+// ------------------------------------------------------------ loop
+let last = performance.now(), T = 0;
+function frame(now) { T += (now - last) / 1000 * SPEED; last = now; for (const p of panels) p(T); requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
