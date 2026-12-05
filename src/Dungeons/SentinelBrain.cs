@@ -140,15 +140,21 @@ public sealed class SentinelBrain
     /// <summary>Its strike was parried: a longer opening.</summary>
     public void Parried() { if (State == SentinelState.Strike) { Enter(SentinelState.Recover); } _extra = S.ParriedExtra; }
 
-    /// <summary>A hit. Struck while still, it wakes at once.</summary>
-    public HitResult TakeHit(float damage)
+    /// <summary>A hit. Struck while still, it wakes at once (T12b: unless <paramref name="wake"/> is false — a dark watcher stays dark).</summary>
+    public HitResult TakeHit(float damage, bool wake = true)
     {
         if (State == SentinelState.Fallen) return HitResult.None;
         Health -= damage;
         if (Health <= 0.001f) { Enter(SentinelState.Fallen); return HitResult.Killed; }
-        if (State is SentinelState.Still) Enter(SentinelState.Wake);
+        if (wake && State is SentinelState.Still) Enter(SentinelState.Wake);
         return HitResult.Damaged;
     }
+
+    /// <summary>T12b: goes dark where it stands (a watcher whose turn ended): still, facing down, its strike count kept.</summary>
+    public void Rest() { if (State != SentinelState.Fallen) { Facing = Vector2.Down; Enter(SentinelState.Still); } }
+
+    /// <summary>T12b: lights up (a watcher whose turn begins): it wakes at once, wherever the swordsman is.</summary>
+    public void Rouse() { if (State != SentinelState.Fallen) { _cool = 0; Enter(SentinelState.Wake); } }
 
     /// <summary>Fallen already (the saved state).</summary>
     public void SetFallen() { Health = 0; Enter(SentinelState.Fallen); }

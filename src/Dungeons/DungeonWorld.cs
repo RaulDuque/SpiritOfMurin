@@ -56,6 +56,19 @@ public partial class DungeonWorld : CaveWorld
     public DungeonGate Gate { get; private set; } = null!;
     /// <summary>The shortcut's door.</summary>
     public ShortcutDoor Door { get; private set; } = null!;
+    /// <summary>T12b: the two watchers and their turns (null in the Masmorra do Eco).</summary>
+    public WatcherPair? Watchers { get; private set; }
+    /// <summary>T12b: the shadow clock's dial and door (null elsewhere).</summary>
+    public ShadowDial? Dial { get; private set; }
+    /// <summary>T12b: the shadow door.</summary>
+    public ShadowDoor? SunDoor { get; private set; }
+    /// <summary>T12b: the Ki groove and its round door.</summary>
+    public GrooveFloor? Groove { get; private set; }
+    /// <summary>T12b: the round door.</summary>
+    public GrooveDoor? RoundDoor { get; private set; }
+    /// <summary>T12b: the game's hour (the shadow clock, the light shaft).</summary>
+    public Func<float> Hour { get; set; } = () => 12;
+    private PointLight2D? _shaft;
 
     /// <inheritdoc />
     public override void Build()
@@ -85,23 +98,30 @@ public partial class DungeonWorld : CaveWorld
             var def = Data.Trap(t.Def);
             var cycle = new TrapCycle(def, t.At, t.Dir, t.Length, t.Offset);
             if (State.Disarmed.Contains(t.Id)) cycle.Disarm();
-            var node = new DungeonTrap { Spot = t, Cycle = cycle, Target = Target, Origin = this, Position = t.At, Rotation = def.Kind == "placa" ? 0 : t.Dir.Angle(), Name = t.Id.Replace('#', '_') };
+            bool flat = def.Kind is "placa" or "vapor" or "desaba"; // T12b: the round and square ones are not turned
+            var node = new DungeonTrap { Spot = t, Cycle = cycle, Target = Target, Origin = this, Position = t.At, Rotation = flat ? 0 : t.Dir.Angle(), Name = t.Id.Replace('#', '_') };
             node.Hit += n => TrapHit?.Invoke(n);
             node.Warned += n => TrapWarned?.Invoke(n);
             node.Spent += n => TrapSpent?.Invoke(n);
-            (def.Kind == "placa" ? floor : Objects).AddChild(node);
+            (def.Kind is "placa" or "desaba" or "correnteza" or "vapor" ? floor : Objects).AddChild(node);
             TrapNodes.Add(node);
         }
-        // the sentinel, the gate behind her, the chest, the shortcut's door, the glint
-        bool fallen = State.Dead.Contains("sentinela");
-        Guardian = new Sentinel { Def = Data.Sentinel, Target = Target, Position = plan.SentinelAt, HomeAt = GlobalPosition + plan.SentinelAt, CreatureId = $"{PlaceId}/sentinela", Fallen = fallen, Name = "Sentinela" };
-        Objects.AddChild(Guardian);
+        // the guardians, the gate behind them, the chest, the shortcut's door, the glint (T12b: each dungeon its own ids)
+        var ids = Data.Ids;
+        bool fallen;
+        if (plan.Kind == "sulco") fallen = BuildSulco(floor);
+        else
+        {
+            fallen = State.Dead.Contains("sentinela");
+            Guardian = new Sentinel { Def = Data.Sentinel, Target = Target, Position = plan.SentinelAt, HomeAt = GlobalPosition + plan.SentinelAt, CreatureId = $"{PlaceId}/sentinela", Fallen = fallen, Name = "Sentinela" };
+            Objects.AddChild(Guardian);
+        }
         Gate = new DungeonGate { Size = plan.Gate.Size, Position = plan.Gate.GetCenter(), Open = fallen, Name = "Portao" };
         Objects.AddChild(Gate);
-        Objects.AddChild(new DungeonChest { Position = plan.ChestAt, Opened = State.Opened.Contains("bau"), Name = "Bau" });
-        Door = new ShortcutDoor { Size = plan.Door.Size, Position = plan.Door.GetCenter(), Inside = plan.DoorInside, Open = State.Opened.Contains("atalho"), Name = "Atalho" };
+        Objects.AddChild(new DungeonChest { Position = plan.ChestAt, Opened = State.Opened.Contains(ids.Chest), Name = "Bau" });
+        Door = new ShortcutDoor { Size = plan.Door.Size, Position = plan.Door.GetCenter(), Inside = plan.DoorInside, Open = State.Opened.Contains(ids.Shortcut), Name = "Atalho" };
         Objects.AddChild(Door);
-        if (!State.Collected.Contains("desvio")) Objects.AddChild(new DungeonCache { Position = plan.CacheAt, Name = "Brilho" });
+        if (!State.Collected.Contains(ids.Cache)) Objects.AddChild(new DungeonCache { Position = plan.CacheAt, Name = "Brilho" });
         // the braziers
         if (Data.Light.Braziers)
             foreach (var b in plan.Braziers)
@@ -118,6 +138,56 @@ public partial class DungeonWorld : CaveWorld
 
     /// <summary>The swordsman's feet in the dungeon's own coordinates.</summary>
     public Vector2 Local(Vector2 world) => world - GlobalPosition;
+
+    // T12b: the Masmorra do Sulco's own pieces: the landing and the flags, the two watchers and their frieze, the shadow clock
+    // and its door, the groove and its round door, the light shaft. Returns true when both watchers fell (the gate is down).
+    private bool BuildSulco(Node2D floor)
+    {
+        var plan = Plan; var ids = Data.Ids; var g = Data.Gates;
+        floor.AddChild(new SulcoDecor { Plan = plan, FlagHalf = Data.Trap("desaba").Reach, ZIndex = -1, Name = "Decor" });
+        // the watchers
+        var defs = new[] { Data.Watchers.Sol, Data.Watchers.Lua };
+        var keys = new[] { "vigia_sol", "vigia_lua" };
+        var pair = new Watcher[2];
+        for (int i = 0; i < 2; i++)
+        {
+            pair[i] = new Watcher
+            {
+                Def = defs[i], Index = i, Key = keys[i], Target = Target, Position = plan.WatcherAt[i], HomeAt = GlobalPosition + plan.WatcherAt[i],
+                CreatureId = $"{PlaceId}/{keys[i]}", Fallen = State.Dead.Contains(keys[i]), Name = i == 0 ? "VigiaSol" : "VigiaLua",
+            };
+        }
+        Watchers = new WatcherPair { Pair = pair, Def = Data.Watchers, A = plan.WatcherAt[0], B = plan.WatcherAt[1], Name = "Friso" };
+        floor.AddChild(Watchers);
+        foreach (var w in pair) Objects.AddChild(w);
+        // the shadow clock
+        bool sunOpen = State.Opened.Contains(ids.Sombra);
+        Dial = new ShadowDial { Def = g.Sombra, Hour = Hour, Done = sunOpen, Position = plan.DialAt, ZIndex = -1, Name = "Disco" };
+        Objects.AddChild(Dial);
+        Objects.AddChild(new ShadowPillar { Position = plan.DialAt, Name = "Pilar" });
+        SunDoor = new ShadowDoor { Size = plan.ShadowGate.Size, Position = plan.ShadowGate.GetCenter(), Mark = g.Sombra.DoorMark, Open = sunOpen, Name = "PortaSombra" };
+        Objects.AddChild(SunDoor);
+        _shaft = Plains.SoftLight.Make(Data.Light.ShaftRadius, new Color("#fff1c8"));
+        _shaft.Position = plan.DialAt + new Vector2(0, -10);
+        AddChild(_shaft);
+        // the groove
+        bool grooveOpen = State.Opened.Contains(ids.Sulco);
+        Groove = new GrooveFloor { Length = plan.GrooveMouth.Y - plan.GrooveEnd.Y, Done = grooveOpen, Position = plan.GrooveMouth, ZIndex = -1, Name = "Sulco" };
+        Objects.AddChild(Groove);
+        RoundDoor = new GrooveDoor { Size = plan.GrooveGate.Size, Position = plan.GrooveGate.GetCenter(), Open = grooveOpen, Name = "PortaRedonda" };
+        Objects.AddChild(RoundDoor);
+        return pair[0].Fallen && pair[1].Fallen || State.Opened.Contains(ids.Gate);
+    }
+
+    /// <inheritdoc />
+    public override void _Process(double delta)
+    {
+        base._Process(delta);
+        if (_shaft == null || Dial == null) return;
+        var s = Dial.Shadow();
+        _shaft.Energy = Mathf.Lerp(Data.Light.ShaftNight, Data.Light.ShaftDay, s.Day);
+        _shaft.Color = s.Day > 0.05f ? new Color("#fff1c8") : new Color("#8fc6ff");
+    }
 }
 
 /// <summary>T12: the dungeon's floor and walls (each room its own floor; the sentinel's ring), drawn once.</summary>
@@ -210,6 +280,8 @@ public partial class DungeonTrap : Node2D, IPlaceUse
         if (Cycle.Advance(dt, stepped)) Warned?.Invoke(this);
         if (before != TrapPhase.Spent && Cycle.Phase == TrapPhase.Spent && Spot != null && Cycle.Def.Mode == "uma_vez") Spent?.Invoke(this);
         if (Cycle.TryHit(me, BodyRadius, airborne)) Hit?.Invoke(this);
+        // T12b: the surge pushes whoever stands in the channel while it runs
+        if (Cycle.Def.Push > 0 && Cycle.Phase == TrapPhase.Active && Cycle.Contains(me, BodyRadius)) Target.MoveAndCollide(Cycle.Dir * Cycle.Def.Push * dt);
         this.RedrawIfOnScreen();
     }
 
@@ -226,10 +298,16 @@ public partial class DungeonTrap : Node2D, IPlaceUse
         var d = Cycle.Def;
         var p = Pose();
         // the assist mode: the struck area with the same geometry and times as the damage
-        if (Assist.Areas && Cycle.Phase is TrapPhase.Warn or TrapPhase.Active)
+        if (Assist.Areas && (Cycle.Phase is TrapPhase.Warn or TrapPhase.Active || Cycle.Hurts))
         {
-            var col = new Color(Assist.ThreatC, Cycle.Phase == TrapPhase.Active ? 0.45f : 0.12f + 0.25f * Cycle.WarnProgress);
-            if (d.Kind == "placa")
+            var col = new Color(Assist.ThreatC, Cycle.Hurts ? 0.45f : 0.12f + 0.25f * Cycle.WarnProgress);
+            if (d.Kind == "desaba") // T12b: the flag's square (the same the fall uses)
+            {
+                var sq = new Rect2(-d.Reach, -d.Reach, d.Reach * 2, d.Reach * 2);
+                DrawRect(sq, col);
+                DrawRect(sq, new Color(Assist.ThreatC, 0.85f), false, 1);
+            }
+            else if (Cycle.Round)
             {
                 DrawCircle(Vector2.Zero, d.Reach, col);
                 DrawArc(Vector2.Zero, d.Reach, 0, Mathf.Tau, 28, new Color(Assist.ThreatC, 0.85f), 1);
@@ -245,12 +323,19 @@ public partial class DungeonTrap : Node2D, IPlaceUse
         {
             case "placa": ArmadilhaArt.Placa(this, p, d.Trigger, d.Reach); break;
             case "lamina": ArmadilhaArt.Lamina(this, p, Cycle.Length, d.Width); break;
+            case "vapor": VaporArt.Draw(this, p, d.Reach, Spot?.Id.GetHashCode() ?? 0); break; // T12b
+            case "desaba": DesabaArt.Draw(this, Cycle.Phase switch { TrapPhase.Warn => 1, TrapPhase.Active => 2, TrapPhase.Pause => 3, _ => 0 },
+                Cycle.Phase == TrapPhase.Pause ? Cycle.PhaseTime / Mathf.Max(0.01f, d.Pause) : Cycle.Phase == TrapPhase.Warn ? Cycle.WarnProgress : Cycle.ActiveProgress, d.Reach, _t); break;
+            case "correnteza": CorrentezaArt.Draw(this, p, Cycle.Length, d.Width); break;
             default: ArmadilhaArt.Dardo(this, p, Cycle.Length, d.Width); break;
         }
     }
 
     /// <inheritdoc />
-    public string UseName => Cycle.Def.Kind == "placa" ? "placa de pressão" : Cycle.Def.Kind == "lamina" ? "trilho da lâmina" : "abertura dos dardos";
+    public string UseName => Cycle.Def.Kind switch
+    {
+        "placa" => "placa de pressão", "lamina" => "trilho da lâmina", "vapor" => "fresta de vapor", "desaba" => "laje rachada", "correnteza" => "canal", _ => "abertura dos dardos",
+    };
     /// <inheritdoc />
     public string UseHint(Vector2 at) => Usable ? Bindings.F("[use] · desarmar (na pausa)") : "";
     /// <inheritdoc />

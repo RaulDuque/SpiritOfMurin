@@ -1,0 +1,151 @@
+{
+  "_doc": {
+    "about": "T12b — a Masmorra do Sulco: a segunda masmorra de tesouro. Mesmo esquema de masmorra.json (lido por src/Dungeons/DungeonSettings.cs), com os blocos novos: plan, ids, gates, watchers, fragment_page, stars_page, landing. Cada masmorra lê o arquivo com o próprio id (assets/data/masmorra/<id>.json); sem arquivo próprio, usa masmorra.json. Distâncias em px (um ladrilho tem 32 px), tempos em segundos. Regras: design/gdd/masmorras.md §T12b. A solução dos portões NÃO está aqui nem nos textos: só em user-docs/relatorios/2026-12-05-t12b-SOLUCAO.md.",
+    "plan": "qual gerador de planta: eco (as 6–7 salas da T12) ou sulco (as 11 salas em três alas da T12b)",
+    "rooms.<id>": "o tamanho padrão [largura, altura] e o deslocamento do centro [x, y] em relação à antessala (x é espelhado pela semente). Ids: antessala, desabamento, fosso, poco, canal, cisterna, vapores, sulco, vestibulo, vigias, tesouro",
+    "jitter / size_jitter / corridor_half": "como em masmorra.json",
+    "climb_half": "meia largura da subida estreita do fosso de volta ao corredor (px)",
+    "landing": "o patamar de mosaico da antessala onde a escada desce: [meia largura, altura] em px; nenhuma fresta alcança",
+    "vapor_rows_step / vapor_cols_step": "espaço entre as frestas de vapor (px): na antessala, 3 colunas; na galeria do vapor, quantas couberem",
+    "vapor_wave": "atraso (s) entre uma coluna de frestas e a seguinte, na direção da passagem: a onda que dá para seguir. [antessala, galeria]",
+    "flag_size": "o lado de cada laje do corredor que desaba (px)",
+    "traps.<id>": "como em masmorra.json, mais: kind vapor (círculo de raio reach, ciclo), desaba (laje quadrada de meio lado reach; trigger = meio lado que o pé aciona; o buraco fica aberto durante a pausa), correnteza (faixa de largura width ao longo do canal). effect: dano (padrão), queda (cai no fosso, sem dano) ou empurra (empurra a push px/s no sentido da água enquanto ativa, e dá damage uma vez por onda). slow: fração do passo dentro do canal fora da onda (água rasa)",
+    "watchers": "os dois vigias da câmara dos vigias. sol / lua: os números de cada um (mesmos campos de sentinel em masmorra.json; glow = a cor do brilho). strikes_per_turn: golpes do vigia aceso antes da troca; swap_warn: o aviso da troca (a luz corre pelo friso), s; plinth_offset: a distância (px) de cada pedestal ao centro da câmara",
+    "gates.laje": "portão 1, a laje direcional na caverna gerada. ki_cost: Ki por tentativa; side_margin: px além do centro que contam como um lado; offset: a distância (px) da laje até a boca da passagem funda, para dentro da câmara; inscription: o enigma (aparece ao ler a laje e vai ao caderno); answers: o texto de cada resposta da pedra (front, standing, open)",
+    "gates.sombra": "portão 2, a porta do relógio de sombra no poço de luz. marks: as horas em que a sombra cai em cada uma das cinco marcas (onda, folha, ave, chama, peixe); door_mark: qual das cinco está gravada na porta (0–4); window: meia janela (h) em torno da hora da marca; tip_radius: px em torno da ponta da sombra; dial_radius / mark_radius: o disco de luz e o arco das marcas; shadow_min / shadow_max: o comprimento da sombra ao meio-dia e no nascer/pôr; day_start / day_end: horas em que o poço tem sol; inscription; answers (night, none, wrong, near, open)",
+    "gates.sulco": "portão 3, o sulco de Ki. length: o comprimento do sulco da boca até a porta redonda (px); mouth_radius: o quanto o pé do disparo pode sair do anel da boca; aim_degrees: o desvio máximo da direção do sulco; touch: px que acendem com a mão ([ki] na porta redonda); inscription; answers (short, outside, touch, open)",
+    "fragment_page": "a página do Livro que o baú dá: name e where (o texto da tira de seda). Vira técnica na primeira execução",
+    "stars_page": "a pista do segundo reino no Livro: name, full (o verso inteiro, a partir do Refinamento de Ki), partial (antes da ruptura), notice (o aviso curto quando a página se completa)",
+    "ids": "os ids desta masmorra no PlaceState: chest (o baú), shortcut (a porta do atalho), cache (o achado do fosso), gate (o portão de pedra dos vigias), laje / sombra / sulco (os três portões)"
+  },
+  "plan": "sulco",
+  "jitter": 12,
+  "size_jitter": 0.08,
+  "corridor_half": 22,
+  "climb_half": 12,
+  "rooms": {
+    "antessala": { "size": [300, 200], "at": [0, 0] },
+    "desabamento": { "size": [320, 140], "at": [-400, 0] },
+    "fosso": { "size": [220, 150], "at": [-250, 290] },
+    "poco": { "size": [260, 260], "at": [-400, -330] },
+    "canal": { "size": [320, 220], "at": [-400, -690] },
+    "cisterna": { "size": [200, 180], "at": [-790, -690] },
+    "vapores": { "size": [280, 200], "at": [0, -700] },
+    "sulco": { "size": [240, 280], "at": [400, -690] },
+    "vestibulo": { "size": [180, 140], "at": [400, -1010] },
+    "vigias": { "size": [320, 280], "at": [400, -1320] },
+    "tesouro": { "size": [220, 170], "at": [800, -1320] }
+  },
+  "landing": [90, 34],
+  "vapor_rows_step": 30,
+  "vapor_cols_step": 35,
+  "vapor_wave": [0.55, 0.45],
+  "flag_size": 32,
+  "traps": {
+    "vapor": { "kind": "vapor", "mode": "ciclo", "disarmable": false, "effect": "dano", "warn": 1.1, "active": 0.7, "pause": 1.6, "reach": 20, "width": 0, "trigger": 0, "damage": 2 },
+    "desaba": { "kind": "desaba", "mode": "pisar", "disarmable": false, "effect": "queda", "warn": 0.6, "active": 0.3, "pause": 2.4, "reach": 15, "width": 0, "trigger": 12, "damage": 0 },
+    "correnteza": { "kind": "correnteza", "mode": "ciclo", "disarmable": false, "effect": "empurra", "warn": 1.2, "active": 1.4, "pause": 2.6, "reach": 0, "width": 44, "trigger": 0, "damage": 1, "push": 130, "slow": 0.7 }
+  },
+  "watchers": {
+    "strikes_per_turn": 2,
+    "swap_warn": 1.2,
+    "plinth_offset": 72,
+    "sol": { "name": "Vigia do Sol", "temper": "Guardião", "glow": "#ffcf6a", "level": 7, "health": 12, "damage": 3, "body_radius": 11, "perceive": 170, "wake": 0.5, "speed": 34, "reach": 52, "arc_degrees": 120, "warn": 0.9, "track_fraction": 0.6, "active": 0.2, "recover": 1.1, "parried_extra": 0.6, "cooldown": 0.4, "leash": 130, "drops": { "minerio_cobre": 2 }, "xp": 45 },
+    "lua": { "name": "Vigia da Lua", "temper": "Guardião", "glow": "#8fc6ff", "level": 7, "health": 12, "damage": 3, "body_radius": 11, "perceive": 170, "wake": 0.5, "speed": 34, "reach": 52, "arc_degrees": 120, "warn": 0.9, "track_fraction": 0.6, "active": 0.2, "recover": 1.1, "parried_extra": 0.6, "cooldown": 0.4, "leash": 130, "drops": { "minerio_prata": 1 }, "xp": 45 }
+  },
+  "gates": {
+    "laje": {
+      "ki_cost": 10,
+      "side_margin": 6,
+      "offset": 46,
+      "inscription": "Na laje, gravado dos dois lados com a mesma mão: “Três linhas descem para quem chega, e quem chega não é ouvido. O círculo espera do outro lado, e só escuta quem fala baixo.”",
+      "answers": {
+        "front": "A face das três linhas acende. A luz escorre pela borda até o outro lado da laje e morre lá, em faíscas.",
+        "standing": "O círculo acende, mas a luz sobe pela borda, passa por cima da laje e se perde no ar.",
+        "open": "O círculo acende inteiro e a luz desce pela laje até o chão. A pedra estala e afunda: degraus descem para o escuro."
+      }
+    },
+    "sombra": {
+      "marks": [7, 9.5, 12, 14.5, 17],
+      "door_mark": 2,
+      "window": 0.75,
+      "tip_radius": 12,
+      "dial_radius": 84,
+      "mark_radius": 52,
+      "shadow_min": 30,
+      "shadow_max": 64,
+      "day_start": 6,
+      "day_end": 18,
+      "inscription": "Na porta lisa, sob a ave gravada: “A ave desce quando a sombra a alcança. Chame-a de onde a sombra acaba.”",
+      "answers": {
+        "night": "Sem sol no poço, o disco não tem sombra. A porta fica muda.",
+        "none": "A sombra do pilar está entre as marcas e não toca nenhuma. A porta fica muda.",
+        "wrong": "A marca que a sombra cobre acende fraca, a ave da porta pisca, e as duas se apagam. Elas não concordam.",
+        "near": "A porta estremece e a ponta da sombra brilha um instante. Falta pouco.",
+        "open": "A ave da porta acende junto com a marca. A porta lisa sobe para dentro da parede."
+      }
+    },
+    "sulco": {
+      "length": 172,
+      "mouth_radius": 14,
+      "aim_degrees": 15,
+      "touch": 16,
+      "inscription": "Em volta da porta redonda: “O que entra pela boca e chega ao fim de uma vez abre. O que para no caminho, a pedra apaga.”",
+      "answers": {
+        "short": "A luz sobe pelo sulco até onde o Ki chegou, fica um instante e apaga. O resto do sulco continua escuro.",
+        "outside": "O Ki passa por cima do sulco. A luz só tremula fraca, e a boca não acende.",
+        "touch": "A mão no sulco acende um palmo de luz, que apaga em seguida.",
+        "open": "A luz corre o sulco inteiro e acende o anel da porta redonda. A porta afunda na parede."
+      }
+    }
+  },
+  "treasure": {
+    "coins": 90,
+    "items": { "pepita_ouro": 3, "minerio_prata": 2, "quartzo": 2, "pedra_espiritual": 1 },
+    "fragment": "sentido_pedra"
+  },
+  "detour_cache": {
+    "coins": 10,
+    "items": { "cristal_opaco": 1 }
+  },
+  "fragment_page": {
+    "name": "Fragmento do Sulco",
+    "where": "Uma tira de seda achada no baú da Masmorra do Sulco. Um homem agachado, a palma no chão, e anéis que se abrem em volta dele, atravessando a pedra. Embaixo: “Abaixado, mão na pedra, o Ki desce e volta contando o que há dentro dela.” No verso, outra letra, miúda."
+  },
+  "stars_page": {
+    "name": "As Catorze Estrelas",
+    "full": "Refinar o Ki não é ainda conhecê-lo. Ao longo dos meridianos dormem catorze estrelas; cada uma só acende quando o Ki corre o seu caminho de uma vez, da boca ao fim, como a luz neste sulco. Golpe repetido não as acorda; elas acordam no que o golpe sozinho não atravessa. Quem conta as acesas sabe quanto falta. O que se abre depois da última, a seda não diz: a tira está rasgada aí.",
+    "partial": "No verso, caracteres miúdos que escorregam diante dos olhos. Dá para ler só o começo: ‘Refinar o Ki não é ainda…’. O resto ainda não se deixa ler.",
+    "notice": "O verso da tira de seda agora se deixa ler inteiro. Veja “As Catorze Estrelas” no Livro."
+  },
+  "ids": {
+    "chest": "bau_sulco",
+    "shortcut": "atalho_sulco",
+    "cache": "achado_fosso",
+    "gate": "portao_vigias",
+    "laje": "portao_laje",
+    "sombra": "portao_sombra",
+    "sulco": "portao_sulco"
+  },
+  "light": {
+    "braziers": true,
+    "brazier_radius": 150,
+    "brazier_energy": 0.55,
+    "shaft_radius": 170,
+    "shaft_day": 0.85,
+    "shaft_night": 0.18
+  },
+  "room_words": {
+    "antessala": "A escada desce num patamar de mosaico. Ao lado, uma faixa de frestas no chão chia baixinho. Daqui, longe delas, dá para ver o que fazem.",
+    "desabamento": "Um corredor de lajes grandes. Algumas têm trincas escuras; as outras estão inteiras.",
+    "fosso": "Um fosso fundo e seco, sob o corredor. Uma subida estreita leva de volta para cima.",
+    "poco": "O teto se abre num poço: a luz de fora cai num disco no chão, em volta de um pilar. Cinco marcas no arco do disco, e uma porta lisa com uma ave gravada.",
+    "canal": "Um canal raso atravessa a sala. No alto, a água espuma de tempos em tempos; embaixo, uma grade.",
+    "cisterna": "Uma cisterna velha, seca no fundo. Um veio grande na parede.",
+    "vapores": "Uma galeria comprida. Fileiras de frestas no chão soltam fios de vapor, uma depois da outra.",
+    "sulco": "Um sulco reto corre no chão, de um anel gravado até uma porta redonda na parede.",
+    "vestibulo": "Um vestíbulo silencioso. Adiante, dois brilhos fracos: um âmbar, um azul.",
+    "vigias": "Uma câmara com dois pedestais, ligados por um friso no chão. Em cada um, um vigia de bronze. Só um tem os olhos acesos.",
+    "tesouro": "A sala do tesouro. Um baú sobre um degrau, e uma porta de pedra com a tranca deste lado."
+  }
+}

@@ -60,8 +60,8 @@ public sealed class TrapCycle
     public float WarnProgress => Phase == TrapPhase.Warn ? Mathf.Clamp(PhaseTime / Mathf.Max(0.01f, Def.Warn), 0, 1) : Phase == TrapPhase.Active ? 1 : 0;
     /// <summary>Progress through the active part (0 → 1).</summary>
     public float ActiveProgress => Phase == TrapPhase.Active ? Mathf.Clamp(PhaseTime / Mathf.Max(0.01f, Def.Active), 0, 1) : 0;
-    /// <summary>True while it hurts.</summary>
-    public bool Hurts => Phase == TrapPhase.Active;
+    /// <summary>True while it hurts (T12b: a flag that gave way stays a hole through its pause).</summary>
+    public bool Hurts => Phase == TrapPhase.Active || Def.Kind == "desaba" && Phase == TrapPhase.Pause;
     /// <summary>True while it may be disarmed ([use] during the pause, or while armed and quiet).</summary>
     public bool CanDisarm => Def.Disarmable && Phase is TrapPhase.Pause or TrapPhase.Armed;
 
@@ -115,12 +115,24 @@ public sealed class TrapCycle
     public void Disarm() => Enter(TrapPhase.Spent);
 
     /// <summary>True when a local point is on the plate (the foot that fires it).</summary>
-    public bool OnPlate(Vector2 p) => Def.Kind == "placa" && p.DistanceTo(At) <= Def.Trigger;
+    public bool OnPlate(Vector2 p) => Def.Kind switch
+    {
+        "placa" => p.DistanceTo(At) <= Def.Trigger,
+        "desaba" => Mathf.Abs(p.X - At.X) <= Def.Trigger && Mathf.Abs(p.Y - At.Y) <= Def.Trigger, // T12b: the foot on the cracked flag
+        _ => false,
+    };
+
+    /// <summary>T12b: true for the kinds whose area is round (a plate, a steam vent).</summary>
+    public bool Round => Def.Kind is "placa" or "vapor";
+
+    /// <summary>T12b: true for the kinds a light leap passes over (a plate, a flag that gives way).</summary>
+    public bool Underfoot => Def.Kind is "placa" or "desaba";
 
     /// <summary>True when a local point is inside the struck area (the plate's circle, or the strip).</summary>
     public bool Contains(Vector2 p, float bodyRadius = 0)
     {
-        if (Def.Kind == "placa") return p.DistanceTo(At) <= Def.Reach + bodyRadius;
+        if (Round) return p.DistanceTo(At) <= Def.Reach + bodyRadius;
+        if (Def.Kind == "desaba") return Mathf.Abs(p.X - At.X) <= Def.Reach && Mathf.Abs(p.Y - At.Y) <= Def.Reach; // the feet over the hole (the body's middle, no margin)
         var v = p - At;
         float along = v.Dot(Dir), across = Mathf.Abs(v.X * Dir.Y - v.Y * Dir.X);
         return along >= -bodyRadius && along <= Length + bodyRadius && across <= Def.Width / 2 + bodyRadius;
@@ -139,8 +151,8 @@ public sealed class TrapCycle
     /// </summary>
     public bool TryHit(Vector2 p, float bodyRadius, bool airborne)
     {
-        if (!Hurts || _hitFiring == Firings || Def.Damage <= 0) return false;
-        if (airborne && Def.Kind == "placa") return false;
+        if (!Hurts || _hitFiring == Firings || Def.Damage <= 0 && Def.Effect == "dano") return false;
+        if (airborne && Underfoot) return false;
         if (!Contains(p, bodyRadius)) return false;
         _hitFiring = Firings;
         return true;

@@ -36,6 +36,111 @@ public sealed class TrapDef
     public float Trigger { get; set; } = 12;
     /// <summary>Damage of one firing (one contact per firing).</summary>
     public float Damage { get; set; } = 2;
+    /// <summary>T12b: what a firing does: "dano" (damage, the default), "queda" (drops the swordsman into the pit, no damage) or "empurra" (pushes him along the strip while active, and the damage once).</summary>
+    public string Effect { get; set; } = "dano";
+    /// <summary>T12b: the push along the strip while active (px/s; "empurra").</summary>
+    public float Push { get; set; }
+    /// <summary>T12b: the walk's fraction inside the strip while it does not push (shallow water); 0 = no change.</summary>
+    public float Slow { get; set; }
+}
+
+/// <summary>T12b: the ids a dungeon's memory uses (<c>PlaceState</c>), so each dungeon keeps its own names.</summary>
+public sealed class DungeonIds
+{
+#pragma warning disable CS1591 // each key is explained in the JSON's _doc
+    public string Chest { get; set; } = "bau";
+    public string Shortcut { get; set; } = "atalho";
+    public string Cache { get; set; } = "desvio";
+    public string Gate { get; set; } = "";
+    public string Laje { get; set; } = "";
+    public string Sombra { get; set; } = "";
+    public string Sulco { get; set; } = "";
+#pragma warning restore CS1591
+}
+
+/// <summary>T12b: gate 1, the directional slab in a generated cave (the answers are what the stone shows, never the solution).</summary>
+public sealed class SlabGateDef
+{
+#pragma warning disable CS1591 // each key is explained in masmorra_do_sulco.json → _doc → gates.laje
+    public float KiCost { get; set; } = 10;
+    public float SideMargin { get; set; } = 6;
+    public float Offset { get; set; } = 46;
+    public string Inscription { get; set; } = "";
+    public Dictionary<string, string> Answers { get; set; } = new();
+#pragma warning restore CS1591
+    /// <summary>An answer's text ("" when missing).</summary>
+    public string Answer(string k) => Answers.TryGetValue(k, out var t) ? t : "";
+}
+
+/// <summary>T12b: gate 2, the shadow-clock door in the light shaft.</summary>
+public sealed class ShadowGateDef
+{
+#pragma warning disable CS1591 // each key is explained in masmorra_do_sulco.json → _doc → gates.sombra
+    public float[] Marks { get; set; } = { 7, 9.5f, 12, 14.5f, 17 };
+    public int DoorMark { get; set; } = 2;
+    public float Window { get; set; } = 0.75f;
+    public float TipRadius { get; set; } = 12;
+    public float DialRadius { get; set; } = 84;
+    public float MarkRadius { get; set; } = 52;
+    public float ShadowMin { get; set; } = 30;
+    public float ShadowMax { get; set; } = 64;
+    public float DayStart { get; set; } = 6;
+    public float DayEnd { get; set; } = 18;
+    public string Inscription { get; set; } = "";
+    public Dictionary<string, string> Answers { get; set; } = new();
+#pragma warning restore CS1591
+    /// <summary>An answer's text ("" when missing).</summary>
+    public string Answer(string k) => Answers.TryGetValue(k, out var t) ? t : "";
+}
+
+/// <summary>T12b: gate 3, the Ki groove.</summary>
+public sealed class GrooveGateDef
+{
+#pragma warning disable CS1591 // each key is explained in masmorra_do_sulco.json → _doc → gates.sulco
+    public float Length { get; set; } = 172;
+    public float MouthRadius { get; set; } = 14;
+    public float AimDegrees { get; set; } = 15;
+    public float Touch { get; set; } = 16;
+    public string Inscription { get; set; } = "";
+    public Dictionary<string, string> Answers { get; set; } = new();
+#pragma warning restore CS1591
+    /// <summary>An answer's text ("" when missing).</summary>
+    public string Answer(string k) => Answers.TryGetValue(k, out var t) ? t : "";
+}
+
+/// <summary>T12b: the three gates of the Masmorra do Sulco.</summary>
+public sealed class DungeonGatesDef
+{
+    /// <summary>Gate 1 (in the cave).</summary>
+    public SlabGateDef Laje { get; set; } = new();
+    /// <summary>Gate 2 (the light shaft).</summary>
+    public ShadowGateDef Sombra { get; set; } = new();
+    /// <summary>Gate 3 (the groove room).</summary>
+    public GrooveGateDef Sulco { get; set; } = new();
+}
+
+/// <summary>T12b: the two watchers that take turns.</summary>
+public sealed class WatchersDef
+{
+#pragma warning disable CS1591 // each key is explained in masmorra_do_sulco.json → _doc → watchers
+    public int StrikesPerTurn { get; set; } = 2;
+    public float SwapWarn { get; set; } = 1.2f;
+    public float PlinthOffset { get; set; } = 72;
+    public SentinelDef Sol { get; set; } = new() { Name = "Vigia do Sol" };
+    public SentinelDef Lua { get; set; } = new() { Name = "Vigia da Lua" };
+#pragma warning restore CS1591
+}
+
+/// <summary>T12b: a page of the Livro given by a dungeon (the fragment's page, or the second realm's clue).</summary>
+public sealed class DungeonPageDef
+{
+#pragma warning disable CS1591 // each key is explained in the JSON's _doc
+    public string Name { get; set; } = "";
+    public string Where { get; set; } = "";
+    public string Full { get; set; } = "";
+    public string Partial { get; set; } = "";
+    public string Notice { get; set; } = "";
+#pragma warning restore CS1591
 }
 
 /// <summary>T12: the dungeon's sentinel (the Estátua da Mestra).</summary>
@@ -60,6 +165,7 @@ public sealed class SentinelDef
     public float ParriedExtra { get; set; } = 0.9f;
     public float Cooldown { get; set; } = 0.9f;
     public float Leash { get; set; } = 120;
+    public string Glow { get; set; } = "#ffcf6a";
     public Dictionary<string, int> Drops { get; set; } = new();
     public int Xp { get; set; } = 60;
 #pragma warning restore CS1591
@@ -98,6 +204,12 @@ public sealed class DungeonLightDef
     public float BrazierRadius { get; set; } = 150;
     /// <summary>A brazier's light energy.</summary>
     public float BrazierEnergy { get; set; } = 0.55f;
+    /// <summary>T12b: the light shaft's radius, px.</summary>
+    public float ShaftRadius { get; set; } = 170;
+    /// <summary>T12b: the shaft's energy at noon.</summary>
+    public float ShaftDay { get; set; } = 0.85f;
+    /// <summary>T12b: the shaft's energy by night.</summary>
+    public float ShaftNight { get; set; } = 0.18f;
 }
 
 /// <summary>
@@ -127,6 +239,19 @@ public sealed class DungeonSettings
     public SealDef Seal { get; set; } = new();
     public DungeonLightDef Light { get; set; } = new();
     public Dictionary<string, string> RoomWords { get; set; } = new();
+    // T12b
+    public string Plan { get; set; } = "eco";
+    public float ClimbHalf { get; set; } = 12;
+    public float[] Landing { get; set; } = { 90, 34 };
+    public float VaporRowsStep { get; set; } = 30;
+    public float VaporColsStep { get; set; } = 35;
+    public float[] VaporWave { get; set; } = { 0.55f, 0.45f };
+    public float FlagSize { get; set; } = 32;
+    public WatchersDef Watchers { get; set; } = new();
+    public DungeonGatesDef Gates { get; set; } = new();
+    public DungeonPageDef FragmentPage { get; set; } = new();
+    public DungeonPageDef StarsPage { get; set; } = new();
+    public DungeonIds Ids { get; set; } = new();
 #pragma warning restore CS1591
 
     /// <summary>A room's size and place (a default when the file lacks it).</summary>
@@ -140,6 +265,13 @@ public sealed class DungeonSettings
 
     /// <summary>Loads the settings (defaults when the file is missing).</summary>
     public static DungeonSettings Load(string path = DefaultPath) => Godot.FileAccess.FileExists(path) ? Parse(Godot.FileAccess.GetFileAsString(path)) : new DungeonSettings();
+
+    /// <summary>T12b: the data file of a dungeon: <c>assets/data/masmorra/&lt;id&gt;.json</c> when it exists, else <c>masmorra.json</c>.</summary>
+    public static string PathFor(string placeId)
+    {
+        string own = $"res://assets/data/masmorra/{placeId}.json";
+        return Godot.FileAccess.FileExists(own) ? own : DefaultPath;
+    }
 
     private static DungeonSettings? _current;
     /// <summary>The loaded settings (read once).</summary>

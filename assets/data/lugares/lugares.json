@@ -11,7 +11,8 @@
     "places[].exit_distance": "a que distância (px) do centro da boca ele aparece ao sair",
     "places[].leads_to": "outro lugar a que este leva (a passagem da caverna para a dungeon), ou vazio",
     "masmorra_do_eco": "T12: a primeira masmorra de tesouro. Não tem boca na superfície (anchor \"dentro\"): desce-se pela laje aberta da passagem funda da Gruta do Eco e sobe-se de volta para ela. A planta, as armadilhas, a sentinela e o tesouro estão em assets/data/masmorra/masmorra.json",
-    "places[].size / seal": "T11: tamanho (pequena, media, grande) e o selo da passagem funda (ki, desmoronamento, grade). As outras cavernas não ficam aqui: a semente as gera (src/Plains/PlainsGenerator.Caves.cs), com id caverna@tx,ty"
+    "places[].size / seal": "T11: tamanho (pequena, media, grande) e o selo da passagem funda (ki, desmoronamento, grade). As outras cavernas não ficam aqui: a semente as gera (src/Plains/PlainsGenerator.Caves.cs), com id caverna@tx,ty",
+    "masmorra_do_sulco": "T12b: a segunda masmorra de tesouro (11 salas, três alas, três portões em sequência). Sem boca na superfície (anchor \"dentro\"): desce-se pela laje direcional que a semente põe no lugar da grade de UMA caverna gerada (a média ou grande com grade mais perto da clareira; src/Plains/PlainsGenerator.Caves.cs → SulcoCave) e sobe-se de volta para ela. Planta, portões, armadilhas, vigias e tesouro em assets/data/masmorra/masmorra_do_sulco.json"
   },
   "places": [
     {
@@ -50,6 +51,25 @@
       "exit_distance": 40,
       "leads_to": "",
       "size": "pequena",
+      "seal": ""
+    },
+    {
+      "id": "masmorra_do_sulco",
+      "name": "Masmorra do Sulco",
+      "kind": "dungeon",
+      "scene": "",
+      "tile": [
+        0,
+        0
+      ],
+      "anchor": "dentro",
+      "exit": [
+        0,
+        1
+      ],
+      "exit_distance": 40,
+      "leads_to": "",
+      "size": "grande",
       "seal": ""
     }
   ]

@@ -107,6 +107,7 @@ public sealed class BookPage
             "lamina" => $"dano {p.Damage} · alcance {p.Range:0} px · guarda quebrada {p.Stagger:0.#} s",
             "ki_reinforce" => $"custo: {p.KiCost:0} Ki, uma vez por ativação · {p.Charges} golpes reforçados · +{p.Bonus * 100:0}% de dano · {p.Chance * 100:0}% de chance de romper a guarda atingida ({p.Stagger:0.#} s aberta)",
             "salto_leve" => $"custo: {p.VigorCost:0} vigor{(p.KiCost > 0 ? $", {p.KiCost:0} Ki" : "")} · {p.Distance:0} px em {p.Time:0.##} s · altura {p.Height:0} px · segundo passo em até {p.Window:0.##} s",
+            "sentido_pedra" => $"custo: {p.KiCost:0} Ki · agachado · pulso de {p.Range:0} px que dura {p.Time:0.#} s", // T12b
             "ki_charge" => $"carga completa: {p.KiCost:0} Ki no total (já inclui o disparo){(p.VigorCost > 0 ? $" + {p.VigorCost:0} vigor" : "")} · dano {p.Damage} · alcance {p.Range:0} px · rompe a guarda ({p.Stagger:0.#} s aberta) | carga parcial: dano proporcional ao Ki investido, sem ruptura",
             _ => "",
         };

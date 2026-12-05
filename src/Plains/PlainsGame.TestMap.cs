@@ -442,6 +442,7 @@ public partial class PlainsGame
             TestAreaPixel(TestArea.Position.X + 1, TestLakeCentre.Y - 11));
 
         SetupTestCave(); // T11: the door to the Gruta do Eco
+        SetupTestSulco(); // T12b: the door to the cave of the directional slab
         SetupTestDigs(); // T10: the digging corner (a copper sign, a plant sign, loose flint)
 
         // 1. the items, by the bag's tab

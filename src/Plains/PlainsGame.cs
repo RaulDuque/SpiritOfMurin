@@ -733,7 +733,11 @@ public partial class PlainsGame : Node2D, IMapSource
         UpdateFocus();
         UpdatePrompt();
         UpdateDungeon(); // T12: the leap's knowledge
-        Hud.SetKiKeyHint(KiKeyAction == "laje" ? "[ki] dar Ki à laje" : KiKeyAction == "esfolar" ? "[ki] esfolar com Ki" : $"[ki] disparo de Ki{KiShotHintState()}");
+        Hud.SetKiKeyHint(KiKeyAction switch
+        {
+            "laje" => "[ki] dar Ki à laje", "esfolar" => "[ki] esfolar com Ki", "sulco" => "[ki] mão no sulco", "sentido" => "[ki] Sentido da Pedra", // T12b
+            _ => $"[ki] disparo de Ki{KiShotHintState()}",
+        });
     }
 
     // 2026-12-02: the hint tells the three reasons apart: sealed, too little Ki for the plain shot, or ready
@@ -826,13 +830,16 @@ public partial class PlainsGame : Node2D, IMapSource
     }
 
     /// <summary>What K will do here: "esfolar" next to a carcass (skin with Ki), otherwise "disparo" (the ki shot).</summary>
-    public string KiKeyAction => SlabNear() != null ? "laje" : NearestInteractable() is Carcass ? "esfolar" : "disparo";
+    public string KiKeyAction => SlabNear() != null || DirectionalSlabNear() != null ? "laje" : GrooveDoorNear() != null ? "sulco" : StoneSenseReady() ? "sentido" : NearestInteractable() is Carcass ? "esfolar" : "disparo";
 
     /// <summary>K: skins with Ki next to a carcass, otherwise asks for the ki shot. One press, one action.</summary>
     public void KiKey()
     {
         if (KiKeyAction == "esfolar") TryInteract(true);
         else if (KiKeyAction == "laje" && SlabNear() is { } s) GuideKi(s); // T12: the Ki given to the slab
+        else if (KiKeyAction == "laje" && DirectionalSlabNear() is { } ds) KiOnDirectionalSlab(ds); // T12b: gate 1
+        else if (KiKeyAction == "sulco" && GrooveDoorNear() is { } gd) TouchGroove(gd); // T12b: the hand on the groove
+        else if (KiKeyAction == "sentido") StoneSense(); // T12b: the Sentido da Pedra
         else Player.BeginKi();
     }
 
@@ -885,7 +892,8 @@ public partial class PlainsGame : Node2D, IMapSource
     private void OnKiShot(Player.KiShot shot)
     {
         var w = new KiWave { Shot = shot, GlobalPosition = shot.Origin, ZIndex = 10 };
-        World.Objects.AddChild(w); _waves.Add(w);
+        ActiveObjects.AddChild(w); _waves.Add(w); // T12b: below, in the cave's layer (the surface's is hidden there)
+        w.GlobalPosition = shot.Origin;
         Sfx?.Play(shot.Lamina ? "combo" : "ki");
         if (shot.Lamina) Hud.Banner("Passo da Lâmina Silenciosa", 1.6f);
     }
@@ -894,6 +902,7 @@ public partial class PlainsGame : Node2D, IMapSource
     {
         foreach (var w in _waves.ToList())
         {
+            if (!IsInstanceValid(w)) { _waves.Remove(w); continue; } // T12b: freed with the cave it flew in
             w.Advance(dt);
             bool hit = false;
             foreach (var n in GetTree().Cached("creatures"))
@@ -922,7 +931,8 @@ public partial class PlainsGame : Node2D, IMapSource
             if (w.Done)
             {
                 // the shot gives out at the end of its range: it crumbles where it ends (T07)
-                if (w.Went < float.MaxValue) World.Objects.AddChild(new KiFizzle { Dir = w.Shot.Dir, GlobalPosition = w.GlobalPosition, ZIndex = 10 });
+                if (w.Went < float.MaxValue) ActiveObjects.AddChild(new KiFizzle { Dir = w.Shot.Dir, GlobalPosition = w.GlobalPosition, ZIndex = 10 });
+                OnGrooveShotEnded(w); // T12b: gate 3 answers when the shot ends
                 KiShotEnded?.Invoke(w, hit || w.HitSet.Count > 0);
                 w.QueueFree(); _waves.Remove(w);
             }
@@ -1277,6 +1287,7 @@ public partial class PlainsGame : Node2D, IMapSource
         if (h is Wolf wl) return $"{wl.DisplayName} · Nv {h.Level} · {wl.Temper}"; // T08f
         if (h is CaveCreature cc) return $"{cc.DisplayName} · Nv {h.Level} · {cc.Def.Temper}"; // T11
         if (h is SpiritOfMurin.Dungeons.Sentinel sn) return $"{sn.Def.Name} · Nv {h.Level} · {sn.Def.Temper}"; // T12
+        if (h is SpiritOfMurin.Dungeons.Watcher wt) return $"{wt.Def.Name} · Nv {h.Level} · {(wt.Lit ? "aceso" : "apagado")}"; // T12b
         if (h is Hawk hk) return $"{hk.DisplayName} · Nv {h.Level} · {c.Temper}"; // T08g // T08e: the doe, the fawn, the stag, the Cervo de Cristal
         return $"{(h is Fox { Rare: true } ? "Raposa Prateada" : c.Name)} · Nv {h.Level} · {c.Temper}";
     }

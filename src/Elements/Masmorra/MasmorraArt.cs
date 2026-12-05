@@ -47,10 +47,50 @@ public static class MasmorraArt
                 if (gy % 3 == 0) c.DrawRect(new Rect2(x, y, s, 1), Junta);
                 if (h % 13 == 0) c.DrawRect(new Rect2(x + 3, y + 3, 2, 1), Entulho);
                 break;
+            // T12b: the Masmorra do Sulco's rooms
+            case "desabamento": // a darker bed under the flags (the flags are drawn by the room)
+                c.DrawRect(new Rect2(x, y, s, s), a.Darkened(0.25f));
+                break;
+            case "fosso": // the dry pit: dark, rubble
+                c.DrawRect(new Rect2(x, y, s, s), a.Darkened(0.35f));
+                if (h % 5 == 0) c.DrawRect(new Rect2(x + 2, y + 3, 3, 2), Entulho.Darkened(0.3f));
+                break;
+            case "poco": // round worn slabs
+                if ((gx + gy) % 3 == 0) c.DrawRect(new Rect2(x, y + s - 1, s, 1), Junta);
+                break;
+            case "canal": case "cisterna": // damp stones
+                c.DrawRect(new Rect2(x, y, s, s), a.Lerp(new Color("#3d4a52"), 0.25f));
+                if (h % 6 == 0) c.DrawRect(new Rect2(x + 3, y + 2, 2, 1), new Color("#5f7a88", 0.5f));
+                break;
+            case "vapores": // a mosaic with damp stains
+                c.DrawRect(new Rect2(x, y, s, s), (gx + gy) % 2 == 0 ? new Color("#5a5346") : new Color("#4f493d"));
+                if (h % 9 == 0) c.DrawRect(new Rect2(x + 1, y + 1, 4, 3), new Color("#2c3036", 0.4f));
+                break;
+            case "sulco": case "vestibulo": // long slabs along the way
+                if (gx % 2 == 0) c.DrawRect(new Rect2(x, y, 1, s), Junta);
+                if (gy % 4 == 0) c.DrawRect(new Rect2(x, y, s, 1), Junta);
+                break;
+            case "vigias": // diagonal flagstones
+                if ((gx + gy) % 3 == 0) c.DrawRect(new Rect2(x, y, s, 1), Junta);
+                if ((gx - gy) % 3 == 0) c.DrawRect(new Rect2(x, y, 1, s), Junta);
+                break;
             default: // tunnels: rough
                 if (h % 5 == 0) c.DrawRect(new Rect2(x + 1, y + 5, 3, 1), Junta);
                 break;
         }
+    }
+
+    /// <summary>T12b: the safe mosaic landing at the stairs' foot (it shows no vent reaches it).</summary>
+    public static void Patamar(CanvasItem c, Rect2 r)
+    {
+        for (float y = r.Position.Y; y < r.End.Y; y += 8)
+            for (float x = r.Position.X; x < r.End.X; x += 8)
+            {
+                uint h = (uint)(x * 73856093) ^ (uint)(y * 19349663);
+                c.DrawRect(new Rect2(x, y, 8, 8), (h & 4) == 0 ? new Color("#6c6252") : new Color("#8a7d64"));
+                c.DrawRect(new Rect2(x, y, 8, 1), new Color("#3a352d"));
+            }
+        c.DrawRect(new Rect2(r.Position.X, r.Position.Y - 1, r.Size.X, 1), new Color("#c9b48a", 0.6f));
     }
 
     /// <summary>A wall cell: built blocks (the face that touches the floor below shows the courses).</summary>

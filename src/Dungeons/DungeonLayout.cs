@@ -25,7 +25,7 @@ public sealed record TrapSpot(string Id, string Def, Vector2 At, Vector2 Dir, fl
 /// (the same light, walls and map as a cave); the traps, the sentinel, the chest, the gate and the shortcut door are here.
 /// The same seed and id always give the same dungeon.
 /// </summary>
-public sealed class DungeonLayout
+public sealed partial class DungeonLayout
 {
     /// <summary>The rooms, tunnels, grid, exit and spawn (the cave's plan format).</summary>
     public CaveLayout Map { get; } = new();
@@ -143,23 +143,24 @@ public sealed class DungeonLayout
         D.ChestAt = tc.Center + new Vector2(0, -tc.Half.Y * 0.25f);
         foreach (var c in L.Chambers) D.Braziers.Add(c.Center + new Vector2(-c.Half.X + 18, -c.Half.Y + 16));
 
-        D.Carve(s, routes);
+        D.Carve(s, routes, null);
         return D;
     }
 
     // the floor grid: the rooms, the tunnels, the shortcut's tunnel and the stairway up
-    private void Carve(DungeonSettings s, List<(int A, int B, bool Vertical)> routes)
+    // T12b: the routes whose index is in <paramref name="narrow"/> are carved at the climb's width
+    private void Carve(DungeonSettings s, List<(int A, int B, bool Vertical)> routes, HashSet<int>? narrow)
     {
         var L = Map; int cell = CaveLayout.Cell; float h = s.CorridorHalf;
         var rects = new List<Rect2>();
         foreach (var c in L.Chambers) rects.Add(new Rect2(c.Center - c.Half, c.Half * 2));
-        void Tunnel(Vector2 from, Vector2 to, bool vertical)
+        void Tunnel(Vector2 from, Vector2 to, bool vertical, float half)
         {
             var corner = vertical ? new Vector2(from.X, to.Y) : new Vector2(to.X, from.Y);
-            rects.Add(Span(from, corner, h)); rects.Add(Span(corner, to, h));
+            rects.Add(Span(from, corner, half)); rects.Add(Span(corner, to, half));
         }
-        foreach (var r in routes) Tunnel(L.Chambers[r.A].Center, L.Chambers[r.B].Center, r.Vertical);
-        Tunnel(L.Chambers[Shortcut.A].Center, L.Chambers[Shortcut.B].Center, true);
+        for (int i = 0; i < routes.Count; i++) Tunnel(L.Chambers[routes[i].A].Center, L.Chambers[routes[i].B].Center, routes[i].Vertical, narrow != null && narrow.Contains(i) ? s.ClimbHalf : h);
+        Tunnel(L.Chambers[Shortcut.A].Center, L.Chambers[Shortcut.B].Center, true, h);
         rects.Add(Span(L.Chambers[0].Center, L.Exit + new Vector2(0, 12), h * 0.9f));
         float minX = rects.Min(r => r.Position.X) - 80, minY = rects.Min(r => r.Position.Y) - 80;
         float maxX = rects.Max(r => r.End.X) + 80, maxY = rects.Max(r => r.End.Y) + 80;
@@ -193,7 +194,7 @@ public sealed class DungeonLayout
         float lw = 0;
         foreach (var (x, y) in Map.Links)
         {
-            if (c[x].Role == ChamberRole.Desvio || c[y].Role == ChamberRole.Desvio) continue;
+            if (c[x].Role is ChamberRole.Desvio or ChamberRole.Fosso or ChamberRole.Cisterna || c[y].Role is ChamberRole.Desvio or ChamberRole.Fosso or ChamberRole.Cisterna) continue;
             lw += Mathf.Abs(c[x].Center.X - c[y].Center.X) + Mathf.Abs(c[x].Center.Y - c[y].Center.Y);
         }
         return (sc, lw);

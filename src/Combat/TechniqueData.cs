@@ -121,11 +121,13 @@ public sealed class TechniqueData
     public TechniqueDef KiReinforce { get; set; } = new();
     /// <summary>T12: the light leap (the Masmorra do Eco's fragment): two steps in one breath.</summary>
     public TechniqueDef SaltoLeve { get; set; } = new();
+    /// <summary>T12b: the Sentido da Pedra (the Masmorra do Sulco's fragment): crouched + [ki], a pulse through the stone.</summary>
+    public TechniqueDef SentidoPedra { get; set; } = new();
 
     /// <summary>The definition by id.</summary>
     public TechniqueDef Get(string id) => id switch
     {
-        "ki_wave" => KiWave, "side_step" => SideStep, "dash" => Dash, "thrust" => Thrust, "lamina" => Lamina, "ki_charge" => KiCharge, "ki_reinforce" => KiReinforce, "salto_leve" => SaltoLeve, _ => new TechniqueDef { Name = id },
+        "ki_wave" => KiWave, "side_step" => SideStep, "dash" => Dash, "thrust" => Thrust, "lamina" => Lamina, "ki_charge" => KiCharge, "ki_reinforce" => KiReinforce, "salto_leve" => SaltoLeve, "sentido_pedra" => SentidoPedra, _ => new TechniqueDef { Name = id },
     };
 
     /// <summary>Parses the data.</summary>

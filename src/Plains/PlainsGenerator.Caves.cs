@@ -52,6 +52,7 @@ public sealed partial class PlainsGenerator
         _caveBlocked = new HashSet<Vector2I>(blocked);
         _firstSaved = firstTile;
         _caveCells.Clear(); _firstCave = null; _firstResolved = false;
+        _sulcoCave = null; _sulcoResolved = false; // T12b
     }
 
     // the objects of a tile: a cave's mouth owns its footprint (the mouth on its recess tile, nothing else around it)
@@ -144,6 +145,34 @@ public sealed partial class PlainsGenerator
         float total = all.Sum(kv => Mathf.Max(0, kv.Value)), r = (h >> 8) / 16777216f * total;
         foreach (var (id, w) in all) { r -= Mathf.Max(0, w); if (r < 0) return id; }
         return "ki";
+    }
+
+    private CaveMouth? _sulcoCave;
+    private bool _sulcoResolved;
+
+    /// <summary>
+    /// T12b: the generated cave whose deep passage leads to the Masmorra do Sulco: among the caves with a grate (<c>grade</c>),
+    /// medium or large, the one nearest the clearing (searched over <c>cells</c> cells round it, nearest first). Fixed by the seed
+    /// and the journey's blocked chunks; null when none fits. The others keep their seals and clues.
+    /// </summary>
+    public CaveMouth? SulcoCave
+    {
+        get
+        {
+            if (Empty) return null;
+            if (_sulcoResolved) return _sulcoCave;
+            _sulcoResolved = true;
+            const int cells = 4;
+            float best = float.MaxValue;
+            for (int cy = -cells; cy < cells; cy++)
+                for (int cx = -cells; cx < cells; cx++)
+                {
+                    if (CaveOfCell(new Vector2I(cx, cy)) is not { } c || c.Seal != "grade" || c.Size is not ("media" or "grande")) continue;
+                    float d = c.Tile.LengthSquared();
+                    if (d < best || d == best && string.CompareOrdinal(c.Id, _sulcoCave?.Id) < 0) { best = d; _sulcoCave = c; }
+                }
+            return _sulcoCave;
+        }
     }
 
     /// <summary>A generated cave's name, fixed by its tile ("Toca do Gotejo").</summary>

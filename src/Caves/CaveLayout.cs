@@ -36,6 +36,24 @@ public enum ChamberRole
     Sentinela,
     /// <summary>T12 dungeon: the treasure room (the shortcut back opens from here).</summary>
     Tesouro,
+    /// <summary>T12b dungeon: the corridor of cracked flags that give way.</summary>
+    Desabamento,
+    /// <summary>T12b dungeon: the dry pit under the corridor (a narrow climb back up).</summary>
+    Fosso,
+    /// <summary>T12b dungeon: the light shaft with the shadow clock (gate 2).</summary>
+    Poco,
+    /// <summary>T12b dungeon: the room crossed by the channel's surge.</summary>
+    Canal,
+    /// <summary>T12b dungeon: the optional cistern (a large vein).</summary>
+    Cisterna,
+    /// <summary>T12b dungeon: the gallery of steam vents.</summary>
+    Vapores,
+    /// <summary>T12b dungeon: the room of the Ki groove (gate 3).</summary>
+    SalaSulco,
+    /// <summary>T12b dungeon: the quiet hall before the watchers.</summary>
+    Vestibulo,
+    /// <summary>T12b dungeon: the watchers' chamber.</summary>
+    Vigias,
 }
 
 /// <summary>T11: one chamber of a cave (local px; the entrance's centre is the origin).</summary>
@@ -79,7 +97,10 @@ public sealed class Chamber
         ChamberRole.Entrada => "entrada", ChamberRole.Bifurcacao => "bifurcação", ChamberRole.Mineracao => "câmara do veio", ChamberRole.Beco => "beco",
         ChamberRole.Toca => "toca", ChamberRole.Funda => "passagem funda", ChamberRole.Lateral => "câmara lateral",
         ChamberRole.Antessala => "antessala", ChamberRole.Placas => "corredor das placas", ChamberRole.Galeria => "galeria", ChamberRole.Desvio => "desvio",
-        ChamberRole.Sentinela => "câmara da sentinela", ChamberRole.Tesouro => "sala do tesouro", _ => "passagem",
+        ChamberRole.Sentinela => "câmara da sentinela", ChamberRole.Tesouro => "sala do tesouro",
+        ChamberRole.Desabamento => "corredor que desaba", ChamberRole.Fosso => "fosso", ChamberRole.Poco => "poço de luz", ChamberRole.Canal => "sala do canal",
+        ChamberRole.Cisterna => "cisterna", ChamberRole.Vapores => "galeria do vapor", ChamberRole.SalaSulco => "sala do sulco", ChamberRole.Vestibulo => "vestíbulo",
+        ChamberRole.Vigias => "câmara dos vigias", _ => "passagem",
     };
 }
 

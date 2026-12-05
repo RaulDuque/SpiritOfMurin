@@ -122,7 +122,9 @@ public partial class PlainsGame
             Id = m.Id, Name = m.Name, Kind = "caverna", Scene = CaveScene, Tile = new[] { m.Tile.X, m.Tile.Y }, Exit = new[] { 0f, 1f }, ExitDistance = 40,
             Size = m.Size, Seal = m.Seal, LeadsTo = "masmorra@" + m.Id,
         };
-        Below.Ensure(def, m.Tile);
+        bool sulco = IsSulcoCave(m); // T12b: the cave the seed chose for the Masmorra do Sulco
+        if (sulco) def.LeadsTo = SulcoPlace;
+        Below.Ensure(def, m.Tile).LeadsTo = def.LeadsTo;
         string scene = Below.Enter(m.Id) ?? CaveScene;
         var state = Below.StateOf(m.Id);
         var species = CaveLayout.SpeciesFor(CaveData, SeedInUse, m.Id, def.Size, m.First);
@@ -134,6 +136,7 @@ public partial class PlainsGame
         cave.Elements = Elements; cave.Seed = SeedInUse; cave.Target = Player; cave.Noise = () => CaveNoise;
         cave.DripLanded = OnDrip;
         PrepareSeal(cave, def, state); // T12: the slab that answers to the groove, and the whole mark on the lair's wall
+        cave.SealReplaced = sulco;
         _caveMouth = m;
         cave.Position = new Vector2(CaveData.InteriorAt.Length > 0 ? CaveData.InteriorAt[0] : 0, CaveData.InteriorAt.Length > 1 ? CaveData.InteriorAt[1] : 300000);
         cave.Name = "Caverna";
@@ -141,6 +144,7 @@ public partial class PlainsGame
         cave.VeinSpawned += e => e.UsedUp += OnElementUsedUp;
         cave.CreatureSpawned += HookCaveCreature;
         cave.Build();
+        if (sulco) AddDirectionalSlab(cave); // T12b: gate 1 in place of the grate
         HideSurface(true);
         Player.Reparent(cave.Objects);
         Player.GlobalPosition = cave.SpawnAt;
@@ -167,6 +171,7 @@ public partial class PlainsGame
         var cave = Cave;
         if (cave == null) return;
         var back = Below.Leave(cave.PlaceId, Gen.Settings.TileSize);
+        if (cave is DungeonWorld) ResetDungeonData(); // T12b: fainting in a dungeon
         Player.Reparent(World.Objects);
         HideSurface(false);
         Cave = null;
@@ -400,6 +405,9 @@ public partial class PlainsGame
             var e = cave.Objects.GetChildren().OfType<WorldElement>().FirstOrDefault(x => x.PlaceId == $"{cave.PlaceId}/{vn.Id}");
             if (e != null && e.State == ElementState.Standing) v.WorldIcon(o + vn.At, MapIcon.Vein); // a vein still there
         }
+        DrawSensedRooms(v, cave); // T12b: the chambers the Sentido da Pedra felt
+        if (cave.Objects.GetNodeOrNull<DirectionalSlab>("LajeDirecional") is { } slab && Below.StateOf(SulcoPlace).Seen.Contains("laje_lida"))
+            v.WorldLabel(slab.GlobalPosition + new Vector2(0, -26), slab.Opened ? "descida" : "laje de pé", MapView.Ink); // T12b
     }
 
     // ------------------------------------------------------------------ the torch
@@ -423,5 +431,19 @@ public partial class PlainsGame
         World.Objects.AddChild(new CaveMouthNode { Mouth = m, Position = m.Threshold(Gen.Settings.TileSize), Name = "Mapa_caverna" });
         Title("T11/T12 — CAVERNA e MASMORRA: E na boca entra na Gruta do Eco (a mesma da campanha); no fundo, a laje leva à Masmorra do Eco (a mesma memória) · sair: E na luz da entrada · dados: caverna.json, masmorra.json, lugares.json · desenho: src/Elements/Rocks/BocaCavernaArt.cs, src/Elements/Masmorra/*Art.cs",
             m.Threshold(Gen.Settings.TileSize) + new Vector2(-360, -110));
+    }
+
+    /// <summary>
+    /// T12b: the test map's door to the cave the seed chose for the Masmorra do Sulco (the same cave and memory), a little west
+    /// of the Gruta do Eco's door. Nothing when this seed has no such cave.
+    /// </summary>
+    private void SetupTestSulco()
+    {
+        if (Gen.SulcoCave is not { } sc || !Below.Places.ContainsKey(SulcoPlace)) return;
+        var tile = new Vector2I(TestArea.Position.X + 26, TestArea.Position.Y + 3);
+        var m = new CaveMouth { Id = sc.Id, Name = sc.Name, Tile = tile, Size = sc.Size, Seal = sc.Seal };
+        World.Objects.AddChild(new CaveMouthNode { Mouth = m, Position = m.Threshold(Gen.Settings.TileSize), Name = "Mapa_sulco" });
+        Title($"T12b — MASMORRA DO SULCO: E na boca entra na {sc.Name} (a mesma da campanha); no fundo, a laje de pé leva à Masmorra do Sulco · dados: masmorra_do_sulco.json, lugares.json · desenho: src/Elements/Masmorra/*Art.cs",
+            m.Threshold(Gen.Settings.TileSize) + new Vector2(-360, -150));
     }
 }

@@ -157,13 +157,13 @@ public partial class PlainsGame
         Cave = null;
         Below.Enter(placeId);
         var st = Below.StateOf(placeId);
-        DungeonData = DungeonSettings.Load();
+        DungeonData = DungeonSettings.Load(DungeonSettings.PathFor(placeId)); // T12b: each dungeon its own file
         DungeonSettings.Current = DungeonData;
-        var plan = DungeonLayout.Build(SeedInUse, placeId, DungeonData);
+        var plan = DungeonLayout.For(SeedInUse, placeId, DungeonData);
         var dw = new DungeonWorld
         {
             PlaceId = placeId, CaveName = def.Name, Seal = "", Layout = plan.Map, Plan = plan, Data = DungeonData, Settings = CaveData, State = st,
-            Elements = Elements, Seed = SeedInUse, Target = Player, Noise = () => CaveNoise, Name = "Masmorra",
+            Elements = Elements, Seed = SeedInUse, Target = Player, Noise = () => CaveNoise, Name = "Masmorra", Hour = () => Sky.Hour,
             Position = new Vector2(CaveData.InteriorAt.Length > 0 ? CaveData.InteriorAt[0] : 0, (CaveData.InteriorAt.Length > 1 ? CaveData.InteriorAt[1] : 300000) + 40000),
         };
         GetNode<Node2D>("World").AddChild(dw);
@@ -179,6 +179,7 @@ public partial class PlainsGame
             g.WasParried += _ => { Sfx?.Play("parry"); Hud.Toast("Aparado! A pedra trinca: golpeie agora."); };
             g.Woke += _ => { Sfx?.Play("rumble"); Tell("sent-wake", "A estátua estala. Poeira cai dos ombros, os olhos acendem: a guardiã acorda."); };
         }
+        HookWatchers(dw); // T12b
         Player.Reparent(dw.Objects);
         Player.GlobalPosition = dw.SpawnAt;
         Player.Face(Vector2.Up);
@@ -189,7 +190,7 @@ public partial class PlainsGame
         Sfx?.Play("cave");
         Hud.Banner(def.Name, 2.4f);
         if (PlaceState.Mark(st.Seen, "dica-subida"))
-            Hud.Toast(Bindings.F("Os degraus atrás de você sobem para a Gruta do Eco: [use] neles para voltar. Em [map], as salas que você achar."), important: true);
+            Hud.Toast(Bindings.F($"Os degraus atrás de você sobem para a {_caveMouth?.Name ?? "caverna"}: [use] neles para voltar. Em [map], as salas que você achar."), important: true);
         _useLatch = true;
         return true;
     }
@@ -200,6 +201,7 @@ public partial class PlainsGame
         if (Dungeon is not { } dw) return;
         if (_caveMouth is not { } mouth) { LeaveCave(); return; }
         Below.Leave(dw.PlaceId, Gen.Settings.TileSize);
+        ResetDungeonData(); // T12b: back to the Masmorra do Eco's numbers (the Gruta do Eco's slab reads them)
         Player.Reparent(World.Objects);
         dw.QueueFree();
         Cave = null;
@@ -208,9 +210,17 @@ public partial class PlainsGame
         if (!EnterCave(mouth)) return;
         var c = Cave!;
         var L = c.Layout;
-        Player.GlobalPosition = c.GlobalPosition + L.Seal + L.SealDir * 16 - L.SealDir * 40;
-        Player.Face(-L.SealDir);
+        if (c.Objects.GetNodeOrNull<DirectionalSlab>("LajeDirecional") is { } slab) { Player.GlobalPosition = slab.GlobalPosition + new Vector2(0, 26); Player.Face(Vector2.Down); } // T12b: beside the slab's steps
+        else { Player.GlobalPosition = c.GlobalPosition + L.Seal + L.SealDir * 16 - L.SealDir * 40; Player.Face(-L.SealDir); }
         _useLatch = true;
+    }
+
+    /// <summary>T12b: the numbers in use go back to <c>masmorra.json</c> (the Gruta do Eco's slab and the default dungeon) after leaving a dungeon.</summary>
+    private void ResetDungeonData()
+    {
+        if (DungeonData.Plan == "eco") return; // already the Eco's (masmorra.json)
+        DungeonData = DungeonSettings.Load();
+        DungeonSettings.Current = DungeonData;
     }
 
     // ------------------------------------------------------------------ inside
@@ -219,6 +229,7 @@ public partial class PlainsGame
     private void UpdateDungeon()
     {
         Player.CanLeap = Book.Any(b => b.Name == FragmentPage || b.Tech == "salto_leve");
+        UpdateSulco(); // T12b
     }
 
     // a trap's warning starts: its sound, softer when far (the drawing already shows it)
@@ -233,11 +244,14 @@ public partial class PlainsGame
     private void OnTrapHit(DungeonTrap t)
     {
         var d = t.Cycle.Def;
+        if (d.Effect == "queda") { FallIntoPit(); return; } // T12b: the flag gave way
         if (!Player.TakeDamage(d.Damage, t.GlobalPosition)) return;
         Sfx?.Play("hurt");
         switch (d.Kind)
         {
             case "placa": Tell("trap-placa", "A placa afundou e as pontas subiram! Quando ela afundar e levantar poeira, saia de cima."); break;
+            case "vapor": Tell("trap-vapor", "O vapor queimou! Quando a fresta brilhar e soltar fios brancos, saia do círculo. Na pausa, o chão fica escuro e molhado."); break;
+            case "correnteza": Tell("trap-correnteza", "A onda desceu o canal e empurrou você! A espuma se junta no alto antes da onda: atravesse na água calma."); break;
             case "lamina": Tell("trap-lamina", "A lâmina varreu a faixa! Olhe o trilho: ela sai da fenda, corre e volta. Atravesse na pausa."); break;
             default: Tell("trap-dardo", "Dardos! A abertura acende antes de disparar: espere a pausa e atravesse."); break;
         }
@@ -269,6 +283,10 @@ public partial class PlainsGame
         ShortcutDoor d => UseDoor(d),
         DungeonTrap t => Disarm(t),
         DungeonCache g => TakeCache(g),
+        DirectionalSlab ls => UseDirectionalSlab(ls), // T12b
+        ShadowDial sd => TryShadow(sd),
+        ShadowDoor sdo => ReadGateText(DungeonData.Gates.Sombra.Inscription, "porta da sombra"),
+        GrooveDoor gd => ReadGateText(DungeonData.Gates.Sulco.Inscription, "porta do sulco"),
         CaveWallMark m => LookAtMark(m),
         InscriptionStone s => ReadInscription(s), // T13
         _ => false,
@@ -280,7 +298,7 @@ public partial class PlainsGame
     /// </summary>
     public bool OpenChest(DungeonChest c)
     {
-        if (Dungeon is not { } dw || !PlaceState.Mark(Below.StateOf(dw.PlaceId).Opened, "bau")) return false;
+        if (Dungeon is not { } dw || !PlaceState.Mark(Below.StateOf(dw.PlaceId).Opened, DungeonData.Ids.Chest)) return false;
         var tr = DungeonData.Treasure;
         var parts = new List<string>();
         if (tr.Coins > 0) { ReceiveCoins(tr.Coins); parts.Add($"{tr.Coins} Moedas"); }
@@ -297,12 +315,15 @@ public partial class PlainsGame
     // the fragment's page in the Livro: a clue to try (the technique has no name, key or numbers until it is done once)
     private bool AddFragment(string tech)
     {
-        if (Book.Any(b => b.Name == FragmentPage || b.Tech == tech)) return false;
+        var fp = DungeonData.FragmentPage; // T12b: each dungeon its own page (the Eco's, when the file has none)
+        string name = fp.Name.Length > 0 ? fp.Name : FragmentPage;
+        if (Book.Any(b => b.Name == name || b.Tech == tech)) return false;
         Book.Add(new BookEntry
         {
-            Name = FragmentPage, Kind = "fragmento", State = "Pista",
-            Where = "Uma tira de seda achada no baú da Masmorra do Eco, com traços de pés. Embaixo, uma linha: “Dois passos num só fôlego: o segundo não toca o chão. A pedra que espera o pé não sente quem passa por cima.”",
+            Name = name, Kind = "fragmento", State = "Pista",
+            Where = fp.Where.Length > 0 ? fp.Where : "Uma tira de seda achada no baú da Masmorra do Eco, com traços de pés. Embaixo, uma linha: “Dois passos num só fôlego: o segundo não toca o chão. A pedra que espera o pé não sente quem passa por cima.”",
         });
+        AddStarsPage(); // T12b: the second realm's clue on the same strip (when the dungeon has one)
         Sfx?.Play("page");
         return true;
     }
@@ -326,7 +347,7 @@ public partial class PlainsGame
     {
         if (Dungeon is not { } dw || d.Open) return false;
         if (!d.OnInside(Player.GlobalPosition)) { Hud.Toast("Uma porta de pedra lisa. Deste lado não há tranca nem argola: ela abre do outro lado."); return true; }
-        if (!PlaceState.Mark(Below.StateOf(dw.PlaceId).Opened, "atalho")) return false;
+        if (!PlaceState.Mark(Below.StateOf(dw.PlaceId).Opened, DungeonData.Ids.Shortcut)) return false;
         d.Unlock();
         Sfx?.Play("gate");
         Hud.Toast("Você puxa a tranca: a porta desliza para dentro da parede. Do outro lado, a antessala e os degraus da subida. O atalho fica aberto.", important: true);
@@ -349,7 +370,7 @@ public partial class PlainsGame
     // the detour's glint: once
     private bool TakeCache(DungeonCache g)
     {
-        if (Dungeon is not { } dw || !PlaceState.Mark(Below.StateOf(dw.PlaceId).Collected, "desvio")) return false;
+        if (Dungeon is not { } dw || !PlaceState.Mark(Below.StateOf(dw.PlaceId).Collected, DungeonData.Ids.Cache)) return false;
         var r = DungeonData.DetourCache;
         var parts = new List<string>();
         if (r.Coins > 0) { ReceiveCoins(r.Coins); parts.Add($"{r.Coins} Moedas"); }
@@ -386,7 +407,7 @@ public partial class PlainsGame
             else if (sa) Link(a, b, dark, true);
             else if (sb) Link(b, a, dark, true);
         }
-        if (st.Opened.Contains("atalho")) Link(dw.Plan.Shortcut.A, dw.Plan.Shortcut.B, jade, false);
+        if (st.Opened.Contains(DungeonData.Ids.Shortcut)) Link(dw.Plan.Shortcut.A, dw.Plan.Shortcut.B, jade, false);
         for (int i = 0; i < L.Chambers.Count; i++)
         {
             if (!Seen(i)) continue;
@@ -397,9 +418,10 @@ public partial class PlainsGame
         }
         v.WorldIcon(o + L.Exit, MapIcon.Cave);
         v.WorldLabel(o + L.Exit + new Vector2(0, 30), "subida", MapView.Ink);
-        if (st.Opened.Contains("atalho")) v.WorldLabel(o + dw.Plan.Door.GetCenter() + new Vector2(0, -24), "atalho", jade);
+        if (st.Opened.Contains(DungeonData.Ids.Shortcut)) v.WorldLabel(o + dw.Plan.Door.GetCenter() + new Vector2(0, -24), "atalho", jade);
         int t = L.IndexOf(ChamberRole.Tesouro);
-        if (t >= 0 && Seen(t) && !st.Opened.Contains("bau")) v.WorldIcon(o + dw.Plan.ChestAt, MapIcon.Coins);
+        if (t >= 0 && Seen(t) && !st.Opened.Contains(DungeonData.Ids.Chest)) v.WorldIcon(o + dw.Plan.ChestAt, MapIcon.Coins);
+        DrawSulcoMap(v, dw); // T12b: the gates seen, and the rooms the Sentido da Pedra felt
         foreach (var vn in L.Veins)
         {
             if (!Seen(vn.Chamber)) continue;

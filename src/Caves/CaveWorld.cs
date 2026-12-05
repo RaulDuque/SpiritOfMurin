@@ -25,6 +25,8 @@ public partial class CaveWorld : Node2D
     public string CaveName { get; set; } = "";
     /// <summary>The seal of its deep passage ("ki", "desmoronamento", "grade").</summary>
     public string Seal { get; set; } = "ki";
+    /// <summary>T12b: true when the deep passage's seal is replaced by the Masmorra do Sulco's directional slab (no grate).</summary>
+    public bool SealReplaced { get; set; }
     /// <summary>The plan.</summary>
     public CaveLayout Layout { get; set; } = null!;
     /// <summary>The numbers.</summary>
@@ -95,6 +97,7 @@ public partial class CaveWorld : Node2D
         }
         AddChild(new CaveWater { Layout = Layout, Settings = Settings.Sound, Chips = VeinColor, Seed = Seed, Landed = p => DripLanded?.Invoke(GlobalPosition + p), ZIndex = -9, Name = "Agua" });
         Objects.AddChild(new CaveExit { Position = Layout.Exit, Name = "Saida" });
+        if (!SealReplaced) // T12b: the cave the seed chose for the Masmorra do Sulco has the directional slab instead (added by the game)
         Objects.AddChild(new CaveSeal { Kind = Seal, Dir = Layout.SealDir, Examined = State.Seen.Contains("selo"), Position = Layout.Seal + Layout.SealDir * 16, Name = "Selo",
             Guided = SealGuided, Lado = SealSide, Riscado = SealCarved, Opened = SealOpen });
         if (SealGuided && WallMarkAt() is { } mark) Objects.AddChild(new CaveWallMark { Lado = SealSide, Position = mark, Name = "MarcaParede" });
