@@ -18,7 +18,7 @@ namespace SpiritOfMurin.Game;
 public partial class SheetPanel : Control
 {
     /// <summary>One attribute line: short name, value, long name.</summary>
-    public readonly record struct Line(string Short, int Value, string Long);
+    public readonly record struct Line(string Short, int Value, string Long, int Bonus = 0);
 
     /// <summary>T20: one proficiency line: name, grade name, level, practice inside the level, practice it needs, top level, and the numbers as written ("12,5/45").</summary>
     public readonly record struct SkillLine(string Name, string Grade, int Level, float Have, int Need, bool Max, string Numbers);
@@ -139,7 +139,10 @@ public partial class SheetPanel : Control
             if (i == sel) DrawRect(LineRects[i], SelBack);
             DrawString(font, new Vector2(18, y + 12), l.Short, HorizontalAlignment.Left, -1, UiFont.Px(10), Ink);
             DrawString(font, new Vector2(48, y + 12), l.Value.ToString(), HorizontalAlignment.Left, -1, UiFont.Px(10), Ink);
-            DrawString(font, new Vector2(66, y + 12), l.Long, HorizontalAlignment.Left, LeftW - 84, UiFont.Px(9), Ink2);
+            // T18c: the pieces' bonus beside the permanent value ("3 (+2)"), in jade; the long name moves right to make room
+            float longX = 66;
+            if (l.Bonus > 0) { DrawString(font, new Vector2(62, y + 12), $"(+{l.Bonus})", HorizontalAlignment.Left, -1, UiFont.Px(9), Jade); longX = 92; }
+            DrawString(font, new Vector2(longX, y + 12), l.Long, HorizontalAlignment.Left, LeftW - 18 - longX, UiFont.Px(9), Ink2);
             var p = PlusRect(i); PlusRects[i] = p;
             DrawRect(p, Points > 0 ? (i == sel ? Jade : Ink2) : new Color(Ink2, 0.3f));
             DrawString(font, new Vector2(p.Position.X, p.Position.Y + 12), "+", HorizontalAlignment.Center, p.Size.X, UiFont.Px(12), Points > 0 ? MapView.Paper : new Color(MapView.Paper, 0.6f));

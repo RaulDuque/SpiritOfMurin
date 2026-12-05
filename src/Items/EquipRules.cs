@@ -52,6 +52,8 @@ public sealed class EquipSettings
     public List<string> Trouxa { get; set; } = new();
     /// <summary>T18b: the rules of wear and repair.</summary>
     public DurabilitySettings Durability { get; set; } = new();
+    /// <summary>T18c: the bonus limits of the pieces (attribute cap, conduction cap).</summary>
+    public BonusSettings Bonus { get; set; } = new();
 }
 
 /// <summary>

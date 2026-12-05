@@ -412,11 +412,13 @@ public partial class PlainsGame : Node2D, IMapSource
         }
         Catalog = ItemCatalog.Load();
         LoadEquipmentData(); // T18
+        LoadBonusData(); // T18c: the materials and the rarity
         Data = ProgressionData.Load();
         World = GetNode<PlainsWorld>("World");
         Player = GetNode<Player>("World/Objects/Player");
         Hud = GetNode<PlainsHud>("Hud");
         Stats = new PlayerStats(Data, Player.Tuning.MaxHealth);
+        WireBonus(); // T18c: the derived numbers read the active pieces' bonus
         Skills = new Proficiencies(Data);
         Player.Equipped = Player.Weapon.None;
         Player.InputLocked = true;
@@ -585,6 +587,14 @@ public partial class PlainsGame : Node2D, IMapSource
         RestoreFood(d); // T19: the tea's Ki still coming back, the infusion's protection
         RestoreDucks(d); // T08h: the flocks away from their lake
         RestoreEquipment(d); // T18: what is worn, the practice and the weapon techniques (older journeys: the green tunic, bare head)
+        if (d != null)
+        {
+            // T18c: the saved Vida, Vigor and Ki again, now that the worn pieces' bonus is in the maxima (a robe of VIT kept on
+            // must not cut the Vida it had)
+            Player.Heal(-(Player.MaxHealth - Mathf.Clamp(d.Health, 1, Player.MaxHealth)));
+            Player.Vigor = Mathf.Clamp(d.Vigor, 0, Player.MaxVigor);
+            Ki = Mathf.Clamp(d.Ki, 0, Stats.MaxKi);
+        }
         Player.GlobalPosition = Spot;
         Player.InputLocked = false;
         Player.Visible = true;
@@ -624,13 +634,20 @@ public partial class PlainsGame : Node2D, IMapSource
     private float FreeKiRegen => Data.Base.KiRegen * Data.Recovery.KiFreeRegenMult;
 
     /// <summary>Applies the attributes to the body. <paramref name="fill"/> fills Vida and vigor (a new journey).</summary>
+    private int _bareMaxHealth;    // T18c: the maxima without the pieces at the last ApplyStats (only their rise fills a bar)
+    private float _bareMaxVigor;
+
     private void ApplyStats(bool fill = false)
     {
-        Player.SetMaxHealth(Stats.MaxHealth);
+        // T18c: a maximum raised by the level fills the bar by the rise; one raised by a piece never does (putting it on and
+        // off is no repeatable cure), and taking it off only lowers the maximum (the value now is held to it)
+        var bare = Stats.WithoutPieces();
+        int heal = _bareMaxHealth > 0 ? Mathf.Max(0, bare.MaxHealth - _bareMaxHealth) : 0;
+        _bareMaxHealth = bare.MaxHealth;
+        Player.SetMaxHealth(Stats.MaxHealth, heal);
         Player.MoveSpeedMultiplier = Stats.MoveSpeedMultiplier;
         Player.StepDistanceMultiplier = Stats.StepDistanceMultiplier;
         Player.RecoveryMultiplier = Stats.RecoveryMultiplier;
-        float oldMax = Player.MaxVigor;
         Player.MaxVigor = Stats.MaxVigor;
         Player.VigorRegen = Stats.VigorRegen;
         Player.VigorRegenDelay = Data.Base.VigorRegenDelay;
@@ -638,9 +655,13 @@ public partial class PlainsGame : Node2D, IMapSource
         Player.StepVigorCost = EquipRules.VigorCost(Data.Base.StepVigorCost, WornWeight);
         UpdateCutCost(); // T10: the tool's own Vigor per strike (the shovel's), else the base cut cost
         if (fill) Player.Vigor = Player.MaxVigor;
-        else if (Player.MaxVigor > oldMax && oldMax > 0) Player.Vigor += Player.MaxVigor - oldMax;
+        else if (_bareMaxVigor > 0 && bare.MaxVigor > _bareMaxVigor) Player.Vigor += bare.MaxVigor - _bareMaxVigor;
+        _bareMaxVigor = bare.MaxVigor;
+        Player.Vigor = Mathf.Min(Player.Vigor, Player.MaxVigor);
         Player.MaxKi = Stats.MaxKi; Player.KiRegen = FreeKiRegen; Player.Recovery = Data.Recovery;
         if (fill) Ki = Stats.MaxKi;
+        else if (Ki > Stats.MaxKi) Ki = Stats.MaxKi; // T18c: a piece of KI taken off
+        Player.KiConduction = HandConduction; // T18c: the weapon in hand conducts the combat Reforço and the Disparo
         // FOR, CON and the critical (pedido 14)
         Player.MeleeMultiplier = Stats.MeleeDamageMultiplier;
         Player.DamageTaken = EquipRules.DamageTaken(Stats.DamageTakenMultiplier, WornDefense); // CON, then the clothes (T18)
@@ -719,7 +740,7 @@ public partial class PlainsGame : Node2D, IMapSource
     private string KiShotHintState()
     {
         if (Tech.State("ki_wave") == TechniqueState.Sealed) return " (selado)";
-        if (Tech.Params("ki_wave") is { } p && p.KiCost > 0 && Ki < p.KiCost) return $" (falta Ki: {Mathf.FloorToInt(Ki)}/{p.KiCost:0})";
+        if (Tech.Params("ki_wave") is { } p && Player.KiCostOf("ki_wave", p.KiCost) is var wk && wk > 0 && Ki < wk) return $" (falta Ki: {Mathf.FloorToInt(Ki)}/{wk:0})"; // T18c: with the conduction
         return "";
     }
 
@@ -920,7 +941,7 @@ public partial class PlainsGame : Node2D, IMapSource
     /// <summary>The book's pages, with the state of each prologue technique and its command, cost and effect in force.</summary>
     public List<BookPage> BookRows()
     {
-        var pages = BookPage.Build(Book, Tech, null, plains: true);
+        var pages = BookPage.Build(Book, Tech, null, plains: true, ConductionBookLines);
         foreach (var page in pages) // atelier 04: the correct execution, the progress, the next effect, what changed
             if (Book.FirstOrDefault(b => b.Name == page.Id) is { Tech.Length: > 0 } entry) page.Numbers.AddRange(MasteryLines(entry.Tech));
         if (pages.Count == 0) pages.Add(new BookPage { Id = "", Name = "(vazio)", Text = "(vazio)", Kind = "fragmento", Enabled = false, Origin = "Esta jornada começou direto na Planície: o Livro não traz páginas do Vale." });
@@ -933,7 +954,7 @@ public partial class PlainsGame : Node2D, IMapSource
         var st = Tech.State(id);
         if (st == TechniqueState.Sealed) return $"Selada: volta enfraquecida no nível {Tech.Data.UnlockLevel}.";
         var p = Tech.Params(id); if (p == null) return "";
-        string cost = $"custo: {p.KiCost:0} Ki, {p.VigorCost:0} vigor";
+        string cost = $"custo: {Player.KiCostOf(id, p.KiCost):0} Ki, {p.VigorCost:0} vigor"; // T18c: the Disparo with a conducting weapon
         return id switch
         {
             "ki_wave" => $"{(st == TechniqueState.Weakened ? "Enfraquecida" : "Plena")} · {cost} · alcance {p.Range:0} px · dano {p.Damage}",
@@ -1210,7 +1231,7 @@ public partial class PlainsGame : Node2D, IMapSource
         // T20: the Lenhador / Minerador grade adds to the yield (plains_progression.json → skills.<id>.extra_yield, bonus_chance)
         string? craft = Data.SkillOfFamily(e.Def.Family);
         int craftGrade = craft != null ? Skills.Grade(craft) : 0;
-        var got = ResourceRules.Yield(e.Def, SeedInUse, e.PlaceId, Stats.Get("sor"), craft != null ? SkillDef.ByGrade(Data.Skill(craft).BonusChance, craftGrade) : 0);
+        var got = ResourceRules.Yield(e.Def, SeedInUse, e.PlaceId, Stats.Total("sor"), craft != null ? SkillDef.ByGrade(Data.Skill(craft).BonusChance, craftGrade) : 0);
         int extra = craft != null ? SkillDef.ByGrade(Data.Skill(craft).ExtraYield, craftGrade) : 0;
         if (extra > 0 && e.Def.Drops.Count > 0)
         {
@@ -1766,6 +1787,7 @@ public partial class PlainsGame : Node2D, IMapSource
         ApplyWeapon(d); // T18: the weapon's drawing, numbers and techniques
         Player.ToolReach = d?.Tool?.Reach ?? 0; Player.ToolDamage = d?.Tool?.Damage ?? 0;
         UpdateCutCost(); // T10: the shovel's Vigor per strike
+        ApplyStats(); // T18c: the bonus and the conduction of what is in hand now (the one before leaves with it)
         RefreshHands();
     }
 
@@ -2095,7 +2117,7 @@ public partial class PlainsGame : Node2D, IMapSource
         var shown = Skills.Shown.ToList();
         int attrs = PlayerStats.AttributeIds.Length;
         var rows = PlayerStats.AttributeIds.Select(a =>
-            new PlainsHud.Row(false, a, $"{PlayerStats.Names[a].Short} {Stats.Get(a),2}   {PlayerStats.Names[a].Long}", "", Stats.Points > 0)).ToList();
+            new PlainsHud.Row(false, a, $"{PlayerStats.Names[a].Short} {Stats.Get(a),2}{(Stats.PieceBonus(a) > 0 ? $" (+{Stats.PieceBonus(a)})" : "")}   {PlayerStats.Names[a].Long}", "", Stats.Points > 0)).ToList(); // T18c: "FOR 3 (+2)"
         rows.AddRange(shown.Select(s => new PlainsHud.Row(false, "oficio:" + s, Data.Skill(s).Name, "", false))); // T20: one line per proficiency
         int at = Mathf.Clamp(Hud.SheetSelected, 0, rows.Count - 1);
         var detail = new List<string>();
@@ -2107,13 +2129,14 @@ public partial class PlainsGame : Node2D, IMapSource
             detail.Add(Stats.Points > 0 ? $"Ao gastar 1 ponto em {PlayerStats.Names[sel].Short}:" : $"Sem pontos. Com 1 ponto em {PlayerStats.Names[sel].Short}:");
             detail.AddRange(Stats.Preview(sel, herb).Select(l => "  " + l));
             detail.AddRange(SheetExtras(sel)); // the next point's effect on the hand and the ceiling of CON (T06)
+            detail.AddRange(SheetBonusLines(sel)); // T18c: the pieces' bonus, its origin and the cap
         }
         detail.Add("");
         detail.AddRange(RealmSheetLines()); // T13: the realm, the limit, the kept XP, the clue
         string header = $"{PlainsHud.LifeFull(Player.Health, Player.MaxHealth)} · Vigor {Mathf.FloorToInt(Player.Vigor)}/{Stats.MaxVigor:0} · Ki {Mathf.FloorToInt(Player.Ki)}/{Stats.MaxKi:0} · XP {Stats.Xp}/{Stats.XpToNext(Stats.Level)} (faltam {Stats.XpMissing}) · Pontos: {Stats.Points}";
         Hud.Sheet.Points = Stats.Points;
         Hud.Sheet.Lines.Clear();
-        foreach (var a in PlayerStats.AttributeIds) Hud.Sheet.Lines.Add(new SheetPanel.Line(PlayerStats.Names[a].Short, Stats.Get(a), a == "ki" ? "Reserva de energia" : PlayerStats.Names[a].Long));
+        foreach (var a in PlayerStats.AttributeIds) Hud.Sheet.Lines.Add(new SheetPanel.Line(PlayerStats.Names[a].Short, Stats.Get(a), a == "ki" ? "Reserva de energia" : PlayerStats.Names[a].Long, Stats.PieceBonus(a))); // T18c
         Hud.Sheet.Skills.Clear();
         foreach (var s in shown)
         {

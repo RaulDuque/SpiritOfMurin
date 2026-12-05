@@ -55,12 +55,15 @@ public partial class PlainsGame
         var popup = _labMenu.GetPopup();
         for (int i = 0; i < choices.Length; i++) popup.AddItem(choices[i].Name, i);
         popup.AddItem("Travessias dos passos", choices.Length); // atelier 04: the crossings' demonstration
+        popup.AddItem("Peças raras + pinheiro", choices.Length + 1); // T18c: the rare pieces at each rarity, a pine in front
         popup.IdPressed += id => Callable.From(() =>
         {
             var next = GD.Load<PackedScene>("res://src/Plains/Plains.tscn").Instantiate<PlainsGame>();
             next.TestMap = true;
             next.Exercise = id < choices.Length ? choices[(int)id].Feature : null;
             next.DemoCrossings = id == choices.Length;
+            next.DemoRare = id == choices.Length + 1;
+            if (next.DemoRare) next.Exercise = FeatureKind.Pine;
             var result = GetTree().ChangeSceneToNode(next);
             if (result != Error.Ok) { next.Free(); Hud.Toast("Falha ao trocar de cenário."); }
         }).CallDeferred();
@@ -423,6 +426,7 @@ public partial class PlainsGame
         if (Laboratory)
         {
             if (DemoCrossings) SetupMasteryDemo(); // atelier 04: apart from the campaign
+            if (DemoRare) SetupRareDemo(); // T18c: the rare pieces at each rarity
             SetupLabMenu();
             RefreshRows(); RefreshQuickBar(); RefreshHands();
             return;

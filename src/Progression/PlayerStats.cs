@@ -40,8 +40,23 @@ public sealed class PlayerStats
         foreach (var a in AttributeIds) _attr[a] = 0;
     }
 
-    /// <summary>Points invested in an attribute.</summary>
+    /// <summary>Points invested in an attribute (the sheet's number; the pieces' bonus is <see cref="PieceBonus"/>).</summary>
     public int Get(string attr) => _attr.TryGetValue(attr, out int v) ? v : 0;
+
+    /// <summary>
+    /// T18c: what the active pieces add to an attribute, already capped (<c>Items.EquipBonus</c>); null = no pieces. Never
+    /// saved: the game hands the sum of what is in the hand and worn, so taking a piece off takes its bonus at once.
+    /// </summary>
+    public System.Func<string, int>? Pieces { get; set; }
+
+    /// <summary>T18c: the pieces' bonus on an attribute (0 without pieces).</summary>
+    public int PieceBonus(string attr) => Pieces?.Invoke(attr) ?? 0;
+
+    /// <summary>T18c: invested points + the pieces' bonus: what every derived number reads.</summary>
+    public int Total(string attr) => Get(attr) + PieceBonus(attr);
+
+    /// <summary>T18c: the same stats without the pieces (what the level gives: a raised maximum from it may fill the bar; one from a piece never does).</summary>
+    public PlayerStats WithoutPieces() { var c = Clone(); c.Pieces = null; return c; }
 
     /// <summary>XP needed to go from <paramref name="level"/> to the next.</summary>
     public int XpToNext(int level) => Mathf.RoundToInt(_d.XpBase * Mathf.Pow(_d.XpGrowth, level - 1));
@@ -118,16 +133,16 @@ public sealed class PlayerStats
 
     // ------------------------------------------------------------------ derived values
 
-    private float Agi(float perPoint) => Mathf.Min(_d.PerPoint.AgiCap, Get("agi") * perPoint);
+    private float Agi(float perPoint) => Mathf.Min(_d.PerPoint.AgiCap, Total("agi") * perPoint);
 
     /// <summary>Maximum Vida.</summary>
-    public int MaxHealth => _baseHealth + Mathf.RoundToInt(Get("vit") * _d.PerPoint.VitMaxHealth);
+    public int MaxHealth => _baseHealth + Mathf.RoundToInt(Total("vit") * _d.PerPoint.VitMaxHealth);
     /// <summary>Potency multiplier of medicinal preparations.</summary>
-    public float MedicinePotency => _d.Base.MedicinePotency + Get("int") * _d.PerPoint.IntMedicinePotency;
+    public float MedicinePotency => _d.Base.MedicinePotency + Total("int") * _d.PerPoint.IntMedicinePotency;
     /// <summary>Maximum vigor.</summary>
-    public float MaxVigor => _d.Base.MaxVigor + Get("con") * _d.PerPoint.ConMaxVigor;
+    public float MaxVigor => _d.Base.MaxVigor + Total("con") * _d.PerPoint.ConMaxVigor;
     /// <summary>Vigor regained per second (CON, then <c>recovery.vigor_regen_mult</c>: pedido 2026-12-02, the Vigor comes back more slowly).</summary>
-    public float VigorRegen => _d.Base.VigorRegen * (1 + Get("con") * _d.PerPoint.ConVigorRegen) * _d.Recovery.VigorRegenMult;
+    public float VigorRegen => _d.Base.VigorRegen * (1 + Total("con") * _d.PerPoint.ConVigorRegen) * _d.Recovery.VigorRegenMult;
     /// <summary>Walking speed multiplier.</summary>
     public float MoveSpeedMultiplier => 1 + Agi(_d.PerPoint.AgiMoveSpeed);
     /// <summary>Step distance multiplier.</summary>
@@ -135,17 +150,17 @@ public sealed class PlayerStats
     /// <summary>Recovery time multiplier of cuts and steps (below 1 is faster).</summary>
     public float RecoveryMultiplier => 1 - Agi(_d.PerPoint.AgiRecovery);
     /// <summary>Chance of a secondary material.</summary>
-    public float SecondaryChance => Mathf.Min(0.9f, _d.Base.SecondaryChance + Get("sor") * _d.PerPoint.SorSecondaryChance);
+    public float SecondaryChance => Mathf.Min(0.9f, _d.Base.SecondaryChance + Total("sor") * _d.PerPoint.SorSecondaryChance);
     /// <summary>Maximum Ki.</summary>
-    public float MaxKi => _d.Base.MaxKi + Get("ki") * _d.PerPoint.KiMaxKi + BonusMaxKi;
+    public float MaxKi => _d.Base.MaxKi + Total("ki") * _d.PerPoint.KiMaxKi + BonusMaxKi;
     /// <summary>Atelier 04: Ki ceiling gained for good outside the attributes (the Fragmento de Ki of the escarpment).</summary>
     public float BonusMaxKi { get; set; }
     /// <summary>FOR: multiplier of melee damage (sword, knife, cuts and thrusts; not the Ki shots).</summary>
-    public float MeleeDamageMultiplier => 1 + Get("for") * _d.PerPoint.ForMeleeDamage;
+    public float MeleeDamageMultiplier => 1 + Total("for") * _d.PerPoint.ForMeleeDamage;
     /// <summary>CON: fraction of a hit's damage that is still taken (1 = all of it).</summary>
-    public float DamageTakenMultiplier => 1 - Mathf.Min(_d.PerPoint.ConReductionCap, Get("con") * _d.PerPoint.ConDamageReduction);
+    public float DamageTakenMultiplier => 1 - Mathf.Min(_d.PerPoint.ConReductionCap, Total("con") * _d.PerPoint.ConDamageReduction);
     /// <summary>Chance that one of the character's hits is critical (base + SOR, capped).</summary>
-    public float CritChance => Mathf.Min(_d.PerPoint.CritCap, _d.Base.CritChance + Get("sor") * _d.PerPoint.SorCritChance);
+    public float CritChance => Mathf.Min(_d.PerPoint.CritCap, _d.Base.CritChance + Total("sor") * _d.PerPoint.SorCritChance);
     /// <summary>Damage multiplier of a critical hit.</summary>
     public float CritMultiplier => _d.Base.CritMultiplier;
 
@@ -175,6 +190,7 @@ public sealed class PlayerStats
         var c = new PlayerStats(_d, _baseHealth);
         c.Restore(Level, Xp, Points, TotalXp, _attr);
         c.BonusMaxKi = BonusMaxKi;
+        c.Pieces = Pieces;
         return c;
     }
 }

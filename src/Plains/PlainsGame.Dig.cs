@@ -227,7 +227,7 @@ public partial class PlainsGame
     {
         var find = r.FindNow;
         var sign = r.Sign == "mineral" ? DigSign.Mineral : r.Sign == "vegetal" ? DigSign.Vegetal : DigSign.None;
-        foreach (var (item, count) in DigRules.Bonus(DigData, SeedInUse, r.Id, sign, Stats.Get("sor")))
+        foreach (var (item, count) in DigRules.Bonus(DigData, SeedInUse, r.Id, sign, Stats.Total("sor")))
         {
             AddItem(item, count);
             Hud.Toast($"Sorte: +{count} {Catalog.Get(item).Name} (achado!)");

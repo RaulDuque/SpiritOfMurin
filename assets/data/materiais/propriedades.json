@@ -1,0 +1,33 @@
+{
+  "_doc": "T18c: a identidade de cada material raro. Lido por src/Items/EquipBonus.cs. A chave é o id do item do material (plains_items.json). name: o nome na bolsa; property: a identidade em poucas palavras; effect: o que ele faz numa peça (a linha da bolsa); ki_conduction: fração de Ki que o Reforço (da ferramenta e de combate) e o Disparo de Ki custam a menos quando uma peça dele age (0.15 = 15%; só a peça que age conduz; teto em _regras.json → bonus.conduction_cap); attributes: peso a mais de cada atributo no sorteio da raridade (todo atributo tem peso 1; estes somam); state: jogavel (já existe peça dele) ou futuro (fica para o ferreiro, T15). Os números próprios da peça (força, dano, defesa, peso, durabilidade) ficam no arquivo da peça.",
+  "jade_bruta": {
+    "name": "Jade da Carpa Celeste",
+    "property": "conduz o Ki",
+    "effect": "o Reforço e o Disparo custam menos Ki com a peça agindo",
+    "ki_conduction": 0.15,
+    "attributes": { "ki": 3, "int": 2 },
+    "state": "jogavel"
+  },
+  "obsidiana": {
+    "name": "Obsidiana do Portão Sombrio",
+    "property": "corta fundo, quebra fácil",
+    "effect": "dano alto e durabilidade baixa",
+    "ki_conduction": 0,
+    "attributes": { "for": 3, "agi": 2 },
+    "state": "jogavel"
+  },
+  "couro_casca_ferro": {
+    "name": "Couro Casca-de-Ferro",
+    "property": "couraça",
+    "effect": "defesa e durabilidade altas, mais peso",
+    "ki_conduction": 0,
+    "attributes": { "con": 3, "vit": 2 },
+    "state": "jogavel"
+  },
+  "minerio_ferro": { "name": "Minério de Ferro", "property": "resiste", "effect": "durabilidade maior (fundido no ferreiro)", "ki_conduction": 0, "attributes": { "con": 2, "for": 1 }, "state": "futuro" },
+  "minerio_cobre": { "name": "Minério de Cobre", "property": "conduz um pouco, gasta rápido", "effect": "condução menor que a do jade (fundido no ferreiro)", "ki_conduction": 0.08, "attributes": { "ki": 2 }, "state": "futuro" },
+  "couro_runico": { "name": "Couro Rúnico", "property": "guarda Ki", "effect": "Ki máximo maior", "ki_conduction": 0, "attributes": { "ki": 3, "int": 1 }, "state": "futuro" },
+  "pelo_lunar": { "name": "Pelo Lunar", "property": "sorte da lua", "effect": "sorte maior", "ki_conduction": 0, "attributes": { "sor": 3 }, "state": "futuro" },
+  "pluma_leve": { "name": "Pluma Leve", "property": "o ar segue", "effect": "agilidade, peso menor", "ki_conduction": 0, "attributes": { "agi": 3 }, "state": "futuro" },
+  "presa_pesada": { "name": "Presa Pesada", "property": "força bruta", "effect": "força maior, golpe mais lento", "ki_conduction": 0, "attributes": { "for": 3 }, "state": "futuro" }
+}

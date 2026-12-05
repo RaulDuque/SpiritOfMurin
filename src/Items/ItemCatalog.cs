@@ -17,6 +17,8 @@ public sealed class ToolDef
     public int Damage { get; set; }
     /// <summary>T10: Vigor of each strike; 0 = the base cut cost (<c>cut_vigor_cost</c>).</summary>
     public float Vigor { get; set; }
+    /// <summary>T18c: the drawing in the hand when it is not the kind's own (<c>machado_jade</c>; see <c>ArmaArts</c>); empty = the kind's.</summary>
+    public string Art { get; set; } = "";
 }
 
 /// <summary>
@@ -137,6 +139,10 @@ public sealed class ItemDef
     public DurabilityDef? Durability { get; set; }
     /// <summary>T18b: true for the Pedra de Amolar: using it sharpens the blade or tool in hand.</summary>
     public bool Sharpen { get; set; }
+    /// <summary>T18c: the rare material the piece is made of (<c>jade_bruta</c>; see <c>assets/data/materiais/propriedades.json</c>): its units draw a rarity and it may conduct Ki. Empty for common pieces.</summary>
+    public string Material { get; set; } = "";
+    /// <summary>T18c: attribute bonus every unit of the piece gives while active (attribute id → amount), on top of the unit's own roll. Empty for most pieces.</summary>
+    public Dictionary<string, int> Bonus { get; set; } = new();
     /// <summary>True when using the item does something (it is then consumed; a placed thing only once it is confirmed).</summary>
     public bool Usable => RegenAmount > 0 || HealNow > 0 || VigorNow > 0 || Antidote || Torch || KiNow > 0 || KiRegenAmount > 0 || VenomWardSeconds > 0 || Place.Length > 0;
     /// <summary>T19: true for a preparation that restores Ki or fights the venom but gives no Vigor (the G pocket never eats it).</summary>

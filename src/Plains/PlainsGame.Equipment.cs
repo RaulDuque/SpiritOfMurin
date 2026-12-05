@@ -105,7 +105,7 @@ public partial class PlainsGame
     {
         var w = d?.Weapon;
         Player.Blade = EquipRules.Blade(w);
-        Player.WeaponArt = w?.Art is { Length: > 0 } art ? art : null;
+        Player.WeaponArt = w?.Art is { Length: > 0 } art ? art : d?.Tool?.Art is { Length: > 0 } toolArt ? toolArt : null; // T18c: a tool with its own drawing (the jade axe)
         // the techniques found for this weapon: a wide last cut (the sabre's Meia-Lua, T18b the spear's Varredura Baixa) and a
         // doubled last cut (T18b: the daggers' Corte Cruzado)
         var known = w == null ? new List<WeaponTechniqueDef>() : WeaponTechs.Values.Where(t => t.Playable && t.WeaponKind == w.Art && KnownWeaponTechs.Contains(t.Id)).ToList();
@@ -122,7 +122,7 @@ public partial class PlainsGame
     private void PracticeWeapon()
     {
         string? art = Player.WeaponArt;
-        if (art == null) return;
+        if (art == null || Catalog.Get(EquippedItem).Weapon == null) return; // T18c: a tool's own drawing is no weapon
         WeaponHits[art] = WeaponHits.GetValueOrDefault(art) + 1;
         foreach (var t in EquipRules.Found(WeaponTechs, art, WeaponHits[art]).ToList())
         {

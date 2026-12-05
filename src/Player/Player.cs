@@ -419,8 +419,9 @@ public partial class Player : CharacterBody2D
             if (Tech!.State("ki_reinforce") == TechniqueState.Unknown) SecretFound?.Invoke("ki_reinforce"); // ReinforceParams came from Tech
             return;
         }
-        if (Ki < rp.KiCost) { ReinforceResult?.Invoke(false, $"{Tech!.Data.KiReinforce.Name}: falta Ki ({Mathf.FloorToInt(Ki)}/{rp.KiCost:0})."); return; }
-        Ki -= rp.KiCost;
+        float rk = KiCostOf("ki_reinforce", rp.KiCost); // T18c: a conducting weapon in hand
+        if (Ki < rk) { ReinforceResult?.Invoke(false, $"{Tech!.Data.KiReinforce.Name}: falta Ki ({Mathf.FloorToInt(Ki)}/{rk:0})."); return; }
+        Ki -= rk;
         ReinforceCharges = rp.Charges;
         ReinforceResult?.Invoke(true, $"{Tech!.Data.KiReinforce.Name}: os próximos {rp.Charges} golpes estão reforçados (+{rp.Bonus * 100:0}% de dano).");
         if (Tech.State("ki_reinforce") == TechniqueState.Unknown) SecretFound?.Invoke("ki_reinforce");
@@ -526,11 +527,14 @@ public partial class Player : CharacterBody2D
     public int MaxHealth => _maxHealth > 0 ? _maxHealth : Tuning.MaxHealth;
 
     /// <summary>Sets the maximum Vida (VIT). Raising it adds the difference to the current Vida.</summary>
-    public void SetMaxHealth(int max)
+    public void SetMaxHealth(int max, int? heal = null)
     {
         int old = MaxHealth;
         _maxHealth = Mathf.Max(1, max);
-        if (_maxHealth > old) Health += _maxHealth - old;
+        // a raised maximum fills the bar by the rise; T18c: the caller may say how much of the rise heals (the level's
+        // part; a piece's part never heals, so putting it on and off is no repeatable cure)
+        int rise = heal ?? (_maxHealth > old ? _maxHealth - old : 0);
+        if (rise > 0) Health += Mathf.Min(rise, Mathf.Max(0, _maxHealth - old));
         Health = Mathf.Min(Health, _maxHealth);
     }
 
@@ -883,11 +887,21 @@ public partial class Player : CharacterBody2D
         string name = Tech?.Data.Get(id).Name ?? id;
         bool vigorRule = MaxVigor > 0 && p.VigorCost > 0;
         if (vigorRule && Vigor < p.VigorCost) { TechniqueRefused?.Invoke(id, $"{name}: falta vigor ({Mathf.FloorToInt(Vigor)}/{p.VigorCost:0})."); return false; }
-        if (p.KiCost > 0 && Ki < p.KiCost) { TechniqueRefused?.Invoke(id, $"{name}: falta Ki ({Mathf.FloorToInt(Ki)}/{p.KiCost:0})."); return false; }
+        float ki = KiCostOf(id, p.KiCost); // T18c: the Disparo with a conducting weapon costs less
+        if (ki > 0 && Ki < ki) { TechniqueRefused?.Invoke(id, $"{name}: falta Ki ({Mathf.FloorToInt(Ki)}/{ki:0})."); return false; }
         if (vigorRule) { Vigor -= p.VigorCost; _vigorWait = VigorRegenDelay; }
-        Ki -= p.KiCost;
+        Ki -= ki;
         return true;
     }
+
+    /// <summary>
+    /// T18c (decision 4 B): the Ki conduction of the weapon in hand (0..1; set by the region from the piece's material and
+    /// unit, 0 when it is broken). Only the combat Reforço and the Disparo de Ki use it; walking on water never does.
+    /// </summary>
+    public float KiConduction { get; set; }
+
+    /// <summary>T18c: the Ki a technique costs now: the Disparo (<c>ki_wave</c>) and the combat Reforço (<c>ki_reinforce</c>) with the conduction, the others as they are.</summary>
+    public float KiCostOf(string id, float baseCost) => id is "ki_wave" or "ki_reinforce" ? Items.EquipBonus.KiCost(baseCost, KiConduction) : baseCost;
 
     private bool Sealed(string id) => Tech?.State(id) == TechniqueState.Sealed;
 
@@ -1294,7 +1308,7 @@ public partial class Player : CharacterBody2D
     public string? Hat { get; set; }
 
     /// <summary>The drawing of the thing in hand now (null with empty hands).</summary>
-    public string? HeldArt => Equipped == Weapon.None ? null : WeaponArt != null && Equipped is Weapon.Knife or Weapon.Sword && (Blade == null || HeldBlade != null) ? WeaponArt : Equipped switch
+    public string? HeldArt => Equipped == Weapon.None ? null : WeaponArt != null && (Equipped is Weapon.Knife or Weapon.Sword && (Blade == null || HeldBlade != null) || Equipped is Weapon.Axe or Weapon.Pickaxe) ? WeaponArt : Equipped switch
     {
         Weapon.Knife => "faca_pedra", Weapon.Axe => "machado", Weapon.Pickaxe => "picareta", Weapon.Shovel => "pa", _ => "espada",
     };

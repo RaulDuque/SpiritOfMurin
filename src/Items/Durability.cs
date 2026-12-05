@@ -84,6 +84,10 @@ public sealed class ItemUnit
     public int Orig { get; set; }
     /// <summary>Repairs taken so far (the whetstone's uses count too).</summary>
     public int Repairs { get; set; }
+    /// <summary>T18c: the rarity drawn when the unit was made (<c>assets/data/materiais/raridade.json</c>); empty = none (a common piece, or a journey from before).</summary>
+    public string Rarity { get; set; } = "";
+    /// <summary>T18c: the attributes drawn with the rarity (attribute id → amount), or null. Kept with the unit; the sum of the active pieces is never saved.</summary>
+    public Dictionary<string, int>? Bonus { get; set; }
 
     /// <summary>The number shown ("37"): rounded up, so a piece shows 0 only when it is really broken.</summary>
     public int Shown => (int)Math.Ceiling(Math.Max(0, Dur) - 0.0001f);

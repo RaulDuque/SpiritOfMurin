@@ -60,7 +60,7 @@ public partial class PlainsGame
         var d = Catalog.Get(id).Durability!;
         int count = Inventory.Count(id) + (Catalog.Get(id).Base && Inventory.Count(id) == 0 ? 1 : 0);
         int max = _craftGrade >= 0 && !d.Consumable ? DurabilityRules.CraftedMax(d.Max, _craftGrade, DurRules) : d.Max;
-        Units.Sync(id, count, max, UnitsInUse());
+        RollNew(Units.Sync(id, count, max, UnitsInUse())); // T18c: a new unit of a rare-material piece draws its rarity
     }
 
     private void SyncAllUnits()
@@ -184,13 +184,13 @@ public partial class PlainsGame
                 }
                 break;
         }
-        if (d.Wear != null) ApplyStats(); // the defense of what is worn
+        ApplyStats(); // the defense of what is worn; T18c: a broken piece's bonus and conduction leave
         RefreshQuickBar();
         if (Hud.InventoryOpen) RefreshRows();
     }
 
     /// <summary>"Picareta de Pedra #2" when there are several, the plain name when there is one.</summary>
-    public string UnitName(ItemUnit u) => Units.Of(u.Id).Count > 1 ? $"{Catalog.Get(u.Id).Name} #{Units.NumberOf(u)}" : Catalog.Get(u.Id).Name;
+    public string UnitName(ItemUnit u) => (Units.Of(u.Id).Count > 1 ? $"{Catalog.Get(u.Id).Name} #{Units.NumberOf(u)}" : Catalog.Get(u.Id).Name) + RarityTag(u); // T18c: "(Raro)"
 
     // ------------------------------------------------------------------ the bag's lines
 
@@ -231,6 +231,8 @@ public partial class PlainsGame
             string word = st == WearState.Fine ? "" : $" ({DurabilityRules.Word(st)})";
             var lines = DurabilityLines(u);
             if (DurabilityCompare(u) is { } dc) lines.Add(dc);
+            lines.AddRange(BonusLines(d, u)); // T18c: rarity, material and the bonus compared with what is active
+            lines.AddRange(FrontCompareLines(d, u)); // T18c: the tree or rock in front, the hand's tool and this one side by side
             lines.AddRange(ToolKiBagLines(d, u)); // T05b: plain × reinforced with this unit
             if (d.Sharpen) lines.AddRange(WhetstoneLines());
             bool sibling = !on && ((d.Wear != null && IsWorn(d.Id)) || (d.Wear == null && EquippedItem == d.Id));
@@ -342,7 +344,7 @@ public partial class PlainsGame
             Hud.Toast($"Consertou {name}: {p.DurBefore} → {p.DurAfter}/{p.MaxAfter} (máximo −{p.Loss}; {spent}).");
             float practice = DurRules.PracticePerMaterial * materials;
             if (practice > 0 && p.Gain > 0) Train("fabricacao", practice, null, null, $"consertar {name} ({materials} material{(materials == 1 ? "" : "is")})");
-            if (Catalog.Get(u.Id).Wear != null) ApplyStats();
+            ApplyStats(); // T18c: a repaired piece gives its bonus again
         }
         RefreshQuickBar();
         RefreshRows();
@@ -370,7 +372,8 @@ public partial class PlainsGame
     // T18b: the units, the one in the hand and the ones worn
     private void SnapshotUnits(SaveData d)
     {
-        d.Units = Units.All.Select(u => new ItemUnit { Uid = u.Uid, Id = u.Id, Dur = u.Dur, Max = u.Max, Orig = u.Orig, Repairs = u.Repairs }).ToList();
+        d.Units = Units.All.Select(u => new ItemUnit { Uid = u.Uid, Id = u.Id, Dur = u.Dur, Max = u.Max, Orig = u.Orig, Repairs = u.Repairs,
+            Rarity = u.Rarity, Bonus = u.Bonus == null ? null : new Dictionary<string, int>(u.Bonus) }).ToList(); // T18c: the roll stays with the unit
         d.UnitSeq = Units.Seq;
         d.HandUnit = HandUnit;
         d.WearingUnits = new Dictionary<string, int>(WearingUnits);

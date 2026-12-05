@@ -35,6 +35,14 @@ public sealed class ToolKiSettings
     public bool BreakOnReinforced { get; set; } = true;
     /// <summary>The reinforced wear when a tool has no <c>durability.per_use_reinforced</c>: per_use × this (decision 4: the double).</summary>
     public float ReinforcedWearMult { get; set; } = 2;
+
+    /// <summary>T18c: a copy with another Ki per reinforced strike (the jade's conduction; <c>EquipBonus.KiCost</c> rounds it).</summary>
+    public ToolKiSettings WithKiPerHit(float kiPerHit)
+    {
+        var c = (ToolKiSettings)MemberwiseClone();
+        c.KiPerHit = kiPerHit;
+        return c;
+    }
 }
 
 /// <summary>Why a strike with the reinforcement on went plain (or that it was reinforced).</summary>

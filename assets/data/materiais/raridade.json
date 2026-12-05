@@ -1,0 +1,11 @@
+{
+  "_doc": "T18c (decisão do criador, 2026-12-04): a raridade de cada exemplar de uma peça de material raro. Sorteada uma vez, quando a unidade nasce, com a semente da jornada e o número da unidade (reproduzível), e guardada na unidade (save). chance: probabilidade de sair nesta raridade (somam 1); count: quantos atributos são sorteados [mín, máx]; value: o valor de cada um [mín, máx] (quando são os 7, todos recebem o máximo); color: a cor do nome na bolsa. Os atributos são escolhidos sem repetir, com peso 1 cada mais o peso do material (propriedades.json → attributes). Teto da soma das peças ativas: _regras.json → bonus.attr_cap.",
+  "tiers": [
+    { "id": "comum", "name": "Comum", "chance": 0.60, "count": [0, 0], "value": [0, 0], "color": "#d8d2c0" },
+    { "id": "incomum", "name": "Incomum", "chance": 0.25, "count": [1, 1], "value": [1, 2], "color": "#8fd694" },
+    { "id": "raro", "name": "Raro", "chance": 0.10, "count": [2, 2], "value": [1, 3], "color": "#6fb8f0" },
+    { "id": "epico", "name": "Épico", "chance": 0.04, "count": [3, 4], "value": [2, 4], "color": "#c08af0" },
+    { "id": "lendario", "name": "Lendário", "chance": 0.009, "count": [5, 6], "value": [3, 5], "color": "#ffb04a" },
+    { "id": "celestial", "name": "Celestial", "chance": 0.001, "count": [7, 7], "value": [5, 5], "color": "#7ff0e8" }
+  ]
+}

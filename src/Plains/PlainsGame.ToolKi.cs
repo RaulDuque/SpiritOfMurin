@@ -22,6 +22,17 @@ public partial class PlainsGame
 {
     private static readonly ToolKiSettings ToolKiDefault = new();
     private ToolKiSettings ToolKiS => Tech?.Data.KiReinforce.Tool ?? ToolKiDefault;
+
+    /// <summary>T18c: the reinforcement's numbers for a piece: the Ki per strike lowered by its material's conduction (only the piece that strikes conducts).</summary>
+    private ToolKiSettings ToolKiFor(string itemId, ItemUnit? unit)
+    {
+        var s = ToolKiS;
+        float c = itemId.Length > 0 ? EquipBonus.Conduction(Catalog.Get(itemId), unit, Materials, EquipData.Bonus) : 0;
+        return c > 0 ? s.WithKiPerHit(EquipBonus.KiCost(s.KiPerHit, c)) : s;
+    }
+
+    /// <summary>T18c: the reinforcement's numbers for the unit in hand now.</summary>
+    private ToolKiSettings ToolKiHand => ToolKiFor(EquippedItem, HandUnitNow);
     private static ToolKiTexts TkT => HudSettings.Current.ToolKi;
 
     private int _toolKiLeft;          // productive reinforced strikes left (0 = off)
@@ -59,7 +70,7 @@ public partial class PlainsGame
 
     private void OnToolGesture()
     {
-        var s = ToolKiS;
+        var s = ToolKiHand; // T18c: the jade in hand asks less Ki
         if (HandBroken) { SayTk(ToolKiTexts.Fill(TkT.Broken, ("peca", UnitName(HandUnitNow!))), force: true); Sfx?.Play("fizzle"); return; }
         if (Ki + 0.0001f < s.KiPerHit) { SayTk(ToolKiTexts.Fill(TkT.NoKiStart, ("nome", s.Name), ("tem", Mathf.FloorToInt(Ki)), ("custo", s.KiPerHit)), force: true); Sfx?.Play("fizzle"); return; }
         _toolKiLeft = Mathf.Max(1, s.Hits); _toolKiItem = EquippedItem; _toolKiNoKiSaid = false;
@@ -124,7 +135,7 @@ public partial class PlainsGame
     /// </summary>
     private ToolKiStrike ToolKiForStrike(int swing, string family, float left, ToolDef tool)
     {
-        var s = ToolKiS;
+        var s = ToolKiHand; // T18c: the conduction of the piece that strikes
         if (_tkSwing == swing)
             return _tkStrike with { Power = Mathf.Max(0.01f, tool.Power) * (_tkStrike.Reinforced ? Mathf.Max(1, s.WorkMult) : 1) };
         bool on = ToolKiOn && ToolKiRules.Applies(s, tool.Kind, family);
@@ -148,7 +159,8 @@ public partial class PlainsGame
     {
         if (_tkPaidSwing == swing) return;
         _tkPaidSwing = swing;
-        Ki = Mathf.Max(0, Ki - ToolKiS.KiPerHit);
+        // T18c: the cost decided for the piece that struck (a spare that took the hand pays from the next strike on)
+        Ki = Mathf.Max(0, Ki - (_tkSwing == swing && _tkStrike.Reinforced ? _tkStrike.Ki : ToolKiHand.KiPerHit));
         _toolKiLeft--;
         if (_toolKiLeft <= 0) { _toolKiLeft = 0; Hud.Toast(ToolKiTexts.Fill(TkT.Ended, ("nome", ToolKiS.Name))); }
     }
@@ -165,9 +177,9 @@ public partial class PlainsGame
     /// <summary>The plain and the reinforced way for <paramref name="left"/> work with the thing in hand now (its unit and the Ki in the bar).</summary>
     public (ToolKiPlan Plain, ToolKiPlan Reinforced) ToolKiForecast(ToolDef tool, string family, float left, ItemUnit? unit = null, string? itemId = null)
     {
-        var s = ToolKiS;
         unit ??= HandUnitNow;
         string id = itemId ?? unit?.Id ?? EquippedItem;
+        var s = ToolKiFor(id, unit); // T18c: the same conduction the strike uses
         var dd = Catalog.Get(id).Durability;
         bool wears = unit != null && Wears(id);
         float dur = unit?.Dur ?? 0;

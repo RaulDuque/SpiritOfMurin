@@ -51,13 +51,14 @@ public sealed class BookPage
     /// which adds the torn page of a combination not found yet. <paramref name="plains"/> changes the long
     /// step's command (Shift + direction + step there).
     /// </summary>
-    public static List<BookPage> Build(IEnumerable<BookEntry> book, TechniqueSet tech, ValeState? story, bool plains)
+    public static List<BookPage> Build(IEnumerable<BookEntry> book, TechniqueSet tech, ValeState? story, bool plains, System.Func<string, List<string>>? extra = null)
     {
         var pages = new List<BookPage>();
         foreach (var b in book.OrderBy(b => b.Kind == "técnica" ? 0 : b.Kind == "combinação" ? 1 : 2))
         {
             var (seq, note) = HowTo(b.Name, plains);
             var nums = b.Tech.Length > 0 ? NumbersOf(b.Tech, tech) : new List<string>();
+            if (b.Tech.Length > 0 && extra != null) nums.AddRange(extra(b.Tech)); // T18c: what the piece in hand changes (the jade's conduction)
             pages.Add(new BookPage
             {
                 Id = b.Name, Name = b.Name, Kind = b.Kind, State = b.State, Seq = seq, Note = note, Numbers = nums, Origin = b.Where,

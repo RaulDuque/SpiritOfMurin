@@ -1,7 +1,8 @@
 {
-  "_doc": "Regras gerais do equipamento (T18). Lido por src/Items/EquipRules.cs. defense_cap: o máximo que as roupas juntas seguram do dano (fração), além da CON. trouxa: o que a trouxa de viajante da Planície contém. durability (T18b): regras de desgaste e conserto, explicadas no LEIA-ME.md desta pasta.",
+  "_doc": "Regras gerais do equipamento (T18). Lido por src/Items/EquipRules.cs. defense_cap: o máximo que as roupas juntas seguram do dano (fração), além da CON. trouxa: o que a trouxa de viajante da Planície contém. durability (T18b): regras de desgaste e conserto, explicadas no LEIA-ME.md desta pasta. bonus (T18c): attr_cap = o máximo que as peças ativas juntas somam a um atributo (decisão 2b: +5); conduction_cap = o máximo de condução de Ki de uma peça.",
   "defense_cap": 0.4,
   "trouxa": ["tunica_viajante", "sabre_ferro"],
+  "bonus": { "attr_cap": 5, "conduction_cap": 0.4 },
   "durability": {
     "warn_at": 0.25,
     "danger_at": 0.10,
