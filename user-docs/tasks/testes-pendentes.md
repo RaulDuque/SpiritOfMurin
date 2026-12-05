@@ -407,6 +407,24 @@ quando você autorizar. Cada caso usa um caminho próprio, e nenhum toca em `jor
 - [ ] [auto] Laboratório e galeria: trocar ou limpar o cenário apaga só `teste_mapa.json*`.
 - [ ] [manual] Linux: o mesmo roteiro, com atenção a `File.Replace` (link ou cópia) e ao ENOSPC.
 
+**T18c — materiais raros com propriedades** ([relatório](../relatorios/2026-12-05-t18c-materiais-raros.md); grupos
+sugeridos para o Painel: `Unidade`, `Jornada`, `Equipamento`, `T05b`)
+Implementado. Testes aguardam solicitação do criador.
+- [ ] [auto] O sorteio é reproduzível: a mesma semente, o mesmo uid e o mesmo item dão o mesmo grau e os mesmos atributos.
+  Em 100 mil sorteios as chances ficam perto de 60/25/10/4/0,9/0,1%, e o Celestial dá +5 nos sete.
+- [ ] [auto] `EquipBonus.Sum`: uma peça quebrada não soma, o teto +5 corta e as origens listam cada peça.
+- [ ] [auto] Vestir e tirar uma peça com VIT, CON ou KI cinco vezes nunca sobe a Vida, o Vigor ou o Ki atuais.
+- [ ] [auto] Pinheiro (dureza 6): Pedra 60/60 6/0/6 e 4/24/8; Jade 150/150 3/0/3 e 2/10/4; Jade com 3/150 quebra no 2º
+  golpe reforçado, com o desgaste parando em 0.
+- [ ] [auto] Com o jade na mão, o Disparo custa 26 e o Reforço de combate 64; com a obsidiana, 30 e 75. Uma reserva que
+  assume a mão conduz a partir do golpe seguinte.
+- [ ] [auto] Save: `rarity` e `bonus` voltam pelo principal e pela `.anterior`; a Vida gravada acima do máximo sem peças
+  não é cortada; uma jornada antiga carrega sem bônus.
+- [ ] [auto] O laboratório começa vazio; só o cenário "Peças raras + pinheiro" põe as peças.
+- [ ] [olho] Machado de Jade, Lâmina de Obsidiana e Colete Casca-de-Ferro na mão e no corpo, nas 8 direções e na Inspeção,
+  iguais à prancha; ícones na bolsa; nome do grau na cor certa.
+- [ ] [olho] A ficha com "(+N)" em verde-jade, sem encostar no nome longo; o detalhe com as origens e o teto.
+
 ## Verificado em 2026-11-30
 
 Tudo o que estava nesta lista antes destas duas entregas foi verificado em 2026-11-30. O relatório está em

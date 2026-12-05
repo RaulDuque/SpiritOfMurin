@@ -138,7 +138,8 @@ masmorra, lugares, fogueiras, reino.
 - T19 (`acampamento.md`): a lista da fogueira, combustível de 24 h, reacender, chuva sem abrigo; recolher devolve 4 pedras.
 - T20 (`plains-progression.md`): `Train` e os graus de Fabricação.
 - T05b (feita, [world-resources.md](world-resources.md) §3, item 9): o Reforço da ferramenta e o desgaste reforçado.
-- Depois: T18c (materiais raros), T15 (ferreiro), próxima entrega de armas (Bastão, Pesada).
+- T18c (feita, [materiais-raros.md](materiais-raros.md)): a unidade guarda também `rarity` e `bonus`; uma peça quebrada não dá bônus nem conduz.
+- Depois: T15 (ferreiro), próxima entrega de armas (Bastão, Pesada).
 
 ## 7. Tuning Knobs
 

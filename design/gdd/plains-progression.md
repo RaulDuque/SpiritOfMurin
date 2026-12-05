@@ -48,6 +48,7 @@ Os valores de base são os do personagem de nível 1 atual: Vida 10, velocidade 
 | SOR | +5 pontos percentuais na chance de material secundário (base 10%: tendão na caça, uma planta ou uma lasca a mais na coleta) e +1 ponto percentual na chance de crítico (base 5%, teto 40%) |
 | KI | +15 de Ki máximo (base 100) |
 
+- **Bônus das peças (T18c):** cada valor derivado lê os pontos investidos mais o bônus das peças ativas, até +5 por atributo. A ficha mostra "FOR 3 (+1)" e a origem. Um aumento de máximo vindo de peça nunca cura. As regras estão em `design/gdd/materiais-raros.md`.
 - **Ficha (C):** W/S escolhe o atributo. Antes de gastar, a ficha mostra a mudança concreta, por exemplo "Vida máxima: 10 → 12". E gasta 1 ponto.
 - A prévia é calculada aplicando o ponto a uma cópia da ficha. Por isso nunca diverge do efeito real.
 

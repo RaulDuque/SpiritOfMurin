@@ -1,6 +1,6 @@
 # Equipamento — uma peça por arquivo (T18)
 
-Cada `.json` em `armas/`, `roupas/` e `capacetes/` é uma peça. O jogo lê a pasta inteira ao começar a jornada
+Cada `.json` em `armas/`, `roupas/`, `capacetes/` e `ferramentas/` (T18c) é uma peça. O jogo lê a pasta inteira ao começar a jornada
 (`src/Items/ItemCatalog.cs`, `LoadEquipment`) e põe as peças na bolsa junto com os itens de
 `assets/data/plains/plains_items.json`. Arquivos que começam com `_` são regras, não peças. Como editar o desenho de
 cada camada, com três exemplos: `docs/elementos/EQUIPAMENTO.md`. Para criar uma peça: `/create arma|roupa|capacete "…"`.
@@ -11,7 +11,9 @@ cada camada, com três exemplos: `docs/elementos/EQUIPAMENTO.md`. Para criar uma
 | `name`, `description` | o que a bolsa mostra |
 | `onde` | onde se consegue (aparece na bolsa e no relatório) |
 | `base` | `true` só na túnica verde: nunca sai da bolsa e é vestida quando nada mais está no corpo |
-| `equip`, `tool` | só na faca: `knife` e o bloco de ferramenta da T05 (corta bambu, esfola) |
+| `equip`, `tool` | na faca: `knife` e o bloco de ferramenta da T05 (corta bambu, esfola). Nas ferramentas de `ferramentas/` (T18c): `axe`/`pickaxe` e o bloco `tool` (`kind`, `power`, `reach`, `damage` e `art`, o desenho na mão em `src/Elements/Tools/<Nome>Art.cs`) |
+| `material` | T18c: o id do material raro da peça (`assets/data/materiais/propriedades.json`). Uma peça com `material` sorteia uma raridade por unidade (`assets/data/materiais/raridade.json`) e conduz o Ki se o material conduzir. Sem `material`, a peça não sorteia |
+| `bonus` | T18c, opcional: bônus fixo de atributo (`{"for": 1}`) somado ao sorteio da unidade enquanto a peça está ativa e inteira |
 | `durability` | T18b: quanto a peça aguenta. `max` (peça nova; o grau de Fabricação de quem fabrica soma), `per_use` (o que um uso que conta gasta; padrão 1, o capacete 0,5), `parried` (golpe aparado; padrão 0,5), `repair` (`item`, `count`, `restores`: o conserto na fogueira), `per_use_reinforced` (T05b: o desgaste do golpe reforçado da ferramenta, no lugar do `per_use`; a faca usa 2). Sem `durability`, a peça não se desgasta |
 
 **`weapon`** (armas):
@@ -50,6 +52,10 @@ da Planície contém) e, desde a T18b, `durability`:
 | `practice_per_material` | Fabricação ganha por material gasto num conserto |
 | `quick_slot_pick` | qual unidade o atalho pega: `mais_gasta` (a da mão, senão a mais gasta que funciona) ou `menos_gasta` |
 | `never_wear` | ids que nunca se desgastam (a espada do prólogo) |
+
+Desde a T18c, `_regras.json` tem também `bonus`: `attr_cap` (o máximo que as peças ativas somam por atributo, +5) e `conduction_cap` (o teto da condução de Ki de uma peça, 0,4).
+
+**Materiais raros (T18c):** `assets/data/materiais/propriedades.json` (identidade, condução, pesos do sorteio) e `raridade.json` (os seis graus). Regras: `design/gdd/materiais-raros.md`.
 
 Regras completas: `design/gdd/durabilidade.md`. **Técnicas das armas** (`_tecnicas_armas.json`): nome, arma, `state` (`jogavel` ou `futura`),
 `discover.cuts` (acertos com a arma para descobrir) e os números de cada uma.

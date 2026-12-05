@@ -1,6 +1,6 @@
 # T18c — Materiais raros com propriedades
 
-**Estado:** planejada · **Frente:** personagem · **Continua:** [T18](T18-equipamento-visual.md) e [T18b](T18b-armas-durabilidade-reparo.md) · **Depende de:** T18 (equipar e camadas), T18b (unidades e desgaste) · **Combina com:** T05b (o jade conduz o Ki nas ferramentas), T15 (ferreiro) · **Origem:** pedido do criador de 2026-12-02 ("materiais raros com propriedades") · **Tamanho estimado:** 3 sessões (regra dos bônus; primeiras peças; bolsa e ficha)
+**Estado:** feita em 2026-12-05 ([relatório](../relatorios/2026-12-05-t18c-materiais-raros.md), [prancha](../relatorios/2026-12-04-t18c-prancha-materiais-raros.html), [GDD](../../design/gdd/materiais-raros.md)); implementada e compilada, testes aguardam o criador · **Frente:** personagem · **Continua:** [T18](T18-equipamento-visual.md) e [T18b](T18b-armas-durabilidade-reparo.md) · **Depende de:** T18 (equipar e camadas), T18b (unidades e desgaste) · **Combina com:** T05b (o jade conduz o Ki nas ferramentas), T15 (ferreiro) · **Origem:** pedido do criador de 2026-12-02 ("materiais raros com propriedades") · **Tamanho estimado:** 3 sessões (regra dos bônus; primeiras peças; bolsa e ficha)
 
 ## Objetivo do jogador
 
