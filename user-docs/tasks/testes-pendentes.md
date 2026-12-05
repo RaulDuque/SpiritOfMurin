@@ -6,6 +6,25 @@ teste"), as entregas são só compiladas e os testes rodam **quando você pedir*
 
 ## Pendentes agora (entregues depois da rodada de testes de 2026-11-30)
 
+**T12b — Masmorra do Sulco** ([relatório](../relatorios/2026-12-05-t12b-segunda-masmorra.md); a solução para conferir
+está no `*-SOLUCAO.md`; grupo novo para o Painel quando você pedir: `T12b`)
+- [ ] [auto] A semente escolhe uma caverna com grade, média ou grande; nela a grade some e a laje direcional fica de pé.
+  As outras cavernas e a Gruta do Eco não mudam. A porta "T12b — MASMORRA DO SULCO" do Mapa de testes leva à mesma caverna.
+- [ ] [auto] Laje: as três respostas e a abertura; aberta, fica aberta ao voltar (`portao_laje`).
+- [ ] [auto] Relógio: sem sol à noite; as cinco respostas; a porta sobe e fica (`portao_sombra`).
+- [ ] [auto] Sulco: o Disparo enfraquecido para na porcentagem certa; o pleno abre (`portao_sulco`); a Lâmina não conta.
+- [ ] [auto] Vapor, desaba (cai no fosso sem dano, sempre há caminho inteiro) e correnteza (empurra, passo lento): o
+  efeito e a área do Modo de Assistência coincidem.
+- [ ] [auto] Vigias: só um aceso, troca a cada dois golpes, o aceso desvia fora da abertura; cada caído fica gravado
+  (`vigia_sol`/`vigia_lua`); ao voltar, o sobrevivente luta sozinho; os dois caídos baixam o portão (`portao_vigias`).
+- [ ] [auto] Baú (`bau_sulco`) uma vez só, achado do fosso (`achado_fosso`), atalho (`atalho_sulco`); a Masmorra do Eco
+  continua com os ids dela, e a laje da Gruta do Eco mantém o enigma depois de visitar o Sulco.
+- [ ] [auto] Sentido da Pedra: o primeiro uso nomeia a técnica e decifra a página; contorna veios e achados; marca salas
+  não vistas no mapa. "As Catorze Estrelas" completa na ruptura.
+- [ ] [auto] O Disparo de Ki aparece dentro de cavernas e masmorras e some ao sair.
+- [ ] [olho] Desenho das três armadilhas, dos portões e dos vigias; a travessia do vapor da antessala não fica apertada
+  demais; a luz do poço muda com o dia.
+
 **Pasta Atlas movida para as pastas do padrão** (commit `47b5dcb`)
 - [ ] [auto] As 13 cenas de `scenes/atlas` abrem e desenham, e o Mapa de testes mostra as rochas, os coelhos, os javalis e
   os lobos do Atlas como antes.
