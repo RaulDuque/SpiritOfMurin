@@ -1,6 +1,6 @@
 # T12b — Segunda masmorra
 
-**Estado:** planejada (o criador decidiu em 2026-12-02 que é uma tarefa separada da T13) · **Frente:** D · **Continua:** [T12](T12-primeira-dungeon.md) (a Masmorra do Eco) · **Depende de:** T12, T11, T10 · **Combina com:** T13 (o Disparo de Ki volta pleno na ruptura do primeiro reino) · **Origem:** pedido do criador de 2026-12-02; regra registrada no fim da T12: cada masmorra nova precisa de uma entrada visual diferente, com um enigma; `design/gdd/masmorras.md` §3.1 ("As próximas masmorras vão ter outras formas de entrar") · **Tamanho estimado:** 3 sessões (entrada e enigma; planta e armadilha nova; guardião e tesouro)
+**Estado:** decisões tomadas e prancha feita (2026-12-05); código a fazer (o criador decidiu em 2026-12-02 que é uma tarefa separada da T13) · **Frente:** D · **Continua:** [T12](T12-primeira-dungeon.md) (a Masmorra do Eco) · **Depende de:** T12, T11, T10 · **Combina com:** T13 (o Disparo de Ki volta pleno na ruptura do primeiro reino) · **Origem:** pedido do criador de 2026-12-02; regra registrada no fim da T12: cada masmorra nova precisa de uma entrada visual diferente, com um enigma; `design/gdd/masmorras.md` §3.1 ("As próximas masmorras vão ter outras formas de entrar") · **Tamanho estimado:** 3 sessões (entrada e enigma; planta e armadilha nova; guardião e tesouro)
 
 > **Sem spoiler:** esta ficha descreve formas de entrar e escolhas de design, nunca a solução. A solução do enigma, quando
 > existir, vai só num arquivo `*-SOLUCAO.md` separado, como na T12.
@@ -53,7 +53,19 @@ atalho que abre por dentro) e encontrar pelo menos uma coisa nova: uma armadilha
 - **T13:** se a entrada usar o Disparo de Ki pleno, ela só abre depois da ruptura do primeiro reino.
 - **T04 / T09:** se a entrada depender da hora ou do clima.
 
-## Decisões abertas (do criador)
+## Decisões do criador (2026-12-05)
+
+1. **Entrada:** masmorra maior (11 salas, três alas); as três formas viram três portões em sequência: laje direcional →
+   relógio de sombra (poço de luz) → sulco de Ki (Disparo pleno; antes da ruptura a luz para no meio).
+2. **Local:** atrás da grade de uma caverna gerada (a média ou grande mais perto da clareira).
+3. **Guardião:** dois vigias que se revezam.
+4. **Armadilha:** as três (vapor, piso que desaba, correnteza), reutilizáveis.
+5. **Fragmento:** uso novo do Ki (Sentido da Pedra) + pista do segundo reino ("As Catorze Estrelas").
+
+Prancha: `user-docs/relatorios/2026-12-05-t12b-prancha-segunda-masmorra.html`; relatório da etapa:
+`user-docs/relatorios/2026-12-05-t12b-decisoes-e-prancha.md`.
+
+## Decisões abertas (do criador, texto original de 2026-12-02)
 
 1. **A forma de entrar** (cada uma é uma entrada visual diferente; o enigma exato e a solução ficam para o
    `*-SOLUCAO.md`):
