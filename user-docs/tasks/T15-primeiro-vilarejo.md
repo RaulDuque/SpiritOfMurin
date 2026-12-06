@@ -1,6 +1,6 @@
 # T15 — Primeiro vilarejo
 
-**Estado:** planejada · **Frente:** F · **Depende de:** T06 · **Origem:** pedido 14 item 6.F (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`), pedido 13 item 11 (Moedas, `prompts/13-mira-tecnicas-bolsa-moedas.md`), `user-docs/futuro-do game/gpt.md` (Faisão Cauda-de-Fogo "para vender na primeira vila"); visão geral em `user-docs/tasks/T14-npcs-biomas-assentamentos.md`
+**Estado:** feita em 2026-12-05 ([relatório](../relatorios/2026-12-05-t15-cais-da-lanterna.md), [prancha](../relatorios/2026-12-05-t15-prancha-cais-da-lanterna.html), [GDD](../../design/gdd/vilarejo.md), decisões em [`promptgpt/T15-decisoes-pendentes.md`](../../promptgpt/T15-decisoes-pendentes.md)); implementada e compilada, testes aguardam o criador · **Frente:** F · **Depende de:** T06 · **Origem:** pedido 14 item 6.F (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`), pedido 13 item 11 (Moedas, `prompts/13-mira-tecnicas-bolsa-moedas.md`), `user-docs/futuro-do game/gpt.md` (Faisão Cauda-de-Fogo "para vender na primeira vila"); visão geral em `user-docs/tasks/T14-npcs-biomas-assentamentos.md`
 
 ## Objetivo do jogador
 

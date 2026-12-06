@@ -6,6 +6,29 @@ teste"), as entregas são só compiladas e os testes rodam **quando você pedir*
 
 ## Pendentes agora (entregues depois da rodada de testes de 2026-11-30)
 
+**T15 — Cais da Lanterna** ([relatório](../relatorios/2026-12-05-t15-cais-da-lanterna.md), [GDD](../../design/gdd/vilarejo.md);
+grupo novo para o Painel quando você pedir: `T15`)
+- [ ] [auto] Sementes 20261126 e 777: a vila existe na margem, encaixada num vau (poste 5 ladrilhos depois do vau, portão 4
+  depois do poste, cais 5 dentro da cerca); a entrada mais próxima a ≥ 7.560 px do despertar; sem objeto gerado nem animal
+  dentro; salvar e carregar mantém a posição.
+- [ ] [auto] Jornada antiga (`tests/fixtures/saves/jornada_antes_do_ki.json`): a vila nasce fora do que ela explorou ou
+  mexeu; lagos, cavernas, a entrada do Sulco e as travessias continuam iguais.
+- [ ] [auto] Faixa ocupada: a busca desce o rio, vai à faixa larga, à reserva e termina (nunca trava).
+- [ ] [auto] Primeira entrada: faixa, anotação no caderno, marca no mapa e no minimapa (uma vez).
+- [ ] [auto] Dentro da cerca: corte, Reforço e Disparo não gastam Ki, Vigor nem durabilidade e mostram "Aqui não"; passo,
+  bolsa, fala e consumo funcionam; um Disparo de fora pela abertura para na cerca; nenhum animal entra.
+- [ ] [auto] Horários: 18h30 acende, 6h apaga; Lumi fecha às 19h ("A balança dorme. Volte de manhã."); Brasa até 21h, depois
+  só brasa. Continuar às 20h: lanterna acesa, toldo baixado, oficina atendendo, bigorna em silhueta.
+- [ ] [auto] Barraca: 0 Moedas + 1 Pele Fina → vender → 8 → comprar 1 erva → 2; Pele de Cobra rende 5; "Falta 1 Moeda" e
+  "Faltam 8 Moedas" sem mudar nada; estoque reposto ao amanhecer; Bolsa Simples no 3º amanhecer; venda não abastece.
+- [ ] [auto] Oficina: Machado de Jade 38/150 → 113/135 (1 Jade, 6 Moedas); peça inteira recusada sem cobrar; aviso e
+  segunda confirmação antes do conserto que desfaz a peça; contador de consertos igual ao da fogueira; sem prática.
+- [ ] [auto] Encomendas: o que falta é dito sem gastar; cobra uma vez; pronta no amanhecer seguinte; uma por modelo;
+  retirada cria uma unidade (150 / 45 / 200) com raridade sorteada uma vez; meditar e continuar preserva tudo.
+- [ ] [auto] Painel → "▶ Jogar" → "Galeria de elementos": a placa leva ao portão norte; o Laboratório continua vazio.
+- [ ] [olho] A vila a 1× de dia e às 20h, como na prancha (lanterna, toldo, forja e silhueta); a margem leste espelhada, se
+  aparecer.
+
 **T12b — Masmorra do Sulco** ([relatório](../relatorios/2026-12-05-t12b-segunda-masmorra.md); a solução para conferir
 está no `*-SOLUCAO.md`; grupo novo para o Painel quando você pedir: `T12b`)
 - [ ] [auto] Toda semente ganha uma entrada: a caverna não visitada mais perto com grade, média ou grande (até 9 anéis),

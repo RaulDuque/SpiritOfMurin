@@ -178,7 +178,7 @@ de onde vem cada vantagem: a força e o reforço vêm do machado, e a condução
 - **Progressão** (`design/gdd/plains-progression.md` §3.2): os atributos e os valores derivados, que agora leem `Total`.
 - **T18, equipamento:** mão, corpo e cabeça. Arte em camadas e comparação na bolsa.
 - **Atelier 06, save:** a ordem do Continuar e a cópia anterior.
-- **T15, ferreiro:** as receitas destas peças e dos materiais `futuro`.
+- **T15, ferreiro** (feita, [vilarejo.md](vilarejo.md)): Mestre Brasa encomenda as três peças (receita, mão de obra 24 / 18 / 30, pronta no amanhecer seguinte); a raridade é sorteada uma vez, quando a unidade nasce na retirada.
 
 ## 7. Tuning Knobs
 

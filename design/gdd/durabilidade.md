@@ -139,7 +139,8 @@ masmorra, lugares, fogueiras, reino.
 - T20 (`plains-progression.md`): `Train` e os graus de Fabricação.
 - T05b (feita, [world-resources.md](world-resources.md) §3, item 9): o Reforço da ferramenta e o desgaste reforçado.
 - T18c (feita, [materiais-raros.md](materiais-raros.md)): a unidade guarda também `rarity` e `bonus`; uma peça quebrada não dá bônus nem conduz.
-- Depois: T15 (ferreiro), próxima entrega de armas (Bastão, Pesada).
+- T15 (feita, [vilarejo.md](vilarejo.md)): Mestre Brasa conserta pela mesma regra, com o material rendendo +50% (`DurabilityRules.PreviewWithBonus`), mão de obra de 3 ou 6 Moedas, sem prática; o contador de consertos é o mesmo da fogueira.
+- Depois: próxima entrega de armas (Bastão, Pesada).
 
 ## 7. Tuning Knobs
 
