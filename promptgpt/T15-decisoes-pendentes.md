@@ -4,8 +4,10 @@
 `user-docs/tasks/T14-npcs-biomas-assentamentos.md` · peças raras: `design/gdd/materiais-raros.md` (T18c) · conserto:
 `design/gdd/durabilidade.md` (T18b)*
 
-Todos os números marcados **(proposta)** valem só depois da sua resposta. Nada foi implementado. A aprovação visual da
-prancha HTML continua sendo uma etapa separada, depois destas respostas.
+**Situação (2026-12-05):** o criador respondeu às decisões 5 a 26 em lote (seção "Respostas do criador", logo abaixo).
+Elas valem e substituem as propostas e recomendações das seções seguintes, que ficam como registro do que foi perguntado.
+Nada de código de jogo foi escrito. Próximo passo: a prancha HTML
+(`user-docs/relatorios/2026-12-05-t15-prancha-cais-da-lanterna.html`), que espera o "pode implementar" do criador.
 
 ## Já aprovado
 
@@ -24,6 +26,40 @@ Regras gerais já pedidas (não são decisões):
 - Ao meditar e continuar, a vila, os itens e as Moedas correspondem à mesma gravação.
 - O grau de raridade é sorteado **uma única vez**, quando a peça nasce (regra da T18c, `UnitStore.Sync → RollNew`). O
   conserto preserva o grau, os bônus e o histórico de desgaste (o contador de consertos da T18b).
+
+## Respostas do criador (2026-12-05, aprovadas em lote)
+
+| # | Resposta | O que fica valendo |
+|---|---|---|
+| 5 | **A** | A tabela de preços. A prancha mostra a transação do ponto de vista do jogador: chega com 0, vende 1 Pele Fina por 8, compra 1 Grama Sangue-de-Coelho por 6 e sai com 2 Moedas |
+| 6 | **A, 30** | Bolsa Simples a 30 Moedas. A receita da fogueira continua. Com as 25 da bolsinha e 1 Pele Fina, compra a bolsa e sobram 3 |
+| 7 | **A** | Erva 5, raiz 3, carne assada 4, tochas 3, tiras 6, pedras de amolar 2, repostas até esses limites ao amanhecer. A bolsa tem máximo de 1 e volta no **terceiro amanhecer depois da compra**. O que o jogador vende não abastece a barraca. Meditar e continuar preserva o estoque e o dia da próxima reposição |
+| 8 | **A, com exceção** | Lumi compra materiais comuns da caça e da coleta. **Exceção:** recompra Grama Sangue-de-Coelho e Raiz Amarga por 2 cada (e as vende por 6): são os únicos itens da própria barraca que ela recompra. Aceita a **Pele de Cobra** comum que Tomé cita. Materiais raros e peças prontas ficam fora. O valor aparece antes de confirmar |
+| 9 | **A** | Lumi atende das 6h até antes das 19h. Às 19h o toldo baixa, e a fala de fechada diz que ela volta de manhã |
+| 10 | **A** | Brasa atende das 6h até antes das 21h. Das 19h às 21h ainda dá para consertar, encomendar ou retirar. Depois das 21h ficam as brasas, e o serviço reabre às 6h |
+| 11 | **A** | Dentro da cerca, as ações ofensivas são bloqueadas **antes** de gastar Ki, Vigor, durabilidade ou iniciar a recarga. A dica "Aqui não" basta. Caminhar, esquivar, conversar, abrir a bolsa e consumir continuam livres. Animais ficam fora da cerca. A segurança vale também para um projétil lançado de fora que atravesse a entrada |
+| 12 | **A** | Brasa conserta uma peça do jogador e fabrica peças raras por encomenda |
+| 13 | **A** | As três encomendas: Machado de Jade, Lâmina de Obsidiana e Colete Casca-de-Ferro |
+| 14 | **A** | Machado: 2 Jade da Carpa Celeste + 1 Tora de Pinho + 1 Tira de Amarração. Lâmina: 2 Obsidiana do Portão Sombrio + 1 Galho Rijo + 1 Tira. Colete: 1 Couro Casca-de-Ferro + 2 Tiras + 1 Agulha de Osso (consumida). Os ids das peças e dos ingredientes que já existem |
+| 15 | **A** | Mão de obra: machado 24, lâmina 18, colete 30 Moedas, além dos materiais. Antes de aceitar, mostra o preço e quanto o jogador tem de cada ingrediente. Se faltar algo, diz o que falta e não mexe no saldo nem nos materiais |
+| 16 | **A, com a pista de C** | As fontes jogáveis atuais. Brasa dá uma pista curta e opcional de onde procurar o material da receita escolhida. Os raros vêm da exploração e da caça. Os desenhos dos minérios do criador ficam como estão |
+| 17 | **A** | Pronta no amanhecer seguinte. No máximo uma pendente de cada modelo, contando a pronta que espera retirada. Cobra uma vez, na aceitação. Na retirada, cria um único exemplar e sorteia o grau uma vez. Se a bolsa não comportar a peça, ela fica pronta com Brasa. Pedido, pagamento e entrega correspondem à mesma jornada, ao continuar pelo save principal ou pela cópia anterior (Atelier 06) |
+| 18 | **A** | Máximo inicial das peças de Brasa: machado 150, lâmina 45, colete 200. Pagar pelo trabalho não dá prática de Fabricação |
+| 19 | **A** | A regra da T18b no exemplar escolhido, com o contador de consertos da unidade compartilhado com a fogueira. Brasa devolve 50% a mais sobre a recuperação-base do material, até o novo máximo. Grau e propriedades preservados. A prévia mostra durabilidade atual, resultado, material e taxa. Exemplo: no primeiro conserto do Machado de Jade, o máximo cai de 150 para 135 e 1 Jade recupera até 75 pontos. Se o próximo conserto fizer a peça desaparecer, avisa antes de cobrar |
+| 20 | **A** | Taxa: 3 Moedas para peça comum e 6 para peça de material raro. Depende do material da peça, não do grau sorteado |
+| 21 | **A** | Armas, ferramentas, roupas e capacetes que têm durabilidade e regra de conserto. Aceita uma peça quebrada que ainda exista e recusa uma inteira sem cobrar. Com dois exemplares iguais, mostra o grau e o desgaste de cada um para o jogador escolher |
+| 22 | **A, texto ajustado** | "Rio acima, vi uma víbora nas pedras quentes. A Lumi compra a pele." A pista vai uma vez para o caderno, sem marcador. O lugar e a venda correspondem ao que o jogador encontra |
+| 23 | **B** | Até 80 caracteres por fala obrigatória, avançar e pular por teclado ou mouse. A pista da 22 fica na conversa opcional de Tomé. Lumi aberta: "Quer vender o que trouxe ou levar algo para a volta?" · Barraca fechada: "A balança dorme. Volte de manhã." · Tomé: "Puxe um banco. Hoje o peixe mordeu cedo." · Brasa: "Trouxe material? Posso fazer uma peça ou consertar a sua." · Encomenda pronta: "Sua encomenda está pronta. Quer levar?" |
+| 24 | **A** | No mesmo mapa da Planície, com a entrada norte e o acesso pelo cais. Na primeira entrada, mostra "Cais da Lanterna" e registra a descoberta no mapa. Os 7.560 px valem até a entrada acessível mais próxima do despertar, contando os dois acessos. A posição escolhida fica gravada na jornada |
+| 25 | **A** | Uma placa na Galeria de elementos leva à entrada norte da vila da semente da Galeria. O Laboratório de testes abre vazio. Na campanha, a vila se descobre seguindo o riacho |
+| 26 | **A** | "Moedas" e o saldo atual da carteira para compra, venda, encomenda e conserto |
+
+**O que a prancha precisa responder** (pedido do criador):
+- Do vau, de dia e ao anoitecer, a lanterna é reconhecível como primeiro sinal e o cais como chegada, na escala real do jogo?
+- Às 20h, o toldo, a luz e a silhueta da bigorna mostram que Lumi fechou e Brasa ainda trabalha? Os três NPCs se distinguem a 1×?
+- Na barraca, fica claro quanto se recebe pela pele, quanto se paga pela erva e quanto sobra?
+- Na oficina, dá para escolher entre dois exemplares da mesma peça, prever o desgaste depois do conserto e distinguir uma
+  encomenda pendente de uma pronta?
 
 ## O que já está definido no código e nas fichas (só para consulta)
 
@@ -400,29 +436,29 @@ caminhada.
 - 20 e 21 dependem de 19.
 - 18 e 19 só valem se 12 for A ou incluir o serviço correspondente (B só conserto: vale 19 a 21; C só encomendas: vale 18).
 
-## Respostas (preencha e me devolva)
+## Respostas (preenchidas pelo criador em 2026-12-05)
 
 ```text
-5.  Preços:                      A / B (mudanças: ...)
-6.  Bolsa Simples:               A (30) / B (40)
-7.  Estoque e reposição:         A / B / C (mudanças: ...)
-8.  O que Lumi compra:           A / B / C
-9.  Loja à noite:                A (fecha 19h–6h) / B
-10. Brasa à noite:               A (até 21h) / B / C
-11. Atacar perto de NPC:         A / B / C
-12. Serviços de Brasa:           A / B / C
-13. Encomendas nesta entrega:    A (as três) / B / C
-14. Receitas:                    A / B (mudanças: ...)
-15. Preço das encomendas:        A (24/18/30) / B / C
-16. Origem dos ingredientes:     A / B / C
-17. Quando fica pronta:          A (amanhecer seguinte) / B / C
-18. Fabricação na peça de Brasa: A / B / C
-19. Conserto com Brasa:          A / B / C
-20. Taxa do conserto:            A (3/6) / B / C
-21. O que Brasa conserta:        A / B / C
-22. Pista de Tomé:               A / B / C
-23. Falas:                       A / B (mudanças: ...)
-24. Entrar na vila:              A / B
-25. Atalho para testar:          A / B / C
-26. Moeda:                       A / B / C
+5.  Preços:                      A
+6.  Bolsa Simples:               A (30)
+7.  Estoque e reposição:         A (bolsa volta no 3º amanhecer depois da compra)
+8.  O que Lumi compra:           A, recompra só erva e raiz por 2; aceita Pele de Cobra
+9.  Loja à noite:                A (6h até antes das 19h)
+10. Brasa à noite:               A (6h até antes das 21h)
+11. Atacar perto de NPC:         A (bloqueio antes de gastar; vale para projétil de fora)
+12. Serviços de Brasa:           A
+13. Encomendas nesta entrega:    A (as três)
+14. Receitas:                    A
+15. Preço das encomendas:        A (24/18/30)
+16. Origem dos ingredientes:     A, com a pista curta de C
+17. Quando fica pronta:          A (amanhecer seguinte; uma por modelo)
+18. Fabricação na peça de Brasa: A (sem prática de Fabricação)
+19. Conserto com Brasa:          A (contador compartilhado; aviso antes de sumir)
+20. Taxa do conserto:            A (3/6, pelo material)
+21. O que Brasa conserta:        A (escolha entre exemplares iguais)
+22. Pista de Tomé:               A (texto ajustado)
+23. Falas:                       B (textos da tabela acima)
+24. Entrar na vila:              A
+25. Atalho para testar:          A
+26. Moeda:                       A
 ```
