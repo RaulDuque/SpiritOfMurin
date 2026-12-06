@@ -199,14 +199,22 @@ public static class DurabilityRules
     /// bonus) given back, up to the new maximum. A full unit changes nothing (<see cref="RepairPreview.Full"/>); a repair
     /// that takes the maximum to 0 destroys the piece (<see cref="RepairPreview.Destroys"/>).
     /// </summary>
-    public static RepairPreview Preview(ItemUnit u, DurabilitySettings s, int restores, int fabricacaoGrade, bool whetstone)
+    public static RepairPreview Preview(ItemUnit u, DurabilitySettings s, int restores, int fabricacaoGrade, bool whetstone) =>
+        PreviewWithBonus(u, s, restores, DurabilitySettings.ByGrade(s.RepairBonusByGrade, fabricacaoGrade), whetstone);
+
+    /// <summary>
+    /// The same repair as <see cref="Preview"/> with the restored points raised by an explicit share (<paramref name="bonus"/>
+    /// 0.5 = +50%) instead of the Fabricação grade's: T15's Mestre Brasa restores 50% more than the material's base. The maximum
+    /// lost, the repair count and the cap at the new maximum are the T18b rule's.
+    /// </summary>
+    public static RepairPreview PreviewWithBonus(ItemUnit u, DurabilitySettings s, int restores, float bonus, bool whetstone)
     {
         int before = u.Shown;
         if (u.Dur >= u.Max - 0.0001f) return new RepairPreview(before, before, u.Max, u.Max, 0, 0, false, true);
         int loss = Loss(u, s, whetstone ? s.WhetstoneLossFactor : 1f);
         int max = Math.Max(0, u.Max - loss);
         if (max <= 0) return new RepairPreview(before, 0, u.Max, 0, loss, 0, true, false);
-        int gain = (int)Math.Round(restores * (1 + DurabilitySettings.ByGrade(s.RepairBonusByGrade, fabricacaoGrade)), MidpointRounding.AwayFromZero);
+        int gain = (int)Math.Round(restores * (1 + bonus), MidpointRounding.AwayFromZero);
         int after = (int)Math.Min(max, Math.Ceiling(u.Dur - 0.0001f) + gain);
         return new RepairPreview(before, after, u.Max, max, loss, after - before, false, false);
     }

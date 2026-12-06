@@ -3,7 +3,7 @@ using Godot;
 namespace SpiritOfMurin.Game;
 
 /// <summary>The kinds of place the map and the minimap mark with a picture (pedido 14.2).</summary>
-public enum MapIcon { Campfire, Mat, Burrow, Boar, Coins, Herb, Marker, Clue, Player, Vein, Cave }
+public enum MapIcon { Campfire, Mat, Burrow, Boar, Coins, Herb, Marker, Clue, Player, Vein, Cave, Village }
 
 /// <summary>
 /// The little pictures of the map and the minimap: one per kind of place, each with its own shape (not only a
@@ -32,6 +32,7 @@ public static class MapIcons
         MapIcon.Player => "você",
         MapIcon.Vein => "veio exposto (T10)",
         MapIcon.Cave => "boca de caverna / saída (T11)",
+        MapIcon.Village => "vila (T15)",
         _ => "",
     };
 
@@ -74,6 +75,10 @@ public static class MapIcons
                 break;
             case MapIcon.Cave: // T11: a dark arch in grey rock
                 O(-4, -3, 8, 6); R(-4, -3, 8, 6, new Color("#6a6660")); R(-2, -1, 4, 4, new Color("#16140f")); R(-1, -2, 2, 1, new Color("#16140f"));
+                break;
+            case MapIcon.Village: // T15: a low house with the red lantern beside it
+                O(-4, -1, 7, 4); O(-5, -4, 9, 3); O(4, -4, 2, 3);
+                R(-4, -1, 7, 4, new Color("#c9b48a")); R(-5, -4, 9, 3, new Color("#b49a5a")); R(-1, 1, 2, 2, new Color("#4e3826")); R(4, -4, 2, 3, new Color("#c8402a"));
                 break;
             case MapIcon.Player: // the jade square
                 O(-2, -2, 4, 4); R(-2, -2, 4, 4, new Color("#6fd8d2"));

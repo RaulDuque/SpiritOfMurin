@@ -443,6 +443,7 @@ public partial class PlainsGame
 
         SetupTestCave(); // T11: the door to the Gruta do Eco
         SetupTestSulco(); // T12b: the door to the cave of the directional slab
+        SetupTestVillage(); // T15: the sign to the Cais da Lanterna's north gate
         SetupTestDigs(); // T10: the digging corner (a copper sign, a plant sign, loose flint)
 
         // 1. the items, by the bag's tab

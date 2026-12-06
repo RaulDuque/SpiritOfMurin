@@ -220,6 +220,31 @@ public sealed class SaveData
     public Dictionary<string, int>? WearingUnits { get; set; }
     /// <summary>T18b: the last unit held or worn of each item (taken again when the piece goes back to the hand or the body).</summary>
     public Dictionary<string, int>? LastUnits { get; set; }
+    /// <summary>T15: the Cais da Lanterna's fence corner and bank ([tx, ty, east 0/1]), chosen once per journey and kept. Null before it was chosen.</summary>
+    public int[]? VillageAt { get; set; }
+    /// <summary>T15: true once the swordsman walked into the village (the banner and the map's mark are given once).</summary>
+    public bool VillageFound { get; set; }
+    /// <summary>T15: the journey's dawns counted since the village was placed (the stall's restock and the orders run on it).</summary>
+    public int VillageDawns { get; set; }
+    /// <summary>T15: Tia Lumi's stock now (item → units). Null: full.</summary>
+    public Dictionary<string, int>? VillageStock { get; set; }
+    /// <summary>T15: the items bought that come back on a later dawn (item → the dawn count they return; the Bolsa Simples).</summary>
+    public Dictionary<string, int>? VillageBackOn { get; set; }
+    /// <summary>T15: Mestre Brasa's orders, paid and waiting or ready.</summary>
+    public List<VillageOrder>? VillageOrders { get; set; }
+    /// <summary>T15: what the village has already said once (Tomé's clue).</summary>
+    public List<string>? VillageHeard { get; set; }
+}
+
+/// <summary>T15: one of Mestre Brasa's orders: the piece, the dawn count it was paid on and what was charged (once).</summary>
+public sealed class VillageOrder
+{
+    /// <summary>The piece (item id, the order's id in plains_vilarejo.json).</summary>
+    public string Model { get; set; } = "";
+    /// <summary>The dawn count when it was accepted and paid.</summary>
+    public int OrderedOn { get; set; }
+    /// <summary>The labour charged at acceptance (Moedas).</summary>
+    public int Paid { get; set; }
 }
 
 /// <summary>T08h: a duck flock that migrated: the lake it is on now (<c>lago@cx,cy</c>; empty = gone from the region) and the journey time it goes home.</summary>

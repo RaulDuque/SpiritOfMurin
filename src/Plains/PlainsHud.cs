@@ -59,7 +59,7 @@ public partial class PlainsHud : CanvasLayer
     private Control _root = null!, _bars = null!, _focusBar = null!, _footer = null!;
     private Label _life = null!, _vigor = null!, _ki = null!, _level = null!, _hands = null!, _seed = null!, _controls = null!, _prompt = null!, _overlayText = null!, _focus = null!;
     private VBoxContainer _toasts = null!;
-    private Menu _inv = null!, _sheet = null!, _title = null!, _story = null!, _pause = null!;
+    private Menu _inv = null!, _sheet = null!, _title = null!, _story = null!, _pause = null!, _talk = null!;
     private Vector2 _laidOut;
 
     /// <summary>The world map panel.</summary>
@@ -117,8 +117,8 @@ public partial class PlainsHud : CanvasLayer
         return null;
     }
 
-    private Menu? MenuOf(string name) => name switch { "inv" => _inv, "sheet" => _sheet, "title" => _title, "pause" => _pause, "story" => _story, _ => null };
-    private string NameOf(Menu m) => m == _inv ? "inv" : m == _sheet ? "sheet" : m == _title ? "title" : m == _pause ? "pause" : "story";
+    private Menu? MenuOf(string name) => name switch { "inv" => _inv, "sheet" => _sheet, "title" => _title, "pause" => _pause, "story" => _story, "talk" => _talk, _ => null };
+    private string NameOf(Menu m) => m == _inv ? "inv" : m == _sheet ? "sheet" : m == _title ? "title" : m == _pause ? "pause" : m == _talk ? "talk" : "story";
     private Label _banner = null!, _speech = null!;
     private float _bannerT, _speechT;
     private bool _valeMode;
@@ -160,7 +160,7 @@ public partial class PlainsHud : CanvasLayer
     /// <summary>True while the title menu is shown.</summary>
     public bool TitleOpen => _title.Box.Visible;
     /// <summary>True while any panel is open.</summary>
-    public bool AnyPanelOpen => InventoryOpen || SheetOpen || TitleOpen || StoryOpen || BookOpen || PauseOpen || MapOpen || ControlsOpen;
+    public bool AnyPanelOpen => InventoryOpen || SheetOpen || TitleOpen || StoryOpen || BookOpen || PauseOpen || MapOpen || ControlsOpen || TalkOpen;
     /// <summary>True while the Controles screen is open.</summary>
     public bool ControlsOpen => Controls.Visible;
 
@@ -247,6 +247,7 @@ public partial class PlainsHud : CanvasLayer
         _overlayText.Position = new Vector2(0, H / 2 - 20); _overlayText.Size = new Vector2(W, 20);
         foreach (var m in new[] { _inv, _sheet, _title, _story, _pause })
             m.Box.Position = new Vector2(Mathf.Round((W - m.Box.Size.X) / 2), Mathf.Round(Mathf.Max(18, (H - m.Box.Size.Y) / 2 - 6)));
+        _talk.Box.Position = new Vector2(Mathf.Round((W - _talk.Box.Size.X) / 2), Mathf.Round(H - _talk.Box.Size.Y - 22)); // T15: the conversation at the foot of the screen
         Map.Size = new Vector2(Mathf.Min(W - 40, 900), H - 46); Map.Position = new Vector2(Mathf.Round((W - Map.Size.X) / 2), 22);
         Bag.Size = new Vector2(Mathf.Min(W - 40, 560), Mathf.Min(H - 46, 330)); Bag.Position = new Vector2(Mathf.Round((W - Bag.Size.X) / 2), Mathf.Round(Mathf.Max(22, (H - Bag.Size.Y) / 2)));
         Sheet.Size = new Vector2(Mathf.Min(W - 40, 600), Mathf.Min(H - 40, 320)); // T20: 600 wide, the proficiency lines and the preview side by side Sheet.Position = new Vector2(Mathf.Round((W - Sheet.Size.X) / 2), Mathf.Round(Mathf.Max(20, (H - Sheet.Size.Y) / 2)));
@@ -327,6 +328,8 @@ public partial class PlainsHud : CanvasLayer
         _sheet = MakeMenu("Ficha", "W/S escolher atributo ou ofício · E gastar 1 ponto · C fechar", new Vector2(110, 22), new Vector2(420, 310));
         _title = MakeMenu("SpiritOfMurin — Planície Verdejante", "W/S escolher · E ou Enter confirmar", new Vector2(170, 110), new Vector2(300, 130));
         _story = MakeMenu("", "E, Enter ou Esc: continuar", new Vector2(130, 90), new Vector2(380, 150));
+        _talk = MakeMenu("", "W/S escolher · E, Enter ou clique: confirmar · Esc: sair", new Vector2(120, 220), new Vector2(400, 110)); // T15
+        _talk.Title.AddThemeColorOverride("font_color", new Color("#ffe9a8"));
         _story.Title.AddThemeColorOverride("font_color", new Color("#d4fbf6"));
         Book = new BookPanel { Visible = false, Name = "Book" };
         Book.Clicked += i => RowClicked?.Invoke("book", i);
@@ -741,6 +744,33 @@ public partial class PlainsHud : CanvasLayer
     }
 
     private static void Move(Menu m, int d) { if (m.Rows.Count > 0) m.Selected = Mathf.PosMod(m.Selected + d, m.Rows.Count); }
+
+    /// <summary>T15: true while a conversation (a villager's line and the options) is open.</summary>
+    public bool TalkOpen => _talk.Box.Visible;
+    /// <summary>T15: the conversation's options.</summary>
+    public List<Row> TalkRows => _talk.Rows;
+    /// <summary>T15: the option selected.</summary>
+    public int TalkSelected => _talk.Selected;
+    /// <summary>T15: the line shown now.</summary>
+    public string TalkLine => _talk.Header.Text;
+
+    /// <summary>
+    /// T15: opens a conversation: the speaker's name, the line (at most 80 characters) and the options (W/S, E or a click
+    /// confirms, Esc leaves). Null rows close it. The selection goes back to the first option.
+    /// </summary>
+    public void ShowTalk(string? speaker, string line = "", List<Row>? rows = null)
+    {
+        _talk.Box.Visible = rows != null;
+        if (rows == null) return;
+        _talk.Title.Text = speaker ?? "";
+        _talk.Header.Text = line;
+        _talk.Selected = 0;
+        Fill(_talk, rows);
+        if (_laidOut != Vector2.Zero) Layout(_laidOut);
+    }
+
+    /// <summary>T15: moves the conversation's selection.</summary>
+    public void MoveTalk(int d) { Move(_talk, d); Refresh(_talk); }
 
     /// <summary>Opens (with rows) or closes (null) the pause menu.</summary>
     public void ShowPause(List<Row>? rows) { _pause.Box.Visible = rows != null; if (rows != null) { _pause.Selected = Mathf.Clamp(_pause.Selected, 0, rows.Count - 1); Fill(_pause, rows); } }

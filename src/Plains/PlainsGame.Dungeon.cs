@@ -289,6 +289,8 @@ public partial class PlainsGame
         GrooveDoor gd => ReadGateText(DungeonData.Gates.Sulco.Inscription, "porta do sulco"),
         CaveWallMark m => LookAtMark(m),
         InscriptionStone s => ReadInscription(s), // T13
+        VillageNpc vn => TalkTo(vn), // T15: Tia Lumi, Pescador Tomé, Mestre Brasa
+        VillageSign vs => UseVillageSign(vs), // T15: the Galeria's shortcut
         _ => false,
     };
 

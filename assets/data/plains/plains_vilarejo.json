@@ -1,0 +1,118 @@
+{
+  "_doc": {
+    "about": "T15 — Cais da Lanterna, o primeiro vilarejo (decisões 1 a 26 em promptgpt/T15-decisoes-pendentes.md; prancha user-docs/relatorios/2026-12-05-t15-prancha-cais-da-lanterna.html). Lido por src/Plains/VillageSettings.cs. Mudou um número aqui: o jogo usa na próxima abertura. A posição da vila de uma jornada já gravada não muda.",
+    "placement": "Onde a vila nasce (blocos = 16 ladrilhos = 512 px). band_chunks: a faixa preferida ao sul da clareira. min_entrance_px: a distância mínima em linha reta do despertar (0,0) até a entrada mais próxima (portão norte ou cais). downriver_chunks: até onde a busca desce o riacho na margem oeste. wide_chunks: a faixa seguinte, nas duas margens. fallback_beyond_chunks / fallback_span_chunks: a reserva além dos lugares protegidos mais ao sul do save. lantern_after_ford: linhas do fim do vau até o poste da lanterna; gate_after_lantern: do poste até a cerca norte. creek_wobble_max: quanto o riacho pode serpentear ao lado da cerca (ladrilhos). protect_margin: folga ao redor da pegada da vila.",
+    "layout": "A vila em pixels relativos ao canto noroeste da cerca (fence, em ladrilhos). gate: [x, largura] da abertura na cerca norte. dock_row: a linha do cais (ladrilhos abaixo da cerca norte); dock_into_water: quanto o cais entra na água (ladrilhos). houses: [x, y, largura, altura, telhado 0 palha / 1 telha]. O resto: [x, y] da base de cada peça.",
+    "hours": "Relógio da jornada (0-24). lantern_on/off: a lanterna (acende 18h30, apaga 6h). shop_open/close: Tia Lumi (6h até antes das 19h; às 19h o toldo baixa). smith_open/close: Mestre Brasa (6h até antes das 21h; depois só brasa). dawn: a hora do amanhecer (reposição e encomendas).",
+    "shop": "sells: o que Tia Lumi vende — item, preço em Moedas, estoque diário (reposto até o limite a cada amanhecer) e restock_dawns (a Bolsa Simples: volta no 3º amanhecer depois da compra). buys: quanto ela paga por unidade (só materiais comuns; dos dela, recompra só erva e raiz). A venda do jogador não abastece a barraca.",
+    "smith": "repair_bonus: Brasa devolve 50% a mais que a base do material (regra da T18b, máximo reduzido como na fogueira). repair_fee_common / repair_fee_rare: a mão de obra do conserto (rara = peça de material raro: rare_materials). orders: as encomendas — receita (consumida ao aceitar), mão de obra, ready_dawns (pronta no amanhecer seguinte) e a pista curta de onde achar o material.",
+    "people": "As falas (no máximo 80 caracteres). lumi.open / lumi.closed; tome.line e tome.clue (a pista do 'Perguntar', anotada uma vez no caderno); brasa.line, brasa.ready, brasa.embers.",
+    "texts": "Os avisos curtos."
+  },
+  "id": "cais_da_lanterna",
+  "name": "Cais da Lanterna",
+  "placement": {
+    "band_chunks": [15, 18],
+    "min_entrance_px": 7560,
+    "downriver_chunks": 40,
+    "wide_chunks": [40, 60],
+    "fallback_beyond_chunks": 2,
+    "fallback_span_chunks": 40,
+    "lantern_after_ford": 5,
+    "gate_after_lantern": 4,
+    "creek_wobble_max": 6,
+    "protect_margin": 3
+  },
+  "layout": {
+    "fence": [16, 17],
+    "gate": [250, 40],
+    "dock_row": 5,
+    "dock_into_water": 1.6,
+    "workshop": [40, 46],
+    "forge": [56, 84],
+    "anvil": [110, 112],
+    "brasa": [100, 126],
+    "houses": [[50, 256, 70, 58, 0], [160, 406, 64, 54, 1], [330, 82, 70, 58, 0], [50, 406, 60, 52, 1]],
+    "well": [300, 236],
+    "stall": [436, 130],
+    "lumi": [458, 134],
+    "gate_lantern": [244, 12],
+    "dock_lantern": [500, 194],
+    "path_x": 262,
+    "lit_windows": [0, 2]
+  },
+  "hours": {
+    "lantern_on": 18.5,
+    "lantern_off": 6,
+    "shop_open": 6,
+    "shop_close": 19,
+    "smith_open": 6,
+    "smith_close": 21,
+    "dawn": 6
+  },
+  "lights": {
+    "lantern_radius": 70,
+    "lantern_color": "#ffaa5a",
+    "lantern_energy": 0.9,
+    "forge_radius": 120,
+    "forge_color": "#ff8c32",
+    "forge_energy": 1.0,
+    "embers_energy": 0.35,
+    "window_radius": 28,
+    "window_color": "#ffc878",
+    "window_energy": 0.7
+  },
+  "shop": {
+    "sells": [
+      { "item": "grama_sangue_q1", "price": 6, "stock": 5 },
+      { "item": "raiz_amarga", "price": 6, "stock": 3 },
+      { "item": "carne_macia_assada", "price": 5, "stock": 4 },
+      { "item": "tocha", "price": 4, "stock": 3 },
+      { "item": "tira_amarracao", "price": 3, "stock": 6 },
+      { "item": "pedra_amolar", "price": 10, "stock": 2 },
+      { "item": "bolsa_simples", "price": 30, "stock": 1, "restock_dawns": 3 }
+    ],
+    "buys": {
+      "pele_rasgada": 2, "pele_comum": 4, "pele_fina": 8,
+      "couro_rasgado": 3, "couro_comum": 6, "couro_grosso": 12,
+      "carne_macia": 2, "carne_rija": 1,
+      "presa_javali": 5, "tendao": 2,
+      "grama_sangue_q0": 2, "grama_sangue_q1": 2, "grama_sangue_q2": 2, "grama_sangue_q3": 2,
+      "raiz_amarga": 2,
+      "pele_cobra": 5,
+      "pele_raposa_rasgada": 2, "pele_raposa": 4, "pele_raposa_fina": 8,
+      "couro_macio_rasgado": 3, "couro_macio": 6, "couro_macio_intacto": 12,
+      "couro_resistente_rasgado": 3, "couro_resistente": 6, "couro_resistente_intacto": 12,
+      "carne_ave": 1, "carne_raposa": 1, "carne_cervo": 2, "carne_lobo": 1, "carne_tartaruga": 2,
+      "penas_faisao": 2, "penas_voo": 2, "garras_falcao": 3,
+      "dentes_raposa": 2, "presas_lobo": 4, "chifre_cervo": 4, "carapaca_rachada": 3, "glandula_veneno": 3, "ossos": 1,
+      "erva_agua": 2, "casca_salgueiro": 2, "resina": 1, "vara_bambu": 1, "galho_rijo": 1, "silex": 1, "tora": 2
+    }
+  },
+  "smith": {
+    "repair_bonus": 0.5,
+    "repair_fee_common": 3,
+    "repair_fee_rare": 6,
+    "rare_materials": ["jade_bruta", "obsidiana", "couro_casca_ferro"],
+    "orders": [
+      { "id": "machado_jade", "inputs": { "jade_bruta": 2, "tora": 1, "tira_amarracao": 1 }, "fee": 24, "ready_dawns": 1,
+        "hint": "Jade: veios verdes no Bosque do Orvalho e nas margens. Quebre com picareta." },
+      { "id": "lamina_obsidiana", "inputs": { "obsidiana": 2, "galho_rijo": 1, "tira_amarracao": 1 }, "fee": 18, "ready_dawns": 1,
+        "hint": "Obsidiana: veios na encosta dos lobos e no fundo das grutas. Leve tocha." },
+      { "id": "colete_casca_ferro", "inputs": { "couro_casca_ferro": 1, "tira_amarracao": 2, "agulha_osso": 1 }, "fee": 30, "ready_dawns": 1,
+        "hint": "O couro é do Javali Casca-de-Ferro. A agulha de osso você faz e eu gasto." }
+    ]
+  },
+  "people": {
+    "lumi": { "name": "Tia Lumi", "open": "Quer vender o que trouxe ou levar algo para a volta?", "closed": "A balança dorme. Volte de manhã." },
+    "tome": { "name": "Pescador Tomé", "line": "Puxe um banco. Hoje o peixe mordeu cedo.", "clue": "Rio acima, vi uma víbora nas pedras quentes. A Lumi compra a pele." },
+    "brasa": { "name": "Mestre Brasa", "line": "Trouxe material? Posso fazer uma peça ou consertar a sua.", "ready": "Sua encomenda está pronta. Quer levar?", "embers": "A forja dorme na brasa. Volte às 6h." }
+  },
+  "texts": {
+    "banner": "Cais da Lanterna",
+    "not_here": "Aqui não",
+    "found": "Cais da Lanterna: uma vila de pescadores na margem oeste do riacho. Barraca de Tia Lumi junto ao cais, oficina de Mestre Brasa no canto noroeste.",
+    "tome_clue_note": "Tomé, no Cais da Lanterna: rio acima, uma víbora nas pedras quentes. A Lumi compra a pele.",
+    "gallery_sign": "Placa: Cais da Lanterna"
+  }
+}

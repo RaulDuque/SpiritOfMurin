@@ -270,6 +270,7 @@ public partial class Player : CharacterBody2D
     /// </summary>
     public void BeginKi()
     {
+        if (_charge == ChargeState.None && !InputLocked && Health > 0 && Lying <= 0 && Offense()) return; // T15: inside the village, before any cost
         if (InputLocked || Health <= 0 || Lying > 0 || _charge != ChargeState.None || OnWater == Plains.WaterState.Swim) return;
         if (ChargeParams() == null || Tech?.Params("ki_wave") == null) { RequestKi(); return; } // sealed or unknown: the plain path (and its refusal)
         _charge = ChargeState.Pending; _chargeT = 0; ChargeInvested = 0; _chargeVigorPaid = false;
@@ -454,7 +455,23 @@ public partial class Player : CharacterBody2D
     }
 
     /// <summary>Asks for a ki shot (K). It waits in the buffer like a cut or a step.</summary>
-    public void RequestKi() { if (!InputLocked && Health > 0 && Lying <= 0) _buffer = (ActionKind.Ki, Tuning.BufferTime); }
+    public void RequestKi() { if (!InputLocked && Health > 0 && Lying <= 0 && !Offense()) _buffer = (ActionKind.Ki, Tuning.BufferTime); }
+
+    /// <summary>
+    /// T15: true where offensive actions are refused (inside the Cais da Lanterna's fence). Checked when the cut, the Reforço
+    /// or the Ki is asked for, before any Ki, Vigor or durability is spent or a cooldown starts. Null: nowhere.
+    /// </summary>
+    public Func<bool>? OffenseBlocked { get; set; }
+    /// <summary>T15: an offensive action was refused by <see cref="OffenseBlocked"/> (the game says "Aqui não").</summary>
+    public event Action? OffenseRefused;
+
+    // T15: true (and the refusal said) when an offensive action may not start here
+    private bool Offense()
+    {
+        if (OffenseBlocked?.Invoke() != true) return false;
+        OffenseRefused?.Invoke();
+        return true;
+    }
 
     // a tap let go while another action runs: the buffer lasts until that action can be cancelled, so a valid tap is
     // never lost to a cut's recovery (2026-12-02)
@@ -820,11 +837,11 @@ public partial class Player : CharacterBody2D
         if (locked || _guard) { }
         else if (OnWater == Plains.WaterState.Swim) { _buffer = null; }
         else if (Input.IsActionJustPressed("cut") && InputMap.HasAction("reinforce") && Input.IsActionPressed("reinforce") && Equipped != Weapon.None)
-            BeginReinforce();
+        { if (!Offense()) BeginReinforce(); } // T15: refused inside the village before anything is spent
         else if (Input.IsActionJustPressed("cut"))
         {
             if (Equipped == Weapon.None) EmptyHanded?.Invoke();
-            else _buffer = (ActionKind.Cut, Tuning.BufferTime);
+            else if (!Offense()) _buffer = (ActionKind.Cut, Tuning.BufferTime);
         }
         else if (Input.IsActionJustPressed("step")) _buffer = (ActionKind.Step, Tuning.BufferTime);
         else if (ParryWindow > 0 && InputMap.HasAction("parry") && Input.IsActionJustPressed("parry")) RequestParry();
@@ -932,6 +949,7 @@ public partial class Player : CharacterBody2D
     private void Start(ActionKind kind, Vector2 move)
     {
         if (OnWater == Plains.WaterState.Swim) return; // swimming: no cut, no step, no Ki
+        if (kind is ActionKind.Cut or ActionKind.Thrust or ActionKind.Ki && OffenseBlocked?.Invoke() == true) return; // T15: a buffered blow that reached the fence
         if (kind == ActionKind.Parry)
         {
             if (!SpendVigor(ParryVigorCost)) return;

@@ -45,7 +45,7 @@ public partial class PlainsGame : Node2D, IMapSource
     /// <inheritdoc />
     public string MapLegend => "Chão: relva · areia: margem · azul: água e vau · marrom: lamaçal · verde-escuro: arbustos";
     /// <inheritdoc />
-    public IReadOnlyList<MapIcon> LegendIcons => _legendIcons ??= new[] { MapIcon.Player, MapIcon.Campfire, MapIcon.Mat, MapIcon.Burrow, MapIcon.Boar, MapIcon.Herb, MapIcon.Coins, MapIcon.Vein, MapIcon.Cave, MapIcon.Marker, MapIcon.Clue }
+    public IReadOnlyList<MapIcon> LegendIcons => _legendIcons ??= new[] { MapIcon.Player, MapIcon.Campfire, MapIcon.Mat, MapIcon.Burrow, MapIcon.Boar, MapIcon.Herb, MapIcon.Coins, MapIcon.Vein, MapIcon.Cave, MapIcon.Village, MapIcon.Marker, MapIcon.Clue }
         .Where(i => i switch { MapIcon.Burrow => HudSettings.Current.MapIcons.Dens, MapIcon.Herb => HudSettings.Current.MapIcons.Herbs, _ => true }).ToArray(); // T13: no legend line for a picture the map does not draw
     private MapIcon[]? _legendIcons;
     /// <inheritdoc />
@@ -224,6 +224,7 @@ public partial class PlainsGame : Node2D, IMapSource
         DrawDigMap(v); // T10: the veins uncovered (only the confirmed ones)
         DrawCaveMouths(v); // T11: the mouths found, with their names
         DrawPlacedFires(v); // T19: the fires you built
+        DrawVillageMap(v); // T15: the Cais da Lanterna, once found
         v.WorldLabel(Gen.StartPixel + new Vector2(0, -40), Laboratory ? "origem" : "clareira", MapView.Ink);
         // T09: the lakes get their name; T13: once any of their water is on the map (a vast lake's middle is rarely walked),
         // over the north shore, with the size class's name ("lago grande", "lago vasto")
@@ -512,6 +513,7 @@ public partial class PlainsGame : Node2D, IMapSource
         Player.ReinforceResult += (ok, m) => { Hud.Toast(m); Sfx?.Play(ok ? "chime" : "fizzle"); };
         WireToolKi(); // T05b: the same gesture with a tool in hand
         WireMastery(); // atelier 04: the practice of the weakened steps
+        Player.OffenseRefused += OnOffenseRefused; // T15: "Aqui não" inside the village's fence
         Player.ChargeCancelled += back => { if (back > 0.5f) Hud.Toast($"A concentração se desfaz: {back:0} de Ki voltam à barra."); };
         Player.KiFired += OnKiShot;
         Panels = new GamePanels(Hud, Player, this, MapZoomDefault);
@@ -557,7 +559,9 @@ public partial class PlainsGame : Node2D, IMapSource
         PlaceCaves(d); // T11: where the mouths may go (an older journey keeps what it knows), before the Pá Velha looks for its tile
         PlaceDigs(d); // T10: the holes, the signs an older journey keeps off its places, the Pá Velha, the places below
         PlaceCrossings(d); // atelier 04: the ditch and the escarpment (an older journey gets them away from what it touched), the practice
+        PlaceVillage(d); // T15: the Cais da Lanterna (saved place, or the finite search away from what an older journey knows)
         BuildCrossings();
+        BuildVillage();
         if (awaken != null)
         {
             // the prologue's equipment and items were lost in the explosion; the book survives, sealed
@@ -713,6 +717,7 @@ public partial class PlainsGame : Node2D, IMapSource
         UpdateFood(dt); // T19: the tea's Ki (paused by the venom), the infusion's protection
         UpdateCamp(dt); // T19: the preview, the built fires near you, their fuel and the rain
         UpdateCrossings(dt); // atelier 04: falls into a gap, the long step's practice, the way down, the Fragmento
+        UpdateVillage(dt); // T15: the dawns (stall, orders), the lanterns and the hours, the first entry
         Hud.SetHealth(Player.Health, Player.MaxHealth, Player.PendingRegen + Player.RecoveryPreview); // herbs + the body's own recovery (pedido 2026-12-02)
         Hud.SetEnergy(Player.Vigor, Player.MaxVigor, Ki, Stats.MaxKi);
         Hud.SetCharge(Player.ChargeInvested, Player.ChargeCost);
@@ -763,6 +768,16 @@ public partial class PlainsGame : Node2D, IMapSource
         }
         if (!Started || _faintTimer > 0) return;
         if (PlacingInput(e)) { Handled(); return; } // T19: E builds the fire, Esc or the bag key cancels
+        if (Hud.TalkOpen) // T15: a villager's conversation
+        {
+            if (e.IsActionPressed("move_up") || e.IsActionPressed("ui_up")) Hud.MoveTalk(-1);
+            else if (e.IsActionPressed("move_down") || e.IsActionPressed("ui_down")) Hud.MoveTalk(1);
+            else if (e.IsActionPressed("use") || e.IsActionPressed("ui_accept")) TalkChoose(Hud.TalkSelected);
+            else if (e.IsActionPressed("ui_cancel") || e.IsActionPressed("inventory")) CloseTalk();
+            else if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right }) CloseTalk();
+            else return;
+            Handled(); return;
+        }
         if (Panels.Input(e)) { Handled(); return; }
         if (Hud.BookOpen)
         {
@@ -826,6 +841,7 @@ public partial class PlainsGame : Node2D, IMapSource
             case "bagtab": SetBagTab(i); break;
             case "book": Hud.ShowBook(BookRows()); break;
             case "title": TitleChoose(); break;
+            case "talk": TalkChoose(i); break; // T15
         }
     }
 
@@ -905,7 +921,8 @@ public partial class PlainsGame : Node2D, IMapSource
             if (!IsInstanceValid(w)) { _waves.Remove(w); continue; } // T12b: freed with the cave it flew in
             w.Advance(dt);
             bool hit = false;
-            foreach (var n in GetTree().Cached("creatures"))
+            if (WaveInVillage(w.Foot)) w.Stop(); // T15: the Ki shot stops at the village's fence (also one fired from outside through an entrance)
+            else foreach (var n in GetTree().Cached("creatures"))
             {
                 if (n is not IHittable h || !h.CanBeHit || w.HitSet.Contains(h.CreatureId)) continue;
                 if (h.GlobalPosition.DistanceTo(w.Foot) > (w.Shot.Lamina ? 22 : 16) + h.BodyRadius) continue;
@@ -1764,6 +1781,7 @@ public partial class PlainsGame : Node2D, IMapSource
         SnapshotCamp(save); // T19: the fires built, with their fuel and shelter
         SnapshotFood(save); // T19: the tea's Ki and the infusion's protection
         SnapshotMastery(save); // atelier 04: the practice, the crossings' places and banks
+        SnapshotVillage(save); // T15: the village's place, the stall's stock, the orders, the dawns
         return save;
     }
 
@@ -1775,6 +1793,7 @@ public partial class PlainsGame : Node2D, IMapSource
         if (Hud.SheetOpen) Hud.ShowSheet(false);
         bool open = !Hud.InventoryOpen;
         _cookFire = null; // T19: the bag key opens the normal bag (the fire's list opens with E at a fire)
+        _villageStation = null; // T15: and leaves the stall's or the workshop's list
         if (open) { Hud.Bag.ActiveTab = 0; Hud.SetRows(new()); } // the bag opens on "Tudo" (T06)
         RefreshRows();
         Hud.ShowInventory(open);
@@ -1826,6 +1845,7 @@ public partial class PlainsGame : Node2D, IMapSource
         int n = BagRules.Tabs.Length;
         Hud.Bag.ActiveTab = ((t % n) + n) % n;
         _cookFire = null; // T19: changing the tab leaves the fire's list
+        _villageStation = null; // T15: and the stall's or the workshop's
         Hud.SetRows(new()); // the selection goes back to the first slot
         RefreshRows();
     }
@@ -1860,6 +1880,7 @@ public partial class PlainsGame : Node2D, IMapSource
         string tab = BagTab;
         var slots = QuickSlots();
         if (_cookFire != null) { Hud.SetRows(FireRows()); Hud.SetMoney(Wallet.Coins); RefreshHands(); return; } // T19: E at a fire
+        if (_villageStation != null) { Hud.SetRows(VillageRows()); Hud.SetMoney(Wallet.Coins); RefreshHands(); return; } // T15: Tia Lumi's stall, Mestre Brasa's workshop
         if (tab != "fabricacao")
             foreach (var (id, count) in BagEntries())
             {
@@ -1910,6 +1931,7 @@ public partial class PlainsGame : Node2D, IMapSource
         if (Hud.Rows.Count == 0) return;
         var row = Hud.Rows[Hud.Selected];
         if (row.Id.StartsWith("fogueira:")) { FireAction(row.Id); return; } // T19: firewood, taking the fire down
+        if (row.Id.StartsWith("vila:")) { VillageAction(row.Id); return; } // T15: buy, sell, repair, order, pick up
         if (row.Id.StartsWith("conserto:")) { if (int.TryParse(row.Id["conserto:".Length..], out int uid)) RepairAtFire(uid); return; } // T18b
         if (row.IsRecipe) Craft(row.Id);
         else UseItem(row.Id);

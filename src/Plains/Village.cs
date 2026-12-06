@@ -1,0 +1,191 @@
+using System.Collections.Generic;
+using Godot;
+using SpiritOfMurin.World;
+using SpiritOfMurin.Elements;
+using SpiritOfMurin.Game;
+
+namespace SpiritOfMurin.Plains;
+
+/// <summary>
+/// T15 — how the Cais da Lanterna looks now, shared by its pieces: the lanterns lit (18h30–6h), Tia Lumi's stall open
+/// (6h–19h), the forge (0 cold, 1 embers after 21h, 2 Brasa working), whether it is night (windows lit) and the darkness for
+/// the lights. The game sets it (<c>PlainsGame.Village.cs</c>); the pieces redraw when it changes.
+/// </summary>
+public sealed class VillageLook
+{
+    /// <summary>The lanterns are lit.</summary>
+    public bool Lanterns;
+    /// <summary>Tia Lumi's awning is stretched.</summary>
+    public bool ShopOpen;
+    /// <summary>0 cold, 1 embers, 2 working.</summary>
+    public int Forge = 2;
+    /// <summary>After the stall closes: the homes' windows lit, Brasa a silhouette against the forge.</summary>
+    public bool Evening;
+    /// <summary>0 day … 1 night (the lights' strength).</summary>
+    public float Darkness;
+    /// <summary>Seconds, for the hammer and the flicker.</summary>
+    public float Time;
+}
+
+/// <summary>
+/// T15 — one tall piece of the village (sorted by its base with the swordsman): a stretch of north or south fence, the gate,
+/// a lantern pole, a house, the well, Tia Lumi's stall, Brasa's shed, the forge, the anvil. Its <see cref="Node2D.Position"/>
+/// is the piece's left edge at its sort line (local to the village's container); on the east bank the container mirrors it
+/// (<see cref="Node2D.Scale"/> −1). The drawing is <see cref="VilarejoArt"/>; the collisions are the container's.
+/// </summary>
+public partial class VillagePiece : Node2D
+{
+    /// <summary>The kinds of pieces.</summary>
+    public enum PieceKind { FenceH, Gate, Pole, House, Well, Stall, Workshop, Forge, Anvil }
+
+    /// <summary>What it is.</summary>
+    public PieceKind Kind { get; set; }
+    /// <summary>The drawing's top-left relative to <see cref="Node2D.Position"/>.</summary>
+    public Vector2 Art { get; set; }
+    /// <summary>Width / height (houses, fences, the gate's opening).</summary>
+    public Vector2 Size { get; set; }
+    /// <summary>A house: tiled roof.</summary>
+    public bool Tiled { get; set; }
+    /// <summary>A house: its window lights in the evening.</summary>
+    public bool LitWindow { get; set; }
+    /// <summary>The shared look.</summary>
+    public VillageLook Look { get; set; } = new();
+    /// <summary>A light this piece carries (a lantern, the forge, a window), set by the game.</summary>
+    public PointLight2D? Light { get; set; }
+
+    private (bool, bool, int, bool) _drawn = (false, false, -1, false);
+
+    /// <inheritdoc />
+    public override void _Process(double delta)
+    {
+        var now = (Look.Lanterns, Look.ShopOpen, Look.Forge, Look.Evening);
+        if (now != _drawn || Kind == PieceKind.Forge) { _drawn = now; QueueRedraw(); }
+    }
+
+    /// <inheritdoc />
+    public override void _Draw()
+    {
+        float x = Art.X, y = Art.Y;
+        switch (Kind)
+        {
+            case PieceKind.FenceH: VilarejoArt.CercaH(this, x, y, Size.X); break;
+            case PieceKind.Gate: VilarejoArt.Portao(this, x, y, Size.X); break;
+            case PieceKind.Pole: VilarejoArt.PosteLanterna(this, x, y, Look.Lanterns); break;
+            case PieceKind.House: VilarejoArt.Casa(this, x, y, Size.X, Size.Y, Tiled, LitWindow && Look.Evening); break;
+            case PieceKind.Well: VilarejoArt.Poco(this, x, y); break;
+            case PieceKind.Stall: VilarejoArt.Barraca(this, x, y, Look.ShopOpen); break;
+            case PieceKind.Workshop: VilarejoArt.Oficina(this, x, y); break;
+            case PieceKind.Forge: VilarejoArt.Forja(this, x, y, Look.Forge); break;
+            case PieceKind.Anvil: VilarejoArt.Bigorna(this, x, y, Look.Evening && Look.Forge >= 2); break;
+        }
+    }
+}
+
+/// <summary>
+/// T15 — the village's ground (under the swordsman): the trodden paths, the dock's planks over the bank and the water, the
+/// boat beside it and the west and east fences (seen from above, thin). Local to the fence's corner; mirrored on the east bank.
+/// </summary>
+public partial class VillageGround : Node2D
+{
+    /// <summary>The paths (local px).</summary>
+    public List<Rect2> Paths { get; } = new();
+    /// <summary>The dock (local px): from the fence to past the water's edge.</summary>
+    public Rect2 Dock { get; set; }
+    /// <summary>The boat's top-left (local px).</summary>
+    public Vector2 Boat { get; set; }
+    /// <summary>The side fences: (x, from y, to y) each.</summary>
+    public List<Vector3> SideFences { get; } = new();
+
+    /// <inheritdoc />
+    public override void _Draw()
+    {
+        foreach (var p in Paths) VilarejoArt.Caminho(this, p);
+        foreach (var f in SideFences) VilarejoArt.CercaV(this, f.X, f.Y, f.Z - f.Y);
+        if (Dock.Size.X > 0) VilarejoArt.Cais(this, Dock.Position.X, Dock.Position.Y, Dock.Size.X, Dock.Size.Y);
+        VilarejoArt.Barco(this, Boat.X, Boat.Y);
+    }
+}
+
+/// <summary>
+/// T15 — one of the village's people, something E talks to (<see cref="SpiritOfMurin.Dungeons.IPlaceUse"/>): Tia Lumi behind
+/// her counter (at night only the closed stall answers), Pescador Tomé seated at the dock's end with the rod over the water,
+/// Mestre Brasa at the anvil (a silhouette against the forge in the evening; after hours only the embers answer). The lines
+/// and what each offers are the game's (<c>PlainsGame.Village.cs</c>); the drawing is <see cref="VilarejoPessoasArt"/>.
+/// </summary>
+public partial class VillageNpc : Node2D, SpiritOfMurin.Dungeons.IPlaceUse
+{
+    /// <summary>"lumi", "tome" or "brasa".</summary>
+    public string Who { get; set; } = "";
+    /// <summary>The person's name.</summary>
+    public string PersonName { get; set; } = "";
+    /// <summary>The name when the person is away (the closed stall, the cold workshop).</summary>
+    public string AwayName { get; set; } = "";
+    /// <summary>True on the east bank (the drawing mirrored: the rod points west).</summary>
+    public bool Mirrored { get; set; }
+    /// <summary>The rod's tip, relative to the feet (Tomé).</summary>
+    public Vector2 RodTip { get; set; }
+    /// <summary>The shared look.</summary>
+    public VillageLook Look { get; set; } = new();
+    /// <summary>True while the person is there (Lumi until 19h, Brasa until 21h; Tomé always).</summary>
+    public bool Present { get; set; } = true;
+
+    /// <inheritdoc />
+    public override void _Ready() { if (Mirrored) Scale = new Vector2(-1, 1); }
+
+    /// <inheritdoc />
+    public override void _Process(double delta) => this.RedrawIfOnScreen();
+
+    /// <inheritdoc />
+    public override void _Draw()
+    {
+        if (!Present) return;
+        switch (Who)
+        {
+            case "lumi": VilarejoPessoasArt.Lumi(this, 0, 0, false); break;
+            case "tome": VilarejoPessoasArt.Tome(this, 0, 0, true, RodTip); break;
+            case "brasa":
+                bool dark = Look.Evening && Look.Forge >= 2;
+                bool raised = Mathf.PosMod(Look.Time, 1.2f) < 0.6f;
+                VilarejoPessoasArt.Brasa(this, 0, 0, dark, raised);
+                break;
+        }
+    }
+
+    /// <inheritdoc />
+    public string UseName => Present ? PersonName : AwayName;
+    /// <inheritdoc />
+    public string UseHint(Vector2 at) => Bindings.F(Present ? $"[use] · falar com {PersonName}" : $"[use] · {AwayName}");
+    /// <inheritdoc />
+    public float UseReach => Who == "lumi" ? 26 : 10;
+    /// <inheritdoc />
+    public bool Usable => true;
+}
+
+/// <summary>
+/// T15 — the Galeria de elementos' sign to the Cais da Lanterna: E takes the swordsman to the north gate of the Galeria seed's
+/// village (the same village the campaign finds by following the creek on that seed).
+/// </summary>
+public partial class VillageSign : Node2D, SpiritOfMurin.Dungeons.IPlaceUse
+{
+    /// <summary>The sign's text.</summary>
+    public string Text { get; set; } = "Placa: Cais da Lanterna";
+
+    /// <inheritdoc />
+    public override void _Draw()
+    {
+        var c = VilarejoArt.Contorno;
+        DrawRect(new Rect2(-1, -22, 3, 22), VilarejoArt.MadeiraEscura);
+        DrawRect(new Rect2(-13, -30, 26, 12), c); DrawRect(new Rect2(-12, -29, 24, 10), VilarejoArt.Tabua);
+        DrawRect(new Rect2(-9, -26, 12, 1), VilarejoArt.TabuaEscura); DrawRect(new Rect2(-9, -23, 16, 1), VilarejoArt.TabuaEscura);
+        DrawRect(new Rect2(7, -28, 4, 6), VilarejoArt.Lanterna);
+    }
+
+    /// <inheritdoc />
+    public string UseName => Text;
+    /// <inheritdoc />
+    public string UseHint(Vector2 at) => Bindings.F("[use] · ir ao portão norte do Cais da Lanterna");
+    /// <inheritdoc />
+    public float UseReach => 8;
+    /// <inheritdoc />
+    public bool Usable => true;
+}

@@ -3,7 +3,7 @@
   "name": "Machado de Jade",
   "category": "ferramenta",
   "description": "Cunha de Jade da Carpa Celeste polida num cabo de pinho. Corta como o Machado Lapidado (3 golpes num pinheiro) e conduz o Ki: o Reforço da ferramenta custa menos.",
-  "onde": "Ainda não se fabrica: a receita (2 Jade da Carpa Celeste + 1 Tora + 1 Tira de Amarração) abre com o ferreiro (T15). O jade sai dos veios Escama de Jade e Leque da Carpa (Bosque do Orvalho, margens) e Cauda da Ascensão (grutas, masmorras, túmulos). Por enquanto: Laboratório → Peças raras.",
+  "onde": "Encomenda com Mestre Brasa, no Cais da Lanterna (T15): 2 Jade da Carpa Celeste + 1 Tora + 1 Tira de Amarração + 24 Moedas, pronta no amanhecer seguinte. O jade sai dos veios Escama de Jade e Leque da Carpa (Bosque do Orvalho, margens) e Cauda da Ascensão (grutas, masmorras, túmulos).",
   "equip": "axe",
   "material": "jade_bruta",
   "tool": { "kind": "machado", "power": 2, "reach": 24, "damage": 1, "art": "machado_jade" },
