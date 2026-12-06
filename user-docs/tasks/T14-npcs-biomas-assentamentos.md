@@ -50,7 +50,7 @@ Encontrar gente pelo mundo e lugares feitos à mão que se encaixam no terreno g
 | Id | Conteúdo | Depende de |
 |---|---|---|
 | T15 | Primeiro vilarejo: entrar, conversar, vender material, comprar com Moedas | T06 |
-| T14a | Caminhos gerados + NPCs viajantes nas trilhas | T15 |
+| T14a | Caminhos gerados + NPCs viajantes nas trilhas — **em andamento (2026-12-06), etapa de decisões:** [promptgpt/T14a-decisoes-pendentes.md](../../promptgpt/T14a-decisoes-pendentes.md) | T15 |
 | T14b | Missões curtas e memória dos NPCs | T15 |
 | T14c | Segundo bioma (nome e identidade a decidir) | T08, T09 |
 | T16 | Cidade com bairros, serviços especializados e leilão | T15, T14a |
