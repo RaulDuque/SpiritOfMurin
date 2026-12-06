@@ -36,21 +36,23 @@ public sealed class Result
 public sealed class Painel : Form
 {
     private readonly ComboBox _monitor = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 110 };
+    private readonly ComboBox _group = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 290 };
     private readonly ComboBox _seeds = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170 };
     private readonly CheckBox _slow = new() { Text = "Lento (para acompanhar)", AutoSize = true };
     private readonly TextBox _log = new() { Multiline = true, ScrollBars = ScrollBars.Vertical, ReadOnly = true, Dock = DockStyle.Fill, Font = new Font("Consolas", 9.5f), BackColor = Color.FromArgb(22, 22, 18), ForeColor = Color.FromArgb(236, 229, 208) };
     private readonly Label _status = new() { AutoSize = true, Text = "Pronto." };
     private readonly ProgressBar _bar = new() { Width = 300, Height = 18 };
     private readonly Button _play = new() { Text = "▶  Jogar", Width = 150, Height = 40 };
-    private readonly Button _all = new() { Text = "Rodar todos os testes (com janela)", Width = 250, Height = 40 };
-    private readonly Button _quick = new() { Text = "Rodar prólogo + recuperação (com janela)", Width = 280, Height = 40 };
-    private readonly Button _headless = new() { Text = "Rodar todos sem janela (rápido)", Width = 230, Height = 40 };
+    private readonly Button _all = new() { Text = "Rodar testes (com janela)", Width = 190, Height = 40 };
+    private readonly Button _quick = new() { Text = "Prólogo + recuperação (com janela)", Width = 240, Height = 40 };
+    private readonly Button _headless = new() { Text = "Rodar testes sem janela (rápido)", Width = 220, Height = 40 };
     private readonly Button _stop = new() { Text = "Parar", Width = 90, Height = 40, Enabled = false };
     private readonly Button _report = new() { Text = "Abrir último relatório", Width = 170, Height = 30 };
     private readonly Button _godotBtn = new() { Text = "Escolher o Godot…", Width = 140, Height = 30 };
-    private readonly Button _showcase = new() { Text = "Vitrine (personagem e mobs)", Width = 200, Height = 40 };
-    private readonly Button _inspect = new() { Text = "Inspeção (elementos e equipamento)", Width = 160, Height = 40 };
-    private readonly Button _testMap = new() { Text = "Mapa de testes (todos os itens)", Width = 170, Height = 40 };
+    private readonly Button _showcase = new() { Text = "Vitrine", Width = 120, Height = 40 };
+    private readonly Button _inspect = new() { Text = "Inspeção", Width = 120, Height = 40 };
+    private readonly Button _gallery = new() { Text = "Galeria de elementos", Width = 170, Height = 40 };
+    private readonly Button _testMap = new() { Text = "Laboratório de testes", Width = 170, Height = 40 };
     private FileSystemWatcher? _watchData;
     private readonly CheckBox _live = new() { Text = "Modo ao vivo: recompilar e reabrir ao salvar o código", AutoSize = true, Checked = true };
     private FileSystemWatcher? _watch;
@@ -69,31 +71,39 @@ public sealed class Painel : Form
     public Painel()
     {
         Text = "SpiritOfMurin — Painel de Testes";
-        Width = 1100; Height = 720; StartPosition = FormStartPosition.CenterScreen;
+        Width = 1240; Height = 760; StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.FromArgb(34, 32, 26); ForeColor = Color.FromArgb(236, 229, 208);
         _root = FindProject() ?? "";
         _godot = LoadGodot();
 
-        _monitor.Items.AddRange(new object[] { "Monitor 1", "Monitor 2", "Monitor 3" }); _monitor.SelectedIndex = Math.Min(1, Screen.AllScreens.Length - 1);
+        for (int i = 0; i < Math.Max(1, Screen.AllScreens.Length); i++) _monitor.Items.Add($"Monitor {i + 1}");
+        _monitor.SelectedIndex = Math.Min(1, _monitor.Items.Count - 1);
         _seeds.Items.AddRange(new object[] { "Semente 20261126", "Semente 777", "As duas sementes" }); _seeds.SelectedIndex = 2;
-        foreach (var b in new[] { _play, _showcase, _inspect, _testMap, _all, _quick, _headless, _stop, _report, _godotBtn }) { b.FlatStyle = FlatStyle.Flat; b.BackColor = Color.FromArgb(78, 56, 36); b.ForeColor = ForeColor; }
-        _play.BackColor = Color.FromArgb(29, 94, 87);
+        // Protocolo Exclusivo pela janela: um grupo da lista (mais a unidade); "Todos" é o Protocolo Total
+        _group.Items.Add(AllGroups);
+        foreach (var g in Suites.Build(new[] { 20261126, 777 }, quick: false).Select(s => s.Group).Where(g => g != "Unidade").Distinct()) _group.Items.Add(g);
+        _group.SelectedIndex = 0;
+        foreach (var b in new[] { _play, _showcase, _inspect, _gallery, _testMap, _all, _quick, _headless, _stop, _report, _godotBtn }) { b.FlatStyle = FlatStyle.Flat; b.BackColor = Color.FromArgb(78, 56, 36); b.ForeColor = ForeColor; }
+        foreach (var b in new[] { _play, _showcase, _inspect, _gallery, _testMap }) b.BackColor = Color.FromArgb(29, 94, 87);
 
-        var top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 54, Padding = new Padding(8), WrapContents = false };
-        top.Controls.AddRange(new Control[] { _play, _showcase, _inspect, _testMap, _all, _quick, _headless, _stop });
-        _showcase.BackColor = Color.FromArgb(29, 94, 87); _inspect.BackColor = Color.FromArgb(29, 94, 87); _testMap.BackColor = Color.FromArgb(29, 94, 87);
+        Label Caption(string t) => new() { Text = t, AutoSize = true, Padding = new Padding(0, 12, 4, 0) };
+        var open = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 54, Padding = new Padding(8), WrapContents = false };
+        open.Controls.AddRange(new Control[] { Caption("Abrir:"), _play, _showcase, _inspect, _gallery, _testMap });
+        var tests = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 54, Padding = new Padding(8), WrapContents = false };
+        tests.Controls.AddRange(new Control[] { Caption("Testes:"), _all, _quick, _headless, new Label { Text = "Grupo:", AutoSize = true, Padding = new Padding(4, 12, 0, 0) }, _group, _stop });
         var liveRow = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 30, Padding = new Padding(8, 2, 8, 2) };
         liveRow.Controls.Add(_live);
         var opts = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 42, Padding = new Padding(8, 4, 8, 4), WrapContents = false };
         opts.Controls.AddRange(new Control[] { new Label { Text = "Janela no:", AutoSize = true, Padding = new Padding(0, 6, 0, 0) }, _monitor, _seeds, _slow, _report, _godotBtn });
         var bottom = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 34, Padding = new Padding(8, 6, 8, 4) };
         bottom.Controls.AddRange(new Control[] { _bar, _status });
-        Controls.Add(_log); Controls.Add(bottom); Controls.Add(liveRow); Controls.Add(opts); Controls.Add(top);
+        Controls.Add(_log); Controls.Add(bottom); Controls.Add(liveRow); Controls.Add(opts); Controls.Add(tests); Controls.Add(open);
 
         _play.Click += async (_, _) => await Launch("");
-        _showcase.Click += async (_, _) => await Launch("res://src/Dev/Vitrine.tscn");
-        _inspect.Click += async (_, _) => await Launch("res://src/Dev/Inspecao.tscn");
-        _testMap.Click += async (_, _) => await Launch(TestMapScene); // the Planície with every item (its own journey file)
+        _showcase.Click += async (_, _) => await Launch(ShowcaseScene);
+        _inspect.Click += async (_, _) => await Launch(InspectScene);
+        _gallery.Click += async (_, _) => await Launch(TestMapScene, "--galeria"); // everything side by side (its own journey file)
+        _testMap.Click += async (_, _) => await Launch(TestMapScene, "--mapa-testes"); // the empty laboratory with its "Cenário de teste" menu
         _debounce.Tick += async (_, _) => { _debounce.Stop(); await Rebuild(); };
         StartWatch();
         _all.Click += async (_, _) => await RunAll(window: true, quick: false);
@@ -107,12 +117,16 @@ public sealed class Painel : Form
         Log(_root.Length > 0 ? $"Projeto: {_root}" : "Projeto não encontrado: deixe o PainelDeTestes.exe dentro da pasta do projeto (onde fica o project.godot).");
         Log(File.Exists(_godot) ? $"Godot: {_godot}" : "Godot não encontrado: clique em \"Escolher o Godot…\" e aponte o Godot_v4.7.2-stable_mono_win64_console.exe.");
         Log("");
-        Log("▶ Jogar compila o código e abre o jogo com a sua jornada normal.");
-        Log("Vitrine mostra o protagonista nas 8 direções, deitado, ajoelhado, um boneco que você controla, e os mobs em todas as poses.");
-        Log("Inspeção mostra cada elemento do mundo (árvores, rochas, bambus, arbustos) no tamanho do jogo, em todos os estados: ← → elemento, ↑ ↓ estado, J golpe, G rajada, A corpo passando. O personagem (T18): Tab arma, R roupa, C chapéu, Z pose, Q/E gira nas 8 direções, Espaço anima.");
-        Log("Modo ao vivo: com o jogo ou a vitrine aberta pelo painel, ao salvar um arquivo .cs ele recompila e reabre sozinho (uns segundos).");
-        Log("Os testes usam saves e preferências próprios (user://teste_*.json): a sua jornada e as suas teclas não são tocadas.");
-        Log("Com janela, você assiste o jogo se jogar sozinho no monitor escolhido. No fim, o relatório abre no navegador.");
+        Log("ABRIR (cada botão compila o código antes):");
+        Log("  ▶ Jogar: o jogo com a sua jornada normal (a tela inicial também tem o Laboratório e a Galeria).");
+        Log("  Vitrine: todos os personagens, bichos e itens, por seção (PgDn/PgUp troca a seção): protagonista e um boneco que você controla; discípulo, Sênior e estátua do prólogo; moradores do Cais da Lanterna; guardiões das masmorras; coelhos, javalis e variantes, lobos do Atlas, raposa, pato, faisão, víbora, tartaruga, gafanhoto e louva-a-deus; cervos, lobos e falcões; bichos das cavernas; o ícone de cada item por aba da bolsa.");
+        Log("  Inspeção: cada elemento do mundo no tamanho do jogo e em todos os estados (← → elemento, ↑ ↓ estado, J golpe, G rajada, A corpo passando); o personagem peça por peça (Tab arma, R roupa, C chapéu, Z pose, Q/E gira, Espaço anima); F abre a fauna com os números editáveis (1–9 e 0 trocam a página).");
+        Log("  Galeria de elementos: a Planície com tudo lado a lado e o nome (itens, elementos em 3 estados, animais, encontros ao vivo, lago, portas da Gruta do Eco e da Masmorra do Sulco, placa do Cais da Lanterna, escavação) e tudo na bolsa.");
+        Log("  Laboratório de testes: a Planície vazia com o menu \"Cenário de teste\" (pinheiro, rocha, javali, manada, alcateia, falcão, travessias, peças raras).");
+        Log("  Galeria e Laboratório usam o arquivo próprio user://teste_mapa.json: a sua jornada não muda.");
+        Log("TESTES: \"Grupo\" escolhe um grupo só (Protocolo Exclusivo, mais a unidade) ou todos (Protocolo Total). Com janela, você assiste o jogo se jogar sozinho no monitor escolhido; no fim o relatório abre no navegador.");
+        Log("  Os testes usam saves e preferências próprios (user://teste_*.json): a sua jornada e as suas teclas não são tocadas.");
+        Log("Modo ao vivo: com uma tela aberta pelo painel, salvar um .cs/.tscn em src/ ou um .json em assets/data/ recompila e reabre sozinho (uns segundos).");
         // linha de comando: PainelDeTestes.exe --auto [--sem-janela] [--rapido] roda sozinho e fecha (o relatório fica na pasta)
         var args = Environment.GetCommandLineArgs();
         // Protocolo Exclusivo (pedido do criador, 2026-11-29): --so=T08c,Faisões roda só os grupos cujo nome contém um desses
@@ -166,7 +180,8 @@ public sealed class Painel : Form
 
     private void SetBusy(bool busy)
     {
-        foreach (var b in new[] { _play, _showcase, _all, _quick, _headless, _godotBtn }) b.Enabled = !busy;
+        foreach (var b in new[] { _play, _showcase, _inspect, _gallery, _testMap, _all, _quick, _headless, _godotBtn }) b.Enabled = !busy;
+        _group.Enabled = !busy;
         _stop.Enabled = busy;
     }
 
@@ -207,34 +222,40 @@ public sealed class Painel : Form
         return false;
     }
 
-    /// <summary>Compiles and opens the game ("" = the normal start) or a scene (the vitrine).</summary>
-    /// <summary>The test map: the Planície opened with every item in the bag and a showcase (journey in user://teste_mapa.json).</summary>
+    /// <summary>The Planície scene, opened as the Galeria de elementos (--galeria) or the empty laboratory (--mapa-testes); journey in user://teste_mapa.json.</summary>
     private const string TestMapScene = "res://src/Plains/Plains.tscn";
+    private const string ShowcaseScene = "res://src/Dev/Vitrine.tscn", InspectScene = "res://src/Dev/Inspecao.tscn";
+    private const string AllGroups = "Todos os grupos (Protocolo Total)";
+    private string _gameArg = "";
 
-    private async Task Launch(string scene)
+    /// <summary>Compiles and opens the game ("" = the normal start) or a scene, with an optional game argument.</summary>
+    private async Task Launch(string scene, string arg = "")
     {
         if (!Ready() || _building) return;
         _building = true; SetBusy(true);
         try
         {
             if (!await Build()) { MessageBox.Show(this, "O código tem erro de compilação. Veja as linhas no painel.", "Painel de Testes"); return; }
-            Start(scene);
+            Start(scene, arg);
         }
         finally { _building = false; SetBusy(false); }
     }
 
-    private void Start(string scene)
+    private void Start(string scene, string arg = "")
     {
         try { if (_game != null && !_game.HasExited) _game.Kill(true); } catch { }
         string gui = _godot.Replace("_console.exe", ".exe");
         if (!File.Exists(gui)) gui = _godot;
         var psi = new ProcessStartInfo(gui) { WorkingDirectory = _root, UseShellExecute = false };
         psi.ArgumentList.Add("--path"); psi.ArgumentList.Add(_root);
-        if (scene.Length > 0) { psi.ArgumentList.Add("--resolution"); psi.ArgumentList.Add(scene == TestMapScene ? "1280x720" : "1280x960"); psi.ArgumentList.Add(scene); }
-        if (scene == TestMapScene) { psi.ArgumentList.Add("--"); psi.ArgumentList.Add("--mapa-testes"); }
-        _game = Process.Start(psi); _gameScene = scene;
-        Log(scene.Contains("Inspecao") ? "Inspeção aberta." : scene == TestMapScene ? "Mapa de testes aberto: tudo lado a lado com o nome numa área a oeste da clareira (itens, elementos em 3 estados, artes sem dados, animais, personagem) e tudo na bolsa. Usa user://teste_mapa.json; a sua jornada não muda."
-            : scene.Length > 0 ? "Vitrine aberta." : "Jogo aberto (a sua jornada normal).");
+        if (scene.Length > 0) { psi.ArgumentList.Add("--resolution"); psi.ArgumentList.Add(scene == InspectScene ? "1280x960" : "1280x720"); psi.ArgumentList.Add(scene); }
+        if (arg.Length > 0) { psi.ArgumentList.Add("--"); psi.ArgumentList.Add(arg); }
+        _game = Process.Start(psi); _gameScene = scene; _gameArg = arg;
+        Log(scene == InspectScene ? "Inspeção aberta."
+            : scene == ShowcaseScene ? "Vitrine aberta: PgDn/PgUp troca a seção, Home volta ao topo."
+            : arg == "--galeria" ? "Galeria de elementos aberta: tudo lado a lado com o nome a oeste da clareira, e tudo na bolsa. Usa user://teste_mapa.json; a sua jornada não muda."
+            : arg == "--mapa-testes" ? "Laboratório de testes aberto: escolha o cenário no menu do alto. Usa user://teste_mapa.json; a sua jornada não muda."
+            : "Jogo aberto (a sua jornada normal).");
     }
 
     // modo ao vivo: a saved .cs (or game data) rebuilds and reopens what the panel opened
@@ -270,8 +291,8 @@ public sealed class Painel : Form
         try
         {
             if (!await Build()) return;
-            if (open) { Start(_gameScene); Log("Reaberto com o código novo."); }
-            else Log("Pronto. Abra o jogo ou a vitrine para ver.");
+            if (open) { Start(_gameScene, _gameArg); Log("Reaberto com o código novo."); }
+            else Log("Pronto. Abra o jogo, a vitrine, a inspeção, a galeria ou o laboratório para ver.");
         }
         finally { _building = false; }
     }
@@ -283,8 +304,10 @@ public sealed class Painel : Form
         if (!await Build()) { Log("Os testes não rodaram: corrija o erro de compilação."); return; }
         int[] seeds = _seeds.SelectedIndex switch { 0 => new[] { 20261126 }, 1 => new[] { 777 }, _ => new[] { 20261126, 777 } };
         var suites = Suites.Build(seeds, quick);
-        if (_only.Length > 0) suites = suites.Where(s => s.Group == "Unidade" || _only.Any(o => s.Group.Contains(o, StringComparison.OrdinalIgnoreCase))).ToList();
-        Log(_only.Length > 0 ? $"Protocolo Exclusivo: só {string.Join(", ", _only)} (e os testes de unidade)." : "Protocolo Total: o jogo inteiro.");
+        var only = _only;
+        if (only.Length == 0 && _group.SelectedItem is string g && g != AllGroups) only = new[] { g };
+        if (only.Length > 0) suites = suites.Where(s => s.Group == "Unidade" || only.Any(o => s.Group.Contains(o, StringComparison.OrdinalIgnoreCase))).ToList();
+        Log(only.Length > 0 ? $"Protocolo Exclusivo: só {string.Join(", ", only)} (e os testes de unidade)." : "Protocolo Total: o jogo inteiro.");
         int screen = _monitor.SelectedIndex; // Godot numbers screens from 0
         bool slow = _slow.Checked;
         string stamp = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
