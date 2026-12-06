@@ -12,7 +12,7 @@
 | Elemento (id) | Desenho | Dados | Comportamento | Onde nasce | Estado | Tarefa |
 |---|---|---|---|---|---|---|
 | Pinheiro (`pinheiro`) | `src/Elements/Flora/PinheiroArt.cs` | `assets/data/elements/arvores/pinheiro.json` | `src/Elements/WorldElement.cs` | Planície: `habitats` + feature `pine`; Vale: `src/Vale/ValeMap.cs` (decor) | no padrão | — |
-| Pedra decorativa (`pedra`) | `src/Elements/Rocks/RochaArt.cs` (atelier 02: face superior, face lateral e base; perfis exposta, enterrada e fraturada pela variação; lado iluminado pela `SceneLight`) | `assets/data/elements/rochas/pedra.json` | `WorldElement` | `habitats` + feature `boulder` | no padrão | — |
+| Pedra (`pedra`; quebra com a picareta em 5 golpes: 2–3 pedras brutas e 1–2 sílex) | `src/Elements/Rocks/RochaArt.cs` (atelier 02: face superior, face lateral e base; perfis exposta, enterrada e fraturada pela variação; lado iluminado pela `SceneLight`) | `assets/data/elements/rochas/pedra.json` | `WorldElement` | `habitats` + feature `boulder` | no padrão | — |
 | Rocha com veio (`rocha_quartzo`) | `RochaArt.cs` (veio, rachaduras, cascalho) | `rochas/rocha_quartzo.json` | `WorldElement` + `ResourceRules` | `habitats` + feature `boulder` | no padrão | — |
 | Rocha enferrujada (`rocha_ferro`) — criada com `/create rocha` | `RochaArt.cs` (manchas `look.rust`) | `rochas/rocha_ferro.json` | `WorldElement` + `ResourceRules` | `habitats` (lamaçal, relva, margem) | no padrão | — |
 | Salgueiro de margem (`salgueiro`) — criado com `/create arvore` | `src/Elements/Flora/SalgueiroArt.cs` | `arvores/salgueiro.json` | `WorldElement` | `habitats` (margem) + feature `pine` | no padrão | — |

@@ -5,6 +5,15 @@
   "art": "rocha",
   "habitats": { "encosta": 1.0, "grass": 2.0, "bank": 2.0, "bushes": 2.0, "mud": 2.0 },
   "base_half_width": 12, "base_height": 13,
-  "toughness": 0,
-  "veined": false
+  "depleted_half_width": 0, "depleted_height": 0,
+  "toughness": 5,
+  "tools": [ "picareta" ],
+  "refusal": "A pedra é dura demais para isso: precisa de uma picareta.",
+  "leaves": "cascalho",
+  "veined": false,
+  "drops": [
+    { "item": "pedra_bruta", "min": 2, "max": 3 },
+    { "item": "silex", "min": 1, "max": 2 }
+  ],
+  "xp": 3
 }
