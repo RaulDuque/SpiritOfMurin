@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>T15 — prancha do Cais da Lanterna</title>
+<style>
+  :root { --bg:#1b1a17; --card:#26241f; --ink:#e9e2d0; --dim:#a59c88; --jade:#6fd8d2; --gold:#e8c35a; --red:#ff7a5a; --ok:#7ef2a0; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width:1400px; margin:0 auto; padding:24px 20px 60px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  h2 { font-size:19px; margin:34px 0 8px; border-bottom:1px solid #3a372f; padding-bottom:4px; }
+  h3 { font-size:15px; margin:14px 0 4px; color:var(--jade); }
+  p, li { max-width:80ch; }
+  .dim { color:var(--dim); }
+  .bar { position:sticky; top:0; z-index:5; background:#121110ee; border-bottom:1px solid #3a372f; padding:8px 20px; display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  .bar button { background:#2f2c25; color:var(--ink); border:1px solid #4a463c; border-radius:4px; padding:3px 10px; cursor:pointer; }
+  .bar button.on { background:#3d5a55; border-color:var(--jade); }
+  .row { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; }
+  .card { background:var(--card); border:1px solid #3a372f; border-radius:6px; padding:10px 12px; }
+  .card .t { font-size:13px; color:var(--dim); margin-top:6px; max-width:60ch; }
+  canvas { display:block; image-rendering:pixelated; image-rendering:crisp-edges; background:#0c0b0a; }
+  .q { border-left:3px solid var(--gold); padding:4px 10px; background:#2b2618; margin:10px 0; max-width:90ch; }
+  table { border-collapse:collapse; font-size:13px; margin:6px 0; }
+  td, th { border:1px solid #3a372f; padding:3px 8px; text-align:left; }
+  th { color:var(--dim); font-weight:600; }
+  /* game UI mock: the game's own look (dark parchment panels, Silkscreen-like pixel text) */
+  .ui { font-family:"Silkscreen","Press Start 2P","Courier New",monospace; font-size:12px; letter-spacing:.3px; color:#efe6cf;
+        background:#1d1a15; border:2px solid #6b5a3e; box-shadow:0 0 0 2px #0b0a08 inset; padding:10px; width:430px; image-rendering:pixelated; }
+  .ui .hd { display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #3b3326; padding-bottom:6px; margin-bottom:6px; }
+  .ui .who { color:#e8c35a; }
+  .ui .coins { color:#e8c35a; }
+  .ui .coins b { color:#fff2b8; }
+  .ui .tabs span { padding:2px 8px; margin-right:4px; border:2px solid #3b3326; color:#a59c88; }
+  .ui .tabs span.on { border-color:#e8c35a; color:#fff2b8; background:#2c261b; }
+  .ui .it { display:grid; grid-template-columns:22px 1fr auto auto; gap:8px; align-items:center; padding:3px 4px; }
+  .ui .it.sel { background:#2c3a33; outline:2px solid #6fd8d2; }
+  .ui .it .ic { width:20px; height:20px; border:2px solid #0b0a08; }
+  .ui .it .n { color:#efe6cf; }
+  .ui .it .s { color:#a59c88; }
+  .ui .it .p { color:#e8c35a; text-align:right; }
+  .ui .ft { border-top:2px solid #3b3326; margin-top:6px; padding-top:6px; }
+  .ui .calc { display:grid; grid-template-columns:1fr auto; gap:2px 12px; }
+  .ui .calc .plus { color:#7ef2a0; } .ui .calc .minus { color:#ff9a7a; }
+  .ui .btn { display:inline-block; border:2px solid #e8c35a; color:#fff2b8; padding:1px 8px; margin-top:6px; margin-right:6px; }
+  .ui .btn.off { border-color:#4a463c; color:#6e6656; }
+  .ui .warn { color:#ff9a7a; } .ui .ok { color:#7ef2a0; } .ui .mute { color:#a59c88; }
+  .ui .chip { display:inline-block; padding:0 6px; border:2px solid; margin-left:6px; }
+  .ui .bar2 { height:6px; background:#0b0a08; border:1px solid #3b3326; position:relative; margin-top:2px; }
+  .ui .bar2 i { position:absolute; left:0; top:0; bottom:0; }
+  .dlg { font-family:"Silkscreen","Press Start 2P","Courier New",monospace; font-size:12px; color:#efe6cf; background:#14120ecc; border:2px solid #6b5a3e; padding:8px 10px; width:430px; }
+  .dlg .nm { color:#e8c35a; margin-bottom:2px; }
+  .dlg .op span { margin-right:12px; color:#a59c88; } .dlg .op span.on { color:#fff2b8; }
+  .dlg .len { float:right; color:#6e6656; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <strong>T15 · prancha</strong>
+  <span>escala:</span>
+  <button data-z="1" class="on">1× (pixel do jogo)</button><button data-z="2">2× (janela 1280×720)</button><button data-z="3">3× (monitor 1920×1080)</button>
+  <span class="dim">A tela do jogo tem 640×360 pixels; um ladrilho tem 32. Em "1×" você vê exatamente os pixels do jogo; 2× e 3× só ampliam.</span>
+</div>
+<main>
+<h1>Cais da Lanterna: chegada, vila, barraca de Tia Lumi e oficina de Mestre Brasa</h1>
+<p class="dim">Prancha feita antes do código, com as decisões 1 a 26 do criador (<code>promptgpt/T15-decisoes-pendentes.md</code>). As cores do chão, do riacho e a tinta de cada hora vêm do jogo: <code>ChunkGround.cs</code> e <code>plains_ambient.json → palette</code> (14h branco, 19h30 <code>#8a7aa0</code>, 20h entre esta e <code>#5a6690</code>). O riacho tem a largura real (água 2,4 ladrilhos e margem de areia de 3 ladrilhos de cada lado) e o vau tem 3 linhas.</p>
+
+<div class="q"><b>Perguntas que esta prancha precisa responder (do criador):</b>
+<ol>
+<li>Do vau, de dia e ao anoitecer, reconheço a lanterna como primeiro sinal e o cais como chegada, na escala real? → <a href="#vau">§1</a></li>
+<li>Às 20h, o toldo, a luz e a silhueta da bigorna mostram que Lumi fechou e Brasa ainda trabalha? Distingo os três NPCs a 1×? → <a href="#vila">§2</a> e <a href="#npcs">§3</a></li>
+<li>Na barraca, fica claro quanto recebo pela pele, quanto pago pela erva e quanto sobra? → <a href="#loja">§4</a></li>
+<li>Na oficina, escolho entre dois exemplares iguais, prevejo o desgaste depois do conserto e distingo encomenda pendente de pronta? → <a href="#oficina">§5</a></li>
+</ol></div>
+
+<h2 id="vau">1. A chegada pelo riacho: o que se vê do vau</h2>
+<p>Uma faixa contínua da margem oeste, do vau até o cais, a 1×. Os retângulos tracejados são as duas telas do jogo (640×360, com a câmera no personagem): <b>tela 1</b>, parado no vau; <b>tela 2</b>, uns 10 ladrilhos (3 s) depois. Proposta de encaixe: a vila se encosta no vau mais próximo ao norte, com o poste da lanterna <b>5 ladrilhos ao sul do vau</b>, para que ela já apareça na beira de baixo da tela 1. Os vaus vêm a cada 28 linhas, então sempre há um vau na faixa de 15–18 blocos.</p>
+<div class="row">
+  <div class="card"><canvas id="vauDia" class="zoom"></canvas><div class="t"><b>14h, de dia.</b> Do vau, a lanterna de papel vermelho no alto do poste de bambu, a cerca de bambu saindo da margem. A cor quente destoa do verde e da areia. Na tela 2, o portão norte e o cais com o barco, e Tomé com a vara sobre a água.</div></div>
+  <div class="card"><canvas id="vauNoite" class="zoom"></canvas><div class="t"><b>19h30, ao anoitecer.</b> A lanterna acende às 18h30 e vira o ponto mais claro da tela 1: o halo alcança a água. Na tela 2, a lanterna do cais e a janela da casa mais perto. O caminho fica legível pela luz.</div></div>
+</div>
+
+<h2 id="vila">2. A vila inteira a 1×</h2>
+<p>26×20 ladrilhos (832×640 px; mais que uma tela). A cerca de bambu fecha a vila; as entradas são o <b>portão norte</b> (pelo caminho da margem) e o <b>cais</b>. Barraca de Tia Lumi junto ao cais (toldo amarelo listrado, balança pendurada na frente), oficina de Mestre Brasa no canto noroeste (telhado aberto, forja de pedra, bigorna), poço no meio, quatro casas baixas, Tomé sentado na ponta do cais.</p>
+<div class="row">
+  <div class="card"><canvas id="vilaDia" class="zoom"></canvas><div class="t"><b>14h.</b> Barraca aberta: toldo esticado, balança de pratos pendurada na borda, Lumi atrás do balcão. Brasa na bigorna, a forja com brasa. Tomé com a linha caindo na água.</div></div>
+  <div class="card"><canvas id="vilaNoite" class="zoom"></canvas><div class="t"><b>20h.</b> Lumi fechou: o toldo baixado e enrolado, a balança recolhida, sem luz na barraca; ela está em casa (janela acesa). Brasa trabalha: a forja é a luz mais forte da vila, e a bigorna e o corpo dele ficam recortados em silhueta escura contra o laranja. Lanternas acesas no portão e no cais. Às 21h a forja vira só brasa.</div></div>
+</div>
+
+<h2 id="npcs">3. Os três NPCs: reconhecer a 1×</h2>
+<p>Cada um tem uma forma e uma cor que ninguém mais tem: <b>Lumi</b>, lenço amarelo e a balança; <b>Tomé</b>, chapéu de palha largo e a vara comprida; <b>Brasa</b>, avental de couro marrom-escuro, braços nus e o martelo. Ao lado, o espadachim para comparar a altura.</p>
+<div class="row">
+  <div class="card"><canvas id="npc1" class="zoom"></canvas><div class="t">1×, como no jogo, de dia e às 20h (tinta da hora).</div></div>
+  <div class="card"><canvas id="npc3"></canvas><div class="t">3× (sem depender do botão de escala): o mesmo desenho ampliado, para conferir os detalhes.</div></div>
+</div>
+<h3>Falas obrigatórias (até 80 caracteres)</h3>
+<div class="row">
+  <div class="dlg"><div class="nm">Tia Lumi <span class="len">51/80</span></div>Quer vender o que trouxe ou levar algo para a volta?<div class="op"><span class="on">▸ Vender</span><span>Comprar</span><span>Perguntar</span><span>Sair</span></div></div>
+  <div class="dlg"><div class="nm">Tia Lumi · barraca fechada <span class="len">32/80</span></div>A balança dorme. Volte de manhã.<div class="op"><span class="on">▸ Sair</span></div></div>
+  <div class="dlg"><div class="nm">Pescador Tomé <span class="len">40/80</span></div>Puxe um banco. Hoje o peixe mordeu cedo.<div class="op"><span class="on">▸ Perguntar</span><span>Sair</span></div></div>
+  <div class="dlg"><div class="nm">Pescador Tomé · perguntar (opcional) <span class="len">66/80</span></div>Rio acima, vi uma víbora nas pedras quentes. A Lumi compra a pele.<div class="op"><span class="mute" style="color:#7ef2a0">✎ anotado no caderno (uma vez, sem marcador)</span></div></div>
+  <div class="dlg"><div class="nm">Mestre Brasa <span class="len">57/80</span></div>Trouxe material? Posso fazer uma peça ou consertar a sua.<div class="op"><span class="on">▸ Consertar</span><span>Encomendar</span><span>Perguntar</span><span>Sair</span></div></div>
+  <div class="dlg"><div class="nm">Mestre Brasa · encomenda pronta <span class="len">38/80</span></div>Sua encomenda está pronta. Quer levar?<div class="op"><span class="on">▸ Levar</span><span>Depois</span></div></div>
+</div>
+<p class="dim">Avançar e pular: [use] / Enter ou clique; [cancelar] / Esc ou clique fora fecha. Abrir ou fechar uma fala nunca dispara corte, passo, Ki ou consumo. Dentro da cerca, um golpe mostra só a dica curta <b>"Aqui não"</b> e não gasta nada. Ao passar a cerca pela primeira vez: faixa <b>"Cais da Lanterna"</b> e a vila entra no mapa.</p>
+
+<h2 id="loja">4. A barraca de Tia Lumi: compra e venda com o saldo visível</h2>
+<p>O percurso do criador, passo a passo: chega com <b>0 Moedas</b>, vende <b>1 Pele Fina por 8</b>, compra <b>1 Grama Sangue-de-Coelho por 6</b> e sai com <b>2 Moedas</b>. O saldo fica sempre no alto, à direita, e a conta aparece antes de confirmar. Nada sai da bolsa nem da carteira antes do "Confirmar".</p>
+<div class="row">
+  <div class="ui">
+    <div class="hd"><span class="who">Tia Lumi · Vender</span><span class="coins">Moedas <b>0</b></span></div>
+    <div class="tabs"><span class="on">Vender</span><span>Comprar</span></div>
+    <div class="it sel"><i class="ic" style="background:#c9a77a"></i><span class="n">Pele Fina <span class="s">× 1</span></span><span class="s">cada</span><span class="p">8</span></div>
+    <div class="it"><i class="ic" style="background:#a98c66"></i><span class="n">Pele Comum <span class="s">× 2</span></span><span class="s">cada</span><span class="p">4</span></div>
+    <div class="it"><i class="ic" style="background:#7c8a4a"></i><span class="n">Pele de Cobra <span class="s">× 1</span></span><span class="s">cada (proposta)</span><span class="p">5</span></div>
+    <div class="it"><i class="ic" style="background:#5f8a3a"></i><span class="n">Grama Sangue-de-Coelho <span class="s">× 3</span></span><span class="s">cada</span><span class="p">2</span></div>
+    <div class="it"><i class="ic" style="background:#6fd8d2"></i><span class="n mute">Jade da Carpa Celeste <span class="s">× 2</span></span><span class="s">—</span><span class="p mute">não compra</span></div>
+    <div class="ft calc">
+      <span>Vender 1 Pele Fina</span><span class="plus">+8</span>
+      <span>Moedas agora</span><span>0</span>
+      <span><b>Depois</b></span><span><b class="ok">8</b></span>
+    </div>
+    <span class="btn">Confirmar</span><span class="btn off">Quantidade − 1 +</span>
+  </div>
+  <div class="ui">
+    <div class="hd"><span class="who">Tia Lumi · Comprar</span><span class="coins">Moedas <b>8</b></span></div>
+    <div class="tabs"><span>Vender</span><span class="on">Comprar</span></div>
+    <div class="it sel"><i class="ic" style="background:#5f8a3a"></i><span class="n">Grama Sangue-de-Coelho</span><span class="s">5/5</span><span class="p">6</span></div>
+    <div class="it"><i class="ic" style="background:#8a6a4a"></i><span class="n">Raiz Amarga</span><span class="s">3/3</span><span class="p">6</span></div>
+    <div class="it"><i class="ic" style="background:#a0603a"></i><span class="n">Carne Macia Assada</span><span class="s">4/4</span><span class="p">5</span></div>
+    <div class="it"><i class="ic" style="background:#d08a3a"></i><span class="n">Tocha</span><span class="s">3/3</span><span class="p">4</span></div>
+    <div class="it"><i class="ic" style="background:#b09a7a"></i><span class="n">Tira de Amarração</span><span class="s">6/6</span><span class="p">3</span></div>
+    <div class="it"><i class="ic" style="background:#8a877a"></i><span class="n">Pedra de Amolar</span><span class="s">2/2</span><span class="p">10</span></div>
+    <div class="it"><i class="ic" style="background:#9a7a52"></i><span class="n">Bolsa Simples</span><span class="s">1/1</span><span class="p">30</span></div>
+    <div class="ft calc">
+      <span>Comprar 1 Grama Sangue-de-Coelho</span><span class="minus">−6</span>
+      <span>Moedas agora</span><span>8</span>
+      <span><b>Depois</b></span><span><b class="ok">2</b></span>
+    </div>
+    <span class="btn">Confirmar</span><span class="mute">  estoque 5 → 4 (repõe ao amanhecer)</span>
+  </div>
+</div>
+<div class="row" style="margin-top:14px">
+  <div class="ui">
+    <div class="hd"><span class="who">Tia Lumi · Comprar</span><span class="coins">Moedas <b>2</b></span></div>
+    <div class="it sel"><i class="ic" style="background:#8a877a"></i><span class="n">Pedra de Amolar</span><span class="s">2/2</span><span class="p">10</span></div>
+    <div class="ft"><span class="warn">Falta 8 Moedas.</span> <span class="mute">Nada muda: saldo e bolsa como estavam.</span></div>
+    <span class="btn off">Confirmar</span>
+  </div>
+  <div class="ui">
+    <div class="hd"><span class="who">Tia Lumi · Comprar</span><span class="coins">Moedas <b>33</b></span></div>
+    <div class="it sel"><i class="ic" style="background:#9a7a52"></i><span class="n">Bolsa Simples</span><span class="s">1/1</span><span class="p">30</span></div>
+    <div class="ft calc">
+      <span class="mute">25 da bolsinha + 8 da Pele Fina = 33</span><span></span>
+      <span>Comprar Bolsa Simples</span><span class="minus">−30</span>
+      <span><b>Depois</b></span><span><b class="ok">3</b></span>
+    </div>
+    <span class="btn">Confirmar</span><span class="mute">  volta no 3º amanhecer depois da compra</span>
+  </div>
+  <div class="ui">
+    <div class="hd"><span class="who">Barraca de Tia Lumi · 19h40</span><span class="coins">Moedas <b>2</b></span></div>
+    <div class="mute" style="padding:10px 0">Toldo baixado. <span style="color:#efe6cf">"A balança dorme. Volte de manhã."</span><br>Abre às 6h. A oficina de Mestre Brasa atende até as 21h.</div>
+  </div>
+</div>
+
+<h2 id="oficina">5. A oficina de Mestre Brasa: conserto e encomendas</h2>
+<h3>Consertar: escolher entre dois exemplares iguais</h3>
+<p>Dois Machados de Jade na bolsa. Cada linha mostra o grau (na cor do grau), o bônus, a durabilidade e quantos consertos a unidade já teve (o contador é o mesmo da fogueira). A prévia mostra o que muda antes de cobrar. Saldo de exemplo: 40 Moedas.</p>
+<div class="row">
+  <div class="ui" style="width:520px">
+    <div class="hd"><span class="who">Mestre Brasa · Consertar</span><span class="coins">Moedas <b>40</b></span></div>
+    <div class="tabs"><span class="on">Consertar</span><span>Encomendar</span></div>
+    <div class="it sel"><i class="ic" style="background:#6fd8d2"></i><span class="n">Machado de Jade <span class="chip" style="border-color:#7ec26a;color:#9fe08a">Incomum</span> <span class="s">FOR +1 · na mão</span><div class="bar2" style="width:200px"><i style="width:25%;background:#e8834c"></i></div></span><span class="s">38/150 · 0 cons.</span><span class="p">6</span></div>
+    <div class="it"><i class="ic" style="background:#6fd8d2"></i><span class="n">Machado de Jade <span class="chip" style="border-color:#8a877a;color:#c8c4b6">Comum</span> <span class="s">na bolsa</span><div class="bar2" style="width:200px"><i style="width:80%;background:#7ec26a"></i></div></span><span class="s">108/135 · 1 cons.</span><span class="p">6</span></div>
+    <div class="it"><i class="ic" style="background:#c9a77a"></i><span class="n">Colete de Pele <span class="s">vestido</span><div class="bar2" style="width:200px"><i style="width:100%;background:#7ec26a"></i></div></span><span class="s mute">inteiro</span><span class="p mute">—</span></div>
+    <div class="it"><i class="ic" style="background:#4a4a58"></i><span class="n">Lâmina de Obsidiana <span class="chip" style="border-color:#6aa0e0;color:#9ac0f0">Raro</span><div class="bar2" style="width:200px"><i style="width:0%;background:#ff5a4a"></i></div></span><span class="s warn">quebrada · 4 cons.</span><span class="p">6</span></div>
+    <div class="ft calc">
+      <span>Exemplar</span><span>Machado de Jade · Incomum (FOR +1)</span>
+      <span>Máximo (1º conserto, −10%)</span><span>150 → <b>135</b></span>
+      <span>Durabilidade (1 Jade = 50 × 1,5)</span><span>38 → <b class="ok">113</b></span>
+      <span>Material</span><span>1 Jade da Carpa Celeste <span class="ok">(tem 3)</span></span>
+      <span>Taxa (peça de material raro)</span><span class="minus">−6 Moedas · 40 → 34</span>
+      <span>Grau e bônus</span><span class="ok">preservados</span>
+    </div>
+    <span class="btn">Consertar</span><span class="btn off">Colete de Pele: inteiro, sem custo</span>
+  </div>
+  <div class="ui" style="width:440px">
+    <div class="hd"><span class="who">Mestre Brasa · Consertar</span><span class="coins">Moedas <b>40</b></span></div>
+    <div class="it sel"><i class="ic" style="background:#4a4a58"></i><span class="n">Lâmina de Obsidiana <span class="chip" style="border-color:#6aa0e0;color:#9ac0f0">Raro</span></span><span class="s warn">0/13 · 4 cons.</span><span class="p">6</span></div>
+    <div class="ft">
+      <div class="warn">⚠ Este conserto faz a peça desaparecer.</div>
+      <div class="mute">Os consertos já tiraram 10% + 15% + 20% + 25% do máximo original (45 → 13). O 5º tira mais 30% (13,5): o máximo chega a 0 e a lâmina some.</div>
+      <div style="margin-top:4px">Nada foi cobrado. <span class="mute">Confirmar mesmo assim?</span></div>
+    </div>
+    <span class="btn" style="border-color:#ff9a7a;color:#ffc0a8">Consertar mesmo assim · 6</span><span class="btn">Voltar</span>
+  </div>
+</div>
+<h3>Encomendar: pendente ou pronta</h3>
+<p>Cada modelo tem uma linha. A quantidade de cada ingrediente aparece antes de aceitar (verde: tem; vermelho: falta). <b>Pendente</b> (ampulheta e cinza: pago, fica pronto no amanhecer seguinte) é diferente de <b>pronta</b> (moldura dourada, brilho e "Retirar"). Um modelo pendente ou pronto não aceita outra encomenda.</p>
+<div class="row">
+  <div class="ui" style="width:560px">
+    <div class="hd"><span class="who">Mestre Brasa · Encomendar</span><span class="coins">Moedas <b>34</b></span></div>
+    <div class="tabs"><span>Consertar</span><span class="on">Encomendar</span></div>
+    <div class="it" style="opacity:.75"><i class="ic" style="background:#6fd8d2"></i><span class="n">Machado de Jade <span class="chip" style="border-color:#8a877a;color:#c8c4b6">⧗ pendente</span><div class="s">pago · fica pronto ao amanhecer (6h)</div></span><span class="s"></span><span class="p mute">pago</span></div>
+    <div class="it" style="outline:2px solid #e8c35a;background:#2c261b"><i class="ic" style="background:#4a4a58;box-shadow:0 0 6px #e8c35a"></i><span class="n">Lâmina de Obsidiana <span class="chip" style="border-color:#e8c35a;color:#fff2b8">✦ pronta</span><div class="s">grau sorteado ao retirar · cabe na bolsa</div></span><span class="s"></span><span class="p"><span class="btn" style="margin:0">Retirar</span></span></div>
+    <div class="it sel"><i class="ic" style="background:#5a4a3a"></i><span class="n">Colete Casca-de-Ferro
+      <div class="s"><span class="warn">Couro Casca-de-Ferro 0/1</span> · <span class="ok">Tira de Amarração 5/2</span> · <span class="ok">Agulha de Osso 2/1</span></div></span><span class="s"></span><span class="p">30</span></div>
+    <div class="ft">
+      <div class="warn">Falta 1 Couro Casca-de-Ferro.</div>
+      <div class="mute">Saldo e materiais como estavam. <span style="color:#efe6cf">"Esse couro só sai do javali de casca de ferro."</span> (pista opcional de Brasa)</div>
+    </div>
+    <span class="btn off">Encomendar · 30</span>
+  </div>
+  <div class="ui" style="width:440px">
+    <div class="hd"><span class="who">Mestre Brasa · Encomendar</span><span class="coins">Moedas <b>58</b></span></div>
+    <div class="it sel"><i class="ic" style="background:#6fd8d2"></i><span class="n">Machado de Jade
+      <div class="s"><span class="ok">Jade 3/2</span> · <span class="ok">Tora 1/1</span> · <span class="ok">Tira 4/1</span></div></span><span class="s"></span><span class="p">24</span></div>
+    <div class="ft calc">
+      <span>Materiais</span><span>2 Jade · 1 Tora · 1 Tira</span>
+      <span>Mão de obra</span><span class="minus">−24 · 58 → 34</span>
+      <span>Pronto</span><span>amanhecer seguinte (6h)</span>
+      <span>Máximo inicial</span><span>150 <span class="mute">(sem prática de Fabricação)</span></span>
+    </div>
+    <span class="btn">Encomendar · 24</span>
+  </div>
+</div>
+
+<h2>6. O que a prancha decide (resumo para aprovar)</h2>
+<table>
+<tr><th>Ponto</th><th>Proposta mostrada</th></tr>
+<tr><td>Primeiro sinal</td><td>Poste de bambu com lanterna de papel vermelho, 5 ladrilhos ao sul do vau mais próximo da vila; acende às 18h30 e apaga às 6h</td></tr>
+<tr><td>Chegada</td><td>Portão norte na cerca de bambu, 4 ladrilhos depois da lanterna; o cais com o barco a 5 ladrilhos do portão, com lanterna própria</td></tr>
+<tr><td>Vila</td><td>26×20 ladrilhos, cerca de bambu, 4 casas baixas, poço, barraca, oficina e cais; nada gerado nem animal dentro</td></tr>
+<tr><td>Lumi aberta / fechada</td><td>Toldo esticado com a balança na borda / toldo enrolado, balança recolhida, barraca escura</td></tr>
+<tr><td>Brasa às 20h</td><td>Forja laranja forte; bigorna e Brasa em silhueta escura recortada contra ela</td></tr>
+<tr><td>Pele de Cobra</td><td><b>Proposta nova:</b> Lumi paga 5 (entre a Pele Comum, 4, e a Fina, 8). A decisão 8 aceitou a pele, mas o preço não estava na tabela da decisão 5</td></tr>
+<tr><td>Telas</td><td>Saldo sempre à direita no alto; conta "agora → depois" antes de confirmar; recusa em vermelho sem mexer em nada</td></tr>
+</table>
+<p class="dim">Desenho procedural, sem sprites (art bible §8.12). Nada de código de jogo foi escrito; esta prancha espera o "pode implementar".</p>
+</main>
+
+<script>
+// ------------------------------------------------------------------ helpers (1 unit = 1 game pixel)
+const T = 32;
+const C = { ground:'#4c5a3e', ground2:'#526142', tuft:'#65774c', tuftDark:'#3d4a33', bloom:'#8e9a6c', sand:'#8f8466', sand2:'#7f755a',
+  pebble:'#a3a091', water:'#2f5560', water2:'#3b6a73', waterHi:'#8fb3b0', shallow:'#557f7c', stone:'#8a877a', outline:'#16140f',
+  bamboo:'#a8a04a', bambooDark:'#6f6a2e', bambooNode:'#d6cf7a', wood:'#7a5a3a', woodDark:'#4e3826', plank:'#9a7a52', plankDark:'#6b5238',
+  roof:'#6e3027', roof2:'#8a4a2e', wall:'#c9b48a', wall2:'#a8936a', thatch:'#b49a5a', thatch2:'#8f7a44', lantern:'#c8402a', lanternHi:'#ff9a5a',
+  awnY:'#e8c35a', awnW:'#efe6cf', iron:'#3a3a40', ironHi:'#6a6a74', fire:'#ff8a2a', fireHi:'#ffd27a' };
+function rng(seed){ let s = seed>>>0 || 1; return () => { s ^= s<<13; s>>>=0; s ^= s>>17; s ^= s<<5; s>>>=0; return s/4294967296; }; }
+const R = (g,x,y,w,h,c) => { g.fillStyle=c; g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); };
+function grass(g,x0,y0,w,h,seed){ R(g,x0,y0,w,h,C.ground); const r=rng(seed);
+  for(let i=0;i<w*h/90;i++){ const x=x0+r()*w, y=y0+r()*h; const k=r(); R(g,x,y,k<0.5?2:3,1,k<0.3?C.tuftDark:k<0.8?C.tuft:C.ground2); if(k>0.97) R(g,x,y-1,1,1,C.bloom); } }
+function sand(g,x0,y0,w,h,seed){ R(g,x0,y0,w,h,C.sand); const r=rng(seed); for(let i=0;i<w*h/60;i++){ R(g,x0+r()*w,y0+r()*h,1,1,r()<0.6?C.sand2:C.pebble); } }
+function water(g,x0,y0,w,h,seed,t){ R(g,x0,y0,w,h,C.water); const r=rng(seed); for(let i=0;i<w*h/50;i++){ const x=x0+r()*w,y=y0+r()*h; R(g,x,y,3+r()*4,1,r()<0.7?C.water2:C.waterHi); } }
+// the creek strip: west bank, water, east bank; the ford rows are shallow stones across
+function creek(g,x,y0,h,fords,seed){ const wW=Math.round(2.4*T), b=3*T;
+  sand(g,x-b,y0,b,h,seed+1); water(g,x,y0,wW,h,seed+2); sand(g,x+wW,y0,b,h,seed+3);
+  R(g,x-1,y0,1,h,C.shallow); R(g,x+wW,y0,1,h,C.shallow);
+  for(const f of fords){ R(g,x,f,wW,3*T,C.shallow); const r=rng(seed+f); for(let i=0;i<40;i++) R(g,x+r()*wW,f+r()*3*T,3,2,r()<0.5?C.stone:C.pebble); }
+  return {wW,b}; }
+function fenceH(g,x,y,len){ for(let i=0;i<len;i+=6){ R(g,x+i,y-14,3,16,C.bamboo); R(g,x+i+2,y-14,1,16,C.bambooDark); R(g,x+i,y-9,3,1,C.bambooNode); }
+  R(g,x,y-11,len,2,C.bambooDark); R(g,x,y-5,len,2,C.bambooDark); R(g,x,y+1,len,1,'#00000040'); }
+function fenceV(g,x,y,len){ for(let i=0;i<len;i+=5){ R(g,x-2,y+i-12,4,15,C.bamboo); R(g,x,y+i-12,1,15,C.bambooDark); } R(g,x+2,y,1,len,'#00000040'); }
+function lanternPole(g,x,y){ // base at (x,y)
+  R(g,x-1,y-34,3,36,C.bamboo); R(g,x,y-34,1,36,C.bambooDark); R(g,x-1,y-26,3,1,C.bambooNode); R(g,x-1,y-14,3,1,C.bambooNode);
+  R(g,x+1,y-34,8,2,C.bambooDark); R(g,x+7,y-32,1,3,C.outline);
+  R(g,x+4,y-29,7,9,C.outline); R(g,x+5,y-28,5,7,C.lantern); R(g,x+5,y-27,5,1,'#e8604a'); R(g,x+5,y-23,5,1,'#a0301e'); R(g,x+6,y-20,3,1,C.outline);
+  R(g,x-3,y,7,2,'#00000050'); return {x:x+7.5, y:y-24}; }
+function lanternLit(g,l){ R(g,l.x-2,l.y-4,5,7,C.lanternHi); R(g,l.x-1,l.y-3,3,5,'#ffe0a0'); }
+function boat(g,x,y){ R(g,x,y,30,8,C.outline); R(g,x+1,y+1,28,6,C.woodDark); R(g,x+3,y+2,24,3,C.wood); R(g,x-2,y+2,3,3,C.woodDark); R(g,x+29,y+2,3,3,C.woodDark); }
+function dock(g,x,y,len,w){ // planks from the bank (x) into the water, eastwards
+  R(g,x,y-1,len,w+2,C.outline); for(let i=0;i<len;i+=5){ R(g,x+i,y,4,w,C.plank); R(g,x+i+4,y,1,w,C.plankDark); }
+  for(let i=8;i<len;i+=22){ R(g,x+i,y+w,3,5,C.woodDark); R(g,x+i,y-4,3,4,C.woodDark); } }
+function house(g,x,y,w,h,roof){ // a low house seen 3/4: wall front, roof above
+  R(g,x,y+h*0.45,w,h*0.55,C.outline); R(g,x+1,y+h*0.45,w-2,h*0.55-1,C.wall); R(g,x+1,y+h-4,w-2,3,C.wall2);
+  R(g,x-3,y,w+6,h*0.5,C.outline); R(g,x-2,y+1,w+4,h*0.5-2,roof||C.thatch); for(let i=0;i<w+4;i+=4) R(g,x-2+i,y+2,1,h*0.5-4,C.thatch2);
+  R(g,x+w/2-4,y+h-14,8,13,C.woodDark); return {win:[x+6,y+h*0.6], door:[x+w/2,y+h-8]}; }
+function windowAt(g,p,lit){ R(g,p[0],p[1],6,5,C.outline); R(g,p[0]+1,p[1]+1,4,3,lit?'#ffcf7a':'#2a2620'); }
+function well(g,x,y){ R(g,x-9,y-6,18,12,C.outline); R(g,x-8,y-5,16,10,C.stone); R(g,x-5,y-3,10,5,'#1a2a30'); R(g,x-9,y-18,2,13,C.woodDark); R(g,x+7,y-18,2,13,C.woodDark); R(g,x-9,y-19,18,2,C.woodDark); R(g,x,y-17,1,10,'#c9b48a'); }
+function stall(g,x,y,open){ // Lumi's stall: counter with awning; open = awning stretched + scale hanging
+  R(g,x,y+10,44,14,C.outline); R(g,x+1,y+11,42,12,C.wood); R(g,x+1,y+11,42,2,C.plank);
+  R(g,x+1,y-22,2,34,C.woodDark); R(g,x+41,y-22,2,34,C.woodDark);
+  if(open){ R(g,x-4,y-26,52,10,C.outline); for(let i=0;i<50;i+=6){ R(g,x-3+i,y-25,3,8,C.awnY); R(g,x+i,y-25,3,8,C.awnW); }
+    for(let i=0;i<52;i+=4) R(g,x-4+i,y-16,2,2,i%8?C.awnY:C.awnW);
+    // the scale hanging from the awning's front edge: beam, chains, two pans
+    R(g,x+33,y-15,1,5,C.iron); R(g,x+26,y-10,15,1,C.ironHi); R(g,x+26,y-9,1,5,C.iron); R(g,x+40,y-9,1,5,C.iron);
+    R(g,x+23,y-4,7,2,'#c9a040'); R(g,x+37,y-4,7,2,'#c9a040');
+    // goods on the counter
+    R(g,x+4,y+7,5,4,'#5f8a3a'); R(g,x+11,y+7,6,4,'#a0603a'); R(g,x+19,y+8,4,3,'#d08a3a');
+  } else { R(g,x-2,y-24,48,5,C.outline); R(g,x-1,y-23,46,3,C.awnY); for(let i=0;i<46;i+=6) R(g,x-1+i,y-23,3,3,C.awnW); R(g,x+1,y+11,42,12,'#3a2c20'); }
+}
+function forge(g,x,y){ // stone forge box with its mouth
+  R(g,x,y,22,16,C.outline); R(g,x+1,y+1,20,14,'#6a665c'); R(g,x+2,y+2,18,3,'#8a877a'); R(g,x+6,y+6,10,7,'#1a1410'); R(g,x+7,y+8,8,4,C.fire); R(g,x+9,y+9,4,2,C.fireHi);
+  R(g,x+14,y-14,6,14,'#4a463c'); R(g,x+15,y-14,4,1,'#6a665c'); return {x:x+11,y:y+9}; }
+function anvil(g,x,y,col){ col=col||C.iron; R(g,x-8,y-8,16,3,col); R(g,x-10,y-8,3,2,col); R(g,x-4,y-5,8,4,col); R(g,x-6,y-1,12,3,col); if(col===C.iron) R(g,x-8,y-8,16,1,C.ironHi); }
+function workshop(g,x,y){ // open-fronted shed: roof on posts, the forge at the back
+  R(g,x-4,y-4,92,26,C.outline); R(g,x-3,y-3,90,24,C.roof); for(let i=0;i<90;i+=5) R(g,x-3+i,y-2,1,22,C.roof2);
+  R(g,x,y+20,3,40,C.woodDark); R(g,x+81,y+20,3,40,C.woodDark); R(g,x,y+20,84,6,'#2a221a');
+  R(g,x+3,y+26,78,34,'#3a3028'); }
+// characters (≈ 38 px tall like the swordsman): body, head, signature
+function person(g,x,y,o){ // (x,y) = feet centre
+  const robe=o.robe, sh=o.shade||'#00000040', skin=o.skin||'#d0a07a';
+  R(g,x-6,y-1,12,2,'#00000045');
+  R(g,x-4,y-10,3,9,o.pants||'#3a3a30'); R(g,x+1,y-10,3,9,o.pants||'#3a3a30');
+  R(g,x-7,y-27,14,18,C.outline); R(g,x-6,y-26,12,16,robe); R(g,x+3,y-26,3,16,sh);
+  if(o.apron){ R(g,x-5,y-22,10,13,o.apron); R(g,x-5,y-22,10,1,'#2a1a10'); }
+  if(o.sash) R(g,x-6,y-17,12,2,o.sash);
+  // arms
+  if(o.armsBare){ R(g,x-9,y-25,3,11,skin); R(g,x+6,y-25,3,11,skin); } else { R(g,x-9,y-25,3,11,robe); R(g,x+6,y-25,3,11,robe); R(g,x-9,y-15,3,2,skin); R(g,x+6,y-15,3,2,skin); }
+  // head
+  R(g,x-5,y-37,10,10,C.outline); R(g,x-4,y-36,8,8,skin); R(g,x-2,y-33,1,1,C.outline); R(g,x+1,y-33,1,1,C.outline);
+  if(o.hair) R(g,x-5,y-38,10,3,o.hair);
+  if(o.scarf){ R(g,x-6,y-39,12,5,o.scarf); R(g,x+4,y-35,4,3,o.scarf); R(g,x-6,y-39,12,1,'#fff2b8'); }
+  if(o.hat){ R(g,x-11,y-38,22,3,C.outline); R(g,x-10,y-38,20,2,o.hat); R(g,x-5,y-42,10,5,C.outline); R(g,x-4,y-41,8,4,o.hat); R(g,x-10,y-37,20,1,'#7a6a3a'); }
+}
+function lumi(g,x,y,withScale){ person(g,x,y,{robe:'#5a7a8a',shade:'#3e5a68',scarf:'#e8c35a',sash:'#e8c35a',pants:'#3a4048',hair:'#2a221e'});
+  if(withScale){ R(g,x+8,y-22,1,6,C.iron); R(g,x+4,y-16,9,1,C.ironHi); R(g,x+3,y-15,4,1,'#c9a040'); R(g,x+10,y-15,4,1,'#c9a040'); } }
+function tome(g,x,y,seated,rodTo){ person(g,x,y-(seated?6:0),{robe:'#6a7a5a',shade:'#4a5a3e',hat:'#c9b060',pants:'#4a4030'});
+  if(seated){ R(g,x-4,y-6,10,3,'#4a4030'); }
+  if(rodTo){ const sx=x+8, sy=y-(seated?6:0)-20; const steps=Math.max(Math.abs(rodTo[0]-sx),Math.abs(rodTo[1]-sy));
+    for(let i=0;i<=steps;i++){ const k=i/steps; R(g,sx+(rodTo[0]-sx)*k, sy+(rodTo[1]-sy)*k - Math.sin(k*Math.PI)*6,1,1,'#8a6a3a'); }
+    for(let i=0;i<22;i++) R(g,rodTo[0],rodTo[1]+i,1,1,'#c9c4b0aa'); R(g,rodTo[0]-1,rodTo[1]+22,3,2,'#e8e2d0'); } }
+function brasa(g,x,y,dark,raised){ const o={robe:'#5a4a40',shade:'#3e322a',apron:'#4a2e1e',armsBare:true,skin:'#b9805a',hair:'#1a1410',pants:'#2a221a'};
+  if(dark){ o.robe=o.shade=o.apron=o.skin=o.hair=o.pants='#141016'; }
+  person(g,x,y,o); const hc=dark?'#141016':'#8a877a';
+  if(raised){ R(g,x+7,y-34,2,12,dark?'#141016':C.woodDark); R(g,x+4,y-38,8,5,hc); } else { R(g,x+7,y-20,2,10,dark?'#141016':C.woodDark); R(g,x+5,y-12,7,4,hc); } }
+function swordsman(g,x,y){ person(g,x,y,{robe:'#3d6a52',shade:'#2a4a3a',sash:'#a28f58',hair:'#26221e'}); R(g,x+7,y-30,1,16,'#cbd1d3'); }
+// night: tint (multiply) then add the lights (screen), then repaint the emitters
+function hourColor(h){ const P=[[0,'#5a6690'],[4.5,'#5f6a94'],[6,'#c99a8a'],[7.5,'#f2e6d0'],[12,'#ffffff'],[16.5,'#fff4e2'],[18.2,'#e8a07a'],[19.5,'#8a7aa0'],[21,'#5a6690'],[24,'#5a6690']];
+  const hx=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16)); for(let i=1;i<P.length;i++) if(h<=P[i][0]){ const a=P[i-1],b=P[i],k=(h-a[0])/(b[0]-a[0]); const A=hx(a[1]),B=hx(b[1]); return 'rgb('+A.map((v,j)=>Math.round(v+(B[j]-v)*k)).join(',')+')'; } return P[0][1]; }
+function night(g,w,h,hour,lights){ g.save(); g.globalCompositeOperation='multiply'; g.fillStyle=hourColor(hour); g.fillRect(0,0,w,h);
+  g.globalCompositeOperation='screen'; for(const l of lights){ const gr=g.createRadialGradient(l.x,l.y,0,l.x,l.y,l.r); gr.addColorStop(0,l.c); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.beginPath(); g.arc(l.x,l.y,l.r,0,Math.PI*2); g.fill(); }
+  g.restore(); }
+function frame(g,x,y,w,h,label){ g.save(); g.strokeStyle='#ffffffcc'; g.setLineDash([6,4]); g.lineWidth=1; g.strokeRect(x+0.5,y+0.5,w-1,h-1); g.setLineDash([]);
+  g.font='10px monospace'; const tw=g.measureText(label).width+8; g.fillStyle='#000000b0'; g.fillRect(x+4,y+4,tw,14); g.fillStyle='#fff'; g.fillText(label,x+8,y+15); g.restore(); }
+function label(g,x,y,s,col){ g.save(); g.font='10px monospace'; const tw=g.measureText(s).width+6; g.fillStyle='#000000a0'; g.fillRect(x,y-10,tw,13); g.fillStyle=col||'#ffe9a8'; g.fillText(s,x+3,y); g.restore(); }
+
+// ------------------------------------------------------------------ 1. the strip from the ford
+function drawStrip(cv,hour){
+  const W=640, H=840; cv.width=W; cv.height=H; const g=cv.getContext('2d'); g.imageSmoothingEnabled=false;
+  const cx=380, fordY=200; grass(g,0,0,W,H,11); const {wW}=creek(g,cx,0,H,[fordY],7);
+  const gateY=520, pole=lanternPole(g,cx-60,410);
+  // village fence along the north side (from the bank westwards) with the north gate
+  fenceH(g,40,gateY,cx-96-40-60); fenceH(g,cx-96-36,gateY,36);
+  R(g,cx-96-60-22,gateY-22,3,24,C.woodDark); R(g,cx-96-58,gateY-22,3,24,C.woodDark); R(g,cx-96-60-22,gateY-24,25,3,C.woodDark);
+  const gl=lanternPole(g,cx-96-62,gateY+2);
+  fenceV(g,40,gateY,320);
+  // inside: path, a house, the dock with the boat and Tomé
+  for(let y=gateY;y<H;y+=2) R(g,cx-96-50,y,14,2,y%6?'#6b5a3e':'#5e4f36');
+  const hs=house(g,90,600,64,56); const hs2=house(g,190,700,56,50,'#9a6a3a');
+  dock(g,cx-8,650,70,12); boat(g,cx+20,672);
+  const dl=lanternPole(g,cx-14,664);
+  tome(g,cx+52,661,true,[cx+wW+4,650]);
+  stall(g,cx-80,640,hour<19);
+  if(hour<19) lumi(g,cx-58,662,false);
+  swordsman(g,cx+30,fordY+56);
+  const lights=[];
+  if(hour>=18.5){ for(const L of [pole,gl,dl]) lights.push({x:L.x,y:L.y,r:70,c:'rgba(255,170,90,0.85)'}); lights.push({x:hs.win[0]+3,y:hs.win[1]+2,r:26,c:'rgba(255,200,120,0.7)'}); lights.push({x:cx+30,y:fordY+40,r:90,c:'rgba(150,160,190,0.35)'}); night(g,W,H,hour,lights); for(const L of [pole,gl,dl]) lanternLit(g,L); windowAt(g,hs.win,true); windowAt(g,hs2.win,false); }
+  else { windowAt(g,hs.win,false); windowAt(g,hs2.win,false); }
+  frame(g,0,fordY+56-180,W,360,'tela 1 · parado no vau');
+  frame(g,0,560-180,W,360,'tela 2 · 10 ladrilhos (3 s) depois');
+  label(g,pole.x+8,pole.y-6,'lanterna (1º sinal)'); label(g,cx-96-140,gateY-28,'portão norte'); label(g,cx+64,642,'cais (chegada)'); label(g,cx+40,fordY+6,'vau');
+}
+// ------------------------------------------------------------------ 2. the whole village
+function drawVillage(cv,hour){
+  const W=832, H=640; cv.width=W; cv.height=H; const g=cv.getContext('2d'); g.imageSmoothingEnabled=false;
+  const cx=650; grass(g,0,0,W,H,21); const {wW}=creek(g,cx,0,H,[],9);
+  // paths
+  for(let y=0;y<H-80;y+=2) R(g,300,y,14,2,'#6b5a3e'); for(let x=300;x<cx-20;x+=2) R(g,x,392,2,12,'#6b5a3e');
+  // fence: north with gate, west, south; east is the bank and the dock
+  fenceH(g,40,64,250); fenceH(g,330,64,cx-96-330+4); R(g,288,40,3,26,C.woodDark); R(g,327,40,3,26,C.woodDark); R(g,288,38,42,3,C.woodDark);
+  const gl=lanternPole(g,284,66); fenceV(g,40,64,540); fenceH(g,40,604,cx-96-40+4); fenceV(g,cx-96,64,300); fenceV(g,cx-96,430,174);
+  // workshop (north-west), forge and anvil
+  workshop(g,80,110); const fg=forge(g,96,148); anvil(g,150,176);
+  // houses
+  const h1=house(g,90,320,70,58), h2=house(g,200,470,64,54,'#9a6a3a'), h3=house(g,400,150,70,58), h4=house(g,90,470,60,52,'#9a6a3a');
+  well(g,330,300);
+  // Lumi's stall by the dock, the dock, the boat, Tomé
+  stall(g,470,370,hour<19);
+  dock(g,cx-96,392,96+wW-10,14); boat(g,cx+10,416);
+  const dl=lanternPole(g,cx-90,410);
+  tome(g,cx+wW-24,404,true,[cx+wW-6,380]);
+  if(hour<19) lumi(g,492,392,false);
+  const lights=[];
+  if(hour>=19){
+    brasa(g,150,188,true,true); // silhouette against the forge
+    for(const L of [gl,dl]) lights.push({x:L.x,y:L.y,r:70,c:'rgba(255,170,90,0.85)'});
+    lights.push({x:fg.x,y:fg.y,r:120,c:'rgba(255,140,50,0.95)'}); lights.push({x:fg.x+40,y:fg.y+20,r:70,c:'rgba(255,120,40,0.6)'});
+    for(const hh of [h1,h3]) lights.push({x:hh.win[0]+3,y:hh.win[1]+2,r:28,c:'rgba(255,200,120,0.7)'});
+    night(g,W,H,hour,lights);
+    for(const L of [gl,dl]) lanternLit(g,L);
+    // repaint the forge mouth and the silhouette on top of the glow: the anvil and Brasa read as dark shapes
+    R(g,fg.x-4,fg.y-1,8,4,C.fire); R(g,fg.x-2,fg.y,4,2,C.fireHi);
+    const gr=g.createRadialGradient(fg.x+30,fg.y+18,0,fg.x+30,fg.y+18,60); gr.addColorStop(0,'rgba(255,150,60,0.55)'); gr.addColorStop(1,'rgba(255,150,60,0)'); g.fillStyle=gr; g.fillRect(fg.x-30,fg.y-40,120,120);
+    anvil(g,150,176,'#141016'); brasa(g,150,188,true,true);
+    windowAt(g,h1.win,true); windowAt(g,h3.win,true); windowAt(g,h2.win,false); windowAt(g,h4.win,false);
+    label(g,476,350,'barraca fechada'); label(g,150,104,'Brasa trabalhando (até 21h)');
+  } else {
+    brasa(g,140,188,false,false);
+    for(const hh of [h1,h2,h3,h4]) windowAt(g,hh.win,false);
+    label(g,476,336,'Tia Lumi'); label(g,120,104,'Mestre Brasa'); label(g,cx+wW-70,372,'Tomé');
+  }
+  label(g,268,30,'portão norte'); label(g,cx-80,450,'cais'); label(g,312,286,'poço');
+}
+// ------------------------------------------------------------------ 3. the NPC line-up
+function drawNpcs(g,ox,oy,hour){ grass(g,ox,oy,260,70,31);
+  lumi(g,ox+30,oy+58,true); tome(g,ox+92,oy+58,false,[ox+120,oy+20]); brasa(g,ox+165,oy+58,false,true); anvil(g,ox+182,oy+58); swordsman(g,ox+225,oy+58);
+  if(hour>=19){ const L=[{x:ox+185,y:oy+40,r:60,c:'rgba(255,140,50,0.9)'}]; g.save(); g.beginPath(); g.rect(ox,oy,260,70); g.clip(); night(g,2000,2000,hour,L); g.restore();
+    brasa(g,ox+165,oy+58,true,true); anvil(g,ox+182,oy+58,'#141016'); } }
+function npcSheet(){ const cv=document.getElementById('npc1'); cv.width=260; cv.height=150; const g=cv.getContext('2d'); g.imageSmoothingEnabled=false;
+  drawNpcs(g,0,0,14); drawNpcs(g,0,78,20); label(g,4,14,'14h'); label(g,4,92,'20h');
+  const big=document.getElementById('npc3'); big.width=780; big.height=210; const b=big.getContext('2d'); b.imageSmoothingEnabled=false; b.drawImage(cv,0,0,260,70,0,0,780,210);
+  b.font='bold 14px system-ui'; b.fillStyle='#ffe9a8'; [['Tia Lumi',40],['Pescador Tomé',220],['Mestre Brasa',440],['espadachim',640]].forEach(([s,x])=>{ b.fillStyle='#000000a0'; b.fillRect(x,186,b.measureText(s).width+8,20); b.fillStyle='#ffe9a8'; b.fillText(s,x+4,201); }); }
+// ------------------------------------------------------------------ draw + zoom
+drawStrip(document.getElementById('vauDia'),14); drawStrip(document.getElementById('vauNoite'),19.5);
+drawVillage(document.getElementById('vilaDia'),14); drawVillage(document.getElementById('vilaNoite'),20);
+npcSheet();
+function setZoom(z){ document.querySelectorAll('canvas.zoom').forEach(c=>{ c.style.width=(c.width*z)+'px'; c.style.height=(c.height*z)+'px'; });
+  document.querySelectorAll('.bar button').forEach(b=>b.classList.toggle('on',+b.dataset.z===z)); }
+document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>setZoom(+b.dataset.z)); setZoom(1);
+</script>
+</body>
+</html>
