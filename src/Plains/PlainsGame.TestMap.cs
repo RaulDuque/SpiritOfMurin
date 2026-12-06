@@ -14,7 +14,8 @@ namespace SpiritOfMurin.Plains;
 /// <summary>
 /// The test map (pedido do criador, 2026-11-28): the Planície with a fenced-off square of clean grass west of the clearing,
 /// where everything of the game stands side by side with its name, to see manual edits at once. It opens from the title
-/// ("Galeria de elementos"). The panel and --mapa-testes open the empty laboratory. Both use a fresh journey
+/// ("Galeria de elementos", or the panel's button of that name: --galeria). The panel's "Laboratório de testes" and
+/// --mapa-testes open the empty laboratory. Both use a fresh journey
 /// (<see cref="TestMapSave"/>, never the creator's journey).
 /// <list type="bullet">
 /// <item><b>Itens:</b> every item of the catalogue on the ground, in rows by the bag's tab (E picks it up); all of them in the bag too;</item>

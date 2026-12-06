@@ -402,6 +402,7 @@ public partial class PlainsGame : Node2D, IMapSource
             else if (a == "--continue") Start = StartMode.Continue;
             else if (a.StartsWith("--save=")) SavePath = a["--save=".Length..];
             else if (a == "--mapa-testes") TestMap = true;
+            else if (a == "--galeria") { TestMap = true; Gallery = true; } // the Painel's "Galeria de elementos" (as from the title)
         }
         if (TestMap)
         {
