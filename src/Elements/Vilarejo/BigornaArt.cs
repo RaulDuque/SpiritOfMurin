@@ -7,13 +7,38 @@ public static class BigornaArt
 {
     public static void Bigorna(CanvasItem c, float x, float y, bool silhueta)
     {
-        var col = silhueta ? Silhueta : Ferro;
-        R(c, x - 8, y - 8, 16, 3, col); R(c, x - 10, y - 8, 3, 2, col); R(c, x - 4, y - 5, 8, 4, col); R(c, x - 6, y - 1, 12, 3, col);
-        if (!silhueta) R(c, x - 8, y - 8, 16, 1, FerroClaro);
-        if (!silhueta)
+        if (silhueta)
         {
-            R(c, x - 4, y - 4, 2, 3, FerroClaro);
-            R(c, x - 6, y, 12, 1, SombraForte);
+            Polygon(c, Silhueta,
+                new(x - 13, y - 9), new(x - 6, y - 11), new(x + 9, y - 11), new(x + 11, y - 7),
+                new(x + 5, y - 6), new(x + 5, y - 2), new(x + 9, y + 1),
+                new(x - 8, y + 1), new(x - 4, y - 2), new(x - 4, y - 6));
+            return;
         }
+
+        // Sombra projetada no chão
+        Polygon(c, SombraForte,
+            new(x - 10, y), new(x + 12, y), new(x + 14, y + 3), new(x - 8, y + 3));
+
+        // Contorno externo com chifre cônico à esquerda, mesa superior, cintura curva e base
+        Polygon(c, Contorno,
+            new(x - 14, y - 9), new(x - 6, y - 12), new(x + 10, y - 12), new(x + 12, y - 7),
+            new(x + 6, y - 6), new(x + 6, y - 2), new(x + 10, y + 1), new(x + 10, y + 2),
+            new(x - 9, y + 2), new(x - 9, y + 1), new(x - 5, y - 2), new(x - 5, y - 6));
+
+        // Corpo de ferro forjado escuro
+        Polygon(c, Ferro.Darkened(0.18f),
+            new(x - 12, y - 9), new(x - 6, y - 11), new(x + 9, y - 11), new(x + 11, y - 8),
+            new(x + 5, y - 6), new(x + 5, y - 2), new(x + 9, y + 1),
+            new(x - 8, y + 1), new(x - 4, y - 2), new(x - 4, y - 6));
+
+        // Face superior polida (mesa e chifre)
+        Polygon(c, FerroClaro,
+            new(x - 12, y - 9), new(x - 6, y - 11), new(x + 9, y - 11),
+            new(x + 10, y - 9.5f), new(x - 6, y - 9.5f));
+
+        // Brilho metálico na cintura e na base
+        c.DrawLine(new(x - 3, y - 6), new(x - 3, y - 2), FerroClaro, 1.5f);
+        c.DrawLine(new(x - 7, y), new(x + 8, y), Ferro, 1f);
     }
 }

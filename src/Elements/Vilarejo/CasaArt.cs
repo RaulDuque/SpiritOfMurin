@@ -37,17 +37,22 @@ public static class CasaArt
             R(c, post, y + eaves, 4, h - eaves - 4, MadeiraEscura);
             R(c, post + 1, y + eaves + 4, 1, h - eaves - 8, Madeira);
         }
+
+        // Porta de entrada dupla com moldura e degraus
         R(c, door - 10, y + h - doorHeight, 20, doorHeight, MadeiraEscura);
         R(c, door - 8, y + h - doorHeight + 3, 16, doorHeight - 3, Contorno);
-        R(c, door - 7, y + h - doorHeight + 4, 12, doorHeight - 7, Madeira);
-        for (int slat = -5; slat <= 2; slat += 3)
+        R(c, door - 7, y + h - doorHeight + 4, 14, doorHeight - 7, Madeira);
+        R(c, door, y + h - doorHeight + 4, 1, doorHeight - 7, Contorno);
+        for (int slat = -5; slat <= 5; slat += 3)
             R(c, door + slat, y + h - doorHeight + 6, 1, doorHeight - 10, TabuaEscura);
-        R(c, door - 8, y + h - doorHeight + 10, 14, 2, TabuaEscura);
-        R(c, door + 2, y + h - 12, 2, 2, Palha);
+        R(c, door - 8, y + h - doorHeight + 10, 16, 2, TabuaEscura);
+        R(c, door - 2, y + h - 12, 1, 2, Palha);
+        R(c, door + 2, y + h - 12, 1, 2, Palha);
         R(c, door - 15, y + h - 1, 30, 3, MadeiraEscura);
         R(c, door - 11, y + h + 2, 22, 3, Pedra);
         R(c, door - 12, y + h + 5, 24, 1, Parede2);
 
+        // Janelas quadriculadas
         var window = new Vector2(x + w * 0.14f, y + eaves + 13);
         var glow = janelaAcesa ? new Color("#edb76c") : InkRoof;
         foreach (float windowX in new[] { window.X, x + w * 0.73f })
@@ -59,8 +64,14 @@ public static class CasaArt
             R(c, windowX - 3, window.Y + 13, 18, 2, Tabua);
             R(c, windowX - 2, window.Y - 2, 16, 1, Tabua);
         }
-        R(c, door + 16, y + eaves + 6, 6, 10, Contorno);
-        R(c, door + 17, y + eaves + 7, 4, 8, janelaAcesa ? LanternaClara : Lanterna);
+
+        // Par de lanternas nas laterais da fachada (como na referência)
+        Color lanternaCor = janelaAcesa ? LanternaClara : Lanterna;
+        R(c, x + 5, y + eaves + 7, 5, 9, Contorno);
+        R(c, x + 6, y + eaves + 8, 3, 7, lanternaCor);
+        R(c, x + w - 10, y + eaves + 7, 5, 9, Contorno);
+        R(c, x + w - 9, y + eaves + 8, 3, 7, lanternaCor);
+
         for (float detail = x + 7; detail < x + w - 5; detail += 11)
         {
             R(c, detail, y + h - 5, 1, 3, FerroClaro);
@@ -92,12 +103,14 @@ public static class CasaArt
             R(c, post + 1, y + eaves + 3, 1, h - eaves - 7, Madeira);
         }
 
-        // Pequena janela alta de ventilação (sem brilho frontal)
-        float ventX = x + w * 0.5f - 7f;
-        float ventY = y + eaves + 10f;
-        R(c, ventX - 1, ventY - 1, 16, 9, MadeiraEscura);
-        R(c, ventX, ventY, 14, 7, InkRoof);
-        R(c, ventX + 6, ventY, 2, 7, Madeira);
+        // Duas pequenas janelas altas de ventilação (sem brilho frontal)
+        float ventY = y + eaves + 9f;
+        foreach (float vx in new[] { x + w * 0.24f - 6f, x + w * 0.76f - 6f })
+        {
+            R(c, vx - 1, ventY - 1, 14, 9, MadeiraEscura);
+            R(c, vx, ventY, 12, 7, InkRoof);
+            R(c, vx + 5, ventY, 2, 7, Madeira);
+        }
 
         // Props traseiros encostados na parede sul (barril e lenha)
         BarrilArt.Barril(c, x + 10, y + h - 14, open: false);
@@ -113,7 +126,7 @@ public static class CasaArt
         }
 
         TelhadoMurimArt.TelhadoMurim(c, x - 8, y, w + 16, eaves + 6, telha);
-        return new Vector2(ventX, ventY);
+        return new Vector2(x + w * 0.5f, ventY);
     }
 
     /// <summary>

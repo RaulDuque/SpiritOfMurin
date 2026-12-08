@@ -38,51 +38,76 @@ public static class DetalhesCaisArt
 
     private static void ToolRack(CanvasItem c)
     {
-        R(c, -23, -1, 47, 5, SombraForte);
-        Post(c, -22, 29);
-        Post(c, 19, 29);
+        R(c, -26, -1, 54, 5, SombraForte);
+        Post(c, -24, 30);
+        Post(c, 22, 30);
         foreach (int y in new[] { -22, -9 })
         {
-            R(c, -20, y, 41, 4, MadeiraEscura);
-            R(c, -19, y, 39, 1, WoodGrain);
+            R(c, -22, y, 46, 4, Contorno);
+            R(c, -21, y + 1, 44, 2, MadeiraEscura);
+            R(c, -21, y + 1, 44, 1, WoodGrain);
         }
 
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < 4; i++)
         {
-            int x = -14 + i * 7;
-            int tip = -34 + i % 2 * 3;
-            R(c, x, tip + 7, 2, -tip - 10, MadeiraEscura);
-            R(c, x, tip + 7, 1, -tip - 11, WoodGrain);
-            if (i < 3)
-            {
-                Polygon(c, Ferro, new(x, tip), new(x + 3, tip + 6), new(x + 2, tip + 10), new(x - 2, tip + 8));
-                R(c, x, tip + 3, 1, 5, FerroClaro.Lightened(0.33f));
-            }
-            else
-            {
-                R(c, x - 3, tip + 3, 9, 5, Ferro);
-                R(c, x - 2, tip + 3, 7, 1, FerroClaro);
-            }
+            float x = -15 + i * 10;
+            float tip = -43 + i % 2 * 2;
+            R(c, x - 1, -28, 3, 28, Contorno);
+            R(c, x, -27, 1, 26, WoodGrain);
+            Polygon(c, Contorno, new(x, tip), new(x + 4, tip + 9),
+                new(x + 2, -27), new(x - 2, -27), new(x - 4, tip + 9));
+            Polygon(c, FerroClaro, new(x, tip + 2), new(x + 3, tip + 9),
+                new(x, -28), new(x - 3, tip + 9));
+            Polygon(c, Ferro, new(x, tip + 2), new(x + 3, tip + 9), new(x, -28));
+            c.DrawLine(new(x, tip + 3), new(x, -29), FerroClaro.Lightened(0.45f), 1);
         }
     }
 
     private static void LogStack(CanvasItem c, int variant)
     {
-        R(c, -15, -4, 40, 7, SombraForte);
-        for (int i = 0; i < 9; i++)
+        R(c, -25, -1, 51, 7, SombraForte);
+        if (variant == 1)
         {
-            int row = i < 4 ? 0 : i < 7 ? 1 : 2;
-            int column = i - (row == 0 ? 0 : row == 1 ? 4 : 7);
-            int x = -14 + row * 4 + column * 8;
-            int y = -3 - row * 5;
-            int len = 9 + (i * 3 + variant) % 7;
-            Polygon(c, MadeiraEscura, new(x + 2, y - 5), new(x + len + 1, y - 9), new(x + len + 5, y - 4), new(x + 6, y + 1));
-            c.DrawLine(new(x + 4, y - 4), new(x + len + 2, y - 8), WoodGrain, 1);
-            R(c, x, y - 5, 7, 7, Contorno);
-            R(c, x + 1, y - 4, 5, 5, WoodCut);
-            R(c, x + 2, y - 3, 3, 3, TabuaEscura);
-            R(c, x + 3, y - 3, 1, 2, WoodCut);
+            DrawPlank(c, new(-22, 1), new(18, -5), 5, Madeira);
+            DrawPlank(c, new(-16, -3), new(21, 2), 5, Tabua);
+            DrawPlank(c, new(-20, 4), new(14, 0), 4, MadeiraEscura);
+            DrawPlank(c, new(-8, -5), new(19, -8), 4, WoodCut);
+            return;
         }
+
+        if (variant >= 2)
+        {
+            DrawPlank(c, new(-12, 0), new(-7, -16), 5, MadeiraEscura);
+            DrawPlank(c, new(-5, 0), new(3, -19), 6, Madeira);
+            DrawPlank(c, new(2, 0), new(9, -16), 5, Tabua);
+            DrawPlank(c, new(-13, 1), new(9, -5), 4, WoodCut);
+            return;
+        }
+
+        for (int row = 0; row < 3; row++)
+        for (int i = 0; i < 4 - row; i++)
+        {
+            var face = new Vector2(-14 + row * 4 + i * 9, -4 - row * 6);
+            var end = face + new Vector2(13 + (i * 3 + row) % 5, -7);
+            DrawPlank(c, face, end, 8, MadeiraEscura);
+            c.DrawCircle(face, 4.3f, Contorno);
+            c.DrawCircle(face, 3.3f, WoodCut);
+            c.DrawArc(face + new Vector2(-0.2f, 0.4f), 2.1f, 0, Mathf.Tau, 12, TabuaEscura, 1);
+            c.DrawCircle(face, 0.8f, TabuaEscura);
+        }
+    }
+
+    private static void DrawPlank(CanvasItem c, Vector2 from, Vector2 to, float width, Color fill)
+    {
+        var axis = (to - from).Normalized();
+        var half = new Vector2(-axis.Y, axis.X) * (width * 0.5f);
+        var depth = new Vector2(0, 2);
+        var a = from - half; var b = to - half;
+        var d = from + half; var e = to + half;
+        c.DrawPolyline(new[] { a, b, e, d, a }, Contorno, 2);
+        Polygon(c, MadeiraEscura, d, e, e + depth, d + depth);
+        Polygon(c, fill, a, b, e, d);
+        c.DrawLine(from - half * 0.45f + axis * 2, to - half * 0.35f - axis, WoodGrain, 1);
     }
 
     private static void ChoppingBlock(CanvasItem c)
@@ -185,7 +210,6 @@ public static class DetalhesCaisArt
             return;
         }
 
-        // The compact Cais has three short beds beside the fish dock.
         for (int i = 0; i < 3; i++)
         {
             int x = -29 + 20 * i;
@@ -214,7 +238,6 @@ public static class DetalhesCaisArt
         Polygon(c, earth, new(-47, -8), new(-45, -56), new(-38, -62),
             new(38, -62), new(46, -56), new(48, -6), new(38, 1), new(-41, 1));
 
-        // The head channel feeds the two narrow furrows between the raised beds.
         R(c, -45, -62, 90, 6, clay);
         R(c, -44, -61, 88, 3, RiverEdge.Darkened(0.18f));
         R(c, -40, -61, 29, 1, Ripple);

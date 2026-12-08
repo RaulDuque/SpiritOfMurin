@@ -26,6 +26,7 @@ public partial class PlainsGame
         PublicProp(VillagePublicProp.PropKind.Supplies, new(192, 785), new Rect2(-10, -5, 24, 6));
 
         // Plot fences frame the yards and preserve gates to each building.
+        YardFence(172, 246, 139);
         YardFence(22, 75, 307);
         YardFence(145, 248, 307);
         YardFence(287, 367, 307);
@@ -39,9 +40,10 @@ public partial class PlainsGame
         YardFence(779, 885, 508);
         YardFence(779, 885, 606);
 
-        District(DetalheCais.EstanteDaOficina, new(202, 136), 0, new Rect2(-23, -4, 46, 5));
-        District(DetalheCais.Lenha, new(61, 192), 1, new Rect2(-14, -7, 32, 8));
-        District(DetalheCais.Lenha, new(220, 226), 3, new Rect2(-14, -7, 32, 8));
+        District(DetalheCais.EstanteDaOficina, new(60, 229), 0, new Rect2(-25, -4, 51, 6));
+        District(DetalheCais.Lenha, new(61, 192), 0, new Rect2(-18, -8, 44, 10));
+        District(DetalheCais.Lenha, new(207, 246), 1, new Rect2(-24, -7, 49, 14));
+        District(DetalheCais.Lenha, new(227, 202), 3, new Rect2(-15, -6, 29, 9));
         District(DetalheCais.ToraDeTrabalho, new(153, 219), 0, new Rect2(-9, -5, 18, 6));
 
         District(DetalheCais.CasaDeCha, new(387, 181), 0, new Rect2(-45, -26, 90, 18));

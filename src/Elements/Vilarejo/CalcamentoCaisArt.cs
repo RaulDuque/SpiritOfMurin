@@ -10,8 +10,8 @@ public static class CalcamentoCaisArt
 {
     public static void Draw(CanvasItem c, IReadOnlyList<Rect2> avenues, Vector2? well)
     {
-        foreach (var r in avenues) c.DrawRect(r.Grow(2), new Color("#64583e"));
-        foreach (var r in avenues) c.DrawRect(r, new Color("#605d4f"));
+        foreach (var r in avenues) c.DrawRect(r.Grow(2), new Color("#5d5139"));
+        foreach (var r in avenues) c.DrawRect(r, new Color("#5a5648"));
         foreach (var r in avenues) DrawCourse(c, r);
         if (well is { } center) DrawWellCourt(c, center);
     }
@@ -22,55 +22,85 @@ public static class CalcamentoCaisArt
         int firstRow = Mathf.FloorToInt(area.Position.Y / height);
         for (int row = firstRow; row * height < area.End.Y; row++)
         {
-            int stagger = (row & 1) * (length / 2);
+            uint rowSalt = PlainsGenerator.Hash(17, row, 0, 5);
+            int stagger = ((row & 1) * (length / 2)) + (int)(rowSalt % 3) - 1;
             int first = Mathf.FloorToInt((area.Position.X - stagger) / length);
             for (int col = first; col * length + stagger < area.End.X; col++)
             {
-                var block = new Rect2(col * length + stagger, row * height, length - 1, height - 1);
+                uint grain = PlainsGenerator.Hash(39, col, row, 11);
+                int wVar = (int)(grain % 3) - 1;
+                var block = new Rect2(col * length + stagger, row * height, length - 1 + wVar, height - 1);
                 var visible = block.Intersection(area);
                 if (!visible.HasArea()) continue;
-                uint grain = PlainsGenerator.Hash(39, col, row, 11);
-                var stone = new Color("#929183").Lightened((grain % 6) * 0.024f);
+
+                var stone = new Color("#8e8d7f").Lightened((grain % 7) * 0.024f).Darkened(((grain >> 4) % 4) * 0.018f);
                 c.DrawRect(visible, stone);
-                var lip = new Rect2(block.Position + new Vector2(1, 0), new Vector2(length - 3, 1)).Intersection(area);
+
+                var lip = new Rect2(block.Position + new Vector2(1, 0), new Vector2(Mathf.Max(1, block.Size.X - 2), 1)).Intersection(area);
                 if (lip.HasArea()) c.DrawRect(lip, stone.Lightened(0.15f));
-                var underside = new Rect2(block.Position + new Vector2(0, height - 2), new Vector2(length - 1, 1)).Intersection(area);
-                if (underside.HasArea()) c.DrawRect(underside, stone.Darkened(0.17f));
+
+                var underside = new Rect2(block.Position + new Vector2(0, height - 2), new Vector2(block.Size.X, 1)).Intersection(area);
+                if (underside.HasArea()) c.DrawRect(underside, stone.Darkened(0.18f));
+
+                if (grain % 5 == 0)
+                {
+                    var chip = new Rect2(block.Position + new Vector2(3 + (grain % 5), 2), new Vector2(2, 2)).Intersection(area);
+                    if (chip.HasArea()) c.DrawRect(chip, stone.Darkened(0.12f));
+                }
             }
         }
     }
 
     private static void DrawWellCourt(CanvasItem c, Vector2 center)
     {
-        var radius = new Vector2(75, 59);
-        for (int y = -60; y < 60; y += 3)
-        for (int x = -75; x < 75; x += 3)
+        // Base orgânica de terra batida ao redor do poço
+        var radius = new Vector2(78, 62);
+        for (int y = -64; y < 64; y += 3)
+        for (int x = -80; x < 80; x += 3)
         {
             uint grain = PlainsGenerator.Hash(61, x, y, 9);
             float distance = (new Vector2(x, y) / radius).LengthSquared();
-            if (distance > 1.01f + (grain % 16) * 0.009f) continue;
+            if (distance > 0.96f + (grain % 19) * 0.011f) continue;
             Vector2 p = center + new Vector2(x, y);
-            R(c, p.X, p.Y, 3f, 3f, new Color("#9a8154").Darkened((grain % 5) * 0.027f));
+            R(c, p.X, p.Y, 3f, 3f, new Color("#967d50").Darkened((grain % 6) * 0.026f));
         }
 
-        // Two staggered lanes of larger cobbles make the walk around the well legible.
-        for (int ring = 0; ring < 2; ring++)
+        // Lajes irregulares em mosaico orgânico (substitui os dois anéis geométricos)
+        for (int gy = -48; gy <= 46; gy += 11)
+        for (int gx = -64; gx <= 62; gx += 13)
         {
-            int count = ring == 0 ? 26 : 33;
-            float rx = ring == 0 ? 48f : 63f, ry = ring == 0 ? 33f : 48f;
-            for (int i = 0; i < count; i++)
-            {
-                uint salt = PlainsGenerator.Hash(61, i, ring, 88);
-                float t = Mathf.Tau * (i + ring * 0.5f) / count;
-                var p = center + new Vector2(Mathf.Cos(t) * rx, Mathf.Sin(t) * ry);
-                float w = 9f + salt % 4, h = 6f + salt % 3;
-                Color stone = new Color("#918a75").Lightened((salt % 6) * 0.035f);
-                R(c, p.X - w / 2, p.Y - h / 2 + 1, w, h, new Color("#66583e"));
-                Polygon(c, stone, new(p.X - w / 2, p.Y), new(p.X - w / 3, p.Y - h / 2),
-                    new(p.X + w / 3, p.Y - h / 2), new(p.X + w / 2, p.Y + 1), new(p.X + w / 5, p.Y + h / 2),
-                    new(p.X - w / 3, p.Y + h / 2));
-                R(c, p.X - w / 4, p.Y - h / 2 + 1, w / 2, 1, stone.Lightened(0.19f));
-            }
+            uint salt = PlainsGenerator.Hash(61, gx, gy, 88);
+            float ox = gx + ((int)(salt % 7) - 3);
+            float oy = gy + ((int)((salt >> 3) % 7) - 3);
+
+            // Mantém a base imediata do poço limpa e limita a elipse da praça
+            float innerNorm = (new Vector2(ox, oy) / new Vector2(26f, 22f)).LengthSquared();
+            float outerNorm = (new Vector2(ox, oy) / new Vector2(68f, 52f)).LengthSquared();
+            if (innerNorm < 0.92f || outerNorm > 0.95f + ((salt >> 6) % 10) * 0.015f) continue;
+            if ((salt >> 9) % 7 == 0) continue; // folgas naturais entre algumas lajes
+
+            Vector2 p = center + new Vector2(ox, oy);
+            float w = 8f + (salt % 5);
+            float h = 5f + ((salt >> 2) % 4);
+            Color stone = new Color("#8f8873").Lightened(((salt >> 4) % 6) * 0.032f);
+
+            // Sombra/argamassa
+            R(c, p.X - w / 2f, p.Y - h / 2f + 1f, w, h, new Color("#5d5038"));
+
+            // Laje facetada irregular
+            Polygon(c, stone,
+                new(p.X - w * 0.48f, p.Y - h * 0.12f),
+                new(p.X - w * 0.30f, p.Y - h * 0.50f),
+                new(p.X + w * 0.34f, p.Y - h * 0.48f),
+                new(p.X + w * 0.50f, p.Y + h * 0.08f),
+                new(p.X + w * 0.24f, p.Y + h * 0.50f),
+                new(p.X - w * 0.36f, p.Y + h * 0.46f));
+
+            // Luz na quina superior
+            c.DrawLine(
+                new Vector2(p.X - w * 0.28f, p.Y - h * 0.40f),
+                new Vector2(p.X + w * 0.30f, p.Y - h * 0.38f),
+                stone.Lightened(0.20f), 1f);
         }
     }
 }

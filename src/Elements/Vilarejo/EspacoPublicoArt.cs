@@ -21,7 +21,7 @@ public static class EspacoPublicoArt
             if (offset.LengthSquared() > boundary) continue;
             Color soil = new Color("#8e784b", 0.66f);
             R(c, p.X, p.Y, 3, 3, soil.Darkened((grain % 6) * 0.032f));
-            if (grain % 53 == 0)
+            if (grain % 47 == 0)
             {
                 R(c, p.X, p.Y, 3, 2, TabuaEscura);
                 R(c, p.X, p.Y, 2, 1, Tabua);
@@ -32,26 +32,43 @@ public static class EspacoPublicoArt
     public static void Terrace(CanvasItem c, Rect2 r)
     {
         float x = r.Position.X, top = r.Position.Y, y = r.End.Y, w = r.Size.X;
-        R(c, x + 4, y, w + 3, 10, SombraForte);
+
+        // Sombra e mureta de contenção de pedra
+        R(c, x + 3, y, w + 4, 11, SombraForte);
+        R(c, x - 1, top - 1, w + 2, r.Size.Y + 2, Contorno);
         R(c, x, top, w, r.Size.Y, MadeiraEscura);
-        R(c, x + 5, top + 5, w - 10, r.Size.Y - 11, new("#a29568"));
+        R(c, x + 4, top + 4, w - 8, r.Size.Y - 10, new("#8b7f5a"));
+
+        // Lajes do terraço com variação de tom
         for (int j = 0; j < 12; j++)
         for (int i = 0; i < 11; i++)
         {
             uint salt = PlainsGenerator.Hash(44, i, j, 71);
             float px = x + 6 + i * 9, py = top + 6 + j * 8;
-            R(c, px, py, 8, 7, new Color("#9b967d").Darkened((salt % 6) * 0.025f));
-            R(c, px + 1, py, 6, 1, Parede2);
+            Color slab = new Color("#989278").Darkened((salt % 6) * 0.028f);
+            R(c, px, py, 8, 7, slab);
+            R(c, px + 1, py, 6, 1, slab.Lightened(0.14f));
         }
 
+        // Borda frontal elevada e pilaretes da escadaria
         R(c, x, y - 6, w, 7, Pedra);
         R(c, x, y, w, 4, Contorno);
         for (int i = 5; i < w; i += 11)
             R(c, x + i, y - 4, 8, 1, Parede2);
+
+        // Pilaretes laterais da escada
+        foreach (float px in new[] { x + 40, x + 71 })
+        {
+            R(c, px, y - 9, 5, 11, Contorno);
+            R(c, px + 1, y - 8, 3, 9, Pedra);
+            R(c, px + 1, y - 8, 3, 2, Parede2);
+        }
+
+        // Degraus de pedra
         for (int step = 0; step < 3; step++)
         {
-            R(c, x + 44 - step, y - 6 + step * 3, 27 + 2 * step, 4, Pedra);
-            R(c, x + 44 - step, y - 6 + step * 3, 27 + 2 * step, 1, Parede2);
+            R(c, x + 45 - step, y - 6 + step * 3, 25 + 2 * step, 4, Pedra);
+            R(c, x + 45 - step, y - 6 + step * 3, 25 + 2 * step, 1, Parede2);
         }
     }
 
@@ -60,15 +77,21 @@ public static class EspacoPublicoArt
         switch (kind)
         {
             case VillagePublicProp.PropKind.Shrine:
-                R(c, -16, -5, 33, 7, Contorno);
-                R(c, -15, -4, 30, 4, Pedra);
-                R(c, -12, -10, 24, 6, Pedra);
+                R(c, -18, -3, 38, 6, SombraForte);
+                R(c, -17, -5, 34, 7, Contorno);
+                R(c, -16, -4, 32, 5, Pedra);
+                R(c, -15, -4, 30, 1, Parede2);
+                R(c, -13, -10, 26, 6, Contorno);
+                R(c, -12, -9, 24, 5, Pedra);
                 R(c, -10, -27, 20, 18, MadeiraEscura);
                 R(c, -7, -24, 14, 13, Madeira);
-                R(c, -3, -22, 6, 8, LanternaClara);
-                TelhadoMurimArt.TelhadoMurim(c, -15, -38, 30, 12, true);
+                R(c, -4, -22, 8, 8, Contorno);
+                R(c, -3, -21, 6, 6, LanternaClara);
+                R(c, -2, -20, 4, 3, FogoClaro);
+                TelhadoMurimArt.TelhadoMurim(c, -16, -39, 32, 13, true);
                 break;
             case VillagePublicProp.PropKind.Notice:
+                R(c, -12, -1, 26, 4, SombraForte);
                 R(c, -11, -25, 3, 26, MadeiraEscura);
                 R(c, 8, -25, 3, 26, MadeiraEscura);
                 R(c, -12, -25, 24, 17, Contorno);
