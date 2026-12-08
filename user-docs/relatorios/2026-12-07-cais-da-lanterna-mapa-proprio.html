@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cais da Lanterna — mapa próprio</title>
+<style>
+:root{color-scheme:dark;background:#111815;color:#efe5ce;font:16px/1.6 system-ui}
+body{margin:2rem auto;padding:0 1.25rem;max-width:68rem}
+h1,h2{line-height:1.2} figure{margin:1rem 0}
+img{display:block;width:100%;height:auto;image-rendering:pixelated;border:1px solid #596252}
+figcaption{margin-top:.4rem;color:#cfccb8}
+section{margin-block:2rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1rem}
+</style>
+<main>
+<section>
+<h2>Revisão após jogar: Cais integrado à Planície</h2>
+<p>O portão agora é atravessado no mesmo mapa externo. As portas das quatro casas e da oficina abrem interiores separados e retornam ao mesmo ponto. As imagens mais abaixo registram a etapa anterior.</p>
+<figure><img src="../../production/qa/evidence/2026-12-07_cais_mapa_proprio/cais-integrado.png" alt="Cais da Lanterna integrado à margem do rio da Planície"><figcaption>Captura do viewport na semente 20261126.</figcaption></figure>
+<p>Compilação com 0 erros e 4 avisos em outros arquivos. Teste controlado em janela confirmou 9 verificações de fluxo e uma de captura, com save separado.</p>
+<p><a href="../../promp-codex/cais-arquivos-para-gemini.md">Caminhos dos arquivos para revisar a arte</a></p>
+</section>
+<h1>Cais da Lanterna — mapa próprio</h1>
+<p>Prancha de implementação de 7 de dezembro de 2026. Capturas do viewport do Spirit of Murin, semente 89162. A composição e a arquitetura seguem a avaliação do criador, com referências de Jianghu, Cainos e do texto enviado.</p>
+<section>
+<h2>Chegada pela Planície</h2>
+<figure><img src="../../production/qa/evidence/2026-12-07_cais_mapa_proprio/cais-portao.png" alt="Portão norte e silhueta de dois telhados atrás da paliçada"><figcaption>A lanterna da margem ocupa o acostamento. Interaja no portão ou atravesse sua abertura para entrar no mapa do Cais.</figcaption></figure>
+</section>
+<section>
+<h2>Praça, comércio e píer</h2>
+<div class="grid">
+<figure><img src="../../production/qa/evidence/2026-12-07_cais_mapa_proprio/cais-dia.png" alt="Vila de dia com poço coberto, forja, casas e píer"><figcaption>À tarde, a forja fica à esquerda, a barraca perto do canal e o poço no centro.</figcaption></figure>
+<figure><img src="../../production/qa/evidence/2026-12-07_cais_mapa_proprio/cais-noite.png" alt="Mesma vila à noite com lanternas e janelas iluminadas"><figcaption>À noite, lanternas e janelas iluminam as rotas. A barraca fecha conforme a hora do jogo.</figcaption></figure>
+</div>
+</section>
+<section>
+<h2>Portas e interiores</h2>
+<div class="grid">
+<figure><img src="../../production/qa/evidence/2026-12-07_cais_mapa_proprio/cais-casa.png" alt="Interior de uma residência do Cais"><figcaption>O interior residencial tem piso, mobília e saída para a mesma porta da vila.</figcaption></figure>
+<figure><img src="../../production/qa/evidence/2026-12-07_cais_mapa_proprio/cais-oficina.png" alt="Interior da oficina com fornalha, barris e bigorna"><figcaption>A oficina tem um interior próprio. Brasa conserva seu atendimento no pátio.</figcaption></figure>
+</div>
+</section>
+<section>
+<h2>Verificação</h2>
+<ul>
+<li>PASSOU — dotnet build, 0 erros e 4 avisos em outros arquivos.</li>
+<li>PASSOU (10/10) — fachada, entrada, posição do anzol, entrada e saída nos dois tipos de interior e retorno ao portão. Execução controlada com save exclusivo de teste.</li>
+<li>NÃO RODOU — bateria completa e playtest de circulação. Vilas médias e grandes ainda precisam de plantas e conteúdo próprios.</li>
+</ul>
+</section>
+</main>
