@@ -39,6 +39,7 @@ class CaisOverview extends Camera2D:
         overview = false
         player_camera.make_current()
         player_camera.reset_smoothing()
+        player_camera.force_update_scroll()
 
 func _initialize() -> void:
     call_deferred("_open")

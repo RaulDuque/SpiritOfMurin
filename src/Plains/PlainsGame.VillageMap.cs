@@ -30,7 +30,11 @@ public partial class PlainsGame
         Player.TerrainSpeed = 1;
         Player.OnWater = WaterState.None;
         Focused = null;
-        Player.GetNode<Camera2D>("Camera").ResetSmoothing();
+        var camera = Player.GetNode<Camera2D>("Camera");
+        // Reparenting can let the preview camera become current again.
+        camera.MakeCurrent();
+        camera.ResetSmoothing();
+        camera.ForceUpdateScroll();
         _useLatch = true;
     }
 
