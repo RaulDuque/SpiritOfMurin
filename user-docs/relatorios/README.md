@@ -6,6 +6,7 @@ Documentação de cada sessão de trabalho para o criador revisar: o que foi dec
 
 | Data | Arquivo | Conteúdo |
 |---|---|---|
+| 2026-12-08 | [Revisão do SpiritOfMurin e fechamento do Cais](2026-12-08-revisao-projeto-e-cais.md) | Estado do projeto, publicação e prioridades |
 | 2026-12-08 | [Cais da Lanterna na campanha](2026-12-08-cais-jogavel.md) | Arte, quintais, cais e tarefas pendentes |
 | 2026-12-07 | [Cais da Lanterna em mapa próprio](2026-12-07-cais-da-lanterna-mapa-proprio.html) | Prancha com capturas do portão, vila de dia e à noite, residência e oficina |
 | 2026-12-07 | [2026-12-07-prompts-melhorias.md](2026-12-07-prompts-melhorias.md) | Cinco propostas com prompts e relatórios ([pedido original](prompts/31-prompts-melhorias-codex.md)) |
