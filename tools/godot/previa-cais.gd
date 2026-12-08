@@ -1,6 +1,7 @@
 extends SceneTree
 ## Launch with --script res://tools/godot/previa-cais.gd.
 ## F8 switches between the whole settlement and the regular player camera.
+## Pass --cais-arte-classica as a user argument for the procedural comparison.
 
 class CaisOverview extends Camera2D:
     var player: Node2D
@@ -45,6 +46,8 @@ func _initialize() -> void:
     call_deferred("_open")
 
 func _open() -> void:
+    var classic := OS.get_cmdline_user_args().has("--cais-arte-classica")
+    OS.set_environment("MURIN_CAIS_ARTE_RASTER", "0" if classic else "1")
     var game := (load("res://src/Plains/Plains.tscn") as PackedScene).instantiate()
     game.set("ShowIntro", false)
     game.set("Seed", 20261126)

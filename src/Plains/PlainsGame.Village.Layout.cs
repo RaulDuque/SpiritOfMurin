@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using SpiritOfMurin.Elements;
 using SpiritOfMurin.Game;
 using SpiritOfMurin.Items;
 using SpiritOfMurin.Save;
@@ -22,6 +23,7 @@ public partial class PlainsGame
         bool compact = v.Fence.Size.Y <= 21 && VillageData.LegacyLayout != null;
         var L = VillageData.LayoutForHeight(v.Fence.Size.Y);
         var square = L.Square;
+        bool useRaster = square != null && CaisRasterPreviewArt.Requested;
         int ts = Gen.Settings.TileSize;
         float W = v.Fence.Size.X * ts, H = v.Fence.Size.Y * ts;
         var corner = v.FencePixel(ts);
@@ -53,9 +55,14 @@ public partial class PlainsGame
             b.AddChild(new CollisionShape2D { Shape = new RectangleShape2D { Size = f.Size }, Position = f.GetCenter() });
             bodies.AddChild(b);
         }
-        VillagePiece Piece(VillagePiece.PieceKind k, Vector2 pos, Vector2 art, Vector2 size = default)
+        VillagePiece Piece(VillagePiece.PieceKind k, Vector2 pos, Vector2 art, Vector2 size = default, bool rasterSample = false, bool fishStall = false)
         {
-            var p = new VillagePiece { Kind = k, Position = pos, Art = art, Size = size, Look = _villageLook, Name = k.ToString() };
+            var p = new VillagePiece
+            {
+                Kind = k, Position = pos, Art = art, Size = size, Look = _villageLook, Name = k.ToString(),
+                FishStall = fishStall,
+                RasterArtwork = useRaster && rasterSample ? CaisRasterPreviewArt.Load(k, fishStall) : null
+            };
             pieces.AddChild(p);
             return p;
         }
@@ -71,14 +78,14 @@ public partial class PlainsGame
         float gx = L.Gate.Length > 0 ? L.Gate[0] : 250, gw = L.Gate.Length > 1 ? L.Gate[1] : 40;
         float sy = H - 4;
         float dockY = L.DockRow * ts + 6, dockW = 20;
-        Piece(VillagePiece.PieceKind.FenceH, new Vector2(side, fy), Vector2.Zero, new Vector2(gx - side, 0));
-        Piece(VillagePiece.PieceKind.FenceH, new Vector2(gx + gw, fy), Vector2.Zero, new Vector2(W - side - gx - gw, 0));
-        Piece(VillagePiece.PieceKind.Gate, new Vector2(gx, fy), Vector2.Zero, new Vector2(gw, 0));
+        Piece(VillagePiece.PieceKind.FenceH, new Vector2(side, fy), Vector2.Zero, new Vector2(gx - side, 0), rasterSample: true);
+        Piece(VillagePiece.PieceKind.FenceH, new Vector2(gx + gw, fy), Vector2.Zero, new Vector2(W - side - gx - gw, 0), rasterSample: true);
+        var gatePiece = Piece(VillagePiece.PieceKind.Gate, new Vector2(gx, fy), Vector2.Zero, new Vector2(gw, 0), rasterSample: true);
         float southGate = square?.SouthExit ?? 335f;
         const float halfOpening = 17f;
         void AddSouthFence(float from, float to)
         {
-            Piece(VillagePiece.PieceKind.FenceH, new Vector2(from, sy), Vector2.Zero, new Vector2(to - from, 0));
+            Piece(VillagePiece.PieceKind.FenceH, new Vector2(from, sy), Vector2.Zero, new Vector2(to - from, 0), rasterSample: true);
             Body(new Rect2(from, sy - 6, to - from, 8), true);
         }
         if (compact) AddSouthFence(side, W - side);
@@ -91,6 +98,13 @@ public partial class PlainsGame
         Body(new Rect2(side, fy - 6, gx - side, 8), true);
         Body(new Rect2(gx + gw, fy - 6, W - side - gx - gw, 8), true);
         Body(new Rect2(gx, fy - 6, gw, 8), false);
+        if (gatePiece.RasterArtwork != null)
+        {
+            // The painted leaves fold toward the piers and reduce the clear opening.
+            const float foldedLeaf = 17f;
+            Body(new Rect2(gx, fy - 6f, foldedLeaf, 8f), true);
+            Body(new Rect2(gx + gw - foldedLeaf, fy - 6f, foldedLeaf, 8f), true);
+        }
         Body(new Rect2(side - 4, fy, 8, sy - fy), true);
         float openTop = dockY - 10, openBottom = dockY + dockW + 10;
         Body(new Rect2(W - side - 4, fy, 8, openTop - fy), true);
@@ -106,6 +120,14 @@ public partial class PlainsGame
             Boat = new Vector2(W - side + dockLen - 40, dockY + dockW + 6),
             Plaza = square == null ? new Rect2(well.X - 78, well.Y - 46, 156, 96) : default
         };
+        if (useRaster)
+        {
+            ground.RasterFences = true;
+            ground.DockPlanks = CaisRasterPreviewArt.LoadFile("pier-tabuas-v2.png") ?? CaisRasterPreviewArt.LoadFile("pier-tabuas.png");
+            ground.PlazaArtwork = CaisRasterPreviewArt.LoadFile("praca-lajes.png");
+            ground.PenYardArtwork = CaisRasterPreviewArt.LoadFile("curral-terra.png");
+            ground.BoatArtwork = CaisRasterPreviewArt.LoadFile("barco-v2.png") ?? CaisRasterPreviewArt.LoadFile("barco.png");
+        }
         var deck = WorldFacing(ground.Dock);
         _villageDeck = new Rect2(corner + deck.Position, deck.Size);
         // Moor the boat beside the deck using the waterline on the boat's own row.
@@ -121,8 +143,10 @@ public partial class PlainsGame
         var fishStall = new Vector2(W - side - 140, dockY + 86);
         var gate = new Vector2(gx + gw / 2f, fy);
         var smithDoor = P(L.Workshop) + new Vector2(39, 66);
+        Rect2? shoreWarehouse = useRaster ? FindCaisShoreWarehouse(ground, sy,
+            local => Gen.DepthAtPixel(ToWorld(local)) is WaterDepth.Land or WaterDepth.Bank) : null;
         if (square != null)
-            BuildVillageSquarePaths(ground, L, square, gate, sy, well, smithDoor, P(L.Stall), fishStall);
+            BuildVillageSquarePaths(ground, L, square, gate, sy, well, smithDoor, P(L.Stall), fishStall, shoreWarehouse.HasValue);
         else
             BuildVillagePaths(ground, L, gate, W - side, sy, dockY, well, smithDoor, P(L.Stall), compact);
         ground.SideFences.Add(new Vector3(side, fy, sy));
@@ -131,7 +155,7 @@ public partial class PlainsGame
         groundHolder.AddChild(ground);
 
         if (square != null)
-            BuildLargerCais(pieces, ground, square, well, dockY, rect => Body(rect, true));
+            BuildLargerCais(pieces, ground, square, well, dockY, useRaster, shoreWarehouse, rect => Body(rect, true));
         else if (!compact)
             BuildVillagePublicSpace(pieces, ground, dockY, rect => Body(rect, true));
 
@@ -147,7 +171,7 @@ public partial class PlainsGame
 
         // Brasa's workshop (north-west): the shed sorts at its eaves so the forge, the anvil and Brasa draw over its inside
         var ws = P(L.Workshop);
-        Piece(VillagePiece.PieceKind.Workshop, ws + new Vector2(0, 22), new Vector2(0, -22));
+        Piece(VillagePiece.PieceKind.Workshop, ws + new Vector2(0, 22), new Vector2(0, -22), rasterSample: true);
         Body(new Rect2(ws.X - 4, ws.Y - 4, 92, 30), true);
         Body(new Rect2(ws.X, ws.Y + 20, 3, 40), true);
         Body(new Rect2(ws.X + 81, ws.Y + 20, 3, 40), true);
@@ -165,8 +189,11 @@ public partial class PlainsGame
             var h = L.Houses[i];
             if (h.Length < 4) continue;
             int facing = h.Length > 5 ? (int)h[5] : 0;
-            var house = Piece(VillagePiece.PieceKind.House, new Vector2(h[0], h[1] + h[3]), new Vector2(0, -h[3]), new Vector2(h[2], h[3]));
-            house.Tiled = h.Length > 4 && h[4] >= 1;
+            bool tiled = h.Length > 4 && h[4] >= 1;
+            var house = Piece(VillagePiece.PieceKind.House,
+                new Vector2(h[0], h[1] + h[3]), new Vector2(0, -h[3]), new Vector2(h[2], h[3]));
+            if (useRaster) house.RasterArtwork = CaisRasterPreviewArt.LoadHouse(facing, tiled, i);
+            house.Tiled = tiled;
             house.Facing = facing;
             house.LitWindow = L.LitWindows.Contains(i);
 
@@ -174,7 +201,7 @@ public partial class PlainsGame
             {
                 1 => new Vector2(h[0] + h[2] / 2f, h[1] - 4f),             // porta virada para a avenida norte
                 2 => new Vector2(h[0] - 4f, h[1] + h[3] * 0.62f),          // porta virada para a rua oeste (costas para o curral)
-                _ => new Vector2(h[0] + h[2] / 2f, h[1] + h[3] + 2f)       // porta frontal padrão (sul)
+                _ => new Vector2(h[0] + h[2] / 2f, h[1] + h[3] + 2f)       // porta frontal padrÃ£o (sul)
             };
 
             Vector2 exitDirection = facing switch
@@ -184,18 +211,18 @@ public partial class PlainsGame
                 _ => Vector2.Down
             };
             string? resident = i < L.HouseResidents.Length ? L.HouseResidents[i] : null;
-            _villageNodes.Add(AddVillageDoor(World.Objects, "Entrar na residência", ToWorld(door),
+            _villageNodes.Add(AddVillageDoor(World.Objects, "Entrar na residÃªncia", ToWorld(door),
                 () => EnterVillageRoom(ToWorld(door), forge: false, resident: resident, exitDirection: exitDirection)));
             if (house.LitWindow && facing != 1)
                 Light(house, facing == 2 ? new Vector2(4, -h[3] * 0.4f + 2) : new Vector2(9, -h[3] * 0.4f + 2), lights.WindowRadius, lights.WindowColor, "janela");
             Body(new Rect2(h[0], h[1] + h[3] * 0.45f, h[2], h[3] * 0.55f), true);
         }
-        Piece(VillagePiece.PieceKind.Well, well + new Vector2(0, 6), new Vector2(0, -6));
+        Piece(VillagePiece.PieceKind.Well, well + new Vector2(0, 6), new Vector2(0, -6), rasterSample: true);
         Body(new Rect2(well.X - 17, well.Y - 12, 34, 23), true);
 
         // Tia Lumi's stall by the dock
         var st = P(L.Stall);
-        Piece(VillagePiece.PieceKind.Stall, st + new Vector2(0, 24), new Vector2(0, -24));
+        var lumiStand = Piece(VillagePiece.PieceKind.Stall, st + new Vector2(0, 24), new Vector2(0, -24), rasterSample: true);
         Body(new Rect2(st.X, st.Y + 10, 44, 14), true);
 
         // the people (direct children of the objects: E finds them)
@@ -206,12 +233,21 @@ public partial class PlainsGame
             World.Objects.AddChild(n); _villageNodes.Add(n); _villageNpcs.Add(n);
             return n;
         }
-        Npc("lumi", people.Lumi.Name, $"Barraca de {people.Lumi.Name} (fechada)", P(L.Lumi));
-        var fishStand = Piece(VillagePiece.PieceKind.Stall, fishStall + new Vector2(0, 24), new Vector2(0, -24));
+        void StallNpc(VillagePiece stand, string who, string name, string away, Vector2 at)
+        {
+            var npc = Npc(who, name, away, at);
+            if (stand.RasterArtwork == null) return;
+            if (CaisRasterPreviewArt.MerchantOffset(stand, at) is { } offset)
+                npc.CounterArtworkOffset = offset;
+            else
+                stand.RasterArtwork = null;
+        }
+
+        StallNpc(lumiStand, "lumi", people.Lumi.Name, $"Barraca de {people.Lumi.Name} (fechada)", P(L.Lumi));
+        var fishStand = Piece(VillagePiece.PieceKind.Stall, fishStall + new Vector2(0, 24), new Vector2(0, -24), rasterSample: true, fishStall: true);
         fishStand.Look = _fishShopLook;
-        fishStand.FishStall = true;
         Body(new Rect2(fishStall.X, fishStall.Y + 10, 44, 14), true);
-        Npc("mei", "Mei", "Peixaria de Mei (fechada)", fishStall + new Vector2(22, 5));
+        StallNpc(fishStand, "mei", "Mei", "Peixaria de Mei (fechada)", fishStall + new Vector2(22, 5));
         BuildVillagePens(ground, pieces, H, W - side, compact, L.Pens, square, rect => Body(rect, true));
         var brasa = P(L.Brasa);
         Npc("brasa", people.Brasa.Name, $"Oficina de {people.Brasa.Name} (brasa)", brasa);
@@ -237,10 +273,53 @@ public partial class PlainsGame
         }
         var tome = Npc("tome", people.Tome.Name, "", tomeAt);
         tome.RodTip = fishingTip;
+        if (useRaster) tome.FishingArtwork = CaisRasterPreviewArt.LoadFile("tome-perfil.png");
         Body(new Rect2(tomeAt.X - 5, tomeAt.Y - 5, 10, 6), true);
 
         _villagePrevHour = Sky.Hour;
         UpdateVillageLook();
+    }
+
+    private static Rect2? FindCaisShoreWarehouse(VillageGround ground, float southFence,
+        System.Func<Vector2, bool> isDry)
+    {
+        float quay = ground.Dock.GetCenter().Y;
+        float fence = ground.Dock.Position.X;
+        float lane = fence + 20f;
+        int trailLength = 0;
+        for (int y = 0; quay + y <= southFence; y += 8)
+        {
+            if (!DryFootprint(new Rect2(lane - 6, quay + y, 12, 8))) break;
+            trailLength = y + 8;
+        }
+        if (trailLength >= 24)
+            ground.Paths.Add(new Rect2(lane - 6, quay, 12, trailLength));
+
+        foreach (float width in new[] { 92f, 76f, 64f, 54f })
+        foreach (float backFromQuay in new[] { 46f, 68f, 88f })
+        {
+            var site = new Rect2(lane + 10f, quay - backFromQuay - width * 0.7f, width, width * 0.7f);
+            float floor = site.End.Y;
+            var footprint = new Rect2(site.Position.X, floor - 26f, width, 32f);
+            var access = new Rect2(lane - 6, floor + 4, site.GetCenter().X - lane + 12, 12);
+            var laneNorth = new Rect2(lane - 6, floor + 4, 12, quay - floor);
+            if (!DryFootprint(footprint) || !DryFootprint(access) || !DryFootprint(laneNorth)) continue;
+            ground.Paths.Add(access);
+            ground.Paths.Add(laneNorth);
+            return site;
+        }
+
+        return null;
+
+        bool DryFootprint(Rect2 area)
+        {
+            int cols = Mathf.CeilToInt(area.Size.X / 8f);
+            int rows = Mathf.CeilToInt(area.Size.Y / 8f);
+            for (int iy = 0; iy <= rows; iy++)
+            for (int ix = 0; ix <= cols; ix++)
+                if (!isDry(area.Position + area.Size * new Vector2((float)ix / cols, (float)iy / rows))) return false;
+            return true;
+        }
     }
 
     private Vector2 VillageShoulder(Vector2 approach, int tileSize)
@@ -272,7 +351,7 @@ public partial class PlainsGame
         var at = TestAreaPixel(TestArea.Position.X + 18, TestArea.Position.Y + 4);
         var sign = new VillageSign { Text = VillageData.Texts.GallerySign, Position = at, Name = "Mapa_vila" };
         World.Objects.AddChild(sign);
-        Title("T15 — CAIS DA LANTERNA: E na placa leva ao portão norte da vila desta semente (a mesma da campanha) · dados: plains_vilarejo.json · desenho: src/Elements/Vilarejo/*Art.cs",
+        Title("T15 â€” CAIS DA LANTERNA: E na placa leva ao portÃ£o norte da vila desta semente (a mesma da campanha) Â· dados: plains_vilarejo.json Â· desenho: src/Elements/Vilarejo/*Art.cs",
             at + new Vector2(-360, -70));
     }
 
@@ -283,7 +362,7 @@ public partial class PlainsGame
         Player.GlobalPosition = v.GatePixel + new Vector2(0, -40);
         World.UpdateAround(Player.GlobalPosition);
         Player.GetNode<Camera2D>("Camera").ResetSmoothing();
-        Hud.Toast($"Portão norte do {VillageData.Name}. A lanterna da margem fica atrás, junto ao riacho.");
+        Hud.Toast($"PortÃ£o norte do {VillageData.Name}. A lanterna da margem fica atrÃ¡s, junto ao riacho.");
         return true;
     }
 }

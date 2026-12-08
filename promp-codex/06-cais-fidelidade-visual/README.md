@@ -41,4 +41,4 @@ As fichas seguem a direção de [arte do projeto](../../design/art/art-bible.md)
 3. **04–06**, **08–15** preenchem as peças restantes da praça, margem, cultivo e residências. **16–18** fecham a leitura dos personagens, as atividades e a iluminação.
 4. Compare dia, noite, vista geral e câmera do jogador. Use pixel e recorte para textura, escala e contorno. Use percurso e colisão no motor para os aspectos jogáveis. Registre as diferenças visuais que permanecem em cada grupo.
 
-O pacote especifica produção e integração. As artes e a nova planta ainda serão produzidas ao executar os prompts.
+A [primeira prova jogável](PROVA-JOGAVEL.md) inclui casa, portão, poço, oficina, casa de chá e as duas bancas na prévia. As demais artes e a nova composição serão produzidas ao executar os prompts.

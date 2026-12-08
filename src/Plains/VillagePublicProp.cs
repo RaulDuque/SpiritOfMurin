@@ -9,7 +9,23 @@ public partial class VillagePublicProp : Node2D
     public enum PropKind { Shrine, Notice, Supplies, Bench }
     public PropKind Kind { get; init; }
 
-    public override void _Draw() => EspacoPublicoArt.Prop(this, Kind);
+    public Texture2D? Artwork { get; init; }
+    public Vector2 ArtworkExtent { get; init; }
+
+    public override void _Draw()
+    {
+        if (Artwork is { } art)
+        {
+            if (ArtworkExtent != Vector2.Zero)
+            {
+                CaisRasterPreviewArt.DrawProp(this, art, ArtworkExtent);
+                return;
+            }
+            var size = art.GetSize() * 0.5f;
+            DrawTextureRect(art, new Rect2(new Vector2(-size.X / 2f, -size.Y), size), false);
+        }
+        else EspacoPublicoArt.Prop(this, Kind);
+    }
 }
 
 /// <summary>A pedestrian following a route along the village's public paths.</summary>

@@ -5,7 +5,7 @@ namespace SpiritOfMurin.Plains;
 public partial class PlainsGame
 {
     private static void BuildVillageSquarePaths(VillageGround ground, VillageLayoutDef layout, VillageSquareDef square,
-        Vector2 gate, float southFence, Vector2 well, Vector2 workshopDoor, Vector2 stall, Vector2 fishStall)
+        Vector2 gate, float southFence, Vector2 well, Vector2 workshopDoor, Vector2 stall, Vector2 fishStall, bool warehouseOnBank)
     {
         const float avenue = 38.5f, branch = 13f;
         float quay = ground.Dock.GetCenter().Y;
@@ -40,15 +40,14 @@ public partial class PlainsGame
             int facing = house.Length > 5 ? (int)house[5] : 0;
             if (facing == 2)
             {
-                float bend = east - 13f, doorY = y + height * 0.62f;
-                NorthSouth(bend, south, doorY);
-                EastWest(bend, x - 4f, doorY);
+                float doorY = y + height * 0.62f;
+                EastWest(square.SouthExit - branch / 2f, x + 2f, doorY);
             }
             else
             {
                 bool northDoor = facing == 1;
                 float doorY = northDoor ? y - 4f : y + height + 2f;
-                NorthSouth(x + width / 2f, doorY, doorY < quay ? quay : south);
+                NorthSouth(x + width / 2f, doorY + (northDoor ? 13f : -5f), doorY < quay ? quay : south);
             }
         }
 
@@ -56,17 +55,23 @@ public partial class PlainsGame
         NorthSouth(workshopDoor.X, workshopDoor.Y, smithY);
         EastWest(workshopDoor.X - branch / 2, gate.X, smithY);
         NorthSouth(387f, 205f, quay);
-        NorthSouth(529f, 183f, quay);
+        NorthSouth(529f, 139f, quay);
         NorthSouth(stall.X + 22, stall.Y + 24, quay);
+        if (!warehouseOnBank)
+        {
+            NorthSouth(829, 161, 182);
+            EastWest(829 - branch / 2f, 864 + branch / 2f, 182);
+            NorthSouth(864, 182 - branch / 2f, quay);
+        }
         float marketY = fishStall.Y + 35f;
         float marketWest = fishStall.X - 19f;
         NorthSouth(marketWest, quay, marketY);
         EastWest(east, fishStall.X + 22f, marketY);
         NorthSouth(fishStall.X + 22f, marketY, fishStall.Y + 24f);
-        NorthSouth(marketWest, marketY, square.PenAccessY);
-        EastWest(marketWest, 775f, 553f);
-        EastWest(east, marketWest + branch / 2, square.PenAccessY);
-        EastWest(marketWest, square.PenLane + branch / 2, square.PenAccessY);
+        float farmJunctionY = south + 24;
+        NorthSouth(marketWest, marketY, farmJunctionY + branch / 2);
+        EastWest(east - 10, square.PenLane + branch / 2, farmJunctionY);
+        NorthSouth(square.PenLane, farmJunctionY, square.PenAccessY + branch / 2);
 
         ground.WellCourt = well;
         EastWest(west, well.X - 58f, well.Y);

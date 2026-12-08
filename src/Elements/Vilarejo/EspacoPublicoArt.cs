@@ -77,7 +77,13 @@ public static class EspacoPublicoArt
         switch (kind)
         {
             case VillagePublicProp.PropKind.Shrine:
-                R(c, -18, -3, 38, 6, SombraForte);
+                R(c, -23, -8, 46, 16, SombraForte);
+                R(c, -20, -10, 40, 13, Contorno);
+                R(c, -19, -9, 38, 11, Pedra);
+                R(c, -18, -9, 36, 2, Parede2);
+                R(c, -8, 0, 16, 6, Contorno);
+                R(c, -7, 0, 14, 2, Parede2);
+                R(c, -7, 3, 14, 2, Pedra);
                 R(c, -17, -5, 34, 7, Contorno);
                 R(c, -16, -4, 32, 5, Pedra);
                 R(c, -15, -4, 30, 1, Parede2);
@@ -88,7 +94,7 @@ public static class EspacoPublicoArt
                 R(c, -4, -22, 8, 8, Contorno);
                 R(c, -3, -21, 6, 6, LanternaClara);
                 R(c, -2, -20, 4, 3, FogoClaro);
-                TelhadoMurimArt.TelhadoMurim(c, -16, -39, 32, 13, true);
+                TelhadoMurimArt.TelhadoMurim(c, -18, -41, 36, 15, false);
                 break;
             case VillagePublicProp.PropKind.Notice:
                 R(c, -12, -1, 26, 4, SombraForte);

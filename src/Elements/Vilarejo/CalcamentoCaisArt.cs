@@ -8,15 +8,15 @@ namespace SpiritOfMurin.Elements;
 /// <summary>O mesmo padrão de lajes atravessa esquinas e cruzamentos. A praça usa lajes irregulares.</summary>
 public static class CalcamentoCaisArt
 {
-    public static void Draw(CanvasItem c, IReadOnlyList<Rect2> avenues, Vector2? well)
+    public static void Draw(CanvasItem c, IReadOnlyList<Rect2> avenues, Vector2? well, bool warmStone = false)
     {
         foreach (var r in avenues) c.DrawRect(r.Grow(2), new Color("#5d5139"));
         foreach (var r in avenues) c.DrawRect(r, new Color("#5a5648"));
-        foreach (var r in avenues) DrawCourse(c, r);
+        foreach (var r in avenues) DrawCourse(c, r, warmStone);
         if (well is { } center) DrawWellCourt(c, center);
     }
 
-    private static void DrawCourse(CanvasItem c, Rect2 area)
+    private static void DrawCourse(CanvasItem c, Rect2 area, bool warmStone)
     {
         const int length = 14, height = 7;
         int firstRow = Mathf.FloorToInt(area.Position.Y / height);
@@ -33,7 +33,7 @@ public static class CalcamentoCaisArt
                 var visible = block.Intersection(area);
                 if (!visible.HasArea()) continue;
 
-                var stone = new Color("#8e8d7f").Lightened((grain % 7) * 0.024f).Darkened(((grain >> 4) % 4) * 0.018f);
+                var stone = new Color(warmStone ? "#7a7467" : "#8e8d7f").Lightened((grain % 7) * 0.024f).Darkened(((grain >> 4) % 4) * 0.018f);
                 c.DrawRect(visible, stone);
 
                 var lip = new Rect2(block.Position + new Vector2(1, 0), new Vector2(Mathf.Max(1, block.Size.X - 2), 1)).Intersection(area);

@@ -51,12 +51,20 @@ public partial class VillagePiece : Node2D
     /// <summary>A house: its window lights in the evening.</summary>
     public bool LitWindow { get; set; }
     public bool FishStall { get; set; }
+    public float FenceHeightScale { get; init; } = 1f;
+    /// <summary>Optional alternative drawn at this piece’s original ground anchor.</summary>
+    public Texture2D? RasterArtwork { get; set; }
     /// <summary>The shared look.</summary>
     public VillageLook Look { get; set; } = new();
     /// <summary>A light this piece carries (a lantern, the forge, a window), set by the game.</summary>
     public PointLight2D? Light { get; set; }
 
     private (bool, bool, int, bool) _drawn = (false, false, -1, false);
+
+    public override void _Ready()
+    {
+        if (RasterArtwork != null) TextureFilter = TextureFilterEnum.Nearest;
+    }
 
     /// <inheritdoc />
     public override void _Process(double delta)
@@ -68,6 +76,15 @@ public partial class VillagePiece : Node2D
     /// <inheritdoc />
     public override void _Draw()
     {
+        if (Kind == PieceKind.FenceH && FenceHeightScale != 1f)
+            DrawSetTransform(Vector2.Zero, 0f, new Vector2(1f, FenceHeightScale));
+        if (RasterArtwork is { } texture && (Kind != PieceKind.Stall || Look.ShopOpen))
+        {
+            if (Kind == PieceKind.FenceH) CaisRasterPreviewArt.DrawFence(this, texture);
+            else CaisRasterPreviewArt.Draw(this, texture);
+            return;
+        }
+
         float x = Art.X, y = Art.Y;
         switch (Kind)
         {
@@ -102,23 +119,45 @@ public partial class VillageGround : Node2D
     public Rect2 WorkshopYard { get; set; }
     /// <summary>The dock (local px): from the fence to past the water's edge.</summary>
     public Rect2 Dock { get; set; }
+    public Texture2D? DockPlanks { get; set; }
+    public Texture2D? BoatArtwork { get; set; }
     /// <summary>The boat's top-left (local px).</summary>
     public Vector2 Boat { get; set; }
     /// <summary>The side fences: (x, from y, to y) each.</summary>
     public List<Vector3> SideFences { get; } = new();
+    public bool RasterFences { get; set; }
+    public Texture2D? PlazaArtwork { get; set; }
+    public Texture2D? PenYardArtwork { get; set; }
 
     /// <inheritdoc />
     public override void _Draw()
     {
         if (WorkshopYard.HasArea()) EspacoPublicoArt.WorkshopYard(this, WorkshopYard);
-        foreach (var yard in PenYards) CurralChaoArt.Draw(this, yard);
+        foreach (var yard in PenYards)
+        {
+            if (PenYardArtwork is { } dirt) DrawTextureRect(dirt, yard, false);
+            else CurralChaoArt.Draw(this, yard);
+        }
         if (Plaza.HasArea()) PedrasDaPracaArt.PedrasDaPraca(this, Plaza);
         CaminhoArt.RedeCaminhos(this, Paths, RoadCorner.HasArea() ? RoadCorner : null);
         if (Terrace.HasArea()) EspacoPublicoArt.Terrace(this, Terrace);
-        CalcamentoCaisArt.Draw(this, Avenues, WellCourt);
-        foreach (var f in SideFences) CercaArt.CercaV(this, f.X, f.Y, f.Z - f.Y);
+        CalcamentoCaisArt.Draw(this, Avenues, PlazaArtwork == null ? WellCourt : null, RasterFences);
+        if (WellCourt is { } center && PlazaArtwork is { } plaza)
+            DrawTextureRect(plaza, new Rect2(center - new Vector2(83, 51), new Vector2(166, 108)), false);
+        foreach (var f in SideFences)
+            if (!RasterFences || !CaisRasterPreviewArt.DrawSideFence(this, f.X, f.Y, f.Z))
+                CercaArt.CercaV(this, f.X, f.Y, f.Z - f.Y);
         if (Dock.Size.X > 0) CaisArt.Cais(this, Dock.Position.X, Dock.Position.Y, Dock.Size.X, Dock.Size.Y);
-        if (Dock.HasArea()) BarcoArt.Barco(this, Boat.X, Boat.Y);
+        if (DockPlanks is { } planks && Dock.HasArea())
+        {
+            int count = Mathf.Max(1, Mathf.RoundToInt(Dock.Size.X / 41f));
+            float width = Dock.Size.X / count;
+            for (int i = 0; i < count; i++)
+                DrawTextureRect(planks, new Rect2(Dock.Position + new Vector2(i * width, 1), new Vector2(width, Dock.Size.Y - 3)), false);
+        }
+        if (BoatArtwork is { } boat && Dock.HasArea())
+            DrawTextureRect(boat, new Rect2(Boat - new Vector2(0, 2), new Vector2(36, 36 * boat.GetHeight() / (float)boat.GetWidth())), false);
+        else if (Dock.HasArea()) BarcoArt.Barco(this, Boat.X, Boat.Y);
     }
 }
 
@@ -140,11 +179,14 @@ public partial class VillageNpc : Node2D, SpiritOfMurin.Dungeons.IPlaceUse
     public bool Mirrored { get; set; }
     /// <summary>The rod's tip, relative to the feet (Tomé).</summary>
     public Vector2? RodTip { get; set; }
+    public Texture2D? FishingArtwork { get; set; }
     /// <summary>The shared look.</summary>
     public VillageLook Look { get; set; } = new();
     /// <summary>True while the person is there (Lumi until 19h, Brasa until 21h; Tomé always).</summary>
     public bool Present { get; set; } = true;
     public bool AtHome { get; set; }
+    /// <summary>Visual alignment inside a raster stall. Positions used by the dialogue remain on the ground.</summary>
+    public Vector2 CounterArtworkOffset { get; set; }
 
     /// <inheritdoc />
     public override void _Ready() { if (Mirrored) Scale = new Vector2(-1, 1); }
@@ -156,10 +198,19 @@ public partial class VillageNpc : Node2D, SpiritOfMurin.Dungeons.IPlaceUse
     public override void _Draw()
     {
         if (!Present) return;
+        if (CounterArtworkOffset != Vector2.Zero)
+            DrawSetTransform(CounterArtworkOffset);
         switch (Who)
         {
             case "lumi": LumiArt.Lumi(this, 0, 0, false); break;
-            case "tome": TomeArt.Tome(this, 0, 0, !AtHome, RodTip); break;
+            case "tome":
+                if (!AtHome && FishingArtwork is { } sprite)
+                {
+                    CaisRasterPreviewArt.DrawProp(this, sprite, new Vector2(28, 42));
+                    if (RodTip is { } tip) TomeArt.FishingLine(this, new Vector2(7, -19), tip);
+                }
+                else TomeArt.Tome(this, 0, 0, !AtHome, RodTip);
+                break;
             case "mei": MeiArt.Draw(this); break;
             case "brasa":
                 bool dark = Look.Evening && Look.Forge >= 2;

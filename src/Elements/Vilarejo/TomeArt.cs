@@ -11,8 +11,12 @@ public static class TomeArt
         float lift = sentado ? 6 : 0;
         Pessoa(c, x, y - lift, new Roupa { Manto = new("#6a7a5a"), Sombra = new("#4a5a3e"), Chapeu = new("#c9b060"), Calca = new("#4a4030") });
         if (sentado) R(c, x - 4, y - 6, 10, 3, new Color("#4a4030"));
-        if (ponta is not { } p) return;
-        float sx = x + 8, sy = y - lift - 20;
+        if (ponta is { } tip) FishingLine(c, new Vector2(x + 8, y - lift - 20), tip);
+    }
+
+    public static void FishingLine(CanvasItem c, Vector2 hand, Vector2 p)
+    {
+        float sx = hand.X, sy = hand.Y;
         int steps = (int)Mathf.Max(Mathf.Abs(p.X - sx), Mathf.Abs(p.Y - sy));
         for (int i = 0; i <= steps; i++)
         {
