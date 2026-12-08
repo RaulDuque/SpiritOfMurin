@@ -2,7 +2,7 @@
   "_doc": {
     "about": "T15 — Cais da Lanterna, o primeiro vilarejo (decisões 1 a 26 em promptgpt/T15-decisoes-pendentes.md; prancha user-docs/relatorios/2026-12-05-t15-prancha-cais-da-lanterna.html). Lido por src/Plains/VillageSettings.cs. Mudou um número aqui: o jogo usa na próxima abertura. A posição da vila de uma jornada já gravada não muda.",
     "placement": "Onde a vila nasce (blocos = 16 ladrilhos = 512 px). band_chunks: a faixa preferida ao sul da clareira. min_entrance_px: a distância mínima em linha reta do despertar (0,0) até a entrada mais próxima (portão norte ou cais). downriver_chunks: até onde a busca desce o riacho na margem oeste. wide_chunks: a faixa seguinte, nas duas margens. fallback_beyond_chunks / fallback_span_chunks: a reserva além dos lugares protegidos mais ao sul do save. lantern_after_ford: linhas do fim do vau até o poste da lanterna; gate_after_lantern: do poste até a cerca norte. creek_wobble_max: quanto o riacho pode serpentear ao lado da cerca (ladrilhos). protect_margin: folga ao redor da pegada da vila.",
-    "layout": "A vila em pixels relativos ao canto noroeste da cerca (fence, em ladrilhos). gate: [x, largura] da abertura na cerca norte. dock_row: a linha do cais (ladrilhos abaixo da cerca norte); dock_into_water: quanto o cais entra na água (ladrilhos). houses: [x, y, largura, altura, telhado 0 palha / 1 telha]. O resto: [x, y] da base de cada peça.",
+    "layout": "A vila em pixels relativos ao canto noroeste da cerca (fence, em ladrilhos). gate: [x, largura] da abertura na cerca norte. dock_row: a linha do cais (ladrilhos abaixo da cerca norte); dock_into_water: quanto o cais entra na água (ladrilhos). houses: [x, y, largura, altura, telhas 0 ardósia / 1 terracota, orientacao 0 sul(frente) / 1 norte(costas) / 2 oeste(lado)]. O resto: [x, y] da base de cada peça.",
     "hours": "Relógio da jornada (0-24). lantern_on/off: a lanterna (acende 18h30, apaga 6h). shop_open/close: Tia Lumi (6h até antes das 19h; às 19h o toldo baixa). smith_open/close: Mestre Brasa (6h até antes das 21h; depois só brasa). dawn: a hora do amanhecer (reposição e encomendas).",
     "shop": "sells: o que Tia Lumi vende — item, preço em Moedas, estoque diário (reposto até o limite a cada amanhecer) e restock_dawns (a Bolsa Simples: volta no 3º amanhecer depois da compra). buys: quanto ela paga por unidade (só materiais comuns; dos dela, recompra só erva e raiz). A venda do jogador não abastece a barraca.",
     "smith": "repair_bonus: Brasa devolve 50% a mais que a base do material (regra da T18b, máximo reduzido como na fogueira). repair_fee_common / repair_fee_rare: a mão de obra do conserto (rara = peça de material raro: rare_materials). orders: as encomendas — receita (consumida ao aceitar), mão de obra, ready_dawns (pronta no amanhecer seguinte) e a pista curta de onde achar o material.",
@@ -23,28 +23,47 @@
     "creek_wobble_max": 6,
     "protect_margin": 3
   },
+  "legacy_layout": {"fence": [16,21],"gate": [250,40],"dock_row": 5,"dock_into_water": 1.6,"workshop": [40,46],"forge": [56,84],"anvil": [110,112],"brasa": [100,126],"houses": [[46,241,126,103,0],[192,385,116,104,1],[320,53,108,96,0],[28,397,106,96,1]],"house_residents": ["brasa","tome","lumi","mei"],"well": [319,249],"stall": [436,130],"lumi": [458,134],"gate_lantern": [244,12],"dock_lantern": [500,194],"path_x": 270,"pens": [{"animals": ["vaca","vaca","porco","porco","javali"]},{"animals": ["galinha","galinha","coelho","coelho","faisao"]}],"lit_windows": [0,2]},
+  "previous_layout": {"fence": [22,23],"gate": [250,40],"dock_row": 6,"dock_into_water": 1.6,"workshop": [44,46],"forge": [60,84],"anvil": [114,112],"brasa": [104,126],"houses": [[44,260,112,92,0,0],[212,540,108,88,0,1],[500,56,112,92,0,0],[446,464,92,104,0,2],[171,260,108,92,1,0],[56,540,108,88,0,1],[350,540,108,88,0,1]],"house_residents": ["brasa","tome","lumi","mei"],"well": [368,286],"stall": [608,146],"lumi": [630,150],"gate_lantern": [244,12],"dock_lantern": [692,218],"path_x": 270,"pens": [{"animals": ["vaca","vaca","porco","porco","javali"]},{"animals": ["galinha","galinha","coelho","coelho","faisao"]}],"lit_windows": [0,2,3,4]},
   "layout": {
-    "fence": [16, 21],
-    "gate": [250, 40],
-    "dock_row": 5,
+    "fence": [28, 27],
+    "gate": [274, 56],
+    "dock_row": 8,
     "dock_into_water": 1.6,
-    "workshop": [40, 46],
-    "forge": [56, 84],
-    "anvil": [110, 112],
-    "brasa": [100, 126],
-    "houses": [[46, 241, 126, 103, 0], [192, 385, 116, 104, 1], [320, 53, 108, 96, 0], [28, 397, 106, 96, 1]],
+    "workshop": [62, 91],
+    "forge": [77, 126],
+    "anvil": [135, 170],
+    "brasa": [119, 181],
+    "houses": [
+      [52, 354, 126, 106, 0, 0],
+      [228, 654, 124, 106, 0, 1],
+      [635, 74, 126, 104, 0, 0],
+      [650, 680, 83, 111, 0, 2],
+      [216, 359, 128, 106, 1, 0],
+      [52, 654, 124, 106, 0, 1],
+      [405, 654, 124, 106, 0, 1]
+    ],
     "house_residents": ["brasa", "tome", "lumi", "mei"],
-    "well": [319, 249],
-    "stall": [436, 130],
-    "lumi": [458, 134],
-    "gate_lantern": [244, 12],
-    "dock_lantern": [500, 194],
-    "path_x": 270,
+    "well": [520, 410],
+    "stall": [790, 211],
+    "lumi": [812, 215],
+    "gate_lantern": [263, 13],
+    "dock_lantern": [877, 287],
+    "path_x": 302,
     "pens": [
       {"animals": ["vaca", "vaca", "porco", "porco", "javali"]},
       {"animals": ["galinha", "galinha", "coelho", "coelho", "faisao"]}
     ],
-    "lit_windows": [0, 2]
+    "lit_windows": [0, 2, 3, 4],
+    "square": {
+      "west_street": 392,
+      "east_street": 638,
+      "south_avenue": 598,
+      "south_exit": 590,
+      "pen_lane": 751,
+      "pen_left": 766,
+      "pen_access_y": 624
+    }
   },
   "hours": {
     "lantern_on": 18.5,

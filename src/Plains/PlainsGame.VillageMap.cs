@@ -8,6 +8,7 @@ public partial class PlainsGame
     private static readonly Vector2 VillageRoomOrigin = new(0, 454096);
     private Node2D? _villageRoom;
     private Vector2 _roomReturn;
+    private Vector2 _roomExitDirection;
     private VillageNpc? _roomResident;
 
     private bool InVillageRoom => _villageRoom != null && Player.GetParent() == _villageRoom;
@@ -33,11 +34,12 @@ public partial class PlainsGame
         _useLatch = true;
     }
 
-    private bool EnterVillageRoom(Vector2 door, bool forge, string? resident = null)
+    private bool EnterVillageRoom(Vector2 door, bool forge, string? resident = null, Vector2? exitDirection = null)
     {
         if (InCave || InVillageRoom || Player.GetParent() != World.Objects) return false;
         CancelPlacing("A fogueira ficou guardada na bolsa.");
-        _roomReturn = door + new Vector2(0, 17);
+        _roomExitDirection = exitDirection ?? Vector2.Down;
+        _roomReturn = door + _roomExitDirection * 17f;
         var room = new VillageRoom { Position = VillageRoomOrigin, IsForge = forge, YSortEnabled = true };
         GetNode<Node2D>("World").AddChild(room);
         _villageRoom = room;
@@ -78,7 +80,7 @@ public partial class PlainsGame
     {
         if (_villageRoom is not { } room || !InVillageRoom) return false;
         var destination = fainted ? Spot : _roomReturn;
-        MoveToVillageArea(World.Objects, destination, Vector2.Down);
+        MoveToVillageArea(World.Objects, destination, fainted ? Vector2.Down : _roomExitDirection);
         room.QueueFree();
         _villageRoom = null;
         _roomResident = null;

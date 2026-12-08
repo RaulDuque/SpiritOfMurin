@@ -71,6 +71,7 @@ public partial class WaterSurface : Node2D
 
     private float _t, _redraw;
     private static readonly Color Streak = new("#5d8f95"), Glint = new("#d8f0ee"), Swell = new("#3d6e78"), Trough = new("#183540");
+    private static readonly Color DockShadow = new("#263236"), BankFoam = new("#acd2ce");
 
     /// <summary>Water tiles drawn in the last frame (checks).</summary>
     public int TilesDrawn { get; private set; }
@@ -140,12 +141,47 @@ public partial class WaterSurface : Node2D
             DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(ty * ts + y), 4, 1), new Color(Glint, a * reach.Rapid));
             DrawRect(new Rect2(Mathf.Round(x + 4), Mathf.Round(ty * ts + y + 4), 2, 1), new Color(Glint, a * reach.Rapid * 0.7f));
         }
+        if (Gen.Village is { } village && village.Fence.Size.X >= 22
+            && village.Footprint.Grow(2).HasPoint(new Vector2I(tx, ty)))
+            DrawCaisReflections(tx, ty, ts, village, reach, a);
+
         float g = Mathf.Sin(_t * 1.7f + (PlainsGenerator.Hash(Gen.Seed, tx, ty, 981) % 628) / 100f);
         if (g > 1 - Mathf.Clamp(Settings.CreekGlint, 0, 1) * 0.25f)
         {
             uint h = PlainsGenerator.Hash(Gen.Seed, tx, ty, 982);
             DrawRect(new Rect2(tx * ts + 4 + h % 22, ty * ts + 4 + (h >> 8) % 22, 3, 1), new Color(Glint, 0.8f));
             GlintsLit++;
+        }
+    }
+
+    private void DrawCaisReflections(int tx, int ty, int ts, PlainsGenerator.VillagePlan village,
+        PlainsGenerator.CreekReach reach, float strength)
+    {
+        float shore = reach.HalfWidth - Mathf.Abs(Gen.CreekOffsetAt(tx, ty));
+        bool eddy = shore < 1.1f;
+        for (int i = 0; i < 2; i++)
+        {
+            uint hash = PlainsGenerator.Hash(Gen.Seed, tx * 2 + i, ty, 1311);
+            float pulse = 0.5f + 0.5f * Mathf.Sin(_t * (1.7f + i * 0.5f) + (hash % 628) / 100f);
+            float width = 4f + (hash >> 6) % 10 + 3f * pulse;
+            float x = tx * ts + 2f + (hash % 12) * Mathf.Max(0f, ts - width - 4f) / 12f;
+            float y = ty * ts + 4f + Mathf.PosMod((hash >> 10) % 19 + _t * (eddy ? 2.5f : 6f), ts - 8f);
+            float alpha = strength * pulse * (eddy ? 0.62f : 0.36f);
+            if (alpha < 0.035f) continue;
+            Color crest = eddy ? BankFoam : Streak.Lerp(Glint, 0.56f);
+            DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(y), Mathf.Round(width), 1f), new Color(crest, alpha));
+            if (eddy && pulse > 0.56f)
+                DrawRect(new Rect2(Mathf.Round(x + width - 2f), Mathf.Round(y) - 1f, 2f, 1f), new Color(crest, alpha * 0.7f));
+        }
+
+        if (tx < village.DockFrom || tx > village.DockTo) return;
+        // The short shadow and reflected light stop where the water tile stops.
+        float yStart = village.DockRow * ts + 25f - ty * ts;
+        float top = Mathf.Max(0f, yStart), bottom = Mathf.Min(ts, yStart + 12f);
+        for (float y = top; y < bottom; y += 2f)
+        {
+            float fade = 1f - (y - yStart) / 12f;
+            DrawRect(new Rect2(tx * ts, ty * ts + y, ts, Mathf.Min(2f, bottom - y)), new Color(DockShadow, 0.37f * fade));
         }
     }
 

@@ -129,7 +129,8 @@ public sealed partial class PlainsGenerator
         // the meander is calmer near the waking spot, so the creek never swings into the start area
         float calm = 0.35f + 0.65f * Mathf.Clamp(Mathf.Abs(ty) / 30f, 0f, 1f);
         return s.CreekOffset + calm * (s.CreekMeander1 * (Mathf.Sin(ty * s.CreekFreq1 + _phase1) - Mathf.Sin(_phase1))
-                                     + s.CreekMeander2 * (Mathf.Sin(ty * s.CreekFreq2 + _phase2) - Mathf.Sin(_phase2)));
+                                     + s.CreekMeander2 * (Mathf.Sin(ty * s.CreekFreq2 + _phase2) - Mathf.Sin(_phase2)))
+               + (_village is { } village ? VillageCreekBend(ty, village.DockRow, village.Fence.End.Y, village.East, village.Fence.Size.X) : 0f);
     }
 
     /// <summary>True on the rows where the creek has a ford (shallow, walkable).</summary>
@@ -144,17 +145,17 @@ public sealed partial class PlainsGenerator
         if (_creekReaches.TryGetValue(row, out var section)) return section;
         // Keep the authored starting margin intact and widen progressively downstream.
         float growth = Mathf.SmoothStep(0f, 1f, (Mathf.Abs(row) - 12f) / 32f);
-        float cycle = row * Mathf.Tau / Mathf.Max(8, Settings.CreekReachLength);
+        float cycle = row * Mathf.Tau / Mathf.Max(8f, Settings.CreekReachLength);
         float swell = Mathf.Sin(cycle + _phase1);
-        float variation = Mathf.Max(0, Settings.CreekWidthVariation);
-        float multiplier = Mathf.Max(1, Settings.CreekWidthMultiplier);
-        float width = Settings.CreekHalfWidth * (1 + growth * (multiplier - 1))
-                      + growth * variation * (0.78f * swell + 0.22f * Mathf.Sin(cycle * 2 + _phase2));
-        float bend = CreekX(row - 2) + CreekX(row + 2) - 2 * CreekX(row);
+        float variation = Mathf.Max(0f, Settings.CreekWidthVariation);
+        float multiplier = Mathf.Max(1f, Settings.CreekWidthMultiplier);
+        float width = Settings.CreekHalfWidth * (1f + growth * (multiplier - 1f))
+                      + growth * variation * (0.78f * swell + 0.22f * Mathf.Sin(cycle * 2f + _phase2));
+        float bend = CreekX(row - 2) + CreekX(row + 2) - 2f * CreekX(row);
         bool ford = IsFordRow(row);
         var reach = new CreekReach(
             Mathf.Max(0.5f, width),
-            ford ? 0 : growth * Mathf.SmoothStep(0.15f, 0.88f, swell),
+            ford ? 0f : growth * Mathf.SmoothStep(0.15f, 0.88f, swell),
             growth * Mathf.SmoothStep(0.2f, 0.88f, -swell) * (ford ? 0.2f : 1f),
             !ford && growth > 0.45f && bend > 0.075f && swell > -0.2f,
             !ford && growth > 0.45f && bend < -0.075f && swell > -0.2f);
@@ -173,7 +174,7 @@ public sealed partial class PlainsGenerator
         float offset = CreekOffsetAt(column, row);
         var reach = CreekReachAt(row);
         float shore = Mathf.Abs(offset) - reach.HalfWidth;
-        return shore >= 0 && shore < 1.4f && (offset < 0 ? reach.SteepWest : reach.SteepEast);
+        return shore >= 0f && shore < 1.4f && (offset < 0f ? reach.SteepWest : reach.SteepEast);
     }
 
     public bool HasCreekRock(int column, int row)
@@ -183,7 +184,7 @@ public sealed partial class PlainsGenerator
     }
 
     public Vector2 CreekFlowDirection(int row) =>
-        new Vector2((CreekX(row + 1) - CreekX(row - 1)) * 0.5f, 1).Normalized();
+        new Vector2((CreekX(row + 1) - CreekX(row - 1)) * 0.5f, 1f).Normalized();
 
     private float StartDistance(int tx, int ty) => new Vector2(tx + 0.5f, ty + 0.5f).Length();
 
@@ -198,10 +199,12 @@ public sealed partial class PlainsGenerator
         var reach = CreekReachAt(ty);
         if (dx < reach.HalfWidth)
         {
-            bool steep = creekOffset < 0 ? reach.SteepWest : reach.SteepEast;
-            float shelf = s.CreekShallowShelf * (steep ? 0.25f : 1f)
-                          * (1f - reach.Pool * (steep ? 0.65f : 0.25f));
-            return IsFordRow(ty) || reach.HalfWidth - dx <= shelf || HasCreekRock(tx, ty) ? TileKind.Ford : TileKind.Water;
+            bool steep = creekOffset < 0f ? reach.SteepWest : reach.SteepEast;
+            float depthFactor = Mathf.Clamp(1f - reach.Pool * (steep ? 0.85f : 0.55f) + reach.Rapid * 0.25f, 0.1f, 1.25f);
+            float shelf = s.CreekShallowShelf * (steep ? 0.2f : 1f) * depthFactor;
+            int fordJitter = (int)(Hash(Seed, tx, 0, 1877) % 3) - 1;
+            bool inFord = IsFordRow(ty) || (fordJitter != 0 && IsFordRow(ty + fordJitter) && dx > reach.HalfWidth * 0.35f);
+            return inFord || reach.HalfWidth - dx <= shelf || HasCreekRock(tx, ty) ? TileKind.Ford : TileKind.Water;
         }
         if (dx < reach.HalfWidth + s.BankWidth) return TileKind.Bank;
         if (StartDistance(tx, ty) < s.ClearingRadius + 2f) return TileKind.Grass;

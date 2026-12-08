@@ -94,6 +94,7 @@ public sealed partial class PlainsGenerator
             }
         }
         _village = plan;
+        _creekReaches.Clear();
         if (plan != null) StampVillage(plan);
         return plan;
     }
@@ -103,6 +104,7 @@ public sealed partial class PlainsGenerator
     {
         var plan = PlanAt(s, corner.X, corner.Y, east);
         _village = plan;
+        _creekReaches.Clear();
         StampVillage(plan);
         VillageHow = "salvo";
         return plan;
@@ -150,7 +152,7 @@ public sealed partial class PlainsGenerator
     // the plan of a fence corner: the pole, the dock, the entrances and the footprint follow from the creek
     private VillagePlan PlanAt(VillageSettings s, int x0, int top, bool east, int? savedHeight = null)
     {
-        var L = s.Layout;
+        var L = s.LayoutForHeight(savedHeight);
         int ts = Settings.TileSize;
         int w = Math.Max(4, L.Fence.Length > 0 ? L.Fence[0] : 16), h = Math.Max(4, L.Fence.Length > 1 ? L.Fence[1] : 17);
         if (savedHeight is int height) h = Mathf.Clamp(height, 17, h);
@@ -160,8 +162,9 @@ public sealed partial class PlainsGenerator
         for (int ty = lantern - 1; ty <= top + h; ty++)
         {
             float c = CreekX(ty), reach = CreekReachAt(ty).HalfWidth + Settings.BankWidth;
-            minC = Mathf.Min(minC, c - reach);
-            maxC = Mathf.Max(maxC, c + reach);
+            float bend = VillageCreekBend(ty, top + L.DockRow, top + h, east, w);
+            minC = Mathf.Min(minC, c - reach + Mathf.Min(bend, 0));
+            maxC = Mathf.Max(maxC, c + reach + Mathf.Max(bend, 0));
         }
         int dockRow = top + Math.Clamp(L.DockRow, 1, h - 2);
         float cd = CreekX(dockRow);
@@ -228,6 +231,15 @@ public sealed partial class PlainsGenerator
     }
 
     private static float DistanceToRect(Rect2I r, Vector2I p) => DistanceToRect(r, new Vector2(p.X, p.Y));
+
+    // A smooth bend away from the houses. Its ends leave the dock and downstream channel aligned.
+    private static float VillageCreekBend(int row, int dockRow, int southRow, bool east, int width)
+    {
+        if (width < 22 || row <= dockRow + 2 || row >= southRow) return 0f;
+        float t = (float)(row - dockRow - 2) / (southRow - dockRow - 2);
+        float arc = Mathf.Sin(Mathf.Pi * t);
+        return (east ? -3.5f : 3.5f) * arc * arc;
+    }
 
     // Clear the village footprint of random objects. The channel remains water under the raised deck.
     private void StampVillage(VillagePlan plan)

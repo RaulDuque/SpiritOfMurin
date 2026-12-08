@@ -39,7 +39,7 @@ public static class PedrasDaPracaArt
                     R(c, x, y, 3f, 3f, (n & 1) == 0 ? argamassaBase : argamassaEscura);
             }
 
-        // 2. Calçamento denso de lajes irregulares (mosaico estilo referência) + pedras soltas na borda
+        // 2. Calçamento denso de lajes irregulares + pedras soltas na borda
         const float cellW = 7f;
         const float cellH = 6f;
 
@@ -62,16 +62,14 @@ public static class PedrasDaPracaArt
                 float lobe = Mathf.Sin(angle * 3f) * 0.08f + Mathf.Cos(angle * 5f) * 0.05f;
                 float distSq = dx * dx + dy * dy + lobe;
 
-                // Miolo denso (distSq <= 0.78), borda gradual com pedras espaçadas (0.78..1.08)
                 if (distSq > 1.08f) continue;
                 if (distSq > 0.88f && (mark % 3) != 0) continue;
                 if (distSq > 0.76f && (mark % 4) == 0) continue;
-                // Pequenas falhas naturais no centro para aparecer a argamassa
                 if (distSq <= 0.76f && (mark % 19) == 0) continue;
 
                 bool bordaExterna = distSq > 0.82f;
-                float w = bordaExterna ? 4f + (mark % 3) : 5f + (mark % 4);       // 4..8 px
-                float h = bordaExterna ? 3f + ((mark >> 2) % 2) : 4f + ((mark >> 2) % 3); // 3..6 px
+                float w = bordaExterna ? 4f + (mark % 3) : 5f + (mark % 4);
+                float h = bordaExterna ? 3f + ((mark >> 2) % 2) : 4f + ((mark >> 2) % 3);
 
                 Color body = (mark % 6) switch
                 {
@@ -81,17 +79,40 @@ public static class PedrasDaPracaArt
                     _ => pedraMedia
                 };
 
-                // Contorno octogonal chanfrado + sombra inferior + chanfro iluminado superior
                 R(c, x, y + 1f, w, h - 1f, pedraSombra);
                 R(c, x + 1f, y, w - 2f, h, pedraSombra);
                 R(c, x + 1f, y + 1f, w - 2f, h - 2f, body);
-
-                // Luz na face superior da laje
                 R(c, x + 1f, y + 1f, Mathf.Max(2f, w - 3f), 1f, pedraClara);
-                // Sombra interna na base da laje
                 if (h >= 5f)
                     R(c, x + 1f, y + h - 2f, w - 2f, 1f, pedraEscura);
             }
+        }
+
+        // 3. Bancos rústicos de madeira ao redor do poço central
+        BancoPraca(c, center.X - 44f, center.Y - 12f, horizontal: false);
+        BancoPraca(c, center.X + 36f, center.Y - 12f, horizontal: false);
+        BancoPraca(c, center.X - 34f, center.Y + 24f, horizontal: true);
+        BancoPraca(c, center.X + 14f, center.Y + 24f, horizontal: true);
+    }
+
+    private static void BancoPraca(CanvasItem c, float x, float y, bool horizontal)
+    {
+        if (horizontal)
+        {
+            R(c, x + 1f, y + 5f, 20f, 3f, SombraForte);
+            R(c, x, y, 20f, 6f, Contorno);
+            R(c, x + 1f, y + 1f, 18f, 3f, Tabua);
+            R(c, x + 1f, y + 1f, 18f, 1f, Tabua.Lightened(0.18f));
+            R(c, x + 3f, y + 4f, 2f, 3f, MadeiraEscura);
+            R(c, x + 15f, y + 4f, 2f, 3f, MadeiraEscura);
+        }
+        else
+        {
+            R(c, x + 1f, y + 18f, 7f, 3f, SombraForte);
+            R(c, x, y, 7f, 20f, Contorno);
+            R(c, x + 1f, y + 1f, 5f, 18f, Tabua);
+            R(c, x + 1f, y + 1f, 1f, 18f, Tabua.Lightened(0.18f));
+            R(c, x + 2f, y + 19f, 3f, 2f, MadeiraEscura);
         }
     }
 }

@@ -51,10 +51,55 @@ A estrada principal é de blocos. O píer é de madeira. A curva ocupa uma peça
 
 ## Prévia
 
-Na janela de teste do Cais, use **Esc → Recompilar prévia** para pedir uma recompilação e voltar à praça. O monitor também observa os arquivos de arte e os dados da Planície. Em caso de erro de compilação, a última versão válida fica aberta.
+A janela de teste abre em visão geral. **F8** alterna entre o enquadramento da vila inteira e a câmera do personagem. O enquadramento inclui o píer e se ajusta ao tamanho da janela. Use **Esc → Recompilar prévia** para pedir uma recompilação e voltar ao Cais. O monitor também observa os arquivos de arte e os dados da Planície. Em caso de erro de compilação, a última versão válida fica aberta.
 
 [Aparência aprovada](../docs/elementos/APARENCIA-APROVADA.md)
 
 ## Texto para copiar junto com os arquivos
 
 > Analise os arquivos do Cais da Lanterna do Spirit of Murin, um RPG Godot 2D em C# com câmera top-down 3/4. Compare a captura atual com a referência que enviei. Para cada discrepância de arte, indique o método já existente que pode ser ajustado, os detalhes que trariam maior ganho à escala do jogador e quais medidas precisam ser coordenadas com planta, colisão ou luz. O exterior continua na Planície e só o interior das construções é uma área separada. Use a grama aprovada como referência de variação localizada de tom, contraste na escala do jogador e bordas orgânicas. Priorize telhados, piso, margem do rio, poço, escala dos objetos e legibilidade de passagem. Sugira arte procedural original usando o padrão de desenho atual.
+
+
+## Planta anterior de 22 × 23 ladrilhos
+
+Essa versão da planta tem sete casas. A sexta posição de cada entrada em `layout.houses` indica a fachada (0 sul, 1 norte, 2 oeste). As portas e o ponto de retorno acompanham essa orientação. O mapa anterior de 16 ladrilhos de largura usa `legacy_layout` ao carregar. Os cercados ficam no sudeste, com piso de terra e bebedouro. A peixaria da Mei usa toldo azul e bandejas de peixe em `BarracaArt.cs`. A passagem sul entre as residências se conecta à avenida de blocos.
+
+
+## Composição, relevo e circulação
+
+| O que ajustar | Onde editar |
+| --- | --- |
+| Descida oeste da praça e folga entre a rua e as casas centrais | `src/Plains/PlainsGame.Village.Paths.cs` (eixos norte, oeste e leste) · `assets/data/plains/plains_vilarejo.json` (coordenadas reais das fachadas) |
+| Curva local do rio | `src/Plains/PlainsGenerator.Village.cs` (`VillageCreekBend`, `PlanAt`) · `src/Plains/PlainsGenerator.cs` (`CreekX` e `CreekReachAt`). A curva desloca o canal para longe da vila depois do píer, com transição gradual. |
+| Água, relevo da margem e física | `src/Plains/ChunkGround.Riacho.cs` · `src/Plains/ChunkGround.Bordas.cs` · `src/Plains/WaterFx.cs` · `src/Plains/PlainsGame.Water.cs`. Desenho, profundidade e corrente leem o mesmo traçado do gerador. |
+| Terraço, escadaria, santuário, mural e suprimentos | `src/Plains/PlainsGame.Village.PublicSpace.cs` (posições e colisão) · `src/Elements/Vilarejo/EspacoPublicoArt.cs` (arte) |
+| Pedestres em percursos curtos | `src/Plains/VillagePublicProp.cs` (movimento) · `src/Plains/PlainsGame.Village.PublicSpace.cs` (trajetos) · `src/Elements/Vilarejo/EspacoPublicoArt.cs` (roupa e desenho) |
+
+O terraço representa altura no desenho e restringe a entrada pela escadaria com colisões nas laterais. A elevação física em vários níveis, a navegação de NPCs com desvio de obstáculos e os interiores próprios para novas construções ainda são trabalhos separados. Ao comparar capturas com a referência, confira se os pés dos NPCs, as entradas e o tablado coincidem com o piso desenhado.
+
+
+## Vista geral e detalhes por área
+
+| O que ajustar | Onde editar |
+| --- | --- |
+| Enquadramento do portão à cerca sul e do lado de terra ao píer | `tools/godot/previa-cais.gd` |
+| Beirais curvos, fileiras de telhas, portas de madeira e variação de fachadas | `src/Elements/Vilarejo/TelhadoMurimArt.cs` · `src/Elements/Vilarejo/CasaArt.cs` · cores das telhas em `layout.houses` de `assets/data/plains/plains_vilarejo.json` |
+| Fachada da ferraria, fornalha de arco e pátio de trabalho | `src/Elements/Vilarejo/OficinaArt.cs` · `src/Elements/Vilarejo/ForjaArt.cs` · `src/Elements/Vilarejo/EspacoPublicoArt.cs` |
+| Lenha, estante, varais, jardineiras, horta, redes e tinas | `src/Elements/Vilarejo/DetalhesCaisArt.cs` · colocação e colisões em `src/Plains/PlainsGame.Village.PublicSpace.cs` |
+| Areia úmida, juncos, espuma nas curvas e sombra do tablado na água | `src/Plains/ChunkGround.Riacho.cs` · `src/Plains/WaterFx.cs` |
+
+A captura da semente 20261126 confirmou o enquadramento geral e a troca das câmeras por F8. A referência ainda tem mais variação de edifícios, moradores com atividades próprias e mais densidade de objetos em torno da praça e na margem. Use como comparação ao propor as próximas mudanças.
+
+
+## Planta de 28 × 27 ladrilhos
+
+| Ajuste | Arquivos |
+| --- | --- |
+| Tamanho da vila, sete residências, orientação das portas, acessos sul e ruas da praça | `assets/data/plains/plains_vilarejo.json` (`layout`, `layout.square`) · `src/Plains/PlainsGame.Village.SquarePaths.cs` |
+| Calçamento de juntas contínuas e anel de lajes ao redor do poço | `src/Elements/Vilarejo/CalcamentoCaisArt.cs` · `src/Plains/Village.cs` |
+| Portão de ardósia e paliçadas de madeira | `src/Elements/Vilarejo/PortaoArt.cs` · `src/Elements/Vilarejo/CercaArt.cs` |
+| Limites dos quintais, bancos, casa de chá, horta irrigada e rotas de pedestres | `src/Plains/PlainsGame.Village.LargerCais.cs` · `src/Elements/Vilarejo/DetalhesCaisArt.cs` |
+| Passada direcional, pausas e visuais dos pedestres | `src/Plains/VillagePublicProp.cs` · `src/Elements/Vilarejo/PedestreCaisArt.cs` |
+| Compatibilidade das plantas antigas | `src/Plains/VillageSettings.cs` (`LayoutForHeight`) · `src/Plains/PlainsGenerator.Village.cs` · `legacy_layout` e `previous_layout` no JSON |
+
+A nova vila ocupa 756 ladrilhos dentro da cerca, ante 506 da planta de 22 × 23. A rua do portão dobra para o píer. Três ruas completam o quarteirão da praça, e o caminho mais interno permite dar a volta no poço. A casa de chá é parte do cenário. Os moradores de serviço continuam com seus horários e os novos pedestres seguem rotas locais.

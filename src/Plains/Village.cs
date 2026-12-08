@@ -46,8 +46,11 @@ public partial class VillagePiece : Node2D
     public Vector2 Size { get; set; }
     /// <summary>A house: tiled roof.</summary>
     public bool Tiled { get; set; }
+    /// <summary>A house: orientation (0 = front/south, 1 = back/north, 2 = side/west).</summary>
+    public int Facing { get; set; }
     /// <summary>A house: its window lights in the evening.</summary>
     public bool LitWindow { get; set; }
+    public bool FishStall { get; set; }
     /// <summary>The shared look.</summary>
     public VillageLook Look { get; set; } = new();
     /// <summary>A light this piece carries (a lantern, the forge, a window), set by the game.</summary>
@@ -71,9 +74,9 @@ public partial class VillagePiece : Node2D
             case PieceKind.FenceH: CercaArt.CercaH(this, x, y, Size.X); break;
             case PieceKind.Gate: PortaoArt.Portao(this, x, y, Size.X); break;
             case PieceKind.Pole: PosteLanternaArt.PosteLanterna(this, x, y, Look.Lanterns); break;
-            case PieceKind.House: CasaArt.Casa(this, x, y, Size.X, Size.Y, Tiled, LitWindow && Look.Evening); break;
+            case PieceKind.House: CasaArt.Casa(this, x, y, Size.X, Size.Y, Tiled, LitWindow && Look.Evening, Facing); break;
             case PieceKind.Well: PocoArt.Poco(this, x, y); break;
-            case PieceKind.Stall: BarracaArt.Barraca(this, x, y, Look.ShopOpen); break;
+            case PieceKind.Stall: BarracaArt.Barraca(this, x, y, Look.ShopOpen, FishStall); break;
             case PieceKind.Workshop: OficinaArt.Oficina(this, x, y); break;
             case PieceKind.Forge: ForjaArt.Forja(this, x, y, Look.Forge); break;
             case PieceKind.Anvil: BigornaArt.Bigorna(this, x, y, Look.Evening && Look.Forge >= 2); break;
@@ -89,10 +92,14 @@ public partial class VillageGround : Node2D
 {
     /// <summary>The paths (local px).</summary>
     public List<Rect2> Paths { get; } = new();
+    public List<Rect2> Avenues { get; } = new();
+    public Vector2? WellCourt { get; set; }
     public Rect2 RoadCorner { get; set; }
 
-
     public Rect2 Plaza { get; set; }
+    public List<Rect2> PenYards { get; } = new();
+    public Rect2 Terrace { get; set; }
+    public Rect2 WorkshopYard { get; set; }
     /// <summary>The dock (local px): from the fence to past the water's edge.</summary>
     public Rect2 Dock { get; set; }
     /// <summary>The boat's top-left (local px).</summary>
@@ -103,10 +110,12 @@ public partial class VillageGround : Node2D
     /// <inheritdoc />
     public override void _Draw()
     {
-
-        foreach (var p in Paths) CaminhoArt.Caminho(this, p);
-        if (RoadCorner.HasArea()) CaminhoArt.CurvaBlocosNorteLeste(this, RoadCorner);
+        if (WorkshopYard.HasArea()) EspacoPublicoArt.WorkshopYard(this, WorkshopYard);
+        foreach (var yard in PenYards) CurralChaoArt.Draw(this, yard);
         if (Plaza.HasArea()) PedrasDaPracaArt.PedrasDaPraca(this, Plaza);
+        CaminhoArt.RedeCaminhos(this, Paths, RoadCorner.HasArea() ? RoadCorner : null);
+        if (Terrace.HasArea()) EspacoPublicoArt.Terrace(this, Terrace);
+        CalcamentoCaisArt.Draw(this, Avenues, WellCourt);
         foreach (var f in SideFences) CercaArt.CercaV(this, f.X, f.Y, f.Z - f.Y);
         if (Dock.Size.X > 0) CaisArt.Cais(this, Dock.Position.X, Dock.Position.Y, Dock.Size.X, Dock.Size.Y);
         if (Dock.HasArea()) BarcoArt.Barco(this, Boat.X, Boat.Y);

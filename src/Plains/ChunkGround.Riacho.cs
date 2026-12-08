@@ -13,6 +13,7 @@ public partial class ChunkGround
         bool crossing = inCreek && Gen.IsFordRow(ty);
         bool rocky = inCreek && Gen.HasCreekRock(tx, ty);
         var reach = inCreek ? Gen.CreekReachAt(ty) : default;
+        bool cais = inCreek && HasCaisShoreDetail(tx, ty);
         var banks = ShoreNeighbors(tx, ty, ts, water: false);
         R(X, Y, ts, ts, ford ? Shallow : Deep);
 
@@ -48,6 +49,8 @@ public partial class ChunkGround
                     if (edgeDeepen > 0f)
                         fCol = fCol.Lerp(Deep, edgeDeepen * 0.48f);
 
+                    if (cais)
+                        fCol = CaisWaterTone(fCol, wx, wy, shoreDist, reach, shallow: true);
                     R(X + sx, Y + sy, step, step, fCol);
                     continue;
                 }
@@ -87,6 +90,8 @@ public partial class ChunkGround
                 if (fordBlend > 0f)
                     wCol = wCol.Lerp(Shallow, fordBlend * 0.85f);
 
+                if (cais)
+                    wCol = CaisWaterTone(wCol, wx, wy, shoreDist, reach, shallow: false);
                 R(X + sx, Y + sy, step, step, wCol);
             }
 
@@ -105,7 +110,11 @@ public partial class ChunkGround
             }
         }
 
-        if ((!IsWater(tx - 1, ty) || !IsWater(tx + 1, ty)) && (h % 4) == 0)
+        if (cais && !crossing)
+        {
+            DrawCaisWaterMarks(X, Y, worldX, worldY, ts, banks, h);
+        }
+        else if ((!IsWater(tx - 1, ty) || !IsWater(tx + 1, ty)) && (h % 4) == 0)
         {
             float rx = !IsWater(tx - 1, ty) ? X + 6 : X + ts - 9;
             float ry = Y + 8 + ((h >> 8) % 16);
@@ -121,6 +130,7 @@ public partial class ChunkGround
         int worldX = tx * ts, worldY = ty * ts;
 
         var water = ShoreNeighbors(tx, ty, ts, water: true);
+        bool cais = HasCaisShoreDetail(tx, ty) && Gen.NearCreek(tx, ty, 0.5f);
         const int step = 4;
         for (int sy = 0; sy < ts; sy += step)
             for (int sx = 0; sx < ts; sx += step)
@@ -134,15 +144,95 @@ public partial class ChunkGround
                 float n = FractalNoise(worldX + px, worldY + py, 64, 930);
                 float dryFactor = Mathf.Clamp(distFactor * 0.78f + n * 0.34f - 0.06f, 0f, 1f);
 
-                R(X + sx, Y + sy, step, step, SampleBankGradient(dryFactor, (worldX + sx) / step, (worldY + sy) / step));
+                Color sand = SampleBankGradient(dryFactor, (worldX + sx) / step, (worldY + sy) / step);
+                if (cais)
+                {
+                    float sediment = WorldNoise(worldX + px, (worldY + py) * 2.4f, 36, 1253);
+                    float wetLine = 1f - Mathf.SmoothStep(2f, 12f, minDist + (n - 0.5f) * 7f);
+                    sand = sand.Lerp(SandWet, 0.35f * wetLine).Lerp(SandLight, 0.3f * sediment);
+                }
+                R(X + sx, Y + sy, step, step, sand);
             }
 
-        if ((h % 2) == 0)
+        if (cais)
+            DrawCaisBankMarks(X, Y, ts, water, h);
+        else if ((h % 2) == 0)
         {
             uint g = PlainsGenerator.Hash(Gen.Seed, tx, ty, 902);
             float px = X + 4 + (g % 22), py = Y + 4 + ((g >> 8) % 22);
             R(px, py, 3, 2, PebbleDark);
             R(px, py, 2, 1, Pebble);
+        }
+    }
+
+
+    private bool HasCaisShoreDetail(int tx, int ty) =>
+        Gen.Village is { } village && village.Fence.Size.X >= 22
+        && village.Footprint.Grow(2).HasPoint(new Vector2I(tx, ty));
+
+    private static readonly Color CaisBlueGreen = new("#67a294");
+
+    private Color CaisWaterTone(Color water, float x, float y, float shoreDist,
+        PlainsGenerator.CreekReach reach, bool shallow)
+    {
+        // A wide blue-green band at the shore, with thinner sandbars inside the shallows.
+        float coast = 1f - Mathf.SmoothStep(3f, 38f, shoreDist);
+        float dune = FractalNoise(x * 0.7f, y * 1.65f, 68, 1245);
+        float shoal = coast * Mathf.SmoothStep(0.35f, 0.68f, dune);
+        water = water.Lerp(CaisBlueGreen, shoal * (shallow ? 0.62f : 0.49f));
+        float cloud = WorldNoise(x * 0.74f, y * 1.3f, 96, 1246);
+        float openWater = 1f - coast;
+        return water.Lerp(Water2, openWater * (0.15f + cloud * 0.26f) * (1f - reach.Pool * 0.54f));
+    }
+
+    private void DrawCaisWaterMarks(float x, float y, int worldX, int worldY, int size,
+        System.Collections.Generic.List<Rect2> banks, uint seed)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            uint mark = PlainsGenerator.Hash((int)seed, worldX + i, worldY, 1249);
+            float px = 3 + mark % (uint)(size - 15);
+            float py = 3 + (mark >> 12) % (uint)(size - 6);
+            float shore = DistanceToShorePx(banks, px + 4f, py, size);
+            float length = 4 + (mark >> 6) % 8;
+            if (shore > 3f && shore < 21f)
+            {
+                // Broken bright arcs leave air between the shoreline and the deeper water.
+                Color foam = Shallow.Lerp(WaterHi, 0.32f + (mark % 4) * 0.12f);
+                R(x + px, y + py, length - 2, 1, foam);
+                R(x + px + length - 2, y + py - 1, 2, 1, foam);
+            }
+            else if (shore >= 21f && i < 2)
+            {
+                Color glint = Water2.Lerp(WaterHi, 0.15f);
+                R(x + px, y + py, length, 1, new Color(glint, 0.45f));
+            }
+        }
+    }
+
+    private void DrawCaisBankMarks(float x, float y, int size, System.Collections.Generic.List<Rect2> water, uint seed)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            uint grain = PlainsGenerator.Hash((int)seed, i, 0, 1251);
+            float px = 3 + grain % (uint)(size - 9);
+            float py = 3 + (grain >> 12) % (uint)(size - 8);
+            float distance = DistanceToShorePx(water, px, py, size);
+            if (distance < 6f || distance > 48f) continue;
+            int width = 2 + (int)((grain >> 8) % 4);
+            R(x + px, y + py + 1, width, 2, SandWet);
+            R(x + px, y + py, width - 1, 1, Pebble);
+        }
+
+        float reedsX = 5 + seed % (uint)(size - 12), reedsY = 10 + (seed >> 9) % (uint)(size - 15);
+        float reedDistance = DistanceToShorePx(water, reedsX, reedsY, size);
+        if (seed % 3 != 0 || reedDistance < 5f || reedDistance > 23f) return;
+        R(x + reedsX - 2, y + reedsY, 10, 2, SandWet);
+        for (int stem = 0; stem < 4; stem++)
+        {
+            float dx = stem * 2f, height = 5 + ((seed >> (stem * 3)) & 3);
+            R(x + reedsX + dx, y + reedsY - height, 1, height, stem % 2 == 0 ? TuftCool : TuftLight);
+            R(x + reedsX + dx + (stem < 2 ? -1 : 1), y + reedsY - height - 1, 1, 2, TuftDark);
         }
     }
 

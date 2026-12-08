@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using static SpiritOfMurin.Elements.VilarejoArt;
 using SpiritOfMurin.Plains;
@@ -7,11 +8,37 @@ namespace SpiritOfMurin.Elements;
 public static class CaminhoArt
 {
     /// <summary>
-    /// Desenha os caminhos internos da vila:
-    /// - Trechos principais (>= 20 px) usam estrada de blocos de pedra assentados em terra batida;
-    /// - Ramificações estreitas (< 20 px) usam trilha de terra batida com pedras soltas;
-    /// - Trechos marcados com passarelaMadeira = true usam tablado de madeira.
+    /// Desenha uma rede inteira de caminhos sem costuras nas junções:
+    /// 1) Primeiro as bordas externas (grama pisoteada e terra) de todos os trechos;
+    /// 2) Depois o miolo (terra batida ou blocos de pedra) por cima, fundindo cruzamentos e curvas.
     /// </summary>
+    public static void RedeCaminhos(CanvasItem c, IReadOnlyList<Rect2> trilhas, Rect2? curvaPrincipal = null)
+    {
+        // Passo 1: bordas externas de todos os trechos (evita linha verde cortando cruzamentos)
+        foreach (var r in trilhas)
+            DesenharBaseCaminho(c, r, apenasBorda: true);
+        if (curvaPrincipal is { Size.X: > 0, Size.Y: > 0 } curvaBorda)
+            CurvaBlocosNorteLeste(c, curvaBorda, apenasBorda: true);
+
+        // Passo 2: miolo de terra batida das trilhas secundárias (< 22 px)
+        foreach (var r in trilhas)
+        {
+            float esp = Mathf.Min(r.Size.X, r.Size.Y);
+            if (esp < 22f)
+                DesenharBaseCaminho(c, r, apenasBorda: false);
+        }
+
+        // Passo 3: calçamento de blocos de pedra dos eixos principais (>= 22 px) e do cotovelo
+        foreach (var r in trilhas)
+        {
+            float esp = Mathf.Min(r.Size.X, r.Size.Y);
+            if (esp >= 22f)
+                EstradaBlocos(c, r, r.Size.X >= r.Size.Y);
+        }
+        if (curvaPrincipal is { Size.X: > 0, Size.Y: > 0 } curvaMiolo)
+            CurvaBlocosNorteLeste(c, curvaMiolo, apenasBorda: false);
+    }
+
     public static void Caminho(CanvasItem c, Rect2 r, bool passarelaMadeira = false)
     {
         bool horizontal = r.Size.X >= r.Size.Y;
@@ -23,69 +50,82 @@ public static class CaminhoArt
             return;
         }
 
-        if (espessura >= 20f)
+        if (espessura >= 22f)
         {
+            DesenharBaseCaminho(c, r, apenasBorda: true);
             EstradaBlocos(c, r, horizontal);
             return;
         }
 
-        TrilhaTerraEPedras(c, r, horizontal);
+        DesenharBaseCaminho(c, r, apenasBorda: true);
+        DesenharBaseCaminho(c, r, apenasBorda: false);
     }
 
     /// <summary>
-    /// Desenha a curva em "L" (Norte -> Leste) da estrada de blocos como uma peça única,
-    /// com canto externo chanfrado e canto interno suavizado, sem sobrepor fileiras.
+    /// Desenha o cotovelo Norte -> Leste da estrada de blocos com canto externo chanfrado
+    /// e canto interno arredondado, alinhado à grade global para não criar degrau com os trechos retos.
     /// </summary>
-    public static void CurvaBlocosNorteLeste(CanvasItem c, Rect2 r)
+    public static void CurvaBlocosNorteLeste(CanvasItem c, Rect2 r, bool apenasBorda = false)
     {
         Color bordaGrama = new("#495932");
         Color terraRejunte = new("#5c4e38");
         Color terraBorda = new("#756347");
-        Color pedraContorno = new("#3f434a");
-        Color pedraEscura = new("#5e646e");
-        Color pedraMedia = new("#7d848f");
-        Color pedraClara = new("#a3abb8");
-        Color pedraQuente = new("#948c7d");
-        Color musgo = new("#586e3b");
+        Color pedraContorno = new("#3c4047");
+        Color pedraEscura = new("#5a606b");
+        Color pedraMedia = new("#7a828f");
+        Color pedraClara = new("#a4acb8");
+        Color pedraQuente = new("#948a78");
+        Color musgo = new("#556b38");
 
         float x0 = r.Position.X;
         float y0 = r.Position.Y;
         float w = r.Size.X;
         float h = r.Size.Y;
 
-        // 1. Leito de terra chanfrado no canto inferior-esquerdo (externo da curva)
-        // Linha superior (continua a largura vertical) e vai alargando suave até a largura total
         for (float py = 0; py < h; py += 2f)
         {
-            float t = py / h;
-            // Chanfro suave nos primeiros 6 px do canto externo (inferior-esquerdo)
-            float cutLeft = py > h - 6f ? (py - (h - 6f)) * 0.8f : 0f;
+            // Chanfro suave no canto externo (inferior-esquerdo da curva)
+            float cutLeft = py > h - 8f ? (py - (h - 8f)) * 0.9f : 0f;
             float left = x0 + cutLeft;
             float rowW = w - cutLeft;
 
-            R(c, left - 1f, y0 + py, rowW + 2f, 2f, bordaGrama);
-            R(c, left, y0 + py, rowW, 2f, terraBorda);
-            if (py >= 1f && py <= h - 2f)
-                R(c, left + 1f, y0 + py, Mathf.Max(2f, rowW - 2f), 2f, terraRejunte);
+            if (apenasBorda)
+            {
+                R(c, left - 2f, y0 + py - 1f, rowW + 4f, 4f, bordaGrama);
+                R(c, left - 1f, y0 + py, rowW + 2f, 2f, terraBorda);
+            }
+            else
+            {
+                R(c, left, y0 + py, rowW, 2f, terraBorda);
+                if (py >= 1f && py <= h - 2f)
+                    R(c, left + 1f, y0 + py, Mathf.Max(2f, rowW - 2f), 2f, terraRejunte);
+            }
         }
 
-        // 2. Fileiras contínuas de blocos acompanhando toda a largura do cotovelo sem emenda
-        const float blockH = 5f;
-        const float baseBlockW = 8f;
-        int row = 0;
-        for (float y = y0 + 1f; y <= y0 + h - blockH; y += blockH, row++)
+        if (apenasBorda) return;
+
+        // Grade alinhada por coordenadas globais (y / blockH) para encaixar sem degrau nos trechos adjacentes
+        const float blockH = 7f;
+        const float baseBlockW = 11f;
+        int firstRow = Mathf.FloorToInt((y0 + 1f) / blockH);
+        int lastRow = Mathf.FloorToInt((y0 + h - blockH) / blockH);
+
+        for (int row = firstRow; row <= lastRow; row++)
         {
-            float cutLeft = (y + blockH > y0 + h - 5f) ? 4f : 0f;
-            float offset = (row % 2) * 4f;
+            float y = row * blockH;
+            if (y < y0 + 1f || y + blockH > y0 + h - 1f) continue;
+
+            float cutLeft = (y + blockH > y0 + h - 7f) ? 6f : 0f;
+            float offset = (Mathf.PosMod(row, 2)) * 5.5f;
             float startX = x0 + 2f + cutLeft + offset;
             float endX = x0 + w - 1f;
 
-            for (float x = startX; x < endX - 3f; )
+            for (float x = startX; x < endX - 4f;)
             {
-                uint hash = PlainsGenerator.Hash(51, (int)x, row + 100, 15);
-                float bw = baseBlockW + (hash % 4) - 1f;
+                uint hash = PlainsGenerator.Hash(51, (int)x, row, 15);
+                float bw = baseBlockW + (hash % 5) - 2f; // 9..13 px
                 if (x + bw > endX) bw = endX - x;
-                if (bw < 4f) break;
+                if (bw < 5f) break;
 
                 DesenharBloco(c, x, y, bw, blockH, hash, pedraContorno, pedraEscura, pedraMedia, pedraClara, pedraQuente, musgo);
                 x += bw + 1f;
@@ -93,53 +133,65 @@ public static class CaminhoArt
         }
     }
 
-    private static void EstradaBlocos(CanvasItem c, Rect2 r, bool horizontal)
+    private static void DesenharBaseCaminho(CanvasItem c, Rect2 r, bool apenasBorda)
     {
-        Color bordaGrama = new("#495932");
-        Color terraRejunte = new("#5c4e38");
-        Color terraBorda = new("#756347");
-        Color pedraContorno = new("#3f434a");
-        Color pedraEscura = new("#5e646e");
-        Color pedraMedia = new("#7d848f");
-        Color pedraClara = new("#a3abb8");
-        Color pedraQuente = new("#948c7d");
-        Color musgo = new("#586e3b");
+        bool horizontal = r.Size.X >= r.Size.Y;
+        float espessura = horizontal ? r.Size.Y : r.Size.X;
+        bool estrada = espessura >= 22f;
 
-        const int step = 4;
+        Color bordaGrama = new("#495932");
+        Color bordaSuave = estrada ? new("#756347") : new("#69583d");
+        Color mioloBase = estrada ? new("#5c4e38") : new("#86704f");
+        Color mioloLuz = new("#9c845e");
+        Color poeira = new("#b39b72");
+        Color pedraContorno = new("#4d4a42");
+        Color pedraCorpo = new("#858278");
+        Color pedraLuz = new("#aba79b");
+
+        const int step = 3;
+
         if (horizontal)
         {
             float cy = r.GetCenter().Y;
             for (float x = r.Position.X; x < r.End.X; x += step)
             {
                 float w = Mathf.Min(step, r.End.X - x);
-                float nTop = ((PlainsGenerator.Hash(51, (int)(x / 8), (int)cy, 1) & 1023) / 1023f - 0.5f) * 2.5f;
-                float nBot = ((PlainsGenerator.Hash(51, (int)(x / 8), (int)cy, 2) & 1023) / 1023f - 0.5f) * 2.5f;
+                float amp = estrada ? 1.8f : 3.2f;
+                float wave = estrada ? 0f : Mathf.Sin(x * 0.085f) * 1.5f;
+                float nTop = ((PlainsGenerator.Hash(31, (int)(x / 6), (int)cy, 71) & 1023) / 1023f - 0.5f) * amp + wave;
+                float nBot = ((PlainsGenerator.Hash(31, (int)(x / 6), (int)cy, 72) & 1023) / 1023f - 0.5f) * amp + wave;
+
                 float top = r.Position.Y + nTop;
-                float h = Mathf.Max(8f, (r.End.Y + nBot) - top);
+                float bot = r.End.Y + nBot;
+                float h = Mathf.Max(6f, bot - top);
 
-                R(c, x, top - 1f, w, h + 2f, bordaGrama);
-                R(c, x, top, w, h, terraBorda);
-                R(c, x, top + 1f, w, h - 2f, terraRejunte);
-            }
-
-            const float blockH = 5f;
-            const float baseBlockW = 8f;
-            int row = 0;
-            for (float y = r.Position.Y + 1f; y <= r.End.Y - blockH; y += blockH, row++)
-            {
-                float offset = (row % 2) * 4f;
-                for (float x = r.Position.X + offset; x < r.End.X - 2f; )
+                if (apenasBorda)
                 {
-                    uint h = PlainsGenerator.Hash(51, (int)x, row, 9);
-                    float bw = baseBlockW + (h % 4) - 1f;
-                    if (x + bw > r.End.X) bw = r.End.X - x;
-                    if (bw < 4f) break;
+                    R(c, x - 1f, top - 2f, w + 2f, h + 4f, bordaGrama);
+                    R(c, x, top - 1f, w, h + 2f, bordaSuave);
+                }
+                else
+                {
+                    R(c, x, top, w, h, mioloBase);
+                    if (!estrada && h > 8f)
+                        R(c, x, top + 2f, w, h - 4f, mioloLuz);
 
-                    bool borda = (y <= r.Position.Y + 2f) || (y >= r.End.Y - blockH - 2f);
-                    if (!(borda && (h % 8 == 0)))
-                        DesenharBloco(c, x, y, bw, blockH, h, pedraContorno, pedraEscura, pedraMedia, pedraClara, pedraQuente, musgo);
+                    if (!estrada)
+                    {
+                        uint mark = PlainsGenerator.Hash(31, (int)x, (int)cy, 7);
+                        if (mark % 3 == 0)
+                            R(c, x + 1f, top + 2f + (mark % Mathf.Max(2, (int)(h - 4))), 2f, 1f, poeira);
 
-                    x += bw + 1f;
+                        if (mark % 4 == 0 && w >= 2f)
+                        {
+                            float pw = 3f + (mark % 3);
+                            float ph = 2f + ((mark >> 2) % 2);
+                            float py = top + 2f + ((mark >> 4) % Mathf.Max(2, (int)(h - ph - 3f)));
+                            R(c, x, py, pw, ph, pedraContorno);
+                            R(c, x, py, pw - 1f, ph - 1f, pedraCorpo);
+                            R(c, x, py, Mathf.Max(1f, pw - 2f), 1f, pedraLuz);
+                        }
+                    }
                 }
             }
         }
@@ -149,35 +201,90 @@ public static class CaminhoArt
             for (float y = r.Position.Y; y < r.End.Y; y += step)
             {
                 float h = Mathf.Min(step, r.End.Y - y);
-                float nLeft = ((PlainsGenerator.Hash(51, (int)cx, (int)(y / 8), 3) & 1023) / 1023f - 0.5f) * 2.5f;
-                float nRight = ((PlainsGenerator.Hash(51, (int)cx, (int)(y / 8), 4) & 1023) / 1023f - 0.5f) * 2.5f;
+                float amp = estrada ? 1.8f : 3.2f;
+                float wave = estrada ? 0f : Mathf.Sin(y * 0.085f) * 1.5f;
+                float nLeft = ((PlainsGenerator.Hash(31, (int)cx, (int)(y / 6), 73) & 1023) / 1023f - 0.5f) * amp + wave;
+                float nRight = ((PlainsGenerator.Hash(31, (int)cx, (int)(y / 6), 74) & 1023) / 1023f - 0.5f) * amp + wave;
+
                 float left = r.Position.X + nLeft;
-                float w = Mathf.Max(8f, (r.End.X + nRight) - left);
+                float right = r.End.X + nRight;
+                float w = Mathf.Max(6f, right - left);
 
-                R(c, left - 1f, y, w + 2f, h, bordaGrama);
-                R(c, left, y, w, h, terraBorda);
-                R(c, left + 1f, y, w - 2f, h, terraRejunte);
-            }
-
-            const float blockH = 5f;
-            const float baseBlockW = 7f;
-            int row = 0;
-            for (float y = r.Position.Y + 1f; y <= r.End.Y - blockH; y += blockH, row++)
-            {
-                float offset = (row % 2) * 3.5f;
-                for (float x = r.Position.X + 2f + offset; x < r.End.X - 3f; )
+                if (apenasBorda)
                 {
-                    uint h = PlainsGenerator.Hash(51, (int)x, row, 10);
-                    float bw = baseBlockW + (h % 4) - 1f;
-                    if (x + bw > r.End.X - 1f) bw = (r.End.X - 1f) - x;
-                    if (bw < 4f) break;
-
-                    bool borda = (x <= r.Position.X + 5f) || (x + bw >= r.End.X - 4f);
-                    if (!(borda && (h % 8 == 0)))
-                        DesenharBloco(c, x, y, bw, blockH, h, pedraContorno, pedraEscura, pedraMedia, pedraClara, pedraQuente, musgo);
-
-                    x += bw + 1f;
+                    R(c, left - 2f, y - 1f, w + 4f, h + 2f, bordaGrama);
+                    R(c, left - 1f, y, w + 2f, h, bordaSuave);
                 }
+                else
+                {
+                    R(c, left, y, w, h, mioloBase);
+                    if (!estrada && w > 8f)
+                        R(c, left + 2f, y, w - 4f, h, mioloLuz);
+
+                    if (!estrada)
+                    {
+                        uint mark = PlainsGenerator.Hash(31, (int)cx, (int)y, 7);
+                        if (mark % 3 == 0)
+                            R(c, left + 2f + (mark % Mathf.Max(2, (int)(w - 4))), y + 1f, 1f, 2f, poeira);
+
+                        if (mark % 4 == 0 && h >= 2f)
+                        {
+                            float pw = 3f + (mark % 3);
+                            float ph = 2f + ((mark >> 2) % 2);
+                            float px = left + 2f + ((mark >> 4) % Mathf.Max(2, (int)(w - pw - 3f)));
+                            R(c, px, y, pw, ph, pedraContorno);
+                            R(c, px, y, pw - 1f, ph - 1f, pedraCorpo);
+                            R(c, px, y, Mathf.Max(1f, pw - 2f), 1f, pedraLuz);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static void EstradaBlocos(CanvasItem c, Rect2 r, bool horizontal)
+    {
+        Color terraRejunte = new("#5c4e38");
+        Color terraBorda = new("#756347");
+        Color pedraContorno = new("#3c4047");
+        Color pedraEscura = new("#5a606b");
+        Color pedraMedia = new("#7a828f");
+        Color pedraClara = new("#a4acb8");
+        Color pedraQuente = new("#948a78");
+        Color musgo = new("#556b38");
+
+        // Leito interno de terra rejuntando os blocos
+        R(c, r.Position.X, r.Position.Y, r.Size.X, r.Size.Y, terraBorda);
+        R(c, r.Position.X + 1f, r.Position.Y + 1f, Mathf.Max(2f, r.Size.X - 2f), Mathf.Max(2f, r.Size.Y - 2f), terraRejunte);
+
+        // Grade global de fileiras (blockH = 7 px) para encaixe contínuo entre trechos
+        const float blockH = 7f;
+        float baseBlockW = horizontal ? 11f : 10f;
+        int firstRow = Mathf.FloorToInt((r.Position.Y + 1f) / blockH);
+        int lastRow = Mathf.FloorToInt((r.End.Y - blockH) / blockH);
+
+        for (int row = firstRow; row <= lastRow; row++)
+        {
+            float y = row * blockH;
+            if (y < r.Position.Y + 1f || y + blockH > r.End.Y - 1f) continue;
+
+            float offset = (Mathf.PosMod(row, 2)) * (baseBlockW * 0.5f);
+            float startX = r.Position.X + 2f + offset;
+            float endX = r.End.X - 2f;
+
+            for (float x = startX; x < endX - 4f;)
+            {
+                uint h = PlainsGenerator.Hash(51, (int)x, row, 9);
+                float bw = baseBlockW + (h % 5) - 2f; // 8..13 px
+                if (x + bw > endX) bw = endX - x;
+                if (bw < 5f) break;
+
+                bool borda = (y <= r.Position.Y + 3f) || (y + blockH >= r.End.Y - 3f)
+                             || (x <= r.Position.X + 4f) || (x + bw >= r.End.X - 4f);
+                if (!(borda && (h % 9 == 0)))
+                    DesenharBloco(c, x, y, bw, blockH, h, pedraContorno, pedraEscura, pedraMedia, pedraClara, pedraQuente, musgo);
+
+                x += bw + 1f;
             }
         }
     }
@@ -198,13 +305,13 @@ public static class CaminhoArt
         R(c, x + 1f, y, w - 2f, h, contorno);
         R(c, x + 1f, y + 1f, w - 2f, h - 2f, corpo);
         R(c, x + 1f, y + 1f, Mathf.Max(2f, w - 3f), 1f, clara);
-        if (h >= 5f)
+        if (h >= 6f)
             R(c, x + 1f, y + h - 2f, w - 2f, 1f, escura);
 
-        if (hash % 11 == 0)
-            R(c, x, y + h - 1f, 2f, 1f, musgo);
-        else if (hash % 9 == 0 && w >= 6f)
-            R(c, x + 2f, y + 2f, 2f, 1f, escura);
+        if (hash % 10 == 0)
+            R(c, x, y + h - 1f, 3f, 1f, musgo);
+        else if (hash % 8 == 0 && w >= 7f)
+            R(c, x + 2f, y + 3f, 2f, 1f, escura);
     }
 
     private static void PassarelaMadeira(CanvasItem c, Rect2 r, bool horizontal)
@@ -287,91 +394,6 @@ public static class CaminhoArt
                 {
                     R(c, x0 + 3f, y + 1f, 1f, 1f, prego);
                     R(c, x0 + w - 4f, y + 1f, 1f, 1f, prego);
-                }
-            }
-        }
-    }
-
-    private static void TrilhaTerraEPedras(CanvasItem c, Rect2 r, bool horizontal)
-    {
-        Color bordaGrama = new("#495932");
-        Color bordaSuave = new("#69583d");
-        Color terraBase = new("#86704f");
-        Color terraQuente = new("#9c845e");
-        Color poeira = new("#b39b72");
-        Color pedraContorno = new("#4d4a42");
-        Color pedraCorpo = new("#858278");
-        Color pedraLuz = new("#aba79b");
-
-        const int step = 3;
-
-        if (horizontal)
-        {
-            float cy = r.GetCenter().Y;
-            for (float x = r.Position.X; x < r.End.X; x += step)
-            {
-                float w = Mathf.Min(step, r.End.X - x);
-                float wave = Mathf.Sin(x * 0.085f) * 1.8f;
-                float nTop = ((PlainsGenerator.Hash(31, (int)(x / 6), (int)cy, 71) & 1023) / 1023f - 0.5f) * 3.5f + wave;
-                float nBot = ((PlainsGenerator.Hash(31, (int)(x / 6), (int)cy, 72) & 1023) / 1023f - 0.5f) * 3.5f + wave;
-
-                float top = r.Position.Y + nTop;
-                float bot = r.End.Y + nBot;
-                float h = Mathf.Max(6f, bot - top);
-
-                R(c, x, top - 2f, w, h + 4f, bordaGrama);
-                R(c, x, top - 1f, w, h + 2f, bordaSuave);
-                R(c, x, top, w, h, terraBase);
-                if (h > 8f)
-                    R(c, x, top + 2f, w, h - 4f, terraQuente);
-
-                uint mark = PlainsGenerator.Hash(31, (int)x, (int)cy, 7);
-                if (mark % 3 == 0)
-                    R(c, x + 1f, top + 2f + (mark % Mathf.Max(2, (int)(h - 4))), 2f, 1f, poeira);
-
-                if (mark % 5 == 0 && w >= 2f)
-                {
-                    float pw = 3f + (mark % 3);
-                    float ph = 2f + ((mark >> 2) % 2);
-                    float py = top + 2f + ((mark >> 4) % Mathf.Max(2, (int)(h - ph - 3f)));
-                    R(c, x, py, pw, ph, pedraContorno);
-                    R(c, x, py, pw - 1f, ph - 1f, pedraCorpo);
-                    R(c, x, py, Mathf.Max(1f, pw - 2f), 1f, pedraLuz);
-                }
-            }
-        }
-        else
-        {
-            float cx = r.GetCenter().X;
-            for (float y = r.Position.Y; y < r.End.Y; y += step)
-            {
-                float h = Mathf.Min(step, r.End.Y - y);
-                float wave = Mathf.Sin(y * 0.085f) * 1.8f;
-                float nLeft = ((PlainsGenerator.Hash(31, (int)cx, (int)(y / 6), 73) & 1023) / 1023f - 0.5f) * 3.5f + wave;
-                float nRight = ((PlainsGenerator.Hash(31, (int)cx, (int)(y / 6), 74) & 1023) / 1023f - 0.5f) * 3.5f + wave;
-
-                float left = r.Position.X + nLeft;
-                float right = r.End.X + nRight;
-                float w = Mathf.Max(6f, right - left);
-
-                R(c, left - 2f, y, w + 4f, h, bordaGrama);
-                R(c, left - 1f, y, w + 2f, h, bordaSuave);
-                R(c, left, y, w, h, terraBase);
-                if (w > 8f)
-                    R(c, left + 2f, y, w - 4f, h, terraQuente);
-
-                uint mark = PlainsGenerator.Hash(31, (int)cx, (int)y, 7);
-                if (mark % 3 == 0)
-                    R(c, left + 2f + (mark % Mathf.Max(2, (int)(w - 4))), y + 1f, 1f, 2f, poeira);
-
-                if (mark % 5 == 0 && h >= 2f)
-                {
-                    float pw = 3f + (mark % 3);
-                    float ph = 2f + ((mark >> 2) % 2);
-                    float px = left + 2f + ((mark >> 4) % Mathf.Max(2, (int)(w - pw - 3f)));
-                    R(c, px, y, pw, ph, pedraContorno);
-                    R(c, px, y, pw - 1f, ph - 1f, pedraCorpo);
-                    R(c, px, y, Mathf.Max(1f, pw - 2f), 1f, pedraLuz);
                 }
             }
         }

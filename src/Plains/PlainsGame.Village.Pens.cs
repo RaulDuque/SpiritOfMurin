@@ -7,15 +7,25 @@ namespace SpiritOfMurin.Plains;
 public partial class PlainsGame
 {
     private static void BuildVillagePens(VillageGround ground, Node2D pieces,
-        Vector2 pathEnd, float height, VillagePenDef[] pens, Action<Rect2> wall)
+        float height, float eastFence, bool compact, VillagePenDef[] pens, VillageSquareDef? square, Action<Rect2> wall)
     {
-        const float left = 349, width = 142, penHeight = 61;
-        for (int i = 0; i < pens.Length && i < 2; i++)
+        float left = square?.PenLeft ?? (compact ? 349f : 552f);
+        float width = eastFence - left - 4f;
+        float penHeight = compact ? 61f : 68f;
+        float laneX = square?.PenLane ?? (compact ? 320f : 544f);
+        float firstTop = height - 170f;
+        int count = Math.Min(pens.Length, 2);
+        if (count == 0 || width < 42f) return;
+        float lastGate = firstTop + (count - 1) * 78f + 30f;
+        float laneStart = square?.PenAccessY ?? (compact ? Mathf.Min(506f, height - 33f) : 430f);
+        ground.Paths.Add(new Rect2(laneX - 5f, Mathf.Min(laneStart, firstTop + 30f), 10f,
+            Mathf.Max(lastGate, laneStart) - Mathf.Min(laneStart, firstTop + 30f)));
+        for (int i = 0; i < count; i++)
         {
-            float top = height - 170 + i * 75;
+            float top = firstTop + i * 78f;
             float bottom = top + penHeight;
-            ground.Paths.Add(new Rect2(pathEnd.X - 5, top + 23, 10, pathEnd.Y - top - 23));
-            ground.Paths.Add(new Rect2(pathEnd.X, top + 23, left - pathEnd.X + 4, 10));
+            ground.Paths.Add(new Rect2(laneX - 5f, top + 25f, left - laneX + 9f, 10f));
+            ground.PenYards.Add(new Rect2(left + 4f, top + 5f, width - 8f, penHeight - 9f));
             AddFence(new Rect2(left, top, width, 3));
             AddFence(new Rect2(left, bottom, width, 3));
             AddFence(new Rect2(left + width, top, 3, penHeight));

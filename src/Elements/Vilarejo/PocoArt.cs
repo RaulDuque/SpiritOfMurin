@@ -27,6 +27,10 @@ public static class PocoArt
         R(c, x - 10, y + 4, 20, 1, Parede2);
         R(c, x - 9, y - 6, 13, 1, Ripple);
         c.DrawArc(new Vector2(x + 22, y + 5), 3, 0, Mathf.Pi, 8, Palha, 1);
-        TelhadoMurimArt.TelhadoMurim(c, x - 20, y - 48, 40, 19, false);
+        R(c, x - 14, y - 29, 28, 3, TabuaEscura);
+        R(c, x - 4, y - 6, 8, 5, MadeiraEscura);
+        R(c, x - 3, y - 5, 6, 3, Tabua);
+        R(c, x - 4, y - 3, 8, 1, Ferro);
+        TelhadoMurimArt.TelhadoMurim(c, x - 20, y - 48, 40, 19, true);
     }
 }

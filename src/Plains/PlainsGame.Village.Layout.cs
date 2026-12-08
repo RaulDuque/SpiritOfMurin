@@ -19,7 +19,9 @@ public partial class PlainsGame
         _villageDeck = default;
         Player.OffenseBlocked = () => InVillageRoom || (!InCave && IsInsideVillageFootprint(Player.GlobalPosition));
         if (Gen.Village is not { } v) return;
-        var L = VillageData.Layout;
+        bool compact = v.Fence.Size.Y <= 21 && VillageData.LegacyLayout != null;
+        var L = VillageData.LayoutForHeight(v.Fence.Size.Y);
+        var square = L.Square;
         int ts = Gen.Settings.TileSize;
         float W = v.Fence.Size.X * ts, H = v.Fence.Size.Y * ts;
         var corner = v.FencePixel(ts);
@@ -72,11 +74,23 @@ public partial class PlainsGame
         Piece(VillagePiece.PieceKind.FenceH, new Vector2(side, fy), Vector2.Zero, new Vector2(gx - side, 0));
         Piece(VillagePiece.PieceKind.FenceH, new Vector2(gx + gw, fy), Vector2.Zero, new Vector2(W - side - gx - gw, 0));
         Piece(VillagePiece.PieceKind.Gate, new Vector2(gx, fy), Vector2.Zero, new Vector2(gw, 0));
-        Piece(VillagePiece.PieceKind.FenceH, new Vector2(side, sy), Vector2.Zero, new Vector2(W - 2 * side, 0));
+        float southGate = square?.SouthExit ?? 335f;
+        const float halfOpening = 17f;
+        void AddSouthFence(float from, float to)
+        {
+            Piece(VillagePiece.PieceKind.FenceH, new Vector2(from, sy), Vector2.Zero, new Vector2(to - from, 0));
+            Body(new Rect2(from, sy - 6, to - from, 8), true);
+        }
+        if (compact) AddSouthFence(side, W - side);
+        else
+        {
+            AddSouthFence(side, southGate - halfOpening);
+            AddSouthFence(southGate + halfOpening, W - side);
+            Body(new Rect2(southGate - halfOpening, sy - 6, 2 * halfOpening, 8), false);
+        }
         Body(new Rect2(side, fy - 6, gx - side, 8), true);
         Body(new Rect2(gx + gw, fy - 6, W - side - gx - gw, 8), true);
         Body(new Rect2(gx, fy - 6, gw, 8), false);
-        Body(new Rect2(side, sy - 6, W - 2 * side, 8), true);
         Body(new Rect2(side - 4, fy, 8, sy - fy), true);
         float openTop = dockY - 10, openBottom = dockY + dockW + 10;
         Body(new Rect2(W - side - 4, fy, 8, openTop - fy), true);
@@ -90,7 +104,7 @@ public partial class PlainsGame
         {
             Name = "Chao", Dock = new Rect2(W - side, dockY, dockLen, dockW),
             Boat = new Vector2(W - side + dockLen - 40, dockY + dockW + 6),
-            Plaza = new Rect2(well.X - 68, well.Y - 36, 132, 86)
+            Plaza = square == null ? new Rect2(well.X - 78, well.Y - 46, 156, 96) : default
         };
         var deck = WorldFacing(ground.Dock);
         _villageDeck = new Rect2(corner + deck.Position, deck.Size);
@@ -104,11 +118,22 @@ public partial class PlainsGame
         float maxBoat = middle + waterHalf - 35;
         if (minBoat <= maxBoat)
             ground.Boat = new Vector2(Mathf.Clamp(ground.Dock.End.X - 36, minBoat, maxBoat), mooringY);
-        BuildVillagePaths(ground, L, new Vector2(gx + gw / 2f, fy), W - side, sy, dockY, well, P(L.Workshop) + new Vector2(39, 66), P(L.Stall));
+        var fishStall = new Vector2(W - side - 140, dockY + 86);
+        var gate = new Vector2(gx + gw / 2f, fy);
+        var smithDoor = P(L.Workshop) + new Vector2(39, 66);
+        if (square != null)
+            BuildVillageSquarePaths(ground, L, square, gate, sy, well, smithDoor, P(L.Stall), fishStall);
+        else
+            BuildVillagePaths(ground, L, gate, W - side, sy, dockY, well, smithDoor, P(L.Stall), compact);
         ground.SideFences.Add(new Vector3(side, fy, sy));
         ground.SideFences.Add(new Vector3(W - side, fy, openTop));
         ground.SideFences.Add(new Vector3(W - side, openBottom, sy));
         groundHolder.AddChild(ground);
+
+        if (square != null)
+            BuildLargerCais(pieces, ground, square, well, dockY, rect => Body(rect, true));
+        else if (!compact)
+            BuildVillagePublicSpace(pieces, ground, dockY, rect => Body(rect, true));
 
         // the lanterns: the first sign on the bank (outside), the gate's and the dock's
         var shoulderPole = VillageShoulder(v.LanternPixel, ts) - corner;
@@ -134,20 +159,35 @@ public partial class PlainsGame
         Piece(VillagePiece.PieceKind.Anvil, an, Vector2.Zero);
         Body(new Rect2(an.X - 10, an.Y - 8, 20, 9), true);
 
-        // the houses and the well
+        // the houses (0 = front/south, 1 = back/north, 2 = side/west) and the well
         for (int i = 0; i < L.Houses.Count; i++)
         {
             var h = L.Houses[i];
             if (h.Length < 4) continue;
+            int facing = h.Length > 5 ? (int)h[5] : 0;
             var house = Piece(VillagePiece.PieceKind.House, new Vector2(h[0], h[1] + h[3]), new Vector2(0, -h[3]), new Vector2(h[2], h[3]));
             house.Tiled = h.Length > 4 && h[4] >= 1;
+            house.Facing = facing;
             house.LitWindow = L.LitWindows.Contains(i);
-            float bottom = h[1] + h[3];
-            var door = new Vector2(h[0] + h[2] / 2f, bottom + 2);
+
+            Vector2 door = facing switch
+            {
+                1 => new Vector2(h[0] + h[2] / 2f, h[1] - 4f),             // porta virada para a avenida norte
+                2 => new Vector2(h[0] - 4f, h[1] + h[3] * 0.62f),          // porta virada para a rua oeste (costas para o curral)
+                _ => new Vector2(h[0] + h[2] / 2f, h[1] + h[3] + 2f)       // porta frontal padrão (sul)
+            };
+
+            Vector2 exitDirection = facing switch
+            {
+                1 => Vector2.Up,
+                2 => v.East ? Vector2.Right : Vector2.Left,
+                _ => Vector2.Down
+            };
             string? resident = i < L.HouseResidents.Length ? L.HouseResidents[i] : null;
             _villageNodes.Add(AddVillageDoor(World.Objects, "Entrar na residência", ToWorld(door),
-                () => EnterVillageRoom(ToWorld(door), forge: false, resident: resident)));
-            if (house.LitWindow) Light(house, new Vector2(9, -h[3] * 0.4f + 2), lights.WindowRadius, lights.WindowColor, "janela");
+                () => EnterVillageRoom(ToWorld(door), forge: false, resident: resident, exitDirection: exitDirection)));
+            if (house.LitWindow && facing != 1)
+                Light(house, facing == 2 ? new Vector2(4, -h[3] * 0.4f + 2) : new Vector2(9, -h[3] * 0.4f + 2), lights.WindowRadius, lights.WindowColor, "janela");
             Body(new Rect2(h[0], h[1] + h[3] * 0.45f, h[2], h[3] * 0.55f), true);
         }
         Piece(VillagePiece.PieceKind.Well, well + new Vector2(0, 6), new Vector2(0, -6));
@@ -167,12 +207,12 @@ public partial class PlainsGame
             return n;
         }
         Npc("lumi", people.Lumi.Name, $"Barraca de {people.Lumi.Name} (fechada)", P(L.Lumi));
-        var fishStall = new Vector2(W - side - 60, dockY + 55);
         var fishStand = Piece(VillagePiece.PieceKind.Stall, fishStall + new Vector2(0, 24), new Vector2(0, -24));
         fishStand.Look = _fishShopLook;
+        fishStand.FishStall = true;
         Body(new Rect2(fishStall.X, fishStall.Y + 10, 44, 14), true);
         Npc("mei", "Mei", "Peixaria de Mei (fechada)", fishStall + new Vector2(22, 5));
-        BuildVillagePens(ground, pieces, new Vector2(L.PathX, H - 36), H, L.Pens, rect => Body(rect, true));
+        BuildVillagePens(ground, pieces, H, W - side, compact, L.Pens, square, rect => Body(rect, true));
         var brasa = P(L.Brasa);
         Npc("brasa", people.Brasa.Name, $"Oficina de {people.Brasa.Name} (brasa)", brasa);
         Body(new Rect2(brasa.X - 6, brasa.Y - 5, 12, 6), true);
