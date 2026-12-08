@@ -1,0 +1,67 @@
+{
+  "poste-3": {
+    "Kind": "poste",
+    "X": 494,
+    "Y": 140
+  },
+  "poste-4": {
+    "Kind": "poste",
+    "X": 562,
+    "Y": 146
+  },
+  "poste-16": {
+    "Kind": "poste",
+    "X": 414,
+    "Y": 578
+  },
+  "poste-15": {
+    "Kind": "poste",
+    "X": 366,
+    "Y": 578
+  },
+  "poste-13": {
+    "Kind": "poste",
+    "X": 92,
+    "Y": 580
+  },
+  "poste-14": {
+    "Kind": "poste",
+    "X": 90,
+    "Y": 624
+  },
+  "poste-17": {
+    "Kind": "poste",
+    "X": 614,
+    "Y": 576
+  },
+  "poste-18": {
+    "Kind": "poste",
+    "X": 658,
+    "Y": 620
+  },
+  "poste-9": {
+    "Kind": "poste",
+    "X": 614,
+    "Y": 296
+  },
+  "poste-8": {
+    "Kind": "poste",
+    "X": 414,
+    "Y": 298
+  },
+  "poste-2": {
+    "Kind": "poste",
+    "X": 882,
+    "Y": 300
+  },
+  "poste-11": {
+    "Kind": "poste",
+    "X": 882,
+    "Y": 250
+  },
+  "poste-12": {
+    "Kind": "poste",
+    "X": 818,
+    "Y": 544
+  }
+}

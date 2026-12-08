@@ -132,7 +132,6 @@ public sealed class VillageSquareDef
     public float SouthExit { get; set; }
     public float PenLane { get; set; }
     public float PenLeft { get; set; }
-    public float PenAccessY { get; set; }
 }
 
 public sealed class VillagePenDef

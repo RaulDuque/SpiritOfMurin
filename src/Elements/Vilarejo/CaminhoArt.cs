@@ -39,6 +39,46 @@ public static class CaminhoArt
             CurvaBlocosNorteLeste(c, curvaMiolo, apenasBorda: false);
     }
 
+    public static void RamaisDaVila(CanvasItem canvas, IReadOnlyList<Rect2> caminhos)
+    {
+        const int passo = 2;
+        var piso = new HashSet<Vector2I>();
+        foreach (var caminho in caminhos)
+        {
+            var bounds = caminho.Grow(2);
+            for (int y = Mathf.FloorToInt(bounds.Position.Y / passo); y * passo < bounds.End.Y; y++)
+            for (int x = Mathf.FloorToInt(bounds.Position.X / passo); x * passo < bounds.End.X; x++)
+            {
+                var ponto = new Vector2(x * passo + 1, y * passo + 1);
+                var excesso = (ponto - caminho.GetCenter()).Abs() - caminho.Size / 2;
+                float distancia = Mathf.Max(excesso.X, excesso.Y);
+                uint margem = PlainsGenerator.Hash(43, x / 3, y / 3, 15);
+                if (distancia <= (int)(margem % 5) - 2)
+                    piso.Add(new(x, y));
+            }
+        }
+
+        Color terra = new("#9a8054"), transicao = new("#8b7b4b"), gramaPisada = new("#7d7848");
+        foreach (var ponto in piso)
+        {
+            int x = ponto.X, y = ponto.Y;
+            uint ruido = PlainsGenerator.Hash(43, x, y, 12);
+            int vizinhos = 0;
+            if (piso.Contains(ponto + Vector2I.Up)) vizinhos++;
+            if (piso.Contains(ponto + Vector2I.Down)) vizinhos++;
+            if (piso.Contains(ponto + Vector2I.Left)) vizinhos++;
+            if (piso.Contains(ponto + Vector2I.Right)) vizinhos++;
+            if (vizinhos <= 1 && ruido % 3 == 0) continue;
+
+            uint mancha = PlainsGenerator.Hash(43, x / 3, y / 3, 30);
+            Color cor = vizinhos == 4 ? terra : vizinhos == 3 ? transicao : gramaPisada;
+            cor = cor.Lightened((mancha % 6) * 0.012f).Darkened((ruido % 5) * 0.010f);
+            R(canvas, x * passo, y * passo, passo, passo, cor);
+            if (vizinhos == 4 && ruido % 47 == 0)
+                R(canvas, x * passo, y * passo + 1, 2, 1, new Color("#b29b75"));
+        }
+    }
+
     public static void Caminho(CanvasItem c, Rect2 r, bool passarelaMadeira = false)
     {
         bool horizontal = r.Size.X >= r.Size.Y;

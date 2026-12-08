@@ -6,15 +6,15 @@ namespace SpiritOfMurin.Plains;
 
 public partial class PlainsGame
 {
-    private static void BuildLargerCais(Node2D pieces, VillageGround ground, VillageSquareDef plan,
-        Vector2 well, float dockY, bool useRaster, Rect2? shoreWarehouse, Action<Rect2> wall)
+    private void BuildLargerCais(Node2D pieces, VillageGround ground, VillageSquareDef plan,
+        Vector2 well, float dockY, float southFence, bool useRaster, Rect2? shoreWarehouse, Action<Rect2> wall)
     {
         float quay = dockY + 10f;
         ground.WorkshopYard = new Rect2(30, 108, 223, 135);
         PublicProp(VillagePublicProp.PropKind.Shrine, new(529, 139), new Rect2(-14, -13, 28, 11));
         PublicProp(VillagePublicProp.PropKind.Notice, new(459, quay + 34), new Rect2(-12, -4, 24, 5), Art("mural"), new(43, 49));
         PublicProp(VillagePublicProp.PropKind.Supplies, new(178, 194), new Rect2(-10, -5, 24, 6));
-        PublicProp(VillagePublicProp.PropKind.Supplies, new(850, 398), new Rect2(-14, -8, 28, 9),
+        PublicProp(VillagePublicProp.PropKind.Supplies, new(864, 230), new Rect2(-14, -8, 28, 9),
             Art("carga-v2"), new(42, 32));
         if (Art("armazem-v2") is { } warehouse)
         {
@@ -28,20 +28,21 @@ public partial class PlainsGame
 
         // Plot fences frame the yards and preserve gates to each building.
         YardFence(172, 246, 139);
-        YardFence(22, 75, 307);
-        YardFence(145, 248, 307);
-        YardFence(287, 367, 307);
+        YardFence(7, 251, 242);
+        YardSide(251, 11, 168);
+        YardSide(251, 207, 242);
         // Adjoining lots share one divider. Each opening faces its own door and dirt path.
         ResidentialRow(326, 522, new[] { 24f, 196f, 367f }, new[] { 115f, 280f }, opensNorth: false);
-        ResidentialRow(630, 838, new[] { 24f, 202f, 380f, 552f }, new[] { 114f, 290f, 467f }, opensNorth: true);
+        ResidentialRow(630, southFence, new[] { 24f, 202f, 380f, 552f }, new[] { 114f, 290f, 467f }, opensNorth: true, sharedBack: true);
         ResidentialRow(36, 198, new[] { 612f, 776f }, new[] { 698f }, opensNorth: false);
 
-        const float sideDoorY = 680f + 111f * 0.62f;
-        YardFence(624, 747, 658, low: true);
-        YardFence(624, 747, 829, low: true);
-        YardSide(747, 658, 829);
-        YardSide(624, 658, sideDoorY - 14);
-        YardSide(624, sideDoorY + 14, 829);
+        ResidentialRow(300, 438, new[] { 670f, 879f }, new[] { 777f }, opensNorth: true);
+
+        const float sideDoorY = 472f + 110f * 0.62f;
+        YardFence(675, 796, 610, low: true);
+        YardSide(796, 438, 610);
+        YardSide(675, 438, sideDoorY - 14);
+        YardSide(675, sideDoorY + 14, 610);
 
         District(DetalheCais.EstanteDaOficina, new(60, 229), 0, new Rect2(-25, -4, 51, 6));
         District(DetalheCais.Lenha, new(61, 192), 0, new Rect2(-18, -8, 44, 10));
@@ -59,16 +60,16 @@ public partial class PlainsGame
         Clothesline(new(85, 815), 0);
         Clothesline(new(261, 815), 1);
         Clothesline(new(503, 815), 2);
-        Clothesline(new(702, 820), 1);
+        Clothesline(new(752, 602), 1);
         District(DetalheCais.Jardineira, new(341, 784), 1, new Rect2(-12, -5, 24, 7));
         District(DetalheCais.Jardineira, new(475, 783), 2, new Rect2(-12, -5, 24, 7));
 
-        District(DetalheCais.TinasDePeixe, new(820, 436), 0, new Rect2(-17, -7, 35, 8));
-        District(DetalheCais.RedesDePesca, new(845, 486), 1, new Rect2(-25, -3, 5, 4), new Rect2(21, -3, 5, 4));
+        District(DetalheCais.TinasDePeixe, new(851, 223), 0, new Rect2(-17, -7, 35, 8));
+        District(DetalheCais.RedesDePesca, new(867, 194), 1, new Rect2(-25, -3, 5, 4), new Rect2(21, -3, 5, 4));
         if (Art("balde-peixes") is { } fishBucket)
-            PublicProp(VillagePublicProp.PropKind.Supplies, new(854, 450), new(-6, -5, 12, 6), fishBucket, new(19, 17));
+            PublicProp(VillagePublicProp.PropKind.Supplies, new(814, 224), new(-6, -5, 12, 6), fishBucket, new(19, 17));
         if (Art("corda") is { } rope)
-            PublicProp(VillagePublicProp.PropKind.Supplies, new(868, 404), default, rope, new(16, 11));
+            PublicProp(VillagePublicProp.PropKind.Supplies, new(831, 223), default, rope, new(16, 11));
 
         District(DetalheCais.Canicos, new(42, 819), 6);
         District(DetalheCais.Canicos, new(539, 520), 3);
@@ -82,18 +83,26 @@ public partial class PlainsGame
         Walker(0, 0.4f, true, new(plan.WestStreet, quay), new(plan.EastStreet, quay),
             new(plan.EastStreet, plan.SouthAvenue), new(plan.WestStreet, plan.SouthAvenue));
         Walker(1, 9f, false, new(125, plan.SouthAvenue), new(278, plan.SouthAvenue), new(plan.WestStreet, plan.SouthAvenue));
-        Walker(2, 4.3f, false, new(plan.EastStreet + 13, quay), new(727, quay), new(731, quay + 111), new(764, quay + 111));
+        Walker(2, 4.3f, false, new(plan.EastStreet + 13, quay), new(809, quay), new(855, quay));
         Walker(3, 6.2f, false, new(386, 215), new(386, quay), new(331, quay), new(331, 210));
 
         void PublicProp(VillagePublicProp.PropKind kind, Vector2 at, Rect2 footprint, Texture2D? artwork = null, Vector2 extent = default)
         {
-            pieces.AddChild(new VillagePublicProp { Kind = kind, Position = at, Artwork = artwork, ArtworkExtent = extent });
+            string id = $"banco-{at.X:R}-{at.Y:R}";
+            if (kind == VillagePublicProp.PropKind.Bench) at = CaisPosition(id, at);
+            var prop = new VillagePublicProp { Kind = kind, Position = at, Artwork = artwork, ArtworkExtent = extent };
+            pieces.AddChild(prop);
+            if (kind == VillagePublicProp.PropKind.Bench)
+                CaisHandleAdd(id, "banco", prop, new(-17, -23, 34, 27), at);
             wall(new Rect2(at + footprint.Position, footprint.Size));
         }
 
         void District(DetalheCais kind, Vector2 at, int variant, params Rect2[] footprints)
         {
-            pieces.AddChild(new VillageDistrictProp
+            bool editable = kind is DetalheCais.Varal or DetalheCais.Jardineira;
+            string id = $"{kind}-{at.X:R}-{at.Y:R}";
+            if (editable) at = CaisPosition(id, at);
+            var prop = new VillageDistrictProp
             {
                 Kind = kind, Position = at, Variant = variant,
                 RasterArtwork = kind switch
@@ -112,14 +121,17 @@ public partial class PlainsGame
                     DetalheCais.Varal or DetalheCais.RedesDePesca or DetalheCais.EstanteDaOficina => new(55, 46),
                     _ => new(38, 23)
                 }
-            });
+            };
+            pieces.AddChild(prop);
+            if (editable) CaisHandleAdd(id, kind == DetalheCais.Varal ? "varal" : "canteiro", prop,
+                kind == DetalheCais.Varal ? new Rect2(-29, -41, 58, 46) : new Rect2(-17, -16, 34, 20), at);
             foreach (Rect2 footprint in footprints) wall(new Rect2(at + footprint.Position, footprint.Size));
         }
 
-        void ResidentialRow(float north, float south, float[] edges, float[] doors, bool opensNorth)
+        void ResidentialRow(float north, float south, float[] edges, float[] doors, bool opensNorth, bool sharedBack = false)
         {
             float entry = opensNorth ? north : south;
-            YardFence(edges[0], edges[^1], opensNorth ? south : north, low: true);
+            if (!sharedBack) YardFence(edges[0], edges[^1], opensNorth ? south : north, low: true);
             for (int i = 0; i < doors.Length; i++)
             {
                 YardFence(edges[i], doors[i] - 14, entry, low: true);

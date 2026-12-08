@@ -43,4 +43,10 @@ O Godot carregou sete texturas na variante raster e zero na clássica. Às 13h, 
 
 Os PNGs recortados ficam em `assets/art/cais-prova/`. No Godot 4.7.2, os panoramas raster e clássico abriram na semente `20261126` com `--script res://tools/godot/previa-cais.gd -- --new`. F8 alterna entre o panorama e a câmera do personagem. A compilação registrou zero erros e quatro avisos preexistentes. Nesta rodada, a validação no jogo foi por captura de panorama.
 
+## Editor de posicionamento
+
+Na prévia, pressione **F7** ou clique em **Editor da vila**. Arraste postes, bancos, varais e canteiros da paleta para o mapa. Clique e arraste uma peça existente para mover, incluindo as duas barracas. Ao soltar, a montagem atualiza as colisões, as lanternas e o ponto dos comerciantes. **Esc** cancela o arraste, **Desfazer** reverte a última mudança da sessão e **Salvar** grava o arquivo `assets/data/plains/cais-posicoes.json`. Com a recarga automática, salvar pode reiniciar a janela no panorama.
+
+Os lotes, as cercas, as casas e o traçado principal ainda são editados nos dados e no código. As posições salvas são usadas na planta ampliada da campanha.
+
 [Voltar ao índice](README.md)

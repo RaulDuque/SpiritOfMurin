@@ -127,19 +127,15 @@ public partial class VillageGround : Node2D
     public List<Vector3> SideFences { get; } = new();
     public bool RasterFences { get; set; }
     public Texture2D? PlazaArtwork { get; set; }
-    public Texture2D? PenYardArtwork { get; set; }
 
     /// <inheritdoc />
     public override void _Draw()
     {
         if (WorkshopYard.HasArea()) EspacoPublicoArt.WorkshopYard(this, WorkshopYard);
-        foreach (var yard in PenYards)
-        {
-            if (PenYardArtwork is { } dirt) DrawTextureRect(dirt, yard, false);
-            else CurralChaoArt.Draw(this, yard);
-        }
+        foreach (var yard in PenYards) CurralChaoArt.Draw(this, yard);
         if (Plaza.HasArea()) PedrasDaPracaArt.PedrasDaPraca(this, Plaza);
-        CaminhoArt.RedeCaminhos(this, Paths, RoadCorner.HasArea() ? RoadCorner : null);
+        if (Avenues.Count > 0) CaminhoArt.RamaisDaVila(this, Paths);
+        else CaminhoArt.RedeCaminhos(this, Paths, RoadCorner.HasArea() ? RoadCorner : null);
         if (Terrace.HasArea()) EspacoPublicoArt.Terrace(this, Terrace);
         CalcamentoCaisArt.Draw(this, Avenues, PlazaArtwork == null ? WellCourt : null, RasterFences);
         if (WellCourt is { } center && PlazaArtwork is { } plaza)

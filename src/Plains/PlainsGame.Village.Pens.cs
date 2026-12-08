@@ -7,11 +7,11 @@ namespace SpiritOfMurin.Plains;
 public partial class PlainsGame
 {
     private static void BuildVillagePens(VillageGround ground, Node2D pieces,
-        float height, float eastFence, bool compact, VillagePenDef[] pens, VillageSquareDef? square, Action<Rect2> wall)
+        float height, float southFence, float eastFence, bool compact, VillagePenDef[] pens, VillageSquareDef? square, float animalRight, Action<Rect2> wall)
     {
         if (square is { } plan)
         {
-            BuildSquareFarm(ground, pieces, eastFence, pens, plan, wall);
+            BuildSquareFarm(ground, pieces, southFence, eastFence, animalRight, pens, plan, wall);
             return;
         }
 
@@ -57,59 +57,68 @@ public partial class PlainsGame
         }
     }
 
-    private static void BuildSquareFarm(VillageGround ground, Node2D pieces, float eastFence,
-        VillagePenDef[] pens, VillageSquareDef plan, Action<Rect2> wall)
+    private const float AnimalYardTop = 459f;
+    private const float AnimalYardBottom = 623f;
+    private const float GardenTop = 651f;
+
+    private static void BuildSquareFarm(VillageGround ground, Node2D pieces, float southFence, float eastFence,
+        float animalRight, VillagePenDef[] pens, VillageSquareDef plan, Action<Rect2> wall)
     {
         float left = plan.PenLeft;
-        float side = eastFence - left - 5f;
-        if (side < 72f) return;
-        float top = plan.PenAccessY - side / 2f;
-        float bottom = top + side;
-        float right = left + side;
-        const float aisleWidth = 21f, gateHalf = 10f;
-        float partitionX = left + aisleWidth;
-        float bay = side / 3f;
-        float gate = plan.PenAccessY;
+        float gardenRight = eastFence;
+        const float gardenLeft = 624f;
+        float entry = plan.PenLane;
+        const float halfGate = 14f;
+        float northEntry = AnimalYardTop + 38;
+        float southEntry = AnimalYardBottom - 38;
+        float split = AnimalYardTop + (AnimalYardBottom - AnimalYardTop) * 0.49f;
 
-        FenceAcross(left, right, top);
-        FenceAcross(left, right, bottom);
-        FenceDown(right, top, bottom);
-        FenceDown(left, top, gate - gateHalf);
-        FenceDown(left, gate + gateHalf, bottom);
+        FenceAcross(left, animalRight, AnimalYardTop);
+        FenceAcross(left, animalRight, AnimalYardBottom);
+        FenceDown(left, AnimalYardTop, northEntry - halfGate);
+        FenceDown(left, northEntry + halfGate, southEntry - halfGate);
+        FenceDown(left, southEntry + halfGate, AnimalYardBottom);
+        if (animalRight > eastFence) FenceDown(animalRight, AnimalYardTop, AnimalYardBottom);
+        FenceAcross(left, animalRight, split);
 
-        ground.Paths.Add(new Rect2(plan.PenLane, gate - 6, partitionX - plan.PenLane + 3, 12));
-        ground.Paths.Add(new Rect2(left + 5, top + 13, 11, side - 24));
-
-        for (int row = 0; row < 3; row++)
+        for (int row = 0; row < 2; row++)
         {
-            float y = top + row * bay;
-            float middle = y + bay / 2;
-            if (row > 0) FenceAcross(partitionX, right, y);
-            FenceDown(partitionX, y, middle - 8);
-            FenceDown(partitionX, middle + 8, y + bay);
-
-            if (row == 0)
+            float top = row == 0 ? AnimalYardTop : split;
+            float bottom = row == 0 ? split : AnimalYardBottom;
+            float height = bottom - top;
+            ground.PenYards.Add(new Rect2(left + 4, top + 5, animalRight - left - 8, height - 10));
+            if (row < pens.Length)
             {
-                var garden = new Vector2((partitionX + right) / 2 + 6, y + bay - 5);
-                if (!Prop("horta", garden, new Vector2(side - aisleWidth - 19, bay - 9)))
-                    pieces.AddChild(new VillageDistrictProp { Kind = DetalheCais.Horta, Position = garden, Scale = new Vector2(0.72f, 0.52f) });
-                wall(new Rect2(garden + new Vector2(-32, -19), 64, 17));
-                continue;
-            }
-
-            ground.PenYards.Add(new Rect2(partitionX + 3, y + 3, right - partitionX - 6, bay - 5));
-            if (row <= pens.Length)
-            {
-                var animals = pens[row - 1].Animals;
+                var animals = pens[row].Animals;
                 for (int i = 0; i < animals.Length; i++)
                 {
-                    float x = Mathf.Lerp(partitionX + 17, right - 29, (i + 0.5f) / animals.Length);
-                    var at = new Vector2(x, y + bay * (i % 2 == 0 ? 0.52f : 0.72f));
+                    float x = Mathf.Lerp(left + 20, animalRight - 33, (i + 0.5f) / animals.Length);
+                    var at = new Vector2(x, top + height * (i % 2 == 0 ? 0.45f : 0.73f));
                     pieces.AddChild(new VillagePenAnimal { Species = animals[i], Anchor = at, Position = at, Phase = i * 1.53f });
                 }
             }
-            bool decor = Prop(row == 1 ? "bebedouro" : "abrigo-curral", new Vector2(right - 15, y + bay * 0.62f), new(24, 24));
-            if (decor) wall(new Rect2(right - 24, y + bay * 0.62f - 8, 19, 9));
+        }
+
+        ground.Paths.Add(new Rect2(entry - 8f, northEntry - 8f, 16, GardenTop + 24 - northEntry));
+        foreach (float penDoor in new[] { northEntry, southEntry })
+            ground.Paths.Add(new Rect2(entry - 8f, penDoor - 8f, left - entry + 20f, 16));
+
+        FenceAcross(gardenLeft, entry - halfGate, GardenTop);
+        FenceAcross(entry + halfGate, gardenRight, GardenTop);
+        FenceDown(gardenLeft, GardenTop, southFence);
+
+        float bedWidth = (gardenRight - gardenLeft - 60) / 2;
+        for (int i = 0; i < 4; i++)
+        {
+            var bed = new Vector2(gardenLeft + 16 + bedWidth / 2 + (i % 2) * (bedWidth + 25),
+                GardenTop + 69 + (i / 2) * 79);
+            float widthScale = bedWidth / 92f;
+            pieces.AddChild(new VillageDistrictProp
+            {
+                Kind = DetalheCais.Horta, Position = bed, Variant = 1, Scale = new(widthScale, 0.84f)
+            });
+            for (int plot = 0; plot < 3; plot++)
+                wall(new Rect2(bed.X + (-44 + plot * 33) * widthScale, bed.Y - 43, 22 * widthScale, 37));
         }
 
         void FenceAcross(float from, float to, float y)
@@ -129,15 +138,6 @@ public partial class PlainsGame
             wall(new Rect2(x - 2, from, 4, to - from));
         }
 
-        bool Prop(string file, Vector2 at, Vector2 extent)
-        {
-            if (!ground.RasterFences || CaisRasterPreviewArt.LoadFile(file + ".png") is not { } texture) return false;
-            pieces.AddChild(new VillagePublicProp
-            {
-                Position = at, Artwork = texture, ArtworkExtent = extent
-            });
-            return true;
-        }
     }
 }
 

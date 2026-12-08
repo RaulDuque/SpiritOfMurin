@@ -46,6 +46,7 @@ func _initialize() -> void:
     call_deferred("_open")
 
 func _open() -> void:
+    OS.set_environment("MURIN_EDITOR_CAIS", "1")
     var classic := OS.get_cmdline_user_args().has("--cais-arte-classica")
     OS.set_environment("MURIN_CAIS_ARTE_RASTER", "0" if classic else "1")
     var game := (load("res://src/Plains/Plains.tscn") as PackedScene).instantiate()
@@ -84,6 +85,11 @@ func _open() -> void:
     game.get("Hud").call("Toast", "F8 · alternar entre a vista do Cais e a câmera do personagem", false)
 
     var destination := OS.get_environment("MURIN_CAIS_CAPTURE")
+    if destination.is_empty():
+        var editor := preload("res://tools/godot/editor-cais.gd").new()
+        editor.game = game
+        editor.overview = overview
+        world.add_child(editor)
     if not destination.is_empty():
         await create_timer(0.9).timeout
         await RenderingServer.frame_post_draw
