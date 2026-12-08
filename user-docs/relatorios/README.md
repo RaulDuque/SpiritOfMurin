@@ -152,3 +152,4 @@ Ficam junto às imagens, em `user-docs/assets/`:
 Os prompts de imagem do `/asset-spec` (protagonista em repouso, discípulo em guarda) estão completos em `design/assets/specs/approval-poses-assets.md`; o resumo e os pedidos aos agentes estão em `prompts/04-asset-spec-poses.md`.
 
 - [Publicação do Cais da Lanterna](2026-12-08-publicacao-cais.md) · [Pedido](prompts/32-publicacao-cais.md)
+- [Fidelidade visual do Cais da Lanterna](2026-12-08-fidelidade-visual-cais.md) · [Pedido](prompts/33-fidelidade-visual-cais.md)

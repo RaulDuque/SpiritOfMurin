@@ -103,3 +103,8 @@ A captura da semente 20261126 confirmou o enquadramento geral e a troca das câm
 | Compatibilidade das plantas antigas | `src/Plains/VillageSettings.cs` (`LayoutForHeight`) · `src/Plains/PlainsGenerator.Village.cs` · `legacy_layout` e `previous_layout` no JSON |
 
 A nova vila ocupa 756 ladrilhos dentro da cerca, ante 506 da planta de 22 × 23. A rua do portão dobra para o píer. Três ruas completam o quarteirão da praça, e o caminho mais interno permite dar a volta no poço. A casa de chá é parte do cenário. Os moradores de serviço continuam com seus horários e os novos pedestres seguem rotas locais.
+
+
+## Pacote de fidelidade visual
+
+Use o [índice de 19 prompts](06-cais-fidelidade-visual/README.md) junto da imagem do criador. A [medição](06-cais-fidelidade-visual/MEDICAO.md) dá coordenadas e amostras RGB na referência e na captura local. O [comparativo de ferramentas](06-cais-fidelidade-visual/FERRAMENTAS.md) indica o que serve para recortar, renderizar ou importar assets e onde entra a integração em C#.
