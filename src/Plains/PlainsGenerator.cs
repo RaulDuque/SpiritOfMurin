@@ -135,6 +135,56 @@ public sealed partial class PlainsGenerator
     /// <summary>True on the rows where the creek has a ford (shallow, walkable).</summary>
     public bool IsFordRow(int ty) => ((ty - _fordPhase) % Settings.FordSpacing + Settings.FordSpacing) % Settings.FordSpacing < Settings.FordLength;
 
+    public readonly record struct CreekReach(float HalfWidth, float Pool, float Rapid, bool SteepWest, bool SteepEast);
+    private readonly Dictionary<int, CreekReach> _creekReaches = new();
+
+    /// <summary>A seeded cross-section shared by generation, drawing, the trail and the village.</summary>
+    public CreekReach CreekReachAt(int row)
+    {
+        if (_creekReaches.TryGetValue(row, out var section)) return section;
+        // Keep the authored starting margin intact and widen progressively downstream.
+        float growth = Mathf.SmoothStep(0f, 1f, (Mathf.Abs(row) - 12f) / 32f);
+        float cycle = row * Mathf.Tau / Mathf.Max(8, Settings.CreekReachLength);
+        float swell = Mathf.Sin(cycle + _phase1);
+        float variation = Mathf.Max(0, Settings.CreekWidthVariation);
+        float multiplier = Mathf.Max(1, Settings.CreekWidthMultiplier);
+        float width = Settings.CreekHalfWidth * (1 + growth * (multiplier - 1))
+                      + growth * variation * (0.78f * swell + 0.22f * Mathf.Sin(cycle * 2 + _phase2));
+        float bend = CreekX(row - 2) + CreekX(row + 2) - 2 * CreekX(row);
+        bool ford = IsFordRow(row);
+        var reach = new CreekReach(
+            Mathf.Max(0.5f, width),
+            ford ? 0 : growth * Mathf.SmoothStep(0.15f, 0.88f, swell),
+            growth * Mathf.SmoothStep(0.2f, 0.88f, -swell) * (ford ? 0.2f : 1f),
+            !ford && growth > 0.45f && bend > 0.075f && swell > -0.2f,
+            !ford && growth > 0.45f && bend < -0.075f && swell > -0.2f);
+        if (_creekReaches.Count >= 4096) _creekReaches.Clear();
+        _creekReaches[row] = reach;
+        return reach;
+    }
+
+    public float CreekOffsetAt(int column, int row) => column + 0.5f - CreekX(row);
+
+    public bool InCreekChannel(int column, int row) =>
+        Mathf.Abs(CreekOffsetAt(column, row)) < CreekReachAt(row).HalfWidth;
+
+    public bool OnSteepCreekBank(int column, int row)
+    {
+        float offset = CreekOffsetAt(column, row);
+        var reach = CreekReachAt(row);
+        float shore = Mathf.Abs(offset) - reach.HalfWidth;
+        return shore >= 0 && shore < 1.4f && (offset < 0 ? reach.SteepWest : reach.SteepEast);
+    }
+
+    public bool HasCreekRock(int column, int row)
+    {
+        var reach = CreekReachAt(row);
+        return reach.Rapid > 0.42f && InCreekChannel(column, row) && Hash(Seed, column, row, 1871) % 7 < 2;
+    }
+
+    public Vector2 CreekFlowDirection(int row) =>
+        new Vector2((CreekX(row + 1) - CreekX(row - 1)) * 0.5f, 1).Normalized();
+
     private float StartDistance(int tx, int ty) => new Vector2(tx + 0.5f, ty + 0.5f).Length();
 
     /// <summary>The ground at a world tile.</summary>
@@ -143,9 +193,17 @@ public sealed partial class PlainsGenerator
         if (_stampTiles.TryGetValue(new Vector2I(tx, ty), out var stamped)) return stamped;
         if (Empty) return TileKind.Grass;
         var s = Settings;
-        float dx = Mathf.Abs(tx + 0.5f - CreekX(ty));
-        if (dx < s.CreekHalfWidth) return IsFordRow(ty) ? TileKind.Ford : TileKind.Water;
-        if (dx < s.CreekHalfWidth + s.BankWidth) return TileKind.Bank;
+        float creekOffset = CreekOffsetAt(tx, ty);
+        float dx = Mathf.Abs(creekOffset);
+        var reach = CreekReachAt(ty);
+        if (dx < reach.HalfWidth)
+        {
+            bool steep = creekOffset < 0 ? reach.SteepWest : reach.SteepEast;
+            float shelf = s.CreekShallowShelf * (steep ? 0.25f : 1f)
+                          * (1f - reach.Pool * (steep ? 0.65f : 0.25f));
+            return IsFordRow(ty) || reach.HalfWidth - dx <= shelf || HasCreekRock(tx, ty) ? TileKind.Ford : TileKind.Water;
+        }
+        if (dx < reach.HalfWidth + s.BankWidth) return TileKind.Bank;
         if (StartDistance(tx, ty) < s.ClearingRadius + 2f) return TileKind.Grass;
         if (LakeTile(tx, ty) is { } lake) return lake; // T09: a lake's water, rim and bank
         var p = new Vector2(tx + 0.5f, ty + 0.5f);
@@ -201,7 +259,7 @@ public sealed partial class PlainsGenerator
     // The first materials, a herb by a stone, burrows and a boar with its rooted earth, always within reach.
     private void PlaceStartGuarantees()
     {
-        int BankTile(int ty) => Mathf.FloorToInt(CreekX(ty) - Settings.CreekHalfWidth - 1f);
+        int BankTile(int ty) => Mathf.FloorToInt(CreekX(ty) - CreekReachAt(ty).HalfWidth - 1f);
         Vector2 mid = new(16, 20);
         Force(2, 1, FeatureKind.Campfire, mid); // east side of the clearing: the guaranteed trails leave to the west
         Force(1, -2, FeatureKind.MeditationMat, mid);
@@ -488,7 +546,7 @@ public sealed partial class PlainsGenerator
     }
 
     /// <summary>True when the tile lies within <paramref name="beyondBank"/> tiles past the creek's bank (T08b: the viper's stones).</summary>
-    public bool NearCreek(int tx, int ty, float beyondBank) => Mathf.Abs(tx + 0.5f - CreekX(ty)) < Settings.CreekHalfWidth + Settings.BankWidth + beyondBank;
+    public bool NearCreek(int tx, int ty, float beyondBank) => Mathf.Abs(tx + 0.5f - CreekX(ty)) < CreekReachAt(ty).HalfWidth + Settings.BankWidth + beyondBank;
 
     /// <summary>True when a bushy tile (the burrows' ground) lies within 2 tiles: the Campos das Tocas (T08a).</summary>
     public bool NearBushes(int tx, int ty)

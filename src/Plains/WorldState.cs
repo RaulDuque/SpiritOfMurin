@@ -15,6 +15,11 @@ public sealed class WorldState
     private readonly Dictionary<string, Vector2> _dead = new();
     private readonly HashSet<string> _partsTaken = new();
 
+    /// <summary>The saved main route from the first ford to the Cais da Lanterna.</summary>
+    public IReadOnlyList<Vector2I> CreekTrail { get; private set; } = System.Array.Empty<Vector2I>();
+
+    public void SetCreekTrail(IReadOnlyList<Vector2I> route) => CreekTrail = route;
+
     /// <summary>True when the object with this id was collected.</summary>
     public bool IsCollected(string id) => _collected.Contains(id);
 

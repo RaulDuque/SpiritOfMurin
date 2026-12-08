@@ -26,6 +26,14 @@ public static class ItemIcons
         string key = id.StartsWith("grama_sangue") ? "grama" : id;
         switch (key)
         {
+            case "peixe_fresco":
+            case "peixe_seco":
+                O(-4, -2, 9, 5);
+                R(-5, -2, 2, 5, "#4b524c");
+                R(-3, -2, 8, 5, key == "peixe_fresco" ? "#659eac" : "#aa7950");
+                R(-2, 0, 6, 2, key == "peixe_fresco" ? "#b2c7bd" : "#d0a976");
+                R(3, -1, 1, 1, "#292c2a");
+                break;
             case "galho_rijo": // a forked brown branch
                 O(-6, 0, 12, 2); R(-6, 0, 12, 2, "#7a5a3a"); R(-6, 0, 12, 1, "#9a7a52"); R(2, -3, 2, 3, "#7a5a3a"); R(3, -4, 1, 1, "#5f8f4a"); R(-3, 2, 1, 2, "#6a4a2c"); break;
             case "faca_pedra": // flint blade bound to a wooden grip

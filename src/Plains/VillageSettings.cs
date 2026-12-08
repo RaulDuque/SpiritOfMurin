@@ -28,6 +28,8 @@ public sealed class VillageSettings
     public VillageLightsDef Lights { get; set; } = new();
     /// <summary>Tia Lumi's stall.</summary>
     public VillageShopDef Shop { get; set; } = new();
+    [System.Text.Json.Serialization.JsonPropertyName("fish_shop")]
+    public VillageShopDef FishShop { get; set; } = new();
     /// <summary>Mestre Brasa's workshop.</summary>
     public VillageSmithDef Smith { get; set; } = new();
     /// <summary>The three people's names and lines.</summary>
@@ -70,6 +72,12 @@ public sealed class VillagePlacementDef
 /// <summary>T15: the village's pieces (px from the fence's north-west corner unless said).</summary>
 public sealed class VillageLayoutDef
 {
+    [System.Text.Json.Serialization.JsonPropertyName("house_residents")]
+    public string[] HouseResidents { get; set; } = [];
+
+    [System.Text.Json.Serialization.JsonPropertyName("pens")]
+    public VillagePenDef[] Pens { get; set; } = [];
+
     /// <summary>The fence, in tiles [width, height].</summary>
     public int[] Fence { get; set; } = { 16, 17 };
     /// <summary>The north gate's opening [x, width] (px).</summary>
@@ -105,8 +113,26 @@ public sealed class VillageLayoutDef
 }
 
 /// <summary>T15: the hours (journey clock, 0-24).</summary>
+public sealed class VillagePenDef
+{
+    [System.Text.Json.Serialization.JsonPropertyName("animals")]
+    public string[] Animals { get; set; } = [];
+}
+
 public sealed class VillageHoursDef
 {
+    [System.Text.Json.Serialization.JsonPropertyName("fish_open")]
+    public float FishOpen { get; set; } = 7;
+
+    [System.Text.Json.Serialization.JsonPropertyName("fish_close")]
+    public float FishClose { get; set; } = 18;
+
+    [System.Text.Json.Serialization.JsonPropertyName("tome_start")]
+    public float TomeStart { get; set; } = 6;
+
+    [System.Text.Json.Serialization.JsonPropertyName("tome_end")]
+    public float TomeEnd { get; set; } = 20;
+
     /// <summary>The lanterns light.</summary>
     public float LanternOn { get; set; } = 18.5f;
     /// <summary>The lanterns go out.</summary>

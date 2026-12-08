@@ -46,8 +46,13 @@ public sealed class BambuArt : ElementArt
         Fill(c, bx + 1, -3, 5, 3, Green[2]);
         Fill(c, bx, -ht, 3, ht, Green[0]); Fill(c, bx, -ht, 1, ht, Green[1]);
         for (float n = -8; n > -ht; n -= 9) Fill(c, bx, n, 3, 1, Green[2]);
+        for (float n = -9; n > -ht + 1; n -= 9)
+            Fill(c, bx, n, 2, 1, Green[1]);
         float sway = Mathf.Round(Mathf.Sin(time * 1.5f + h2) * 1.5f + Mathf.Clamp(wind, -1, 2));
         Fill(c, bx - 4 + sway, -ht + 2, 5, 2, Green[3]); Fill(c, bx + 2 + sway, -ht + 6, 6, 2, Green[3]); Fill(c, bx - 3 + sway, -ht + 11, 4, 1, Green[3]);
+        Fill(c, bx - 5 + sway, -ht + 1, 4, 1, Green[1]);
+        Fill(c, bx + 5 + sway, -ht + 5, 5, 1, Green[1]);
+        Fill(c, bx + 7 + sway, -ht + 8, 3, 1, Green[2]);
     }
 
     /// <summary>A cut stalk giving way: it turns around the cut and drops.</summary>

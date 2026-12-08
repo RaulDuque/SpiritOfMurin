@@ -458,7 +458,7 @@ public sealed partial class PlainsGenerator
             if (dy > reach) continue;
             float half = Mathf.Sqrt(reach * reach - dy * dy);
             float gap = Mathf.Abs(creek - l.Centre.X) - half;
-            if (gap < Settings.CreekHalfWidth + Settings.BankWidth + s.CreekGap) return false;
+            if (gap < CreekReachAt(ty).HalfWidth + Settings.BankWidth + s.CreekGap) return false;
         }
         // clear of the grove and of the wolves' slope (when they are placed)
         if (GroveAnchor is { } g && new Vector2(g.X + 0.5f, g.Y + 0.5f).DistanceTo(l.Centre) < reach + Settings.Grove.Radius + Settings.Grove.ClearMargin + s.PlaceGap) return false;

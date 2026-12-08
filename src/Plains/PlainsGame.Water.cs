@@ -31,7 +31,9 @@ public partial class PlainsGame
     public IReadOnlyCollection<FishShoal> Shoals => _shoals.Values;
 
     /// <summary>The depth at a world pixel, read from the cached chunks (fast; the same answer as <see cref="PlainsGenerator.DepthAt"/>).</summary>
-    public WaterDepth DepthUnder(Vector2 p) => PlainsGenerator.DepthOf(TileUnder(p));
+    public WaterDepth DepthUnder(Vector2 p) => _villageDeck.HasPoint(p)
+        ? WaterDepth.Land
+        : PlainsGenerator.DepthOf(TileUnder(p));
 
     // the ground at a tile through the cached chunks (the water surface and the weather read many tiles a frame)
     private TileKind CachedTile(int tx, int ty)
@@ -102,13 +104,38 @@ public partial class PlainsGame
         return cells;
     }
 
+    private Vector2? _lastWetFoot;
+
     // every frame (from the ambience): the step's depth and speed, the ripples, the contacts for the plants, the fish
     private void UpdateWater(float dt)
     {
-        PlayerDepth = DepthUnder(Player.GlobalPosition);
+        var foot = Player.GlobalPosition;
+        PlayerDepth = DepthUnder(foot);
+        if (PlayerDepth == WaterDepth.Bank && _lastWetFoot is { } previous
+            && foot.DistanceSquaredTo(previous) < Gen.Settings.TileSize * Gen.Settings.TileSize)
+        {
+            var tile = Gen.TileOfPixel(foot);
+            if (Gen.OnSteepCreekBank(tile.X, tile.Y))
+            {
+                Player.GlobalPosition = previous;
+                PlayerDepth = DepthUnder(previous);
+            }
+        }
+        _lastWetFoot = PlayerDepth is WaterDepth.Shallow or WaterDepth.Deep ? Player.GlobalPosition : null;
         UpdateDeepWater(PlayerDepth == WaterDepth.Deep, dt);
         // the one place the terrain slows the step: swimming, or wading in shallow water (ford or lake rim) — never both
         Player.TerrainSpeed = Player.OnWater == WaterState.Swim ? Ambient.DeepWater.SwimSpeed : PlayerDepth == WaterDepth.Shallow ? Ambient.ShallowSpeed : 1f;
+        if (PlayerDepth is WaterDepth.Shallow or WaterDepth.Deep && !Player.InputLocked)
+        {
+            var tile = Gen.TileOfPixel(Player.GlobalPosition);
+            if (Gen.InCreekChannel(tile.X, tile.Y))
+            {
+                float rapid = Gen.CreekReachAt(tile.Y).Rapid;
+                float drift = rapid * Gen.Settings.CreekRapidSpeed * (PlayerDepth == WaterDepth.Deep ? 1 : 0.38f);
+                if (drift > 0.1f && Player.OnWater != WaterState.Walk)
+                    Player.MoveAndCollide(Gen.CreekFlowDirection(tile.Y) * (dt * drift));
+            }
+        }
         var fx = Ambient.WaterFx;
         bool moving = Player.Velocity.LengthSquared() > 1;
         // 2026-12-01: jumping into deep water (or climbing out) splashes; a swimmer strokes and, floating still, rings softly

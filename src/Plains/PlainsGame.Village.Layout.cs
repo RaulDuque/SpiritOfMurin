@@ -1,0 +1,249 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using SpiritOfMurin.Game;
+using SpiritOfMurin.Items;
+using SpiritOfMurin.Save;
+
+namespace SpiritOfMurin.Plains;
+
+public partial class PlainsGame
+{
+    // ------------------------------------------------------------------ the pieces
+
+    /// <summary>T15: builds the village's nodes (after the world is set up) and wires the safety inside the fence.</summary>
+    private void BuildVillage()
+    {
+        foreach (var n in _villageNodes) if (IsInstanceValid(n)) n.QueueFree();
+        _villageNodes.Clear(); _villageLights.Clear(); _villageNpcs.Clear();
+        _villageDeck = default;
+        Player.OffenseBlocked = () => InVillageRoom || (!InCave && IsInsideVillageFootprint(Player.GlobalPosition));
+        if (Gen.Village is not { } v) return;
+        var L = VillageData.Layout;
+        int ts = Gen.Settings.TileSize;
+        float W = v.Fence.Size.X * ts, H = v.Fence.Size.Y * ts;
+        var corner = v.FencePixel(ts);
+        var origin = v.East ? corner + new Vector2(W, 0) : corner;
+        var scale = v.East ? new Vector2(-1, 1) : Vector2.One;
+        Vector2 ToWorld(Vector2 local) => corner + new Vector2(v.East ? W - local.X : local.X, local.Y);
+        Rect2 WorldFacing(Rect2 local) => v.East
+            ? new Rect2(W - local.End.X, local.Position.Y, local.Size.X, local.Size.Y)
+            : local;
+        Vector2 P(float[] a, float dx = 0, float dy = 0) => new((a.Length > 0 ? a[0] : 0) + dx, (a.Length > 1 ? a[1] : 0) + dy);
+
+        var pieces = new Node2D { Name = "CaisDaLanterna", YSortEnabled = true, Position = origin, Scale = scale };
+        World.Objects.AddChild(pieces);
+        _villageNodes.Add(pieces);
+        var bodies = new Node2D { Name = "CaisDaLanterna_Cercas", Position = corner };
+        GetNode<Node2D>("World").AddChild(bodies);
+        _villageNodes.Add(bodies);
+        var groundHolder = new Node2D { Name = "CaisDaLanterna_Chao", Position = origin, Scale = scale, ZIndex = -4 };
+        GetNode<Node2D>("World").AddChild(groundHolder);
+        _villageNodes.Add(groundHolder);
+
+        int bi = 0;
+        void Body(Rect2 r, bool walls)
+        {
+            if (r.Size.X <= 0 || r.Size.Y <= 0) return;
+            var f = WorldFacing(r);
+            // the fences and the pieces stop everything; the openings (gate, dock) only the animals (the water layer)
+            var b = new StaticBody2D { Name = $"Corpo{bi++}", CollisionLayer = walls ? 1u | PlainsWorld.WaterLayer : PlainsWorld.WaterLayer, CollisionMask = 0 };
+            b.AddChild(new CollisionShape2D { Shape = new RectangleShape2D { Size = f.Size }, Position = f.GetCenter() });
+            bodies.AddChild(b);
+        }
+        VillagePiece Piece(VillagePiece.PieceKind k, Vector2 pos, Vector2 art, Vector2 size = default)
+        {
+            var p = new VillagePiece { Kind = k, Position = pos, Art = art, Size = size, Look = _villageLook, Name = k.ToString() };
+            pieces.AddChild(p);
+            return p;
+        }
+        void Light(Node2D on, Vector2 at, float radius, string color, string kind)
+        {
+            var l = SoftLight.Make(radius, new Color(color)); l.Position = at; on.AddChild(l);
+            _villageLights.Add((l, kind));
+        }
+        var lights = VillageData.Lights;
+
+        // the fence: north with the gate, south, west, east with the dock's opening
+        const float fy = 10, side = 6;
+        float gx = L.Gate.Length > 0 ? L.Gate[0] : 250, gw = L.Gate.Length > 1 ? L.Gate[1] : 40;
+        float sy = H - 4;
+        float dockY = L.DockRow * ts + 6, dockW = 20;
+        Piece(VillagePiece.PieceKind.FenceH, new Vector2(side, fy), Vector2.Zero, new Vector2(gx - side, 0));
+        Piece(VillagePiece.PieceKind.FenceH, new Vector2(gx + gw, fy), Vector2.Zero, new Vector2(W - side - gx - gw, 0));
+        Piece(VillagePiece.PieceKind.Gate, new Vector2(gx, fy), Vector2.Zero, new Vector2(gw, 0));
+        Piece(VillagePiece.PieceKind.FenceH, new Vector2(side, sy), Vector2.Zero, new Vector2(W - 2 * side, 0));
+        Body(new Rect2(side, fy - 6, gx - side, 8), true);
+        Body(new Rect2(gx + gw, fy - 6, W - side - gx - gw, 8), true);
+        Body(new Rect2(gx, fy - 6, gw, 8), false);
+        Body(new Rect2(side, sy - 6, W - 2 * side, 8), true);
+        Body(new Rect2(side - 4, fy, 8, sy - fy), true);
+        float openTop = dockY - 10, openBottom = dockY + dockW + 10;
+        Body(new Rect2(W - side - 4, fy, 8, openTop - fy), true);
+        Body(new Rect2(W - side - 4, openTop, 8, openBottom - openTop), false);
+        Body(new Rect2(W - side - 4, openBottom, 8, sy - openBottom), true);
+
+        // the ground: paths, the side fences, the dock and the boat
+        float dockLen = (v.East ? v.Fence.Position.X - v.DockFrom : v.DockTo + 1 - v.Fence.End.X) * ts + side;
+        var well = P(L.Well);
+        var ground = new VillageGround
+        {
+            Name = "Chao", Dock = new Rect2(W - side, dockY, dockLen, dockW),
+            Boat = new Vector2(W - side + dockLen - 40, dockY + dockW + 6),
+            Plaza = new Rect2(well.X - 68, well.Y - 36, 132, 86)
+        };
+        var deck = WorldFacing(ground.Dock);
+        _villageDeck = new Rect2(corner + deck.Position, deck.Size);
+        // Moor the boat beside the deck using the waterline on the boat's own row.
+        float mooringY = dockY + dockW + 9;
+        int mooringRow = Gen.TileOfPixel(ToWorld(new Vector2(0, mooringY))).Y;
+        float middle = Gen.CreekX(mooringRow) * ts - corner.X;
+        if (v.East) middle = W - middle;
+        float waterHalf = Gen.CreekReachAt(mooringRow).HalfWidth * ts;
+        float minBoat = middle - waterHalf + 5;
+        float maxBoat = middle + waterHalf - 35;
+        if (minBoat <= maxBoat)
+            ground.Boat = new Vector2(Mathf.Clamp(ground.Dock.End.X - 36, minBoat, maxBoat), mooringY);
+        BuildVillagePaths(ground, L, new Vector2(gx + gw / 2f, fy), W - side, sy, dockY, well, P(L.Workshop) + new Vector2(39, 66), P(L.Stall));
+        ground.SideFences.Add(new Vector3(side, fy, sy));
+        ground.SideFences.Add(new Vector3(W - side, fy, openTop));
+        ground.SideFences.Add(new Vector3(W - side, openBottom, sy));
+        groundHolder.AddChild(ground);
+
+        // the lanterns: the first sign on the bank (outside), the gate's and the dock's
+        var shoulderPole = VillageShoulder(v.LanternPixel, ts) - corner;
+        if (v.East) shoulderPole.X = W - shoulderPole.X;
+        foreach (var at in new[] { shoulderPole, P(L.GateLantern), P(L.DockLantern) })
+        {
+            var pole = Piece(VillagePiece.PieceKind.Pole, at, Vector2.Zero);
+            Light(pole, new Vector2(7.5f, -24), lights.LanternRadius, lights.LanternColor, "lanterna");
+            Body(new Rect2(at.X - 2, at.Y - 3, 5, 4), true);
+        }
+
+        // Brasa's workshop (north-west): the shed sorts at its eaves so the forge, the anvil and Brasa draw over its inside
+        var ws = P(L.Workshop);
+        Piece(VillagePiece.PieceKind.Workshop, ws + new Vector2(0, 22), new Vector2(0, -22));
+        Body(new Rect2(ws.X - 4, ws.Y - 4, 92, 30), true);
+        Body(new Rect2(ws.X, ws.Y + 20, 3, 40), true);
+        Body(new Rect2(ws.X + 81, ws.Y + 20, 3, 40), true);
+        var fg = P(L.Forge);
+        var forge = Piece(VillagePiece.PieceKind.Forge, fg + new Vector2(0, 16), new Vector2(0, -16));
+        Light(forge, new Vector2(11, -7), lights.ForgeRadius, lights.ForgeColor, "forja");
+        Body(new Rect2(fg.X, fg.Y, 22, 16), true);
+        var an = P(L.Anvil);
+        Piece(VillagePiece.PieceKind.Anvil, an, Vector2.Zero);
+        Body(new Rect2(an.X - 10, an.Y - 8, 20, 9), true);
+
+        // the houses and the well
+        for (int i = 0; i < L.Houses.Count; i++)
+        {
+            var h = L.Houses[i];
+            if (h.Length < 4) continue;
+            var house = Piece(VillagePiece.PieceKind.House, new Vector2(h[0], h[1] + h[3]), new Vector2(0, -h[3]), new Vector2(h[2], h[3]));
+            house.Tiled = h.Length > 4 && h[4] >= 1;
+            house.LitWindow = L.LitWindows.Contains(i);
+            float bottom = h[1] + h[3];
+            var door = new Vector2(h[0] + h[2] / 2f, bottom + 2);
+            string? resident = i < L.HouseResidents.Length ? L.HouseResidents[i] : null;
+            _villageNodes.Add(AddVillageDoor(World.Objects, "Entrar na residência", ToWorld(door),
+                () => EnterVillageRoom(ToWorld(door), forge: false, resident: resident)));
+            if (house.LitWindow) Light(house, new Vector2(9, -h[3] * 0.4f + 2), lights.WindowRadius, lights.WindowColor, "janela");
+            Body(new Rect2(h[0], h[1] + h[3] * 0.45f, h[2], h[3] * 0.55f), true);
+        }
+        Piece(VillagePiece.PieceKind.Well, well + new Vector2(0, 6), new Vector2(0, -6));
+        Body(new Rect2(well.X - 17, well.Y - 12, 34, 23), true);
+
+        // Tia Lumi's stall by the dock
+        var st = P(L.Stall);
+        Piece(VillagePiece.PieceKind.Stall, st + new Vector2(0, 24), new Vector2(0, -24));
+        Body(new Rect2(st.X, st.Y + 10, 44, 14), true);
+
+        // the people (direct children of the objects: E finds them)
+        var people = VillageData.People;
+        VillageNpc Npc(string who, string name, string away, Vector2 local)
+        {
+            var n = new VillageNpc { Who = who, PersonName = name, AwayName = away, Look = _villageLook, Mirrored = v.East, Position = ToWorld(local), Name = "Vila_" + who };
+            World.Objects.AddChild(n); _villageNodes.Add(n); _villageNpcs.Add(n);
+            return n;
+        }
+        Npc("lumi", people.Lumi.Name, $"Barraca de {people.Lumi.Name} (fechada)", P(L.Lumi));
+        var fishStall = new Vector2(W - side - 60, dockY + 55);
+        var fishStand = Piece(VillagePiece.PieceKind.Stall, fishStall + new Vector2(0, 24), new Vector2(0, -24));
+        fishStand.Look = _fishShopLook;
+        Body(new Rect2(fishStall.X, fishStall.Y + 10, 44, 14), true);
+        Npc("mei", "Mei", "Peixaria de Mei (fechada)", fishStall + new Vector2(22, 5));
+        BuildVillagePens(ground, pieces, new Vector2(L.PathX, H - 36), H, L.Pens, rect => Body(rect, true));
+        var brasa = P(L.Brasa);
+        Npc("brasa", people.Brasa.Name, $"Oficina de {people.Brasa.Name} (brasa)", brasa);
+        Body(new Rect2(brasa.X - 6, brasa.Y - 5, 12, 6), true);
+        var workshopDoor = ToWorld(ws + new Vector2(39, 66));
+        _villageNodes.Add(AddVillageDoor(World.Objects, "Entrar na oficina", workshopDoor,
+            () => EnterVillageRoom(workshopDoor, forge: true)));
+        var tomeAt = new Vector2(ground.Dock.End.X - 11, dockY + dockW - 5);
+        Vector2? fishingTip = null;
+        foreach (float castReach in new[] { 13f, 21f, 29f })
+        {
+            for (float x = tomeAt.X; x >= ground.Dock.Position.X + 14; x -= 4)
+            {
+                var seat = new Vector2(x, tomeAt.Y);
+                var cast = new Vector2(castReach, 0);
+                var hook = ToWorld(seat + cast + new Vector2(0, 22));
+                if (_villageDeck.HasPoint(hook) || Gen.DepthAtPixel(hook) is not (WaterDepth.Deep or WaterDepth.Shallow)) continue;
+                tomeAt = seat;
+                fishingTip = cast;
+                break;
+            }
+            if (fishingTip.HasValue) break;
+        }
+        var tome = Npc("tome", people.Tome.Name, "", tomeAt);
+        tome.RodTip = fishingTip;
+        Body(new Rect2(tomeAt.X - 5, tomeAt.Y - 5, 10, 6), true);
+
+        _villagePrevHour = Sky.Hour;
+        UpdateVillageLook();
+    }
+
+    private Vector2 VillageShoulder(Vector2 approach, int tileSize)
+    {
+        var poleAt = approach;
+        float best = float.MaxValue;
+        for (int attempt = 1; attempt <= 3; attempt++)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var tile = Gen.TileOfPixel(approach) + new Vector2I(side * attempt, 0);
+                if (Gen.IsCreekTrail(tile) || Gen.TileAt(tile.X, tile.Y) is TileKind.Water or TileKind.Ford) continue;
+                var candidate = new Vector2((tile.X + 0.5f) * tileSize, (tile.Y + 0.5f) * tileSize);
+                float distance = candidate.DistanceSquaredTo(approach);
+                if (distance >= best) continue;
+                best = distance;
+                poleAt = candidate;
+            }
+        }
+        return poleAt;
+    }
+
+    // ------------------------------------------------------------------ the Galeria's shortcut
+
+    /// <summary>T15: the Galeria de elementos' sign to the village (next to the Sulco's door). Nothing when this seed has no village.</summary>
+    private void SetupTestVillage()
+    {
+        if (Gen.Village is null) return;
+        var at = TestAreaPixel(TestArea.Position.X + 18, TestArea.Position.Y + 4);
+        var sign = new VillageSign { Text = VillageData.Texts.GallerySign, Position = at, Name = "Mapa_vila" };
+        World.Objects.AddChild(sign);
+        Title("T15 — CAIS DA LANTERNA: E na placa leva ao portão norte da vila desta semente (a mesma da campanha) · dados: plains_vilarejo.json · desenho: src/Elements/Vilarejo/*Art.cs",
+            at + new Vector2(-360, -70));
+    }
+
+    // E on the sign: to the north gate, outside, facing the village
+    private bool UseVillageSign(VillageSign s)
+    {
+        if (Gen.Village is not { } v) return false;
+        Player.GlobalPosition = v.GatePixel + new Vector2(0, -40);
+        World.UpdateAround(Player.GlobalPosition);
+        Player.GetNode<Camera2D>("Camera").ResetSmoothing();
+        Hud.Toast($"Portão norte do {VillageData.Name}. A lanterna da margem fica atrás, junto ao riacho.");
+        return true;
+    }
+}

@@ -19,6 +19,7 @@ public sealed class GamePanels
     private readonly IMapSource _map;
     private readonly float _zoom;
     private string _pauseMode = "main";
+    private readonly string? _previewRequestPath = System.Environment.GetEnvironmentVariable("MURIN_PREVIEW_BUILD_REQUEST");
 
     /// <summary>The full list of commands, written with the current controls (shown from the pause menu).</summary>
     public static string[] Controls => new[]
@@ -44,7 +45,7 @@ public sealed class GamePanels
         _hud.Controls.ListRequested += () => { _hud.Controls.Visible = false; _hud.ShowStory("Lista de comandos", Controls); _listFrom = "controls"; };
     }
 
-    private List<PlainsHud.Row> PauseRows() => _pauseMode == "assist" ? new()
+    private List<PlainsHud.Row> BasePauseRows() => _pauseMode == "assist" ? new()
     {
         new(false, "assist_areas", $"Mostrar áreas de combate: {(Assist.Areas ? "ligado" : "desligado")}", "", true),
         new(false, "assist_numbers", $"Mostrar números de dano (causado e recebido): {(Assist.Numbers ? "ligado" : "desligado")}", "", true),
@@ -60,6 +61,32 @@ public sealed class GamePanels
         new(false, "commands", "Lista de comandos", "", true),
         new(false, "quit", "Sair do jogo", "", true),
     };
+
+    private List<PlainsHud.Row> PauseRows()
+    {
+        var rows = BasePauseRows();
+        if (_pauseMode == "main" && !string.IsNullOrWhiteSpace(_previewRequestPath))
+            rows.Insert(rows.Count - 1, new(false, "rebuild_preview", "Recompilar prévia", "", true));
+        return rows;
+    }
+
+    private void RequestPreviewBuild()
+    {
+        if (string.IsNullOrWhiteSpace(_previewRequestPath)) return;
+        try
+        {
+            System.IO.File.WriteAllText(_previewRequestPath, "");
+            _hud.Toast("Recompilação solicitada. A prévia reabre no Cais se a compilação passar.");
+        }
+        catch (System.IO.IOException)
+        {
+            _hud.Toast("O monitor da prévia não recebeu o pedido.");
+        }
+        catch (System.UnauthorizedAccessException)
+        {
+            _hud.Toast("O monitor da prévia não recebeu o pedido.");
+        }
+    }
 
     /// <summary>Opens the pause menu.</summary>
     public void OpenPause() { _pauseMode = "main"; _hud.ShowPause(PauseRows()); _player.InputLocked = true; }
@@ -97,6 +124,7 @@ public sealed class GamePanels
             case "assist_numbers": Assist.Numbers = !Assist.Numbers; _hud.ShowPause(PauseRows()); break;
             case "assist_strip": Assist.Strip = (Assist.Strip + 1) % 3; _hud.ShowPause(PauseRows()); break;
             case "assist_back": _pauseMode = "main"; _hud.ShowPause(PauseRows()); break;
+            case "rebuild_preview": RequestPreviewBuild(); break;
             case "quit": Bindings.Save(); _player.GetTree().Quit(); break;
         }
     }

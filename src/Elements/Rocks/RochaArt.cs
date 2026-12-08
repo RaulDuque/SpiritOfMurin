@@ -141,6 +141,17 @@ public sealed class RochaArt : ElementArt
                     }
             }
             Fill(c, -7 + side * 1, top + 3, 5, 1, Greys[0]); // the glint on the top face
+            if (perfil == Perfil.Enterrada && hv % 2 == 0)
+            {
+                Color musgo = new("#5f693e"), musgoLuz = new("#7e8854");
+                for (int patch = 0; patch < 4; patch++)
+                {
+                    float x = -hw * 0.43f + patch * hw * 0.22f;
+                    float y = Rim(x) + 1 + (hv + patch * 3) % 3;
+                    Fill(c, x, y, 3 + (hv + patch) % 3, 2, musgo);
+                    Fill(c, x + 1, y, 2, 1, musgoLuz);
+                }
+            }
         }
         return (top, hw);
     }

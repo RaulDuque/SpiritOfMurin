@@ -1,0 +1,11 @@
+{
+  "depart": 7,
+  "arrive": 10,
+  "leave": 12,
+  "return": 17,
+  "whistle_tiles": 8,
+  "danger_tiles": 6,
+  "first_line": "Bom dia. Não perca a água de vista. Quem perde, perde o caminho de casa.",
+  "next_line": "Se quiser chegar ao Cais, siga rio abaixo.",
+  "note": "Juca dos Covos — sobe a trilha de manhã."
+}

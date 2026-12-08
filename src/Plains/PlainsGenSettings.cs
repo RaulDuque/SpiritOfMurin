@@ -118,6 +118,17 @@ public sealed class PlainsGenSettings
     public float CreekOffset { get; set; } = 7f;
     /// <summary>Half width of the creek water, in tiles.</summary>
     public float CreekHalfWidth { get; set; } = 1.2f;
+
+    /// <summary>Multiplier for the average channel width outside the clearing.</summary>
+    public float CreekWidthMultiplier { get; set; } = 1;
+
+    /// <summary>Half-width variation in tiles and distance between successive wide stretches.</summary>
+    public float CreekWidthVariation { get; set; }
+    public float CreekReachLength { get; set; } = 72;
+
+    /// <summary>Width of the walkable bank shelf in tiles and current speed in rapids in px/s.</summary>
+    public float CreekShallowShelf { get; set; }
+    public float CreekRapidSpeed { get; set; }
     /// <summary>Width of the bank on each side of the water, in tiles.</summary>
     public float BankWidth { get; set; } = 3f;
     /// <summary>Amplitude of the creek's long meander, in tiles.</summary>

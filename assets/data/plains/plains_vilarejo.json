@@ -24,7 +24,7 @@
     "protect_margin": 3
   },
   "layout": {
-    "fence": [16, 17],
+    "fence": [16, 21],
     "gate": [250, 40],
     "dock_row": 5,
     "dock_into_water": 1.6,
@@ -32,13 +32,18 @@
     "forge": [56, 84],
     "anvil": [110, 112],
     "brasa": [100, 126],
-    "houses": [[50, 256, 70, 58, 0], [160, 406, 64, 54, 1], [330, 82, 70, 58, 0], [50, 406, 60, 52, 1]],
-    "well": [300, 236],
+    "houses": [[46, 241, 126, 103, 0], [192, 385, 116, 104, 1], [320, 53, 108, 96, 0], [28, 397, 106, 96, 1]],
+    "house_residents": ["brasa", "tome", "lumi", "mei"],
+    "well": [319, 249],
     "stall": [436, 130],
     "lumi": [458, 134],
     "gate_lantern": [244, 12],
     "dock_lantern": [500, 194],
-    "path_x": 262,
+    "path_x": 270,
+    "pens": [
+      {"animals": ["vaca", "vaca", "porco", "porco", "javali"]},
+      {"animals": ["galinha", "galinha", "coelho", "coelho", "faisao"]}
+    ],
     "lit_windows": [0, 2]
   },
   "hours": {
@@ -48,6 +53,10 @@
     "shop_close": 19,
     "smith_open": 6,
     "smith_close": 21,
+    "fish_open": 7,
+    "fish_close": 18,
+    "tome_start": 6,
+    "tome_end": 20,
     "dawn": 6
   },
   "lights": {
@@ -61,6 +70,10 @@
     "window_radius": 28,
     "window_color": "#ffc878",
     "window_energy": 0.7
+  },
+  "fish_shop": {
+    "sells": [{"item": "peixe_fresco", "price": 4, "stock": 5}, {"item": "peixe_seco", "price": 7, "stock": 3}],
+    "buys": {}
   },
   "shop": {
     "sells": [

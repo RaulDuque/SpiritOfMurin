@@ -111,15 +111,18 @@ public partial class WaterSurface : Node2D
     {
         float a = Mathf.Clamp(Settings.CreekCurrent, 0, 1) * (ford ? 0.6f : 0.9f);
         if (a <= 0.01f) return;
-        float slope = Gen.CreekX(ty + 1) - Gen.CreekX(ty); // tiles of x per tile of y: the way the water runs
-        if (!ford) DrawTroughs(tx, ty, ts, Settings.CreekSpeed * 0.5f, new Vector2(slope, 1).Normalized());
-        int streaks = Mathf.Max(1, Settings.CreekStreaks);
+        var flow = Gen.CreekFlowDirection(ty);
+        var reach = Gen.CreekReachAt(ty);
+        float slope = flow.X / Mathf.Max(0.1f, flow.Y);
+        float pace = 1f + 1.65f * reach.Rapid - 0.38f * reach.Pool;
+        if (!ford) DrawTroughs(tx, ty, ts, Settings.CreekSpeed * 0.5f * pace, flow);
+        int streaks = Mathf.Max(1, Settings.CreekStreaks + Mathf.RoundToInt(reach.Rapid * 3));
         for (int i = 0; i < streaks; i++)
         {
             uint h = PlainsGenerator.Hash(Gen.Seed, tx, i, 980);
             float lane = 4 + (h % 24);
             // each streak runs at its own pace (the middle of the creek a little faster), so the water never moves as one block
-            float speed = Settings.CreekSpeed * (0.75f + (h >> 20) % 50 / 100f);
+            float speed = Settings.CreekSpeed * pace * (0.75f + (h >> 20) % 50 / 100f);
             // world y of the streak: moves with time, wraps inside the tile; neighbours line up because the phase is in world px
             float wy = Mathf.PosMod(ty * ts + (h >> 8) % 32 + _t * speed, ts * 2f);
             if (wy >= ts) continue; // every other tile length: gaps between streaks
@@ -128,6 +131,14 @@ public partial class WaterSurface : Node2D
             int len = 3 + (int)((h >> 12) % 4);
             DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(y), 1, len), new Color(Streak, a * fade));
             if (i == 0) DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(y), 1, 1), new Color(Glint, 0.35f * a * fade));
+        }
+        if (Gen.HasCreekRock(tx, ty - 1) && reach.Rapid > 0.4f)
+        {
+            uint foam = PlainsGenerator.Hash(Gen.Seed, tx, ty, 1872);
+            float y = Mathf.PosMod(_t * 45f + foam % 11, ts * 0.75f);
+            float x = tx * ts + ts * 0.32f + foam % 8;
+            DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(ty * ts + y), 4, 1), new Color(Glint, a * reach.Rapid));
+            DrawRect(new Rect2(Mathf.Round(x + 4), Mathf.Round(ty * ts + y + 4), 2, 1), new Color(Glint, a * reach.Rapid * 0.7f));
         }
         float g = Mathf.Sin(_t * 1.7f + (PlainsGenerator.Hash(Gen.Seed, tx, ty, 981) % 628) / 100f);
         if (g > 1 - Mathf.Clamp(Settings.CreekGlint, 0, 1) * 0.25f)

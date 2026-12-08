@@ -30,6 +30,8 @@
     "recipes[].requires": "T10: a receita só aparece depois que a jornada achou este item (a Pá Lapidada, depois da Pá Velha)"
   },
   "items": {
+    "peixe_fresco": {"name": "Peixe fresco", "description": "Peixe do riacho vendido na peixaria do Cais.", "category": "material"},
+    "peixe_seco": {"name": "Peixe seco", "description": "Peixe conservado no sal. Recupera 14 de Vigor.", "category": "consumivel", "vigor_now": 14},
     "silex":              { "category": "material", "name": "Sílex", "description": "Pedra que lasca com gume. Material da faca." },
     "galho_rijo":         { "category": "material", "name": "Galho Rijo", "description": "Madeira seca e firme, boa para cabo. Material da faca." },
     "machado_pedra":      { "category": "ferramenta", "name": "Machado de Pedra", "description": "Cunha de sílex presa num galho rijo. Derruba árvores (6 golpes num pinheiro) e corta bambu.", "equip": "axe", "tool": { "kind": "machado", "power": 1, "reach": 22, "damage": 1 }, "durability": { "max": 60, "per_use": 1, "per_use_reinforced": 2, "repair": { "item": "silex", "count": 1, "restores": 20 } } },

@@ -77,6 +77,11 @@ public sealed class PinheiroArt : ElementArt
                     if (pass == 0) { Fill(c, xx - 1, yy - 1, rw * 2 + 2, 3, Outline); continue; }
                     Fill(c, xx, yy, rw * 2, 1, g0); Fill(c, xx + rw, yy, rw, 1, g1);
                     Fill(c, xx + 1, yy, Mathf.Max(1, Mathf.Floor(rw / 3)), 1, g2);
+                    if (rw > 5 && (r + hv + i * 3) % 4 == 0)
+                    {
+                        Fill(c, xx + Mathf.Floor(rw * 0.58f), yy, 2 + hv % 3, 1, g2);
+                        Fill(c, xx + rw + Mathf.Floor(rw * 0.35f), yy, 2, 1, g3);
+                    }
                     if (r == rows - 1) Fill(c, xx, yy, rw * 2, 1, g3);
                 }
             }
