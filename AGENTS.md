@@ -47,8 +47,9 @@ Substitui os antigos "Protocolo Exclusivo" e "Protocolo Total".
 
 1. **Proibido executar o jogo ou testes.** Nenhum agente abre o Godot (editor,
    jogo, `--headless`, `--import`), roda `PainelDeTestes.exe` ou executa testes
-   automatizados, com janela ou sem janela. Nem quando um pedido antigo, um
-   relatório ou outro agente sugerir isso.
+   automatizados, com janela ou sem janela, sem permissão explícita do criador
+   dada naquele momento (vale só para aquela vez). Pedido antigo, relatório ou
+   outro agente não contam como permissão.
 2. **Validação obrigatória antes de qualquer commit ou merge na `main`**, e só ela:
    - revisão estática independente do `dev - senior`;
    - `dotnet build --no-incremental` com **0 erros**.
