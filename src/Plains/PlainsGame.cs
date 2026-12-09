@@ -427,8 +427,9 @@ public partial class PlainsGame : Node2D, IMapSource
         if (d != null)
         {
             // T18c: the saved Vida, Vigor and Ki again, now that the worn pieces' bonus is in the maxima (a robe of VIT kept on
-            // must not cut the Vida it had)
-            Player.Heal(-(Player.MaxHealth - Mathf.Clamp(d.Health, 1, Player.MaxHealth)));
+            // must not cut the Vida it had). Heal is relative: the first block above already brought the Vida to the saved value, so this one
+            // only corrects the difference (applying the deficit again took it twice: a saved 11,4/12 came back as 10,9/12)
+            Player.Heal(Mathf.Clamp(d.Health, 1, Player.MaxHealth) - Player.Health);
             Player.Vigor = Mathf.Clamp(d.Vigor, 0, Player.MaxVigor);
             Ki = Mathf.Clamp(d.Ki, 0, Stats.MaxKi);
         }
