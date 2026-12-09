@@ -80,6 +80,59 @@ public partial class AmbientCheck : Node
         return null;
     }
 
+    // dry land (bank or grass) beside deep water, walking toward it: the land tile and the first deep tile. The best spot has three deep
+    // tiles in a row ahead and deep water on both sides of the second one (the creek's current drifts a swimmer along the channel);
+    // when none is near, the longest run of deep tiles found
+    private (Vector2I Land, Vector2I Deep)? FindDeepEntry(int radius)
+    {
+        var start = _g.Gen.TileOfPixel(_g.Gen.StartPixel);
+        bool IsDeep(Vector2I t) => _g.Gen.TileAt(t.X, t.Y) == TileKind.Water;
+        (Vector2I Land, Vector2I Deep)? fallback = null;
+        int fallbackRun = 0;
+        for (int r = 1; r < radius; r++)
+            for (int dy = -r; dy <= r; dy++)
+                for (int dx = -r; dx <= r; dx++)
+                {
+                    if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) != r) continue;
+                    var land = new Vector2I(start.X + dx, start.Y + dy);
+                    if (_g.Gen.TileAt(land.X, land.Y) is not (TileKind.Bank or TileKind.Grass)) continue;
+                    foreach (var way in new[] { Vector2I.Left, Vector2I.Right, Vector2I.Up, Vector2I.Down })
+                    {
+                        int run = 0;
+                        while (run < 3 && IsDeep(land + way * (run + 1))) run++;
+                        if (run == 0) continue;
+                        var side = new Vector2I(way.Y, way.X);
+                        if (run == 3 && IsDeep(land + way * 2 + side) && IsDeep(land + way * 2 - side)) return (land, land + way);
+                        if (run > fallbackRun) { fallbackRun = run; fallback = (land, land + way); }
+                    }
+                }
+        return fallback;
+    }
+
+    // while set, the contacts the game filled this physics frame (the swordsman, the animals) are dropped before the grass reads them: this
+    // node processes before its descendants, so the tufts feel the wind alone (grass.Player = null does not do that: the parting comes from
+    // VegetationTouch.Bodies)
+    private bool _windOnly;
+
+    /// <inheritdoc />
+    public override void _Process(double delta)
+    {
+        if (!_windOnly) return;
+        VegetationTouch.Bodies.Clear();
+        VegetationTouch.Pushes.Clear();
+    }
+
+    // the grass bend once the wind is held at a clock value: the game advances Wind.T every frame, so it is pinned each frame, and the
+    // tufts (a spring, redrawn every 0.05 s) get two seconds to settle before MaxBend is read
+    private async Task<float> SettledBend(GrassSway grass, float windT)
+    {
+        _windOnly = true;
+        for (int i = 0; i < 120; i++) { Wind.T = windT; grass.QueueRedraw(); await Frames(1); }
+        await Flush();
+        _windOnly = false;
+        return grass.MaxBend;
+    }
+
     private Vector2 Center(Vector2I t) => (t + new Vector2(0.5f, 0.5f)) * _g.Gen.Settings.TileSize;
 
     // average brightness (0-1) of a box of the picture
@@ -96,8 +149,12 @@ public partial class AmbientCheck : Node
         var sky = _g.Sky;
         sky.Frozen = true; sky.Hour = 12; await Frames(3);
         Check("midday: the world is not tinted (white) and the HUD clock says the hour", sky.Color.IsEqualApprox(Colors.White) && _g.Hud.TimeText.Contains("12:00"), $"{sky.Color} · {_g.Hud.TimeText}");
-        sky.Frozen = false; float h0 = sky.Hour; await Frames(120);
-        Check("the hour runs (2 s of play = 0.1 h with a 480 s day)", Mathf.IsEqualApprox(sky.Hour - h0, 0.1f, 0.02f), $"{h0:0.000} → {sky.Hour:0.000}");
+        // the day's length is the data's (plains_ambient.json → day_seconds): the hour advances 24 h per day_seconds of game time.
+        // The game time is the one the ambience itself runs on (Wind.T grows by the same dt as the hour, in the same call), so the
+        // expectation does not depend on the frame rate either.
+        sky.Frozen = false; float h0 = sky.Hour, w0 = Wind.T; await Frames(120);
+        float expectedRun = (Wind.T - w0) * 24f / Mathf.Max(10, _g.Ambient.DaySeconds);
+        Check($"the hour runs (2 s of play = 24 h / day_seconds, {_g.Ambient.DaySeconds:0} s per day)", expectedRun > 0.01f && Mathf.IsEqualApprox(sky.Hour - h0, expectedRun, expectedRun * 0.1f), $"{h0:0.000} → {sky.Hour:0.000}, esperado +{expectedRun:0.000}");
         sky.Frozen = true; sky.Hour = 12;
         await Shot($"dia-{_seed}");
 
@@ -115,8 +172,10 @@ public partial class AmbientCheck : Node
             // nor around the animals (a creek turtle or viper may sit in that grass, T08b): out of the group while measuring
             var animals = GetTree().GetNodesInGroup("creatures").ToList();
             foreach (var a in animals) a.RemoveFromGroup("creatures");
-            Wind.T = calm; grass.QueueRedraw(); await Flush(); await Frames(2); float bendCalm = grass.MaxBend;
-            Wind.T = peak; grass.QueueRedraw(); await Flush(); await Frames(2); float bendGust = grass.MaxBend;
+            // the bend is a spring (vegetation.return_seconds), redrawn every 0.05 s: each state is held until the tufts have settled,
+            // calm first, with no body touching the grass, so the two readings are the wind's own and not what was left behind
+            float bendCalm = await SettledBend(grass, calm);
+            float bendGust = await SettledBend(grass, peak);
             foreach (var a in animals) if (IsInstanceValid(a)) a.AddToGroup("creatures");
             Check("a gust bends the grass more than the calm", bendGust > bendCalm + 0.8f, $"calma {bendCalm:0.0}, rajada {bendGust:0.0}");
             grass.Player = who;
@@ -153,13 +212,14 @@ public partial class AmbientCheck : Node
             Check("in the ford the swordsman walks slower (×0.6)", shallowFactor && vFord > 0 && Mathf.IsEqualApprox(vFord / vGrass, _g.Ambient.ShallowSpeed, 0.05f), $"vau {vFord:0} px/s, relva {vGrass:0} px/s");
             Check("and leaves ripples behind", _g.Ripples.Made > 0, $"{_g.Ripples.Made} ondinhas");
         }
-        var deep = FindTile(TileKind.Water, 80);
-        if (deep is { } dt2)
+        // stand on the land next to the deep water and walk into it: a spot where the deep water is at least three tiles deep ahead,
+        // so the swim (about one and a half tiles in 50 frames) never ends on the other side of a thin strip (seed 777: the nearest
+        // deep tile was a one-tile strip of the creek, and the swordsman came out on its ford)
+        var deepEntry = FindDeepEntry(80);
+        Check("deep water (darker) near the start, deep enough to swim into", deepEntry != null);
+        if (deepEntry is { } de)
         {
-            // stand on the land next to the deep water and walk into it
-            Vector2I land = dt2;
-            foreach (var d in new[] { Vector2I.Left, Vector2I.Right, Vector2I.Up, Vector2I.Down })
-                if (_g.Gen.TileAt(dt2.X + d.X, dt2.Y + d.Y) is TileKind.Bank or TileKind.Grass) { land = dt2 + d; break; }
+            Vector2I land = de.Land, dt2 = de.Deep;
             await Teleport(Center(land));
             Vector2I dir = dt2 - land;
             Key k = dir.X > 0 ? Key.D : dir.X < 0 ? Key.A : dir.Y > 0 ? Key.S : Key.W;
@@ -183,10 +243,12 @@ public partial class AmbientCheck : Node
             Press(Key.Shift, false); await Flush(); await Frames(2);
             float spent = ki0 - P.Ki;
             Check("holding Shift, the swordsman walks on the water and Ki drains (about 10/s)", walking && spent > 7 && spent < 13, $"estado {P.OnWater}, Ki gasto em ~1 s: {spent:0.0}");
-            // no Ki: sinks and swims
+            // no Ki: sinks and swims. Low Ki comes back by itself (the free regen and the recovery paid with Vigor, plains_progression.json →
+            // recovery), so "no Ki" is read against the real rule: after sinking, rising needs deep_water.rise_min_ki
             P.Ki = 0.5f;
             Press(Key.Shift, true); await Flush(); await Frames(20);
-            Check("with no Ki left, Shift does not hold: the swordsman swims", P.OnWater == WaterState.Swim && P.Ki < 1f, $"estado {P.OnWater}, Ki {P.Ki:0.0}");
+            float riseMin = _g.Ambient.DeepWater.RiseMinKi;
+            Check("with no Ki left, Shift does not hold: the swordsman swims", P.OnWater == WaterState.Swim && P.Ki < riseMin, $"estado {P.OnWater}, Ki {P.Ki:0.0} (precisa de {riseMin:0} para subir)");
             Press(Key.Shift, false); await Flush(); await Frames(2);
             // the animals are still blocked by deep water
             var rb = _g.World.Objects.GetChildren().OfType<SpiritOfMurin.Creatures.Rabbit>().FirstOrDefault();
