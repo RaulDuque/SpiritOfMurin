@@ -11,5 +11,7 @@ public static class MeiArt
         Cabelo = new("#302a28"), Lenco = new("#ca7658")
     };
 
-    public static void Draw(CanvasItem canvas) => Pessoa(canvas, 0, 0, Clothes);
+    public static void Draw(CanvasItem canvas, GenteAtividade atividade = GenteAtividade.Idle, float tempo = 0f,
+        Vector2 direcao = default, float passo = 0f)
+        => Pessoa(canvas, 0, 0, Clothes, atividade, tempo, direcao, passo);
 }

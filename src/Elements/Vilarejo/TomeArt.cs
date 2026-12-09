@@ -6,10 +6,11 @@ namespace SpiritOfMurin.Elements;
 
 public static class TomeArt
 {
-    public static void Tome(CanvasItem c, float x, float y, bool sentado, Vector2? ponta)
+    public static void Tome(CanvasItem c, float x, float y, bool sentado, Vector2? ponta, GenteAtividade atividade = GenteAtividade.Idle,
+        float tempo = 0f, Vector2 direcao = default, float passo = 0f)
     {
         float lift = sentado ? 6 : 0;
-        Pessoa(c, x, y - lift, new Roupa { Manto = new("#6a7a5a"), Sombra = new("#4a5a3e"), Chapeu = new("#c9b060"), Calca = new("#4a4030") });
+        Pessoa(c, x, y - lift, new Roupa { Manto = new("#6a7a5a"), Sombra = new("#4a5a3e"), Chapeu = new("#c9b060"), Calca = new("#4a4030") }, atividade, tempo, direcao, passo);
         if (sentado) R(c, x - 4, y - 6, 10, 3, new Color("#4a4030"));
         if (ponta is { } tip) FishingLine(c, new Vector2(x + 8, y - lift - 20), tip);
     }
