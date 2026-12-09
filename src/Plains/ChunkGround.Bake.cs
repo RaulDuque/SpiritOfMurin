@@ -5,81 +5,78 @@ namespace SpiritOfMurin.Plains;
 /// <summary>
 /// desempenho (P1, 2026-12-09): the ground of a chunk is ~18-20 thousand small rects. Drawn straight on the chunk, the
 /// renderer walks all of them again every frame, even though the ground never changes. So the same drawing
-/// (<see cref="PaintGround"/>, untouched) runs once into a picture of its own (a SubViewport, drawn once), and the chunk
-/// then shows that picture: one texture instead of ~20k rects.
-/// <para>Until the picture is ready (the first one or two frames of the chunk), the chunk draws the ground straight, as
-/// before, so nothing flickers and the check counters (<see cref="FringePixels"/>, <see cref="CornerPixels"/>) are filled
+/// (<see cref="PaintGround"/>, untouched) runs a few frames in a picture of its own (a SubViewport), the picture is copied
+/// into a plain texture of the chunk (an ImageTexture), the SubViewport is freed, and the chunk then shows that texture:
+/// one texture instead of ~20k rects.
+/// <para>Until the texture is ready, and whenever a bake comes out empty, the chunk draws the ground straight, as before:
+/// the ground is never missing, and the check counters (<see cref="FringePixels"/>, <see cref="CornerPixels"/>) are filled
 /// the same way. <see cref="Rebake"/> paints it again when the ground ever changes.</para>
-/// <para>The picture has its own canvas: the night tint (CanvasModulate) and the lights fall on the chunk's picture in
+/// <para>The picture has its own canvas: the day/night tint (CanvasModulate) and the lights fall on the chunk's texture in
 /// the world, exactly as they fell on the rects.</para>
+/// <para>Fix (2026-12-09): the first version showed the SubViewport's own texture after an update-once render; in the game
+/// it came out empty (the ground looked black: the clear colour behind it). Now the bake renders for a few frames,
+/// is read back and checked (the chunk's middle must be opaque ground) before the chunk switches to it.</para>
 /// </summary>
 public partial class ChunkGround
 {
     /// <summary>Room around the chunk in the picture: hoof prints and cairns near the edge draw up to ~35 px past it.</summary>
     private const int BakePad = 40;
+    /// <summary>Frames the SubViewport renders before it is read back.</summary>
+    private const int BakeFrames = 3;
+    /// <summary>Tries before the chunk gives up and keeps drawing straight.</summary>
+    private const int BakeTries = 3;
 
     private bool _painter;              // the copy inside the picture: it only paints
-    private bool _baked;                // the picture is ready and shown
+    private ImageTexture? _bakedTex;    // the ground, ready to show (null: draw straight)
     private SubViewport? _bakeView;
-    private ChunkGround? _bakePainter;
-    private int _bakeFrames;
+    private int _bakeFrames, _bakeTry;
     private Callable _bakeTick;
     private bool _bakeListening;
-    private static CanvasItemMaterial? _premult;
+    private const int MaxReadsPerFrame = 3;
+    private static long _readsFrame = -1;
+    private static int _readsThisFrame;
 
-    /// <summary>True once the chunk shows its baked picture (checks).</summary>
-    public bool Baked => _baked;
+    /// <summary>Chunks whose bake came out empty every try and draw straight (checks; should stay 0).</summary>
+    public static int BakeFailures { get; private set; }
+
+    /// <summary>True once the chunk shows its baked texture (checks).</summary>
+    public bool Baked => _bakedTex != null;
+
+    private bool _bakeGaveUp;
 
     /// <inheritdoc />
-    public override void _Ready()
+    public override void _EnterTree()
     {
-        if (_painter) return;
-        Rebake();
+        // first entry, or back in the tree with a bake cut short: (re)bake. Deferred: no children are added while entering.
+        if (_painter || _bakedTex != null || _bakeListening || _bakeGaveUp) return;
+        Callable.From(() => { if (IsInstanceValid(this) && IsInsideTree() && _bakedTex == null && !_bakeListening) Rebake(); }).CallDeferred();
     }
 
     /// <inheritdoc />
-    public override void _ExitTree() => StopListening();
+    public override void _ExitTree() { StopListening(); FreeBakeView(); }
 
     /// <inheritdoc />
     public override void _Draw()
     {
-        if (_baked && _bakeView != null)
+        if (_bakedTex != null)
         {
-            DrawTexture(_bakeView.GetTexture(), new Vector2(-BakePad, -BakePad));
+            DrawTexture(_bakedTex, new Vector2(-BakePad, -BakePad));
             return;
         }
         PaintGround();
     }
 
-    /// <summary>Paints the picture again (call when the ground of this chunk changes). Until it is ready, the ground is drawn straight.</summary>
+    /// <summary>Paints the texture again (call when the ground of this chunk changes). Until it is ready, the ground is drawn straight.</summary>
     public void Rebake()
     {
         if (_painter || Data == null || Gen == null) return;
-        int size = Data.Size * Gen.Settings.TileSize + 2 * BakePad;
-        if (_bakeView == null)
-        {
-            _bakeView = new SubViewport
-            {
-                Name = "Bake",
-                Size = new Vector2I(size, size),
-                TransparentBg = true,
-                Disable3D = true,
-                RenderTargetClearMode = SubViewport.ClearMode.Always,
-                CanvasItemDefaultTextureFilter = Viewport.DefaultCanvasItemTextureFilter.Nearest,
-            };
-            AddChild(_bakeView);
-        }
-        _bakePainter?.QueueFree();
-        _bakePainter = new ChunkGround { Data = Data, Gen = Gen, _painter = true, Position = new Vector2(BakePad, BakePad), Name = "Painter" };
-        _bakeView.AddChild(_bakePainter);
-        _bakeView.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
-
-        // straight drawing until the picture is ready
-        _baked = false;
-        Material = null;
+        _bakedTex = null;   // straight drawing until the new texture is ready
+        FringePixels = 0;   // the straight drawing counts them again
+        CornerPixels = 0;
         QueueRedraw();
-
-        _bakeFrames = 0;
+        _bakeTry = 0;
+        _bakeGaveUp = false;
+        StartBakeView();
         if (!_bakeListening)
         {
             _bakeTick = Callable.From(OnFrameDrawn);
@@ -88,20 +85,75 @@ public partial class ChunkGround
         }
     }
 
-    // after the picture's frame was drawn (two frames, to be safe), the chunk switches to it
+    // a fresh SubViewport with a painter copy inside; it renders every frame until it is read back
+    private void StartBakeView()
+    {
+        FreeBakeView();
+        int size = Data.Size * Gen.Settings.TileSize + 2 * BakePad;
+        _bakeView = new SubViewport
+        {
+            Name = "Bake",
+            Size = new Vector2I(size, size),
+            TransparentBg = true,
+            RenderTargetClearMode = SubViewport.ClearMode.Always,
+            RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
+            CanvasItemDefaultTextureFilter = Viewport.DefaultCanvasItemTextureFilter.Nearest,
+        };
+        _bakeView.AddChild(new ChunkGround { Data = Data, Gen = Gen, _painter = true, Position = new Vector2(BakePad, BakePad), Name = "Painter" });
+        AddChild(_bakeView);
+        _bakeFrames = 0;
+    }
+
+    // after the picture rendered a few frames, read it back, check it and switch the chunk to it
     private void OnFrameDrawn()
     {
         if (!IsInstanceValid(this) || _bakeView == null) { StopListening(); return; }
-        if (++_bakeFrames < 2) return;
+        if (++_bakeFrames < BakeFrames) return;
+        // a read-back waits for the GPU: at most a few per frame, so a row of new chunks does not hitch in one frame
+        long frame = Engine.GetFramesDrawn();
+        if (frame != _readsFrame) { _readsFrame = frame; _readsThisFrame = 0; }
+        if (_readsThisFrame >= MaxReadsPerFrame) return;
+        _readsThisFrame++;
+
+        Image? img = _bakeView.GetTexture()?.GetImage();
+        if (img != null && !img.IsEmpty() && HasGround(img))
+        {
+            _bakedTex = ImageTexture.CreateFromImage(img);
+            StopListening();
+            FreeBakeView();
+            QueueRedraw();
+            return;
+        }
+
+        // empty: try again a couple of times, then keep drawing straight (slower, never missing)
+        if (++_bakeTry < BakeTries) { _bakeFrames = 0; return; }
         StopListening();
-        _baked = true;
-        // the picture is drawn on a clear background, so its colours come out premultiplied by their alpha; this draws it
-        // back the same as the rects were (inside the chunk every pixel is opaque, so this only matters at the edges)
-        Material = _premult ??= new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.PremultAlpha };
-        QueueRedraw();
-        // the copy is no longer needed: the picture stays (the SubViewport does not draw again until Rebake)
-        _bakePainter?.QueueFree();
-        _bakePainter = null;
+        FreeBakeView();
+        _bakeGaveUp = true;
+        BakeFailures++;
+        if (BakeFailures == 1) GD.PushWarning($"ChunkGround: bake came out empty for {Name}; drawing the ground straight.");
+    }
+
+    // the chunk's own area is always fully covered by ground: an empty or clear sample there means the bake did not render
+    private static bool HasGround(Image img)
+    {
+        int w = img.GetWidth(), h = img.GetHeight();
+        if (w <= 2 * BakePad || h <= 2 * BakePad) return false;
+        int inner = w - 2 * BakePad;
+        for (int i = 1; i <= 3; i++)
+            for (int j = 1; j <= 3; j++)
+            {
+                Color c = img.GetPixel(BakePad + inner * i / 4, BakePad + inner * j / 4);
+                if (c.A < 0.99f || c.R + c.G + c.B < 0.05f) return false; // the ground has no black or clear pixel
+            }
+        return true;
+    }
+
+    private void FreeBakeView()
+    {
+        if (_bakeView == null) return;
+        if (IsInstanceValid(_bakeView)) _bakeView.QueueFree();
+        _bakeView = null;
     }
 
     private void StopListening()
