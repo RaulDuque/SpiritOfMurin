@@ -113,7 +113,7 @@ public partial class PlainsRoute : Node
         await Tap(Godot.Key.I);
         if (await InvSelect(r => r.IsRecipe && r.Id == "faca_pedra")) await Tap(Godot.Key.E);
         Note($"fabricar: {Msgs(2)}");
-        if (await InvSelect(r => !r.IsRecipe && r.Id == "faca_pedra")) await Tap(Godot.Key.E);
+        if (await InvSelect(r => !r.IsRecipe && r.Id.Split('@')[0] == "faca_pedra")) await Tap(Godot.Key.E); // the made knife is a durable unit: "faca_pedra@uid" in the rows (the recipe keeps the base id)
         await Shot("03-faca-no-inventario");
         await Tap(Godot.Key.I);
         Note($"mãos: {P.Equipped}");
@@ -156,9 +156,24 @@ public partial class PlainsRoute : Node
 
         var fire = Nodes<Campfire>().First();
         await WalkTo(fire.GlobalPosition + new Vector2(-22, 6), 8, 600);
-        Note($"chegou à fogueira: {P.GlobalPosition.DistanceTo(fire.GlobalPosition):0} px; na tela: '{_game.Hud.PromptText}'");
-        await Tap(Godot.Key.E);
-        Note($"E na fogueira: {Msgs(3)}");
+        // E acts on the chosen target (the nearest; a print costs +10 px): a print of the clearing can shadow the fire, so walk around it (keys only) until the fire is the target
+        for (int a = 1; a < 8 && _game.ChosenTarget() != fire; a++)
+            await WalkTo(fire.GlobalPosition + Vector2.Left.Rotated(a * Mathf.Tau / 8) * 20, 4, 120);
+        Note($"chegou à fogueira: {P.GlobalPosition.DistanceTo(fire.GlobalPosition):0} px; alvo de E: {_game.ChosenTarget()?.Name}; ao alcance: {string.Join(", ", _game.Interactables().Select(n => n.Name))}; na tela: '{_game.Hud.PromptText}'");
+        await Tap(Godot.Key.E); await Frames(2);
+        // T19: E at a fire opens the bag on the fire's list (the body stops); it no longer roasts by itself. The recipe is chosen there and E cooks it
+        bool listOpen = _game.Hud.InventoryOpen && _game.Hud.Rows.Any(r => r.IsRecipe && r.Id == "assar_macia");
+        if (!listOpen) Note($"FALHA: E na fogueira não abriu a lista de cozinhar (aberta {_game.Hud.InventoryOpen}); {Msgs(2)}");
+        else
+        {
+            Note("E na fogueira: abriu a lista de cozinhar (T19)");
+            // no Tab: changing the tab leaves the fire's list; down the rows (S) to the recipe
+            for (int i = 0; i <= _game.Hud.Rows.Count && !(_game.Hud.Rows.Count > 0 && _game.Hud.Rows[_game.Hud.Selected].Id == "assar_macia"); i++) await Tap(Godot.Key.S);
+            await Tap(Godot.Key.E); await Frames(2);
+            Note($"E na receita: {Msgs(2)}");
+        }
+        if (_game.Hud.InventoryOpen) { await Tap(Godot.Key.I); await Frames(2); } // closes the list (I would otherwise open/close the bag the other way round below)
+        Note($"corpo livre: {!P.InputLocked}");
         await Tap(Godot.Key.L); await Frames(15); await Tap(Godot.Key.L); await Frames(15);
         Note($"dois passos: vigor {P.Vigor:0}/{P.MaxVigor:0}");
         await Tap(Godot.Key.I);
