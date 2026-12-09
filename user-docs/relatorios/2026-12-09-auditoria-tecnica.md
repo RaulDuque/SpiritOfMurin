@@ -32,6 +32,7 @@ A revisão estática apontou outros custos por quadro em `BagPanel`, `SheetPanel
 4. Repetir com sementes `20261126` e `777` e uma jornada antiga; conferir preservação da geração e dos saves.
 5. Verificar leitura visual e fluidez em áreas densas. Para falar em ganho de desempenho, coletar frame time/FPS antes e depois, nas mesmas condições.
 6. Conferir fogueira dentro da caverna durante o dia, travessia com parte da arte fora da tela e forja na borda da câmera.
+7. Na missão “Marcas no curral”, usar save novo e salvar/retomar entre etapas; percorrer as duas entradas do curral, Casa de Chá, oficina e residências, além do píer/margens nas duas orientações da vila e das cercas junto a canteiros.
 
 ## Parecer de estúdio — Etapa 2
 
