@@ -1,10 +1,17 @@
-# Testes pendentes — o que foi implementado e ainda não foi testado
+# Testes pendentes — implementado não significa testado
 
-*Atualizado em 2026-11-30, depois da rodada de testes da T08d à T08i. Pela regra do criador (CLAUDE.md → "Protocolos de
-teste"), as entregas são só compiladas e os testes rodam **quando você pedir**: "teste a T08x" (Protocolo Exclusivo) ou
-"rode o Protocolo Total". Cada entrega nova entra aqui com os itens a verificar.*
+*Revisado em 2026-12-09. Não foram executados testes nem playtests nesta auditoria. Pela regra do criador (`CLAUDE.md` → “Protocolos de teste”), rodar apenas quando ele pedir expressamente. O checklist abaixo registra a validação manual ainda necessária; os roteiros automatizados pendentes permanecem separados mais adiante.*
 
-## Pendentes agora (entregues depois da rodada de testes de 2026-11-30)
+## Validação manual pendente no jogo
+
+- [ ] **Percurso principal:** numa jornada descartável, sair da clareira, seguir a Trilha do Riacho e o Juca até o Cais, descobrir a vila, obter uma pista, voltar à Planície, meditar, fechar e continuar. Conferir que a rota não termina em beco sem saída e o progresso reaparece.
+- [ ] **Acessos e colisões do Cais:** entrar e sair pelo portão, atravessar os vãos planejados das cercas e do curral, caminhar pela horta e pelo píer sem ficar preso nem atravessar paredes/água indevidamente.
+- [ ] **Interiores:** entrar e sair das casas, Casa de Chá e oficina; conferir posição/facing de retorno, câmera, fala e controle do jogador. Repetir após fechar e continuar.
+- [ ] **Missão e rotinas:** completar “Marcas no curral” falando com Nilo, examinando as marcas e conversando com Mei, Brasa e Tomé; salvar em cada etapa e retomar. Conferir NPCs/lojas em manhã, tarde e noite.
+- [ ] **Geração e saves antigos:** conferir as sementes 20261126 e 777, mais uma jornada antiga, verificando posição do Cais, passagem livre, ausência de elementos gerados dentro dos recintos e preservação de lagos/cavernas/travessias.
+- [ ] **Leitura visual e desempenho percebido:** observar a vila a 1× de dia e à noite; verificar legibilidade de personagem/NPC/animais, iluminação, trilha e desenho durante a navegação. `F8` está no editor de prévia do Cais (`tools/godot/editor-cais.gd`), não é um modo de câmera da campanha.
+- [ ] **Carga/fluidez:** observar uma área cheia de elementos animados e mudanças de chunk; comparar quando muitos elementos estão visíveis e fora da tela. Ainda não há medição de frame time nesta auditoria.
+## Roteiros automatizados ainda pendentes (não executados nesta auditoria)
 
 **T15 — Cais da Lanterna** ([relatório](../relatorios/2026-12-05-t15-cais-da-lanterna.md), [GDD](../../design/gdd/vilarejo.md);
 grupo novo para o Painel quando você pedir: `T15`)

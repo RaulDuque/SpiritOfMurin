@@ -1,6 +1,6 @@
 # T14 — NPCs, biomas, vilarejos e grandes cidades (visão geral)
 
-**Estado:** planejada · **Frente:** F · **Depende de:** T06 (bolsa e Moedas na interface), T08 (materiais para vender) · **Origem:** pedido 14 item 6.F (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`), pedido 13 item 11 (Moedas), `user-docs/futuro-do game/opiniao-claude.md` (terreno gerado + lugares feitos à mão, modelo Terraria), `gpt.md` (primeira vila, Vale de Bambus, espada no posto de vigia), `design/gdd/game-concept.md` (Pilares 3 e 5)
+**Estado em 2026-12-09:** T15 implementada; T14a implementada em `main`; T14b parcialmente atendida por “Marcas no curral”; T14c e T16 planejadas. Os testes manuais do percurso completo ainda estão pendentes. · **Frente:** F · **Depende de:** T06 (bolsa e Moedas na interface), T08 (materiais para vender) · **Origem:** pedido 14 item 6.F (`user-docs/relatorios/prompts/14-organizacao-criacao-conteudo.md`), pedido 13 item 11 (Moedas), `user-docs/futuro-do game/opiniao-claude.md` (terreno gerado + lugares feitos à mão, modelo Terraria), `gpt.md` (primeira vila, Vale de Bambus, espada no posto de vigia), `design/gdd/game-concept.md` (Pilares 3 e 5)
 
 Esta tarefa organiza a frente inteira. As entregas jogáveis são a **T15** (primeiro vilarejo) e a **T16** (cidade com bairros e leilão).
 
@@ -8,14 +8,12 @@ Esta tarefa organiza a frente inteira. As entregas jogáveis são a **T15** (pri
 
 Encontrar gente pelo mundo e lugares feitos à mão que se encaixam no terreno gerado: um eremita numa trilha, um caçador perto do lamaçal, um vilarejo na beira do riacho, mais tarde uma cidade grande. Conversar, receber missões curtas, vender o que caçou e colheu, comprar com as Moedas da jornada, fabricar com um ferreiro, aprender com um alquimista ou uma escola marcial. Sentir que caça, coleta, fabricação, cultivo e descoberta de técnicas têm para onde levar.
 
-## O que já existe hoje
+## O que já existe em `main`
 
-- **Mundo por semente** com `PlainsGenerator.AddStamp(tile, chão, objetos)` para reservar tiles de lugares feitos à mão antes das regras aleatórias (`design/gdd/plains-first-stretch.md` §3.1).
-- **Moedas:** saldo inteiro, receber, gastar com recusa por saldo insuficiente, bolsinha de +25 perto da esteira, salvas na jornada (`src/Items/Wallet.cs`; relatório `user-docs/relatorios/2026-11-26-moedas.md`). "Lojas, preços e comerciantes ficam para a etapa das vilas" (pedido 13).
-- **Materiais** da caça e da coleta (peles, couros, carnes, presas, tendão, ervas, sílex, galho; mais madeira e pedra da T05).
-- **Diálogo** só no prólogo (fala do Sênior com avançar/pular, `design/gdd/campaign-prologue.md` §3.2).
-- **Não existe:** NPC, caminho gerado, assentamento, loja, preço, missão.
-
+- **Cais da Lanterna (T15):** vila gerada com posição persistente, lojas, ferreiro, NPCs, interiores, rotinas e proteção do recinto; ver `src/Plains/PlainsGame.Village*.cs`, `src/Plains/PlainsGenerator.Village.cs` e `assets/data/plains/plains_vilarejo.json`.
+- **Trilha do Riacho (T14a):** caminho por semente, rota do viajante Juca, pegadas/pista e integração com o mapa; ver `src/Plains/PlainsGame.Trail.cs`, `src/Plains/PlainsGenerator.Trail.cs` e `src/Plains/JucaViajante.cs`.
+- **NPCs e horários:** Lumi, Mei, Brasa, Tomé, Nilo e moradores têm falas/serviços ou rotinas; a vila inclui entrada para casas, Casa de Chá e oficina.
+- **Missão curta (parcial de T14b):** “Marcas no curral” tem etapas com Nilo, exame das marcas, Mei, Brasa e Tomé; progresso usa o estado da jornada. Não há ainda sistema geral de memória/reconhecimento de artes.
 ## O que falta (visão da frente)
 
 ### NPCs pelo mundo
@@ -50,7 +48,7 @@ Encontrar gente pelo mundo e lugares feitos à mão que se encaixam no terreno g
 | Id | Conteúdo | Depende de |
 |---|---|---|
 | T15 | Primeiro vilarejo: entrar, conversar, vender material, comprar com Moedas | T06 |
-| T14a | Caminhos gerados + NPCs viajantes nas trilhas — **em andamento (2026-12-06), etapa de decisões:** [promptgpt/T14a-decisoes-pendentes.md](../../promptgpt/T14a-decisoes-pendentes.md) | T15 |
+| T14a | Caminhos gerados + NPCs viajantes nas trilhas — **implementada em `main`** ([relatório](../relatorios/2026-12-06-t14a-prancha-trilha-do-riacho.html)) | T15 |
 | T14b | Missões curtas e memória dos NPCs | T15 |
 | T14c | Segundo bioma (nome e identidade a decidir) | T08, T09 |
 | T16 | Cidade com bairros, serviços especializados e leilão | T15, T14a |
@@ -59,14 +57,10 @@ Encontrar gente pelo mundo e lugares feitos à mão que se encaixam no terreno g
 
 - **T06** (bolsa com categorias, Moedas visíveis), **T08** (materiais), **T09** (clima por bioma), **T10** (proteção de tiles), **T13** (escola marcial e pistas de cultivo).
 
-## Decisões abertas (do criador)
+## Estado das decisões
 
-1. **Onde fica o primeiro vilarejo?** A) na beira do riacho, ao sul da clareira, a 4–6 blocos (recomendado: o riacho já guia o jogador); B) na saída para o Vale de Bambus, junto ao posto de vigia; C) em lugar sorteado pela semente dentro de uma faixa.
-2. **Moeda única ou várias?** A) só "Moedas" por enquanto (recomendado); B) cobre, prata e ouro; C) Moedas + pedras espirituais para itens de cultivo.
-3. **Nome definitivo da moeda** (hoje provisório "Moedas").
-4. **Segundo bioma:** A) Vale de Bambus ampliado (já existe no prólogo); B) floresta/pântano; C) montanha com seita. Recomendação: A.
-5. **NPCs com rotina por horário** (dormem à noite, loja fecha) desde o primeiro vilarejo, ou só depois? Recomendado: loja fecha à noite já na T15 (usa o `DayNight` que existe).
-
+- **Resolvidas pela T15:** primeiro assentamento junto ao riacho; moeda única “Moedas”; lojas e rotinas com horários; combate bloqueado dentro da vila.
+- **Ainda abertas:** nome/identidade do segundo bioma (T14c), quando iniciar a cidade (T16) e se a missão do curral será expandida para um sistema de missões/memória mais amplo.
 ## Critérios de aceite (jogáveis e testáveis)
 
 São os da T15 e da T16. Para a frente inteira:
