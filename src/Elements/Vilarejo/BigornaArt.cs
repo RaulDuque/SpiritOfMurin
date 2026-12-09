@@ -16,10 +16,6 @@ public static class BigornaArt
             return;
         }
 
-        // Sombra projetada no chão
-        Polygon(c, SombraForte,
-            new(x - 10, y), new(x + 12, y), new(x + 14, y + 3), new(x - 8, y + 3));
-
         // Contorno externo com chifre cônico à esquerda, mesa superior, cintura curva e base
         Polygon(c, Contorno,
             new(x - 14, y - 9), new(x - 6, y - 12), new(x + 10, y - 12), new(x + 12, y - 7),

@@ -75,7 +75,7 @@ public static class TelhadoMurimArt
         float ridgeX = x + w * 0.50f;
         int courses = Mathf.Max(4, Mathf.RoundToInt((h - 10f) / 5f));
 
-        // Sombra projetada
+        // Sombra do beiral sobre a parede (o telhado é desenhado por último)
         Polygon(c, SombraForte,
             new(x + 2, y + h - 3), new(x + w + 5, y + h - 3),
             new(x + w + 7, y + h + 6), new(x + 4, y + h + 6));

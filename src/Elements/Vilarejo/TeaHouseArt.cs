@@ -39,7 +39,6 @@ public static class TeaHouseArt
         {
             var table = Furniture[i];
             float x = table.Position.X, y = table.Position.Y, w = table.Size.X, h = table.Size.Y;
-            R(canvas, x, y + 4, w + 3, h, Sombra);
             R(canvas, x, y, w, h + 2, MadeiraEscura);
             R(canvas, x + 1, y + 1, w - 2, h - 4, Madeira);
             R(canvas, x + 2, y + 1, w - 4, 1, Palha);

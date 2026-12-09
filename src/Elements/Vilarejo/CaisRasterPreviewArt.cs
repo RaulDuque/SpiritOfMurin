@@ -7,8 +7,6 @@ namespace SpiritOfMurin.Elements;
 /// <summary>Alternative raster assets for the sample pieces in the Cais preview.</summary>
 internal static class CaisRasterPreviewArt
 {
-    private const string Directory = "res://assets/art/cais-prova/";
-
     private static readonly System.Lazy<Texture2D?> FenceRail = new(() => LoadFile("cerca-estaca.png"));
     private static readonly System.Lazy<Texture2D?> FenceSide = new(() => LoadFile("cerca-lateral.png"));
 
@@ -45,21 +43,20 @@ internal static class CaisRasterPreviewArt
     }
 
     internal static void DrawProp(CanvasItem canvas, Texture2D texture, Vector2 extent)
-        => canvas.DrawTextureRect(texture, Fit(texture, Vector2.Zero, extent), tile: false);
+        => DrawFitted(canvas, texture, Fit(texture, Vector2.Zero, extent));
 
-    internal static Texture2D? LoadFile(string filename)
+    // 2B: assets/art/vilarejo first (clean edges), the old cais-prova folder as a fallback; see VilarejoRaster.
+    internal static Texture2D? LoadFile(string filename) => VilarejoRaster.Carregar(filename);
+
+    // The sprite is drawn 1:1 on the 640x360 screen: reduced once with a filter, whole-pixel corner and size.
+    private static void DrawFitted(CanvasItem canvas, Texture2D texture, Rect2 area)
     {
-        string path = Directory + filename;
-        if (ResourceLoader.Exists(path, "Texture2D")) return GD.Load<Texture2D>(path);
-
-        // A local preview can pick up a new PNG before Godot has imported it.
-        if (!FileAccess.FileExists(path)) return null;
-        using var png = Image.LoadFromFile(path);
-        return png is { } && !png.IsEmpty() ? ImageTexture.CreateFromImage(png) : null;
+        var (drawn, rect) = VilarejoRaster.Ajustar(texture, area);
+        canvas.DrawTextureRect(drawn, rect, tile: false);
     }
 
     public static void Draw(VillagePiece piece, Texture2D texture)
-        => piece.DrawTextureRect(texture, DrawingBounds(piece, texture), tile: false);
+        => DrawFitted(piece, texture, DrawingBounds(piece, texture));
 
     public static void DrawFence(VillagePiece piece, Texture2D picket)
     {
@@ -97,7 +94,7 @@ internal static class CaisRasterPreviewArt
     }
 
     public static void DrawTeaHouse(CanvasItem canvas, Texture2D texture)
-        => canvas.DrawTextureRect(texture, Fit(texture, new Vector2(0f, 2f), new Vector2(130f, 80f)), tile: false);
+        => DrawFitted(canvas, texture, Fit(texture, new Vector2(0f, 2f), new Vector2(130f, 80f)));
 
     // Keep the interaction on the ground while moving the drawn face under the awning.
     public static Vector2? MerchantOffset(VillagePiece stall, Vector2 merchantPosition)

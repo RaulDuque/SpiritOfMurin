@@ -7,7 +7,6 @@ public static class PocoArt
 {
     public static void Poco(CanvasItem c, float x, float y)
     {
-        Polygon(c, SombraForte, new(x - 17, y + 5), new(x + 21, y + 5), new(x + 22, y + 13), new(x - 10, y + 14));
         Polygon(c, Contorno, new(x - 17, y - 7), new(x - 10, y - 12), new(x + 9, y - 12),
             new(x + 17, y - 7), new(x + 17, y + 7), new(x + 10, y + 11), new(x - 11, y + 11), new(x - 17, y + 6));
         R(c, x - 15, y - 7, 30, 13, Pedra);

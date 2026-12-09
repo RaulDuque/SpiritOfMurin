@@ -99,7 +99,6 @@ public static class PedrasDaPracaArt
     {
         if (horizontal)
         {
-            R(c, x + 1f, y + 5f, 20f, 3f, SombraForte);
             R(c, x, y, 20f, 6f, Contorno);
             R(c, x + 1f, y + 1f, 18f, 3f, Tabua);
             R(c, x + 1f, y + 1f, 18f, 1f, Tabua.Lightened(0.18f));
@@ -108,7 +107,6 @@ public static class PedrasDaPracaArt
         }
         else
         {
-            R(c, x + 1f, y + 18f, 7f, 3f, SombraForte);
             R(c, x, y, 7f, 20f, Contorno);
             R(c, x + 1f, y + 1f, 5f, 18f, Tabua);
             R(c, x + 1f, y + 1f, 1f, 18f, Tabua.Lightened(0.18f));

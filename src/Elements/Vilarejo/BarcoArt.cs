@@ -14,6 +14,5 @@ public static class BarcoArt
             R(c, x + k, y + 2, 2, 4, Tabua);
             R(c, x + k + 2, y + 2, 1, 4, MadeiraEscura);
         }
-        R(c, x + 3, y + 8, 23, 1, SombraForte);
     }
 }
