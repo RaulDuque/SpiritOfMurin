@@ -11,10 +11,13 @@ public partial class JucaViajante : Node2D, IPlaceUse
     private int _facing = 1;
     private bool _working;
     private bool _moving;
+    private GenteAtividade _activity = GenteAtividade.Idle;
     private AudioStreamPlayer2D? _whistle;
     private readonly System.Collections.Generic.Queue<Vector2> _prints = new();
     private Vector2? _lastPrint;
     public bool ShowPrints { get; set; }
+    /// <summary>The pose state supplied to the shared people drawing.</summary>
+    public GenteAtividade Activity { get => _activity; set => _activity = value; }
 
     public void Whistle(float reach)
     {
@@ -88,7 +91,7 @@ public partial class JucaViajante : Node2D, IPlaceUse
                 DrawRect(new Rect2(point.X - 1, point.Y - 3, 3, 5), new Color("#b4a480"));
                 DrawRect(new Rect2(point.X - 1, point.Y - 1, 3, 1), new Color("#62513c"));
             }
-        JucaArt.Draw(this, _facing, stride, _working, Mathf.PosMod(_time, 2f) >= 1f);
+        JucaArt.Draw(this, _facing, stride, _working, Mathf.PosMod(_time, 2f) >= 1f, Activity, _time);
     }
 }
 

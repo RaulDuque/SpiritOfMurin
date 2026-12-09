@@ -278,6 +278,7 @@ public partial class PlainsGame
         }
         Piece(VillagePiece.PieceKind.Well, well + new Vector2(0, 6), new Vector2(0, -6), rasterSample: true);
         Body(new Rect2(well.X - 17, well.Y - 12, 34, 23), true);
+        var npcPathfinding = new VillageNpcPathfinding(ground);
 
         // Tia Lumi's stall by the dock
         var lumiStand = Piece(VillagePiece.PieceKind.Stall, st + new Vector2(0, 24), new Vector2(0, -24), rasterSample: true);
@@ -316,8 +317,8 @@ public partial class PlainsGame
                 () => EnterVillageRoom(teaDoor, forge: false, teaHouse: true)));
 
             var keeper = Npc("tratador", "Nilo, tratador", "", new(farm.PenLane - 3, AnimalYardBottom + 8));
-            keeper.DailyRoute = new[] { ToWorld(new(farm.PenLane - 3, AnimalYardBottom + 8)),
-                ToWorld(new(farm.PenLane, AnimalYardBottom - 38)), ToWorld(new(farm.PenLane, AnimalYardTop + 38)) };
+            keeper.DailyRoute = npcPathfinding.FindPath(keeper.GlobalPosition,
+                ToWorld(new(ground.Dock.Position.X - 20, ground.Dock.GetCenter().Y)));
             MountCurralClue(pieces, new(farm.PenLeft + 5, AnimalYardTop + 38), ToWorld);
         }
         var brasa = P(L.Brasa);

@@ -154,6 +154,24 @@ public sealed class VillageHoursDef
     [System.Text.Json.Serialization.JsonPropertyName("tome_end")]
     public float TomeEnd { get; set; } = 20;
 
+    /// <summary>Dona Hana serves tea inside the tea house.</summary>
+    [System.Text.Json.Serialization.JsonPropertyName("tea_start")]
+    public float TeaStart { get; set; } = 16;
+    [System.Text.Json.Serialization.JsonPropertyName("tea_end")]
+    public float TeaEnd { get; set; } = 20;
+
+    /// <summary>Nilo patrols the dock, using an existing village resident.</summary>
+    [System.Text.Json.Serialization.JsonPropertyName("patrol_start")]
+    public float PatrolStart { get; set; } = 17;
+    [System.Text.Json.Serialization.JsonPropertyName("patrol_end")]
+    public float PatrolEnd { get; set; } = 20;
+
+    /// <summary>Residents settle at home during this overnight interval.</summary>
+    [System.Text.Json.Serialization.JsonPropertyName("rest_start")]
+    public float RestStart { get; set; } = 20;
+    [System.Text.Json.Serialization.JsonPropertyName("rest_end")]
+    public float RestEnd { get; set; } = 6;
+
     /// <summary>The lanterns light.</summary>
     public float LanternOn { get; set; } = 18.5f;
     /// <summary>The lanterns go out.</summary>
