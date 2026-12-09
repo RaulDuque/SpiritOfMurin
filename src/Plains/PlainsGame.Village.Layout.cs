@@ -309,6 +309,7 @@ public partial class PlainsGame
         StallNpc(fishStand, "mei", "Mei", "Peixaria de Mei (fechada)", fishStall + new Vector2(22, 5));
         CaisHandleAdd("mei", "barraca", fishStand, new(-10, -45, 64, 72), fishStall);
         BuildVillagePens(ground, pieces, H, sy, W - side, compact, L.Pens, square, animalRight, _villageLook, rect => Body(rect, true));
+        var npcPathfinding = new VillageNpcPathfinding(ground);
         if (square is { } farm)
         {
             Vector2 teaDoor = ToWorld(new(387, 186));
@@ -316,8 +317,8 @@ public partial class PlainsGame
                 () => EnterVillageRoom(teaDoor, forge: false, teaHouse: true)));
 
             var keeper = Npc("tratador", "Nilo, tratador", "", new(farm.PenLane - 3, AnimalYardBottom + 8));
-            keeper.DailyRoute = new[] { ToWorld(new(farm.PenLane - 3, AnimalYardBottom + 8)),
-                ToWorld(new(farm.PenLane, AnimalYardBottom - 38)), ToWorld(new(farm.PenLane, AnimalYardTop + 38)) };
+            keeper.DailyRoute = npcPathfinding.FindPath(keeper.GlobalPosition,
+                ToWorld(new(ground.Dock.Position.X - 20, ground.Dock.GetCenter().Y)));
             MountCurralClue(pieces, new(farm.PenLeft + 5, AnimalYardTop + 38), ToWorld);
         }
         var brasa = P(L.Brasa);

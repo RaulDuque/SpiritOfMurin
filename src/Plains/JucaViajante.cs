@@ -15,6 +15,8 @@ public partial class JucaViajante : Node2D, IPlaceUse
     private readonly System.Collections.Generic.Queue<Vector2> _prints = new();
     private Vector2? _lastPrint;
     public bool ShowPrints { get; set; }
+    /// <summary>Juca's dialogue has no activity callback here; working and moving flags drive his separate pose.</summary>
+    public GenteAtividade Activity => GenteAtividade.Idle;
 
     public void Whistle(float reach)
     {
@@ -88,7 +90,7 @@ public partial class JucaViajante : Node2D, IPlaceUse
                 DrawRect(new Rect2(point.X - 1, point.Y - 3, 3, 5), new Color("#b4a480"));
                 DrawRect(new Rect2(point.X - 1, point.Y - 1, 3, 1), new Color("#62513c"));
             }
-        JucaArt.Draw(this, _facing, stride, _working, Mathf.PosMod(_time, 2f) >= 1f);
+        JucaArt.Draw(this, _facing, stride, _working, Mathf.PosMod(_time, 2f) >= 1f, Activity, _time);
     }
 }
 

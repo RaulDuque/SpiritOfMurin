@@ -11,6 +11,7 @@ public partial class PlainsGame
     private Vector2 _roomReturn;
     private Vector2 _roomExitDirection;
     private VillageNpc? _roomResident;
+    private VillageNpc? _teaHouseResident;
 
     private bool InVillageRoom => _villageRoom != null && Player.GetParent() == _villageRoom;
 
@@ -53,8 +54,10 @@ public partial class PlainsGame
         if (teaHouse)
         {
             foreach (var rect in TeaHouseArt.Furniture) AddVillageWall(room, rect);
-            room.AddChild(new VillageNpc { Who = "dona-cha", PersonName = "Dona Hana", Position = new(156, 43),
-                Look = _villageLook, Present = true });
+            var teaKeeper = new VillageNpc { Who = "dona-cha", PersonName = "Dona Hana", Position = new(156, 43),
+                Look = _villageLook, Present = true };
+            _teaHouseResident = teaKeeper;
+            room.AddChild(teaKeeper);
         }
         else if (forge)
         {
@@ -95,6 +98,7 @@ public partial class PlainsGame
         room.QueueFree();
         _villageRoom = null;
         _roomResident = null;
+        _teaHouseResident = null;
         HideSurface(false);
         _lastChunk = new Vector2I(int.MinValue, int.MinValue);
         World.UpdateAround(destination);

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using SpiritOfMurin.Elements;
 using SpiritOfMurin.Game;
 using SpiritOfMurin.Items;
 using SpiritOfMurin.Save;
@@ -25,7 +26,7 @@ public partial class PlainsGame
         _villagePrevHour = hour;
         if (Gen.Village is not { } v) return;
         _villageLook.Time += dt;
-        UpdateVillageLook();
+        UpdateVillageLook(dt);
         foreach (var npc in _villageNpcs)
             if (_talkWho != npc.Who) npc.WalkDaily(dt);
         if (!VillageFound && !InCave && !InVillageRoom && IsInsideVillageFootprint(Player.GlobalPosition))
@@ -48,7 +49,7 @@ public partial class PlainsGame
 
     private readonly VillageLook _fishShopLook = new();
 
-    private void UpdateVillageLook()
+    private void UpdateVillageLook(float dt = 0)
     {
         var H = VillageData.Hours; var Li = VillageData.Lights;
         float hour = Sky.Hour;
@@ -69,8 +70,49 @@ public partial class PlainsGame
                 _ => 0,
             };
         foreach (var n in _villageNpcs)
-            n.Present = WorksNow(n.Who);
-        if (_roomResident is { } resident) resident.Present = !WorksNow(resident.Who);
+        {
+            bool restHours = VillageRules.InHours(hour, H.RestStart, H.RestEnd);
+            if (n.Who == "tratador")
+            {
+                n.Present = true;
+                if (restHours && !n.IsAtRouteStart) n.SetReturningHome(true);
+                else if (n.IsAtRouteStart) n.SetReturningHome(false);
+            }
+            else
+                n.Present = WorksNow(n.Who);
+
+            GenteAtividade activity;
+            if (_talkWho == n.Who)
+                activity = GenteAtividade.Talk;
+            else if (n.Who == "brasa" && SmithOpen)
+                activity = GenteAtividade.Forge;
+            else if (n.Who == "tratador" && (n.IsReturningHome
+                || !restHours && VillageRules.InHours(hour, H.PatrolStart, H.PatrolEnd)))
+                activity = GenteAtividade.Patrol;
+            else
+                activity = restHours ? GenteAtividade.Rest : GenteAtividade.Idle;
+
+            Vector2? face = _talkWho == n.Who ? Player.GlobalPosition - n.GlobalPosition : null;
+            n.UpdateActivity(activity, dt, face);
+        }
+
+        if (_roomResident is { } resident)
+        {
+            resident.Present = !WorksNow(resident.Who);
+            var activity = _talkWho == resident.Who ? GenteAtividade.Talk
+                : VillageRules.InHours(hour, H.RestStart, H.RestEnd) ? GenteAtividade.Rest : GenteAtividade.Idle;
+            Vector2? face = _talkWho == resident.Who ? Player.GlobalPosition - resident.GlobalPosition : null;
+            resident.UpdateActivity(activity, dt, face);
+        }
+
+        if (_teaHouseResident is { } teaKeeper)
+        {
+            var activity = _talkWho == teaKeeper.Who ? GenteAtividade.Talk
+                : VillageRules.InHours(hour, H.RestStart, H.RestEnd) ? GenteAtividade.Rest
+                : VillageRules.InHours(hour, H.TeaStart, H.TeaEnd) ? GenteAtividade.ServeTea : GenteAtividade.Idle;
+            Vector2? face = _talkWho == teaKeeper.Who ? Player.GlobalPosition - teaKeeper.GlobalPosition : null;
+            teaKeeper.UpdateActivity(activity, dt, face);
+        }
     }
 
     private bool WorksNow(string who) => who switch
@@ -79,7 +121,8 @@ public partial class PlainsGame
         "brasa" => SmithOpen,
         "tome" => VillageRules.InHours(Sky.Hour, VillageData.Hours.TomeStart, VillageData.Hours.TomeEnd),
         "mei" => FishShopOpen,
-        "tratador" => VillageRules.InHours(Sky.Hour, 6, 19),
+        "tratador" => _villageNpcs.Exists(n => n.Who == "tratador")
+            || !VillageRules.InHours(Sky.Hour, VillageData.Hours.RestStart, VillageData.Hours.RestEnd),
         _ => true
     };
 

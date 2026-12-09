@@ -199,14 +199,16 @@ public partial class VillageNpc : Node2D, SpiritOfMurin.Dungeons.IPlaceUse
 
     public void WalkDaily(float dt)
     {
-        if (!Present || DailyRoute.Length < 2) return;
+        if (!Present || Activity != SpiritOfMurin.Elements.GenteAtividade.Patrol || DailyRoute.Length < 2) return;
+        if (IsReturningHome && IsAtRouteStart) { _dailyStride = 0; return; }
         if (_dailyPause > 0) { _dailyPause -= dt; _dailyStride = 0; return; }
         var target = DailyRoute[_dailyStop];
-        Vector2 step = target - Position;
+        Vector2 step = target - GlobalPosition;
         if (step.LengthSquared() > 0.01f) _dailyFacing = step.Normalized();
-        Position = Position.MoveToward(target, 22f * dt);
+        GlobalPosition = GlobalPosition.MoveToward(target, 22f * dt);
         _dailyStride = Mathf.Sin(Look.Time * 9f);
-        if (Position != target) return;
+        if (GlobalPosition != target) return;
+        if (IsReturningHome && _dailyStop == 0) { _dailyPause = 0; _dailyStride = 0; return; }
         if (_dailyStop == DailyRoute.Length - 1) _dailyDirection = -1;
         else if (_dailyStop == 0) _dailyDirection = 1;
         _dailyStop += _dailyDirection;
@@ -229,22 +231,23 @@ public partial class VillageNpc : Node2D, SpiritOfMurin.Dungeons.IPlaceUse
             DrawSetTransform(CounterArtworkOffset);
         switch (Who)
         {
-            case "lumi": LumiArt.Lumi(this, 0, 0, false); break;
+            case "lumi": LumiArt.Lumi(this, 0, 0, false, Activity, ActivityTime, Facing, Stride); break;
             case "tome":
                 if (!AtHome && FishingArtwork is { } sprite)
                 {
                     CaisRasterPreviewArt.DrawProp(this, sprite, new Vector2(28, 42));
                     if (RodTip is { } tip) TomeArt.FishingLine(this, new Vector2(7, -19), tip);
                 }
-                else TomeArt.Tome(this, 0, 0, !AtHome, RodTip);
+                else TomeArt.Tome(this, 0, 0, !AtHome, RodTip, Activity, ActivityTime, Facing, Stride);
                 break;
             case "mei":
-            case "dona-cha": MeiArt.Draw(this); break;
-            case "tratador": PedestreCaisArt.Draw(this, 2, _dailyFacing, _dailyStride); break;
+            case "dona-cha": MeiArt.Draw(this, Activity, ActivityTime, Facing, Stride); break;
+            case "tratador": PedestreCaisArt.Draw(this, 2, Facing, Stride, Activity, ActivityTime); break;
             case "brasa":
                 bool dark = Look.Evening && Look.Forge >= 2;
-                bool raised = !AtHome && Mathf.PosMod(Look.Time, 1.2f) < 0.6f;
-                BrasaArt.Brasa(this, 0, 0, dark, raised);
+                bool raised = Activity == SpiritOfMurin.Elements.GenteAtividade.Forge
+                    && Mathf.PosMod(ActivityTime, 1.2f) < 0.6f;
+                BrasaArt.Brasa(this, 0, 0, dark, raised, Activity, ActivityTime);
                 break;
         }
     }

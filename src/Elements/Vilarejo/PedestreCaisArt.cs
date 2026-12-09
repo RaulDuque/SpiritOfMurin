@@ -14,7 +14,8 @@ public static class PedestreCaisArt
     private static readonly Outfit Olive = new(new("#67734b"), new("#acb074"), new("#ae844e"), new("#b98265"), new("#584135"));
     private static readonly Outfit Teal = new(new("#4d8581"), new("#86a59a"), new("#c19860"), new("#d9a880"), new("#38312a"));
 
-    public static void Draw(CanvasItem c, int variant, Vector2 direction, float stride)
+    public static void Draw(CanvasItem c, int variant, Vector2 direction, float stride,
+        GenteAtividade atividade = GenteAtividade.Idle, float tempo = 0f)
     {
         int kind = variant % 4;
         var o = kind switch { 1 => Plum, 2 => Olive, 3 => Teal, _ => Indigo };
@@ -23,24 +24,24 @@ public static class PedestreCaisArt
         bool carrying = kind == 2;
         int swing = Mathf.RoundToInt(stride * 2.6f);
         int bob = Mathf.Abs(swing) > 1 ? -1 : 0;
+        int resp = Mathf.Abs(swing) <= 1 ? GentePoseArt.Respira(tempo, GentePoseArt.Fase(o.Cloth), atividade == GenteAtividade.Rest ? 1.1f : 1.9f) : 0;
         var seam = o.Cloth.Darkened(0.27f);
 
-        R(c, -8, -2, 16, 3, SombraForte);
-        R(c, -6, 1, 12, 1, Sombra);
+        GentePoseArt.Contato(c, 0, 0, 5);
         if (side && direction.X < 0f) c.DrawSetTransform(Vector2.Zero, 0, new Vector2(-1, 1));
 
         if (side)
         {
-            Leg(c, -4 - swing, -8 + bob, 7 + Mathf.Max(0, swing), seam);
-            Leg(c, 1 + swing, -9 + bob, 8 + Mathf.Max(0, -swing), Sole);
+            Leg(c, -4 - swing, -8 + bob + resp, 7 + Mathf.Max(0, swing) - resp, seam);
+            Leg(c, 1 + swing, -9 + bob + resp, 8 + Mathf.Max(0, -swing) - resp, Sole);
         }
         else
         {
-            Leg(c, -5, -8 + bob - swing, 7, seam);
-            Leg(c, 2, -8 + bob + swing, 7, Sole);
+            Leg(c, -5, -8 + bob - swing + resp, 7 - resp, seam);
+            Leg(c, 2, -8 + bob + swing + resp, 7 - resp, Sole);
         }
 
-        float y = bob;
+        float y = bob + resp;
         if (side)
         {
             R(c, -5, y - 24, 11, 16, Contorno);
@@ -76,7 +77,13 @@ public static class PedestreCaisArt
 
         Head(c, y, side, back, o, kind);
         if (carrying) Basket(c, side ? 8 : -8, y - 9);
+        if (atividade == GenteAtividade.Patrol)
+        {
+            R(c, side ? 7 : 9, y - 38, 2, 38 - y, MadeiraEscura);
+            R(c, side ? 7 : 9, y - 39, 2, 2, Ferro);
+        }
         if (side) c.DrawSetTransform(Vector2.Zero);
+        GentePoseArt.Balao(c, 0, y - 39, atividade, tempo);
     }
 
     private static void Leg(CanvasItem c, float x, float y, float height, Color tone)

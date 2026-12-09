@@ -8,14 +8,18 @@ public static class JucaArt
         Hem = new("#879172"), Skin = new("#c79b74"), Basket = new("#aa8a54"),
         Rope = new("#d4bb80"), Water = new("#95b6ae");
 
-    public static void Draw(Node2D canvas, int facing, int stride, bool working, bool lifted)
+    public static void Draw(Node2D canvas, int facing, int stride, bool working, bool lifted,
+        GenteAtividade atividade = GenteAtividade.Idle, float tempo = 0f)
     {
         Vector2 P(float x, float y) => new(x * facing, y);
-        canvas.DrawCircle(new Vector2(0, -1), 6, new Color(0, 0, 0, 0.22f));
+        canvas.DrawRect(new Rect2(-5, -1, 10, 1), new Color(0, 0, 0, 0.31f));
         canvas.DrawLine(P(-3, -7), P(-4 - stride, -1), Outline, 3);
         canvas.DrawLine(P(2, -7), P(4 + stride, -1), Outline, 3);
-        int lean = working ? 4 : 0;
+        bool rest = atividade == GenteAtividade.Rest;
+        int lean = working ? (lifted ? 3 : 4) : 0; // ao erguer o balde recua 1 px (antecipacao)
         int headY = working ? -17 : -23;
+        if (!working && stride == 0) headY += GentePoseArt.Respira(tempo, 0.7f, rest ? 1.1f : 1.9f);
+        if (rest) headY += 2;
         canvas.DrawLine(P(-2, -8), P(lean, headY + 5), Outline, 10);
         canvas.DrawLine(P(-2, -9), P(lean, headY + 6), Robe, 8);
         canvas.DrawLine(P(-6, -9), P(3, -9), Hem, 2);
@@ -25,6 +29,7 @@ public static class JucaArt
         canvas.DrawCircle(P(lean, headY), 4, Outline);
         canvas.DrawCircle(P(lean + 1, headY + 1), 3, Skin);
         canvas.DrawLine(P(lean - 3, headY - 1), P(lean + 3, headY - 1), Hem, 2);
+        GentePoseArt.Balao(canvas, lean * facing, headY - 7, atividade, tempo);
         if (!working) return;
 
         var grip = P(12, lifted ? -10 : -3);
