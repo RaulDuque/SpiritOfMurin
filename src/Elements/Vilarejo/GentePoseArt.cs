@@ -20,9 +20,9 @@ public static class GentePoseArt
     /// <summary>Fase estavel por pessoa (para nao respirarem todos juntos), derivada da cor.</summary>
     public static float Fase(Color cor) => (cor.R * 7.3f + cor.G * 3.1f + cor.B * 5.7f) * Mathf.Tau;
 
-    /// <summary>Respiracao: 0 ou -1 px (o peito sobe em parte do ciclo).</summary>
+    /// <summary>Respiracao: 0 ou -1 px (o peito sobe em parte do ciclo). Sem tempo (0) fica na pose parada antiga.</summary>
     public static int Respira(float tempo, float fase = 0f, float ritmo = 1.9f)
-        => Mathf.Sin(tempo * ritmo + fase) > 0.25f ? -1 : 0;
+        => tempo <= 0f ? 0 : Mathf.Sin(tempo * ritmo + fase) > 0.25f ? -1 : 0;
 
     /// <summary>0 martelo no alto, 1 antecipacao (puxa para tras), 2 golpe, 3 recuo.</summary>
     public static int FaseMarreta(float tempo)
@@ -31,9 +31,9 @@ public static class GentePoseArt
         return p < 0.45f ? 0 : p < 0.6f ? 1 : p < 0.75f ? 2 : 3;
     }
 
-    /// <summary>Progresso 0..1 do golpe (so faz sentido na fase 2); alimenta as faiscas.</summary>
+    /// <summary>Progresso 0..1 do golpe (fase 2, 0,6 a 0,75 s); alimenta as faiscas.</summary>
     public static float ProgressoGolpe(float tempo)
-        => Mathf.Clamp((Mathf.PosMod(tempo, PeriodoMarreta) - 0.6f) / 0.4f, 0f, 1f);
+        => Mathf.Clamp((Mathf.PosMod(tempo, PeriodoMarreta) - 0.6f) / 0.15f, 0f, 1f);
 
     /// <summary>Contato minimo de 1 px sob os pes (o PlainsShadows nao projeta NPCs).</summary>
     public static void Contato(CanvasItem c, float x, float y, float meiaLargura = 4f)
@@ -56,7 +56,7 @@ public static class GentePoseArt
         R(c, x, y - 2, 1, 1, Contorno);
         int ativo = (int)(tempo * 2.5f) % 3;
         for (int i = 0; i < 3; i++)
-            R(c, x - 3 + i * 3, y - 8, 1, 1, new Color(Contorno, i == ativo ? 1f : 0.35f));
+            R(c, x - 4 + i * 3, y - 8, 1, 1, new Color(Contorno, i == ativo ? 1f : 0.35f));
     }
 
     private static void Zzz(CanvasItem c, int x, int y, float tempo)

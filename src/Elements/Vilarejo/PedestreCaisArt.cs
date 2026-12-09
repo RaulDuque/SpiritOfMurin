@@ -79,11 +79,11 @@ public static class PedestreCaisArt
         if (carrying) Basket(c, side ? 8 : -8, y - 9);
         if (atividade == GenteAtividade.Patrol)
         {
-            R(c, side ? 7 : 10, y - 38, 2, 38 - y, MadeiraEscura);
-            R(c, side ? 7 : 10, y - 39, 2, 2, Ferro);
+            R(c, side ? 7 : 9, y - 38, 2, 38 - y, MadeiraEscura);
+            R(c, side ? 7 : 9, y - 39, 2, 2, Ferro);
         }
         if (side) c.DrawSetTransform(Vector2.Zero);
-        GentePoseArt.Balao(c, 0, y - 41, atividade, tempo);
+        GentePoseArt.Balao(c, 0, y - 39, atividade, tempo);
     }
 
     private static void Leg(CanvasItem c, float x, float y, float height, Color tone)
