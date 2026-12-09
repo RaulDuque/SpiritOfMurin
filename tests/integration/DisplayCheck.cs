@@ -108,7 +108,7 @@ public partial class DisplayCheck : Node
         // a few things in the inventory
         _g.Inventory.Add("silex", 1); _g.Inventory.Add("galho_rijo", 1); _g.Inventory.Add("faca_pedra", 1);
         await Tap(Key.I);
-        int target = _g.Hud.Rows.FindIndex(r => !r.IsRecipe && r.Id == "faca_pedra");
+        int target = _g.Hud.Rows.FindIndex(r => !r.IsRecipe && (r.Id ?? "").Split('@')[0] == "faca_pedra"); // durable units are listed as "faca_pedra@uid" (Durability.cs); match the base id
         var rect = _g.Hud.RowScreenRect("inv", target);
         Check("full screen: the inventory row has a place on screen", rect != null, rect?.ToString() ?? "none");
         int started = 0; _g.Player.ActionStarted += (_, _) => started++;

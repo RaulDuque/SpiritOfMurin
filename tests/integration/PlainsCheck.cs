@@ -123,6 +123,9 @@ public partial class PlainsCheck : Node
     private string _lastPick = "";
 
     // moves the inventory selection with W/S until a row matches (gives up after a full turn)
+    // durable items carry per-unit ids "{BaseId}@{Uid}" in the rows (instance id); the catalogue and the recipes use the base id
+    private static string BaseId(string? id) => (id ?? "").Split('@')[0];
+
     private async Task SelectRow(Predicate<PlainsHud.Row> match, Godot.Key key = Godot.Key.S)
     {
         // T06: the bag has tabs (Tab changes it); recipes live in "Fabricação"
@@ -206,7 +209,7 @@ public partial class PlainsCheck : Node
         await SelectRow(r => r.IsRecipe && r.Id == "faca_pedra");
         await Tap(Godot.Key.E); await Frames(2);
         Check("crafting again without materials does nothing", inv.Count("faca_pedra") == 1 && LastMessage("Falta"), _game.Hud.Messages.LastOrDefault() ?? "");
-        await SelectRow(r => !r.IsRecipe && r.Id == "faca_pedra", Godot.Key.W);
+        await SelectRow(r => !r.IsRecipe && BaseId(r.Id) == "faca_pedra", Godot.Key.W); // the made knife is a durable unit: "faca_pedra@uid" (the recipe keeps the base id)
         await Tap(Godot.Key.E); await Frames(2);
         Check("E on the knife equips it", _player.Equipped == Player.Weapon.Knife, $"{_player.Equipped}");
         await Shot("04-faca-equipada");
@@ -377,7 +380,7 @@ public partial class PlainsCheck : Node
             await Tap(Godot.Key.I);
             int herbsBefore = inv.Count(herbId);
             float regen = _game.Catalog.Get(herbId).RegenAmount * _game.Stats.MedicinePotency;
-            await SelectRow(r => !r.IsRecipe && r.Id == herbId);
+            await SelectRow(r => !r.IsRecipe && BaseId(r.Id) == BaseId(herbId));
             await Tap(Godot.Key.E);
             await Tap(Godot.Key.I);
             await Frames(60);

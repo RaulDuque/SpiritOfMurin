@@ -40,9 +40,11 @@ public partial class EquipCheck
     private async Task Tap(Key k) { KeyEv(k, true); await Flush(); await PhysFrames(2); KeyEv(k, false); await Flush(); await PhysFrames(1); }
     private async Task Chord(params Key[] keys) { foreach (var k in keys) { KeyEv(k, true); await Flush(); await PhysFrames(1); } await PhysFrames(2); foreach (var k in keys.Reverse()) KeyEv(k, false); await Flush(); await PhysFrames(2); }
     private string Lines(int i) => i < 0 || i >= Hud.Rows.Count ? "" : string.Join(" | ", Hud.Rows[i].Lines?.Select(l => l.Text) ?? Enumerable.Empty<string>());
-    private async Task SelectId(string id) { for (int k = 0; k <= Hud.Rows.Count && Hud.Rows.Count > 0 && Hud.Rows[Hud.Selected].Id != id; k++) await Tap(Key.D); }
+    private async Task SelectId(string id) { for (int k = 0; k <= Hud.Rows.Count && Hud.Rows.Count > 0 && BaseId(Hud.Rows[Hud.Selected].Id) != id; k++) await Tap(Key.D); }
     private async Task ToTab(string tab) { for (int t = 0; t < 7 && _g.BagTab != tab; t++) await Tap(Key.Tab); }
-    private PlainsHud.Row? RowOf(string id) => Hud.Rows.Cast<PlainsHud.Row?>().FirstOrDefault(r => r!.Value.Id == id);
+    private PlainsHud.Row? RowOf(string id) => Hud.Rows.Cast<PlainsHud.Row?>().FirstOrDefault(r => BaseId(r!.Value.Id) == id);
+    // durable items carry per-unit ids "{BaseId}@{Uid}" in the rows (T18/@uid); recipes and plain items keep the base id
+    private static string BaseId(string? id) => (id ?? "").Split('@')[0];
 
     private async Task Open(PlainsGame.StartMode mode, SaveData? write = null)
     {
@@ -120,7 +122,7 @@ public partial class EquipCheck
         // the hat: crafted (controlled materials: what bamboo and a hide give, checked in RecursosCheck / JourneyCheck)
         _g.Inventory.Add("vara_bambu", 3); _g.Inventory.Add("tira_amarracao", 1);
         await ToTab("fabricacao"); await SelectId("chapeu_bambu");
-        Check("'Fabricação' offers the bamboo hat with what it takes", Hud.Rows[Hud.Selected].Id == "chapeu_bambu" && Hud.Rows[Hud.Selected].Enabled && Lines(Hud.Selected).Contains("Vara de Bambu: tenho 3 de 3"), Lines(Hud.Selected));
+        Check("'Fabricação' offers the bamboo hat with what it takes", BaseId(Hud.Rows[Hud.Selected].Id) == "chapeu_bambu" && Hud.Rows[Hud.Selected].Enabled && Lines(Hud.Selected).Contains("Vara de Bambu: tenho 3 de 3"), Lines(Hud.Selected));
         await Tap(Key.E);
         Check("the hat is made", _g.Inventory.Count("chapeu_bambu") == 1);
         await ToTab("equipamento"); await SelectId("chapeu_bambu");
@@ -168,7 +170,8 @@ public partial class EquipCheck
         // free aim by the mouse
         Aim.UseForSession(true);
         var vp = GetViewport();
-        Vector2 screenTo = vp.GetVisibleRect().Size / 2 + new Vector2(-120, 0); // to the left of the body
+        // the event position is in WINDOW coordinates (the game reads it back through the stretch): world → picture (camera, zoom) → window
+        Vector2 screenTo = vp.GetFinalTransform() * (vp.GetCanvasTransform() * (P.GlobalPosition + Player.AimOrigin + new Vector2(-120, 0))); // to the left of the body
         var mm = new InputEventMouseMotion { Position = screenTo, GlobalPosition = screenTo };
         Input.ParseInputEvent(mm); await Flush(); await PhysFrames(2);
         await Tap(Key.J); await PhysFrames(3);
@@ -289,7 +292,7 @@ public partial class EquipCheck
     {
         SaveGame.Erase(SavePath);
         _g = GD.Load<PackedScene>("res://src/Plains/Plains.tscn").Instantiate<PlainsGame>();
-        _g.SavePath = SavePath; _g.ShowIntro = false; _g.Start = PlainsGame.StartMode.New; _g.Seed = PlainsGame.TestMapSeed; _g.TestMap = true;
+        _g.SavePath = SavePath; _g.ShowIntro = false; _g.Start = PlainsGame.StartMode.New; _g.Seed = PlainsGame.TestMapSeed; _g.TestMap = true; _g.Gallery = true; // the gallery (the title's "Galeria de elementos"): since 45246bb the plain test map is the empty laboratory
         AddChild(_g);
         await PhysFrames(40);
         var want = _g.Catalog.Items.Values.Where(d => !d.Base && d.Id is not ("trouxa_viajante" or "moedas")).Select(d => d.Id).ToList();
@@ -339,7 +342,7 @@ public partial class EquipCheck
         int before = _g.Inventory.Count("chapeu_bambu");
         for (int i = 0; i < 8 && IsInstanceValid(hat) && !hat.IsQueuedForDeletion(); i++) { if (_g.Interactables().FirstOrDefault() == hat) { await Tap(Key.E); break; } await Wheel(); }
         Check("E picks a piece of the showcase", _g.Inventory.Count("chapeu_bambu") == before + 1, $"{before} → {_g.Inventory.Count("chapeu_bambu")}");
-        Check("the test map writes nowhere but its own file", _g.SavePath == SavePath);
+        Check("the test map writes nowhere but its own file", _g.SavePath == PlainsGame.TestMapSave, _g.SavePath); // the game itself sends the test map to its own file (PlainsGame._Ready), never to the journey's path
     }
 
     private async Task Wheel()

@@ -53,6 +53,7 @@ public partial class JourneyCheck : Node
         _game.Start = _phase == "new" ? PlainsGame.StartMode.New : PlainsGame.StartMode.Title;
         AddChild(_game);
         _player = _game.Player;
+        _player.Hurt += h => _hurts.Add($"{h:0.0}@t{_tick} por {string.Join("/", NearCreatures())}"); // who hurt the body (diagnosis: the Vida checks)
         GD.Print($"window on screen {DisplayServer.WindowGetCurrentScreen()} of {DisplayServer.GetScreenCount()} ({DisplayServer.GetName()})");
         _ = _phase == "new" ? NewJourney() : Resume();
     }
@@ -60,11 +61,18 @@ public partial class JourneyCheck : Node
     // ------------------------------------------------------------------ helpers
 
     private void Check(string name, bool ok, string detail = "") { _results.Add((name, ok, detail)); GD.Print($"{(ok ? "OK  " : "FAIL")} {name}{(detail.Length > 0 ? " — " + detail : "")}"); }
-    private async Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame); }
+    private async Task Frames(int n) { for (int i = 0; i < n; i++) { await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame); if (++_tick % 20 == 0) FreezeHawks(); } }
+
+    // The Falcão-de-Vento (T08g, after the first version of this journey) dives at a level 1 body, faints it ("Você volta a si junto à esteira", which also refills the vigor)
+    // and takes rabbits. This journey is about progression, save and hunting (the hawk has its own checks in T08Check): the hawks are stopped (no strike, no prey), nothing is deleted.
+    private int _tick, _hawksFrozen;
+    private void FreezeHawks() { if (_game.World?.Objects == null) return; /* at the title the world is not built yet (Resume) */ foreach (var h in Nodes<Hawk>().Where(h => h.IsPhysicsProcessing()).ToList()) { h.SetPhysicsProcess(false); _hawksFrozen++; } }
     private async Task Flush() => await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     private static void Key(Key k, bool down) => Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = k, Keycode = k, Pressed = down });
     private async Task Tap(Key k) { Key(k, true); await Flush(); await Frames(2); Key(k, false); await Flush(); await Frames(1); }
     private bool Recent(string s, int n = 6) => _game.Hud.Messages.TakeLast(n).Any(m => m.Contains(s));
+    private readonly List<string> _hurts = new();
+    private IEnumerable<string> NearCreatures() { if (_game.World?.Objects == null) return new[] { "?" }; return _game.World.Objects.GetChildren().OfType<Node2D>().Where(n => n is not Player && n.GlobalPosition.DistanceTo(_player.GlobalPosition) < 60 && n.GetType().Name is not ("Pickup" or "TrackPrint" or "Carcass" or "MeditationMat" or "Campfire")).Select(n => n.GetType().Name).DefaultIfEmpty("?"); }
     private string Last(int n = 3) => string.Join(" / ", _game.Hud.Messages.TakeLast(n));
     private IEnumerable<T> Nodes<T>() where T : Node => _game.World.Objects.GetChildren().OfType<T>().Where(n => !n.IsQueuedForDeletion());
     private int Count(string id) => _game.Inventory.Count(id);
@@ -127,7 +135,8 @@ public partial class JourneyCheck : Node
     private async Task SelectAttr(string attr)
     {
         int want = Array.IndexOf(PlayerStats.AttributeIds, attr);
-        for (int i = 0; i < 7 && _game.Hud.SheetSelected != want; i++) await Tap(Godot.Key.S);
+        int rows = PlayerStats.AttributeIds.Length + _game.Hud.Sheet.Skills.Count; // T20: one more row per proficiency under the attributes; S wraps around them
+        for (int i = 0; i <= rows && _game.Hud.SheetSelected != want; i++) await Tap(Godot.Key.S);
     }
 
     // wait by the burrow, still; when the rabbit peeks out, sneak close and cut (knife in hand)
@@ -163,8 +172,16 @@ public partial class JourneyCheck : Node
 
     // ------------------------------------------------------------------ phase 1: a new journey
 
+    // an exception thrown inside an async phase is swallowed by the discarded Task: Finish() was never reached and the runner waited for its 600 s timeout
     private async Task NewJourney()
     {
+        try { await NewJourneyBody(); }
+        catch (Exception e) { Check("the phase ran to its end without an exception", false, e.GetType().Name + ": " + e.Message + " @ " + (e.StackTrace ?? "").Split('\n').FirstOrDefault()?.Trim()); Finish(); }
+    }
+
+    private async Task NewJourneyBody()
+    {
+        FreezeHawks();
         await Frames(10);
         var inv = _game.Inventory; var stats = _game.Stats; var skills = _game.Skills;
         Check("new journey: level 1, empty hands, full bars", stats.Level == 1 && _player.Equipped == Player.Weapon.None && _game.Ki == stats.MaxKi && _player.Vigor == _player.MaxVigor,
@@ -211,9 +228,11 @@ public partial class JourneyCheck : Node
         Check("the first hunt", hunted && Recent("XP (caça Nv"), Last(3));
         var carcass = await GoToCarcass(rabbitId);
         await Tap(Godot.Key.E);
-        Check("Esfolar Bruto: torn hide; Esfolar goes 0 → 1", Count("pele_rasgada") == 1 && skills.Grade("esfolar") == 1 && Recent("Esfolar: Iniciante"), Last(3));
+        // T20: a grade is a milestone of the craft level (Iniciante at level 10), not a few pieces: the first piece teaches per_key + the variety bonus and the grade stays Bruto
+        float firstPiece = _game.Data.SkillPractice.PerKey + _game.Data.SkillPractice.VarietyBonus;
+        Check("Esfolar Bruto: torn hide; the first piece teaches practice and Esfolar stays Bruto (T20)", Count("pele_rasgada") == 1 && skills.Grade("esfolar") == 0 && Mathf.IsEqualApprox(skills.Practice("esfolar"), firstPiece), $"pele rasgada {Count("pele_rasgada")}, prática {skills.Practice("esfolar")} (esperado {firstPiece}), grau {skills.Grade("esfolar")}; {Last(3)}");
         await Tap(Godot.Key.E);
-        Check("Preparo de Caça: the meat", Count("carne_macia") >= 1 && skills.Grade("preparo") == 1, $"carne {Count("carne_macia")}, tendão {Count("tendao")}");
+        Check("Preparo de Caça: the meat; the first piece teaches practice and Preparo stays Bruto (T20)", Count("carne_macia") >= 1 && skills.Grade("preparo") == 0 && Mathf.IsEqualApprox(skills.Practice("preparo"), firstPiece), $"carne {Count("carne_macia")}, tendão {Count("tendao")}, prática {skills.Practice("preparo")} (esperado {firstPiece}), grau {skills.Grade("preparo")}");
         await Frames(2);
         int before = inv.Entries.Sum(e => e.Count);
         await Tap(Godot.Key.E);
@@ -221,12 +240,34 @@ public partial class JourneyCheck : Node
 
         // cook and eat
         var fire = Nodes<Campfire>().First();
-        await Teleport(fire.GlobalPosition + new Vector2(-24, 6), Vector2.Right);
-        await Tap(Godot.Key.E);
-        Check("E at the campfire roasts the meat (once)", Count("carne_macia_assada") == 1 && Recent("Assou 1 Carne Macia Assada"), Last(3));
+        // E acts on the CHOSEN target (the nearest one; a print costs +10 px): in the battery of 2026-12-09_10-03-52 a print of the clearing was the target at the fire and E examined it
+        // ("Pegadas pequenas…" / "Marcas de garra…") instead of opening the list. The body is placed around the fire where the fire is the chosen target; nothing is removed from the world
+        Node2D? chosen = null;
+        foreach (float radius in new[] { 24f, 20f, 16f })
+            for (int a = 0; a < 8 && chosen != fire; a++)
+            {
+                Vector2 spot = fire.GlobalPosition + Vector2.Left.Rotated(a * Mathf.Tau / 8) * radius;
+                await Teleport(spot, (fire.GlobalPosition - spot).Normalized());
+                chosen = _game.ChosenTarget();
+            }
+        Check("at the fire, the fire is what E acts on (no print or other target is nearer)", chosen == fire, $"alvo {chosen?.Name}; ao alcance: {string.Join(", ", _game.Interactables().Select(n => n.Name))}");
+        await Tap(Godot.Key.E); await Frames(2);
+        // T19: E at a fire no longer cooks by itself: it opens the bag on the fire's list (the body stops); the recipe is chosen there and E cooks it.
+        // This check is the real key and it stays a FAIL when E does not open the list: nothing below turns it into a success
+        bool listOpen = _game.Hud.InventoryOpen && _game.BagTab == "fabricacao" && _game.Hud.Rows.Any(r => r.IsRecipe && r.Id == "assar_macia");
+        Check("E at the campfire opens the fire's list (the bag on 'Fabricação' with the roast recipe, body stopped) (T19)", listOpen && _player.InputLocked, $"aberta {_game.Hud.InventoryOpen}, aba {_game.BagTab}, travado {_player.InputLocked}, alvo {_game.ChosenTarget()?.Name}; {Last(2)}");
+        // ISOLATION, not a rescue: only when E failed above (that FAIL stays), the code opens the list so the recipe, the roast and the closing are still covered
+        bool isolated = !listOpen;
+        if (isolated) { _game.OpenFireMenu(fire); await Frames(2); }
+        // no Tab here: changing the tab leaves the fire's list; walk down the rows (S) to the recipe
+        for (int i = 0; i <= _game.Hud.Rows.Count && !(_game.Hud.Rows.Count > 0 && _game.Hud.Rows[_game.Hud.Selected].Id == "assar_macia"); i++) await Tap(Godot.Key.S);
+        await Tap(Godot.Key.E); await Frames(2);
+        Check(isolated ? "isolated (the list was opened by OpenFireMenu because E failed above): the roast recipe roasts the meat (once)" : "E on the roast recipe at the fire roasts the meat (once)", Count("carne_macia_assada") == 1 && Recent("Assou 1 Carne Macia Assada"), Last(3));
+        if (_game.Hud.InventoryOpen) { await Tap(Godot.Key.I); await Frames(2); }
+        Check("I closes the fire's list: the body moves again", !_game.Hud.InventoryOpen && !_player.InputLocked, $"aberta {_game.Hud.InventoryOpen}, travado {_player.InputLocked}");
         for (int i = 0; i < 3; i++) { await Tap(Godot.Key.L); await Frames(12); }
         float vig = _player.Vigor;
-        Check("steps spend vigor (and it shows)", vig <= _player.MaxVigor - 30 && _game.Hud.LevelText.Length > 0, $"vigor {vig:0}/{_player.MaxVigor}");
+        Check("steps spend vigor (and it shows)", vig <= _player.MaxVigor - 30 && _game.Hud.LevelText.Length > 0, $"vigor {vig:0}/{_player.MaxVigor}, Vida {_player.Health:0}, travado {_player.InputLocked}, caído {_player.Lying:0.0}, falcões parados {_hawksFrozen}");
         await Shot("05-vigor-gasto");
         _game.UseItem("carne_macia_assada");
         float gainExpected = HarvestRules.CookedVigor(_game.Data, 25, skills.Grade("preparo"));
@@ -240,14 +281,18 @@ public partial class JourneyCheck : Node
         Check("the first level up (2 points)", stats.Level >= 2 && stats.Points == 2 * (stats.Level - 1) && Recent("Nível 2!", 10), $"Nv {stats.Level}, pontos {stats.Points}, XP total {stats.TotalXp}; {_game.Hud.LevelText}");
         await Shot("06-primeiro-nivel");
 
-        // second rabbit at Esfolar 1: common hide
+        // second rabbit at Esfolar Iniciante: common hide
+        // controlled (T20): Iniciante is the milestone of craft level 10 (119 practice), not reached by a few pieces: the missing practice is given at once (a key of its own, no variety)
+        _game.Train("esfolar", skills.MissingToNextGrade("esfolar") + 1, "teste:esfolar-iniciante", null, "teste: prática até o Iniciante");
+        Check("fixture: the missing practice takes Esfolar to Iniciante (the milestone message shows)", skills.Grade("esfolar") == 1 && Recent("Esfolar: Iniciante"), $"grau {skills.Grade("esfolar")}, prática {skills.Practice("esfolar")}; {Last(2)}");
         var r2 = NextRabbit(rabbit?.BurrowAt ?? _game.Gen.StartPixel);
         bool h2 = r2 != null && await Hunt(r2);
         if (h2) { await GoToCarcass(r2!.CreatureId); await Tap(Godot.Key.E); await Tap(Godot.Key.E); }
         Check("a second rabbit at Esfolar Iniciante gives common hide", h2 && Count("pele_comum") == 1, $"pele comum {Count("pele_comum")}");
         Check("the bag: common hide + 2 strips, once", _game.Craft("bolsa_pele") && Count("bolsa_simples") == 1 && Count("tira_amarracao") == 0 && Count("pele_comum") == 0, Last(2));
         await PickUp("grama_sangue");
-        string herb = inv.Entries.Select(e => e.Id).First(id => id.StartsWith("grama_sangue"));
+        string? herb = inv.Entries.Select(e => e.Id).FirstOrDefault(id => id.StartsWith("grama_sangue"));
+        if (herb == null) { Check("a herb of Grama Sangue-de-Coelho is in the bag after the pick", false, $"não achou a erva; {Last(3)}"); Finish(); return; }
         _player.TakeDamage(3, _player.GlobalPosition + Vector2.Right);
         await Frames(50);
         float hp = _player.Health;
@@ -268,7 +313,8 @@ public partial class JourneyCheck : Node
         await Tap(Godot.Key.C);
         Check("C opens the sheet", _game.Hud.SheetOpen && _game.Hud.SheetHeader.Contains("Pontos:"), _game.Hud.SheetHeader);
         await SelectAttr("vit");
-        Check("before spending, the sheet shows the concrete change", _game.Hud.SheetDetail.Contains($"Vida máxima: {_player.MaxHealth} → {_player.MaxHealth + 2}") && _game.Hud.SheetDetail.Contains("Esfolar — Iniciante"), _game.Hud.SheetDetail.Split('\n')[1]);
+        Check("before spending, the sheet shows the concrete change", _game.Hud.SheetDetail.Contains($"Vida máxima: {_player.MaxHealth} → {_player.MaxHealth + 2}") && _game.Hud.Sheet.Skills.Any(k => k.Name == "Esfolar" && k.Grade == "Iniciante"), // T20: the proficiencies are lines of their own on the sheet (Sheet.Skills), no longer text in the attribute's preview
+            _game.Hud.SheetDetail.Split('\n')[1] + " | ofícios: " + string.Join("; ", _game.Hud.Sheet.Skills.Select(k => $"{k.Name} {k.Grade} (nv {k.Level})")));
         await Shot("08-ficha-previa");
         int mh = _player.MaxHealth; await Tap(Godot.Key.E);
         Check("VIT: maximum Vida +2 (the HUD keeps the %)", _player.MaxHealth == mh + 2 && _game.Hud.LifeText.StartsWith("Vida "), $"{mh} → {_player.MaxHealth}; {_game.Hud.LifeText}");
@@ -297,7 +343,7 @@ public partial class JourneyCheck : Node
         float v0 = await WalkSpeed();
         await Tap(Godot.Key.C); await SelectAttr("agi"); await Tap(Godot.Key.E); await Tap(Godot.Key.C);
         float v1 = await WalkSpeed();
-        Check("AGI: walking speed +4%", Mathf.Abs(v1 / v0 - 1.04f) < 0.005f && Mathf.IsEqualApprox(_player.MoveSpeedMultiplier, 1.04f), $"{v0:0.0} → {v1:0.0} px/s");
+        Check("AGI: walking speed +4%", Mathf.Abs(v1 / v0 - 1.04f) < 0.005f && Mathf.IsEqualApprox(_player.MoveSpeedMultiplier, 1.04f), $"{v0:0.0} → {v1:0.0} px/s; AGI {stats.Get("agi")}, pontos {stats.Points}, multiplicador {_player.MoveSpeedMultiplier:0.000} (ficha {stats.MoveSpeedMultiplier:0.000}), terreno {_player.TerrainSpeed:0.00}, vigor {_player.Vigor:0}");
 
         // meditate: write the journey
         var mat = Nodes<MeditationMat>().First();
@@ -315,6 +361,13 @@ public partial class JourneyCheck : Node
 
     private async Task Resume()
     {
+        try { await ResumeBody(); }
+        catch (Exception e) { Check("the phase ran to its end without an exception", false, e.GetType().Name + ": " + e.Message + " @ " + (e.StackTrace ?? "").Split('\n').FirstOrDefault()?.Trim()); Finish(); }
+    }
+
+    private async Task ResumeBody()
+    {
+        FreezeHawks();
         await Frames(5);
         var expect = SaveGame.FromJson(Godot.FileAccess.GetFileAsString(ExpectPath));
         Check("the title offers Continuar first", _game.Hud.TitleOpen && _game.Hud.TitleRows.Count == 2 && _game.Hud.TitleRows[0].Id == "continue" && _game.Hud.TitleRows[0].Text.Contains("Nv "), _game.Hud.TitleRows.FirstOrDefault().Text ?? "");
@@ -330,7 +383,7 @@ public partial class JourneyCheck : Node
             $"Nv {now.Level}, XP {now.Xp}, pontos {now.Points}, {string.Join(" ", now.Attributes.Select(kv => kv.Key + kv.Value))}");
         Check("the same proficiencies", now.Practice.OrderBy(kv => kv.Key).SequenceEqual(expect.Practice.OrderBy(kv => kv.Key)) && now.PracticeKeys.Count == expect.PracticeKeys.Count, string.Join(" ", now.Practice.Select(kv => $"{kv.Key}:{kv.Value}")));
         Check("the same Vida, Ki, vigor and knife in hand", Mathf.Abs(now.Health - expect.Health) < 0.01f && Mathf.Abs(now.Ki - expect.Ki) < 1 && Mathf.Abs(now.Vigor - expect.Vigor) < 1 && now.Equipped == "knife" && _player.MaxHealth == _game.Stats.MaxHealth,
-            $"Vida {now.Health}/{_player.MaxHealth}, Ki {now.Ki:0}, vigor {now.Vigor:0}, {now.Equipped}");
+            $"Vida {now.Health}/{_player.MaxHealth} (gravada {expect.Health}), Ki {now.Ki:0}, vigor {now.Vigor:0}, {now.Equipped}; golpes recebidos: {(_hurts.Count == 0 ? "nenhum" : string.Join(", ", _hurts))}; falcões parados {_hawksFrozen}; veneno {_game.Venom.Active}, sangramento {_game.Bleeding.Active}, avisos: {Last(4)}");
         var loaded = Nodes<Pickup>().Select(p => p.FeatureId).ToHashSet();
         Check("collected objects stay collected", expect.Collected.All(id => !loaded.Contains(id)) && expect.Collected.Count > 0, $"{expect.Collected.Count} collected");
         var carcasses = Nodes<Carcass>().Select(c => c.CreatureId).ToHashSet();
