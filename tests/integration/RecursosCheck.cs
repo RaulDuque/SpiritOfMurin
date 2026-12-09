@@ -159,29 +159,58 @@ public partial class RecursosCheck : Node
         await Shot("03-toco");
         string pineId = pine.PlaceId;
 
-        // a decorative rock and a veined rock
-        var deco = await Find(e => e.Def.Family == "rocha" && !e.Def.Veined);
+        // the common stone, a decorative rock (a test-only element, no work), and a veined rock. Since the common stone (pedra) became
+        // workable (98c42a0: 5 pickaxe strikes, 2-3 raw stones and 1-2 flint) no rock in the world is left without work, so the "no vein"
+        // refusal is read on a decorative element put beside the swordsman, and the common stone is read as what it is now
         _g.UseItem("picareta_pedra");
-        if (deco != null)
+        var stone = await Find(e => e.Def.Family == "rocha" && !e.Def.Veined && e.Def.Workable);
+        Check("a common stone (no vein, workable) near the start", stone != null);
+        if (stone != null)
         {
-            await Beside(deco); await Frames(100); await Strike(1);
-            Check("a rock without vein: the pickaxe tells it has none", deco.Work == 0 && _g.Hud.Messages.LastOrDefault()?.Contains("veio") == true, _g.Hud.Messages.LastOrDefault() ?? "");
+            await Beside(stone); await Frames(100); await Strike(1);
+            Check("the common stone is not decor: one pickaxe stroke works it (1 of its work)", Mathf.IsEqualApprox(stone.Work, 1) && stone.State == ElementState.Standing, $"{stone.Def.Id} trabalho {stone.Work} de {stone.Def.Toughness}");
+        }
+        var decorDef = _g.Elements.All.Values.FirstOrDefault(d => d.Family == "rocha" && !d.Workable);
+        Check("a decorative rock exists (no work: toughness 0)", decorDef != null);
+        if (decorDef != null)
+        {
+            var decor = new WorldElement { Def = decorDef, PlaceId = "teste#rocha_decorativa", Variation = 3, Position = P.GlobalPosition + new Vector2(30, 0), Name = "Teste_rocha_decorativa" }; // named: the test's own rock
+            _g.World.Objects.AddChild(decor);
+            await Beside(decor); await Frames(100); await Strike(1);
+            Check("a rock without vein: the pickaxe tells it has none", decor.Work == 0 && _g.Hud.Messages.LastOrDefault()?.Contains("veio") == true, _g.Hud.Messages.LastOrDefault() ?? "");
+            decor.QueueFree();
         }
         var rock = await Find(e => e.Def.Veined);
-        Check("a veined rock (mineable) in reach", rock != null);
+        Check("a veined rock (mineable) in reach", rock != null, rock == null ? "" : $"{rock.Def.Id}, trabalho {rock.Def.Toughness}");
         if (rock != null)
         {
+            // what it takes and gives is the rock's own data (the nearest vein may be a small quartz of 3 strokes or a rock of 5):
+            // cracks first (work short of its toughness), then the stroke that breaks it, the stones counted from just before
+            int tough = Mathf.CeilToInt(rock.Def.Toughness), crack = Mathf.Max(1, tough - 2);
+            var stones = rock.Def.Drops.FirstOrDefault(d => d.Item == "pedra_bruta");
             await Beside(rock); await Shot("04-rocha-com-veio");
             _g.UseItem("machado_pedra"); await Frames(100); await Strike(1);
             Check("the axe does not break the rock", rock.Work == 0);
             _g.UseItem("picareta_pedra");
-            await Strike(3);
-            Check("three pickaxe strikes: cracks (work 3 of 5)", Mathf.IsEqualApprox(rock.Work, 3), $"{rock.Work}");
+            await Strike(crack);
+            Check($"{crack} pickaxe strikes: cracks (work {crack} of {tough}), still standing", Mathf.IsEqualApprox(rock.Work, crack) && rock.State == ElementState.Standing, $"{rock.Work}, {rock.State}");
             await Shot("05-rocha-rachada");
             int st0 = _g.Inventory.Count("pedra_bruta");
-            await Strike(2); await Frames(40);
-            Check("the rock breaks: 2-3 stones, rubble does not collide", rock.State == ElementState.Depleted && _g.Inventory.Count("pedra_bruta") - st0 is >= 2 and <= 3 && rock.BaseNow == (0f, 0f), $"{rock.State}, pedras {_g.Inventory.Count("pedra_bruta") - st0}");
+            await Strike(tough - crack); await Frames(40);
+            int got = _g.Inventory.Count("pedra_bruta") - st0;
+            Check($"the rock breaks: {stones?.Min}-{stones?.Max} stones (its drops), rubble does not collide", rock.State == ElementState.Depleted && stones != null && got >= stones.Min && got <= stones.Max && rock.BaseNow == (0f, 0f), $"{rock.State}, pedras {got}");
             await Shot("06-cascalho");
+        }
+        // and the common stone, finished: its stones and its flint (the materials of the polished axe come from the rocks broken here)
+        if (stone != null)
+        {
+            var drops = stone.Def.Drops;
+            await Beside(stone); await Frames(20);
+            int sp0 = _g.Inventory.Count("pedra_bruta"), sx0 = _g.Inventory.Count("silex");
+            await Strike(Mathf.CeilToInt(stone.Def.Toughness) - 1); await Frames(40);
+            int gotP = _g.Inventory.Count("pedra_bruta") - sp0, gotS = _g.Inventory.Count("silex") - sx0;
+            var dp = drops.First(d => d.Item == "pedra_bruta"); var dx = drops.First(d => d.Item == "silex");
+            Check("the common stone breaks: its stones and its flint, once", stone.State == ElementState.Depleted && gotP >= dp.Min && gotP <= dp.Max && gotS >= dx.Min && gotS <= dx.Max && stone.BaseNow == (0f, 0f), $"{stone.State}, pedras {gotP} (de {dp.Min}-{dp.Max}), sílex {gotS} (de {dx.Min}-{dx.Max})");
         }
 
         // bamboo with the knife
