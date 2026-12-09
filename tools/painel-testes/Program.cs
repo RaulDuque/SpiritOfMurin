@@ -25,7 +25,11 @@ public sealed class Result
     public List<(bool Ok, string Text)> Checks = new();
     public List<string> Measures = new();
     public string LogFile = "";
+    /// <summary>The run hit <see cref="Painel.RunLimit"/> and the process was killed.</summary>
+    public bool TimedOut;
     public bool Ok => Skipped || (Exit == 0 && Total > 0 && Passed == Total);
+    /// <summary>Why a run that is not Ok failed beyond its checks: the time limit, the exit code (also with every check passed, e.g. 8/8 with a non-zero exit) or no checks at all. Empty when Ok.</summary>
+    public string Why => Ok ? "" : TimedOut ? $"limite de {Painel.RunLimit.TotalSeconds:0} s esgotado, processo encerrado (saída {Exit})" : Exit != 0 ? $"saída {Exit}" : Total == 0 ? "nenhuma verificação impressa" : "";
 }
 
 /// <summary>
@@ -35,6 +39,9 @@ public sealed class Result
 /// </summary>
 public sealed class Painel : Form
 {
+    /// <summary>The time limit of each run (one Godot process); past it the process is killed and the run fails, with the limit named in the log and the report.</summary>
+    public static readonly TimeSpan RunLimit = TimeSpan.FromMinutes(10);
+
     private readonly ComboBox _monitor = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 110 };
     private readonly ComboBox _group = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 290 };
     private readonly ComboBox _seeds = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170 };
@@ -332,14 +339,18 @@ public sealed class Painel : Form
             }
             var r = await RunOne(s, window, screen, slow, dir, _cts.Token);
             results.Add(r);
-            Log($"[{(r.Ok ? "OK" : "FALHA")}]  {s.Group} · {s.Name}: {r.Passed}/{r.Total} ({r.Time.TotalSeconds:0} s)");
+            Log($"[{(r.Ok ? "OK" : "FALHA")}]  {s.Group} · {s.Name}: {r.Passed}/{r.Total} ({r.Time.TotalSeconds:0} s){(r.Why.Length > 0 ? " — " + r.Why : "")}");
             foreach (var c in r.Checks.Where(c => !c.Ok)) Log($"        FALHOU: {c.Text}");
             _bar.Value = i + 1;
         }
         bool stopped = _cts.IsCancellationRequested;
         _lastReport = Report.Write(dir, results, window, screen, seeds, DateTime.Now - started, stopped, _godot);
         int fails = results.Count(r => !r.Ok);
-        string summary = stopped ? "Parado antes do fim." : fails == 0 ? "Todos os testes passaram." : $"{fails} execução(ões) com falha.";
+        int skips = results.Count(r => r.Skipped);
+        string summary = stopped ? "Parado antes do fim."
+            : fails == 0 && skips == 0 ? "Todos os testes passaram."
+            : fails == 0 ? $"Sem falhas, mas {skips} execução(ões) puladas (só com janela): aprovação incompleta."
+            : $"{fails} execução(ões) com falha{(skips > 0 ? $" e {skips} puladas (só com janela)" : "")}.";
         _status.Text = summary; Log(summary); Log($"Relatório: {_lastReport}");
         SetBusy(false);
         if (!_noOpen) OpenLastReport();
@@ -363,7 +374,8 @@ public sealed class Painel : Form
         p.ErrorDataReceived += (_, e) => { if (e.Data != null) lock (output) output.AppendLine(e.Data); };
         p.Start(); _running = p;
         p.BeginOutputReadLine(); p.BeginErrorReadLine();
-        try { await p.WaitForExitAsync(ct).WaitAsync(TimeSpan.FromMinutes(10), ct); }
+        try { await p.WaitForExitAsync(ct).WaitAsync(RunLimit, ct); }
+        catch (TimeoutException) { r.TimedOut = true; try { p.Kill(true); } catch { } }
         catch { try { p.Kill(true); } catch { } }
         _running = null;
         r.Time = sw.Elapsed;

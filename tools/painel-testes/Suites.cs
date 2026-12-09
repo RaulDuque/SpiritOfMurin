@@ -1,6 +1,9 @@
 namespace PainelTestes;
 
-/// <summary>Uma execução de teste: uma cena do Godot com os seus argumentos (cada fase é um processo, como fechar e abrir o jogo).</summary>
+/// <summary>
+/// Uma execução de teste: uma cena do Godot com os seus argumentos (cada fase é um processo, como fechar e abrir o jogo).
+/// <c>WindowOnly</c>: a fase depende de captura de imagem ou de janela real; sem janela ela é PULADA (e o relatório diz que não é aprovação).
+/// </summary>
 public sealed record Suite(string Group, string Name, string Scene, string[] Args, bool WindowOnly = false, string About = "");
 
 /// <summary>Os testes do projeto, na ordem em que dependem uns dos outros (a mesma do tools/godot/testes-janela.ps1).</summary>
@@ -81,7 +84,7 @@ public static class Suites
                 ("vento", "T07: na rajada a faixa da investida continua legível."),
                 ("oldsave", "T07: a jornada de antes do Ki (fixture) carrega; nenhum javali no mapa; faixa completa por padrão."),
                 ("trilhas", "T07: as trilhas geradas da clareira continuam as mesmas e não somem.") })
-                l.Add(new("Combate e fauna (T07)", $"{ph}, semente {s}", fauna, new[] { $"--phase={ph}", $"--seed={s}", "--prefs=user://teste_fauna_prefs.json" }, About: about));
+                l.Add(new("Combate e fauna (T07)", $"{ph}, semente {s}", fauna, new[] { $"--phase={ph}", $"--seed={s}", "--prefs=user://teste_fauna_prefs.json" }, WindowOnly: ph == "vento", About: about));
         const string faisao = "res://tests/integration/FaisaoCheck.tscn";
         foreach (int s in seeds)
             foreach (var (ph, about) in new[] {
@@ -137,10 +140,10 @@ public static class Suites
                 l.Add(new(grp, $"{ph}, semente {s}", t08, new[] { $"--phase={ph}", $"--seed={s}", "--prefs=user://teste_t08_prefs.json" }, About: about));
         const string equip = "res://tests/integration/EquipCheck.tscn", eqEv = "res://production/qa/evidence/2026-11-28_t18-equipamento";
         const string eqPrefs = "--prefs=user://teste_equip_prefs.json";
-        l.Add(new("Equipamento (T18)", "retrato", equip, new[] { "--phase=retrato", $"--ref={eqEv}/antes", eqPrefs }, About: "T18: o protagonista padrão idêntico ao aprovado, pixel por pixel: 12 poses × 8 direções × espada, faca, machado, picareta e mãos vazias."));
-        l.Add(new("Equipamento (T18)", "conjunto", equip, new[] { "--phase=conjunto", $"--ref={eqEv}/conjunto", eqPrefs }, About: "T18: túnica de viajante, chapéu de bambu e sabre (sozinhos e juntos) iguais ao aprovado; sem o chapéu, a cabeça aprovada volta."));
-        l.Add(new("Equipamento (T18)", "sabre", equip, new[] { "--phase=sabre", eqPrefs }, About: "T18: a empunhadura acompanha a mão nos 3 cortes × 8 direções; de costas a ordem das camadas; o brilho do Reforço segue a curva."));
-        l.Add(new("Equipamento (T18)", "catalogo", equip, new[] { "--phase=catalogo", eqPrefs }, About: "T18 (/create arma, roupa, capacete): cada arquivo de assets/data/equipamento carrega, tem desenho, ícone, números, onde se consegue e prévia."));
+        l.Add(new("Equipamento (T18)", "retrato", equip, new[] { "--phase=retrato", $"--ref={eqEv}/antes", eqPrefs }, WindowOnly: true, About: "T18: o protagonista padrão idêntico ao aprovado, pixel por pixel: 12 poses × 8 direções × espada, faca, machado, picareta e mãos vazias."));
+        l.Add(new("Equipamento (T18)", "conjunto", equip, new[] { "--phase=conjunto", $"--ref={eqEv}/conjunto", eqPrefs }, WindowOnly: true, About: "T18: túnica de viajante, chapéu de bambu e sabre (sozinhos e juntos) iguais ao aprovado; sem o chapéu, a cabeça aprovada volta."));
+        l.Add(new("Equipamento (T18)", "sabre", equip, new[] { "--phase=sabre", eqPrefs }, WindowOnly: true, About: "T18: a empunhadura acompanha a mão nos 3 cortes × 8 direções; de costas a ordem das camadas; o brilho do Reforço segue a curva."));
+        l.Add(new("Equipamento (T18)", "catalogo", equip, new[] { "--phase=catalogo", eqPrefs }, WindowOnly: true, About: "T18 (/create arma, roupa, capacete): cada arquivo de assets/data/equipamento carrega, tem desenho, ícone, números, onde se consegue e prévia."));
         foreach (int s in seeds)
             foreach (var (ph, about) in new[] {
                 ("bolsa", "T18: a trouxa sob o pinheiro; I abre a bolsa; compara e equipa sabre, túnica e chapéu (fabricado) separadamente; tira e volta à túnica verde; faca e atalhos da T06."),
