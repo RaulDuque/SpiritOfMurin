@@ -57,7 +57,7 @@ public partial class TrackPrint : Node2D
         _time += (float)delta;
         if (Glow > 0) Glow = Mathf.Max(0, Glow - (float)delta);
         if (Fresh) { Age += (float)delta; if (Age >= Life) { QueueFree(); return; } }
-        QueueRedraw();
+        this.RedrawIfOnScreen();
     }
 
     /// <inheritdoc />
@@ -100,7 +100,7 @@ public partial class Campfire : StaticBody2D
     public float LightEnergy => _light?.Energy ?? 0;
 
     /// <inheritdoc />
-    public override void _Process(double delta) { _time += (float)delta; QueueRedraw(); }
+    public override void _Process(double delta) { _time += (float)delta; this.RedrawIfOnScreen(); }
 
     private void R(float x, float y, float w, float h, Color c) => DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(y), w, h), c);
 
@@ -132,7 +132,7 @@ public partial class MeditationMat : Node2D
     private static readonly Color Straw = new("#a3925f"), StrawDark = new("#7a6b44"), Ki = new("#6fd8d2"), Outline = new("#16140f");
 
     /// <inheritdoc />
-    public override void _Process(double delta) { _time += (float)delta; Shine = Mathf.Max(0, Shine - (float)delta); QueueRedraw(); }
+    public override void _Process(double delta) { _time += (float)delta; Shine = Mathf.Max(0, Shine - (float)delta); this.RedrawIfOnScreen(); }
 
     private void R(float x, float y, float w, float h, Color c) => DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(y), w, h), c);
 

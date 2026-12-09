@@ -61,7 +61,7 @@ public partial class Crossing : Node2D
     }
 
     /// <inheritdoc />
-    public override void _Process(double delta) { _t += (float)delta; QueueRedraw(); } // atelier 02: the shadows follow the light
+    public override void _Process(double delta) { _t += (float)delta; this.RedrawIfOnScreen(); } // atelier 02: the shadows follow the light
 
     /// <summary>Atelier 02: the light at the crossing (the game's sun and fires; neutral in a preview).</summary>
     private TravessiaArt.Luz Light()

@@ -71,7 +71,11 @@ public partial class VillagePiece : Node2D
     public override void _Process(double delta)
     {
         var now = (Look.Lanterns, Look.ShopOpen, Look.Forge, Look.Evening);
-        if (now != _drawn || Kind == PieceKind.Forge) { _drawn = now; QueueRedraw(); }
+        if ((now != _drawn || Kind == PieceKind.Forge) && this.OnScreen())
+        {
+            _drawn = now;
+            QueueRedraw();
+        }
     }
 
     /// <inheritdoc />

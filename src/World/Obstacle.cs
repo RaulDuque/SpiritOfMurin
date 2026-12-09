@@ -37,7 +37,7 @@ public partial class Obstacle : StaticBody2D
     public override void _Process(double delta)
     {
         _time += (float)delta;
-        if (Type != Kind.Boulder) QueueRedraw(); // pines and bamboo sway
+        if (Type != Kind.Boulder) this.RedrawIfOnScreen(); // pines and bamboo sway
     }
 
     /// <inheritdoc />

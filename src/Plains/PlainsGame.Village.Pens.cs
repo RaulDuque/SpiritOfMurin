@@ -166,7 +166,7 @@ public partial class VillagePenAnimal : Node2D
         _at = _at.MoveToward(target, (night ? 10f : 17f) * (float)delta);
         Position = _at.Round();
         _resting = night || (feeding ? _at.DistanceSquaredTo(FeedAt) < 4 : Mathf.Sin(phase) > 0.6f);
-        QueueRedraw();
+        this.RedrawIfOnScreen();
     }
 
     public override void _Draw()
