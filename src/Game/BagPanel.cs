@@ -20,8 +20,11 @@ namespace SpiritOfMurin.Game;
 /// </summary>
 public partial class BagPanel : Control
 {
-    /// <summary>The rows the bag shows (the current tab's items, or the recipes in Fabricação), shared with the HUD.</summary>
-    public List<PlainsHud.Row> Rows { get; set; } = new();
+    /// <summary>The rows the bag shows (the current tab's items, or the recipes in Fabricação), shared with the HUD.
+    /// Changing the list's contents does not redraw by itself: whoever fills it calls <see cref="CanvasItem.QueueRedraw"/>
+    /// (<c>PlainsHud.SetRows</c>).</summary>
+    public List<PlainsHud.Row> Rows { get => _rows; set { _rows = value; QueueRedraw(); } }
+    private List<PlainsHud.Row> _rows = new();
     /// <summary>Reads the selected index.</summary>
     public Func<int> GetSelected { get; set; } = () => 0;
     /// <summary>A slot was hovered (select it).</summary>
@@ -39,15 +42,24 @@ public partial class BagPanel : Control
     /// <summary>The action button's rectangle (panel coordinates), or an empty rect.</summary>
     public Rect2 ActionRect { get; private set; }
     /// <summary>The money shown in the header (null hides it).</summary>
-    public int? Money { get; set; }
+    public int? Money { get => _money; set { if (_money != value) { _money = value; QueueRedraw(); } } }
+    private int? _money;
     /// <summary>The title.</summary>
-    public string Title { get; set; } = "Bolsa";
+    public string Title { get => _title; set { if (_title != value) { _title = value; QueueRedraw(); } } }
+    private string _title = "Bolsa";
     /// <summary>What to say when there is nothing.</summary>
-    public string Empty { get; set; } = "";
+    public string Empty { get => _empty; set { if (_empty != value) { _empty = value; QueueRedraw(); } } }
+    private string _empty = "";
     /// <summary>The tabs' names, in order (empty: no tab row).</summary>
     public List<string> TabNames { get; } = new();
     /// <summary>The open tab.</summary>
-    public int ActiveTab { get; set; }
+    public int ActiveTab { get => _activeTab; set { if (_activeTab != value) { _activeTab = value; QueueRedraw(); } } }
+    private int _activeTab;
+
+    // Desempenho (2026-12-09): the bag draws again only when what it shows changes (rows, money, tab, title, size, shown
+    // again) or the selection moves, instead of every frame while open. The selection is read through GetSelected, so it
+    // is compared once per frame (cheap) and any path that moves it (keys, hover, SetRows' clamp) redraws.
+    private int _drawnSelected = int.MinValue;
 
     /// <summary>Colours: ink, faded ink, jade (selection, in hand), slot, selected slot, disabled, fine, missing, better, worse.</summary>
     public static readonly Color Ink = MapView.Ink, Ink2 = MapView.Ink2, Jade = new("#1d5e57"), SlotBg = new("#c9b68d"), SlotHi = new("#e9dcb8"), Off = new("#8a7a5e"),
@@ -56,10 +68,15 @@ public partial class BagPanel : Control
     public const int SlotSize = 40;
 
     /// <inheritdoc />
-    public override void _Ready() { MouseFilter = MouseFilterEnum.Stop; Resized += QueueRedraw; }
+    public override void _Ready()
+    {
+        MouseFilter = MouseFilterEnum.Stop;
+        Resized += QueueRedraw;
+        VisibilityChanged += () => { if (Visible) QueueRedraw(); };
+    }
 
     /// <inheritdoc />
-    public override void _Process(double delta) { if (Visible) QueueRedraw(); }
+    public override void _Process(double delta) { if (Visible && GetSelected() != _drawnSelected) QueueRedraw(); }
 
     /// <inheritdoc />
     public override void _GuiInput(InputEvent e)
@@ -115,6 +132,7 @@ public partial class BagPanel : Control
         float gx = 12; y += 5;
         SlotRects.Clear();
         int sel = GetSelected();
+        _drawnSelected = sel;
         if (Rows.Count == 0) DrawString(font, new Vector2(gx, y + 14), Empty.Length > 0 ? Empty : "(vazia)", HorizontalAlignment.Left, Size.X - 24, UiFont.Px(9), Ink2);
         for (int i = 0; i < Rows.Count; i++)
             DrawSlot(font, i, new Rect2(gx + (i % Columns) * sz, y + (i / Columns) * sz, sz - 2, sz - 2), sel == i);

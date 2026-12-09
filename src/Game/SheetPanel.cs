@@ -24,17 +24,26 @@ public partial class SheetPanel : Control
     public readonly record struct SkillLine(string Name, string Grade, int Level, float Have, int Need, bool Max, string Numbers);
 
     /// <summary>The title ("Ficha — Nível 4").</summary>
-    public string Title { get; set; } = "Ficha";
+    public string Title { get => _title; set { if (_title != value) { _title = value; QueueRedraw(); } } }
+    private string _title = "Ficha";
     /// <summary>The numbers line under the title.</summary>
-    public string Header { get; set; } = "";
+    public string Header { get => _header; set { if (_header != value) { _header = value; QueueRedraw(); } } }
+    private string _header = "";
     /// <summary>Free points.</summary>
-    public int Points { get; set; }
-    /// <summary>The attribute lines.</summary>
+    public int Points { get => _points; set { if (_points != value) { _points = value; QueueRedraw(); } } }
+    private int _points;
+    /// <summary>The attribute lines. Changing the list does not redraw by itself: the game fills it and then calls
+    /// <c>PlainsHud.SetSheet</c>, which redraws.</summary>
     public List<Line> Lines { get; } = new();
-    /// <summary>T20: the proficiency lines (selection index = attribute count + position).</summary>
+    /// <summary>T20: the proficiency lines (selection index = attribute count + position); same rule as <see cref="Lines"/>.</summary>
     public List<SkillLine> Skills { get; } = new();
     /// <summary>The preview of the selected attribute (first lines) and the proficiencies.</summary>
-    public string Detail { get; set; } = "";
+    public string Detail { get => _detail; set { if (_detail != value) { _detail = value; QueueRedraw(); } } }
+    private string _detail = "";
+
+    // Desempenho (2026-12-09): the sheet draws again only when its data changes (the setters above, SetSheet), it is
+    // resized or shown again, or the selection moves (compared once per frame), instead of every frame while open.
+    private int _drawnSelected = int.MinValue;
     /// <summary>Reads the selected line.</summary>
     public Func<int> GetSelected { get; set; } = () => 0;
     /// <summary>A line was hovered (select it).</summary>
@@ -57,10 +66,15 @@ public partial class SheetPanel : Control
     public const int PreviewH = 156;
 
     /// <inheritdoc />
-    public override void _Ready() { MouseFilter = MouseFilterEnum.Stop; Resized += QueueRedraw; }
+    public override void _Ready()
+    {
+        MouseFilter = MouseFilterEnum.Stop;
+        Resized += QueueRedraw;
+        VisibilityChanged += () => { if (Visible) QueueRedraw(); };
+    }
 
     /// <inheritdoc />
-    public override void _Process(double delta) { if (Visible) QueueRedraw(); }
+    public override void _Process(double delta) { if (Visible && GetSelected() != _drawnSelected) QueueRedraw(); }
 
     /// <summary>The "+" of line <paramref name="i"/>.</summary>
     public static Rect2 PlusRect(int i) => new(12 + LeftW - 22, 44 + i * LineH + 1, 15, 15);
@@ -130,6 +144,7 @@ public partial class SheetPanel : Control
         DrawString(font, new Vector2(12, 31), Header, HorizontalAlignment.Left, Size.X - 24, UiFont.Px(9), Ink2);
         DrawRect(new Rect2(12, 36, Size.X - 24, 1), Ink2);
         int sel = GetSelected();
+        _drawnSelected = sel;
         PlusRects.Clear(); LineRects.Clear();
         for (int i = 0; i < Lines.Count; i++)
         {

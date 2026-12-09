@@ -28,13 +28,58 @@ public partial class TargetMarker : Node2D
     private float _t;
     private Font _font = null!;
 
+    private const int ListPx = 8, HelpPx = 7;
+    private const string Help = "roda do mouse: trocar";
+    // Desempenho (2026-12-09): the list's lines and its width are built when the names, the choice or the key bindings
+    // change, not in every _Draw (the ring still breathes and follows every frame).
+    private readonly List<string> _lines = new();
+    private float _listW;
+    private bool _labelsDirty = true;
+
     /// <inheritdoc />
     public override void _Ready() { _font = ThemeDB.FallbackFont; ZIndex = 50; }
+
+    /// <inheritdoc />
+    public override void _EnterTree() => Bindings.Changed += OnBindingsChanged;
+
+    /// <inheritdoc />
+    public override void _ExitTree() => Bindings.Changed -= OnBindingsChanged;
+
+    private void OnBindingsChanged() { _labelsDirty = true; QueueRedraw(); }
 
     /// <summary>Shows the ring and the list (nothing when fewer than two targets).</summary>
     public void Show(IReadOnlyList<string> names, int chosen, Vector2 at)
     {
-        Names.Clear(); Names.AddRange(names); Chosen = chosen; At = at; Visible = names.Count > 1; QueueRedraw();
+        if (chosen != Chosen || !SameNames(names))
+        {
+            Names.Clear(); Names.AddRange(names); Chosen = chosen;
+            _labelsDirty = true;
+        }
+        At = at; Visible = names.Count > 1; QueueRedraw();
+    }
+
+    private bool SameNames(IReadOnlyList<string> names)
+    {
+        if (names.Count != Names.Count) return false;
+        for (int i = 0; i < names.Count; i++) if (names[i] != Names[i]) return false;
+        return true;
+    }
+
+    // the list's lines ("▸ erva (E)") and the panel's width, measured once per change
+    private void BuildLabels()
+    {
+        _labelsDirty = false;
+        _lines.Clear();
+        _listW = 0;
+        if (_font == null) { _labelsDirty = true; return; }
+        string use = Bindings.F(" ([use])");
+        for (int i = 0; i < Names.Count; i++)
+        {
+            string line = i == Chosen ? "▸ " + Names[i] + use : "   " + Names[i];
+            _lines.Add(line);
+            _listW = Mathf.Max(_listW, _font.GetStringSize(line, HorizontalAlignment.Left, -1, UiFont.Px(ListPx)).X);
+        }
+        _listW = Mathf.Max(_listW, _font.GetStringSize(Help, HorizontalAlignment.Left, -1, UiFont.Px(HelpPx)).X) + 10;
     }
 
     /// <inheritdoc />
@@ -57,15 +102,11 @@ public partial class TargetMarker : Node2D
     private void DrawList()
     {
         if (Around == null || !IsInstanceValid(Around)) return;
-        const int px = 8;
-        var lines = new List<string>();
-        for (int i = 0; i < Names.Count; i++) lines.Add((i == Chosen ? "▸ " : "   ") + Names[i] + (i == Chosen ? Bindings.F(" ([use])") : ""));
-        string help = "roda do mouse: trocar";
-        float w = 0; foreach (var l in lines) w = Mathf.Max(w, _font.GetStringSize(l, HorizontalAlignment.Left, -1, UiFont.Px(px)).X);
-        w = Mathf.Max(w, _font.GetStringSize(help, HorizontalAlignment.Left, -1, UiFont.Px(7)).X) + 10;
-        var o = Around.GlobalPosition + new Vector2(18, -40);
-        DrawRect(new Rect2(o, new Vector2(w, lines.Count * 10 + 14)), PanelC);
-        for (int i = 0; i < lines.Count; i++) DrawString(_font, o + new Vector2(5, 10 + i * 10), lines[i], HorizontalAlignment.Left, -1, UiFont.Px(px), i == Chosen ? ChosenC : OtherC);
-        DrawString(_font, o + new Vector2(5, 10 + lines.Count * 10 + 1), help, HorizontalAlignment.Left, -1, UiFont.Px(7), HelpC);
+        if (_labelsDirty) BuildLabels();
+        int px = UiFont.Px(ListPx);
+        var o = Around.GlobalPosition + new Vector2(18, -40); // the character's place, read every frame
+        DrawRect(new Rect2(o, new Vector2(_listW, _lines.Count * 10 + 14)), PanelC);
+        for (int i = 0; i < _lines.Count; i++) DrawString(_font, o + new Vector2(5, 10 + i * 10), _lines[i], HorizontalAlignment.Left, -1, px, i == Chosen ? ChosenC : OtherC);
+        DrawString(_font, o + new Vector2(5, 10 + _lines.Count * 10 + 1), Help, HorizontalAlignment.Left, -1, UiFont.Px(HelpPx), HelpC);
     }
 }

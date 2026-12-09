@@ -794,10 +794,10 @@ public partial class PlainsHud : CanvasLayer
     /// <summary>The money shown in the bag (null hides it).</summary>
     public void SetMoney(int? coins) => Bag.Money = coins;
     /// <summary>Rebuilds the inventory list.</summary>
-    public void SetRows(List<Row> rows) { _inv.Rows.Clear(); _inv.Rows.AddRange(rows); _inv.Selected = Mathf.Clamp(_inv.Selected, 0, Mathf.Max(0, rows.Count - 1)); }
+    public void SetRows(List<Row> rows) { _inv.Rows.Clear(); _inv.Rows.AddRange(rows); _inv.Selected = Mathf.Clamp(_inv.Selected, 0, Mathf.Max(0, rows.Count - 1)); Bag.QueueRedraw(); } // the bag draws only on change
 
     /// <summary>Opens or closes the character sheet.</summary>
-    public void ShowSheet(bool open) { _sheet.Box.Visible = false; Sheet.Visible = open; if (open) Refresh(_sheet); }
+    public void ShowSheet(bool open) { _sheet.Box.Visible = false; Sheet.Visible = open; if (open) { Refresh(_sheet); Sheet.QueueRedraw(); } }
     /// <summary>Moves the sheet selection.</summary>
     public void MoveSheet(int d) { Move(_sheet, d); Refresh(_sheet); }
     /// <summary>Rebuilds the sheet: header, attribute rows and the detail text (preview + proficiencies).</summary>
