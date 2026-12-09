@@ -12,6 +12,7 @@ using SpiritOfMurin.Audio;
 using SpiritOfMurin.Combat;
 using SpiritOfMurin.Vale;
 using SpiritOfMurin.Game;
+using SpiritOfMurin.Dev;
 
 namespace SpiritOfMurin.Plains;
 
@@ -229,6 +230,7 @@ public partial class PlainsGame : Node2D, IMapSource
             ShowIntro = false;
             SaveGame.Erase(TestMapSave);
         }
+        FrameStatsOverlay.Attach(this); // debug: F3 liga o contador de FPS e frame time (src/Dev/FrameStatsOverlay.cs)
         Catalog = ItemCatalog.Load();
         LoadEquipmentData(); // T18
         LoadBonusData(); // T18c: the materials and the rarity
