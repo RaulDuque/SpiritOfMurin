@@ -39,6 +39,9 @@ public partial class VillageWalker : Node2D
     public float Speed { get; init; } = 19f;
     public float PauseSeconds { get; init; } = 0.9f;
     public bool Loop { get; init; }
+    public VillageLook? Look { get; init; }
+    public float StartHour { get; init; }
+    public float EndHour { get; init; }
 
     private readonly record struct Leg(Vector2 From, Vector2 To, float Distance, float Travel);
     private readonly List<Leg> _legs = new();
@@ -78,6 +81,8 @@ public partial class VillageWalker : Node2D
     public override void _Process(double delta)
     {
         if (_duration <= 0f) return;
+        Visible = Look == null || VillageRules.InHours(Look.Hour, StartHour, EndHour);
+        if (!Visible) return;
         _elapsed = Mathf.PosMod(_elapsed + (float)delta, _duration);
         SampleRoute();
         this.RedrawIfOnScreen();

@@ -378,7 +378,7 @@ public partial class PlainsGame : Node2D, IMapSource
         if (!Laboratory && (!TestMap || Gallery) && Gen.Village != null)
         {
             if (d?.CreekTrail is { Count: > 0 } savedRoute && savedRoute.All(tile => tile is { Length: 2 }))
-                state.SetCreekTrail(savedRoute.Select(tile => new Vector2I(tile[0], tile[1])).ToArray());
+                state.SetCreekTrail(savedRoute.TakeLast(PlainsGenerator.CreekTrailMaxTiles).Select(tile => new Vector2I(tile[0], tile[1])).ToArray());
             else
             {
                 var dugGround = state.Digs.Select(dig => Gen.TileOfPixel(dig.At)).ToHashSet();

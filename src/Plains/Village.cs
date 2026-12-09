@@ -25,6 +25,7 @@ public sealed class VillageLook
     public float Darkness;
     /// <summary>Seconds, for the hammer and the flicker.</summary>
     public float Time;
+    public float Hour;
 }
 
 /// <summary>
@@ -181,6 +182,28 @@ public partial class VillageNpc : Node2D, SpiritOfMurin.Dungeons.IPlaceUse
     /// <summary>True while the person is there (Lumi until 19h, Brasa until 21h; Tomé always).</summary>
     public bool Present { get; set; } = true;
     public bool AtHome { get; set; }
+    public Vector2[] DailyRoute { get; set; } = System.Array.Empty<Vector2>();
+    private int _dailyStop = 1;
+    private int _dailyDirection = 1;
+    private float _dailyPause;
+    private float _dailyStride;
+    private Vector2 _dailyFacing = Vector2.Down;
+
+    public void WalkDaily(float dt)
+    {
+        if (!Present || DailyRoute.Length < 2) return;
+        if (_dailyPause > 0) { _dailyPause -= dt; _dailyStride = 0; return; }
+        var target = DailyRoute[_dailyStop];
+        Vector2 step = target - Position;
+        if (step.LengthSquared() > 0.01f) _dailyFacing = step.Normalized();
+        Position = Position.MoveToward(target, 22f * dt);
+        _dailyStride = Mathf.Sin(Look.Time * 9f);
+        if (Position != target) return;
+        if (_dailyStop == DailyRoute.Length - 1) _dailyDirection = -1;
+        else if (_dailyStop == 0) _dailyDirection = 1;
+        _dailyStop += _dailyDirection;
+        _dailyPause = 2.2f;
+    }
     /// <summary>Visual alignment inside a raster stall. Positions used by the dialogue remain on the ground.</summary>
     public Vector2 CounterArtworkOffset { get; set; }
 
@@ -207,7 +230,9 @@ public partial class VillageNpc : Node2D, SpiritOfMurin.Dungeons.IPlaceUse
                 }
                 else TomeArt.Tome(this, 0, 0, !AtHome, RodTip);
                 break;
-            case "mei": MeiArt.Draw(this); break;
+            case "mei":
+            case "dona-cha": MeiArt.Draw(this); break;
+            case "tratador": PedestreCaisArt.Draw(this, 2, _dailyFacing, _dailyStride); break;
             case "brasa":
                 bool dark = Look.Evening && Look.Forge >= 2;
                 bool raised = !AtHome && Mathf.PosMod(Look.Time, 1.2f) < 0.6f;

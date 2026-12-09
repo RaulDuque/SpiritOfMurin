@@ -94,8 +94,7 @@ public partial class ChunkGround : Node2D
                 var tile = Data.Coord * n + new Vector2I(lx, ly);
                 if (!Gen.IsCreekTrail(tile)) continue;
                 var center = new Vector2((lx + 0.5f) * ts, (ly + 0.5f) * ts);
-                int fromVillage = (Gen.Village?.Fence.Position.Y ?? tile.Y) - tile.Y;
-                int width = fromVillage <= 3 * n ? ts : ts * 3 / 4;
+                int width = Mathf.Max(8, ts / 2);
                 if (Gen.IsTrailBranch(tile)) width /= 2;
                 Elements.TrilhaArt.DrawGround(this, center, tile, ts, Data[lx, ly], Gen, width);
                 if (Gen.IsTrailCairn(tile)) Elements.TrilhaArt.DrawCairn(this, center + new Vector2(7, 4));

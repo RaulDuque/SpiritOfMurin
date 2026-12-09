@@ -21,6 +21,7 @@ public partial class PlainsGame
         _villageNodes.Clear(); _villageLights.Clear(); _villageNpcs.Clear();
         _caisHandles.Clear();
         _caisEditRoot = null;
+        _jucaVillageRoute = System.Array.Empty<Vector2>();
         _villageDeck = default;
         Player.OffenseBlocked = () => InVillageRoom || (!InCave && IsInsideVillageFootprint(Player.GlobalPosition));
         if (Gen.Village is not { } v) return;
@@ -173,6 +174,12 @@ public partial class PlainsGame
         var st = square == null ? originalStall : CaisPosition("lumi", originalStall);
         var fishStall = square == null ? new Vector2(W - side - 140, dockY + 86) : CaisPosition("mei", new(553, 514));
         var gate = new Vector2(gx + gw / 2f, fy);
+        float quay = ground.Dock.GetCenter().Y;
+        _jucaVillageRoute = (square is { } walk
+            ? new[] { gate, new(gate.X, quay), new(walk.WestStreet, quay),
+                new(walk.WestStreet, walk.SouthAvenue), new(walk.EastStreet, walk.SouthAvenue), new(walk.EastStreet, quay) }
+            : new[] { gate, new(gate.X, quay), new(ground.Dock.Position.X - 32, quay) })
+            .Select(ToWorld).ToArray();
         var smithDoor = P(L.Workshop) + new Vector2(39, 66);
         Rect2? shoreWarehouse = useRaster ? FindCaisShoreWarehouse(ground,
             OnDryLand) : null;
@@ -301,7 +308,18 @@ public partial class PlainsGame
         Body(new Rect2(fishStall.X, fishStall.Y + 10, 44, 14), true);
         StallNpc(fishStand, "mei", "Mei", "Peixaria de Mei (fechada)", fishStall + new Vector2(22, 5));
         CaisHandleAdd("mei", "barraca", fishStand, new(-10, -45, 64, 72), fishStall);
-        BuildVillagePens(ground, pieces, H, sy, W - side, compact, L.Pens, square, animalRight, rect => Body(rect, true));
+        BuildVillagePens(ground, pieces, H, sy, W - side, compact, L.Pens, square, animalRight, _villageLook, rect => Body(rect, true));
+        if (square is { } farm)
+        {
+            Vector2 teaDoor = ToWorld(new(387, 186));
+            _villageNodes.Add(AddVillageDoor(World.Objects, "Entrar na Casa de Chá", teaDoor,
+                () => EnterVillageRoom(teaDoor, forge: false, teaHouse: true)));
+
+            var keeper = Npc("tratador", "Nilo, tratador", "", new(farm.PenLane - 3, AnimalYardBottom + 8));
+            keeper.DailyRoute = new[] { ToWorld(new(farm.PenLane - 3, AnimalYardBottom + 8)),
+                ToWorld(new(farm.PenLane, AnimalYardBottom - 38)), ToWorld(new(farm.PenLane, AnimalYardTop + 38)) };
+            MountCurralClue(pieces, new(farm.PenLeft + 5, AnimalYardTop + 38), ToWorld);
+        }
         var brasa = P(L.Brasa);
         Npc("brasa", people.Brasa.Name, $"Oficina de {people.Brasa.Name} (brasa)", brasa);
         Body(new Rect2(brasa.X - 6, brasa.Y - 5, 12, 6), true);

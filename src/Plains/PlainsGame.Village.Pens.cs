@@ -7,11 +7,11 @@ namespace SpiritOfMurin.Plains;
 public partial class PlainsGame
 {
     private static void BuildVillagePens(VillageGround ground, Node2D pieces,
-        float height, float southFence, float eastFence, bool compact, VillagePenDef[] pens, VillageSquareDef? square, float animalRight, Action<Rect2> wall)
+        float height, float southFence, float eastFence, bool compact, VillagePenDef[] pens, VillageSquareDef? square, float animalRight, VillageLook look, Action<Rect2> wall)
     {
         if (square is { } plan)
         {
-            BuildSquareFarm(ground, pieces, southFence, eastFence, animalRight, pens, plan, wall);
+            BuildSquareFarm(ground, pieces, southFence, eastFence, animalRight, pens, plan, look, wall);
             return;
         }
 
@@ -62,7 +62,7 @@ public partial class PlainsGame
     private const float GardenTop = 651f;
 
     private static void BuildSquareFarm(VillageGround ground, Node2D pieces, float southFence, float eastFence,
-        float animalRight, VillagePenDef[] pens, VillageSquareDef plan, Action<Rect2> wall)
+        float animalRight, VillagePenDef[] pens, VillageSquareDef plan, VillageLook look, Action<Rect2> wall)
     {
         float left = plan.PenLeft;
         float gardenRight = eastFence;
@@ -94,7 +94,8 @@ public partial class PlainsGame
                 {
                     float x = Mathf.Lerp(left + 20, animalRight - 33, (i + 0.5f) / animals.Length);
                     var at = new Vector2(x, top + height * (i % 2 == 0 ? 0.45f : 0.73f));
-                    pieces.AddChild(new VillagePenAnimal { Species = animals[i], Anchor = at, Position = at, Phase = i * 1.53f });
+                    pieces.AddChild(new VillagePenAnimal { Species = animals[i], Anchor = at, Position = at, Phase = i * 1.53f, Look = look,
+                        FeedAt = new Vector2(animalRight - 38 + 5 * (i % 5), bottom - 24 - 7 * (i % 2)) });
                 }
             }
         }
@@ -146,19 +147,31 @@ public partial class VillagePenAnimal : Node2D
     public string Species { get; init; } = "";
     public Vector2 Anchor { get; init; }
     public float Phase { get; init; }
+    public VillageLook? Look { get; init; }
+    public Vector2 FeedAt { get; init; }
     private float _time;
+    private bool _resting;
+    private Vector2 _at;
+
+    public override void _Ready() => _at = Anchor;
 
     public override void _Process(double delta)
     {
         _time += (float)delta;
-        float step = Mathf.SmoothStep(0.15f, 0.85f, 0.5f + 0.5f * Mathf.Sin(_time * 0.38f + Phase));
-        Position = (Anchor + new Vector2((step - 0.5f) * 14f, Mathf.Sin(_time * 0.49f + Phase) * 4f)).Round();
+        float hour = Look?.Hour ?? 12;
+        bool night = hour < 6 || hour >= 19;
+        bool feeding = Look != null && (hour < 8 && hour >= 6 || hour >= 16 && hour < 18);
+        float phase = _time * 0.42f + Phase;
+        var target = feeding ? FeedAt : night ? Anchor : Anchor + new Vector2(Mathf.Sin(phase) * 8, Mathf.Cos(phase * 0.8f) * 4);
+        _at = _at.MoveToward(target, (night ? 10f : 17f) * (float)delta);
+        Position = _at.Round();
+        _resting = night || (feeding ? _at.DistanceSquaredTo(FeedAt) < 4 : Mathf.Sin(phase) > 0.6f);
         QueueRedraw();
     }
 
     public override void _Draw()
     {
-        bool resting = Mathf.Sin(_time * 0.38f + Phase) > 0.55f;
+        bool resting = _resting;
         switch (Species)
         {
             case "vaca": VacaCurralArt.Draw(this, resting); break;

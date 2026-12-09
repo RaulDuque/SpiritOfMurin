@@ -49,4 +49,13 @@ Na prévia, pressione **F7** ou clique em **Editor da vila**. Arraste postes, ba
 
 Os lotes, as cercas, as casas e o traçado principal ainda são editados nos dados e no código. As posições salvas são usadas na planta ampliada da campanha.
 
+## A vida no Cais
+
+- Casa de Chá com porta no caminho frontal, salão, balcão, mesas e conversa com Dona Hana. A saída retorna para a vila.
+- Nilo, o tratador, circula pela área dos currais durante o dia. Os pedestres da praça têm janelas de circulação. Os animais passeiam no recinto, se aproximam do cocho nos horários de alimentação e descansam à noite.
+- A missão Marcas no curral começa com Nilo. O jogador examina as marcas, ouve Mei, Brasa e Tomé e volta ao tratador. As etapas e as anotações usam os dados de jornada existentes.
+- No F7, também é possível arrastar os suportes de ferramentas, pilhas de lenha, cepos, barris e caixas existentes. As colisões são atualizadas ao posicionar.
+
+A entrada e a saída da Casa de Chá e a sequência da missão foram verificadas no Godot na semente 20261126. A jornada de teste não gravou progresso. O teste não cobriu a retomada da missão por save nem um ciclo inteiro de rotinas.
+
 [Voltar ao índice](README.md)

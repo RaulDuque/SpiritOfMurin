@@ -17,13 +17,18 @@ public partial class PlainsGame
         if (Hud.InventoryOpen) ToggleInventory();
         _talkWho = n.Who;
         if (n.AtHome)
+        {
+            var options = new List<PlainsHud.Row>();
+            CurralTalkOption(n.Who, options);
+            options.Add(new(false, "sair", "Sair", "", true));
             Hud.ShowTalk(n.PersonName, n.Who switch
             {
                 "brasa" => "Por hoje o martelo descansa.",
                 "tome" => "Amanhã cedo volto para o rio.",
                 "mei" => "Deixei a próxima leva de peixe no sal.",
                 _ => "A barraca abre de novo ao amanhecer."
-            }, new List<PlainsHud.Row> { new(false, "sair", "Sair", "", true) });
+            }, options);
+        }
         else ShowTalkOf(n.Who, null);
         Player.InputLocked = true;
         return true;
@@ -34,8 +39,19 @@ public partial class PlainsGame
     {
         var p = VillageData.People;
         var rows = new List<PlainsHud.Row>();
+        CurralTalkOption(who, rows);
         switch (who)
         {
+            case "dona-cha":
+                rows.Add(new(false, "sair", "Sair", "", true));
+                Hud.ShowTalk("Dona Hana", "Pode descansar. No fim da tarde, os vizinhos vêm tomar chá.", rows);
+                return;
+            case "tratador":
+                rows.Add(new(false, "sair", "Sair", "", true));
+                Hud.ShowTalk("Nilo, tratador", CurralStage == 6
+                    ? "Os bichos sossegaram. Obrigado por falar com o pessoal."
+                    : "De manhã e no fim da tarde eu encho os cochos.", rows);
+                return;
             case "lumi":
                 if (!ShopOpen) { rows.Add(new(false, "sair", "Sair", "", true)); Hud.ShowTalk(p.Lumi.Name, line ?? p.Lumi.Closed, rows); return; }
                 rows.Add(new(false, "lumi:loja", "Vender e comprar", "A barraca: o que ela paga e o que vende, com o saldo antes e depois.", true));
@@ -80,6 +96,7 @@ public partial class PlainsGame
         if (_talkWho is not { } who || index < 0 || index >= Hud.TalkRows.Count) return;
         string id = Hud.TalkRows[index].Id;
         if (id == "sair") { CloseTalk(); return; }
+        if (id == CurralChoice) { TalkAboutCurral(who); return; }
         if (id == "mei:loja") { CloseTalk(); OpenVillageStation("peixaria"); return; }
         if (id == "lumi:loja") { CloseTalk(); OpenVillageStation("loja"); return; }
         if (id == "brasa:oficina") { CloseTalk(); OpenVillageStation("oficina"); return; }

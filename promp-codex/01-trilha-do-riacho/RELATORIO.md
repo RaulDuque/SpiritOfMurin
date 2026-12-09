@@ -33,3 +33,10 @@ Em rodada autorizada, comece no despertar em três sementes (20261126, 777 e uma
 - A Galeria oferece uma placa para o primeiro vau. O Laboratório fica vazio.
 - Ramais curtos com pilha de três seixos junto à rota principal. Juca procura um desvio de até três ladrilhos quando encontra uma escavação e volta se não houver passagem. Esses casos aguardam verificação em jogo.
 - NÃO RODOU — jogo e testes. Compilação final passou com 0 erros e 4 avisos fora dos arquivos editados. A leitura a 1× e 3×, as três sementes e o retorno pelo primeiro vau acessível aguardam validação.
+
+
+## Revisão da chegada ao Cais
+
+A trilha visível usa até 20 ladrilhos contíguos da aproximação final ao portão. Jornadas antigas mantêm o trecho final da rota gravada. O caminho está mais estreito, com terra batida desenhada no código e pedras nos trechos de vau que ainda fizerem parte da rota.
+
+Juca segue para o Cais de manhã, cruza o portão norte, percorre as ruas e retorna pelo mesmo acesso quando termina o horário na vila.

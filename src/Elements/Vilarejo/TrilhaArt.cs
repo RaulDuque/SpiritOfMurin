@@ -7,13 +7,12 @@ public static class TrilhaArt
 {
     private static readonly Color
         Edge = new("#5c4e38"),
-        EdgeSoft = new("#6d5e43"),
-        Earth = new("#867252"),
-        EarthWarm = new("#96805c"),
-        Dust = new("#ab946b"),
+        EdgeSoft = new("#847a4b"),
+        Earth = new("#9a8056"),
+        EarthWarm = new("#a78c60"),
+        Dust = new("#b9a27a"),
         Shade = new("#453b2a"),
         Timber = new("#856347"),
-        TimberDark = new("#543d2b"),
         TimberLight = new("#b39568"),
         Pebble = new("#9c9584"),
         PebbleLight = new("#bdb59e");
@@ -52,86 +51,48 @@ public static class TrilhaArt
             return;
         }
 
-        float worldX = tile.X * size + size * 0.5f;
-        float worldY = tile.Y * size + size * 0.5f;
-        float wobble = (WorldNoise(seed, worldX, worldY, 24, 1410) - 0.5f) * 3.5f;
-        float halfWidth = width * 0.5f + wobble;
-
-        // 1. Camada externa suave (transição orgânica com a grama/terra ao redor)
-        DrawOrganicNode(canvas, center, halfWidth + 1.5f, EdgeSoft);
+        var arms = new System.Collections.Generic.List<Vector2>(4);
         foreach (var direction in PlainsGenerator.TrailDirections)
+            if (generator.IsCreekTrail(tile + direction))
+                arms.Add(new Vector2(direction.X, direction.Y));
+
+        const int step = 2;
+        float radius = width * 0.5f;
+        var corner = center - Vector2.One * (size * 0.5f);
+        for (int y = 0; y < size; y += step)
+        for (int x = 0; x < size; x += step)
         {
-            if (!generator.IsCreekTrail(tile + direction)) continue;
-            Vector2 dir = new(direction.X, direction.Y);
-            Vector2 end = center + dir * (size * 0.5f);
-            DrawOrganicSegment(canvas, center, end, halfWidth + 1.5f, EdgeSoft, seed, worldX, worldY);
-        }
-
-        // 2. Borda compactada + miolo de terra batida
-        DrawOrganicNode(canvas, center, halfWidth, Edge);
-        DrawOrganicNode(canvas, center, Mathf.Max(2f, halfWidth - 1.5f), Earth);
-
-        foreach (var direction in PlainsGenerator.TrailDirections)
-        {
-            if (!generator.IsCreekTrail(tile + direction)) continue;
-            Vector2 dir = new(direction.X, direction.Y);
-            Vector2 end = center + dir * (size * 0.5f);
-            DrawOrganicSegment(canvas, center, end, halfWidth, Edge, seed, worldX, worldY);
-            DrawOrganicSegment(canvas, center, end, Mathf.Max(2f, halfWidth - 1.5f), Earth, seed, worldX, worldY);
-            DrawOrganicSegment(canvas, center, end, Mathf.Max(1.5f, halfWidth * 0.42f), EarthWarm, seed, worldX, worldY);
-        }
-
-        // 3. Faixa central mais clara de pisoteio contínuo
-        DrawOrganicNode(canvas, center, Mathf.Max(1.5f, halfWidth * 0.42f), EarthWarm);
-
-        // 4. Micro-detalhes de poeira e pedrinhas incrustadas na borda
-        for (int i = 0; i < 3; i++)
-        {
-            uint g = PlainsGenerator.Hash(seed, tile.X * 5 + i, tile.Y * 3, 1405);
-            float ox = ((int)(g % 13) - 6) * (width / 24f);
-            float oy = ((int)((g >> 5) % 13) - 6) * (width / 24f);
-            Vector2 p = center + new Vector2(ox, oy);
-
-            if ((g & 1) == 0)
-                canvas.DrawRect(new Rect2(p, new Vector2(2 + (g % 2), 1)), Dust);
-            else
+            var relative = new Vector2(x + 1, y + 1) - Vector2.One * (size * 0.5f);
+            float distance = relative.LengthSquared();
+            foreach (var arm in arms)
             {
-                canvas.DrawRect(new Rect2(p, new Vector2(2, 2)), Shade);
-                canvas.DrawRect(new Rect2(p, new Vector2(2, 1)), Pebble);
+                float length = Mathf.Clamp(relative.Dot(arm), 0, size * 0.5f);
+                distance = Mathf.Min(distance, (relative - arm * length).LengthSquared());
             }
+            var world = tile * size + new Vector2I(x, y);
+            float feather = (WorldNoise(seed, world.X, world.Y, 13, 1410) - 0.5f) * 5f;
+            float edge = Mathf.Sqrt(distance) - radius - feather;
+            if (edge > 1) continue;
+
+            uint grain = PlainsGenerator.Hash(seed, world.X, world.Y, 1405);
+            if (edge > -0.4f && grain % 4 == 0) continue;
+            float worn = WorldNoise(seed, world.X, world.Y, 11, 1412);
+            Color color = edge > -1.7f ? EdgeSoft : Earth.Lerp(EarthWarm, worn);
+            var at = corner + new Vector2(x, y);
+            canvas.DrawRect(new Rect2(at, new Vector2(Mathf.Min(step, size - x), Mathf.Min(step, size - y))), color);
+            if (edge < -2f && grain % 41 == 0)
+                canvas.DrawRect(new Rect2(at, new Vector2(2, 1)), Dust);
         }
 
-        // 5. Passarela de tábuas sobre trechos de lama
-        if (terrain == TileKind.Mud)
+        if (terrain != TileKind.Mud) return;
+        var axis = arms.Count > 0 ? arms[0] : Vector2.Down;
+        var board = axis.X != 0 ? new Vector2(3, width - 2) : new Vector2(width - 2, 3);
+        for (int i = -1; i <= 1; i++)
         {
-            float plankSpan = width - 4f;
-            float startX = center.X - plankSpan * 0.5f;
-            for (float px = startX; px < startX + plankSpan - 2f; px += 4f)
-            {
-                canvas.DrawRect(new Rect2(px, center.Y - 4f, 4f, 6f), Shade);
-                canvas.DrawRect(new Rect2(px, center.Y - 4f, 3f, 5f), Timber);
-                canvas.DrawRect(new Rect2(px, center.Y - 4f, 3f, 1f), TimberLight);
-                canvas.DrawRect(new Rect2(px + 1f, center.Y - 3f, 1f, 1f), TimberDark);
-            }
-        }
-    }
-
-    private static void DrawOrganicNode(Node2D canvas, Vector2 c, float r, Color col)
-    {
-        float d = r * 2f;
-        canvas.DrawRect(new Rect2(Mathf.Round(c.X - r + 1f), Mathf.Round(c.Y - r), Mathf.Round(d - 2f), Mathf.Round(d)), col);
-        canvas.DrawRect(new Rect2(Mathf.Round(c.X - r), Mathf.Round(c.Y - r + 1f), Mathf.Round(d), Mathf.Round(d - 2f)), col);
-    }
-
-    private static void DrawOrganicSegment(Node2D canvas, Vector2 a, Vector2 b, float r, Color col, int seed, float wx, float wy)
-    {
-        const int steps = 4;
-        for (int i = 1; i <= steps; i++)
-        {
-            float t = i / (float)steps;
-            Vector2 p = a.Lerp(b, t);
-            float n = (WorldNoise(seed, wx + (p.X - a.X), wy + (p.Y - a.Y), 18, 1412) - 0.5f) * 2.2f;
-            DrawOrganicNode(canvas, p, Mathf.Max(1f, r + n), col);
+            var at = center + axis * (i * 4) - board / 2;
+            canvas.DrawRect(new Rect2(at + Vector2.Down, board), Shade);
+            canvas.DrawRect(new Rect2(at, board), Timber);
+            canvas.DrawRect(new Rect2(at, new Vector2(board.X, 1)), TimberLight);
         }
     }
 

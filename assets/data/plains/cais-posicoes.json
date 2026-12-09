@@ -63,5 +63,25 @@
     "Kind": "poste",
     "X": 818,
     "Y": 544
+  },
+  "poste-7": {
+    "Kind": "poste",
+    "X": 364,
+    "Y": 300
+  },
+  "poste-10": {
+    "Kind": "poste",
+    "X": 662,
+    "Y": 298
+  },
+  "novo-f5696f3c30394db18f94fdebde042d4a": {
+    "Kind": "poste",
+    "X": 416,
+    "Y": 436
+  },
+  "novo-76d7dcd64a03495bad08cb593232587f": {
+    "Kind": "poste",
+    "X": 608,
+    "Y": 432
   }
 }

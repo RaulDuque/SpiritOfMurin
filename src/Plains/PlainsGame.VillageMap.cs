@@ -1,5 +1,6 @@
 using Godot;
 using SpiritOfMurin.Game;
+using SpiritOfMurin.Elements;
 
 namespace SpiritOfMurin.Plains;
 
@@ -13,9 +14,9 @@ public partial class PlainsGame
 
     private bool InVillageRoom => _villageRoom != null && Player.GetParent() == _villageRoom;
 
-    private VillageDoor AddVillageDoor(Node2D parent, string title, Vector2 at, System.Func<bool> action)
+    private VillageDoor AddVillageDoor(Node2D parent, string title, Vector2 at, System.Func<bool> action, System.Func<bool>? available = null)
     {
-        var door = new VillageDoor { Position = at, DisplayName = title, Use = action };
+        var door = new VillageDoor { Position = at, DisplayName = title, Use = action, Available = available };
         parent.AddChild(door);
         return door;
     }
@@ -38,18 +39,24 @@ public partial class PlainsGame
         _useLatch = true;
     }
 
-    private bool EnterVillageRoom(Vector2 door, bool forge, string? resident = null, Vector2? exitDirection = null)
+    private bool EnterVillageRoom(Vector2 door, bool forge, string? resident = null, Vector2? exitDirection = null, bool teaHouse = false)
     {
         if (InCave || InVillageRoom || Player.GetParent() != World.Objects) return false;
         CancelPlacing("A fogueira ficou guardada na bolsa.");
         _roomExitDirection = exitDirection ?? Vector2.Down;
         _roomReturn = door + _roomExitDirection * 17f;
-        var room = new VillageRoom { Position = VillageRoomOrigin, IsForge = forge, YSortEnabled = true };
+        var room = new VillageRoom { Position = VillageRoomOrigin, IsForge = forge, IsTeaHouse = teaHouse, YSortEnabled = true };
         GetNode<Node2D>("World").AddChild(room);
         _villageRoom = room;
         var bounds = new Rect2(0, 0, 220, 155);
         AddVillageWalls(room, bounds);
-        if (forge)
+        if (teaHouse)
+        {
+            foreach (var rect in TeaHouseArt.Furniture) AddVillageWall(room, rect);
+            room.AddChild(new VillageNpc { Who = "dona-cha", PersonName = "Dona Hana", Position = new(156, 43),
+                Look = _villageLook, Present = true });
+        }
+        else if (forge)
         {
             AddVillageWall(room, new Rect2(28, 37, 22, 16));
             AddVillageWall(room, new Rect2(68, 74, 18, 10));
@@ -71,10 +78,10 @@ public partial class PlainsGame
             };
             room.AddChild(_roomResident);
         }
-        AddVillageDoor(room, forge ? "Voltar ao pátio da forja" : "Sair da residência", new Vector2(110, 145), LeaveVillageRoom);
+        AddVillageDoor(room, teaHouse ? "Sair da Casa de Chá" : forge ? "Voltar ao pátio da forja" : "Sair da residência", new Vector2(110, 145), LeaveVillageRoom);
         MoveToVillageArea(room, room.GlobalPosition + new Vector2(110, 119), Vector2.Up);
         HideSurface(true);
-        Hud.Banner(forge ? "Oficina de Mestre Brasa" : "Casa do Cais", 1.7f);
+        Hud.Banner(teaHouse ? "Casa de Chá do Cais" : forge ? "Oficina de Mestre Brasa" : "Casa do Cais", 1.7f);
         return true;
     }
 

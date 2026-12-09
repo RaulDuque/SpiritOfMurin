@@ -26,6 +26,8 @@ public partial class PlainsGame
         if (Gen.Village is not { } v) return;
         _villageLook.Time += dt;
         UpdateVillageLook();
+        foreach (var npc in _villageNpcs)
+            if (_talkWho != npc.Who) npc.WalkDaily(dt);
         if (!VillageFound && !InCave && !InVillageRoom && IsInsideVillageFootprint(Player.GlobalPosition))
         {
             VillageFound = true;
@@ -50,6 +52,7 @@ public partial class PlainsGame
     {
         var H = VillageData.Hours; var Li = VillageData.Lights;
         float hour = Sky.Hour;
+        _villageLook.Hour = hour;
         _villageLook.Lanterns = VillageRules.InHours(hour, H.LanternOn, H.LanternOff);
         _villageLook.ShopOpen = ShopOpen;
         _fishShopLook.ShopOpen = FishShopOpen;
@@ -76,6 +79,7 @@ public partial class PlainsGame
         "brasa" => SmithOpen,
         "tome" => VillageRules.InHours(Sky.Hour, VillageData.Hours.TomeStart, VillageData.Hours.TomeEnd),
         "mei" => FishShopOpen,
+        "tratador" => VillageRules.InHours(Sky.Hour, 6, 19),
         _ => true
     };
 

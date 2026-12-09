@@ -97,7 +97,7 @@ public partial class CreekTrailSign : Node2D, IPlaceUse
     public string UseName => "Trilha do Riacho";
     public float UseReach => 8;
     public bool Usable => true;
-    public string UseHint(Vector2 at) => Bindings.F("[use] · ir ao primeiro vau");
+    public string UseHint(Vector2 at) => Bindings.F("[use] · ir à trilha do Cais");
     public override void _Draw() => TrilhaArt.DrawPost(this);
 }
 

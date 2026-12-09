@@ -50,7 +50,7 @@ public partial class PlainsGame
         District(DetalheCais.Lenha, new(227, 202), 3, new Rect2(-15, -6, 29, 9));
         District(DetalheCais.ToraDeTrabalho, new(153, 219), 0, new Rect2(-9, -5, 18, 6));
 
-        District(DetalheCais.CasaDeCha, new(387, 181), 0, new Rect2(-45, -26, 90, 18));
+        District(DetalheCais.CasaDeCha, new(387, 181), 0, new Rect2(-45, -26, 90, 14));
         District(DetalheCais.Jardineira, new(609, 187), 0, new Rect2(-12, -5, 24, 7));
         Clothesline(new(740, 191), 2);
         Clothesline(new(66, 507), 0);
@@ -88,18 +88,21 @@ public partial class PlainsGame
 
         void PublicProp(VillagePublicProp.PropKind kind, Vector2 at, Rect2 footprint, Texture2D? artwork = null, Vector2 extent = default)
         {
-            string id = $"banco-{at.X:R}-{at.Y:R}";
-            if (kind == VillagePublicProp.PropKind.Bench) at = CaisPosition(id, at);
+            bool editable = kind == VillagePublicProp.PropKind.Bench ||
+                (kind == VillagePublicProp.PropKind.Supplies && extent.X < 60);
+            string id = kind == VillagePublicProp.PropKind.Bench ? $"banco-{at.X:R}-{at.Y:R}" : $"suprimentos-{at.X:R}-{at.Y:R}";
+            if (editable) at = CaisPosition(id, at);
             var prop = new VillagePublicProp { Kind = kind, Position = at, Artwork = artwork, ArtworkExtent = extent };
             pieces.AddChild(prop);
-            if (kind == VillagePublicProp.PropKind.Bench)
-                CaisHandleAdd(id, "banco", prop, new(-17, -23, 34, 27), at);
+            if (editable)
+                CaisHandleAdd(id, kind == VillagePublicProp.PropKind.Bench ? "banco" : "objeto",
+                    prop, new(-24, -34, 48, 38), at);
             wall(new Rect2(at + footprint.Position, footprint.Size));
         }
 
         void District(DetalheCais kind, Vector2 at, int variant, params Rect2[] footprints)
         {
-            bool editable = kind is DetalheCais.Varal or DetalheCais.Jardineira;
+            bool editable = kind is not (DetalheCais.CasaDeCha or DetalheCais.Horta);
             string id = $"{kind}-{at.X:R}-{at.Y:R}";
             if (editable) at = CaisPosition(id, at);
             var prop = new VillageDistrictProp
@@ -123,8 +126,13 @@ public partial class PlainsGame
                 }
             };
             pieces.AddChild(prop);
-            if (editable) CaisHandleAdd(id, kind == DetalheCais.Varal ? "varal" : "canteiro", prop,
-                kind == DetalheCais.Varal ? new Rect2(-29, -41, 58, 46) : new Rect2(-17, -16, 34, 20), at);
+            if (editable) CaisHandleAdd(id, kind switch { DetalheCais.Varal => "varal", DetalheCais.Jardineira => "canteiro", _ => "objeto" }, prop,
+                kind switch
+                {
+                    DetalheCais.Varal or DetalheCais.EstanteDaOficina or DetalheCais.RedesDePesca => new Rect2(-29, -46, 58, 51),
+                    DetalheCais.Lenha => new Rect2(-23, -24, 46, 29),
+                    _ => new Rect2(-17, -21, 34, 25)
+                }, at);
             foreach (Rect2 footprint in footprints) wall(new Rect2(at + footprint.Position, footprint.Size));
         }
 
@@ -164,6 +172,7 @@ public partial class PlainsGame
             new Rect2(-11, -4, 22, 6), Art("banco"), new(31, 22));
 
         void Walker(int variant, float phase, bool loop, params Vector2[] route)
-            => pieces.AddChild(new VillageWalker { Route = route, Variant = variant, Phase = phase, Loop = loop, PauseSeconds = 1.4f });
+            => pieces.AddChild(new VillageWalker { Route = route, Variant = variant, Phase = phase, Loop = loop,
+                PauseSeconds = 1.4f, Look = _villageLook, StartHour = 7 + variant, EndHour = 18 + variant * 0.5f });
     }
 }

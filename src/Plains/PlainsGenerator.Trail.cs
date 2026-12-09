@@ -12,6 +12,7 @@ public sealed partial class PlainsGenerator
         Vector2I.Down, Vector2I.Left, Vector2I.Right, Vector2I.Up
     };
 
+    internal const int CreekTrailMaxTiles = 20;
     internal static IReadOnlyList<Vector2I> TrailDirections => TrailSteps;
     private readonly HashSet<Vector2I> _creekTrailTiles = new();
 
@@ -121,7 +122,8 @@ public sealed partial class PlainsGenerator
                 var route = new List<Vector2I> { gate };
                 while (cameFrom.TryGetValue(tile, out tile)) route.Add(tile);
                 route.Reverse();
-                return route;
+                return route.Count <= CreekTrailMaxTiles
+                    ? route : route.GetRange(route.Count - CreekTrailMaxTiles, CreekTrailMaxTiles);
             }
 
             foreach (var step in TrailSteps)
