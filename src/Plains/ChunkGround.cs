@@ -61,8 +61,11 @@ public partial class ChunkGround : Node2D
     // Matriz Bayer 2x2 para dithering sutil de pixel art nos degradês
     private static readonly float[,] Bayer2 = { { 0.00f, 0.50f }, { 0.75f, 0.25f } };
 
-    /// <inheritdoc />
-    public override void _Draw()
+    /// <summary>
+    /// The chunk's ground, drawn rect by rect (the original art). It runs once into the bake (ChunkGround.Bake.cs);
+    /// the chunk then shows the baked picture.
+    /// </summary>
+    private void PaintGround()
     {
         int n = Data.Size, ts = Gen.Settings.TileSize;
         if (Gen.Empty)
