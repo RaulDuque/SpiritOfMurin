@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>T14a — prancha da Trilha do Riacho e de Juca dos Covos</title>
+<style>
+  :root { --bg:#1b1a17; --card:#26241f; --ink:#e9e2d0; --dim:#a59c88; --jade:#6fd8d2; --gold:#e8c35a; --red:#ff7a5a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width:1500px; margin:0 auto; padding:24px 20px 60px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  h2 { font-size:19px; margin:34px 0 8px; border-bottom:1px solid #3a372f; padding-bottom:4px; }
+  h3 { font-size:15px; margin:14px 0 4px; color:var(--jade); }
+  p, li { max-width:90ch; }
+  .dim { color:var(--dim); }
+  .bar { position:sticky; top:0; z-index:5; background:#121110ee; border-bottom:1px solid #3a372f; padding:8px 20px; display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  .bar button { background:#2f2c25; color:var(--ink); border:1px solid #4a463c; border-radius:4px; padding:3px 10px; cursor:pointer; }
+  .bar button.on { background:#3d5a55; border-color:var(--jade); }
+  .row { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; }
+  .card { background:var(--card); border:1px solid #3a372f; border-radius:6px; padding:10px 12px; }
+  .card .t { font-size:13px; color:var(--dim); margin-top:6px; max-width:64ch; }
+  canvas { display:block; image-rendering:pixelated; image-rendering:crisp-edges; background:#0c0b0a; }
+  .q { border-left:3px solid var(--gold); padding:4px 10px; background:#2b2618; margin:10px 0; max-width:95ch; }
+  details { margin:8px 0; max-width:95ch; }
+  summary { cursor:pointer; color:var(--gold); }
+  table { border-collapse:collapse; font-size:13px; margin:6px 0; }
+  td, th { border:1px solid #3a372f; padding:3px 8px; text-align:left; vertical-align:top; }
+  th { color:var(--dim); font-weight:600; }
+  .sw { display:inline-block; width:14px; height:14px; border:1px solid #000; vertical-align:middle; margin-right:4px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>T14a — Trilha do Riacho</b>
+  <span class="dim">Zoom das cenas:</span>
+  <button data-z="1">1× (pixel do jogo)</button><button data-z="2">2×</button><button data-z="3">3×</button>
+  <span class="dim">A 1× você vê exatamente os pixels do jogo; 2× e 3× só ampliam. Os recortes marcados "3×" ficam sempre ampliados.</span>
+</div>
+<main>
+<h1>T14a — prancha da Trilha do Riacho e de Juca dos Covos</h1>
+<p class="dim">2026-12-06 · decisões aprovadas em <code>promptgpt/T14a-decisoes-pendentes.md</code> (A em 1 a 18) · vila em
+<code>design/gdd/vilarejo.md</code>. Desenho procedural, sem sprites, com a paleta e a luz da prancha da T15. A pedra e o
+cascalho são cópias do desenho do jogo (<code>RochaArt.cs</code>), e a pegada do javali é a do <code>PegadaArt.cs</code>.
+Nada de código de jogo foi escrito: esta prancha espera a sua aprovação visual.</p>
+
+<h2>1. A bifurcação: qual ramo vai para o Cais?</h2>
+<p>A mesma bifurcação às 14h e às 18h40 (entardecer). O norte fica no alto, e o Cais está ao sul, rio abaixo.
+<b>Escolha o ramo antes de abrir a resposta.</b> Use o zoom no alto para ver a 1× e a 3×.</p>
+<div class="row">
+  <div class="card"><canvas class="zoom" id="fork1Day"></canvas><div class="t">Bifurcação A, 14h.</div></div>
+  <div class="card"><canvas class="zoom" id="fork1Dusk"></canvas><div class="t">Bifurcação A, 18h40.</div></div>
+</div>
+<div class="row" style="margin-top:12px">
+  <div class="card"><canvas id="fork1CropDay"></canvas><div class="t">Recorte 3× do ponto da divisão, 14h.</div></div>
+  <div class="card"><canvas id="fork1CropDusk"></canvas><div class="t">Recorte 3× do ponto da divisão, 18h40. A pegada do javali cruza a trilha logo abaixo.</div></div>
+</div>
+<details><summary>Resposta da bifurcação A</summary>
+<p>O ramo do Cais é o que <b>segue para o sul pela margem oeste</b>. A pilha de três seixos está na beira dele, logo depois
+da divisão. Ele é o mais largo (trilha, 1,5 ladrilho, terra contínua). O outro atravessa o vau como picada de 1 ladrilho,
+vai ficando falhado e morre na pedra de pesca da outra margem, uns 8 ladrilhos adiante.</p>
+<p>A pegada do javali (dois pares de marcas, as da frente mais escuras) cruza a terra batida na diagonal. Ao entardecer ela
+continua escura sobre o claro.</p>
+</details>
+
+<h3>A mesma leitura quando o caminho principal precisa atravessar</h3>
+<p>Mais ao sul, um lago encosta no rio pela margem oeste. O caminho principal cruza aqui e volta à margem oeste no
+primeiro vau acessível depois do lago. A pilha de seixos fica na beira do ramo que atravessa.</p>
+<div class="row">
+  <div class="card"><canvas class="zoom" id="fork2Day"></canvas><div class="t">Bifurcação B, 14h.</div></div>
+  <div class="card"><canvas class="zoom" id="fork2Dusk"></canvas><div class="t">Bifurcação B, 18h40.</div></div>
+</div>
+<details><summary>Resposta da bifurcação B</summary>
+<p>O ramo do Cais é o que <b>atravessa o vau para a margem leste</b>, onde estão os seixos. O ramo da margem oeste vira
+picada e morre nos juncos do lago, sem saída.</p>
+</details>
+
+<h2>2. Três graus de desgaste</h2>
+<p>Do primeiro vau para o Cais. A 1×, cada grau se distingue pela largura e por quanto de terra aparece.</p>
+<div class="row"><div class="card"><canvas class="zoom" id="grades"></canvas>
+<div class="t">Picada (1 ladrilho): capim tombado e manchas de terra. Trilha (1,5 ladrilho): terra batida contínua, bordas de capim pisado. Caminho (2 ladrilhos, só nos 3 blocos antes do portão): terra firme, centro mais claro, seixos empurrados para as bordas.</div></div></div>
+
+<h2>3. Três trechos</h2>
+<p>Cada trecho tem um sinal de uso humano. No alto às 14h, embaixo às 18h40.</p>
+<div class="row"><div class="card"><canvas class="zoom" id="stretches"></canvas>
+<div class="t">Margem seca: capim tombado para fora da trilha, seixos soltos, a marca do cesto arrastado. Lama: duas toras rachadas deitadas, poça com reflexo, sandálias nas pontas das toras e o javali que passou pela lama ao lado. Aproximação do vau: a trilha se abre em leque de areia grossa, a margem rebaixada, o poste de amarração com corda gasta (sem luz) e as pegadas de cervo que convergem para a água.</div></div></div>
+
+<h2>4. Pilha de seixos, pedra comum e cascalho, lado a lado</h2>
+<p>Na escala do jogo. A pilha que orienta é <b>vertical, estreita e clara</b> (três seixos redondos de rio, do maior para o
+menor). A pedra comum é <b>larga e alta, cinza</b>, com topo e face. O cascalho que a picareta deixa é <b>baixo e
+espalhado</b>, colado ao chão. A última fileira mostra só as silhuetas, em preto, para provar que a forma basta.</p>
+<div class="row"><div class="card"><canvas class="zoom" id="markers"></canvas>
+<div class="t">Fileiras: 14h · 18h40 · silhuetas. Colunas: pilha de seixos · pedra comum (inteira) · pedra depois de 3 golpes · cascalho.</div></div>
+<div class="card"><canvas id="markersCrop"></canvas><div class="t">Recorte 3× da fileira das 14h.</div></div></div>
+
+<h2>5. Juca dos Covos</h2>
+<p>Aprendiz do Pescador Tomé. Usa túnica azul-acinzentada desbotada e uma faixa de palha na testa. Leva às costas um cesto
+de bambu com dois covos (cones de bambu trançado) e, no ombro, uma vara curta. Ele é baixo e magro, com uma silhueta
+diferente da do espadachim e da dos três moradores do Cais.</p>
+<div class="row"><div class="card"><canvas class="zoom" id="jucaSheet"></canvas>
+<div class="t">Da esquerda para a direita: andando (dois quadros) · dando passagem (sai um ladrilho da trilha, de lado, mão erguida) · verificando o covo (abaixado na beira, ergue o covo pingando) · esperando de lado (javali a menos de 6 ladrilhos; ele para e volta a andar quando a passagem fica livre) · marcas de sandália comuns e com Rastreamento (brilho).</div></div>
+<div class="card"><canvas id="jucaCrop"></canvas><div class="t">Recorte 3×: dando passagem e verificando o covo.</div></div></div>
+
+<h3>Encontro na trilha, às 10h30</h3>
+<div class="row"><div class="card"><canvas class="zoom" id="jucaScene"></canvas>
+<div class="t">O espadachim vem pela trilha. Juca está no vau erguendo um covo. O arco tracejado é o alcance do assobio (8 ladrilhos = 256 px): a partir dele aparecem as notinhas ♪ sobre Juca, antes de ele entrar na tela. Perto, o rodapé mostra a ação de interação com a tecla que você usa.</div></div></div>
+<table>
+<tr><th>Quando</th><th>Fala (até 80 caracteres, em dados)</th></tr>
+<tr><td>Primeira conversa (pista no caderno, uma vez: "Juca dos Covos — sobe a trilha de manhã.")</td><td>"Bom dia. Não perca a água de vista. Quem perde, perde o caminho de casa."</td></tr>
+<tr><td>Com pele ou couro na bolsa</td><td>"Isso vale moeda rio abaixo. Lá tem quem compre."</td></tr>
+<tr><td>Na chuva</td><td>"Covo cheio em dia de chuva. O rio trabalha por mim."</td></tr>
+<tr><td>Javali perto</td><td>"Devagar. Ele bebe aqui toda manhã. Deixe passar."</td></tr>
+<tr><td>Voltando, à tarde</td><td>"Já vou. Antes do escuro quero estar debaixo de telhado."</td></tr>
+</table>
+<p class="dim">Golpe, Reforço ou Disparo mirados nele: "Aqui não", sem gastar nada. Golpe mirado no javali ao lado dele:
+acerta o javali normalmente. Ele não leva dano de nada.</p>
+
+<h2>6. Uma jornada antiga</h2>
+<p>Esquema da rota inteira, gravada uma vez. Não está na escala do jogo: 2 pixels = 1 ladrilho. A jornada já tinha o Cais
+gravado, uma escavação, uma rocha minerada, a caverna, a entrada do Sulco e a travessia de maestria.</p>
+<div class="row"><div class="card"><canvas id="journey"></canvas>
+<div class="t">A trilha nasce no primeiro vau ao sul da clareira. Ela passa por fora da escarpa da travessia: a margem da recompensa continua só para o Passo longo. Contorna a boca da caverna e a entrada do Sulco com folga de 2 ladrilhos, desvia da escavação e do cascalho e mantém-se na margem oeste. No lago encostado no rio, cruza para leste e volta no primeiro vau acessível depois dele. Termina no portão norte já gravado, a 7.560 px ou mais do despertar (arco tracejado).</div></div>
+<div class="card"><canvas id="minimap"></canvas><div class="t">Mapa e minimapa: só os trechos já vistos (traço cheio). O resto da rota não aparece até você passar perto.</div></div></div>
+<h3>Na escala do jogo: o contorno e a chegada</h3>
+<div class="row">
+  <div class="card"><canvas class="zoom" id="detour"></canvas><div class="t">14h. A escavação e o cascalho da pedra minerada ficam onde a jornada os deixou. A trilha passa entre eles, e Juca contorna pelo lado (até 3 ladrilhos).</div></div>
+  <div class="card"><canvas class="zoom" id="arrival"></canvas><div class="t">18h40. O caminho de 2 ladrilhos chega ao portão norte gravado. A primeira luz que você vê é a lanterna vermelha na margem. A trilha não tem luz nenhuma.</div></div>
+</div>
+
+<h2>7. Números propostos (vão para <code>assets/data/plains/plains_trilha.json</code>)</h2>
+<table>
+<tr><th>O quê</th><th>Valor</th></tr>
+<tr><td>Largura: picada · trilha · caminho</td><td>32 px · 48 px · 64 px (caminho só nos 3 blocos antes do portão)</td></tr>
+<tr><td>Distância do barranco</td><td>2 a 4 ladrilhos da faixa de margem</td></tr>
+<tr><td>Ramais curtos</td><td>até 3, de 6 a 10 ladrilhos, sempre num vau</td></tr>
+<tr><td>Folgas do traçado</td><td>travessia 3 ladrilhos · caverna e Sulco 2 · lago: o disco da T15 · escavação e cascalho: não passa por cima</td></tr>
+<tr><td>Cores da terra</td><td><span class="sw" style="background:#a48c60"></span>#a48c60 base · <span class="sw" style="background:#b8a174"></span>#b8a174 centro gasto · <span class="sw" style="background:#8a7550"></span>#8a7550 borda · <span class="sw" style="background:#8a8c5a"></span>#8a8c5a capim tombado</td></tr>
+<tr><td>Pilha de seixos</td><td><span class="sw" style="background:#d9d3bf"></span>#d9d3bf · luz <span class="sw" style="background:#f2eee0"></span>#f2eee0 · sombra <span class="sw" style="background:#a49c84"></span>#a49c84 · 9 px de largura, 13 de altura</td></tr>
+<tr><td>Juca</td><td>sai 7h · vau 10h · covos até 12h · Cais antes das 17h · assobio a 8 ladrilhos · espera com perigo a menos de 6 · contorna até 3</td></tr>
+</table>
+
+<h2>8. O que aprovar</h2>
+<ul>
+<li>Você escolheu o ramo do Cais nas duas bifurcações, de dia e ao entardecer, antes de abrir a resposta?</li>
+<li>Pilha de seixos, pedra e cascalho: as três silhuetas se distinguem?</li>
+<li>Juca: o figurino, as quatro poses e as falas.</li>
+<li>Os três graus e os três trechos.</li>
+<li>A jornada antiga: os contornos e a chegada com a lanterna como primeira luz.</li>
+</ul>
+<p class="dim">Depois do "pode implementar": GDD em <code>design/gdd/trilha-do-riacho.md</code>, dados, código, placa da Galeria
+e relatório. Compilação no fim. Jogo, testes e Painel esperam o seu pedido.</p>
+</main>
+
+<script>
+// ------------------------------------------------------------------ helpers (1 unit = 1 game pixel); palette of the T15 board
+const T = 32;
+const C = { ground:'#4c5a3e', ground2:'#526142', tuft:'#65774c', tuftDark:'#3d4a33', bloom:'#8e9a6c', sand:'#8f8466', sand2:'#7f755a',
+  pebble:'#a3a091', water:'#2f5560', water2:'#3b6a73', waterHi:'#8fb3b0', shallow:'#557f7c', stone:'#8a877a', outline:'#16140f',
+  bamboo:'#a8a04a', bambooDark:'#6f6a2e', bambooNode:'#d6cf7a', wood:'#7a5a3a', woodDark:'#4e3826', plank:'#9a7a52',
+  lantern:'#c8402a', lanternHi:'#ff9a5a',
+  earth:'#a48c60', earthHi:'#b8a174', earthEdge:'#8a7550', flat:'#8a8c5a', flatHi:'#9c9c66',
+  mud:'#4a3e2a', mud2:'#3e3322', mudWet:'#5a6a6a', cairn:'#d9d3bf', cairnHi:'#f2eee0', cairnLo:'#a49c84',
+  mark:'#2a2219', markLight:'#5e4a34', shine:'#d4fbf6', reed:'#6f8a4c', reedHi:'#9cb06a' };
+function rng(seed){ let s = seed>>>0 || 1; return () => { s ^= s<<13; s>>>=0; s ^= s>>17; s ^= s<<5; s>>>=0; return s/4294967296; }; }
+const R = (g,x,y,w,h,c) => { g.fillStyle=c; g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); };
+function grass(g,x0,y0,w,h,seed){ R(g,x0,y0,w,h,C.ground); const r=rng(seed);
+  for(let i=0;i<w*h/90;i++){ const x=x0+r()*w, y=y0+r()*h; const k=r(); R(g,x,y,k<0.5?2:3,1,k<0.3?C.tuftDark:k<0.8?C.tuft:C.ground2); if(k>0.97) R(g,x,y-1,1,1,C.bloom); } }
+function sand(g,x0,y0,w,h,seed){ R(g,x0,y0,w,h,C.sand); const r=rng(seed); for(let i=0;i<w*h/60;i++){ R(g,x0+r()*w,y0+r()*h,1,1,r()<0.6?C.sand2:C.pebble); } }
+function water(g,x0,y0,w,h,seed){ R(g,x0,y0,w,h,C.water); const r=rng(seed); for(let i=0;i<w*h/50;i++){ const x=x0+r()*w,y=y0+r()*h; R(g,x,y,3+r()*4,1,r()<0.7?C.water2:C.waterHi); } }
+// the creek, north-south: west bank, water, east bank; fords = rows of shallow stones across
+function creek(g,x,y0,h,fords,seed){ const wW=Math.round(2.4*T), b=3*T;
+  sand(g,x-b,y0,b,h,seed+1); water(g,x,y0,wW,h,seed+2); sand(g,x+wW,y0,b,h,seed+3);
+  R(g,x-1,y0,1,h,C.shallow); R(g,x+wW,y0,1,h,C.shallow);
+  for(const f of fords){ R(g,x,f,wW,3*T,C.shallow); const r=rng(seed+f); for(let i=0;i<40;i++) R(g,x+r()*wW,f+r()*3*T,3,2,r()<0.5?C.stone:C.pebble); }
+  return {wW,b}; }
+function hourColor(h){ const P=[[0,'#5a6690'],[4.5,'#5f6a94'],[6,'#c99a8a'],[7.5,'#f2e6d0'],[12,'#ffffff'],[16.5,'#fff4e2'],[18.2,'#e8a07a'],[19.5,'#8a7aa0'],[21,'#5a6690'],[24,'#5a6690']];
+  const hx=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16)); for(let i=1;i<P.length;i++) if(h<=P[i][0]){ const a=P[i-1],b=P[i],k=(h-a[0])/(b[0]-a[0]); const A=hx(a[1]),B=hx(b[1]); return 'rgb('+A.map((v,j)=>Math.round(v+(B[j]-v)*k)).join(',')+')'; } return P[0][1]; }
+function night(g,w,h,hour,lights){ g.save(); g.globalCompositeOperation='multiply'; g.fillStyle=hourColor(hour); g.fillRect(0,0,w,h);
+  g.globalCompositeOperation='screen'; for(const l of lights||[]){ const gr=g.createRadialGradient(l.x,l.y,0,l.x,l.y,l.r); gr.addColorStop(0,l.c); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.beginPath(); g.arc(l.x,l.y,l.r,0,Math.PI*2); g.fill(); }
+  g.restore(); }
+function label(g,x,y,s,col){ g.save(); g.font='10px monospace'; const tw=g.measureText(s).width+6; g.fillStyle='#000000a0'; g.fillRect(x,y-10,tw,13); g.fillStyle=col||'#ffe9a8'; g.fillText(s,x+3,y); g.restore(); }
+function setup(id,w,h){ const cv=document.getElementById(id); cv.width=w; cv.height=h; const g=cv.getContext('2d'); g.imageSmoothingEnabled=false; return [cv,g]; }
+function crop(dstId,src,sx,sy,sw,sh,z){ const [cv,g]=setup(dstId,sw*z,sh*z); g.imageSmoothingEnabled=false; g.drawImage(src,sx,sy,sw,sh,0,0,sw*z,sh*z); }
+
+// ------------------------------------------------------------------ the trail
+// pts: polyline; grade 0 picada (1 tile), 1 trilha (1.5), 2 caminho (2); fadeEnd: the last share that thins out (a dying branch)
+function disk(g,x,y,rad,col){ for(let dy=-Math.floor(rad);dy<=rad;dy+=2){ const s=Math.sqrt(Math.max(0,rad*rad-dy*dy)); R(g,x-s,y+dy,s*2,2,col); } }
+function trail(g,pts,grade,seed,fadeEnd){
+  const hw=[16,24,32][grade], r=rng(seed); const S=[];
+  for(let i=0;i<pts.length-1;i++){ const [ax,ay]=pts[i],[bx,by]=pts[i+1]; const L=Math.hypot(bx-ax,by-ay), ux=(bx-ax)/L, uy=(by-ay)/L;
+    for(let d=0;d<L;d+=2) S.push([ax+ux*d, ay+uy*d, -uy, ux]); }
+  const N=S.length, fadeFrom = fadeEnd ? N*(1-fadeEnd) : N;
+  const keep = i => i<fadeFrom ? 1 : Math.max(0, 1-(i-fadeFrom)/(N-fadeFrom));
+  const jit = S.map(()=> (r()-0.5)*2.5);
+  // trampled grass leaning out of both edges
+  S.forEach(([x,y,nx,ny],i)=>{ const k=keep(i); if(r()>k) return; const w=hw*0.5*(0.7+0.3*k);
+    for(const s of [-1,1]) if(r()<0.6){ const d=w+1+r()*4; R(g,x+nx*s*d,y+ny*s*d,3,1,C.flat); if(r()<0.4) R(g,x+nx*s*(d+2),y+ny*s*(d+2)-1,2,1,C.flatHi); } });
+  if(grade===0){ // the picada: flattened grass over the whole width, earth showing in patches
+    S.forEach(([x,y,nx,ny],i)=>{ const k=keep(i), w=hw*0.5*(0.7+0.3*k);
+      for(let n=0;n<3;n++) if(r()<0.85*k){ const o=(r()*2-1)*w; R(g,x+nx*o,y+ny*o,3,1,r()<0.7?C.flat:C.flatHi); }
+      if(r()<0.22*k) disk(g,x+nx*(r()-0.5)*w,y+ny*(r()-0.5)*w,2+r()*3,C.earth); });
+    return; }
+  // the earth: an edge colour a pixel wider, the earth, then wear
+  S.forEach(([x,y],i)=>{ const k=keep(i); if(r()>k*1.05) return; disk(g,x+jit[i],y,hw*0.5*(0.6+0.4*k)+1,C.earthEdge); });
+  S.forEach(([x,y],i)=>{ const k=keep(i); if(r()>k*1.05) return; disk(g,x+jit[i],y,hw*0.5*(0.6+0.4*k),C.earth); });
+  S.forEach(([x,y,nx,ny],i)=>{ const k=keep(i), w=hw*0.5;
+    if(grade===2){ disk(g,x,y,w*0.38,C.earthHi); if(r()<0.2){ const s=r()<0.5?-1:1, d=w-2-r()*2; R(g,x+nx*s*d,y+ny*s*d,2,2,C.pebble); } }
+    else if(r()<0.3) R(g,x+nx*(r()-0.5)*w,y+ny*(r()-0.5)*w,2,1,C.earthHi);
+    if(r()<0.06*k) R(g,x+nx*(r()-0.5)*w*1.4,y+ny*(r()-0.5)*w*1.4,1,1,C.earthEdge); });
+}
+// ------------------------------------------------------------------ objects
+function cairn(g,x,y){ // three round river stones, biggest at the bottom; feet at (x,y)
+  R(g,x-6,y-1,12,3,'rgba(8,10,8,0.42)');
+  const st=[[0,0,9,4],[ -1,-4,7,4],[0,-8,5,4]];
+  for(const [dx,dy,w,h] of st){ const x0=x+dx-w/2, y0=y+dy-h; R(g,x0-1,y0-1,w+2,h+2,C.outline); R(g,x0,y0,w,h,C.cairn); R(g,x0,y0+h-1,w,1,C.cairnLo); R(g,x0+w-2,y0,2,h,C.cairnLo); R(g,x0+1,y0,w-3,1,C.cairnHi); R(g,x0+1,y0+1,1,1,C.cairnHi); }
+  R(g,x-1,y-13,3,1,C.outline); }
+// the game's boulder (RochaArt.Boulder, profile Exposta, lit from the left) and rubble (RochaArt.Rubble)
+const Greys=['#a3a091','#8a877a','#5d5b51','#3b3a34'], Contact='rgba(8,10,8,0.42)';
+function boulder(g,ox,oy,hv,size,progress){ size=size||1; const F=(x,y,w,h,c)=>R(g,ox+x,oy+y,w,h,c); const side=-1;
+  const by=-2, ht=Math.round((24+hv%6)*size), hw=(13+hv%4)*Math.max(0.6,size), capT=0.4, aL=1+(hv%5-2)*0.05, aR=1-(hv%5-2)*0.05, tilt=((Math.floor(hv/3))%3-1)*0.3;
+  F(-hw-3-side*2,by-2,hw*2+6,4,Contact); F(-hw-1-side*2,by-3,hw*2+2,1,'rgba(8,10,8,0.25)');
+  const top=Math.round(by-ht);
+  const Half=(t,a,sd)=>{ const cap=capT*(1+tilt*sd); if(t<cap){ const k=(cap-t)/cap; return hw*a*Math.sqrt(Math.max(0.04,1-k*k*0.82)); } const u=(t-capT)/(1-capT); let w=hw*a*(1-0.14*u*u); if(u>0.85) w-=2; return w; };
+  const Rim=x=>{ const k=Math.max(-1,Math.min(1,x/hw)); return top+ht*capT*(0.72+0.28*(1-k*k)); };
+  for(let pass=0;pass<2;pass++) for(let r=0;r<ht;r++){ const t=r/ht, yy=top+r, left=Math.round(-Half(t,aL,-1)), right=Math.round(Half(t,aR,1));
+    if(pass===0){ F(left-1,yy-1,right-left+2,3,C.outline); continue; }
+    for(let x=left;x<right;x++){ const rim=Rim(x), u=(x-left)/Math.max(1,right-left), lit=1-u; let col;
+      if(yy<rim) col = lit*0.7+(1-(yy-top)/Math.max(1,rim-top))*0.5>0.62?Greys[0]:Greys[1]; else if(yy<rim+1) col=lit>0.3?Greys[0]:Greys[1]; else if(r>=ht-2) col=Greys[3]; else col=lit>0.72?Greys[1]:lit<0.33?Greys[3]:Greys[2];
+      F(x,yy,1,1,col); } }
+  if(size>=1){ const faceTop=Rim(0)+2, faceBottom=by-3; for(let k=0;k<2;k++){ const y=faceTop+(faceBottom-faceTop)*(0.35+0.35*k); for(let x=Math.ceil(-hw*0.75);x<hw*0.75;x++) if(((x+hv+k*3)%7+7)%7!==0) F(x,y+Math.round((x/hw)*(x/hw)*-2),1,1,'rgba(59,58,52,0.55)'); } }
+  if(progress>0){ // cracks (RochaArt.Cracks, simplified): a jagged line down from the top, wider after half
+    let x=-2; for(let y=top+3;y<top+3+(ht-6)*Math.min(1,progress*1.4);y++){ x+=((y+hv)%3===0)?1:((y+hv)%5===0?-1:0); F(x,y,1,1,'#24231f'); if(progress>0.5) F(x+1,y,1,1,'#24231f'); } } }
+function small(g,ox0,oy0,ox,by,hw,ht){ R(g,ox0+ox-hw-1,oy0+by-2,hw*2+2,3,Contact);
+  for(let pass=0;pass<2;pass++) for(let r=0;r<ht;r++){ const k=(r-ht*0.5)/(ht*0.5), w=Math.round(hw*Math.sqrt(Math.max(0,1-k*k*0.6))), yy=Math.round(by-ht)+r;
+    if(pass===0){ R(g,ox0+ox-w-1,oy0+yy-1,w*2+2,3,C.outline); continue; } R(g,ox0+ox-w,oy0+yy,w*2,1,r<ht*0.3?Greys[0]:r<ht*0.7?Greys[1]:Greys[2]); } }
+function rubble(g,x,y,hv){ small(g,x,y,-13,2,5,4); small(g,x,y,11,3,4,3); small(g,x,y,-1,4,6,4); if(hv%2===0) small(g,x,y,15,-1,3,3); }
+// PegadaArt: the boar's hoof (two darker marks ahead, two lighter behind); dir = unit vector
+function hoof(g,x,y,dx,dy,col,light){ const f=[dx*3,dy*3], s=[-dy*2,dx*2]; col=col||C.mark; light=light||C.markLight;
+  R(g,x-s[0]+f[0]-1,y-s[1]+f[1]-1,2,3,col); R(g,x+s[0]+f[0]-1,y+s[1]+f[1]-1,2,3,col);
+  R(g,x-s[0]-f[0]-1,y-s[1]-f[1]-1,2,2,light); R(g,x+s[0]-f[0]-1,y+s[1]-f[1]-1,2,2,light); }
+function boarTrack(g,x0,y0,x1,y1){ const L=Math.hypot(x1-x0,y1-y0), dx=(x1-x0)/L, dy=(y1-y0)/L; let n=0; for(let d=0;d<L;d+=11,n++){ const o=(n%2?3:-3); hoof(g,x0+dx*d-dy*o,y0+dy*d+dx*o,dx,dy); } }
+function deerHoof(g,x,y,dx,dy){ const s=[-dy,dx]; R(g,x+s[0]-1,y+s[1]-1,1,1,C.mark); R(g,x-s[0]-1,y-s[1]-1,1,1,C.mark); R(g,x+s[0]+dx*2-1,y+s[1]+dy*2-1,1,1,C.mark); R(g,x-s[0]+dx*2-1,y-s[1]+dy*2-1,1,1,C.mark); }
+function sandal(g,x,y,glow){ const c=glow?C.shine:C.mark; if(glow) R(g,x-3,y-5,10,10,'rgba(212,251,246,0.25)'); R(g,x,y,2,4,c); R(g,x+3,y-2,2,4,c); R(g,x,y+1,2,1,glow?C.shine:C.markLight); }
+function boar(g,x,y,face){ // a rough boar seen from the side, feet at y (sketch, not the game's drawing)
+  const f=face||1, X=dx=>x+dx*f-(f<0?1:0);
+  R(g,x-12,y-1,24,3,'rgba(8,10,8,0.4)');
+  R(g,Math.min(X(-11),X(9)),y-15,20,11,C.outline); R(g,Math.min(X(-10),X(8)),y-14,18,9,'#4a3a2c'); R(g,Math.min(X(-10),X(8)),y-14,18,2,'#6b5640');
+  R(g,Math.min(X(8),X(14)),y-12,6,7,C.outline); R(g,Math.min(X(9),X(13)),y-11,4,5,'#4a3a2c'); R(g,Math.min(X(13),X(15)),y-9,2,3,'#8a6a58'); R(g,Math.min(X(12),X(13)),y-8,1,2,'#e6dcc0');
+  for(const lx of [-8,-4,4,7]) R(g,Math.min(X(lx),X(lx+2)),y-5,2,5,'#2c2219'); R(g,X(11),y-11,1,1,'#e6dcc0'); }
+function reeds(g,x,y,seed){ const r=rng(seed); for(let i=0;i<9;i++){ const xx=x+r()*20, h=8+r()*8; R(g,xx,y-h,1,h,C.reed); R(g,xx,y-h,1,2,C.reedHi); } }
+function fishingStone(g,x,y){ R(g,x-11,y-1,22,3,'rgba(8,10,8,0.4)'); R(g,x-10,y-6,20,6,C.outline); R(g,x-9,y-5,18,4,'#7d7a6e'); R(g,x-9,y-5,18,1,'#9a978a'); }
+function mooringPost(g,x,y){ R(g,x-3,y-1,7,2,'rgba(8,10,8,0.45)'); R(g,x-2,y-22,5,22,C.outline); R(g,x-1,y-21,3,21,C.wood); R(g,x-1,y-21,1,21,'#8e6c48'); R(g,x-2,y-23,5,2,C.woodDark);
+  R(g,x-2,y-14,5,2,'#c9b48a'); R(g,x+2,y-13,1,1,'#c9b48a'); for(let i=0;i<9;i++) R(g,x+3+i,y-12+Math.round(Math.sin(i*0.6)*2+i*0.4),1,1,'#b8a47a'); }
+function logs(g,x,y){ for(const [dy,len] of [[0,46],[9,42]]){ R(g,x-1,y+dy-1,len+2,7,C.outline); R(g,x,y+dy,len,5,C.wood); R(g,x,y+dy,len,1,'#9a7a52'); R(g,x,y+dy+3,len,1,C.woodDark);
+    for(let i=6;i<len;i+=13) R(g,x+i,y+dy+1,5,1,C.woodDark); R(g,x,y+dy,2,5,'#c9a878'); R(g,x+len-2,y+dy,2,5,'#c9a878'); } }
+function mudPatch(g,x0,y0,w,h,seed){ const r=rng(seed); for(let yy=0;yy<h;yy+=2){ const k=1-Math.abs(yy-h/2)/(h/2); const ww=w*(0.55+0.45*Math.sqrt(k))*(0.92+r()*0.1); R(g,x0+(w-ww)/2,y0+yy,ww,2,C.mud); }
+  for(let i=0;i<w*h/45;i++) R(g,x0+w*0.15+r()*w*0.7,y0+h*0.15+r()*h*0.7,3,1,r()<0.6?C.mud2:'#5a4a32');
+  R(g,x0+w*0.55,y0+h*0.6,14,4,C.mudWet); R(g,x0+w*0.55+2,y0+h*0.6,7,1,'#9fb3b0'); }
+function hole(g,x,y){ R(g,x-15,y-8,30,16,'#6a5a3e'); R(g,x-13,y-9,26,18,'#6a5a3e'); R(g,x-11,y-6,22,12,'#2a2219'); R(g,x-9,y-7,18,1,'#1a140e'); R(g,x-14,y+7,6,2,'#7d6a48'); R(g,x+8,y+7,5,2,'#7d6a48'); }
+function herb(g,x,y){ R(g,x-1,y-6,1,6,'#3f6a3a'); R(g,x-3,y-5,2,2,'#6fbf5a'); R(g,x+1,y-7,2,2,'#6fbf5a'); R(g,x,y-9,1,2,'#c84a4a'); }
+function lanternPole(g,x,y){ R(g,x-1,y-34,3,36,C.bamboo); R(g,x,y-34,1,36,C.bambooDark); R(g,x-1,y-26,3,1,C.bambooNode); R(g,x-1,y-14,3,1,C.bambooNode);
+  R(g,x+1,y-34,8,2,C.bambooDark); R(g,x+7,y-32,1,3,C.outline); R(g,x+4,y-29,7,9,C.outline); R(g,x+5,y-28,5,7,C.lantern); R(g,x+5,y-27,5,1,'#e8604a'); R(g,x+5,y-23,5,1,'#a0301e'); R(g,x+6,y-20,3,1,C.outline);
+  R(g,x-3,y,7,2,'#00000050'); return {x:x+7.5, y:y-24}; }
+function lanternLit(g,l){ R(g,l.x-2,l.y-4,5,7,C.lanternHi); R(g,l.x-1,l.y-3,3,5,'#ffe0a0'); }
+function fenceH(g,x,y,len){ for(let i=0;i<len;i+=6){ R(g,x+i,y-14,3,16,C.bamboo); R(g,x+i+2,y-14,1,16,C.bambooDark); R(g,x+i,y-9,3,1,C.bambooNode); } R(g,x,y-10,len,1,C.bambooDark); R(g,x,y-4,len,1,C.bambooDark); }
+function swordsman(g,x,y){ person(g,x,y,{robe:'#3d6a52',shade:'#2a4a3a',sash:'#a28f58',hair:'#26221e'}); R(g,x+7,y-30,1,16,'#cbd1d3'); }
+function person(g,x,y,o){ const robe=o.robe, sh=o.shade||'#00000040', skin=o.skin||'#d0a07a';
+  R(g,x-6,y-1,12,2,'#00000045'); R(g,x-4,y-10,3,9,o.pants||'#3a3a30'); R(g,x+1,y-10,3,9,o.pants||'#3a3a30');
+  R(g,x-7,y-27,14,18,C.outline); R(g,x-6,y-26,12,16,robe); R(g,x+3,y-26,3,16,sh); if(o.sash) R(g,x-6,y-17,12,2,o.sash);
+  R(g,x-9,y-25,3,11,robe); R(g,x+6,y-25,3,11,robe); R(g,x-9,y-15,3,2,skin); R(g,x+6,y-15,3,2,skin);
+  R(g,x-5,y-37,10,10,C.outline); R(g,x-4,y-36,8,8,skin); R(g,x-2,y-33,1,1,C.outline); R(g,x+1,y-33,1,1,C.outline); if(o.hair) R(g,x-5,y-38,10,3,o.hair); }
+
+// ------------------------------------------------------------------ Juca dos Covos (feet at x,y)
+const J = { robe:'#5d6b7a', shade:'#435060', rope:'#b49a5a', pants:'#4a4030', skin:'#c8956c', hair:'#2a221e', band:'#c9b060', basket:'#b49a5a', basketDk:'#7a6a3a', covo:'#c9b878', covoDk:'#8a7a44', rod:'#8a6a3a' };
+function covo(g,x,y,wet){ // a cone of woven bamboo, mouth to the left; (x,y) = its middle
+  R(g,x-7,y-4,14,8,C.outline); R(g,x-6,y-3,12,6,J.covo); R(g,x+5,y-2,3,4,C.outline); R(g,x+5,y-1,2,2,J.covo);
+  for(let i=-5;i<6;i+=3) R(g,x+i,y-3,1,6,J.covoDk); R(g,x-6,y-1,2,2,'#2a2219');
+  if(wet){ R(g,x-3,y+5,1,2,'#9fd3e0'); R(g,x+2,y+6,1,3,'#9fd3e0'); R(g,x-1,y+9,1,1,'#9fd3e0'); } }
+function basketBack(g,x,y){ // behind the body, rim over the shoulders, two covo tails sticking out
+  R(g,x-8,y-35,16,14,C.outline); R(g,x-7,y-34,14,12,J.basket); for(let i=-6;i<7;i+=3) R(g,x+i,y-34,1,12,J.basketDk); R(g,x-7,y-34,14,1,'#d6c08a');
+  R(g,x-6,y-39,4,5,C.outline); R(g,x-5,y-38,2,4,J.covo); R(g,x+3,y-40,4,6,C.outline); R(g,x+4,y-39,2,5,J.covo); }
+function jucaFront(g,x,y,frame){ // walking toward the camera (two frames)
+  R(g,x-6,y-1,12,2,'#00000045'); basketBack(g,x,y);
+  const l=frame?1:0; R(g,x-4,y-9-l,3,8+l,J.pants); R(g,x+1,y-9+l-1,3,8-l+1,J.pants); R(g,x-4,y-1-l,3,1,'#6a5030'); R(g,x+1,y-1,3,1,'#6a5030');
+  R(g,x-6,y-24,12,16,C.outline); R(g,x-5,y-23,10,14,J.robe); R(g,x+2,y-23,3,14,J.shade); R(g,x-5,y-15,10,1,J.rope);
+  R(g,x-8,y-22,3,10,J.robe); R(g,x+5,y-22,3,10,J.robe); R(g,x-8,y-13+(frame?1:0),3,2,J.skin); R(g,x+5,y-13-(frame?1:0),3,2,J.skin);
+  R(g,x-4,y-33,9,9,C.outline); R(g,x-3,y-32,7,7,J.skin); R(g,x-1,y-29,1,1,C.outline); R(g,x+2,y-29,1,1,C.outline); R(g,x-4,y-34,9,2,J.hair); R(g,x-4,y-32,9,1,J.band);
+  for(let i=0;i<13;i++) R(g,x+6+Math.round(i*0.5),y-24-i,1,1,J.rod); }
+function jucaSide(g,x,y,o){ // facing right; o.hand = arm raised (giving way), o.look = -1 to face left
+  const f=(o&&o.look)||1, X=dx=>x+dx*f-(f<0?1:0), W=(dx,w)=>Math.min(X(dx),X(dx+w-1));
+  R(g,x-6,y-1,12,2,'#00000045');
+  R(g,W(-9,8),y-35,8,14,C.outline); R(g,W(-8,6),y-34,6,12,J.basket); R(g,W(-8,6),y-34,6,1,'#d6c08a'); R(g,W(-8,1),y-34,1,12,J.basketDk); R(g,W(-8,3),y-39,3,5,C.outline); R(g,W(-7,1),y-38,1,4,J.covo);
+  R(g,W(-2,2),y-9,2,8,J.pants); R(g,W(1,2),y-9,2,8,J.pants); R(g,W(-2,3),y-1,3,1,'#6a5030'); R(g,W(1,3),y-1,3,1,'#6a5030');
+  R(g,W(-4,9),y-24,9,16,C.outline); R(g,W(-3,7),y-23,7,14,J.robe); R(g,W(-3,2),y-23,2,14,J.shade); R(g,W(-3,7),y-15,7,1,J.rope);
+  if(o&&o.hand){ R(g,W(3,2),y-30,2,9,J.robe); R(g,W(3,2),y-32,2,2,J.skin); } else { R(g,W(1,3),y-22,3,10,J.robe); R(g,W(1,3),y-12,3,2,J.skin); }
+  R(g,W(-3,8),y-33,8,9,C.outline); R(g,W(-2,6),y-32,6,7,J.skin); R(g,X(2),y-29,1,1,C.outline); R(g,W(-3,8),y-34,8,2,J.hair); R(g,W(-3,8),y-32,8,1,J.band);
+  for(let i=0;i<12;i++) R(g,X(-5+Math.round(i*0.3)),y-22-i,1,1,J.rod); }
+function jucaCrouch(g,x,y){ // facing right, low at the water's edge, lifting a covo out of the water
+  R(g,x-8,y-1,16,2,'#00000045');
+  R(g,x-11,y-28,8,13,C.outline); R(g,x-10,y-27,6,11,J.basket); R(g,x-10,y-27,6,1,'#d6c08a'); R(g,x-8,y-31,3,5,C.outline); R(g,x-7,y-30,1,4,J.covo);
+  R(g,x-5,y-6,9,3,J.pants); R(g,x+2,y-6,3,6,J.pants); R(g,x-5,y-3,3,3,J.pants); R(g,x-5,y-1,4,1,'#6a5030'); R(g,x+2,y-1,4,1,'#6a5030');
+  R(g,x-5,y-19,9,14,C.outline); R(g,x-4,y-18,7,12,J.robe); R(g,x-4,y-18,2,12,J.shade); R(g,x-4,y-10,7,1,J.rope);
+  R(g,x+2,y-15,8,3,J.robe); R(g,x+9,y-15,2,3,J.skin); R(g,x+3,y-12,7,2,J.robe); R(g,x+9,y-12,2,2,J.skin);
+  R(g,x-2,y-27,8,9,C.outline); R(g,x-1,y-26,6,7,J.skin); R(g,x+3,y-23,1,1,C.outline); R(g,x-2,y-28,8,2,J.hair); R(g,x-2,y-26,8,1,J.band);
+  covo(g,x+17,y-12,true); R(g,x+10,y-13,2,1,'#8a7a44'); }
+
+// ------------------------------------------------------------------ 1. the forks
+function forkA(id,hour){ const [cv,g]=setup(id,640,360);
+  grass(g,0,0,640,360,11); const cx=400; creek(g,cx,0,360,[140],12); grass(g,573,0,67,360,13);
+  trail(g,[[230,0],[236,90],[230,175],[242,265],[232,360]],1,21);
+  trail(g,[[232,172],[300,186],[400,190],[477,193],[528,198]],0,22,0.55);
+  boarTrack(g,140,270,330,318);
+  // objects by y
+  boulder(g,110,130,12); herb(g,198,300); herb(g,268,58); reeds(g,300,360,5); reeds(g,300,92,7);
+  fishingStone(g,540,206); cairn(g,262,212);
+  boulder(g,600,320,25); herb(g,610,120);
+  if(hour>18) night(g,640,360,hour,[]);
+  return cv; }
+function forkB(id,hour){ const [cv,g]=setup(id,640,360);
+  grass(g,0,0,640,360,31); const cx=400; creek(g,cx,0,360,[110],32); grass(g,573,0,67,360,33);
+  // the lake that touches the creek on the west bank, south
+  g.save(); g.beginPath(); g.ellipse(170,370,230,90,0,0,Math.PI*2); g.clip(); water(g,0,270,420,100,34); g.restore();
+  for(let i=0;i<8;i++) reeds(g,40+i*36,286+(i%2)*6,40+i);
+  trail(g,[[230,0],[236,100],[228,150]],1,41);
+  trail(g,[[228,150],[300,140],[400,140],[477,142],[560,170],[606,230],[606,360]],1,42);
+  trail(g,[[228,150],[226,230],[232,276]],0,43,0.6);
+  boarTrack(g,500,300,630,250);
+  cairn(g,298,128); boulder(g,120,90,40); herb(g,612,320); herb(g,190,60);
+  if(hour>18) night(g,640,360,hour,[]);
+  return cv; }
+
+// ------------------------------------------------------------------ 2. grades
+function grades(){ const [cv,g]=setup('grades',600,200); grass(g,0,0,600,200,51);
+  const names=['picada · 1 ladrilho','trilha · 1,5 ladrilho','caminho · 2 ladrilhos'];
+  for(let k=0;k<3;k++){ const x=100+k*200; trail(g,[[x,0],[x+6,100],[x-4,200]],k,60+k); }
+  boarTrack(g,40,150,560,170); herb(g,160,60); cairn(g,330,120);
+  for(let k=0;k<3;k++) label(g,40+k*200,16,names[k]); }
+
+// ------------------------------------------------------------------ 3. the three stretches (day row, dusk row)
+function stretch(g,ox,oy,kind,seed){ g.save(); g.beginPath(); g.rect(ox,oy,200,180); g.clip(); grass(g,ox,oy,200,180,seed);
+  if(kind===0){ sand(g,ox+150,oy,50,180,seed+1); trail(g,[[ox+90,oy],[ox+96,oy+90],[ox+88,oy+180]],1,seed+2);
+    for(let i=0;i<5;i++) R(g,ox+110+i*2,oy+40+i*9,2,2,C.pebble); R(g,ox+80,oy+120,1,26,C.earthEdge); R(g,ox+84,oy+118,1,30,C.earthEdge); herb(g,ox+40,oy+70); boulder(g,ox+40,oy+160,7); }
+  if(kind===1){ mudPatch(g,ox+20,oy+40,170,100,seed+3); trail(g,[[ox+96,oy],[ox+96,oy+40]],1,seed+4); trail(g,[[ox+96,oy+140],[ox+96,oy+180]],1,seed+5);
+    logs(g,ox+72,oy+60); logs(g,ox+76,oy+102); sandal(g,ox+86,oy+52); sandal(g,ox+104,oy+144); boarTrack(g,ox+30,oy+125,ox+70,oy+50); }
+  if(kind===2){ creek(g,ox+120,oy,180,[60],seed+6);
+    trail(g,[[ox+60,oy],[ox+66,oy+60]],1,seed+7);
+    g.save(); g.beginPath(); g.moveTo(ox+54,oy+56); g.lineTo(ox+78,oy+56); g.lineTo(ox+122,oy+64); g.lineTo(ox+122,oy+142); g.lineTo(ox+78,oy+114); g.lineTo(ox+54,oy+114); g.closePath(); g.clip();
+    sand(g,ox+50,oy+50,80,100,seed+9); for(let i=0;i<26;i++) R(g,ox+56+(i*17)%64,oy+62+(i*11)%70,2,2,C.pebble); g.restore();
+    trail(g,[[ox+66,oy+110],[ox+62,oy+180]],1,seed+8);
+    for(let i=0;i<6;i++) deerHoof(g,ox+10+i*16,oy+150-i*14,0.8,-0.6); for(let i=0;i<5;i++) deerHoof(g,ox+20+i*18,oy+40+i*6,0.95,0.3);
+    mooringPost(g,ox+112,oy+66); }
+  g.restore(); }
+function stretches(){ const [cv,g]=setup('stretches',640,400); R(g,0,0,640,400,'#0c0b0a'); const names=['margem seca','lama (toras rachadas)','aproximação do vau'];
+  for(let row=0;row<2;row++){ g.save(); for(let k=0;k<3;k++) stretch(g,10+k*210,10+row*200,k,70+k*9);
+    if(row===1){ g.beginPath(); for(let k=0;k<3;k++) g.rect(10+k*210,210,200,180); g.clip(); night(g,640,400,18.7,[]); } g.restore(); }
+  for(let k=0;k<3;k++){ label(g,14+k*210,24,names[k]); label(g,14+k*210,224,names[k]+' · 18h40'); } }
+
+// ------------------------------------------------------------------ 4. markers: cairn, boulder, cracked boulder, rubble
+function markers(){ const [cv,g]=setup('markers',440,210); const xs=[50,160,270,380];
+  for(let row=0;row<3;row++){ const y=60+row*66; g.save(); g.beginPath(); g.rect(0,y-50,440,64); g.clip();
+    if(row<2){ grass(g,0,y-50,440,64,80+row); trail(g,[[0,y+8],[440,y+10]],1,90); }
+    else R(g,0,y-50,440,64,'#d8d2c0');
+    const off=document.createElement('canvas'); off.width=440; off.height=70; const o=off.getContext('2d');
+    cairn(o,xs[0],56); boulder(o,xs[1],56,12); boulder(o,xs[2],56,12,1,0.6); rubble(o,xs[3],56,12);
+    if(row===2){ o.globalCompositeOperation='source-in'; o.fillStyle='#000'; o.fillRect(0,0,440,70); }
+    g.drawImage(off,0,y-56); if(row===1) night(g,440,400,18.7,[]); g.restore(); }
+  const n=['pilha de seixos','pedra comum','após 3 golpes','cascalho']; for(let k=0;k<4;k++) label(g,xs[k]-40,12,n[k]);
+  return cv; }
+
+// ------------------------------------------------------------------ 5. Juca
+function jucaSheet(){ const [cv,g]=setup('jucaSheet',720,130); grass(g,0,0,720,130,100);
+  trail(g,[[0,100],[234,102]],1,101); creek(g,330,0,130,[],102); grass(g,503,0,217,130,103); trail(g,[[503,104],[720,106]],1,104);
+  jucaFront(g,40,108,0); jucaFront(g,90,108,1);
+  jucaSide(g,166,80,{hand:true}); swordsman(g,200,112);
+  jucaCrouch(g,314,96);
+  jucaSide(g,560,112,{look:1}); boar(g,630,92,-1);
+  sandal(g,668,104); sandal(g,676,97); sandal(g,694,108,true); sandal(g,702,101,true);
+  label(g,20,14,'andando'); label(g,146,14,'dá passagem'); label(g,262,14,'verifica o covo'); label(g,530,14,'espera'); label(g,660,14,'sandálias');
+  return cv; }
+function jucaScene(){ const [cv,g]=setup('jucaScene',640,360); grass(g,0,0,640,360,110); const cx=430; creek(g,cx,0,360,[150],111); grass(g,603,0,37,360,112);
+  trail(g,[[250,0],[258,120],[252,190],[262,360]],1,113); trail(g,[[256,170],[334,186],[420,196]],0,114,0.3);
+  jucaCrouch(g,420,214); for(let i=0;i<3;i++) label(g,404+i*12,170-i*6,'♪','#fff2b8');
+  swordsman(g,250,330);
+  g.save(); g.setLineDash([4,4]); g.strokeStyle='#fff2b8aa'; g.beginPath(); g.arc(420,214,256,Math.PI*0.55,Math.PI*1.15); g.stroke(); g.restore();
+  label(g,150,300,'8 ladrilhos: ouve o assobio'); label(g,370,250,'E · falar com Juca');
+  cairn(g,282,206); boulder(g,90,120,33); herb(g,300,300);
+  return cv; }
+
+// ------------------------------------------------------------------ 6. the old journey (schematic, 1 px = 1 tile) and the minimap
+// tile space: x 100..200, y 0..310; drawn 2 px per tile ("seen" = only what the old journey has seen: the minimap)
+const cxAt=ty=>157+5*Math.sin(ty*0.07+0.6)-5*Math.sin(0.6)+2*Math.sin(ty*0.17+1.1)-2*Math.sin(1.1);
+const fordRows=[]; for(let ty=8;ty<310;ty+=28) fordRows.push(ty);
+const lakeC=[cxAt(166)-16,166], esc={x:128,y:58,w:16,h:22}, cave=[136,116], sulco=[140,206], dug=[cxAt(240)-7,240];
+function routeTiles(){ const pts=[]; const fA=fordRows.find(f=>f>lakeC[1]-24), fB=fordRows.find(f=>f>lakeC[1]+20);
+  for(let ty=fordRows[0];ty<=286;ty++){ let x=cxAt(ty)-7;
+    if(ty>=esc.y-6&&ty<=esc.y+esc.h+6){ const k=Math.sin((ty-esc.y+6)/(esc.h+12)*Math.PI); x=Math.min(x, esc.x-3-k*2); }
+    if(Math.abs(ty-cave[1])<=4) x=Math.max(x,cave[0]+4);
+    if(ty>=fA+1&&ty<=fB+1) x=cxAt(ty)+7;
+    if(Math.abs(ty-dug[1])<=5) x=dug[0]-5+Math.abs(ty-dug[1])*0.6;
+    pts.push([x,ty]); }
+  return {pts,fA,fB}; }
+function schematic(g,seen){ const Z=2, P=(tx,ty)=>[(tx-100)*Z,ty*Z], F=(tx,ty,w,h,c)=>{ const [x,y]=P(tx,ty); R(g,x,y,w*Z,h*Z,c); };
+  const vis=ty=>!seen||seen.some(([a,b])=>ty>=a&&ty<=b);
+  F(100,0,100,310,seen?'#151410':'#3e4a33');
+  for(let ty=0;ty<310;ty++){ if(!vis(ty)) continue; if(seen) F(100,ty,100,1,'#2c3326'); const x=cxAt(ty); F(x-4,ty,3,1,'#8f8466'); F(x-1,ty,2.4,1,'#2f5560'); F(x+1.4,ty,3,1,'#8f8466'); }
+  for(const f of fordRows) if(vis(f)) F(cxAt(f)-1,f,2.4,3,'#8fb3b0');
+  if(!seen){
+    g.save(); g.fillStyle='#2f5560'; const [lx,ly]=P(lakeC[0],lakeC[1]); g.beginPath(); g.arc(lx,ly,16*Z,0,Math.PI*2); g.fill(); g.restore();
+    F(esc.x,esc.y,esc.w,esc.h,'#5d5b51'); F(esc.x+esc.w-6,esc.y+2,6,esc.h-4,'#7d8a52'); F(esc.x+esc.w-8,esc.y+2,2,esc.h-4,'#16140f');
+    F(cave[0]-1,cave[1]-1,3,2,'#16140f'); F(sulco[0]-1,sulco[1]-1,3,2,'#16140f'); F(sulco[0]-1,sulco[1]-2,3,1,'#a6f2e2');
+    F(dug[0]+1,dug[1]-1,2,2,'#2a2219'); F(dug[0]+3,dug[1]+1,2,1,'#a3a091'); }
+  const {pts,fA,fB}=routeTiles();
+  for(const [x,y] of pts) if(vis(y)) F(x,y,1,1,'#f0d890');
+  for(const fr of [fA,fB]) if(vis(fr)) for(let x=cxAt(fr)-7;x<=cxAt(fr)+7;x++) F(x,fr+1,1,1,'#f0d890');
+  if(!seen){
+    const vy=288, vx=cxAt(vy)-22; F(vx,vy,16,17,'#a8a04a'); F(vx+1,vy+1,14,15,'#6a5a3e'); F(vx+6,vy-1,4,1,'#fff2b8'); F(cxAt(vy-4)-4,vy-5,2,2,'#c8402a');
+    F(148,0,3,3,'#ffffff');
+    g.save(); g.setLineDash([4,4]); g.strokeStyle='#fff2b8'; const [ax,ay]=P(150,1); g.beginPath(); g.arc(ax,ay,236*Z,Math.PI*0.35,Math.PI*0.65); g.stroke(); g.restore(); }
+  return {P}; }
+function journey(){ const [cv,g]=setup('journey',200,620); const {P}=schematic(g,null); const L=(tx,ty,s,c)=>{ const [x,y]=P(tx,ty); label(g,x,y,s,c); };
+  L(102,8,'despertar','#fff'); L(102,64,'travessia','#ffd166'); L(102,121,'caverna','#ffd166'); L(102,170,'lago','#ffd166');
+  L(102,211,'Sulco','#ffd166'); L(102,236,'escavação','#ffd166'); L(102,246,'+ cascalho','#ffd166'); L(102,229,'7.560 px','#fff2b8'); L(102,300,'Cais gravado','#fff2b8');
+  label(g,2,616,'2 px = 1 ladrilho','#a59c88'); }
+function minimap(){ const [cv,g]=setup('minimap',200,620); schematic(g,[[0,60],[96,140],[226,262]]); label(g,2,616,'só o já visto','#a59c88'); }
+function detour(){ const [cv,g]=setup('detour',640,300); grass(g,0,0,640,300,120); const cx=470; creek(g,cx,0,300,[],121); grass(g,643,0,0,0,1);
+  trail(g,[[300,0],[296,80],[250,140],[252,200],[300,250],[302,300]],1,122);
+  hole(g,320,150); rubble(g,345,190,12); boulder(g,190,110,51,1,0); // the stump-like old marks: a hole dug and the rubble of a mined rock
+  for(let i=0;i<6;i++) sandal(g,262+((i%2)*6),112+i*12);
+  jucaFront(g,256,170,1); label(g,330,132,'escavação'); label(g,360,206,'cascalho'); label(g,170,60,'Juca contorna (até 3 ladrilhos)');
+  boarTrack(g,60,260,240,240); }
+function arrival(){ const [cv,g]=setup('arrival',640,300); grass(g,0,0,640,300,130); const cx=460; creek(g,cx,0,300,[30],131);
+  trail(g,[[300,0],[304,120],[312,230],[316,300]],2,132);
+  const fy=240, fx=200; R(g,fx,fy,240,60,'#6a5a3e'); fenceH(g,fx,fy,96); fenceH(g,fx+144,fy,96); R(g,fx+96,fy-14,4,16,C.bambooDark); R(g,fx+140,fy-14,4,16,C.bambooDark);
+  const L=lanternPole(g,cx-30,fy-128); swordsman(g,306,170); boarTrack(g,200,120,400,150);
+  night(g,640,300,18.7,[{x:L.x,y:L.y,r:80,c:'rgba(255,170,90,0.85)'}]); lanternLit(g,L);
+  label(g,cx-100,fy-160,'lanterna: a primeira luz'); label(g,fx+80,fy+30,'portão norte (gravado)'); }
+
+// ------------------------------------------------------------------ draw + zoom
+const a1=forkA('fork1Day',14), a2=forkA('fork1Dusk',18.7); crop('fork1CropDay',a1,180,150,150,180,3); crop('fork1CropDusk',a2,180,150,150,180,3);
+forkB('fork2Day',14); forkB('fork2Dusk',18.7);
+grades(); stretches(); const m=markers(); crop('markersCrop',m,0,0,440,78,3);
+const js=jucaSheet(); crop('jucaCrop',js,140,40,220,80,3); jucaScene();
+journey(); minimap(); detour(); arrival();
+function setZoom(z){ document.querySelectorAll('canvas.zoom').forEach(c=>{ c.style.width=(c.width*z)+'px'; c.style.height=(c.height*z)+'px'; });
+  document.querySelectorAll('.bar button').forEach(b=>b.classList.toggle('on',+b.dataset.z===z)); }
+document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>setZoom(+b.dataset.z)); setZoom(1);
+</script>
+</body>
+</html>

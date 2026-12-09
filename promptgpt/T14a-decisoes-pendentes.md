@@ -4,8 +4,62 @@
 vila: `design/gdd/vilarejo.md` (T15) · cidade: `user-docs/tasks/T16-cidade-e-leilao.md` · inimigo humano: T08j em
 `user-docs/tasks/T08-fauna-expandida-chefes.md`*
 
-**Situação:** etapa de decisões. Nenhum código foi escrito. Depois das suas respostas vem a prancha HTML para aprovação,
-e só então o código.
+**Situação (2026-12-06):** o criador aprovou em lote a opção A nas decisões 1 a 18, com os detalhes da seção "Respostas
+do criador", logo abaixo. Elas valem e substituem as propostas das seções seguintes, que ficam como registro do que foi
+perguntado. Nenhum código foi escrito. Próximo passo: a prancha HTML
+(`user-docs/relatorios/2026-12-06-t14a-prancha-trilha-do-riacho.html`), que espera a aprovação visual do criador.
+
+## Respostas do criador (2026-12-06, aprovadas em lote: A em 1 a 18)
+
+**1–5. Percurso e orientação**
+- A Trilha do Riacho começa no primeiro vau ao sul da clareira. Você acha a água sozinho e, no vau, percebe o capim
+  pisado seguindo rio abaixo.
+- Ela vai pela margem oeste, com a água à vista. Num desvio por obstáculo, atravessa por um vau e volta pelo **primeiro
+  vau acessível depois do bloqueio**.
+- Nos até 3 ramais curtos, a pilha de três seixos indica o **caminho principal que realmente chega ao Cais**, também onde
+  ele precisa atravessar o rio.
+
+**6–9. Juca dos Covos**
+- Aprendiz de Tomé, com cesto de bambu e vara curta. O assobio se ouve a 8 ladrilhos. As marcas de sandália aparecem
+  com Rastreamento. A conversa usa a ação de interação, com a tecla remapeável.
+- Sai às 7h, chega ao primeiro vau perto das 10h, verifica os covos até as 12h e volta antes das 17h, num dia de
+  percurso livre.
+- Pode ser encontrado trabalhando: a pose em que se abaixa junto à água para erguer um covo. A primeira conversa
+  registra a pista uma vez no caderno.
+- Dá passagem e é imune a dano. Uma ação dirigida a ele é recusada antes de gastar recursos. Um golpe mirado num
+  javali ao lado dele atinge o javali normalmente.
+- Espera de lado quando há perigo e retoma o percurso quando a passagem fica livre.
+
+**10–12. Aparência**
+- Picada de 1 ladrilho, trilha de 1,5 e caminho de 2 nos três blocos finais.
+- Capim tombado na margem seca, toras rachadas sobre a lama, areia com poste de amarração na aproximação do vau.
+- Lado a lado, na escala do jogo, a pilha de seixos que orienta, a pedra comum que a picareta quebra e o cascalho que
+  fica depois, cada um com silhueta própria.
+- Ao entardecer, dá para seguir a terra batida e reconhecer uma pegada de javali que cruza o caminho. A primeira luz que
+  anuncia a vila continua sendo a lanterna vermelha.
+
+**13–15. Jornada e mapa**
+- A rota é traçada uma vez e gravada na mesma jornada que contém a posição do Cais. Liga o vau ao portão norte gravado,
+  com o mínimo de 7.560 px entre o despertar e a entrada da vila.
+- Preserva escavações, cascalho de pedra minerada, habitats, cavernas, a entrada do Sulco e as travessias de maestria.
+  Um desvio pode dar a volta na escarpa, mas a margem da recompensa continua exigindo a técnica prevista.
+- Se você cavar depois sobre a trilha, Juca contorna por até 3 ladrilhos. Sem passagem, volta pelo trecho acessível.
+- No mapa e no minimapa, só os trechos já vistos.
+
+**16–18. Escopo**
+- Uma trilha, Juca e a placa da Galeria que leva ao primeiro vau. O Laboratório abre vazio.
+- Para a T16, a rota fica extensível a partir do portão norte pelo lado de terra.
+- Para a T08j, ficam expostos o traçado, o grau de desgaste e os vaus.
+- Missões e memória de outros encontros ficam para a T14b.
+
+**Prancha pedida:**
+- a mesma bifurcação de dia e ao entardecer, a 1× e a 3×, para escolher o ramo do Cais antes de ler a legenda;
+- Juca andando, dando passagem e verificando o covo;
+- um exemplo de jornada antiga em que a trilha contorna um obstáculo e chega ao portão já gravado.
+
+```text
+1–18: A (com os detalhes acima)
+```
 
 ## Uma caminhada (como ficaria com as recomendações)
 
