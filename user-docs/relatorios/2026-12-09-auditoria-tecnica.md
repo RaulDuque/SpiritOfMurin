@@ -6,7 +6,7 @@ Branch `main`, base `c5e6fbf` (`origin/main` sincronizada antes desta entrega).
 
 - Classificação do repositório atualizada para `Production` em `project.yaml` e `production/stage.txt`, conforme o critério documentado do projeto. Isso indica produção ativa; o jogo continua um protótipo jogável em consolidação.
 - Checkpoint reescrito em `production/session-state/active.md`; índices T14/T15 e lista de validação manual atualizados em `user-docs/tasks/`.
-- Build executado: `dotnet build --no-restore -v:q` concluiu com **0 avisos e 0 erros**.
+- Build executado: `dotnet build --no-restore -v:q` concluiu com **0 erros**. A compilação reportou 4 avisos em arquivos não alterados nesta entrega: `src/Dev/Inspecao.cs` (método oculta membro herdado), `tests/integration/InventarioCheck.cs` (propriedade oculta membro herdado), `src/Player/Player.cs` (referência possivelmente nula) e `tests/integration/TechCheck.cs` (variável não usada).
 - Integridade sintática: **122 arquivos JSON** em `assets/data/` lidos com sucesso; nenhum inválido.
 - Não foram executados testes automatizados nem playtest, seguindo `CLAUDE.md` (protocolo de testes). A lista manual está em [testes pendentes](../tasks/testes-pendentes.md).
 
