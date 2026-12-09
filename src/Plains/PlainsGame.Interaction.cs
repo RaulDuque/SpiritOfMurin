@@ -282,8 +282,18 @@ public partial class PlainsGame
                 : $"{we.Def.Name}: precisa de {string.Join(" ou ", we.Def.Tools.Select(k => k switch { "machado" => "um machado", "picareta" => "uma picareta", "faca" => "uma faca", _ => k }))}";
         }
         Vector2 anchor = t?.GlobalPosition ?? Vector2.Zero;
+        // Tall workable elements put the prompt beside the work bar, above the silhouette.
+        if (t is WorldElement element) anchor += Vector2.Up * (element.BarY + 10);
         if (t == null && text == null && !Hud.AnyPanelOpen && DigPrompt() is { } dig) { text = dig.Text; anchor = dig.At; } // T10: the shovel in front of open ground
         Vector2 screen = t == null && text == null ? Vector2.Zero : GetViewport().GetCanvasTransform() * anchor;
+        if (text != null)
+        {
+            // PlainsHud positions a 200×12 prompt at screen + (-100,-40). Keep that box on-screen
+            // when an interactable sits near a viewport edge; this is presentation-only.
+            Vector2 view = GetViewportRect().Size;
+            screen.X = Mathf.Clamp(screen.X, 102, Mathf.Max(102, view.X - 102));
+            screen.Y = Mathf.Clamp(screen.Y, 42, Mathf.Max(42, view.Y + 28));
+        }
         Hud.SetPrompt(text, screen);
         Hud.SetContext(ContextHints(t, text));
     }

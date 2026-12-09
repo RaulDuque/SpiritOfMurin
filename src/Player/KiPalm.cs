@@ -66,6 +66,14 @@ public partial class KiPalm : Node2D
         DrawCircle(hand, r + 2, new Color(Glow, 0.35f));
         DrawCircle(hand, r, new Color(Glow, 0.8f));
         DrawCircle(hand, Mathf.Max(1, r * 0.5f), Core);
+        // Four notches make the charge stages legible without relying on the jade hue alone.
+        for (int i = 0; i < 4; i++)
+        {
+            float angle = -Mathf.Pi / 2 + i * Mathf.Pi / 2;
+            Vector2 radial = new(Mathf.Cos(angle), Mathf.Sin(angle));
+            Color mark = k >= (i + 1) / 4f ? Core : new Color(Ring, 0.45f);
+            DrawLine(hand + radial * (r + 3), hand + radial * (r + 5), mark, 1);
+        }
         if (p.ChargeComplete)
         {
             float pulse = 1 + 0.25f * Mathf.Sin(_t * 12);

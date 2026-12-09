@@ -193,5 +193,11 @@ public partial class WorldElement : StaticBody2D
         DrawRect(new Rect2(-w / 2 - 1, y - 1, w + 2, 5), new Color(BarFrame, a));
         DrawRect(new Rect2(-w / 2, y, w, 3), new Color(BarEmpty, a));
         DrawRect(new Rect2(-w / 2, y, Mathf.Round(w * progress), 3), new Color(BarDone, a));
+        // Three dark notches make progress readable by shape as well as by the gold fill.
+        for (int i = 1; i < 4; i++)
+        {
+            float x = -w / 2 + w * i / 4;
+            DrawRect(new Rect2(Mathf.Round(x), y - 1, 1, 5), new Color(BarFrame, a));
+        }
     }
 }
