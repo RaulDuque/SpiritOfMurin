@@ -1,6 +1,6 @@
 extends SceneTree
 ## Launch with --script res://tools/godot/previa-cais.gd.
-## F8 switches between the whole settlement and the regular player camera.
+## F8 only works while the village editor (F7) is open: editor-cais.gd closes the editor and calls toggle_view().
 ## Pass --cais-arte-classica as a user argument for the procedural comparison.
 
 class CaisOverview extends Camera2D:
@@ -26,15 +26,13 @@ class CaisOverview extends Camera2D:
         if overview and (player.get_parent() != surface or not bounds.has_point(player.global_position)):
             _show_player()
 
-    func _input(event: InputEvent) -> void:
-        if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F8:
-            if overview:
-                _show_player()
-            elif player.get_parent() == surface and bounds.has_point(player.global_position):
-                overview = true
-                _frame_village()
-                make_current()
-            get_viewport().set_input_as_handled()
+    func toggle_view() -> void:
+        if overview:
+            _show_player()
+        elif player.get_parent() == surface and bounds.has_point(player.global_position):
+            overview = true
+            _frame_village()
+            make_current()
 
     func _show_player() -> void:
         overview = false
@@ -82,7 +80,7 @@ func _open() -> void:
     world.add_child(overview, true)
     overview.name = "CameraVisaoDoCais"
     await process_frame
-    game.get("Hud").call("Toast", "F8 · alternar entre a vista do Cais e a câmera do personagem", false)
+    game.get("Hud").call("Toast", "F7 · editor da vila (com o editor aberto, F8 fecha e volta à câmera do personagem)", false)
 
     var destination := OS.get_environment("MURIN_CAIS_CAPTURE")
     if destination.is_empty():

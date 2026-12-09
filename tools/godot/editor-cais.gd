@@ -104,6 +104,8 @@ func _input(event: InputEvent) -> void:
             return
         if opened and event.physical_keycode == KEY_F8:
             _toggle()
+            overview.call("toggle_view")
+            get_viewport().set_input_as_handled()
             return
     if not opened:
         return
