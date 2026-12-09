@@ -18,6 +18,12 @@ Foram reduzidos pedidos de redesenho por quadro para árvores/bambu, pegadas, fo
 
 Essas alterações reduzem trabalho desnecessário fora da tela e uma enumeração repetida. Não houve medição de frame time nem comparação de FPS; portanto, o ganho precisa ser medido em uma sessão de jogo. `F8` está no editor de prévia do Cais (`tools/godot/editor-cais.gd`), não é uma câmera de gameplay.
 
+### Revisão adicional de CTO e Dev Sênior
+
+A revisão encontrou um efeito colateral importante da primeira otimização: fogueiras dentro de cavernas poderiam receber a iluminação de superfície e ficar apagadas durante o dia. A atualização agora identifica as fogueiras filhas de `Cave.Objects` e mantém a escuridão interna em 1; a atualização duplicada a cada meio segundo foi removida. Também foram ampliados os limites de redesenho da travessia e das peças do Cais, para que elementos grandes continuem atualizando quando a origem está fora da tela, mas a arte ainda aparece.
+
+A revisão estática apontou outros custos por quadro em `BagPanel`, `SheetPanel`, `TargetMarker`, `WolfPackBrain` e na água do Vale. Uma tarefa separada está em andamento para tornar o redesenho dos painéis orientado a mudanças e remover alocações do desenho do marcador. As consultas do cérebro dos lobos e a camada do terreno/água precisam de medição e revisão própria antes de alterar comportamento.
+
 ### Pendências de QA
 
 1. Fazer o percurso completo: clareira → Trilha/Juca → Cais → pista/serviço → retorno → salvar e continuar.
@@ -25,6 +31,7 @@ Essas alterações reduzem trabalho desnecessário fora da tela e uma enumeraç�
 3. Salvar e retomar a missão do curral em cada fase; verificar falas, serviços e rotinas de manhã, tarde e noite.
 4. Repetir com sementes `20261126` e `777` e uma jornada antiga; conferir preservação da geração e dos saves.
 5. Verificar leitura visual e fluidez em áreas densas. Para falar em ganho de desempenho, coletar frame time/FPS antes e depois, nas mesmas condições.
+6. Conferir fogueira dentro da caverna durante o dia, travessia com parte da arte fora da tela e forja na borda da câmera.
 
 ## Parecer de estúdio — Etapa 2
 

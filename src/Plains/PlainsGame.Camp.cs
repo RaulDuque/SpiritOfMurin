@@ -98,7 +98,7 @@ public partial class PlainsGame
                 node.Lit = lit;
             }
         }
-        if (InCave) foreach (var n in ActiveObjects.GetChildren().OfType<Campfire>()) n.SetNight(1, Ambient.NightLight.CampfireRadius, Ambient.NightLight.CampfireEnergy); // below, the fire lights the dark
+        // below ground the fires get darkness 1 every frame in UpdateAmbience (PlainsGame.cs)
     }
 
     private bool NearYou(SavedFire f) => f.Place == PlaceNow && new Vector2(f.X, f.Y).DistanceTo(Player.GlobalPosition) < 260;

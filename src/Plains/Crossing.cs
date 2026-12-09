@@ -60,8 +60,30 @@ public partial class Crossing : Node2D
         }
     }
 
+    // the whole drawing (local px): the corner alone is not enough, the gap and the high ground reach ~300 px from it
+    private Rect2 DrawBounds()
+    {
+        var b = new Rect2(Vector2.Zero, Vector2.Zero);
+        void Add(Rect2 r) { if (r.Size.X > 0 || r.Size.Y > 0) b = b.Merge(r); }
+        var gap = CrossingDef.R(Def.Gap);
+        Add(gap);
+        if (gap.Size.X > 0) Add(new Rect2(gap.Position.X - 64, gap.Position.Y + gap.Size.Y * 0.5f - 40, 64, 80)); // the steps and the takeoff ledge
+        Add(CrossingDef.R(Def.Plateau));
+        Add(CrossingDef.R(Def.Descent));
+        foreach (var w in Def.Walls) Add(CrossingDef.R(w));
+        foreach (var p in Def.Prints.Concat(Def.Supports).Where(p => p.Length == 2)) b = b.Expand(new Vector2(p[0], p[1]));
+        return b.Grow(24); // the shadows, the lips and the Fragmento's glow
+    }
+
+    private Rect2? _bounds;
+
     /// <inheritdoc />
-    public override void _Process(double delta) { _t += (float)delta; this.RedrawIfOnScreen(); } // atelier 02: the shadows follow the light
+    public override void _Process(double delta)
+    {
+        _t += (float)delta;
+        _bounds ??= DrawBounds();
+        if (this.RectOnScreen(_bounds.Value, 32)) QueueRedraw(); // atelier 02: the shadows follow the light
+    }
 
     /// <summary>Atelier 02: the light at the crossing (the game's sun and fires; neutral in a preview).</summary>
     private TravessiaArt.Luz Light()

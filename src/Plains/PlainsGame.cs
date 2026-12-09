@@ -73,8 +73,10 @@ public partial class PlainsGame : Node2D, IMapSource
         Wind.T += dt;
         float dark = Sky.Darkness;
         PlayerLight.Energy = Ambient.NightLight.PlayerEnergy * dark;
+        var caveObjects = Cave?.Objects;
         foreach (var node in GetTree().Cached("shadow_campfires"))
-            if (node is Campfire fire) fire.SetNight(dark, Ambient.NightLight.CampfireRadius, Ambient.NightLight.CampfireEnergy);
+            if (node is Campfire fire && IsInstanceValid(fire))
+                fire.SetNight(caveObjects != null && fire.GetParent() == caveObjects ? 1 : dark, Ambient.NightLight.CampfireRadius, Ambient.NightLight.CampfireEnergy); // below ground the fire always lights the dark
         UpdateWeather(dt); // T09: before the water, so the rain's dots and the wind are this frame's
         if (!InCave && !InVillageRoom) UpdateWater(dt); // T09: the depth under the feet, the step's speed, the ripples, the plants' contacts, the fish (T11: not below)
         Hud.SetTime(Sky.Phase, Sky.Clock, Sky.Hour);

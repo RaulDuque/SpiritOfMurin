@@ -62,6 +62,10 @@ public partial class VillagePiece : Node2D
 
     private (bool, bool, int, bool) _drawn = (false, false, -1, false);
 
+    // generous local bounds of the drawing (the origin, the art from its top-left, the raster's overhang): a wide house or
+    // the forge can show while its origin is still past the screen's margin (mirrored on the east bank by the container)
+    private Rect2 DrawBounds => new Rect2(Art, new Vector2(Mathf.Max(Size.X, 128), Mathf.Max(Size.Y, 96))).Expand(Vector2.Zero).Grow(48);
+
     public override void _Ready()
     {
         if (RasterArtwork != null) TextureFilter = TextureFilterEnum.Nearest;
@@ -71,7 +75,7 @@ public partial class VillagePiece : Node2D
     public override void _Process(double delta)
     {
         var now = (Look.Lanterns, Look.ShopOpen, Look.Forge, Look.Evening);
-        if ((now != _drawn || Kind == PieceKind.Forge) && this.OnScreen())
+        if ((now != _drawn || Kind == PieceKind.Forge) && this.RectOnScreen(DrawBounds, 0))
         {
             _drawn = now;
             QueueRedraw();
