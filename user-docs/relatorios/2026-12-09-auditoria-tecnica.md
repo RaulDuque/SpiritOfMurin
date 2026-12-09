@@ -22,7 +22,7 @@ Essas alterações reduzem trabalho desnecessário fora da tela e uma enumeraç�
 
 A revisão encontrou um efeito colateral importante da primeira otimização: fogueiras dentro de cavernas poderiam receber a iluminação de superfície e ficar apagadas durante o dia. A atualização agora identifica as fogueiras filhas de `Cave.Objects` e mantém a escuridão interna em 1; a atualização duplicada a cada meio segundo foi removida. Também foram ampliados os limites de redesenho da travessia e das peças do Cais, para que elementos grandes continuem atualizando quando a origem está fora da tela, mas a arte ainda aparece.
 
-A revisão estática apontou outros custos por quadro em `BagPanel`, `SheetPanel`, `TargetMarker`, `WolfPackBrain` e na água do Vale. Uma tarefa separada está em andamento para tornar o redesenho dos painéis orientado a mudanças e remover alocações do desenho do marcador. As consultas do cérebro dos lobos e a camada do terreno/água precisam de medição e revisão própria antes de alterar comportamento.
+A revisão estática apontou outros custos por quadro em `BagPanel`, `SheetPanel`, `TargetMarker`, `WolfPackBrain` e na camada de água do Vale. A água só muda suas marcas em fases discretas de meio segundo; seu redesenho agora é limitado às mudanças de fase e ocorre quando a faixa de água cruza a tela. Uma tarefa separada está em andamento para tornar o redesenho dos painéis orientado a mudanças e remover alocações do desenho do marcador. As consultas do cérebro dos lobos precisam de medição e revisão própria antes de alterar comportamento.
 
 ### Pendências de QA
 

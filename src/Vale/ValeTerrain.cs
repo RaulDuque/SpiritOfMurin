@@ -193,9 +193,20 @@ public partial class ValeWater : Node2D
     /// <summary>The map.</summary>
     public ValeMap Map { get; set; } = null!;
     private float _t;
+    private int _drawnPhase = int.MinValue;
 
     /// <inheritdoc />
-    public override void _Process(double delta) { _t += (float)delta; QueueRedraw(); }
+    public override void _Process(double delta)
+    {
+        _t += (float)delta;
+        int phase = Mathf.FloorToInt(_t * 2);
+        var water = new Rect2(0, 16 * ValeMap.TS, ValeMap.MW * ValeMap.TS, 5 * ValeMap.TS);
+        if (phase != _drawnPhase && this.RectOnScreen(water, 0))
+        {
+            _drawnPhase = phase;
+            QueueRedraw();
+        }
+    }
 
     /// <inheritdoc />
     public override void _Draw()
