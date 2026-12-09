@@ -1,0 +1,21 @@
+# Ferramentas pesquisadas para aproximar o Cais da referência
+
+A documentação dos projetos foi consultada em 2026-12-08. O PNG do criador ficou local. Rodei a análise em Python/Pillow e capturei o jogo no Godot. A pesquisa abaixo identifica capacidades documentadas, sem atribuir resultados de conversão que ainda não executamos.
+
+| Ferramenta | O que entrega | Onde usar no Cais |
+| --- | --- | --- |
+| **img2tilemap** | PNG quadriculado → atlas, `TileSet` e cena com `TileMapLayer`. Deduplicação por igualdade de pixels, colisão opcional por opacidade e separação de camadas experimental. | É o conversor encontrado mais próximo de imagem → cena do Godot. O melhor insumo é um chão já preparado sem silhuetas verticais. Confirme visualmente a grade. Os pixels opacos do chão da ilustração preencheriam o mapa com colisões se a opção de opacidade fosse aplicada à imagem inteira. [Projeto e documentação](https://github.com/maxonmarsnet/img2tilemap) |
+| **SAM 2** | Máscaras de objeto a partir de pontos/caixas. | Rascunhar a separação de telhado, fachada, barco, árvore e barraca. A máscara revela o contorno visível. Partes encobertas e sombra separada precisam ser reconstruídas. [Meta SAM 2](https://github.com/facebookresearch/sam2) |
+| **Aseprite** | Edição, animação e exportação de atlas com PNG + JSON pela CLI. | Limpeza, pivôs, estados de porta, frames por direção e unidades coerentes com a escala do jogo. [Aseprite CLI](https://www.aseprite.org/docs/cli/) |
+| **VTracer** | Raster → vetor SVG. | Experimentar contorno de portões, perfis de telhados ou marcas do mapa. Para o cenário pintado, avalie a perda de textura e o custo de simplificação. [VTracer](https://github.com/visioncortex/vtracer) |
+| **Meshy** | Imagem → modelo 3D texturizado ou sem textura, incluindo exportação GLB por API. Pode usar mais de um ângulo em modalidades compatíveis. | Usar recortes isolados de casa, portão, poço ou barco como guia geométrico. O outro lado, encaixes, escala, materiais e colisões exigem revisão. [Meshy Image to 3D](https://docs.meshy.ai/en/webapp/image-to-3d) · [API v2](https://docs.meshy.ai/en/api/v2/image-to-3d) |
+| **Blender** | Modelagem modular, câmera ortográfica e render. | Padronizar proporção de telhados, reproduzir fachada frontal/lateral/traseira e renderizar folhas para o jogo 2D usando a mesma câmera e luz. [Câmeras do Blender](https://docs.blender.org/manual/en/4.4/render/cameras.html) |
+| **screenshot-to-code** | Screenshot → código de interfaces web, com HTML, Tailwind, React ou Vue. | Fora da integração gráfica da vila. É uma referência de ferramentas com nome semelhante, orientada à web. [Projeto](https://github.com/abi/screenshot-to-code) |
+
+## O caminho escolhido para este projeto
+
+**Recortes redesenhados e assets 2D em camadas**, com geometria 3D ortográfica onde produzir ângulos extras compensa. A imagem do criador será a camada-guia de composição da prova. O piso, os objetos ambulantes, pés, sombras, água, casas, portas e oclusão serão elementos próprios. Uma casa protótipo ao lado do portão é o primeiro corte de produção, antes de converter o restante.
+
+No Godot, o C# dá a lógica ao mapa. Assets importados podem ser referenciados pelo código ou pelas cenas que ele instancia. `TileMapLayer` é apropriado para o chão em peças, `Sprite2D`/atlas para casas e objetos, `AnimatedSprite2D`/desenho existente para personagens, e `CanvasTexture` é opcional para relevo reativo a luz. [Godot C#](https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_basics.html) · [TileMapLayer](https://docs.godotengine.org/en/stable/classes/class_tilemaplayer.html) · [Luz 2D](https://docs.godotengine.org/en/stable/tutorials/2d/2d_lights_and_shadows.html)
+
+A busca não encontrou um conversor que entregue da ilustração inteira um vilarejo C# jogável com as regras deste projeto. A automação mais útil é converter **assets separados + um manifesto de posição, pivô e colisão** em recursos do Godot. A etapa de código está detalhada no [prompt 19](19-integracao-csharp/PROMPT.md). O gerador de imagens disponível pode ajudar a criar peças originais com prompt e recorte. Seu resultado passa pelo mesmo controle de silhueta e escala. Esta entrega prepara os prompts; a geração externa de assets fica para a execução de cada um.

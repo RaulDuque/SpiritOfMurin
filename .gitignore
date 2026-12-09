@@ -185,3 +185,6 @@ PainelDeTestes.json
 production/qa/execucoes/
 !/tools/painel-testes/PainelTestes.csproj
 !/PainelDeTestes.exe
+
+# Referências visuais locais
+/exemple-visual/

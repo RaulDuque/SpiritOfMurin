@@ -1,0 +1,19 @@
+# Prompt 15 — Mobiliário, ferramentas e objetos
+
+Reconstrua o vocabulário de objetos do Cais da Lanterna com a imagem fornecida como direção visual. Trabalhe com o jogo Godot 4 em C#. Consulte a bíblia de arte `design/art/art-bible.md` e as superfícies protegidas em `docs/elementos/APARENCIA-APROVADA.md`. As caixas XYXY abaixo são aproximações de enquadramento na imagem de 2688 × 1512 px. Origem no canto superior esquerdo.
+
+| Recorte | Caixa XYXY aproximada | Forma e função pretendidas |
+| --- | --- | --- |
+| Pátio de trabalho | (206, 402, 722, 726) | Barris com aros, bigorna sobre base, quatro lanças de pontas claras, cepo de trabalho, toras empilhadas e tábuas espalhadas |
+| Mural e mobiliário da praça | (1095, 594, 1571, 958) | Mural de madeira com telhadinho escuro e papéis, bancos dispostos em torno do poço, balde e barril |
+| Varal e suprimentos do norte | (1450, 303, 1640, 446) | Pano claro e azul caindo da linha, sacos apoiados, caixote com tampa |
+| Casas do sul | (198, 1020, 1582, 1335) | Varais com roupas distintas, lenha em feixes, vasos, caixotes empilhados e barris de água |
+| Armazém e margem | (2020, 450, 2355, 877) | Três grupos de sacos, caixas de carga com travessas, corda enrolada, rede, postes de amarração e barris |
+
+**Início.** Separe os objetos por material, função e plano. Gere uma prancha de silhuetas com pés alinhados e amostras de cada material ao lado de um personagem. Use o recorte para entender volumes. O saco deve parecer mole e cheio, o barril deve parecer uma peça curva com aro, o caixote deve mostrar faces ortogonais e a pedra embaixo da bigorna deve mesclar cinzas um pouco mais frios. Para partir de pixels da imagem, (1209, 645) dá `#5C421F` na região do mural e (2446, 692) dá `#6A472B` na região do tablado. Trate-os como amostras pontuais e refine por material.
+
+**Meio.** Entregue cada família com variações que se distinguem em silhueta. Faça caixotes individuais e empilhados com canto, tampo e reforços, três formatos de saco com dobras coerentes, barris de perfil redondo com anéis e versão de água, bancos com pernas e sombra de contato, cartazes em camadas com canto dobrado e sutis diferenças de valor, vasos e plantas agrupadas, lenha serrada, feixes e pranchas, arranjo de lanças e cestos de uso diário. Desenhe varais e redes com tensão e curvatura, além das tiras de tecido ou da malha. Mantenha escala e luz coerentes com casas e moradores. Use chão procedimental aprovado para comparar. Gere sombras em camada separada, com intensidade e deslocamento ajustáveis. Um objeto apoiado alto, como a placa de um mural, deve ordenar pelo contato de seus pés com a terra.
+
+Integre os desenhos em `src/Elements/Vilarejo/DetalhesCaisArt.cs`, `EspacoPublicoArt.cs`, `BarrilArt.cs` e `BigornaArt.cs`, ou ofereça uma variante RGBA com a mesma âncora. O posicionamento da planta maior mora em `src/Plains/PlainsGame.Village.LargerCais.cs`. `VillageDistrictProp` em `src/Plains/VillageDistrictProp.cs` e `VillagePublicProp` em `src/Plains/VillagePublicProp.cs` são pontos para reutilizar. Preserve as colisões de circulação existentes, as dimensões da área de trabalho e os dados salvos. Em varais, teste a passagem entre os suportes. Em bancos e caixas, use colisão da base compatível com o movimento e com as rotas dos pedestres, conforme a função de cada objeto.
+
+**Fim.** Mostre contorno e materiais em tamanho nativo e em panorâmica. Entregue lista de arquivos, pivôs, dimensões, camadas e mapa de distribuição. Compare grupos do pátio, praça, casas e margem na mesma escala da captura. Conte as variações visíveis e confirme que os acessos entre barracas, forja, poço e cercas estão desobstruídos. Aprove separadamente os grupos que dependem de associação visual com algum ofício. Mantenha objetos antigos como alternativa até validar as novas peças na vila.

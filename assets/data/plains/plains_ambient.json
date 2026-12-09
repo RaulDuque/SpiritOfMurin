@@ -15,7 +15,7 @@
     "vegetation": "T09, capim, juncos, arbustos e flores do bosque: tilt_px = quanto a planta deita com o contato (px na ponta); return_seconds = quanto demora para voltar ao repouso; player_radius, rabbit_radius e animal_radius = a largura que você, o coelho (só o caminho dele) e os outros bichos abrem (px); ki_radius e ki_strength = o empurrão do disparo de Ki; cut_regrow_seconds = quanto o capim cortado pela lâmina leva para crescer de novo; cut_leaves e cut_leaves_max = folhas que voam por tufo e no máximo por golpe (na direção do corte, com o alcance real da lâmina); reeds_per_tile = juncos por ladrilho das moitas do lago; near_px = só o que está a essa distância mexe na vegetação",
     "fish": "T09, peixes dos lagos (só ambiente; pescar é para depois): min e max = quantos por lago; speed = nado calmo (px/s); scatter_speed = fuga (px/s); scatter_radius = espantam quando você entra na água do lago a essa distância (px); return_seconds = voltam esse tempo depois que você sai da água; opacity (0-1) = quanto aparecem sob a superfície; color = a cor do dorso; near_px = o cardume existe enquanto o lago está a essa distância"
   },
-  "day_seconds": 480,
+  "day_seconds": 960,
   "start_hour": 8,
   "palette": [
     { "hour": 0, "color": "#5a6690" },

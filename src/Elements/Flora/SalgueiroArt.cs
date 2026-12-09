@@ -70,6 +70,12 @@ public sealed class SalgueiroArt : ElementArt
                 float w = Mathf.Round(Mathf.Sqrt(Mathf.Max(0, r * r - yy * yy)) * 1.25f);
                 if (pass == 0) { Fill(c, cx - w - 1, cy + yy - 1, w * 2 + 2, 3, Outline); continue; }
                 Fill(c, cx - w, cy + yy, w * 2, 1, yy < -r / 2 ? hi : yy < r / 4 ? mid : dark);
+                if (w > 5 && (yy + hv) % 3 == 0)
+                {
+                    float branch = cx - w / 2 + (hv % 5 - 2);
+                    Fill(c, branch, cy + yy, 3, 1, yy < 0 ? hi : mid);
+                    Fill(c, cx + w / 2, cy + yy, 2, 1, dark);
+                }
             }
     }
 

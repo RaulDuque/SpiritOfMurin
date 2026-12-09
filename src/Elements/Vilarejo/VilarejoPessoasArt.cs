@@ -1,19 +1,11 @@
 using Godot;
+using static SpiritOfMurin.Elements.VilarejoArt;
 
 namespace SpiritOfMurin.Elements;
 
-/// <summary>
-/// T15 — the Cais da Lanterna's three people (elements <c>tia_lumi</c>, <c>pescador_tome</c>, <c>mestre_brasa</c>), drawn as on
-/// the approved board, about 38 px tall like the swordsman, each with the signature read at 1×: Lumi's yellow scarf and sash
-/// (the scale hangs from her awning), Tomé's straw hat and the rod over the water, Brasa's bare arms, leather apron and
-/// raised hammer (a dark silhouette against the forge at night). Feet at (x, y). Names and lines are data
-/// (<c>assets/data/plains/plains_vilarejo.json</c> → people).
-/// </summary>
+/// <summary>Corpo e roupa compartilhados pelos moradores do Cais.</summary>
 public static class VilarejoPessoasArt
 {
-    private static void R(CanvasItem c, float x, float y, float w, float h, Color col) =>
-        c.DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(y), Mathf.Round(w), Mathf.Round(h)), col);
-
     /// <summary>The colours of one person.</summary>
     public sealed class Roupa
     {
@@ -38,6 +30,13 @@ public static class VilarejoPessoasArt
         R(c, x - 7, y - 27, 14, 18, Contorno); R(c, x - 6, y - 26, 12, 16, o.Manto); R(c, x + 3, y - 26, 3, 16, o.Sombra);
         if (o.Avental is { } ap) { R(c, x - 5, y - 22, 10, 13, ap); R(c, x - 5, y - 22, 10, 1, new Color("#2a1a10")); }
         if (o.Faixa is { } fx) R(c, x - 6, y - 17, 12, 2, fx);
+        var seam = o.Manto.Lerp(o.Pele, 0.2f);
+        if (!(o.Manto == VilarejoArt.Silhueta))
+        {
+            R(c, x - 4, y - 25, 5, 1, seam);
+            R(c, x + 4, y - 22, 1, 10, o.Sombra);
+            R(c, x - 4, y - 13, 6, 1, seam);
+        }
         if (o.BracosNus) { R(c, x - 9, y - 25, 3, 11, o.Pele); R(c, x + 6, y - 25, 3, 11, o.Pele); }
         else { R(c, x - 9, y - 25, 3, 11, o.Manto); R(c, x + 6, y - 25, 3, 11, o.Manto); R(c, x - 9, y - 15, 3, 2, o.Pele); R(c, x + 6, y - 15, 3, 2, o.Pele); }
         R(c, x - 5, y - 37, 10, 10, Contorno); R(c, x - 4, y - 36, 8, 8, o.Pele); R(c, x - 2, y - 33, 1, 1, Contorno); R(c, x + 1, y - 33, 1, 1, Contorno);
@@ -50,45 +49,4 @@ public static class VilarejoPessoasArt
         }
     }
 
-    /// <summary>Tia Lumi; <paramref name="balanca"/> = the little scale in her hand (the line-up).</summary>
-    public static void Lumi(CanvasItem c, float x, float y, bool balanca)
-    {
-        Pessoa(c, x, y, new Roupa { Manto = new("#5a7a8a"), Sombra = new("#3e5a68"), Lenco = new("#e8c35a"), Faixa = new("#e8c35a"), Calca = new("#3a4048"), Cabelo = new("#2a221e") });
-        if (balanca)
-        {
-            R(c, x + 8, y - 22, 1, 6, VilarejoArt.Ferro); R(c, x + 4, y - 16, 9, 1, VilarejoArt.FerroClaro);
-            R(c, x + 3, y - 15, 4, 1, new Color("#c9a040")); R(c, x + 10, y - 15, 4, 1, new Color("#c9a040"));
-        }
-    }
-
-    /// <summary>Pescador Tomé, seated or standing; the rod reaches <paramref name="ponta"/> (local px; null: no rod) with the
-    /// line falling into the water (the node mirrors it on the east bank).</summary>
-    public static void Tome(CanvasItem c, float x, float y, bool sentado, Vector2? ponta)
-    {
-        float lift = sentado ? 6 : 0;
-        Pessoa(c, x, y - lift, new Roupa { Manto = new("#6a7a5a"), Sombra = new("#4a5a3e"), Chapeu = new("#c9b060"), Calca = new("#4a4030") });
-        if (sentado) R(c, x - 4, y - 6, 10, 3, new Color("#4a4030"));
-        if (ponta is not { } p) return;
-        float sx = x + 8, sy = y - lift - 20;
-        int steps = (int)Mathf.Max(Mathf.Abs(p.X - sx), Mathf.Abs(p.Y - sy));
-        for (int i = 0; i <= steps; i++)
-        {
-            float k = steps == 0 ? 0 : (float)i / steps;
-            R(c, sx + (p.X - sx) * k, sy + (p.Y - sy) * k - Mathf.Sin(k * Mathf.Pi) * 6, 1, 1, new Color("#8a6a3a"));
-        }
-        for (int i = 0; i < 22; i++) R(c, p.X, p.Y + i, 1, 1, new Color("#c9c4b0aa"));
-        R(c, p.X - 1, p.Y + 22, 3, 2, new Color("#e8e2d0"));
-    }
-
-    /// <summary>Mestre Brasa; <paramref name="escuro"/> = the silhouette against the forge; <paramref name="martelo"/> = the hammer raised.</summary>
-    public static void Brasa(CanvasItem c, float x, float y, bool escuro, bool martelo)
-    {
-        var o = new Roupa { Manto = new("#5a4a40"), Sombra = new("#3e322a"), Avental = new("#4a2e1e"), BracosNus = true, Pele = new("#b9805a"), Cabelo = new("#1a1410"), Calca = new("#2a221a") };
-        if (escuro) { var d = VilarejoArt.Silhueta; o.Manto = o.Sombra = o.Pele = o.Calca = d; o.Avental = d; o.Cabelo = d; }
-        Pessoa(c, x, y, o);
-        var cabo = escuro ? VilarejoArt.Silhueta : VilarejoArt.MadeiraEscura;
-        var cabeca = escuro ? VilarejoArt.Silhueta : VilarejoArt.Pedra;
-        if (martelo) { R(c, x + 7, y - 34, 2, 12, cabo); R(c, x + 4, y - 38, 8, 5, cabeca); }
-        else { R(c, x + 7, y - 20, 2, 10, cabo); R(c, x + 5, y - 12, 7, 4, cabeca); }
-    }
 }

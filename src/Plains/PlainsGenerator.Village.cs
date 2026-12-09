@@ -58,13 +58,13 @@ public sealed partial class PlainsGenerator
     /// <paramref name="protectedSouth"/>: the southernmost row of the save's protected places (for the reserve). Stamps the
     /// footprint so no random object grows there. Returns the plan, or null on an empty map.
     /// </summary>
-    public VillagePlan? PlaceVillage(VillageSettings s, (Vector2I Corner, bool East)? saved, int protectedSouth, Func<Vector2I, bool>? blocked = null)
+    public VillagePlan? PlaceVillage(VillageSettings s, (Vector2I Corner, bool East)? saved, int protectedSouth, Func<Vector2I, bool>? blocked = null, int? savedHeight = null)
     {
         _village = null;
         VillageHow = "";
         if (Empty) return null;
         VillagePlan? plan = null;
-        if (saved is { } sv) { plan = PlanAt(s, sv.Corner.X, sv.Corner.Y, sv.East); VillageHow = "salvo"; }
+        if (saved is { } sv) { plan = PlanAt(s, sv.Corner.X, sv.Corner.Y, sv.East, savedHeight); VillageHow = "salvo"; }
         else
         {
             var p = s.Placement;
@@ -94,6 +94,7 @@ public sealed partial class PlainsGenerator
             }
         }
         _village = plan;
+        _creekReaches.Clear();
         if (plan != null) StampVillage(plan);
         return plan;
     }
@@ -103,6 +104,7 @@ public sealed partial class PlainsGenerator
     {
         var plan = PlanAt(s, corner.X, corner.Y, east);
         _village = plan;
+        _creekReaches.Clear();
         StampVillage(plan);
         VillageHow = "salvo";
         return plan;
@@ -136,10 +138,9 @@ public sealed partial class PlainsGenerator
         int top = fordEnd + s.Placement.LanternAfterFord + s.Placement.GateAfterLantern;
         int w = Math.Max(4, s.Layout.Fence.Length > 0 ? s.Layout.Fence[0] : 16), h = Math.Max(4, s.Layout.Fence.Length > 1 ? s.Layout.Fence[1] : 17);
         float minInner = float.PositiveInfinity, maxOuter = float.NegativeInfinity;
-        float reach = Settings.CreekHalfWidth + Settings.BankWidth;
         for (int ty = top; ty < top + h; ty++)
         {
-            float c = CreekX(ty);
+            float c = CreekX(ty), reach = CreekReachAt(ty).HalfWidth + Settings.BankWidth;
             minInner = Mathf.Min(minInner, c - reach);
             maxOuter = Mathf.Max(maxOuter, c + reach);
         }
@@ -149,26 +150,37 @@ public sealed partial class PlainsGenerator
     }
 
     // the plan of a fence corner: the pole, the dock, the entrances and the footprint follow from the creek
-    private VillagePlan PlanAt(VillageSettings s, int x0, int top, bool east)
+    private VillagePlan PlanAt(VillageSettings s, int x0, int top, bool east, int? savedHeight = null)
     {
-        var L = s.Layout;
+        var L = s.LayoutForHeight(savedHeight);
         int ts = Settings.TileSize;
         int w = Math.Max(4, L.Fence.Length > 0 ? L.Fence[0] : 16), h = Math.Max(4, L.Fence.Length > 1 ? L.Fence[1] : 17);
+        if (savedHeight is int height) h = Mathf.Clamp(height, 17, h);
         var fence = new Rect2I(x0, top, w, h);
         int lantern = top - s.Placement.GateAfterLantern;
-        float half = Settings.CreekHalfWidth, reach = half + Settings.BankWidth;
         float minC = float.PositiveInfinity, maxC = float.NegativeInfinity;
-        for (int ty = lantern - 1; ty <= top + h; ty++) { float c = CreekX(ty); minC = Mathf.Min(minC, c); maxC = Mathf.Max(maxC, c); }
+        for (int ty = lantern - 1; ty <= top + h; ty++)
+        {
+            float c = CreekX(ty), reach = CreekReachAt(ty).HalfWidth + Settings.BankWidth;
+            float bend = VillageCreekBend(ty, top + L.DockRow, top + h, east, w);
+            minC = Mathf.Min(minC, c - reach + Mathf.Min(bend, 0));
+            maxC = Mathf.Max(maxC, c + reach + Mathf.Max(bend, 0));
+        }
         int dockRow = top + Math.Clamp(L.DockRow, 1, h - 2);
         float cd = CreekX(dockRow);
-        int dockFrom, dockTo;
-        if (!east) { dockFrom = fence.End.X; dockTo = Math.Max(dockFrom, Mathf.FloorToInt(cd - half + L.DockIntoWater)); }
-        else { dockTo = x0 - 1; dockFrom = Math.Min(dockTo, Mathf.FloorToInt(cd + half - L.DockIntoWater)); }
-        int fx0 = east ? Mathf.FloorToInt(minC - reach) - 1 : x0 - 1;
-        int fx1 = east ? fence.End.X + 1 : Mathf.CeilToInt(maxC + reach) + 1;
+        float dockHalf = CreekReachAt(dockRow).HalfWidth;
+        // Reach the near shoreline from the fence and leave water beyond the end of the deck.
+        float intoWater = Mathf.Clamp(L.DockIntoWater, 0.5f, Mathf.Max(0.5f, dockHalf));
+        int direction = east ? -1 : 1;
+        int attach = east ? x0 - 1 : fence.End.X;
+        int tip = Mathf.FloorToInt(cd + direction * (intoWater - dockHalf));
+        int dockFrom = east ? Math.Min(attach, tip) : attach;
+        int dockTo = east ? attach : Math.Max(attach, tip);
+        int fx0 = east ? Mathf.FloorToInt(minC) - 1 : x0 - 1;
+        int fx1 = east ? fence.End.X + 1 : Mathf.CeilToInt(maxC) + 1;
         var foot = new Rect2I(fx0, lantern - 1, fx1 - fx0, top + h + 1 - (lantern - 1));
-        float cl = CreekX(lantern);
-        var pole = new Vector2((east ? cl + half + 0.7f : cl - half - 0.7f) * ts, (lantern + 1) * ts);
+        float cl = CreekX(lantern), lanternHalf = CreekReachAt(lantern).HalfWidth;
+        var pole = new Vector2((east ? cl + lanternHalf + 0.7f : cl - lanternHalf - 0.7f) * ts, (lantern + 1) * ts);
         float gx = (L.Gate.Length > 0 ? L.Gate[0] : 250) + (L.Gate.Length > 1 ? L.Gate[1] : 40) / 2f;
         var gate = new Vector2(x0 * ts + (east ? w * ts - gx : gx), top * ts);
         var dock = new Vector2(((east ? dockTo : dockFrom) + 0.5f) * ts, (dockRow + 0.5f) * ts);
@@ -220,8 +232,16 @@ public sealed partial class PlainsGenerator
 
     private static float DistanceToRect(Rect2I r, Vector2I p) => DistanceToRect(r, new Vector2(p.X, p.Y));
 
-    // claims the footprint: the fence's inside is plain grass, the dock is planks on firm ground, the rest keeps its own
-    // ground (bank, the creek's water) but grows no random object
+    // A smooth bend away from the houses. Its ends leave the dock and downstream channel aligned.
+    private static float VillageCreekBend(int row, int dockRow, int southRow, bool east, int width)
+    {
+        if (width < 22 || row <= dockRow + 2 || row >= southRow) return 0f;
+        float t = (float)(row - dockRow - 2) / (southRow - dockRow - 2);
+        float arc = Mathf.Sin(Mathf.Pi * t);
+        return (east ? -3.5f : 3.5f) * arc * arc;
+    }
+
+    // Clear the village footprint of random objects. The channel remains water under the raised deck.
     private void StampVillage(VillagePlan plan)
     {
         var tiles = new List<(Vector2I, TileKind)>();
@@ -230,9 +250,7 @@ public sealed partial class PlainsGenerator
             {
                 var t = new Vector2I(x, y);
                 if (_stampTiles.ContainsKey(t)) continue; // a fixed place keeps its own ground
-                TileKind k = plan.Fence.HasPoint(t) ? TileKind.Grass
-                    : y == plan.DockRow && x >= plan.DockFrom && x <= plan.DockTo ? TileKind.Bank
-                    : TileAt(x, y);
+                TileKind k = plan.Fence.HasPoint(t) ? TileKind.Grass : TileAt(x, y);
                 tiles.Add((t, k));
             }
         foreach (var (t, k) in tiles) { _stampTiles[t] = k; _forced[t] = new List<(FeatureKind, Vector2)>(); }

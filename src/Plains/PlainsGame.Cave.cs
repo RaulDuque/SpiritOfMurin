@@ -41,7 +41,7 @@ public partial class PlainsGame
     private readonly List<CanvasItem> _surfaceHidden = new();
 
     /// <summary>T11: the layer E looks in: the cave's inside, or the Planície's objects.</summary>
-    public Node2D ActiveObjects => Cave?.Objects ?? World.Objects;
+    public Node2D ActiveObjects => Cave?.Objects ?? (InVillageRoom ? (Node2D)Player.GetParent() : World.Objects);
 
     // the work on an element: a cave's vein in its place's memory ("veio#n"), anything else in the Planície's
     private void SaveWork(WorldElement e)
@@ -192,7 +192,8 @@ public partial class PlainsGame
         if (hide)
         {
             _surfaceHidden.Clear();
-            foreach (var n in new CanvasItem?[] { World.Objects, World.GetNodeOrNull<CanvasItem>("GroundLayer"), Leaves, Flocks, Ripples, Surface, WeatherView })
+            foreach (var n in new CanvasItem?[] { World.Objects, World.GetNodeOrNull<CanvasItem>("GroundLayer"),
+                World.GetNodeOrNull<CanvasItem>("CaisDaLanterna_Chao"), Leaves, Flocks, Ripples, Surface, WeatherView })
                 if (n != null && n.Visible) { n.Visible = false; _surfaceHidden.Add(n); }
             World.Objects.ProcessMode = ProcessModeEnum.Disabled;
         }

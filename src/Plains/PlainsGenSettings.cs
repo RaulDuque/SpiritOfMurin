@@ -117,17 +117,28 @@ public sealed class PlainsGenSettings
     /// <summary>How far east of the start the creek runs, in tiles.</summary>
     public float CreekOffset { get; set; } = 7f;
     /// <summary>Half width of the creek water, in tiles.</summary>
-    public float CreekHalfWidth { get; set; } = 1.2f;
+    public float CreekHalfWidth { get; set; } = 1.4f;
+
+    /// <summary>Multiplier for the average channel width outside the clearing.</summary>
+    public float CreekWidthMultiplier { get; set; } = 2.5f;
+
+    /// <summary>Half-width variation in tiles and distance between successive wide stretches.</summary>
+    public float CreekWidthVariation { get; set; } = 0.95f;
+    public float CreekReachLength { get; set; } = 72f;
+
+    /// <summary>Width of the walkable bank shelf in tiles and current speed in rapids in px/s.</summary>
+    public float CreekShallowShelf { get; set; } = 0.92f;
+    public float CreekRapidSpeed { get; set; } = 28.0f;
     /// <summary>Width of the bank on each side of the water, in tiles.</summary>
-    public float BankWidth { get; set; } = 3f;
+    public float BankWidth { get; set; } = 2.5f;
     /// <summary>Amplitude of the creek's long meander, in tiles.</summary>
-    public float CreekMeander1 { get; set; } = 5f;
+    public float CreekMeander1 { get; set; } = 5.5f;
     /// <summary>Frequency of the long meander (per tile).</summary>
-    public float CreekFreq1 { get; set; } = 0.045f;
+    public float CreekFreq1 { get; set; } = 0.05f;
     /// <summary>Amplitude of the short meander, in tiles.</summary>
-    public float CreekMeander2 { get; set; } = 2f;
+    public float CreekMeander2 { get; set; } = 2.2f;
     /// <summary>Frequency of the short meander (per tile).</summary>
-    public float CreekFreq2 { get; set; } = 0.13f;
+    public float CreekFreq2 { get; set; } = 0.14f;
     /// <summary>Distance between fords along the creek, in tiles.</summary>
     public int FordSpacing { get; set; } = 28;
     /// <summary>Length of each ford, in tiles.</summary>
@@ -135,9 +146,9 @@ public sealed class PlainsGenSettings
     /// <summary>Frequency of the habitat noise.</summary>
     public float HabitatScale { get; set; } = 0.07f;
     /// <summary>Noise value above which a tile is mud.</summary>
-    public float MudThreshold { get; set; } = 0.72f;
+    public float MudThreshold { get; set; } = 0.74f;
     /// <summary>Noise value above which a tile is bush field.</summary>
-    public float BushThreshold { get; set; } = 0.66f;
+    public float BushThreshold { get; set; } = 0.65f;
     /// <summary>Minimum distance of the guaranteed habitats from the start, in tiles.</summary>
     public float AnchorDistanceMin { get; set; } = 12f;
     /// <summary>Maximum distance of the guaranteed habitats from the start, in tiles.</summary>

@@ -106,15 +106,15 @@ public partial class Vitrine : Node2D
 
     private float Village(float y)
     {
-        y = Section(y, "3 · CAIS DA LANTERNA — os moradores · desenho: src/Elements/Vilarejo/VilarejoPessoasArt.cs");
+        y = Section(y, "3 · CAIS DA LANTERNA — os moradores · desenho: LumiArt, TomeArt e BrasaArt");
         var cells = new List<(string, Node2D)>
         {
-            ("Tia Lumi", Paint((c, _) => VilarejoPessoasArt.Lumi(c, 0, 0, false))),
-            ("Tia Lumi\ncom a balança", Paint((c, _) => VilarejoPessoasArt.Lumi(c, 0, 0, true))),
-            ("Pescador Tomé\nsentado, com a vara", Paint((c, _) => VilarejoPessoasArt.Tome(c, 0, 0, true, new Vector2(26, -26)))),
-            ("Pescador Tomé\nem pé", Paint((c, _) => VilarejoPessoasArt.Tome(c, 0, 0, false, null))),
-            ("Mestre Brasa\nmartelando", Paint((c, t) => VilarejoPessoasArt.Brasa(c, 0, 0, false, Mathf.PosMod(t, 1.2f) < 0.6f))),
-            ("Mestre Brasa\nna forja à noite", Paint((c, _) => VilarejoPessoasArt.Brasa(c, 0, 0, true, false))),
+            ("Tia Lumi", Paint((c, _) => LumiArt.Lumi(c, 0, 0, false))),
+            ("Tia Lumi\ncom a balança", Paint((c, _) => LumiArt.Lumi(c, 0, 0, true))),
+            ("Pescador Tomé\nsentado, com a vara", Paint((c, _) => TomeArt.Tome(c, 0, 0, true, new Vector2(26, -26)))),
+            ("Pescador Tomé\nem pé", Paint((c, _) => TomeArt.Tome(c, 0, 0, false, null))),
+            ("Mestre Brasa\nmartelando", Paint((c, t) => BrasaArt.Brasa(c, 0, 0, false, Mathf.PosMod(t, 1.2f) < 0.6f))),
+            ("Mestre Brasa\nna forja à noite", Paint((c, _) => BrasaArt.Brasa(c, 0, 0, true, false))),
         };
         return Grid(y, cells, 96, 46);
     }

@@ -22,12 +22,23 @@ public sealed class VillageSettings
     public VillagePlacementDef Placement { get; set; } = new();
     /// <summary>The village's pieces, in px from the fence's north-west corner.</summary>
     public VillageLayoutDef Layout { get; set; } = new();
+    public VillageLayoutDef? LegacyLayout { get; set; }
+    public VillageLayoutDef? PreviousLayout { get; set; }
+
+    public VillageLayoutDef LayoutForHeight(int? savedHeight) => savedHeight switch
+    {
+        <= 21 => LegacyLayout ?? Layout,
+        <= 23 => PreviousLayout ?? Layout,
+        _ => Layout
+    };
     /// <summary>The hours of the lanterns, the stall and the workshop.</summary>
     public VillageHoursDef Hours { get; set; } = new();
     /// <summary>The lights at night.</summary>
     public VillageLightsDef Lights { get; set; } = new();
     /// <summary>Tia Lumi's stall.</summary>
     public VillageShopDef Shop { get; set; } = new();
+    [System.Text.Json.Serialization.JsonPropertyName("fish_shop")]
+    public VillageShopDef FishShop { get; set; } = new();
     /// <summary>Mestre Brasa's workshop.</summary>
     public VillageSmithDef Smith { get; set; } = new();
     /// <summary>The three people's names and lines.</summary>
@@ -70,43 +81,79 @@ public sealed class VillagePlacementDef
 /// <summary>T15: the village's pieces (px from the fence's north-west corner unless said).</summary>
 public sealed class VillageLayoutDef
 {
+    public VillageSquareDef? Square { get; set; }
+
+    [System.Text.Json.Serialization.JsonPropertyName("house_residents")]
+    public string[] HouseResidents { get; set; } = [];
+
+    [System.Text.Json.Serialization.JsonPropertyName("pens")]
+    public VillagePenDef[] Pens { get; set; } = [];
+
     /// <summary>The fence, in tiles [width, height].</summary>
-    public int[] Fence { get; set; } = { 16, 17 };
+    public int[] Fence { get; set; } = { 22, 23 };
     /// <summary>The north gate's opening [x, width] (px).</summary>
     public float[] Gate { get; set; } = { 250, 40 };
     /// <summary>The dock's row, in tiles below the north fence.</summary>
-    public int DockRow { get; set; } = 5;
+    public int DockRow { get; set; } = 6;
     /// <summary>How far (tiles) the dock goes past the water's edge.</summary>
     public float DockIntoWater { get; set; } = 1.6f;
     /// <summary>The workshop's top-left.</summary>
-    public float[] Workshop { get; set; } = { 40, 46 };
+    public float[] Workshop { get; set; } = { 44, 46 };
     /// <summary>The forge's top-left.</summary>
-    public float[] Forge { get; set; } = { 56, 84 };
+    public float[] Forge { get; set; } = { 60, 84 };
     /// <summary>The anvil's base.</summary>
-    public float[] Anvil { get; set; } = { 110, 112 };
+    public float[] Anvil { get; set; } = { 114, 112 };
     /// <summary>Mestre Brasa's feet.</summary>
-    public float[] Brasa { get; set; } = { 100, 126 };
-    /// <summary>The houses [x, y, width, height, roof (0 thatch, 1 tiles)].</summary>
+    public float[] Brasa { get; set; } = { 104, 126 };
+    /// <summary>The houses [x, y, width, height, roof color (0 slate, 1 terracotta), facing (0 south, 1 north/back, 2 west/side)].</summary>
     public List<float[]> Houses { get; set; } = new();
     /// <summary>The well's centre.</summary>
-    public float[] Well { get; set; } = { 300, 236 };
+    public float[] Well { get; set; } = { 368, 286 };
     /// <summary>The stall's top-left (the counter's corner).</summary>
-    public float[] Stall { get; set; } = { 436, 130 };
+    public float[] Stall { get; set; } = { 608, 146 };
     /// <summary>Tia Lumi's feet (behind the counter).</summary>
-    public float[] Lumi { get; set; } = { 458, 134 };
+    public float[] Lumi { get; set; } = { 630, 150 };
     /// <summary>The gate's lantern pole (base).</summary>
-    public float[] GateLantern { get; set; } = { 244, 2 };
+    public float[] GateLantern { get; set; } = { 244, 12 };
     /// <summary>The dock's lantern pole (base).</summary>
-    public float[] DockLantern { get; set; } = { 496, 196 };
+    public float[] DockLantern { get; set; } = { 692, 218 };
     /// <summary>The path from the gate (x of its middle).</summary>
-    public float PathX { get; set; } = 262;
-    /// <summary>The houses (by index) whose window lights in the evening (Tia Lumi's among them).</summary>
-    public int[] LitWindows { get; set; } = { 0, 2 };
+    public float PathX { get; set; } = 270;
+    /// <summary>The houses (by index) whose window lights in the evening.</summary>
+    public int[] LitWindows { get; set; } = { 0, 2, 3, 4 };
 }
 
 /// <summary>T15: the hours (journey clock, 0-24).</summary>
+public sealed class VillageSquareDef
+{
+    public float WestStreet { get; set; }
+    public float EastStreet { get; set; }
+    public float SouthAvenue { get; set; }
+    public float SouthExit { get; set; }
+    public float PenLane { get; set; }
+    public float PenLeft { get; set; }
+}
+
+public sealed class VillagePenDef
+{
+    [System.Text.Json.Serialization.JsonPropertyName("animals")]
+    public string[] Animals { get; set; } = [];
+}
+
 public sealed class VillageHoursDef
 {
+    [System.Text.Json.Serialization.JsonPropertyName("fish_open")]
+    public float FishOpen { get; set; } = 7;
+
+    [System.Text.Json.Serialization.JsonPropertyName("fish_close")]
+    public float FishClose { get; set; } = 18;
+
+    [System.Text.Json.Serialization.JsonPropertyName("tome_start")]
+    public float TomeStart { get; set; } = 6;
+
+    [System.Text.Json.Serialization.JsonPropertyName("tome_end")]
+    public float TomeEnd { get; set; } = 20;
+
     /// <summary>The lanterns light.</summary>
     public float LanternOn { get; set; } = 18.5f;
     /// <summary>The lanterns go out.</summary>

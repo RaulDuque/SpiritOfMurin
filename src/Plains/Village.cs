@@ -25,6 +25,7 @@ public sealed class VillageLook
     public float Darkness;
     /// <summary>Seconds, for the hammer and the flicker.</summary>
     public float Time;
+    public float Hour;
 }
 
 /// <summary>
@@ -46,14 +47,25 @@ public partial class VillagePiece : Node2D
     public Vector2 Size { get; set; }
     /// <summary>A house: tiled roof.</summary>
     public bool Tiled { get; set; }
+    /// <summary>A house: orientation (0 = front/south, 1 = back/north, 2 = side/west).</summary>
+    public int Facing { get; set; }
     /// <summary>A house: its window lights in the evening.</summary>
     public bool LitWindow { get; set; }
+    public bool FishStall { get; set; }
+    public float FenceHeightScale { get; init; } = 1f;
+    /// <summary>Optional alternative drawn at this piece’s original ground anchor.</summary>
+    public Texture2D? RasterArtwork { get; set; }
     /// <summary>The shared look.</summary>
     public VillageLook Look { get; set; } = new();
     /// <summary>A light this piece carries (a lantern, the forge, a window), set by the game.</summary>
     public PointLight2D? Light { get; set; }
 
     private (bool, bool, int, bool) _drawn = (false, false, -1, false);
+
+    public override void _Ready()
+    {
+        if (RasterArtwork != null) TextureFilter = TextureFilterEnum.Nearest;
+    }
 
     /// <inheritdoc />
     public override void _Process(double delta)
@@ -65,18 +77,27 @@ public partial class VillagePiece : Node2D
     /// <inheritdoc />
     public override void _Draw()
     {
+        if (Kind == PieceKind.FenceH && FenceHeightScale != 1f)
+            DrawSetTransform(Vector2.Zero, 0f, new Vector2(1f, FenceHeightScale));
+        if (RasterArtwork is { } texture && (Kind != PieceKind.Stall || Look.ShopOpen))
+        {
+            if (Kind == PieceKind.FenceH) CaisRasterPreviewArt.DrawFence(this, texture);
+            else CaisRasterPreviewArt.Draw(this, texture);
+            return;
+        }
+
         float x = Art.X, y = Art.Y;
         switch (Kind)
         {
-            case PieceKind.FenceH: VilarejoArt.CercaH(this, x, y, Size.X); break;
-            case PieceKind.Gate: VilarejoArt.Portao(this, x, y, Size.X); break;
-            case PieceKind.Pole: VilarejoArt.PosteLanterna(this, x, y, Look.Lanterns); break;
-            case PieceKind.House: VilarejoArt.Casa(this, x, y, Size.X, Size.Y, Tiled, LitWindow && Look.Evening); break;
-            case PieceKind.Well: VilarejoArt.Poco(this, x, y); break;
-            case PieceKind.Stall: VilarejoArt.Barraca(this, x, y, Look.ShopOpen); break;
-            case PieceKind.Workshop: VilarejoArt.Oficina(this, x, y); break;
-            case PieceKind.Forge: VilarejoArt.Forja(this, x, y, Look.Forge); break;
-            case PieceKind.Anvil: VilarejoArt.Bigorna(this, x, y, Look.Evening && Look.Forge >= 2); break;
+            case PieceKind.FenceH: CercaArt.CercaH(this, x, y, Size.X); break;
+            case PieceKind.Gate: PortaoArt.Portao(this, x, y, Size.X); break;
+            case PieceKind.Pole: PosteLanternaArt.PosteLanterna(this, x, y, Look.Lanterns); break;
+            case PieceKind.House: CasaArt.Casa(this, x, y, Size.X, Size.Y, Tiled, LitWindow && Look.Evening, Facing); break;
+            case PieceKind.Well: PocoArt.Poco(this, x, y); break;
+            case PieceKind.Stall: BarracaArt.Barraca(this, x, y, Look.ShopOpen, FishStall); break;
+            case PieceKind.Workshop: OficinaArt.Oficina(this, x, y); break;
+            case PieceKind.Forge: ForjaArt.Forja(this, x, y, Look.Forge); break;
+            case PieceKind.Anvil: BigornaArt.Bigorna(this, x, y, Look.Evening && Look.Forge >= 2); break;
         }
     }
 }
@@ -89,20 +110,51 @@ public partial class VillageGround : Node2D
 {
     /// <summary>The paths (local px).</summary>
     public List<Rect2> Paths { get; } = new();
+    public List<Rect2> Avenues { get; } = new();
+    public Vector2? WellCourt { get; set; }
+    public Rect2 RoadCorner { get; set; }
+
+    public Rect2 Plaza { get; set; }
+    public List<Rect2> PenYards { get; } = new();
+    public Rect2 Terrace { get; set; }
+    public Rect2 WorkshopYard { get; set; }
     /// <summary>The dock (local px): from the fence to past the water's edge.</summary>
     public Rect2 Dock { get; set; }
+    public Texture2D? DockPlanks { get; set; }
+    public Texture2D? BoatArtwork { get; set; }
     /// <summary>The boat's top-left (local px).</summary>
     public Vector2 Boat { get; set; }
     /// <summary>The side fences: (x, from y, to y) each.</summary>
     public List<Vector3> SideFences { get; } = new();
+    public bool RasterFences { get; set; }
+    public Texture2D? PlazaArtwork { get; set; }
 
     /// <inheritdoc />
     public override void _Draw()
     {
-        foreach (var p in Paths) VilarejoArt.Caminho(this, p);
-        foreach (var f in SideFences) VilarejoArt.CercaV(this, f.X, f.Y, f.Z - f.Y);
-        if (Dock.Size.X > 0) VilarejoArt.Cais(this, Dock.Position.X, Dock.Position.Y, Dock.Size.X, Dock.Size.Y);
-        VilarejoArt.Barco(this, Boat.X, Boat.Y);
+        if (WorkshopYard.HasArea()) EspacoPublicoArt.WorkshopYard(this, WorkshopYard);
+        foreach (var yard in PenYards) CurralChaoArt.Draw(this, yard);
+        if (Plaza.HasArea()) PedrasDaPracaArt.PedrasDaPraca(this, Plaza);
+        if (Avenues.Count > 0) CaminhoArt.RamaisDaVila(this, Paths);
+        else CaminhoArt.RedeCaminhos(this, Paths, RoadCorner.HasArea() ? RoadCorner : null);
+        if (Terrace.HasArea()) EspacoPublicoArt.Terrace(this, Terrace);
+        CalcamentoCaisArt.Draw(this, Avenues, PlazaArtwork == null ? WellCourt : null, RasterFences);
+        if (WellCourt is { } center && PlazaArtwork is { } plaza)
+            DrawTextureRect(plaza, new Rect2(center - new Vector2(83, 51), new Vector2(166, 108)), false);
+        foreach (var f in SideFences)
+            if (!RasterFences || !CaisRasterPreviewArt.DrawSideFence(this, f.X, f.Y, f.Z))
+                CercaArt.CercaV(this, f.X, f.Y, f.Z - f.Y);
+        if (Dock.Size.X > 0) CaisArt.Cais(this, Dock.Position.X, Dock.Position.Y, Dock.Size.X, Dock.Size.Y);
+        if (DockPlanks is { } planks && Dock.HasArea())
+        {
+            int count = Mathf.Max(1, Mathf.RoundToInt(Dock.Size.X / 41f));
+            float width = Dock.Size.X / count;
+            for (int i = 0; i < count; i++)
+                DrawTextureRect(planks, new Rect2(Dock.Position + new Vector2(i * width, 1), new Vector2(width, Dock.Size.Y - 3)), false);
+        }
+        if (BoatArtwork is { } boat && Dock.HasArea())
+            DrawTextureRect(boat, new Rect2(Boat - new Vector2(0, 2), new Vector2(36, 36 * boat.GetHeight() / (float)boat.GetWidth())), false);
+        else if (Dock.HasArea()) BarcoArt.Barco(this, Boat.X, Boat.Y);
     }
 }
 
@@ -123,11 +175,37 @@ public partial class VillageNpc : Node2D, SpiritOfMurin.Dungeons.IPlaceUse
     /// <summary>True on the east bank (the drawing mirrored: the rod points west).</summary>
     public bool Mirrored { get; set; }
     /// <summary>The rod's tip, relative to the feet (Tomé).</summary>
-    public Vector2 RodTip { get; set; }
+    public Vector2? RodTip { get; set; }
+    public Texture2D? FishingArtwork { get; set; }
     /// <summary>The shared look.</summary>
     public VillageLook Look { get; set; } = new();
     /// <summary>True while the person is there (Lumi until 19h, Brasa until 21h; Tomé always).</summary>
     public bool Present { get; set; } = true;
+    public bool AtHome { get; set; }
+    public Vector2[] DailyRoute { get; set; } = System.Array.Empty<Vector2>();
+    private int _dailyStop = 1;
+    private int _dailyDirection = 1;
+    private float _dailyPause;
+    private float _dailyStride;
+    private Vector2 _dailyFacing = Vector2.Down;
+
+    public void WalkDaily(float dt)
+    {
+        if (!Present || DailyRoute.Length < 2) return;
+        if (_dailyPause > 0) { _dailyPause -= dt; _dailyStride = 0; return; }
+        var target = DailyRoute[_dailyStop];
+        Vector2 step = target - Position;
+        if (step.LengthSquared() > 0.01f) _dailyFacing = step.Normalized();
+        Position = Position.MoveToward(target, 22f * dt);
+        _dailyStride = Mathf.Sin(Look.Time * 9f);
+        if (Position != target) return;
+        if (_dailyStop == DailyRoute.Length - 1) _dailyDirection = -1;
+        else if (_dailyStop == 0) _dailyDirection = 1;
+        _dailyStop += _dailyDirection;
+        _dailyPause = 2.2f;
+    }
+    /// <summary>Visual alignment inside a raster stall. Positions used by the dialogue remain on the ground.</summary>
+    public Vector2 CounterArtworkOffset { get; set; }
 
     /// <inheritdoc />
     public override void _Ready() { if (Mirrored) Scale = new Vector2(-1, 1); }
@@ -139,14 +217,26 @@ public partial class VillageNpc : Node2D, SpiritOfMurin.Dungeons.IPlaceUse
     public override void _Draw()
     {
         if (!Present) return;
+        if (CounterArtworkOffset != Vector2.Zero)
+            DrawSetTransform(CounterArtworkOffset);
         switch (Who)
         {
-            case "lumi": VilarejoPessoasArt.Lumi(this, 0, 0, false); break;
-            case "tome": VilarejoPessoasArt.Tome(this, 0, 0, true, RodTip); break;
+            case "lumi": LumiArt.Lumi(this, 0, 0, false); break;
+            case "tome":
+                if (!AtHome && FishingArtwork is { } sprite)
+                {
+                    CaisRasterPreviewArt.DrawProp(this, sprite, new Vector2(28, 42));
+                    if (RodTip is { } tip) TomeArt.FishingLine(this, new Vector2(7, -19), tip);
+                }
+                else TomeArt.Tome(this, 0, 0, !AtHome, RodTip);
+                break;
+            case "mei":
+            case "dona-cha": MeiArt.Draw(this); break;
+            case "tratador": PedestreCaisArt.Draw(this, 2, _dailyFacing, _dailyStride); break;
             case "brasa":
                 bool dark = Look.Evening && Look.Forge >= 2;
-                bool raised = Mathf.PosMod(Look.Time, 1.2f) < 0.6f;
-                VilarejoPessoasArt.Brasa(this, 0, 0, dark, raised);
+                bool raised = !AtHome && Mathf.PosMod(Look.Time, 1.2f) < 0.6f;
+                BrasaArt.Brasa(this, 0, 0, dark, raised);
                 break;
         }
     }
@@ -158,7 +248,7 @@ public partial class VillageNpc : Node2D, SpiritOfMurin.Dungeons.IPlaceUse
     /// <inheritdoc />
     public float UseReach => Who == "lumi" ? 26 : 10;
     /// <inheritdoc />
-    public bool Usable => true;
+    public bool Usable => Present || (!AtHome && AwayName.Length > 0);
 }
 
 /// <summary>

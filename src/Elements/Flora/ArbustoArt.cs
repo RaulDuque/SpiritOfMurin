@@ -42,6 +42,8 @@ public sealed class ArbustoArt : ElementArt
                     float w = Mathf.Round(Mathf.Sqrt(Mathf.Max(0, r * r - yy * yy)));
                     if (pass == 0) { Fill(c, lx - w - 1, ly + yy - 1, w * 2 + 2, 3, Outline); continue; }
                     Fill(c, lx - w, ly + yy, w * 2, 1, yy < -r / 3 ? Leaf[2] : yy < r / 3 ? Leaf[1] : Leaf[0]);
+                    if (w > 3 && (yy + hv) % 3 == 0)
+                        Fill(c, lx - w / 2, ly + yy, 2, 1, yy <= 0 ? Leaf[2] : Leaf[1]);
                 }
         float bx = Mathf.Round(lean * 0.6f);
         if (hv % 3 == 0) { Fill(c, -3 + bx, -10, 2, 2, Leaf[3]); Fill(c, 4 + bx, -13, 2, 2, Leaf[3]); }
