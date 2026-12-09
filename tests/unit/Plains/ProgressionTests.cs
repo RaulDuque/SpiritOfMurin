@@ -63,7 +63,7 @@ public static class ProgressionTests
             ["for"] = new[] { "Dano corpo a corpo: 100% → 106%" },
             ["vit"] = new[] { "Vida máxima: 10 → 12" },
             ["int"] = new[] { "Potência dos preparos medicinais: 100% → 112%", "Grama Sangue-de-Coelho comum: 4,0 → 4,5 de Vida" },
-            ["con"] = new[] { "Vigor máximo: 50 → 60", "Recuperação do vigor: 14,0/s → 15,4/s", "Dano recebido: 100% → 97%" },
+            ["con"] = new[] { "Vigor máximo: 50 → 60", "Recuperação do vigor: 8,4/s → 9,2/s", "Dano recebido: 100% → 97%" },
             ["agi"] = new[] { "Velocidade ao andar: 100% → 104%", "Distância do passo: 100% → 105%", "Tempo de recuperação do corte e do passo: 100% → 95%" },
             ["sor"] = new[] { "Chance de material secundário (tendão na caça, uma planta ou lasca a mais na coleta): 10% → 15%", "Chance de crítico (×1,5 de dano): 5% → 6%" },
             ["ki"] = new[] { "Ki máximo: 100 → 115", "Esfolas com Ki seguidas (custo 15): 6 → 7" },
@@ -108,13 +108,18 @@ public static class ProgressionTests
         int again = p.AddPractice("esfolar", "rabbit@1,1");
         int other = p.AddPractice("esfolar", "rabbit@2,2");
         // Assert
-        Assert.Equal(1, first, "first carcass: grade 1 reached");
+        Assert.Equal(0, first, "first carcass: T20 practice below Iniciante");
         Assert.Equal(-1, again, "same carcass: no practice");
         Assert.Equal(0, other, "second carcass: practice, no new grade");
-        Assert.Equal(2, p.Practice("esfolar"), "practice");
-        Assert.Equal(1, p.Grade("esfolar"), "grade");
-        Assert.Equal(4, p.NextGradeLevel("esfolar"), "next threshold"); // T20: API renamed; the assertions of this test still describe the grades of before (testes-pendentes.md → T20)
-        Assert.Equal(1, p.AddPractice("rastreamento", "trail@1,1"), "rastreamento: first trail reaches Iniciante");
+        Assert.Equal(20, p.Practice("esfolar"), "two carcasses: 20 practice");
+        Assert.Equal(0, p.Grade("esfolar"), "grade remains Bruto");
+        Assert.Equal(10, p.NextGradeLevel("esfolar"), "T20 next level threshold");
+        for (int i = 0; i < 9; i++) Assert.Equal(0, p.AddPractice("esfolar", $"rabbit@{i + 3},3"), $"new carcass {i + 3}: counts without promotion");
+        Assert.Equal(110, p.Practice("esfolar"), "11 carcasses: 110 practice");
+        Assert.Equal(0, p.Grade("esfolar"), "still below level 10");
+        Assert.Equal(1, p.AddPractice("esfolar", "rabbit@12,3"), "twelfth carcass: reaches level 10");
+        Assert.Equal(1, p.Grade("esfolar"), "Iniciante at level 10");
+        Assert.Equal(0, p.AddPractice("rastreamento", "trail@1,1"), "rastreamento: first trail below Iniciante at T20");
         Assert.Equal(-1, p.AddPractice("rastreamento", "trail@1,1"), "rastreamento: the same trail again gives nothing");
     }
 

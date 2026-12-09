@@ -130,7 +130,7 @@ public partial class ValeCheck : Node
     private async Task Prologue()
     {
         await Frames(10);
-        Check("the title shows only Novo jogo (and the test map) when there is no journey", _c.TitleHud.TitleOpen && _c.TitleHud.TitleRows.Count == 2 && _c.TitleHud.TitleRows[0].Id == "new" && _c.TitleHud.TitleRows[1].Id == "testmap");
+        Check("the title shows Novo jogo, test map and gallery when there is no journey", _c.TitleHud.TitleOpen && _c.TitleHud.TitleRows.Count == 3 && _c.TitleHud.TitleRows[0].Id == "new" && _c.TitleHud.TitleRows[1].Id == "testmap" && _c.TitleHud.TitleRows[2].Id == "testgallery");
         await Tap(Key.E); // the normal flow: Novo jogo from the title
         await Frames(20);
         Check("Novo jogo opens the prologue in the Vale", _c.Vale != null && _c.Plains == null && P.Equipped == Player.Weapon.Sword && P.GlobalPosition.DistanceTo(ValeMap.Start) < 4, $"{P.GlobalPosition}");

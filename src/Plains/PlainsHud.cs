@@ -250,7 +250,8 @@ public partial class PlainsHud : CanvasLayer
         _talk.Box.Position = new Vector2(Mathf.Round((W - _talk.Box.Size.X) / 2), Mathf.Round(H - _talk.Box.Size.Y - 22)); // T15: the conversation at the foot of the screen
         Map.Size = new Vector2(Mathf.Min(W - 40, 900), H - 46); Map.Position = new Vector2(Mathf.Round((W - Map.Size.X) / 2), 22);
         Bag.Size = new Vector2(Mathf.Min(W - 40, 560), Mathf.Min(H - 46, 330)); Bag.Position = new Vector2(Mathf.Round((W - Bag.Size.X) / 2), Mathf.Round(Mathf.Max(22, (H - Bag.Size.Y) / 2)));
-        Sheet.Size = new Vector2(Mathf.Min(W - 40, 600), Mathf.Min(H - 40, 320)); // T20: 600 wide, the proficiency lines and the preview side by side Sheet.Position = new Vector2(Mathf.Round((W - Sheet.Size.X) / 2), Mathf.Round(Mathf.Max(20, (H - Sheet.Size.Y) / 2)));
+        Sheet.Size = new Vector2(Mathf.Min(W - 40, 600), Mathf.Min(H - 40, 320)); // T20: 600 wide, the proficiency lines and the preview side by side
+        Sheet.Position = new Vector2(Mathf.Round((W - Sheet.Size.X) / 2), Mathf.Round(Mathf.Max(20, (H - Sheet.Size.Y) / 2)));
         Book.Size = new Vector2(Mathf.Min(W - 40, 820), H - 46); Book.Position = new Vector2(Mathf.Round((W - Book.Size.X) / 2), 22);
         Controls.Size = new Vector2(Mathf.Min(W - 24, 560), H - 34); Controls.Position = new Vector2(Mathf.Round((W - Controls.Size.X) / 2), 14);
     }

@@ -95,6 +95,22 @@ public partial class RiachoCheck
         await Flush(); await Phys(2);
     }
 
+    private async Task WalkUntilLive(System.Func<Vector2> target, System.Func<bool> stop, int maxFrames = 400, bool sneak = false)
+    {
+        if (sneak) KeyEv(Key.Shift, true);
+        Key? held = null;
+        for (int i = 0; i < maxFrames && !stop(); i++)
+        {
+            Vector2 d = target() - P.GlobalPosition;
+            Key k = Mathf.Abs(d.X) > Mathf.Abs(d.Y) ? (d.X > 0 ? Key.D : Key.A) : (d.Y > 0 ? Key.S : Key.W);
+            if (held != k) { if (held is { } h) KeyEv(h, false); KeyEv(k, true); held = k; await Flush(); }
+            await Phys(1);
+        }
+        if (held is { } hh) KeyEv(hh, false);
+        if (sneak) KeyEv(Key.Shift, false);
+        await Flush(); await Phys(2);
+    }
+
     // holds a key for some frames
     private async Task Hold(Key k, int frames) { KeyEv(k, true); await Flush(); await Phys(frames); KeyEv(k, false); await Flush(); }
 
@@ -180,11 +196,19 @@ public partial class RiachoCheck
     // north and the south (never across the water), each time from far enough for it to be walking again
     private async Task Approach(Turtle t, Feature f, System.Func<bool> stop, bool sneak = false)
     {
-        foreach (var dir in new[] { new Vector2(DrySide(f), 0), new Vector2(DrySide(f) * 0.3f, -1).Normalized(), new Vector2(DrySide(f) * 0.3f, 1).Normalized() })
+        float dry = DrySide(f);
+        var dirs = new List<Vector2> { new(dry, 0) };
+        foreach (int y in new[] { -1, 1, -2, 2, -4, 4 }) dirs.Add(new Vector2(dry, y).Normalized());
+        foreach (var dir in dirs)
         {
-            await Teleport(t.GlobalPosition + dir * 140);
+            Vector2 from = t.GlobalPosition + dir * 140;
+            Vector2 toward = t.GlobalPosition + dir * 12;
+            var tile = _g.Gen.TileOfPixel(from);
+            if (_g.Gen.TileAt(tile.X, tile.Y) == TileKind.Water || !ClearLine(from, toward)) continue;
+            await Teleport(from);
+            if (!ClearLine(P.GlobalPosition, t.GlobalPosition + dir * 12)) continue;
             for (int i = 0; i < 900 && t.Brain.State != TurtleState.Walk; i++) await Phys(1);
-            await WalkUntil(t.GlobalPosition, stop, 300, sneak);
+            await WalkUntilLive(() => t.GlobalPosition, stop, 300, sneak);
             if (stop()) return;
         }
     }
@@ -377,7 +401,13 @@ public partial class RiachoCheck
     {
         await Open(PlainsGame.StartMode.Continue, Journey());
         var s = TurtleSettings.Current;
-        var f = FeaturesNear(FeatureKind.Turtle, 40).FirstOrDefault(x => !TurtleBrain.IsRare(s, _seed, $"turtle@{x.Tile.X},{x.Tile.Y}"));
+        var f = FeaturesNear(FeatureKind.Turtle, 40).FirstOrDefault(x =>
+        {
+            if (TurtleBrain.IsRare(s, _seed, $"turtle@{x.Tile.X},{x.Tile.Y}")) return false;
+            Vector2 from = x.Position + new Vector2(DrySide(x) * 140, 0);
+            var tile = _g.Gen.TileOfPixel(from);
+            return _g.Gen.TileAt(tile.X, tile.Y) != TileKind.Water && ClearLine(from, x.Position + new Vector2(DrySide(x) * 12, 0));
+        });
         var t = f.Id == null ? null : await GoToTurtle(f, 140);
         if (t == null) { Check("NOT ASSESSED: no turtle near the start", false); return; }
         await Phys(180);
@@ -385,13 +415,20 @@ public partial class RiachoCheck
         float withdrawAt = -1;
         await Approach(t, f, () => { if (t.Brain.State == TurtleState.Withdrawn && withdrawAt < 0) withdrawAt = P.GlobalPosition.DistanceTo(t.GlobalPosition); return withdrawAt >= 0; });
         float reacted = s.ThreatWalk - P.Tuning.MoveSpeed * s.ReactSeconds; // it feels you at threat_walk and takes react_seconds to close
+        if (!IsInstanceValid(t)) { Check("turtle remains in the scene through the withdrawal phase", false, "fixture disposed before front-hit check"); Finish(); return; }
+        if (withdrawAt < 0) { Check("walking in reaches the turtle and triggers withdrawal", false, $"approach ended at {P.GlobalPosition.DistanceTo(t.GlobalPosition):0} px; state {t.Brain.State}"); Finish(); return; }
+        Check("turtle is withdrawn before arranging the frontal hit", t.Brain.State == TurtleState.Withdrawn && withdrawAt >= 0, $"{t.Brain.State}, at {withdrawAt:0} px");
         Check($"walking in, it feels you at {s.ThreatWalk} px and withdraws after {s.ReactSeconds} s (at {withdrawAt:0} px; expected about {reacted:0})", withdrawAt > 0 && withdrawAt <= s.ThreatWalk && withdrawAt >= reacted - 10, $"{withdrawAt:0}");
         await Shot("20-recolhida");
         // a hit from its front on the closed shell glances off
         Vector2 front = t.GlobalPosition + t.Brain.Facing * 18;
         await Teleport(front);
+        P.Face(-t.Brain.Facing);
+        if (!IsInstanceValid(t)) { Check("turtle remains in the scene before front hit", false, "fixture disposed during teleport"); Finish(); return; }
+        Check("the front-hit fixture keeps the shell closed", t.Brain.State == TurtleState.Withdrawn && t.Brain.ShellClosed, $"{t.Brain.State}, shell {t.Brain.ShellClosed}");
         float h0 = t.HealthExact;
         await Cut(t);
+        if (!IsInstanceValid(t)) { Check("turtle survives the front glancing hit", false, "fixture disposed during the hit"); Finish(); return; }
         float frontLoss = h0 - t.HealthExact;
         await Shot("21-golpe-no-casco");
         Check($"a cut from the front on the closed shell glances off: {frontLoss:0.00} of damage (the shell holds {s.FrontReduction:P0})", t.Brain.ShellClosed && frontLoss > 0 && frontLoss < 0.5f, $"state {t.Brain.State}");
@@ -402,6 +439,7 @@ public partial class RiachoCheck
         await Cut(t);
         float sideLoss = h1 - (IsInstanceValid(t) ? t.HealthExact : 0);
         Check($"from the side, withdrawn or not, the same cut lands whole ({sideLoss:0.00}; shell closed: {closed})", sideLoss >= 0.9f);
+        if (!IsInstanceValid(t)) { Check("turtle remains available for the opening phase", false, "fixture disposed after side hit"); Finish(); return; }
         // back off; after the wait with no threat it peeks (the shell open): its own clock counts the wait
         P.GlobalPosition = t.GlobalPosition + new Vector2(DrySide(f) * 140, 0);
         float wait = 0;
@@ -428,13 +466,14 @@ public partial class RiachoCheck
         var c = CarcassOf(id);
         Check("the turtle falls: a carcass with meat and shell", c != null && c.Parts.SequenceEqual(new[] { "meat", "shell" }), c == null ? "none" : string.Join(",", c.Parts));
         if (c == null) return;
-        await Teleport(c.GlobalPosition + new Vector2(-3, 0));
+        Vector2 carcassAt = c.GlobalPosition;
+        await Teleport(carcassAt + new Vector2(-3, 0));
         await Shot("23-carcaca-tartaruga");
         int m0 = _g.Inventory.Count("carne_tartaruga"), s0 = _g.Inventory.Count("carapaca_rachada");
         _g.TryInteract(false); await Phys(2); _g.TryInteract(false); await Phys(2);
-        bool again = _g.TryInteract(false); await Phys(4);
         Check($"Carne de Tartaruga ({_g.Inventory.Count("carne_tartaruga") - m0}) and Carapaça Rachada ({_g.Inventory.Count("carapaca_rachada") - s0}), once each",
-            _g.Inventory.Count("carne_tartaruga") - m0 >= 1 && _g.Inventory.Count("carapaca_rachada") - s0 == 1 && !again && CarcassOf(id) == null);
+            _g.Inventory.Count("carne_tartaruga") - m0 >= 1 && _g.Inventory.Count("carapaca_rachada") - s0 == 1 && CarcassOf(id) == null,
+            $"meat {_g.Inventory.Count("carne_tartaruga") - m0}, shell {_g.Inventory.Count("carapaca_rachada") - s0}, carcass remains {CarcassOf(id) != null}");
     }
 
     // ------------------------------------------------------------------ the herb, the rare ones

@@ -78,6 +78,8 @@ public partial class SheetPanel : Control
 
     /// <summary>The "+" of line <paramref name="i"/>.</summary>
     public static Rect2 PlusRect(int i) => new(12 + LeftW - 22, 44 + i * LineH + 1, 15, 15);
+    private float ColumnWidth => Size.X < 400 ? Mathf.Max(100, Size.X * 0.42f) : Mathf.Max(0, Mathf.Min(LeftW, Size.X - 24));
+    private Rect2 ResponsivePlusRect(int i) => new(Mathf.Max(12, 12 + ColumnWidth - 22), 44 + i * LineH + 1, Mathf.Min(15, Mathf.Max(0, ColumnWidth - 2)), 15);
 
     /// <inheritdoc />
     public override void _GuiInput(InputEvent e)
@@ -101,21 +103,36 @@ public partial class SheetPanel : Control
     private void DrawSkills(Font font, int sel)
     {
         if (Skills.Count == 0) return;
+        float columnW = ColumnWidth;
+        if (Size.X < 400)
+        {
+            float compactTop = 44 + Lines.Count * LineH + 3;
+            DrawRect(new Rect2(12, compactTop - 2, columnW, 1), new Color(Ink2, 0.5f));
+            for (int j = 0; j < Skills.Count; j++)
+            {
+                int idx = Lines.Count + j; float y = compactTop + j * SkillH;
+                LineRects[idx] = new Rect2(12, y, columnW, SkillH - 1);
+                if (idx == sel) DrawRect(LineRects[idx], SelBack);
+                DrawString(font, new Vector2(18, y + 9), Skills[j].Name, HorizontalAlignment.Left, Mathf.Max(0, columnW - 38), UiFont.Px(7), idx == sel ? Jade : Ink);
+                DrawString(font, new Vector2(12 + columnW - 30, y + 9), Skills[j].Level.ToString(), HorizontalAlignment.Right, 24, UiFont.Px(7), Ink2);
+            }
+            return;
+        }
         int fs = UiFont.Px(8);
         float W(string t) => font.GetStringSize(t, HorizontalAlignment.Left, -1, fs).X;
         float top = 44 + Lines.Count * LineH + 3;
-        DrawRect(new Rect2(12, top - 2, LeftW, 1), new Color(Ink2, 0.5f));
+        DrawRect(new Rect2(12, top - 2, columnW, 1), new Color(Ink2, 0.5f));
         float nameW = 0, gradeW = 0, numW = W("999,9/999");
         foreach (var k in Skills) { nameW = Mathf.Max(nameW, W(k.Name)); gradeW = Mathf.Max(gradeW, W(k.Grade)); numW = Mathf.Max(numW, W(k.Numbers)); }
         float lvW = W("50");
-        float x0 = 18, xGrade = x0 + nameW + 6, xLv = xGrade + gradeW + 6, xBar = xLv + lvW + 6, right = 12 + LeftW - 4;
+        float x0 = 18, xGrade = x0 + nameW + 6, xLv = xGrade + gradeW + 6, xBar = xLv + lvW + 6, right = 12 + columnW - 4;
         float barW = Mathf.Max(24, right - numW - 6 - xBar);
         for (int j = 0; j < Skills.Count; j++)
         {
             var k = Skills[j];
             int idx = Lines.Count + j;
             float y = top + j * SkillH;
-            LineRects[idx] = new Rect2(12, y, LeftW, SkillH - 1);
+            LineRects[idx] = new Rect2(12, y, columnW, SkillH - 1);
             if (idx == sel) DrawRect(LineRects[idx], SelBack);
             float baseY = y + 9;
             DrawString(font, new Vector2(x0, baseY), k.Name, HorizontalAlignment.Left, -1, fs, Ink);
@@ -150,21 +167,23 @@ public partial class SheetPanel : Control
         {
             var l = Lines[i];
             float y = 44 + i * LineH;
-            LineRects[i] = new Rect2(12, y, LeftW, LineH - 2);
+            float columnW = ColumnWidth;
+            LineRects[i] = new Rect2(12, y, columnW, LineH - 2);
             if (i == sel) DrawRect(LineRects[i], SelBack);
             DrawString(font, new Vector2(18, y + 12), l.Short, HorizontalAlignment.Left, -1, UiFont.Px(10), Ink);
             DrawString(font, new Vector2(48, y + 12), l.Value.ToString(), HorizontalAlignment.Left, -1, UiFont.Px(10), Ink);
             // T18c: the pieces' bonus beside the permanent value ("3 (+2)"), in jade; the long name moves right to make room
             float longX = 66;
             if (l.Bonus > 0) { DrawString(font, new Vector2(62, y + 12), $"(+{l.Bonus})", HorizontalAlignment.Left, -1, UiFont.Px(9), Jade); longX = 92; }
-            DrawString(font, new Vector2(longX, y + 12), l.Long, HorizontalAlignment.Left, LeftW - 18 - longX, UiFont.Px(9), Ink2);
-            var p = PlusRect(i); PlusRects[i] = p;
+            DrawString(font, new Vector2(longX, y + 12), l.Long, HorizontalAlignment.Left, Mathf.Max(0, columnW - 18 - longX), UiFont.Px(9), Ink2);
+            var p = ResponsivePlusRect(i); PlusRects[i] = p;
             DrawRect(p, Points > 0 ? (i == sel ? Jade : Ink2) : new Color(Ink2, 0.3f));
             DrawString(font, new Vector2(p.Position.X, p.Position.Y + 12), "+", HorizontalAlignment.Center, p.Size.X, UiFont.Px(12), Points > 0 ? MapView.Paper : new Color(MapView.Paper, 0.6f));
         }
         DrawSkills(font, sel);
         // the preview of the selected line (first block of the detail) and the realm (after the blank line), on the right
-        float px = 12 + LeftW + 12, pw = Size.X - px - 12, py = 44;
+        float px = 12 + ColumnWidth + 12, pw = Size.X - px - 12, py = 44;
+        if (pw < 40) return;
         string[] parts = Detail.Split("\n\n", 2);
         DrawRect(new Rect2(px, py, pw, PreviewH), PreviewBack);
         float ly = py + 4;

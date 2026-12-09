@@ -528,6 +528,8 @@ public partial class NovidadesCheck : Node
         Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = at, GlobalPosition = at }); await Flush(); await Frames(4);
     }
 
+    private static string BaseItemId(string id) => id.Split('@')[0];
+
     private async Task BagPhase()
     {
         _pg = StartPlains(StartModeArg.New);
@@ -540,7 +542,7 @@ public partial class NovidadesCheck : Node
         Check("I opens the bag (the picture panel)", hud.InventoryOpen && hud.Bag.Visible);
         var items = hud.Rows.Where(r => !r.IsRecipe).ToList();
         Check("every item has its picture and its stack count (flint 2, branch 2, herb 2, meat 1, hide 2)",
-            items.All(r => r.Icon.Length > 0) && items.First(r => r.Id == "silex").Count == 2 && items.First(r => r.Id == "carne_macia").Count == 1 && hud.Bag.SlotRects.Count == hud.Rows.Count,
+            items.All(r => r.Icon.Length > 0) && items.First(r => BaseItemId(r.Id) == "silex").Count == 2 && items.First(r => BaseItemId(r.Id) == "carne_macia").Count == 1 && hud.Bag.SlotRects.Count == hud.Rows.Count,
             string.Join(", ", items.Select(r => $"{r.Id}×{r.Count}")));
         await Shot("10-bolsa-preenchida");
         // the knife by keyboard: Tab to "Fabricação" (T06), walk the selection to the recipe and press E
@@ -550,26 +552,26 @@ public partial class NovidadesCheck : Node
         Check("the knife's recipe shows what it needs and that it can be made (Fabricar)", hud.Rows[hud.Selected].Action == "Fabricar" && hud.Rows[hud.Selected].Enabled && lines.Contains("Sílex: tenho 2 de 1"), lines);
         await Tap(Key.E); await Frames(3);
         for (int t = 0; t < 6 && g.BagTab != "tudo"; t++) await Tap(Key.Tab); // back to "Tudo"
-        Check("crafting by keyboard: flint and branch go down, the knife appears in the same bag", g.Inventory.Count("silex") == 1 && g.Inventory.Count("galho_rijo") == 1 && hud.Rows.Any(r => !r.IsRecipe && r.Id == "faca_pedra" && r.Icon == "faca_pedra"),
+        Check("crafting by keyboard: flint and branch go down, the knife appears in the same bag", g.Inventory.Count("silex") == 1 && g.Inventory.Count("galho_rijo") == 1 && hud.Rows.Any(r => !r.IsRecipe && BaseItemId(r.Id) == "faca_pedra" && r.Icon == "faca_pedra"),
             $"sílex {g.Inventory.Count("silex")}, galho {g.Inventory.Count("galho_rijo")}");
         await Shot("11-bolsa-faca-fabricada");
         // equip the knife by a click on its slot
-        int knife = hud.Rows.FindIndex(r => !r.IsRecipe && r.Id == "faca_pedra");
+        int knife = hud.Rows.FindIndex(r => !r.IsRecipe && BaseItemId(r.Id) == "faca_pedra");
         await Frames(2);
         var rect = hud.RowScreenRect("inv", knife);
         if (rect is { } rr) await ClickWin(rr.GetCenter());
-        knife = hud.Rows.FindIndex(r => !r.IsRecipe && r.Id == "faca_pedra");
+        knife = hud.Rows.FindIndex(r => !r.IsRecipe && BaseItemId(r.Id) == "faca_pedra");
         Check("a click on the knife equips it, and the bag marks it in use", g.Player.Equipped == Player.Weapon.Knife && hud.Rows[knife].Equipped, $"{g.Player.Equipped}");
         // a herb by keyboard: find it and use it
         g.Player.Heal(-6); await Frames(2);
         float hp = g.Player.Health;
-        for (int k = 0; k <= hud.Rows.Count && hud.Rows[hud.Selected].Id != "grama_sangue_q1"; k++) await Tap(Key.D);
+        for (int k = 0; k <= hud.Rows.Count && BaseItemId(hud.Rows[hud.Selected].Id) != "grama_sangue_q1"; k++) await Tap(Key.D);
         Check("the herb's slot offers 'Usar'", hud.Rows[hud.Selected].Action == "Usar", hud.Rows[hud.Selected].Action);
         await Tap(Key.E); await Frames(3);
         Check("using the herb by keyboard: one herb fewer, the healing starts", g.Inventory.Count("grama_sangue_q1") == 1 && (g.Player.PendingRegen > 0 || g.Player.Health > hp), $"ervas {g.Inventory.Count("grama_sangue_q1")}");
         // and the other by the action button
         await Frames(2);
-        int herb = hud.Rows.FindIndex(r => r.Id == "grama_sangue_q1");
+        int herb = hud.Rows.FindIndex(r => BaseItemId(r.Id) == "grama_sangue_q1");
         if (herb >= 0)
         {
             var hr = hud.RowScreenRect("inv", herb);
@@ -579,7 +581,7 @@ public partial class NovidadesCheck : Node
             await ClickWin(btn);
         }
         Check("the action button (mouse) uses the other herb", g.Inventory.Count("grama_sangue_q1") == 0, $"ervas {g.Inventory.Count("grama_sangue_q1")}");
-        Check("the roasted meat offers 'Comer', the raw one says to roast it, a hide is a material", hud.Rows.First(r => r.Id == "carne_macia_assada").Action == "Comer" && hud.Rows.First(r => r.Id == "carne_macia").Detail.Contains("asse na fogueira") && hud.Rows.First(r => r.Id == "pele_comum").Detail.Contains("fabricar"));
+        Check("the roasted meat offers 'Comer', the raw one says to roast it, a hide is a material", hud.Rows.First(r => BaseItemId(r.Id) == "carne_macia_assada").Action == "Comer" && hud.Rows.First(r => BaseItemId(r.Id) == "carne_macia").Detail.Contains("asse na fogueira") && hud.Rows.First(r => BaseItemId(r.Id) == "pele_comum").Detail.Contains("fabricar"));
         // full screen: the bag still fits the screen
         DisplayServer.WindowSetMode(DisplayServer.WindowMode.Fullscreen); await Frames(40);
         var bagRect = new Rect2(hud.Bag.Position, hud.Bag.Size);

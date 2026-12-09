@@ -140,7 +140,21 @@ public partial class ControlsPanel : Control
         for (int i = 0; i < Math.Min(2, msgLines.Count); i++)
             DrawString(font, new Vector2(10, 26 + i * 10), msgLines[i], HorizontalAlignment.Left, Size.X - 20, UiFont.Px(8), Waiting != null ? jade : Message.StartsWith("Não") ? warn : dim);
         float nameW = Mathf.Round(Size.X * 0.42f), colW = Mathf.Round((Size.X - nameW - 24) / 2);
-        float top = 50, rowH = 12, listH = Size.Y - top - 44;
+        float top = 50, rowH = 12;
+        string[] labels = { Aim.ByMouse ? "Mira: pelo mouse" : "Mira: direção do personagem", "Restaurar padrões", "Lista completa de comandos", "Voltar" };
+        var buttonLayout = new List<(string Id, string Label, int Row, float X, float Width)>();
+        float bx = 10; int buttonRow = 0;
+        for (int i = 0; i < Buttons.Length; i++)
+        {
+            float w = font.GetStringSize(labels[i], HorizontalAlignment.Left, -1, UiFont.Px(9)).X + 14;
+            if (bx + w > Size.X - 10) { buttonRow++; bx = 10; }
+            buttonLayout.Add((Buttons[i], labels[i], buttonRow, bx, w));
+            bx += w + 8;
+        }
+        int buttonRows = buttonRow + 1;
+        float firstButtonY = Size.Y - 34 - (buttonRows - 1) * 18;
+        float separatorY = firstButtonY - 4;
+        float listH = Mathf.Max(0, separatorY - top - 3);
         DrawString(font, new Vector2(10, top - 3), "Ação", HorizontalAlignment.Left, -1, UiFont.Px(8), dim);
         DrawString(font, new Vector2(10 + nameW, top - 3), "Principal", HorizontalAlignment.Left, -1, UiFont.Px(8), dim);
         DrawString(font, new Vector2(14 + nameW + colW, top - 3), "Segunda (tecla ou mouse)", HorizontalAlignment.Left, -1, UiFont.Px(8), dim);
@@ -150,6 +164,9 @@ public partial class ControlsPanel : Control
         if (selY - _scroll > listH - rowH) _scroll = selY - listH + rowH;
         if (selY - _scroll < 0) _scroll = selY;
         _scroll = Mathf.Clamp(_scroll, 0, Mathf.Max(0, Bindings.Actions.Length * rowH - listH));
+        ButtonRects.Clear();
+        foreach (var b in buttonLayout)
+            ButtonRects[b.Id] = new Rect2(b.X, firstButtonY + b.Row * 18, b.Width, 14);
         ChangeRects.Clear();
         for (int i = 0; i < Bindings.Actions.Length; i++)
         {
@@ -174,20 +191,14 @@ public partial class ControlsPanel : Control
                 ChangeRects[(i, s)] = new Rect2(chip.Position, new Vector2(btn.End.X - chip.Position.X, chip.Size.Y));
             }
         }
-        // the buttons at the bottom
-        ButtonRects.Clear();
-        string[] labels = { Aim.ByMouse ? "Mira: pelo mouse" : "Mira: direção do personagem", "Restaurar padrões", "Lista completa de comandos", "Voltar" };
-        float bx = 10, by = Size.Y - 34;
-        DrawRect(new Rect2(8, by - 4, Size.X - 16, 1), frame);
-        for (int i = 0; i < Buttons.Length; i++)
+        // The footer reserves enough room for every wrapped row.
+        DrawRect(new Rect2(8, separatorY, Size.X - 16, 1), frame);
+        for (int i = 0; i < buttonLayout.Count; i++)
         {
-            float w = font.GetStringSize(labels[i], HorizontalAlignment.Left, -1, UiFont.Px(9)).X + 14;
-            var r = new Rect2(bx, by, w, 14);
-            bool s = Row == Bindings.Actions.Length + i;
-            DrawRect(r, s ? new Color(sel, 0.85f) : new Color(frame, 0.9f));
-            DrawString(font, new Vector2(r.Position.X, by + 10), labels[i], HorizontalAlignment.Center, w, UiFont.Px(9), s ? new Color("#16140f") : text);
-            ButtonRects[Buttons[i]] = r;
-            bx += w + 8;
+            var b = buttonLayout[i]; var r = ButtonRects[b.Id];
+            bool selected = Row == Bindings.Actions.Length + i;
+            DrawRect(r, selected ? new Color(sel, 0.85f) : new Color(frame, 0.9f));
+            DrawString(font, new Vector2(r.Position.X, r.Position.Y + 10), b.Label, HorizontalAlignment.Center, r.Size.X, UiFont.Px(9), selected ? new Color("#16140f") : text);
         }
         DrawString(font, new Vector2(10, Size.Y - 8), Bindings.F("setas ou [move_up]/[move_down]: linha · esquerda/direita: coluna · E ou Enter: alterar · Esc: voltar · as teclas ficam salvas"), HorizontalAlignment.Left, Size.X - 20, UiFont.Px(7), dim);
     }

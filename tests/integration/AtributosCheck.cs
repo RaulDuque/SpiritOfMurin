@@ -8,6 +8,7 @@ using SpiritOfMurin.Combat;
 using SpiritOfMurin.Creatures;
 using SpiritOfMurin.Game;
 using SpiritOfMurin.Plains;
+using SpiritOfMurin.Progression;
 using SpiritOfMurin.Save;
 using SpiritOfMurin.Vale;
 
@@ -95,7 +96,7 @@ public partial class AtributosCheck : Node
 
         // the sheet: FOR first, with its preview
         await Tap(Key.C); await Frames(4);
-        var rows = _pg.Hud.SheetRows;
+        var rows = _pg.Hud.SheetRows.Where(r => PlayerStats.AttributeIds.Contains(r.Id)).ToList();
         Check("the sheet lists 7 attributes, FOR first", rows.Count == 7 && rows[0].Id == "for" && rows[0].Text.StartsWith("FOR  5"), rows.Count > 0 ? rows[0].Text : "");
         Check("the sheet's preview of FOR", _pg.Hud.SheetDetail.Contains("Dano corpo a corpo: 130% → 136%"), string.Join(" | ", _pg.Hud.SheetDetail.Split('\n').Take(2)));
         await Shot("01-ficha-com-for");

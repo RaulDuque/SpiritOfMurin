@@ -116,7 +116,8 @@ public partial class InventarioCheck : Node
 
     private async Task Teleport(Vector2 at) { P.GlobalPosition = at; P.GetNode<Camera2D>("Camera").ResetSmoothing(); await Frames(8); }
     private string Lines(int i) => i < 0 || i >= Hud.Rows.Count ? "" : string.Join(" | ", Hud.Rows[i].Lines?.Select(l => l.Text) ?? Enumerable.Empty<string>());
-    private async Task SelectId(string id) { for (int k = 0; k <= Hud.Rows.Count && Hud.Rows.Count > 0 && Hud.Rows[Hud.Selected].Id != id; k++) await Tap(Key.D); }
+    private static string BaseItemId(string id) => id.Split('@')[0];
+    private async Task SelectId(string id) { for (int k = 0; k <= Hud.Rows.Count && Hud.Rows.Count > 0 && BaseItemId(Hud.Rows[Hud.Selected].Id) != id; k++) await Tap(Key.D); }
     private async Task ToTab(string tab) { for (int t = 0; t < 7 && _g.BagTab != tab; t++) await Tap(Key.Tab); }
 
     /// <summary>The creator's items (pedido T06): a journey after T05 with the axe in hand and some materials short.</summary>
@@ -171,13 +172,13 @@ public partial class InventarioCheck : Node
         await Open(PlainsGame.StartMode.Continue, CreatorJourney());
         await Tap(Key.I);
         Check("I opens the bag on 'Tudo' with every item and the coins", Hud.InventoryOpen && _g.BagTab == "tudo" && Hud.Rows.Count == 10 && Hud.Bag.Money == 25, $"aba {_g.BagTab}, {Hud.Rows.Count} itens"); // T18: + a Túnica Verde, sempre na bolsa
-        var axe = Hud.Rows.FirstOrDefault(r => r.Id == "machado_pedra");
+        var axe = Hud.Rows.FirstOrDefault(r => BaseItemId(r.Id) == "machado_pedra");
         Check("the axe in hand is marked (✓)", axe.Equipped);
         await Shot("01-bolsa-tudo");
         await Click(Hud.ToWindow(Hud.Bag, Hud.Bag.TabRects[2]).GetCenter());
-        Check("a click on 'Ferramentas' shows only the tools", _g.BagTab == "ferramenta" && Hud.Rows.Select(r => r.Id).OrderBy(x => x).SequenceEqual(new[] { "machado_pedra", "picareta_pedra" }), string.Join(",", Hud.Rows.Select(r => r.Id)));
+        Check("a click on 'Ferramentas' shows only the tools", _g.BagTab == "ferramenta" && Hud.Rows.Select(r => BaseItemId(r.Id)).OrderBy(x => x).SequenceEqual(new[] { "machado_pedra", "picareta_pedra" }), string.Join(",", Hud.Rows.Select(r => r.Id)));
         await Tap(Key.Tab);
-        Check("Tab: 'Consumíveis' (the herb)", _g.BagTab == "consumivel" && Hud.Rows.All(r => r.Id.StartsWith("grama")), string.Join(",", Hud.Rows.Select(r => r.Id)));
+        Check("Tab: 'Consumíveis' (the herb)", _g.BagTab == "consumivel" && Hud.Rows.All(r => BaseItemId(r.Id).StartsWith("grama")), string.Join(",", Hud.Rows.Select(r => r.Id)));
         await Tap(Key.Tab);
         Check("Tab: 'Materiais' (flint, branch, log, ore)", _g.BagTab == "material" && Hud.Rows.Count == 4, string.Join(",", Hud.Rows.Select(r => r.Id)));
         await ToTab("equipamento");
@@ -241,7 +242,14 @@ public partial class InventarioCheck : Node
             string.Join(",", _g.QuickSlots()));
         Check("the bag marks the slot on the item", Hud.Rows[Hud.Selected].Slot == "3", Hud.Rows[Hud.Selected].Slot);
         await Tap(Key.I);
-        Check("the HUD row shows H (herb) and the three shortcuts with their counts", Hud.Quick.Slots.Count == 4 && Hud.Quick.Slots[0].Key == "H" && Hud.Quick.Slots[3].Count == 3, string.Join(" ", Hud.Quick.Slots.Select(q => $"{q.Key}:{q.Icon}×{q.Count}")));
+        var quick = Hud.Quick.Slots;
+        Check("the HUD shows H, the preserved empty G food pocket, and shortcuts 1/2/3 with contents and counts",
+            quick.Count == 5 && quick[0].Key == "H" && quick[0].Icon == "grama_sangue_q1" && quick[0].Count == 3 &&
+            quick[1].Key == "G" && quick[1].Icon == "carne_macia_assada" && quick[1].Count == 0 &&
+            quick[2].Key == "1" && quick[2].Icon == "machado_pedra" && quick[2].Count == 1 &&
+            quick[3].Key == "2" && quick[3].Icon == "picareta_pedra" && quick[3].Count == 1 &&
+            quick[4].Key == "3" && quick[4].Icon == "grama_sangue_q1" && quick[4].Count == 3,
+            string.Join(" ", quick.Select(q => $"{q.Key}:{q.Icon}×{q.Count}")));
         await Tap(Key.Key2);
         Check("2 in the world: the pickaxe goes to the hand", _g.EquippedItem == "picareta_pedra");
         await Tap(Key.Key1);
@@ -272,6 +280,8 @@ public partial class InventarioCheck : Node
     private async Task SheetPhase()
     {
         await Open(PlainsGame.StartMode.Continue, CreatorJourney());
+        P.GlobalPosition += new Vector2(10000, 10000); P.GetNode<Camera2D>("Camera").ResetSmoothing(); await Frames(2);
+        P.Heal(6 - P.Health);
         Check("the HUD keeps the percentage: 'Vida 60%'", Hud.LifeTipText == "" && _g.Player.Health == 6);
         var bars = Hud.ToWindow(Hud.Bars, new Rect2(10, 2, 80, 10));
         await Move(bars.GetCenter()); await Frames(3);
