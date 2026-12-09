@@ -16,48 +16,47 @@ public abstract class ArvoreDoBosqueDezArt : ElementArt
     protected abstract int Altura { get; }
     protected abstract bool Salgueiro { get; }
 
+    /// <summary>
+    /// 2A (natureza): o sprite e o balanço de cada espécie (pela classe), sem sombra pintada (a do chão é do PlainsShadows).
+    /// O segundo nome é a variação (tamanho) que a variação do lugar às vezes escolhe.
+    /// </summary>
+    private static readonly Dictionary<string, (string, string)> Sprites = new()
+    {
+        ["PinheiroAgulhaDeAcoArt"] = ("christmas_tree1", "christmas_tree2"),
+        ["PinheiroEscadaDaSerraArt"] = ("christmas_tree2", "christmas_tree1"),
+        ["PinheiroIrmaosDaGeadaArt"] = ("snow_christmas_tree2", "snow_christmas_tree1"),
+        ["PinheiroLequeDoPenhascoArt"] = ("christmas_tree1", "christmas_tree2"),
+        ["PinheiroToucaDeNeveArt"] = ("snow_christmas_tree1", "snow_christmas_tree2"),
+        ["SalgueiroBrotoDaFonteArt"] = ("moss_tree2", "moss_tree3"),
+        ["SalgueiroGuardiaoOcoArt"] = ("moss_tree1", "moss_tree2"),
+        ["SalgueiroLanternaDePrimaveraArt"] = ("flower_tree1", "flower_tree2"),
+        ["SalgueiroPonteDoRioArt"] = ("moss_tree2", "moss_tree1"),
+        ["SalgueiroVeuDeJadeArt"] = ("tree1", "tree2"),
+    };
+
     public override void Draw(CanvasItem c, ElementDef? def, in ElementPose p)
     {
         int hv = Hv(p.Variation) & int.MaxValue;
         bool salgueiro = Salgueiro;
         int pe = -3;
-        int raio = p.State == ElementState.Depleted ? 8 : Raio * 2 / 3;
-        Fill(c, -raio, pe - 2, raio * 2, 4, Shadow);
         if (p.State == ElementState.Depleted || p.State == ElementState.Falling)
         {
             Toco(c, pe);
             if (p.State == ElementState.Depleted) return;
         }
-        bool caindo = p.State == ElementState.Falling;
-        if (caindo)
-        {
-            c.DrawSetTransform(new Vector2(0, pe), p.FallSide * Mathf.Min(1, p.FallT * p.FallT) * 1.5f);
-            pe = 0;
-        }
-
-        var pal = Cores;
-        Color mid = pal[6], claro = pal[7], escuro = pal[5];
-        if (salgueiro && def != null)
-        {
-            mid = def.LookC("crown", mid.ToHtml(false).Insert(0, "#"));
-            claro = def.LookC("crown_light", claro.ToHtml(false).Insert(0, "#"));
-            escuro = def.LookC("crown_dark", escuro.ToHtml(false).Insert(0, "#"));
-        }
-        int extra = salgueiro ? 0 : Mathf.Clamp((int)((hv % 5) * (def?.LookF("trunk_extra", 0) ?? 0) / 4), 0, 8);
-        float inclinacao = salgueiro ? 0 : (hv / 7 % 3 - 1) * (def?.LookF("lean", 0) ?? 0);
-        float comprimento = salgueiro ? Mathf.Clamp((def?.LookF("strand_length", 18) ?? 18) / 18f, 0.5f, 1.6f) : 1;
-        BosqueDesenho.Desenhar(c, Camadas, pal, escuro, mid, claro, extra, comprimento, Altura, inclinacao, pe, hv, p.Time, p.Wind,
-            def?.LookF("sway", BosqueDesenho.BalancoPadrao) ?? BosqueDesenho.BalancoPadrao, def?.LookF("flutter", BosqueDesenho.TremorPadrao) ?? BosqueDesenho.TremorPadrao);
-        if (caindo) { c.DrawSetTransform(Vector2.Zero); return; }
+        var (a, b) = Sprites.TryGetValue(GetType().Name, out var par) ? par : salgueiro ? ("moss_tree1", "moss_tree2") : ("christmas_tree1", "christmas_tree2");
+        var sprite = NaturezaRaster.Obter("arvores", hv % 4 == 0 ? b : a, true);
+        if (sprite == null) { NaturezaRaster.Reserva(c, pe, 24, 60); return; }
+        NaturezaRaster.Arvore(c, sprite, p, hv, pe, salgueiro ? 1.3f : 1f);
+        if (p.State == ElementState.Falling) return;
         int cortes = Mathf.Clamp(Mathf.CeilToInt(p.Progress * 4), 0, 4);
+        var pal = Cores;
         for (int i = 0; i < cortes; i++)
         {
             Fill(c, -2, pe - 3 - 2 * i, 3, 2, pal[4]);
             Fill(c, -2, pe - 3 - 2 * i, 2, 1, pal[3]);
         }
-        if (p.Flash > 0) Fill(c, -3, pe - 10, 6, 10, new Color(1, 1, 1, 0.5f * p.Flash));
     }
-
 
     private void Toco(CanvasItem c, int pe)
     {

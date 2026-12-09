@@ -292,7 +292,7 @@ public partial class PlainsGame
             // when an interactable sits near a viewport edge; this is presentation-only.
             Vector2 view = GetViewportRect().Size;
             screen.X = Mathf.Clamp(screen.X, 102, Mathf.Max(102, view.X - 102));
-            screen.Y = Mathf.Clamp(screen.Y, 42, Mathf.Max(42, view.Y + 28));
+            screen.Y = Mathf.Clamp(screen.Y, 42, Mathf.Max(42, view.Y + 26));
         }
         Hud.SetPrompt(text, screen);
         Hud.SetContext(ContextHints(t, text));

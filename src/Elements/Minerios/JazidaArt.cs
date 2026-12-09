@@ -3,74 +3,52 @@ using Godot;
 
 namespace SpiritOfMurin.Elements;
 
-/// <summary>Uma letra representa um pixel. Cada trecho horizontal da mesma cor gera um retângulo.</summary>
+/// <summary>
+/// A jazida (veio) de minério da Planície e das cavernas: um sprite de cristal (<c>assets/art/natureza/cristais</c>), sem
+/// sombra pintada (a do chão é do PlainsShadows). A cor vem do minério e o tamanho (grande, média, pequena) do nome da classe
+/// (<c>VeioOuroGrandeArt</c>: ouro, grande). Ao quebrar, o cristal afunda e deixa lascas; a picareta abre rachaduras de 1 px e
+/// as faíscas brancas mostram que a jazida pode ser minerada. As letras do desenho antigo, passadas pelas classes dos
+/// minérios, não são mais usadas.
+/// </summary>
 public abstract class JazidaArt : ElementArt
 {
-    private readonly string[] forma;
-    private readonly Color[] cores;
-    private readonly int largura;
-    private readonly (int X, int Y, int W, int Cor)[] trechos;
+    /// <summary>A cor do cristal de cada minério (o nome da classe sem "Veio", o tamanho e "Art", em minúsculas).</summary>
+    private static readonly Dictionary<string, string> Cores = new()
+    {
+        ["carmesim"] = "dark_red", ["carvao"] = "black", ["cobre"] = "red", ["estanho"] = "yellow_green",
+        ["ferro"] = "blue", ["jade"] = "green", ["mithril"] = "violet", ["obsidiana"] = "black",
+        ["ouro"] = "yellow", ["pedraespiritual"] = "pink", ["prata"] = "white", ["quartzo"] = "white",
+    };
+
+    private readonly string nomeInteiro, nomeLasca;
+
     protected JazidaArt(string[] paleta, params string[] linhas)
     {
-        forma = linhas;
-        cores = System.Array.ConvertAll(paleta, cor => new Color(cor));
-        largura = linhas[0].Length;
-        var lista = new List<(int,int,int,int)>();
-        for (int y=0; y<linhas.Length; y++)
-        {
-            string linha = linhas[y];
-            for (int x=0; x<linha.Length;)
-            {
-                int fim = x+1;
-                while (fim<linha.Length && linha[fim]==linha[x]) fim++;
-                if (linha[x]!='.') lista.Add((x,y,fim-x,linha[x]-'a'));
-                x=fim;
-            }
-        }
-        trechos = lista.ToArray();
+        string nome = GetType().Name;
+        if (nome.StartsWith("Veio")) nome = nome.Substring(4);
+        if (nome.EndsWith("Art")) nome = nome.Substring(0, nome.Length - 3);
+        int tamanho = nome.EndsWith("Grande") ? 1 : nome.EndsWith("Media") ? 2 : 3;
+        foreach (var fim in new[] { "Grande", "Media", "Pequena" })
+            if (nome.EndsWith(fim)) { nome = nome.Substring(0, nome.Length - fim.Length); break; }
+        string cor = Cores.TryGetValue(nome.ToLowerInvariant(), out var c) ? c : "blue";
+        nomeInteiro = cor + "_crystal" + tamanho;
+        nomeLasca = cor + "_crystal4";
     }
 
     public override void Draw(CanvasItem c, ElementDef? def, in ElementPose p)
     {
-        int seed=Hv(p.Variation), altura=forma.Length;
-        bool inteira=p.State==ElementState.Standing;
-        float quebra=inteira ? 0 : p.State==ElementState.Depleted ? 1 : Mathf.Clamp(p.FallT,0,1);
-        int raio=Mathf.Max(4,largura/2);
-        Fill(c,-raio,-2,raio*2,3,Shadow);
-        if (!inteira)
-        {
-            for (int i=0; i<3+largura/12; i++)
-            {
-                int total=3+largura/12;
-                int x=Mathf.RoundToInt((i/(float)(total-1)-.5f)*largura*(.35f+.65f*quebra));
-                int y=(seed+3*i)%4-1, w=3+(i+seed)%4;
-                Fill(c,x-w/2,y-2,w,3,Outline);
-                Fill(c,x-w/2+1,y-3,w-2,2,cores[3]);
-            }
-            if (quebra>=1) return;
-        }
-        Color veio=def?.LookC("vein","#"+cores[6].ToHtml(false)) ?? cores[6];
-        Color ferrugem=def?.LookC("rust","#"+cores[5].ToHtml(false)) ?? cores[5];
-        foreach (var (x,y,w,cor) in trechos)
-        {
-            int topo=Mathf.RoundToInt((y-altura)*(1-quebra));
-            int baseY=Mathf.RoundToInt((y+1-altura)*(1-quebra));
-            if (baseY==topo) continue;
-            Color tinta=cor switch { 5=>ferrugem, 6=>veio, _=>cores[cor] };
-            if (inteira && p.Flash>0) tinta=tinta.Lerp(Colors.White,.35f*Mathf.Clamp(p.Flash,0,1));
-            Fill(c,x-largura/2,topo,w,baseY-topo,tinta);
-            if (inteira && cor==7 && (x+y+seed)%7==0 && Mathf.Sin(p.Time*2.2f+x)>.72f)
-                Fill(c,x-largura/2,topo,1,1,Colors.White);
-        }
-        if (!inteira || p.Progress<=0) return;
-        float feito=Mathf.Clamp(p.Progress,0,1);
-        for (int ramo=0; ramo<Mathf.CeilToInt(feito*4); ramo++)
-            for (int j=0; j<2+feito*altura*.72f; j++)
-            {
-                int x=largura*(ramo+1)/5+((j/3+ramo+seed)%3)-1;
-                int y=altura/5+j;
-                if (x>=0 && x<largura && y<altura && forma[y][x]!='.')
-                    Fill(c,x-largura/2,y-altura,1,1,RochaArt.Crack);
-            }
+        int seed = Hv(p.Variation);
+        bool inteira = p.State == ElementState.Standing;
+        float quebra = inteira ? 0 : p.State == ElementState.Depleted ? 1 : Mathf.Clamp(p.FallT, 0, 1);
+        const float pe = -2;
+        if (!inteira) NaturezaRaster.Entulho(c, "cristais", nomeLasca, nomeLasca, seed, quebra, pe);
+        if (quebra >= 1) return;
+        var sprite = NaturezaRaster.Obter("cristais", nomeInteiro);
+        if (sprite == null) { NaturezaRaster.Reserva(c, pe, 14, 14); return; }
+        // ao quebrar, o cristal afunda em volta do pé
+        NaturezaRaster.Desenhar(c, sprite, 0, pe, 0, 1, 1 - quebra, inteira ? p.Flash : 0);
+        if (!inteira) return;
+        if (p.Progress > 0) NaturezaRaster.Rachaduras(c, sprite, pe, p.Progress, seed);
+        NaturezaRaster.Brilho(c, sprite, pe, seed, p.Time);
     }
 }
