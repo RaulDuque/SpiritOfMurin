@@ -5,117 +5,189 @@ using Godot;
 
 namespace SpiritOfMurin.Plains;
 
-/// <summary>Finds a short route through the village's existing road rectangles.</summary>
+/// <summary>Finds routes that stay inside the village's existing path and avenue rectangles.</summary>
 public sealed class VillageNpcPathfinding
 {
     private const float JoinMargin = 8f;
+    private const float PointEpsilonSquared = 0.01f;
     private readonly VillageGround _ground;
     private readonly Rect2[] _roads;
-    private readonly Vector2[] _centres;
-    private readonly List<int>[] _links;
+    private readonly List<Vector2> _points = new();
+    private readonly List<List<Edge>> _edges = new();
+    private readonly List<int>[] _roadPoints;
 
-    /// <summary>Builds a route graph from the ground paths after the village layout is complete.</summary>
+    private readonly record struct Edge(int To, float Cost);
+
+    /// <summary>Builds the graph after both paths and avenues, including farm paths, have been laid out.</summary>
     public VillageNpcPathfinding(VillageGround ground)
     {
         _ground = ground;
-        _roads = ground.Paths.FindAll(path => path.Size.X > 0 && path.Size.Y > 0).ToArray();
-        _centres = new Vector2[_roads.Length];
-        _links = new List<int>[_roads.Length];
-        for (int i = 0; i < _roads.Length; i++)
-        {
-            _centres[i] = _roads[i].GetCenter();
-            _links[i] = new List<int>();
-        }
+        _roads = ground.Paths.Concat(ground.Avenues)
+            .Where(road => road.Size.X > 0 && road.Size.Y > 0).ToArray();
+        _roadPoints = new List<int>[_roads.Length];
+        for (int i = 0; i < _roads.Length; i++) _roadPoints[i] = new List<int>();
 
         for (int i = 0; i < _roads.Length; i++)
         for (int j = i + 1; j < _roads.Length; j++)
         {
-            if (!Touches(_roads[i], _roads[j])) continue;
-            _links[i].Add(j);
-            _links[j].Add(i);
+            if (!TryJoin(_roads[i], _roads[j], out var onFirst, out var onSecond)) continue;
+            int a = AddPoint(onFirst), b = AddPoint(onSecond);
+            AddRoadPoint(i, a);
+            AddRoadPoint(j, b);
+            AddEdge(_edges, a, b, onFirst.DistanceTo(onSecond));
         }
+
+        // A rectangle is a walkable corridor: connecting its junctions stays inside it,
+        // unlike connecting the centres of long, thin roads.
+        for (int road = 0; road < _roads.Length; road++)
+            ConnectInsideRoad(_roadPoints[road], _points, _edges);
     }
 
-    /// <summary>Returns world-space points from <paramref name="from"/> to <paramref name="to"/>.</summary>
+    /// <summary>Returns world-space waypoints; an unreachable route is empty rather than a straight-line shortcut.</summary>
     public Vector2[] FindPath(Vector2 from, Vector2 to)
     {
-        if (_roads.Length == 0) return new[] { from, to };
-
         Vector2 start = _ground.ToLocal(from), goal = _ground.ToLocal(to);
-        int first = NearestRoad(start), last = NearestRoad(goal);
-        var chain = FindRoadChain(first, last);
-        if (chain.Count == 0) return new[] { from, to };
+        if (_roads.Length == 0)
+            return NoRoute(from, to, "the village has no walkable path rectangles");
 
-        var points = new List<Vector2>(chain.Count + 2) { from };
-        foreach (int i in chain)
+        int[] startRoads = ContainingRoads(start), goalRoads = ContainingRoads(goal);
+        if (startRoads.Length == 0 || goalRoads.Length == 0)
+            return NoRoute(from, to, "an endpoint is outside every walkable path rectangle");
+
+        var points = new List<Vector2>(_points);
+        var edges = _edges.Select(list => new List<Edge>(list)).ToList();
+        var roadPoints = _roadPoints.Select(list => new List<int>(list)).ToArray();
+        int startNode = AddPoint(start, points, edges);
+        int goalNode = AddPoint(goal, points, edges);
+        foreach (int road in startRoads) AddRoadPoint(road, startNode, roadPoints);
+        foreach (int road in goalRoads) AddRoadPoint(road, goalNode, roadPoints);
+        foreach (var list in roadPoints) ConnectInsideRoad(list, points, edges);
+
+        var route = FindRoute(startNode, goalNode, edges);
+        if (route.Count == 0)
+            return NoRoute(from, to, "the endpoint road components are disconnected");
+
+        var result = new List<Vector2>(route.Count);
+        foreach (int index in route)
         {
-            Vector2 point = _ground.ToGlobal(_centres[i]);
-            if (points[^1].DistanceSquaredTo(point) > 4f) points.Add(point);
+            Vector2 world = _ground.ToGlobal(points[index]);
+            if (result.Count == 0 || result[^1].DistanceSquaredTo(world) > 4f)
+                result.Add(world);
         }
-        if (points[^1].DistanceSquaredTo(to) > 4f) points.Add(to);
-        return points.ToArray();
+        return result.ToArray();
     }
 
-    private List<int> FindRoadChain(int start, int goal)
+    private Vector2[] NoRoute(Vector2 from, Vector2 to, string reason)
     {
-        if (start == goal) return new List<int> { start };
+        GD.PushWarning($"Village NPC route unavailable ({reason}); staying put instead of crossing obstacles: {from} -> {to}");
+        return Array.Empty<Vector2>();
+    }
 
-        var open = new List<int> { start };
-        var closed = new bool[_roads.Length];
-        var previous = new int[_roads.Length];
-        var cost = new float[_roads.Length];
+    private int[] ContainingRoads(Vector2 point)
+    {
+        var matches = new List<int>();
+        for (int i = 0; i < _roads.Length; i++)
+        {
+            Rect2 road = _roads[i];
+            if (point.X < road.Position.X - 0.01f || point.X > road.End.X + 0.01f
+                || point.Y < road.Position.Y - 0.01f || point.Y > road.End.Y + 0.01f) continue;
+            matches.Add(i);
+        }
+        return matches.ToArray();
+    }
+
+    private bool TryJoin(Rect2 a, Rect2 b, out Vector2 onA, out Vector2 onB)
+    {
+        float left = Mathf.Max(a.Position.X, b.Position.X);
+        float right = Mathf.Min(a.End.X, b.End.X);
+        float top = Mathf.Max(a.Position.Y, b.Position.Y);
+        float bottom = Mathf.Min(a.End.Y, b.End.Y);
+        if (left <= right && top <= bottom)
+        {
+            onA = onB = new Vector2((left + right) * 0.5f, (top + bottom) * 0.5f);
+            return true;
+        }
+
+        onA = ClosestPoint(a, b.GetCenter());
+        onB = ClosestPoint(b, a.GetCenter());
+        return onA.DistanceTo(onB) <= JoinMargin;
+    }
+
+    private static Vector2 ClosestPoint(Rect2 rect, Vector2 point) => new(
+        Mathf.Clamp(point.X, rect.Position.X, rect.End.X),
+        Mathf.Clamp(point.Y, rect.Position.Y, rect.End.Y));
+
+    private int AddPoint(Vector2 point) => AddPoint(point, _points, _edges);
+
+    private static int AddPoint(Vector2 point, List<Vector2> points, List<List<Edge>> edges)
+    {
+        for (int i = 0; i < points.Count; i++)
+            if (points[i].DistanceSquaredTo(point) <= PointEpsilonSquared) return i;
+        points.Add(point);
+        edges.Add(new List<Edge>());
+        return points.Count - 1;
+    }
+
+    private void AddRoadPoint(int road, int point) => AddRoadPoint(road, point, _roadPoints);
+
+    private static void AddRoadPoint(int road, int point, List<int>[] roadPoints)
+    {
+        if (!roadPoints[road].Contains(point)) roadPoints[road].Add(point);
+    }
+
+    private static void ConnectInsideRoad(List<int> points, List<Vector2> positions, List<List<Edge>> edges)
+    {
+        for (int i = 0; i < points.Count; i++)
+        for (int j = i + 1; j < points.Count; j++)
+        {
+            int a = points[i], b = points[j];
+            AddEdge(edges, a, b, positions[a].DistanceTo(positions[b]));
+        }
+    }
+
+    private static void AddEdge(List<List<Edge>> edges, int a, int b, float cost)
+    {
+        if (a == b) return;
+        edges[a].Add(new Edge(b, cost));
+        edges[b].Add(new Edge(a, cost));
+    }
+
+    private static List<int> FindRoute(int start, int goal, List<List<Edge>> edges)
+    {
+        var open = new bool[edges.Count];
+        var closed = new bool[edges.Count];
+        var previous = new int[edges.Count];
+        var cost = new float[edges.Count];
         Array.Fill(previous, -1);
         Array.Fill(cost, float.PositiveInfinity);
         cost[start] = 0;
+        open[start] = true;
 
-        while (open.Count > 0)
+        while (true)
         {
-            int best = 0;
-            float bestScore = float.PositiveInfinity;
-            for (int i = 0; i < open.Count; i++)
+            int current = -1;
+            float best = float.PositiveInfinity;
+            for (int i = 0; i < open.Length; i++)
             {
-                int candidate = open[i];
-                float score = cost[candidate] + _centres[candidate].DistanceTo(_centres[goal]);
-                if (score >= bestScore) continue;
-                best = i;
-                bestScore = score;
+                if (!open[i] || cost[i] >= best) continue;
+                current = i;
+                best = cost[i];
             }
-
-            int current = open[best];
-            open.RemoveAt(best);
+            if (current < 0) return new List<int>();
             if (current == goal) return Rebuild(previous, goal);
-            if (closed[current]) continue;
+            open[current] = false;
             closed[current] = true;
 
-            foreach (int next in _links[current])
+            foreach (var edge in edges[current])
             {
-                if (closed[next]) continue;
-                float nextCost = cost[current] + _centres[current].DistanceTo(_centres[next]);
-                if (nextCost >= cost[next]) continue;
-                cost[next] = nextCost;
-                previous[next] = current;
-                if (!open.Contains(next)) open.Add(next);
+                if (closed[edge.To]) continue;
+                float nextCost = cost[current] + edge.Cost;
+                if (nextCost >= cost[edge.To]) continue;
+                cost[edge.To] = nextCost;
+                previous[edge.To] = current;
+                open[edge.To] = true;
             }
         }
-
-        return new List<int>();
-    }
-
-    private int NearestRoad(Vector2 point)
-    {
-        int nearest = 0;
-        float distance = float.PositiveInfinity;
-        for (int i = 0; i < _roads.Length; i++)
-        {
-            Vector2 closest = new(
-                Mathf.Clamp(point.X, _roads[i].Position.X, _roads[i].End.X),
-                Mathf.Clamp(point.Y, _roads[i].Position.Y, _roads[i].End.Y));
-            float candidate = point.DistanceSquaredTo(closest);
-            if (candidate >= distance) continue;
-            distance = candidate;
-            nearest = i;
-        }
-        return nearest;
     }
 
     private static List<int> Rebuild(int[] previous, int goal)
@@ -125,8 +197,4 @@ public sealed class VillageNpcPathfinding
         route.Reverse();
         return route;
     }
-
-    private static bool Touches(Rect2 a, Rect2 b)
-        => a.Position.X <= b.End.X + JoinMargin && a.End.X + JoinMargin >= b.Position.X
-        && a.Position.Y <= b.End.Y + JoinMargin && a.End.Y + JoinMargin >= b.Position.Y;
 }

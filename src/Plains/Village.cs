@@ -200,6 +200,7 @@ public partial class VillageNpc : Node2D, SpiritOfMurin.Dungeons.IPlaceUse
     public void WalkDaily(float dt)
     {
         if (!Present || Activity != SpiritOfMurin.Elements.GenteAtividade.Patrol || DailyRoute.Length < 2) return;
+        if (IsReturningHome && IsAtRouteStart) { _dailyStride = 0; return; }
         if (_dailyPause > 0) { _dailyPause -= dt; _dailyStride = 0; return; }
         var target = DailyRoute[_dailyStop];
         Vector2 step = target - GlobalPosition;
@@ -207,6 +208,7 @@ public partial class VillageNpc : Node2D, SpiritOfMurin.Dungeons.IPlaceUse
         GlobalPosition = GlobalPosition.MoveToward(target, 22f * dt);
         _dailyStride = Mathf.Sin(Look.Time * 9f);
         if (GlobalPosition != target) return;
+        if (IsReturningHome && _dailyStop == 0) { _dailyPause = 0; _dailyStride = 0; return; }
         if (_dailyStop == DailyRoute.Length - 1) _dailyDirection = -1;
         else if (_dailyStop == 0) _dailyDirection = 1;
         _dailyStop += _dailyDirection;

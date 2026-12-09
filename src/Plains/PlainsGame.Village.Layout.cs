@@ -278,7 +278,6 @@ public partial class PlainsGame
         }
         Piece(VillagePiece.PieceKind.Well, well + new Vector2(0, 6), new Vector2(0, -6), rasterSample: true);
         Body(new Rect2(well.X - 17, well.Y - 12, 34, 23), true);
-        var npcPathfinding = new VillageNpcPathfinding(ground);
 
         // Tia Lumi's stall by the dock
         var lumiStand = Piece(VillagePiece.PieceKind.Stall, st + new Vector2(0, 24), new Vector2(0, -24), rasterSample: true);
@@ -310,6 +309,7 @@ public partial class PlainsGame
         StallNpc(fishStand, "mei", "Mei", "Peixaria de Mei (fechada)", fishStall + new Vector2(22, 5));
         CaisHandleAdd("mei", "barraca", fishStand, new(-10, -45, 64, 72), fishStall);
         BuildVillagePens(ground, pieces, H, sy, W - side, compact, L.Pens, square, animalRight, _villageLook, rect => Body(rect, true));
+        var npcPathfinding = new VillageNpcPathfinding(ground);
         if (square is { } farm)
         {
             Vector2 teaDoor = ToWorld(new(387, 186));

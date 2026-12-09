@@ -11,13 +11,12 @@ public partial class JucaViajante : Node2D, IPlaceUse
     private int _facing = 1;
     private bool _working;
     private bool _moving;
-    private GenteAtividade _activity = GenteAtividade.Idle;
     private AudioStreamPlayer2D? _whistle;
     private readonly System.Collections.Generic.Queue<Vector2> _prints = new();
     private Vector2? _lastPrint;
     public bool ShowPrints { get; set; }
-    /// <summary>The pose state supplied to the shared people drawing.</summary>
-    public GenteAtividade Activity { get => _activity; set => _activity = value; }
+    /// <summary>Juca's dialogue has no activity callback here; working and moving flags drive his separate pose.</summary>
+    public GenteAtividade Activity => GenteAtividade.Idle;
 
     public void Whistle(float reach)
     {
