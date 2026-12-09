@@ -19,7 +19,6 @@ public static class CasaArt
     {
         float eaves = Mathf.Round(h * 0.52f), doorHeight = Mathf.Round(h * 0.31f);
         float door = x + w / 2f;
-        R(c, x + 7, y + h - 4, w + 9, 11, SombraForte);
         R(c, x, y + eaves - 4, w, h - eaves + 4, Contorno);
         R(c, x + 4, y + eaves, w - 8, h - eaves - 4, Plaster);
         R(c, x + 4, y + eaves, w - 8, 7, Parede2);
@@ -89,7 +88,6 @@ public static class CasaArt
     private static Vector2 CasaCostas(CanvasItem c, float x, float y, float w, float h, bool telha)
     {
         float eaves = Mathf.Round(h * 0.56f);
-        R(c, x + 7, y + h - 4, w + 9, 11, SombraForte);
         R(c, x, y + eaves - 4, w, h - eaves + 4, Contorno);
         R(c, x + 4, y + eaves, w - 8, h - eaves - 4, Plaster);
         R(c, x + 4, y + eaves, w - 8, 8, Parede2);
@@ -140,7 +138,6 @@ public static class CasaArt
         float bodyX = x + porchW;
         float bodyW = w - porchW;
 
-        R(c, x + 5, y + h - 4, w + 8, 10, SombraForte);
 
         // Deck/varanda oeste com degraus voltados para a rua
         R(c, x + 2, y + eaves + 4, porchW + 2, h - eaves - 2, Contorno);

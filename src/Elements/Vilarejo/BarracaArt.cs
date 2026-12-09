@@ -12,7 +12,6 @@ public static class BarracaArt
 
         R(c, x, y + 10, 44, 14, Contorno); R(c, x + 1, y + 11, 42, 12, Madeira); R(c, x + 1, y + 11, 42, 2, Tabua);
         R(c, x + 1, y - 22, 2, 34, MadeiraEscura); R(c, x + 41, y - 22, 2, 34, MadeiraEscura);
-        R(c, x - 7, y + 20, 52, 5, SombraForte);
         R(c, x + 2, y + 21, 39, 1, MadeiraEscura);
         R(c, x + 9, y + 13, 1, 8, TabuaEscura);
         R(c, x + 24, y + 13, 1, 8, TabuaEscura);

@@ -33,8 +33,7 @@ public static class EspacoPublicoArt
     {
         float x = r.Position.X, top = r.Position.Y, y = r.End.Y, w = r.Size.X;
 
-        // Sombra e mureta de contenção de pedra
-        R(c, x + 3, y, w + 4, 11, SombraForte);
+        // Mureta de contenção de pedra
         R(c, x - 1, top - 1, w + 2, r.Size.Y + 2, Contorno);
         R(c, x, top, w, r.Size.Y, MadeiraEscura);
         R(c, x + 4, top + 4, w - 8, r.Size.Y - 10, new("#8b7f5a"));
@@ -77,7 +76,6 @@ public static class EspacoPublicoArt
         switch (kind)
         {
             case VillagePublicProp.PropKind.Shrine:
-                R(c, -23, -8, 46, 16, SombraForte);
                 R(c, -20, -10, 40, 13, Contorno);
                 R(c, -19, -9, 38, 11, Pedra);
                 R(c, -18, -9, 36, 2, Parede2);
@@ -97,7 +95,6 @@ public static class EspacoPublicoArt
                 TelhadoMurimArt.TelhadoMurim(c, -18, -41, 36, 15, false);
                 break;
             case VillagePublicProp.PropKind.Notice:
-                R(c, -12, -1, 26, 4, SombraForte);
                 R(c, -11, -25, 3, 26, MadeiraEscura);
                 R(c, 8, -25, 3, 26, MadeiraEscura);
                 R(c, -12, -25, 24, 17, Contorno);
@@ -110,7 +107,6 @@ public static class EspacoPublicoArt
                 TelhadoMurimArt.TelhadoMurim(c, -15, -32, 30, 9, true);
                 break;
             case VillagePublicProp.PropKind.Bench:
-                R(c, -11, -2, 26, 5, SombraForte);
                 R(c, -9, -6, 3, 8, MadeiraEscura);
                 R(c, 6, -6, 3, 8, MadeiraEscura);
                 R(c, -13, -8, 26, 6, Contorno);

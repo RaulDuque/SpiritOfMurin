@@ -17,8 +17,7 @@ public static class PortaoArt
     {
         float east = x + w;
 
-        // Sombra projetada e soleira de pedra
-        Polygon(c, SombraForte, new(x - 12, y), new(east + 11, y), new(east + 15, y + 8), new(x - 9, y + 8));
+        // Soleira de pedra (sem sombra pintada)
         R(c, x + 6, y - 5, w - 12, 7, StoneSide);
         R(c, x + 7, y - 4, w - 14, 5, Pavement);
         R(c, x + 7, y, w - 14, 1, StoneEdge);

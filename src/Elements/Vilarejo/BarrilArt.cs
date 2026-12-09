@@ -9,10 +9,6 @@ public static class BarrilArt
     {
         float cx = x + 8f;
 
-        // Sombra oval no chão
-        Polygon(c, SombraForte,
-            new(cx - 6, y + 15), new(cx + 9, y + 15), new(cx + 12, y + 18), new(cx - 4, y + 18));
-
         // Silhueta bojuda (curva de barril: mais larga no meio, mais estreita em cima e embaixo)
         Polygon(c, Contorno,
             new(cx - 6, y + 1), new(cx + 6, y + 1),

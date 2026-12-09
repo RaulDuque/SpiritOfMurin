@@ -16,8 +16,7 @@ public static class CercaArt
     {
         if (len <= 0) return;
 
-        // Sombra suave no chão e travessas horizontais bem visíveis nos vãos
-        R(c, x + 1, y, len, 5, SombraForte);
+        // Travessas horizontais bem visíveis nos vãos (a sombra no chão é do PlainsShadows)
         RailHorizontal(c, x, y - 19, len);
         RailHorizontal(c, x, y - 8, len);
 
@@ -71,7 +70,6 @@ public static class CercaArt
     {
         if (len <= 0) return;
 
-        R(c, x - 2, y + 1, 9, len, SombraForte);
         R(c, x - 2, y - 8, 6, len, Contorno);
         R(c, x - 1, y - 8, 4, len, DarkOak);
 

@@ -12,8 +12,7 @@ public static class OficinaArt
         Color mortar = new("#4a3f32");
         Color iron = new("#595e63");
 
-        // Sombra projetada e piso de pedra da oficina
-        R(c, x - 2, y + 58, 96, 9, SombraForte);
+        // Piso de pedra da oficina (sem sombra pintada)
         R(c, x - 5, y + 55, 94, 8, Contorno);
         R(c, x - 4, y + 56, 92, 5, Pedra);
         R(c, x - 4, y + 60, 92, 2, Parede2);

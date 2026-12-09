@@ -38,7 +38,6 @@ public static class DetalhesCaisArt
 
     private static void ToolRack(CanvasItem c)
     {
-        R(c, -26, -1, 54, 5, SombraForte);
         Post(c, -24, 30);
         Post(c, 22, 30);
         foreach (int y in new[] { -22, -9 })
@@ -65,7 +64,6 @@ public static class DetalhesCaisArt
 
     private static void LogStack(CanvasItem c, int variant)
     {
-        R(c, -25, -1, 51, 7, SombraForte);
         if (variant == 1)
         {
             DrawPlank(c, new(-22, 1), new(18, -5), 5, Madeira);
@@ -112,7 +110,6 @@ public static class DetalhesCaisArt
 
     private static void ChoppingBlock(CanvasItem c)
     {
-        R(c, -9, 0, 25, 3, SombraForte);
         R(c, -8, -10, 17, 10, MadeiraEscura);
         R(c, -7, -13, 15, 6, WoodCut);
         R(c, -4, -12, 9, 1, TabuaEscura);
@@ -128,7 +125,6 @@ public static class DetalhesCaisArt
         Color[] fabric = variant % 2 == 0
             ? [new("#c7a977"), new("#889a86"), new("#b17159")]
             : [new("#d1bd96"), new("#68848e"), new("#906e73")];
-        R(c, -27, 0, 58, 3, Sombra);
         Post(c, -26, 27);
         Post(c, 25, 27);
         c.DrawPolyline([new(-24, -23), new(-6, -20), new(8, -20), new(26, -23)], Cord, 1);
@@ -148,7 +144,6 @@ public static class DetalhesCaisArt
 
     private static void Planter(CanvasItem c, int variant)
     {
-        R(c, -13, -1, 30, 5, Sombra);
         R(c, -12, -8, 24, 10, Contorno);
         R(c, -11, -6, 22, 6, Madeira);
         R(c, -10, -1, 20, 1, MadeiraEscura);
@@ -165,7 +160,6 @@ public static class DetalhesCaisArt
 
     private static void FishingRack(CanvasItem c)
     {
-        R(c, -25, 0, 52, 4, Sombra);
         Post(c, -24, 31);
         Post(c, 22, 27);
         var first = new Vector2(-22, -27);
@@ -191,7 +185,6 @@ public static class DetalhesCaisArt
 
     private static void FishTubs(CanvasItem c)
     {
-        R(c, -20, -1, 43, 4, Sombra);
         BarrilArt.Barril(c, 7, -18, open: true);
         R(c, -18, -13, 26, 13, Contorno);
         R(c, -17, -12, 24, 10, Madeira);
@@ -254,7 +247,6 @@ public static class DetalhesCaisArt
         for (int bed = 0; bed < 3; bed++)
         {
             int x = -44 + bed * 33;
-            R(c, x + 1, -54, 24, 49, Sombra);
             R(c, x, -56, 22, 52, MadeiraEscura);
             R(c, x + 1, -55, 20, 48, clay);
             R(c, x + 1, -55, 1, 47, WoodGrain);
@@ -305,7 +297,6 @@ public static class DetalhesCaisArt
         var curtain = new Color("#3c596e");
         var porcelain = new Color("#c9d0bc");
 
-        Polygon(c, SombraForte, new(-53, -15), new(43, -15), new(57, 2), new(-46, 4));
         R(c, -48, -19, 96, 15, Contorno);
         R(c, -47, -18, 94, 11, Madeira);
         for (int x = -44; x < 46; x += 6)
@@ -369,7 +360,6 @@ public static class DetalhesCaisArt
 
     private static void TeaTable(CanvasItem c, int x, int y)
     {
-        c.DrawCircle(new Vector2(x + 2, y), 12, Sombra);
         R(c, x - 5, y - 7, 3, 8, MadeiraEscura);
         R(c, x + 4, y - 7, 3, 8, MadeiraEscura);
         c.DrawCircle(new Vector2(x, y - 9), 10, Contorno);
@@ -382,7 +372,6 @@ public static class DetalhesCaisArt
 
     private static void ReedClump(CanvasItem c, int variant)
     {
-        R(c, -10, 0, 22, 3, Sombra);
         for (int i = 0; i < 8; i++)
         {
             int x = (i * 7 % 21) - 10;
