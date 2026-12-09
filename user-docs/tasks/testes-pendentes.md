@@ -11,6 +11,37 @@
 - [ ] **Geração e saves antigos:** conferir as sementes 20261126 e 777, mais uma jornada antiga, verificando posição do Cais, passagem livre, ausência de elementos gerados dentro dos recintos e preservação de lagos/cavernas/travessias.
 - [ ] **Leitura visual e desempenho percebido:** observar a vila a 1× de dia e à noite; verificar legibilidade de personagem/NPC/animais, iluminação, trilha e desenho durante a navegação. `F8` está no editor de prévia do Cais (`tools/godot/editor-cais.gd`), não é um modo de câmera da campanha.
 - [ ] **Carga/fluidez:** observar uma área cheia de elementos animados e mudanças de chunk; comparar quando muitos elementos estão visíveis e fora da tela. Ainda não há medição de frame time nesta auditoria.
+
+### T14a — Trilha do Riacho e Juca (checklist manual, não executado)
+
+*Adicionado no Sprint 1 (Pacote A) em 2026-12-08. Implementado. Testes aguardam solicitação do criador. Roteiro de origem: [prompt 03 de validação](../../promp-codex/01-trilha-do-riacho/03-validacao.md); estado da implementação em [RELATORIO.md](../../promp-codex/01-trilha-do-riacho/RELATORIO.md). Horários e alcances vêm de `assets/data/plains/plains_trilha.json` (saída 7h, chegada 10h, partida 12h, retorno 17h; assobio a 8 ladrilhos; espera com javali ameaçador a 6 ladrilhos). Use uma jornada descartável por semente e marque cada item como PASSOU, FALHOU ou NÃO RODOU, com o ponto de desorientação quando houver.*
+
+**Sementes** (repetir os blocos abaixo em cada uma):
+- [ ] `20261126`
+- [ ] `777`
+- [ ] Semente aleatória — registrar aqui antes de começar: `________`
+
+**Juca — horário, conversa, caderno, assobio e rastreamento**
+- [ ] **Horário:** antes das 7h e a partir das 17h Juca não aparece; entre 7h e 10h segue a trilha rumo ao Cais; entre 10h e 12h circula pelas ruas da vila; entre 12h e 17h volta pela trilha e sai pelo mesmo portão por onde entrou.
+- [ ] **Conversa:** a primeira conversa mostra a fala inicial; as seguintes mostram a fala de retorno, sem repetir a primeira.
+- [ ] **Caderno:** a pista “juca-dos-covos” entra no caderno uma única vez, com a nota e o local da conversa; conversar de novo não duplica a pista.
+- [ ] **Assobio:** ao chegar a cerca de 8 ladrilhos dele (fora de caverna) toca o som posicional e aparece “♪ Um assobio vem da trilha.” uma vez; afastar e voltar repete o aviso; dentro de caverna não assobia.
+- [ ] **Rastreamento:** sem grau de Rastreamento as marcas de sandália não aparecem; com grau 1 ou mais aparecem as marcas recentes atrás dele.
+- [ ] **Perigo:** com um javali ameaçador a menos de 6 ladrilhos Juca para e espera; retoma o caminho quando o javali se afasta.
+
+**Rota, primeiro vau e contorno de escavação**
+- [ ] **Primeiro vau acessível:** em todos os desvios da trilha (margem oeste e ramais com pilha de três seixos) o primeiro vau alcançável fica livre para atravessar a pé, sem beco sem saída. Pendência registrada no RELATORIO.md.
+- [ ] **Contorno de escavação:** cavar um buraco sobre a trilha à frente de Juca; ele contorna por até três ladrilhos e retoma a rota. Sem passagem possível, volta pelo caminho; em nenhum caso fica parado, preso no buraco ou em loop.
+- [ ] **Chegada ao Cais:** os últimos ladrilhos da trilha levam ao portão norte e Juca entra e sai por esse acesso.
+
+**Persistência (meditar e continuar)**
+- [ ] **Meditar:** meditar com Juca na trilha e depois na vila; ao fim do tempo ele aparece na posição coerente com a nova hora.
+- [ ] **Continuar:** salvar, fechar e continuar; a trilha gravada, os ladrilhos no mapa e no minimapa, a pista no caderno e a posição de Juca pela hora reaparecem iguais. Jornadas antigas mantêm o trecho final da rota gravada.
+
+**Leitura da trilha e dos atores (1× e 3×)**
+- [ ] **1×:** a terra batida da trilha, as pedras do vau, os postes e os seixos se distinguem do capim; Juca, as marcas de sandália e os animais por perto se leem de dia e ao entardecer.
+- [ ] **3×:** os mesmos elementos continuam nítidos, sem sobreposição confusa entre trilha, água e atores; o ponto de desorientação, se houver, fica registrado.
+
 ## Roteiros automatizados ainda pendentes (não executados nesta auditoria)
 
 **T15 — Cais da Lanterna** ([relatório](../relatorios/2026-12-05-t15-cais-da-lanterna.md), [GDD](../../design/gdd/vilarejo.md);
