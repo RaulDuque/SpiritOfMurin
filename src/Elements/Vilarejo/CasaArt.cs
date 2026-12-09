@@ -138,7 +138,6 @@ public static class CasaArt
         float bodyX = x + porchW;
         float bodyW = w - porchW;
 
-
         // Deck/varanda oeste com degraus voltados para a rua
         R(c, x + 2, y + eaves + 4, porchW + 2, h - eaves - 2, Contorno);
         R(c, x + 3, y + eaves + 5, porchW, h - eaves - 5, TabuaEscura);

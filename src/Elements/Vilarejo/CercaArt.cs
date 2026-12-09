@@ -16,7 +16,7 @@ public static class CercaArt
     {
         if (len <= 0) return;
 
-        // Travessas horizontais bem visíveis nos vãos (a sombra no chão é do PlainsShadows)
+        // Travessas horizontais bem visíveis nos vãos (sem sombra pintada no chão)
         RailHorizontal(c, x, y - 19, len);
         RailHorizontal(c, x, y - 8, len);
 

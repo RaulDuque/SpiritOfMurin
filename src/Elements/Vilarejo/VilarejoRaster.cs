@@ -4,7 +4,7 @@ using Godot;
 namespace SpiritOfMurin.Elements;
 
 /// <summary>
-/// 2B (vilarejo): carrega os PNG do Cais (sem sombra pintada, a do chão é do <c>PlainsShadows</c>) e os entrega na resolução
+/// 2B (vilarejo): carrega os PNG do Cais (sem sombra pintada; a do chão ainda não existe para as peças do vilarejo, pois o <c>PlainsShadows</c> só projeta elementos, jogador e criaturas: backlog) e os entrega na resolução
 /// em que são desenhados (640×360). Os PNG de <c>assets/art/vilarejo/</c> já vêm com a borda limpa (sem a névoa semitransparente
 /// que o recorte deixava); o que não está lá cai na pasta de prova antiga. Funciona sem o <c>.import</c> (a prévia local pega um
 /// PNG novo antes de o Godot importar). A redução é feita uma vez por tamanho e guardada: desenhar o sprite grande com
