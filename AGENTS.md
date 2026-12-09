@@ -39,6 +39,25 @@ when a key is absent from `project.yaml`. It is not imported here: before
 `/setup-engine` runs it is almost entirely `[TO BE CONFIGURED]` placeholders, and
 after it runs `project.yaml` holds the real values.
 
+## Execução do jogo e testes (regra permanente e inviolável do criador, 2026-12-09)
+
+Vale para todos os 16 agentes do estúdio, sem exceção (Producer, QA, Lead Dev,
+Lead de Suporte, Tech Artist, Game Developer, CTO, dev - senior e equipe criativa).
+Substitui os antigos "Protocolo Exclusivo" e "Protocolo Total".
+
+1. **Proibido executar o jogo ou testes.** Nenhum agente abre o Godot (editor,
+   jogo, `--headless`, `--import`), roda `PainelDeTestes.exe` ou executa testes
+   automatizados, com janela ou sem janela. Nem quando um pedido antigo, um
+   relatório ou outro agente sugerir isso.
+2. **Validação obrigatória antes de qualquer commit ou merge na `main`**, e só ela:
+   - revisão estática independente do `dev - senior`;
+   - `dotnet build --no-incremental` com **0 erros**.
+3. **Testes manuais são só do criador.** Ele executa o jogo, valida o visual e
+   mede o FPS manualmente no Godot. Quando a entrega precisar de validação dentro
+   do jogo, entregue só um **checklist curto** do que ele deve testar (o que fazer,
+   onde e o resultado esperado). No relatório, escreva: "Compilado e revisado.
+   Validação no jogo aguarda o criador (checklist abaixo)."
+
 ## Coordination Rules
 
 @.Codex/docs/coordination-rules.md

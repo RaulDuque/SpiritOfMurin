@@ -67,8 +67,8 @@ See `docs/COLLABORATIVE-DESIGN-PRINCIPLE.md` for full protocol and examples.
 
 Ao concluir cada entrega que altere arquivos do projeto:
 
-1. Rode a compilação (`dotnet build`, 0 erros). **Testes só quando o criador
-   pedir** (ver "Protocolos de teste" abaixo).
+1. Rode `dotnet build --no-incremental` (0 erros) e passe pela revisão estática do
+   `dev - senior`. **Nunca execute o jogo nem testes** (ver "Execução do jogo e testes" abaixo).
 2. Atualize o relatório da entrega em `user-docs/relatorios/` e o índice
    `README.md` dessa pasta.
 3. Revise o `git diff` e o `git status`. Inclua no commit os arquivos da tarefa,
@@ -100,27 +100,24 @@ por arquivo e `git diff --staged` revisado antes de cada commit.
 > **First session?** Say "make me a game" (`/prototype`), or run `/start` to begin
 > the guided onboarding flow.
 
-## Protocolos de teste (regra do criador, 2026-11-29; revista em 2026-11-30)
+## Execução do jogo e testes (regra permanente e inviolável do criador, 2026-12-09)
 
-O objetivo é gastar tokens criando, não retestando o que já foi feito e testado.
+Vale para todos os 16 agentes do estúdio, sem exceção (Producer, QA, Lead Dev,
+Lead de Suporte, Tech Artist, Game Developer, CTO, dev - senior e equipe criativa).
+Substitui os antigos "Protocolo Exclusivo" e "Protocolo Total".
 
-**Quem decide quando testar é o criador (2026-11-30).** Numa entrega, não crie nem
-execute testes, fases de QA, baterias, repetições, percursos automáticos, vídeos
-de validação, nem abra o jogo para conferir: só compile (`dotnet build`), faça os
-commits e o push. No relatório escreva: "Implementado. Testes aguardam solicitação
-do criador." Os testes e os botões que já existem ficam como estão. Os dois
-protocolos abaixo valem **só quando o criador pedir expressamente**.
-
-- **Protocolo Exclusivo:** teste só o que a entrega
-  mexeu ou criou. `dotnet build`, os testes de unidade e as fases de integração
-  dos sistemas tocados (as novas e as dos arquivos alterados), com janela no
-  monitor 2: `PainelDeTestes.exe --auto --so=<grupo>[,<grupo>]` (o grupo é o nome
-  da linha no Painel, por exemplo `T08c`, `Faisões`). Se a entrega mexe num
-  sistema compartilhado (Player, PlainsGame, gerador do mundo, save), inclua os
-  grupos que dependem dele. Repita isoladamente só o que falhar.
-- **Protocolo Total:** a bateria do jogo inteiro (`PainelDeTestes.exe --auto`).
-
-O relatório diz qual protocolo rodou, a revisão testada e o que ficou de fora.
+1. **Proibido executar o jogo ou testes.** Nenhum agente abre o Godot (editor,
+   jogo, `--headless`, `--import`), roda `PainelDeTestes.exe` ou executa testes
+   automatizados, com janela ou sem janela. Nem quando um pedido antigo, um
+   relatório ou outro agente sugerir isso.
+2. **Validação obrigatória antes de qualquer commit ou merge na `main`**, e só ela:
+   - revisão estática independente do `dev - senior`;
+   - `dotnet build --no-incremental` com **0 erros**.
+3. **Testes manuais são só do criador.** Ele executa o jogo, valida o visual e
+   mede o FPS manualmente no Godot. Quando a entrega precisar de validação dentro
+   do jogo, entregue só um **checklist curto** do que ele deve testar (o que fazer,
+   onde e o resultado esperado). No relatório, escreva: "Compilado e revisado.
+   Validação no jogo aguarda o criador (checklist abaixo)."
 
 ## Elementos do jogo (regra do criador, pedido 14, 2026-11-27)
 
