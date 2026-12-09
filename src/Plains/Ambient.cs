@@ -246,7 +246,50 @@ public partial class GrassSway : Node2D
         float size = Data.Size * Gen.Settings.TileSize;
         if (!this.RectOnScreen(new Rect2(0, -24, size, size + 24), 24)) return;
         Settle(step);
+        // desempenho (P1, 2026-12-09): only redraw when some blade would land on other pixels than last time
+        ulong look = Look();
+        if (look == _drawnLook) return;
+        _drawnLook = look;
         QueueRedraw();
+    }
+
+    private ulong _drawnLook = ulong.MaxValue;
+
+    // a fingerprint of what _Draw would put on screen now: every blade's height and its rounded lean, row by row
+    // (the same sums as _Draw, without drawing); same fingerprint = same pixels, so no redraw is needed
+    private ulong Look()
+    {
+        ulong hsh = 1469598103934665603UL;
+        void Mix(float v) { hsh ^= (ulong)(long)Mathf.Round(v * 4); hsh *= 1099511628211UL; }
+        foreach (var t in _tufts)
+        {
+            if (t.Reed)
+            {
+                float rh = t.Cut > 0 ? Mathf.Max(3, t.H * 0.35f) : t.H;
+                Mix(rh); Mix(t.Cut > 0 ? 1 : 0); // a reed's height only changes when it is cut or grows back
+                for (int s = 0; s < 2; s++)
+                {
+                    float sh = rh - s * 3;
+                    Mix(-1000 - s);
+                    Mix(Mathf.Round(t.Bend * (1 + s * 0.2f)));
+                    for (int y = 0; y < sh; y++) { float k = y / sh; Mix(Mathf.Round(t.Bend * k * k * (1 + s * 0.2f))); }
+                }
+                continue;
+            }
+            float h = t.Cut > 0 ? Mathf.Max(2, t.H * (0.3f + 0.7f * (1 - t.Cut / Mathf.Max(1, VegetationTouch.Settings.CutRegrowSeconds)))) : t.H;
+            for (int b = -1; b <= 1; b++)
+            {
+                float bh = h - Mathf.Abs(b) * 2;
+                Mix(-1000 - b); // the blade's start (so a shorter blade never reads as the same rows)
+                for (int y = 0; y < bh; y++)
+                {
+                    float k = y / bh;
+                    int col = y > bh - 2 ? 1 : b == 1 ? 2 : 0;
+                    Mix(Mathf.Round(t.Bend * k * k + b * k) * 4 + col);
+                }
+            }
+        }
+        return hsh;
     }
 
     // the lean of each tuft: the wind (the whole area), plus what touches it (the way it goes), with a spring back; the cuts
@@ -322,11 +365,16 @@ public partial class GrassSway : Node2D
         for (int s = 0; s < 2; s++)
         {
             float sh = h - s * 3, sx = t.P.X + s * 3 - 1;
-            for (int y = 0; y < sh; y++)
+            Color col = s == 1 ? ReedDark : Reed;
+            // desempenho (P1, 2026-12-09): the stem's pixels in a row with the same lean go in one rect (same pixels as one by one)
+            int y0 = 0; float off0 = 0; int y = 0;
+            for (; y < sh; y++)
             {
                 float k = y / sh, off = Mathf.Round(t.Bend * k * k * (1 + s * 0.2f));
-                DrawRect(new Rect2(sx + off, t.P.Y - y, 1, 1), s == 1 ? ReedDark : Reed);
+                if (y > 0 && off != off0) { DrawRect(new Rect2(sx + off0, t.P.Y - (y - 1), 1, y - y0), col); y0 = y; }
+                off0 = off;
             }
+            if (y > y0) DrawRect(new Rect2(sx + off0, t.P.Y - (y - 1), 1, y - y0), col);
             if (t.Cut <= 0) DrawRect(new Rect2(sx + Mathf.Round(t.Bend * (1 + s * 0.2f)), t.P.Y - sh - 2, 2, 3), ReedHead);
         }
     }
