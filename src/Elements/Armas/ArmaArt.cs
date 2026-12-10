@@ -33,15 +33,16 @@ public abstract class ArmaArt
 public sealed class FerramentaArmaArt : ArmaArt
 {
     private readonly string _kind;
+    private readonly bool _lapidado;
 
-    /// <summary>A tool of the kind <paramref name="kind"/> ("machado", "picareta").</summary>
-    public FerramentaArmaArt(string kind) { _kind = kind; }
+    /// <summary>A tool of the kind <paramref name="kind"/> ("machado", "picareta"); <paramref name="lapidado"/>: polished stone on bamboo.</summary>
+    public FerramentaArmaArt(string kind, bool lapidado = false) { _kind = kind; _lapidado = lapidado; }
 
     /// <inheritdoc />
     public override float Length => 0.55f;
 
     /// <inheritdoc />
-    public override void InHand(PixelPainter p, FighterPose f) => ToolArt.Draw(p, _kind, f.Hand, f.Tip);
+    public override void InHand(PixelPainter p, FighterPose f) => ToolArt.Draw(p, _kind, f.Hand, f.Tip, f.S, _lapidado);
 }
 
 /// <summary>The weapon drawings by art id (the item's <c>weapon.art</c>). A new look is a new class registered here (<c>/create arma</c> does it).</summary>
@@ -57,7 +58,10 @@ public static class ArmaArts
         ["adagas_osso"] = new AdagasOssoArt(), // T18b: the bone daggers (family dupla)
         ["machado"] = new FerramentaArmaArt("machado"),
         ["picareta"] = new FerramentaArmaArt("picareta"),
+        ["machado_lapidado"] = new FerramentaArmaArt("machado", true), // C2: polished stone on bamboo (shown once the item's tool.art names it)
+        ["picareta_lapidada"] = new FerramentaArmaArt("picareta", true),
         ["pa"] = new PaArt(), // T10: the shovel (src/Elements/Tools/PaArt.cs)
+        ["pa_lapidada"] = new PaArt(true), // C2: the lapidated shovel
         ["machado_jade"] = new MachadoJadeArt(), // T18c: the jade axe (src/Elements/Tools/MachadoJadeArt.cs)
         ["lamina_obsidiana"] = new LaminaObsidianaArt(), // T18c: the obsidian blade
     };

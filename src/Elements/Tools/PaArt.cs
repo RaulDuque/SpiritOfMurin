@@ -20,6 +20,11 @@ public sealed class PaArt : ArmaArt
     /// <summary>The blade's width (px).</summary>
     public const int BladeWidth = 5;
 
+    private readonly bool _lapidada;
+
+    /// <summary>The old bronze shovel; <paramref name="lapidada"/>: the lapidated one (polished stone on bamboo, as its icon).</summary>
+    public PaArt(bool lapidada = false) { _lapidada = lapidada; }
+
     /// <inheritdoc />
     public override float Length => 0.6f;
 
@@ -30,15 +35,15 @@ public sealed class PaArt : ArmaArt
         Vector2 d = (tip - hand).LengthSquared() > 0.01f ? (tip - hand).Normalized() : Vector2.Right;
         Vector2 n = new(-d.Y, d.X);
         // the handle and its T grip behind the hand
-        p.Line(hand.X, hand.Y, tip.X, tip.Y, Wood, 2);
-        p.Line(hand.X, hand.Y + 1, tip.X, tip.Y + 1, WoodShade, 1);
+        p.Line(hand.X, hand.Y, tip.X, tip.Y, _lapidada ? ToolArt.Bamboo : Wood, 2);
+        p.Line(hand.X, hand.Y + 1, tip.X, tip.Y + 1, _lapidada ? ToolArt.BambooShade : WoodShade, 1);
         Vector2 g = hand - d * 2;
         p.Line(g.X - n.X * 2, g.Y - n.Y * 2, g.X + n.X * 2, g.Y + n.Y * 2, Grip, 1);
-        // the flat blade in line with the handle, a verdigris stain and the worn edge at its end
+        // the flat blade in line with the handle, a verdigris stain (or the polish's glint) and the worn edge at its end
         Vector2 end = tip + d * BladeLength;
-        p.Line(tip.X, tip.Y, end.X, end.Y, Bronze, BladeWidth);
-        p.Rect(tip.X + d.X * 2 + n.X, tip.Y + d.Y * 2 + n.Y, 1, 1, Verdigris);
-        p.Line(end.X - n.X * 2, end.Y - n.Y * 2, end.X + n.X * 2, end.Y + n.Y * 2, Edge, 1);
+        p.Line(tip.X, tip.Y, end.X, end.Y, _lapidada ? ToolArt.Polished : Bronze, BladeWidth);
+        p.Rect(tip.X + d.X * 2 + n.X, tip.Y + d.Y * 2 + n.Y, 1, 1, _lapidada ? Colors.White : Verdigris);
+        p.Line(end.X - n.X * 2, end.Y - n.Y * 2, end.X + n.X * 2, end.Y + n.Y * 2, _lapidada ? ToolArt.PolishedEdge : Edge, 1);
     }
 
     /// <summary>The bag icon of <paramref name="id"/> ("pa_velha": bronze and verdigris; "pa_lapidada": polished stone on bamboo), centred at <paramref name="c"/>.</summary>
