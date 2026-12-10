@@ -18,14 +18,16 @@ public enum HairStyle { Knot, Short, Bun, Tail }
 /// Everything that makes one figure look like itself in the "Código" style: the colour of each layer (skin, trousers,
 /// boots, tunic, vest, sash, hat, apron, headband…) and a few shape switches. The swordsman's look is made from what he
 /// wears (<see cref="DollLooks.ForPlayer"/>); every Cais person is one of these in data (<see cref="DollLooks"/>).
-/// It is a value type: two equal looks share one cached picture.
+/// An item with its own drawing (<see cref="ICamadaRoupa"/>, by id) rides on the look as <c>BodyLayer</c>/<c>HatLayer</c> with its palette (tint and rarity), so
+/// two looks share a cached picture only when they wear the same pieces. It is a value type: two equal looks share one cached picture.
 /// </summary>
 public readonly record struct DollLook(
     uint Skin, uint Hair, HairStyle HairStyle, uint Ribbon,
     uint Shirt, uint Trousers, uint Boots, bool Barefoot, bool BareArms,
     uint Vest, VestStyle VestStyle, uint Sash, uint Trim, uint Accent,
     uint Hat, HatStyle HatStyle, uint HatBand,
-    uint Apron, uint Headband, int Realm)
+    uint Apron, uint Headband, int Realm,
+    ICamadaRoupa? BodyLayer = null, ItemPalette BodyPal = default, ICamadaRoupa? HatLayer = null, ItemPalette HatPal = default)
 {
     /// <summary>The same look in another cultivation realm (the swordsman's marks).</summary>
     public DollLook WithRealm(int realm) => this with { Realm = realm };
@@ -57,14 +59,30 @@ public static class DollLooks
     /// <summary>True when the art id has a drawing of its own as a hat.</summary>
     public static bool KnownHat(string? id) => id is "chapeu_bambu" or "gorro_pele";
 
+    /// <summary>True for the rarities that add a 1 px gleam to a generic piece (lendário, celestial).</summary>
+    public static bool Gleams(string? rarity) => rarity is "lendario" or "celestial";
+
+    /// <summary>True for the rarities that tint a generic piece's trim, buckle or brim (incomum, raro, épico).</summary>
+    public static bool Tints(string? rarity) => rarity is "incomum" or "raro" or "epico" or "lendario" or "celestial";
+
     /// <summary>
-    /// The swordsman's look from what he wears: the outfit's art id (its slot, "corpo"), the hat's, the colour the item
-    /// gives (its rarity) for the pieces without a drawing, and the cultivation realm (0..2).
+    /// The swordsman's look from what he wears: the outfit's art id (its slot, "corpo"), the hat's, each piece's rarity colour and rarity id, the colour the item
+    /// itself gives (<c>wear.color</c>, 0 = none) and the cultivation realm (0..2). A piece with a layer by id (<see cref="CamadasRoupa"/>) is drawn by it; the
+    /// others get the generic drawing: the piece's own colour, else its rarity's, else linen #D8D2C0; the rarity tints the trim (body) or the band (head)
+    /// and a lendário or celestial piece gets a 1 px gleam. The realm's colours come last, from the power layers.
     /// </summary>
-    public static DollLook ForPlayer(string? outfit, uint outfitTint, string? hat, uint hatTint, int realm)
+    public static DollLook ForPlayer(string? outfit, uint outfitTint, string? hat, uint hatTint, int realm, string outfitRarity = "", string hatRarity = "",
+        uint outfitColor = 0, uint hatColor = 0)
     {
         var l = Hero;
-        switch (outfit)
+        var bp = new ItemPalette(outfitColor != 0 ? outfitColor : outfitTint, outfitRarity);
+        var hp = new ItemPalette(hatColor != 0 ? hatColor : hatTint, hatRarity);
+        if (CamadasRoupa.Get(outfit, DollSlot.Corpo) is { } bl)
+        {
+            l = l with { BodyLayer = bl, BodyPal = bp, VestStyle = VestStyle.Plain, Vest = bp.Main.Base, Sash = bp.Main.Dark, Trim = bp.Main.Light };
+            l = bl.Vestir(l, bp);
+        }
+        else switch (outfit)
         {
             case null or "" or "tunica_verde": break;
             case "tunica_viajante":
@@ -76,22 +94,29 @@ public static class DollLooks
             case "colete_casca_ferro":
                 l = l with { Shirt = C(0x8A846F), Vest = C(0x5B5852), VestStyle = VestStyle.Plates, Sash = C(0x24221F), Trim = C(0xD8D2C2), Accent = C(0xA9A395) };
                 break;
-            default: // no drawing of its own: the tunic keeps its cream, the vest and the sash take the item's colour
-                uint t = outfitTint == 0 ? C(0xD8D2C0) : outfitTint;
-                l = l with { Vest = t, VestStyle = VestStyle.Plain, Sash = Tone.Mix(t, C(0x0D0A10), 0.55f), Trim = Tone.Mix(t, C(0xFFF3D0), 0.55f) };
+            default: // no drawing of its own: the tunic keeps its cream, the vest and the sash take the item's colour, the rarity tints the trim
+                uint t = bp.Tint == 0 ? C(0xD8D2C0) : bp.Tint;
+                uint trim = Tints(outfitRarity) && outfitTint != 0 ? outfitTint : Tone.Mix(t, C(0xFFF3D0), 0.55f);
+                l = l with { Vest = t, VestStyle = VestStyle.Plain, Sash = Tone.Mix(t, C(0x0D0A10), 0.55f), Trim = trim, BodyPal = bp };
                 break;
         }
-        switch (hat)
+        if (CamadasRoupa.Get(hat, DollSlot.Cabeca) is { } hl)
+        {
+            l = l with { HatLayer = hl, HatPal = hp, Hat = hp.Main.Base, HatBand = hp.Main.Light };
+            l = hl.Vestir(l, hp);
+        }
+        else switch (hat)
         {
             case null or "": break;
             case "chapeu_bambu": l = l with { Hat = C(0x98A06A), HatStyle = HatStyle.Cone, HatBand = C(0x1C4F35) }; break;
             case "gorro_pele": l = l with { Hat = C(0x7D6247), HatStyle = HatStyle.FurCap, HatBand = C(0xCDBD9E) }; break;
             default:
-                uint t = hatTint == 0 ? C(0xD8D2C0) : hatTint;
-                l = l with { Hat = t, HatStyle = HatStyle.Cap, HatBand = Tone.Mix(t, C(0xFFF3D0), 0.5f) };
+                uint t = hp.Tint == 0 ? C(0xD8D2C0) : hp.Tint;
+                uint band = Tints(hatRarity) && hatTint != 0 ? hatTint : Tone.Mix(t, C(0xFFF3D0), 0.5f);
+                l = l with { Hat = t, HatStyle = HatStyle.Cap, HatBand = band, HatPal = hp };
                 break;
         }
-        return l.WithRealm(realm);
+        return CamadasPoder.AjustarLook(l, realm).WithRealm(realm);
     }
 
     // ---- the Cais people: the clothes are data (colour of the tunic, the hat, the apron, the headband…)

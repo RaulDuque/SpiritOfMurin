@@ -3,8 +3,9 @@ using System;
 namespace SpiritOfMurin.Characters.Visual;
 
 /// <summary>What the body picture depends on: the view, the mirror, the walk frame, the lean, the bob, the ribbon's phase and the look.</summary>
+/// <param name="Asleep">Eyes closed (one pixel line instead of two).</param>
 /// <param name="Frame">−1 standing, 0..3 the four steps of the walk, 4 the dash stance.</param>
-public readonly record struct DollSpec(DollView View, bool Mirror, int Frame, int Lean, int Bob, int Tail, DollLook Look);
+public readonly record struct DollSpec(DollView View, bool Mirror, int Frame, int Lean, int Bob, int Tail, DollLook Look, bool Asleep = false);
 
 /// <summary>
 /// The paper doll's body in code, layer by layer, bottom to top: legs and boots, the tunic, the vest (with its own rim
@@ -99,7 +100,7 @@ public static class DollBody
         Legs(b, s, look);
         Torso(b, s, look, dy);
         Head(b, s, look, skin, hair, dy);
-        if (look.Realm > 0 && look.HairStyle == HairStyle.Knot) RealmMarks(b, s, look, dy);
+        CamadasPoder.MarcasNoCorpo(b, s, DollBodyAnchors.For(s)); // the realm's marks: src/Player/Visual/Camadas (PoderBasico, or the Powers layer)
         if (s.Mirror) b.FlipX();
         b.Outline(Ink);
     }
@@ -172,12 +173,7 @@ public static class DollBody
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    private static uint RealmTrim(in DollLook look) => look.Realm switch
-    {
-        1 => Tone.Mix(look.Trim, 0xFFB8F0D0u, 0.5f),
-        2 => Tone.Rgb(0xF5CB5C),
-        _ => look.Trim,
-    };
+    private static uint RealmTrim(in DollLook look) => look.Trim; // the realm's colours come through CamadasPoder.AjustarLook
 
     private static void Torso(PixelBuffer b, in DollSpec s, in DollLook look, int dy)
     {
@@ -198,7 +194,14 @@ public static class DollBody
         if (back) b.Rect(nx - 1, top, 6, 1, shirt.Dark);
 
         // the vest over it, in its own layer so its rim shows over the tunic
-        if (look.VestStyle != VestStyle.None && look.Vest != 0)
+        if (look.BodyLayer is { } bl)
+        {
+            // an item's own drawing (src/Player/Visual/Roupas, by id): the registry takes the place of the generic vest
+            var layer = Scratch; layer.Clear();
+            bl.Pintar(layer, s, DollBodyAnchors.For(s), look.BodyPal);
+            b.Compose(layer, bl.Borda(look.BodyPal));
+        }
+        else if (look.VestStyle != VestStyle.None && look.Vest != 0)
         {
             var layer = Scratch; layer.Clear();
             Vest(layer, s, look, dy);
@@ -268,6 +271,9 @@ public static class DollBody
                     }
                     break;
                 }
+            default:
+                if (DollLooks.Gleams(look.BodyPal.Rarity) && !back) l.Set(side ? 2 : -5, top + 2, Tone.Rgb(0xFFF8D8)); // the lendário and celestial gleam: 1 px, in the picture
+                break;
         }
     }
 
@@ -316,15 +322,20 @@ public static class DollBody
         for (int y = 0; y < rows.Length; y++)
             for (int x = 0; x < rows[y].Length; x++)
             {
-                uint c = Pal(rows[y][x], skin, hair, Ink);
+                uint c = s.Asleep && y == 7 && rows[y][x] == 'e' ? skin.Base : Pal(rows[y][x], skin, hair, Ink);
                 if (c != 0) b.Set(left + x, top + y, c);
             }
         // a short cut has no crown shine
-        bool hat = look.HatStyle != HatStyle.None;
-        bool side = s.View == DollView.Side;
+        bool hat = look.HatStyle != HatStyle.None || look.HatLayer is { EscondeCoque: true };
         if (!hat) HairExtras(b, s, look, hair, left, top);
         if (look.Headband != 0) Headband(b, s, look, left, top);
-        if (hat) Hat(b, s, look, top);
+        if (look.HatLayer is { } hl)
+        {
+            var layer = Scratch; layer.Clear();
+            hl.Pintar(layer, s, DollBodyAnchors.For(s), look.HatPal);
+            b.Compose(layer, hl.Borda(look.HatPal));
+        }
+        else if (look.HatStyle != HatStyle.None) Hat(b, s, look, top);
     }
 
     private static void HairExtras(PixelBuffer b, in DollSpec s, in DollLook look, in Tone hair, int left, int top)
@@ -341,7 +352,7 @@ public static class DollBody
                     b.Set(cx + 1, top - 3, Tone.Mix(hair.Base, 0xFFFFFFFFu, 0.32f));
                     b.Rect(cx + 3, top - 2, 1, 2, hair.Shade);
                     // the ribbon around its base, and its tail
-                    uint rb = look.Realm switch { 1 => Tone.Rgb(0x3F9A6A), 2 => Tone.Rgb(0xF5CB5C), _ => look.Ribbon };
+                    uint rb = look.Ribbon;
                     var r = Tone.Of(rb);
                     b.Rect(cx - 1, top - 1, 6, 1, r.Base);
                     b.Rect(cx, top - 1, 2, 1, r.Light);
@@ -431,14 +442,19 @@ public static class DollBody
                     b.Rect(cx - 7, by, 14, 1, band.Light);
                     b.Rect(cx - 7, by + 1, 14, 1, band.Shade);
                     if (fur) for (int i = 0; i < 14; i += 2) b.Set(cx - 7 + i, by + 2, h.Shade);
+                    if (look.HatLayer == null && DollLooks.Gleams(look.HatPal.Rarity)) b.Set(cx - 4, y0 + 1, Tone.Rgb(0xFFF8D8)); // the lendário and celestial gleam: 1 px, in the picture
                     break;
                 }
         }
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    private static void RealmMarks(PixelBuffer b, in DollSpec s, in DollLook look, int dy)
+    /// <summary>The base's realm marks (the power layer <see cref="PoderBasico"/> calls it): the sash's seal, and the last realm's gold studs and brow mark.</summary>
+    public static void MarcasBasicas(PixelBuffer b, in DollSpec s, in DollBodyAnchors a)
     {
+        var look = s.Look;
+        if (look.HairStyle != HairStyle.Knot) return;
+        int dy = -s.Bob;
         bool side = s.View == DollView.Side, back = s.View == DollView.Back;
         uint jade = Tone.Rgb(0x68C28E), lightJade = Tone.Rgb(0xC8F5DC), gold = Tone.Rgb(0xF5CB5C), cinnabar = Tone.Rgb(0xD0503C);
         int y = -16 + dy;
@@ -448,13 +464,13 @@ public static class DollBody
             int sx = side ? 1 : -1;
             if (look.VestStyle is VestStyle.Fur or VestStyle.Plates) { sx = side ? 3 : 1; }
             b.Rect(sx, y, 2, 2, look.Realm >= 2 ? gold : jade);
-            b.Set(sx, y, look.Realm >= 2 ? lightJade : lightJade);
+            b.Set(sx, y, lightJade);
         }
         if (look.Realm >= 2)
         {
             // gold studs on the shoulders, and the mark between the brows
             if (!side) { b.Set(-6, -25 + dy, gold); b.Set(5, -25 + dy, gold); }
-            if (s.View == DollView.Front && look.HatStyle == HatStyle.None) b.Rect(-1, -36 + dy, 2, 1, cinnabar);
+            if (s.View == DollView.Front && look.HatStyle == HatStyle.None && look.HatLayer == null) b.Rect(-1, -36 + dy, 2, 1, cinnabar);
         }
     }
 }

@@ -32,6 +32,7 @@ public static class DollArms
                 p.Rect(shoulder.X - 2, shoulder.Y - 1, 4, 1, Col(v.Light));
             }
         }
+        look.BodyLayer?.PintarBraco(p, look, shoulder, hand, far); // an item's own cuff or shoulder pad, by id (src/Player/Visual/Roupas)
     }
 
     /// <summary>The 2×2 hand at <paramref name="hand"/>.</summary>

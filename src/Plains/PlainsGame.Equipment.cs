@@ -93,6 +93,7 @@ public partial class PlainsGame
         Player.Hat = WornIn("cabeca")?.Wear?.Art;
         Player.OutfitTint = SpiritOfMurin.Characters.Visual.DollLooks.TintOf(Rarity.Get(WornUnit("corpo")?.Rarity ?? "")?.Color); // the "Código" style: the colour of a piece with no drawing of its own
         Player.HatTint = SpiritOfMurin.Characters.Visual.DollLooks.TintOf(Rarity.Get(WornUnit("cabeca")?.Rarity ?? "")?.Color);
+        Player.OutfitRarity = WornUnit("corpo")?.Rarity ?? ""; Player.HatRarity = WornUnit("cabeca")?.Rarity ?? ""; // ... and the rarity ids the layers by id read
         ApplyStats();
     }
 
@@ -108,6 +109,7 @@ public partial class PlainsGame
         var w = d?.Weapon;
         Player.Blade = EquipRules.Blade(w);
         Player.WeaponTint = SpiritOfMurin.Characters.Visual.DollLooks.TintOf(Rarity.Get(HandUnitNow?.Rarity ?? "")?.Color); // the "Código" style: the blade of an item with no drawing of its own
+        Player.WeaponRarity = HandUnitNow?.Rarity ?? ""; Player.WeaponMaterial = d?.Material ?? ""; // ... and its rarity and material for the layer by id
         Player.WeaponArt = w?.Art is { Length: > 0 } art ? art : d?.Tool?.Art is { Length: > 0 } toolArt ? toolArt : null; // T18c: a tool with its own drawing (the jade axe)
         // the techniques found for this weapon: a wide last cut (the sabre's Meia-Lua, T18b the spear's Varredura Baixa) and a
         // doubled last cut (T18b: the daggers' Corte Cruzado)

@@ -227,6 +227,10 @@ public partial class VillageNpc : Node2D, SpiritOfMurin.Dungeons.IPlaceUse
     public override void _Draw()
     {
         if (!Present) return;
+        // style "Código" (F4): the same person as a layered doll in code; hitbox and logic do not change (src/Player/Visual/DollNpc.cs)
+        if (SpiritOfMurin.Characters.Visual.EstiloPersonagens.Codigo
+            && SpiritOfMurin.Characters.Visual.DollNpc.TryDraw(this, Who, Activity, ActivityTime, Facing, Stride, AtHome, RodTip, Look.Evening && Look.Forge >= 2, CounterArtworkOffset))
+        { if (CounterArtworkOffset != Vector2.Zero) DrawSetTransform(Vector2.Zero); return; }
         if (CounterArtworkOffset != Vector2.Zero)
             DrawSetTransform(CounterArtworkOffset);
         switch (Who)
