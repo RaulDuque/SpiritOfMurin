@@ -23,33 +23,14 @@ public partial class ChunkGround
             return;
         }
 
-        float moisture = ComputeTileMoisture(tx, ty);
-        float shade = ComputeTileShade(tx, ty);
-        bool inVillage = Gen.Village != null && Gen.Village.Fence.Grow(2).HasPoint(new Vector2I(tx, ty));
+        float moisture = TileField(Near.Moist, tx, ty); // the tile's own value: tufts and blooms, as before
+        bool edge = k == TileKind.Grass && BushEdge(tx, ty);
 
         // Degradê contínuo de cor para cor em células de 4x4 px
         const int step = 4;
         for (int sy = 0; sy < ts; sy += step)
             for (int sx = 0; sx < ts; sx += step)
-            {
-                float wx = worldX + sx + 2;
-                float wy = worldY + sy + 2;
-
-                float solar = FractalNoise(wx, wy, 112, 910);
-                float micro = FractalNoise(wx, wy, 36, 912);
-
-                // Índice térmico contínuo [0.0 .. 1.0]:
-                // 0.0 = sombra/frio -> 0.5 = campina -> 1.0 = sol seco/desgaste
-                float temp = 0.24f
-                           + solar * 0.48f
-                           + micro * 0.20f
-                           - moisture * 0.34f
-                           - shade * 0.26f
-                           + (inVillage ? 0.14f : 0f);
-
-                Color col = SampleGrassGradient(temp, (worldX + sx) / step, (worldY + sy) / step, inVillage && moisture < 0.2f);
-                R(X + sx, Y + sy, step, step, col);
-            }
+                R(X + sx, Y + sy, step, step, GroundCell(worldX + sx + 2, worldY + sy + 2, false, edge));
 
         Tufts(tx, ty, X, Y, moisture > 0.3f ? 4 : 3, moisture > 0.35f);
 
@@ -64,6 +45,108 @@ public partial class ChunkGround
             R(fx, fy + 2, 1, 1, TuftDark);
         }
         return;
+    }
+
+    // P3 (emendas): the grass colour at a 4 px cell. Moisture, canopy shade and the village's warmth used to be one value per
+    // tile, so the tone stepped at every tile edge (the "staircase" by the woods and the strips at the borders); they are
+    // now fields interpolated between tile centres, continuous across tiles and chunks (all in world coordinates).
+    private Color GrassCell(float wx, float wy)
+    {
+        var near = Near;
+        float moisture = Field(near.Moist, wx, wy);
+        float shade = Field(near.Shade, wx, wy);
+        float village = VillageWeight(wx, wy);
+
+        float solar = FractalNoise(wx, wy, 112, 910);
+        float micro = FractalNoise(wx, wy, 36, 912);
+
+        // Índice térmico contínuo [0.0 .. 1.0]:
+        // 0.0 = sombra/frio -> 0.5 = campina -> 1.0 = sol seco/desgaste
+        float temp = 0.24f
+                   + solar * 0.48f
+                   + micro * 0.20f
+                   - moisture * 0.34f
+                   - shade * 0.26f
+                   + village * 0.14f;
+
+        const int step = 4;
+        return SampleGrassGradient(temp, Mathf.FloorToInt((wx - 2) / step), Mathf.FloorToInt((wy - 2) / step), village > 0.5f && moisture < 0.2f);
+    }
+
+    private Color BushCell(float wx, float wy) => BushGround2.Lerp(BushGround, FractalNoise(wx, wy, 48, 950));
+
+    // the ground at a cell of a grass or bush tile: next to the other kind, both tiles read the same bush field, so the
+    // grass fades into the bush floor over a wavy edge instead of a square tile step
+    private Color GroundCell(float wx, float wy, bool hereBush, bool edge)
+    {
+        if (!edge) return hereBush ? BushCell(wx, wy) : GrassCell(wx, wy);
+        float b = BushField(wx, wy, hereBush);
+        int bx = Mathf.FloorToInt(wx / 4f), by = Mathf.FloorToInt(wy / 4f);
+        float w = Mathf.SmoothStep(0.25f, 0.75f, b + (Bayer2[bx & 1, by & 1] - 0.375f) * 0.12f);
+        if (w <= 0f) return GrassCell(wx, wy);
+        if (w >= 1f) return BushCell(wx, wy);
+        return GrassCell(wx, wy).Lerp(BushCell(wx, wy), w);
+    }
+
+    // true when a grass tile touches bush floor, or a bush tile touches grass (only those draw the blend)
+    private bool BushEdge(int tx, int ty)
+    {
+        var here = T(tx, ty);
+        var other = here == TileKind.BushGrass ? TileKind.Grass : TileKind.BushGrass;
+        for (int oy = -1; oy <= 1; oy++)
+            for (int ox = -1; ox <= 1; ox++)
+                if ((ox != 0 || oy != 0) && T(tx + ox, ty + oy) == other) return true;
+        return false;
+    }
+
+    // 1 on bush floor, 0 on grass, bilinear between tile centres with the same wavy warp as the fringes. Other grounds
+    // (water, bank, mud) count as the asking tile's own kind: their fringes draw that edge.
+    private float BushField(float wx, float wy, bool hereBush)
+    {
+        int ts = Gen.Settings.TileSize;
+        float warpX = (FractalNoise(wx, wy, 64, 961) - 0.5f) * 0.42f;
+        float warpY = (FractalNoise(wx + 137f, wy + 293f, 64, 962) - 0.5f) * 0.42f;
+        float sx = wx / ts - 0.5f + warpX, sy = wy / ts - 0.5f + warpY;
+        int x0 = Mathf.FloorToInt(sx), y0 = Mathf.FloorToInt(sy);
+        float fx = sx - x0, fy = sy - y0;
+        fx = fx * fx * (3f - 2f * fx);
+        fy = fy * fy * (3f - 2f * fy);
+        float own = hereBush ? 1f : 0f;
+        float B(int x, int y) => T(x, y) switch { TileKind.BushGrass => 1f, TileKind.Grass => 0f, _ => own };
+        return Mathf.Lerp(Mathf.Lerp(B(x0, y0), B(x0 + 1, y0), fx), Mathf.Lerp(B(x0, y0 + 1), B(x0 + 1, y0 + 1), fx), fy);
+    }
+
+    // a per-tile field (moisture, shade) at a world pixel: bilinear between the centres of the four nearest tiles
+    private float Field(float[] field, float wx, float wy)
+    {
+        int ts = Gen.Settings.TileSize;
+        float gx = wx / ts - 0.5f, gy = wy / ts - 0.5f;
+        int x0 = Mathf.FloorToInt(gx), y0 = Mathf.FloorToInt(gy);
+        float fx = gx - x0, fy = gy - y0;
+        float a = TileField(field, x0, y0), b = TileField(field, x0 + 1, y0);
+        float c = TileField(field, x0, y0 + 1), d = TileField(field, x0 + 1, y0 + 1);
+        return Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fy);
+    }
+
+    // a field's value at a tile (the chunk plus one tile around; clamped at that rim, which the cells never pass)
+    private float TileField(float[] field, int tx, int ty)
+    {
+        var near = Near;
+        int x = Mathf.Clamp(tx - near.FX0, 0, near.FW - 1), y = Mathf.Clamp(ty - near.FY0, 0, near.FW - 1);
+        return field[y * near.FW + x];
+    }
+
+    // the village's warmth: 1 within a tile of the fence's ring (old rule: Fence.Grow(2)), fading to 0 two tiles further out
+    private float VillageWeight(float wx, float wy)
+    {
+        if (Gen.Village is not { } v) return 0f;
+        int ts = Gen.Settings.TileSize;
+        float px = wx / ts, py = wy / ts;
+        var f = v.Fence;
+        float dx = Mathf.Max(Mathf.Max(f.Position.X - px, px - f.End.X), 0f);
+        float dy = Mathf.Max(Mathf.Max(f.Position.Y - py, py - f.End.Y), 0f);
+        float d = Mathf.Sqrt(dx * dx + dy * dy);
+        return Mathf.Clamp((3f - d) / 2f, 0f, 1f);
     }
 
     private static Color SampleGrassGradient(float t, int bx, int by, bool allowWear)
@@ -96,7 +179,7 @@ public partial class ChunkGround
             for (int dx = -3; dx <= 3; dx++)
             {
                 if (dx == 0 && dy == 0) continue;
-                var nk = Gen.TileAt(tx + dx, ty + dy);
+                var nk = T(tx + dx, ty + dy);
                 float weight = nk switch
                 {
                     TileKind.Water or TileKind.Ford => 1.0f,
@@ -119,7 +202,7 @@ public partial class ChunkGround
         int bushCount = 0;
         for (int dy = -2; dy <= 2; dy++)
             for (int dx = -2; dx <= 2; dx++)
-                if (Gen.TileAt(tx + dx, ty + dy) == TileKind.BushGrass)
+                if (T(tx + dx, ty + dy) == TileKind.BushGrass)
                     bushCount++;
         return Mathf.Clamp(bushCount / 14f, 0f, 1f);
     }

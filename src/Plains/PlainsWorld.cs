@@ -57,7 +57,23 @@ public partial class PlainsWorld : Node2D
     {
         public ChunkData Data = null!;
         public readonly List<Node> Nodes = new();
+        /// <summary>P3: the next build step of a chunk built over several frames (see <see cref="BuildStep"/>); -1 = built.</summary>
+        public int Step = -1;
+        public ChunkGround? Ground;
     }
+
+    // P3: the streaming queues (walking): chunks to build, nearest first, and chunks to free, one per frame
+    private readonly List<Vector2I> _toBuild = new();
+    private readonly List<Vector2I> _toFree = new();
+    private Chunk? _building;
+    private Vector2 _streamFocus;
+    private Vector2I? _streamCenter;
+
+    /// <summary>P3: build work a physics frame may spend on streamed chunks (µs); at least one step always runs.</summary>
+    public const ulong StreamBudgetUsec = 2500;
+
+    /// <summary>Chunks still waiting to be built or finished by the streaming (checks, F3).</summary>
+    public int PendingChunks => _toBuild.Count + (_building != null ? 1 : 0);
 
     private readonly Dictionary<Vector2I, Chunk> _chunks = new();
     private Node2D _groundLayer = null!;
@@ -81,19 +97,126 @@ public partial class PlainsWorld : Node2D
     {
         var s = Gen.Settings;
         Vector2I c = Gen.ChunkOfPixel(focus);
+        _streamCenter = c;
         bool changed = false;
         for (int dy = -s.LoadRadius; dy <= s.LoadRadius; dy++)
             for (int dx = -s.LoadRadius; dx <= s.LoadRadius; dx++)
             {
                 var k = new Vector2I(c.X + dx, c.Y + dy);
-                if (!_chunks.ContainsKey(k)) { Build(k); changed = true; }
+                // P3: the outer ring is off screen: its ground shows once baked (painted once); the near ones draw at once
+                bool far = Chebyshev(k, c) > 1;
+                if (!_chunks.TryGetValue(k, out var ch)) { Build(k, far); changed = true; }
+                else if (ch.Step >= 0) { Finish(ch, far); changed = true; } // P3: a streamed chunk cut short is finished now
             }
+        ShowNear(c);
         var drop = new List<Vector2I>();
         foreach (var k in _chunks.Keys)
             if (Math.Max(Math.Abs(k.X - c.X), Math.Abs(k.Y - c.Y)) > s.UnloadRadius) drop.Add(k);
         foreach (var k in drop) { Free(k); changed = true; }
         return changed;
     }
+
+    /// <summary>
+    /// P3 (walking, the chunk under the player changed): the player's chunk and the ring around it are built at once if
+    /// missing (a jump or a very fast run; walking finds them ready); the rest of the load area is queued, nearest
+    /// first, and the chunks past the unload radius are queued to be freed. <see cref="PumpStreaming"/> works the queues
+    /// a little each frame, so crossing into a new area no longer builds five chunks in one frame. Teleports and the
+    /// start keep <see cref="UpdateAround"/> (everything at once). Same chunks, same content: only when they are built changes.
+    /// </summary>
+    public void StreamAround(Vector2 focus)
+    {
+        var s = Gen.Settings;
+        Vector2I c = Gen.ChunkOfPixel(focus);
+        _streamFocus = focus;
+        bool step = _streamCenter is { } last && Chebyshev(last, c) <= 1;
+        _streamCenter = c;
+        if (!step)
+        {
+            // not a step into a neighbour (a teleport, a fall, the first call): everything at once, as before
+            _toBuild.Clear();
+            _toFree.Clear();
+            UpdateAround(focus);
+            return;
+        }
+        for (int dy = -1; dy <= 1; dy++)
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                var k = new Vector2I(c.X + dx, c.Y + dy);
+                if (!_chunks.TryGetValue(k, out var ch)) Build(k, false);
+                else if (ch.Step >= 0) Finish(ch, false);
+            }
+        ShowNear(c);
+        _toBuild.Clear();
+        for (int dy = -s.LoadRadius; dy <= s.LoadRadius; dy++)
+            for (int dx = -s.LoadRadius; dx <= s.LoadRadius; dx++)
+            {
+                var k = new Vector2I(c.X + dx, c.Y + dy);
+                if (!_chunks.ContainsKey(k)) _toBuild.Add(k);
+            }
+        _toBuild.Sort((a, b) => ChunkDistance(a).CompareTo(ChunkDistance(b)));
+        foreach (var k in _chunks.Keys)
+            if (Chebyshev(k, c) > s.UnloadRadius && !_toFree.Contains(k)) _toFree.Add(k);
+    }
+
+    /// <summary>P3: one frame of streaming work: frees one far chunk, then builds within <see cref="StreamBudgetUsec"/>.</summary>
+    public void PumpStreaming(Vector2 focus)
+    {
+        if (_toBuild.Count == 0 && _toFree.Count == 0 && _building == null) return;
+        var s = Gen.Settings;
+        Vector2I c = Gen.ChunkOfPixel(focus);
+        _streamFocus = focus;
+        ShowNear(c);
+        while (_toFree.Count > 0)
+        {
+            var k = _toFree[^1];
+            _toFree.RemoveAt(_toFree.Count - 1);
+            if (_chunks.ContainsKey(k) && Chebyshev(k, c) > s.UnloadRadius) { Free(k); break; } // came back near: it stays
+        }
+        ulong start = Time.GetTicksUsec();
+        do
+        {
+            if (_building == null)
+            {
+                while (_toBuild.Count > 0 && (_chunks.ContainsKey(_toBuild[0]) || Chebyshev(_toBuild[0], c) > s.LoadRadius)) _toBuild.RemoveAt(0);
+                if (_toBuild.Count == 0) break;
+                var k = _toBuild[0];
+                _toBuild.RemoveAt(0);
+                _building = Begin(k);
+                continue; // generating the data was one step
+            }
+            if (!BuildStep(_building, deferGround: true)) _building = null;
+        } while (Time.GetTicksUsec() - start < StreamBudgetUsec);
+    }
+
+    private static int Chebyshev(Vector2I a, Vector2I b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
+
+    // distance from the streaming focus to a chunk's centre (the queue's order)
+    private float ChunkDistance(Vector2I k)
+    {
+        float px = Gen.Settings.ChunkTiles * Gen.Settings.TileSize;
+        return _streamFocus.DistanceSquaredTo(new Vector2((k.X + 0.5f) * px, (k.Y + 0.5f) * px));
+    }
+
+    // the ground of the player's chunk, its ring and every chunk the view (plus a margin) touches draws straight if its
+    // picture is not ready yet (never a missing ground, also on very wide screens or zoomed out)
+    private void ShowNear(Vector2I c)
+    {
+        Vector2I lo = c - Vector2I.One, hi = c + Vector2I.One;
+        if (IsInsideTree())
+        {
+            var vp = GetViewport();
+            var view = (vp.GetCanvasTransform().AffineInverse() * vp.GetVisibleRect()).Grow(ShowMargin);
+            Vector2I a = Gen.ChunkOfPixel(view.Position), b = Gen.ChunkOfPixel(view.End);
+            lo = new Vector2I(Math.Min(lo.X, a.X), Math.Min(lo.Y, a.Y));
+            hi = new Vector2I(Math.Max(hi.X, b.X), Math.Max(hi.Y, b.Y));
+        }
+        for (int y = lo.Y; y <= hi.Y; y++)
+            for (int x = lo.X; x <= hi.X; x++)
+                if (_chunks.TryGetValue(new Vector2I(x, y), out var ch) && ch.Ground != null && IsInstanceValid(ch.Ground)) ch.Ground.ShowNow();
+    }
+
+    /// <summary>Room around the view whose chunks draw straight if not baked yet (px).</summary>
+    private const float ShowMargin = 128f;
 
     /// <summary>The data of a built chunk, or null.</summary>
     public ChunkData? ChunkAt(Vector2I k) => _chunks.TryGetValue(k, out var ch) ? ch.Data : null;
@@ -102,6 +225,7 @@ public partial class PlainsWorld : Node2D
     {
         var ch = _chunks[k];
         _chunks.Remove(k);
+        if (_building == ch) _building = null; // P3: a chunk freed while it was still being built
         foreach (var n in ch.Nodes)
         {
             if (!IsInstanceValid(n)) continue;
@@ -111,31 +235,60 @@ public partial class PlainsWorld : Node2D
         }
     }
 
-    private void Build(Vector2I k)
+    // builds a chunk at once (start, teleports, the player's own ring)
+    private void Build(Vector2I k, bool deferGround) => Finish(Begin(k), deferGround);
+
+    // P3: a chunk is built in steps: the data (Begin), then the ground, grass and water, then one feature per step, then
+    // the dig spots. Built at once, the steps run back to back, in the same order as before.
+    private Chunk Begin(Vector2I k)
     {
         ChunkBuilds++;
         var data = Gen.GenerateChunk(k);
-        var ch = new Chunk { Data = data };
+        var ch = new Chunk { Data = data, Step = 0 };
         _chunks[k] = ch;
-        int px = Gen.Settings.ChunkTiles * Gen.Settings.TileSize;
-        var ground = new ChunkGround { Data = data, Gen = Gen, Position = new Vector2(k.X * px, k.Y * px), Name = $"Ground_{k.X}_{k.Y}" };
-        _groundLayer.AddChild(ground);
-        ch.Nodes.Add(ground);
-        // T09: the grass and the reeds read the contacts (VegetationTouch) the game gathers each frame
-        if (!Gen.Empty)
+        return ch;
+    }
+
+    private void Finish(Chunk ch, bool deferGround)
+    {
+        if (_building == ch) _building = null;
+        while (BuildStep(ch, deferGround)) { }
+        if (!deferGround) ch.Ground?.ShowNow();
+    }
+
+    // runs the chunk's next build step; false when the chunk is complete
+    private bool BuildStep(Chunk ch, bool deferGround)
+    {
+        if (ch.Step < 0) return false;
+        var data = ch.Data;
+        var k = data.Coord;
+        if (ch.Step == 0)
         {
-            var grass = new GrassSway { Data = data, Gen = Gen, Settings = Ambient, Player = Player, Position = ground.Position, Name = $"Grass_{k.X}_{k.Y}" };
-            _groundLayer.AddChild(grass);
-            ch.Nodes.Add(grass);
-            var water = BuildWater(data, k);
-            if (water != null) { AddChild(water); ch.Nodes.Add(water); }
+            int px = Gen.Settings.ChunkTiles * Gen.Settings.TileSize;
+            // a streamed chunk is off screen: its ground shows once baked (painted once, not twice)
+            var ground = new ChunkGround { Data = data, Gen = Gen, Deferred = deferGround, Position = new Vector2(k.X * px, k.Y * px), Name = $"Ground_{k.X}_{k.Y}" };
+            _groundLayer.AddChild(ground);
+            ch.Nodes.Add(ground);
+            ch.Ground = ground;
+            // T09: the grass and the reeds read the contacts (VegetationTouch) the game gathers each frame
+            if (!Gen.Empty)
+            {
+                var grass = new GrassSway { Data = data, Gen = Gen, Settings = Ambient, Player = Player, Position = ground.Position, Name = $"Grass_{k.X}_{k.Y}" };
+                _groundLayer.AddChild(grass);
+                ch.Nodes.Add(grass);
+                var water = BuildWater(data, k);
+                if (water != null) { AddChild(water); ch.Nodes.Add(water); }
+            }
+            ch.Step = 1;
+            return true;
         }
-        foreach (var f in data.Features)
+        int fi = ch.Step - 1;
+        if (fi < data.Features.Count)
         {
-            Node? n = MakeNode(f);
-            if (n == null) continue;
-            Objects.AddChild(n);
-            ch.Nodes.Add(n);
+            Node? n = MakeNode(data.Features[fi]);
+            if (n != null) { Objects.AddChild(n); ch.Nodes.Add(n); }
+            ch.Step++;
+            return true;
         }
         // T10: the spots dug where there was no sign, and the veins uncovered in this block's holes
         foreach (var r in State.Digs)
@@ -144,6 +297,8 @@ public partial class PlainsWorld : Node2D
             if (!data.Features.Exists(f => f.Id == r.Id) && !HasDigSite(r.Id)) { var site = MakeDigSite(r.Id, t, r.Sign == "mineral" ? DigSign.Mineral : r.Sign == "vegetal" ? DigSign.Vegetal : DigSign.None, r.At, (int)(PlainsGenerator.Hash(Gen.Seed, t.X, t.Y, 30) % 1000)); Objects.AddChild(site); ch.Nodes.Add(site); }
             if (MakeVein(r) is { } vein) { Objects.AddChild(vein); ch.Nodes.Add(vein); }
         }
+        ch.Step = -1;
+        return false;
     }
 
     /// <summary>T10: the digging numbers (soils, signs, finds); the game sets them, the default file otherwise.</summary>

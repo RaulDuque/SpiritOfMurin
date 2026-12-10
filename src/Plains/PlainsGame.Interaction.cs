@@ -131,6 +131,31 @@ public partial class PlainsGame
     /// <summary>Everything E can act on within reach now, nearest first (the trail's prints a little behind, as before).</summary>
     public List<Node2D> Interactables()
     {
+        // P3: the scan below reads every child of the objects layer (thousands); it ran three times per physics step
+        // (the chosen target, the prompt, the hints). Now once per step while the swordsman stays put; a node used or
+        // freed since is dropped from the kept list.
+        ulong frame = Engine.GetPhysicsFrames();
+        Vector2 me = Player.GlobalPosition;
+        if (_interactFrame == frame && _interactAt.DistanceSquaredTo(me) < 1f && _interactObjects == ActiveObjects)
+        {
+            var kept = new List<Node2D>(_interactList.Count);
+            foreach (var n in _interactList) if (IsInstanceValid(n) && !n.IsQueuedForDeletion()) kept.Add(n);
+            return kept;
+        }
+        _interactList = ScanInteractables();
+        _interactFrame = frame;
+        _interactAt = me;
+        _interactObjects = ActiveObjects;
+        return new List<Node2D>(_interactList);
+    }
+
+    private ulong _interactFrame = ulong.MaxValue;
+    private Vector2 _interactAt;
+    private Node? _interactObjects;
+    private List<Node2D> _interactList = new();
+
+    private List<Node2D> ScanInteractables()
+    {
         var found = new List<(Node2D N, float Score)>();
         foreach (var n in ActiveObjects.GetChildren())
         {

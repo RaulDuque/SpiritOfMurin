@@ -169,9 +169,17 @@ public partial class PlainsGame
     {
         var f = FaunaSettings.Current;
         IHittable? who = Focused != null && Focused.CanBeHit ? Focused : null;
-        who ??= GetTree().Cached("creatures").OfType<IHittable>()
-            .Where(b => b is IGuarded { Threatening: true } && b.CanBeHit && b.GlobalPosition.DistanceTo(Player.GlobalPosition) <= f.CombatRadius) // the boar, a defending stag (T08e)
-            .OrderBy(b => b.GlobalPosition.DistanceTo(Player.GlobalPosition)).FirstOrDefault();
+        if (who == null) // the boar, a defending stag (T08e): the nearest within reach (P3: one pass, no LINQ; ties keep the first)
+        {
+            float best = float.MaxValue;
+            Vector2 me = Player.GlobalPosition;
+            foreach (var n0 in GetTree().Cached("creatures"))
+            {
+                if (n0 is not IHittable b || b is not IGuarded { Threatening: true } || !b.CanBeHit) continue;
+                float d = b.GlobalPosition.DistanceTo(me);
+                if (d <= f.CombatRadius && d < best) { best = d; who = b; }
+            }
+        }
         if (who != null) { _nearWho = who; _nearLeft = f.NearBarSeconds; }
         else _nearLeft = Mathf.Max(0, _nearLeft - dt);
         if (_nearWho is not Node2D n || !IsInstanceValid(n) || !_nearWho.CanBeHit || _nearLeft <= 0) { _nearWho = null; Near.Show(null, 0, 1); return; }
