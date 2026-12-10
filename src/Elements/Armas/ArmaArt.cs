@@ -42,7 +42,7 @@ public sealed class FerramentaArmaArt : ArmaArt
     public override float Length => 0.55f;
 
     /// <inheritdoc />
-    public override void InHand(PixelPainter p, FighterPose f) => ToolArt.Draw(p, _kind, f.Hand, f.Tip, f.S, _lapidado);
+    public override void InHand(PixelPainter p, FighterPose f) => ToolArt.Draw(p, _kind, f.Hand, f.Tip, Characters.Visual.EstiloPersonagens.Codigo ? f.S : 1, _lapidado); // "Atual" never flipped the head
 }
 
 /// <summary>The weapon drawings by art id (the item's <c>weapon.art</c>). A new look is a new class registered here (<c>/create arma</c> does it).</summary>
@@ -68,6 +68,12 @@ public static class ArmaArts
 
     /// <summary>The drawing for <paramref name="art"/>, or null (empty hands, or an unknown id).</summary>
     public static ArmaArt? Get(string? art) => art != null && Arts.TryGetValue(art, out var a) ? a : null;
+
+    /// <summary>
+    /// The drawing the "Atual" style uses: the lapidated tools only have their own look in the "Código" style, so here they keep the plain
+    /// tool's drawing the game always had (the item's <c>tool.art</c> names them for the layers).
+    /// </summary>
+    public static ArmaArt? GetAtual(string? art) => Get(art switch { "machado_lapidado" => "machado", "picareta_lapidada" => "picareta", "pa_lapidada" => "pa", _ => art });
 
     /// <summary>True when a drawing is registered for <paramref name="art"/>.</summary>
     public static bool Has(string art) => Arts.ContainsKey(art);

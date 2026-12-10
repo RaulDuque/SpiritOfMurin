@@ -29,7 +29,7 @@ public sealed class MachadoJadeArt : ArmaArt
     {
         Vector2 hand = f.Hand, h = f.Tip;
         Vector2 d = (h - hand).LengthSquared() > 0.01f ? (h - hand).Normalized() : Vector2.Right;
-        Vector2 n = new Vector2(-d.Y, d.X) * (f.S < 0 ? -1 : 1); // the head on the same side looking left or right
+        Vector2 n = new Vector2(-d.Y, d.X) * (Characters.Visual.EstiloPersonagens.Codigo && f.S < 0 ? -1 : 1); // "Código": the head hangs the same way looking left or right; "Atual" is as it was
         p.Line(hand.X, hand.Y, h.X, h.Y, ToolArt.Wood, 2);
         p.Line(hand.X, hand.Y + 1, h.X, h.Y + 1, ToolArt.WoodShade, 1);
         // the wedge: the dark heel behind, the jade body, the polished edge at the far side

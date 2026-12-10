@@ -1419,7 +1419,7 @@ public partial class Player : CharacterBody2D
     {
         if (Visual.EstiloPersonagens.Codigo) { DrawFighterCodigo(); return; }
         var p = _paint;
-        var weapon = Elements.ArmaArts.Get(HeldArt);
+        var weapon = Elements.ArmaArts.GetAtual(HeldArt); // the lapidated tools keep the plain drawing here (their own look is the "Código" style's)
         var robe = Elements.RoupaArts.Get(Outfit);
         var hat = Elements.CapaceteArts.Get(Hat);
         var f = Pose(weapon);
