@@ -1,4 +1,5 @@
 using Godot;
+using SpiritOfMurin.Characters.Visual;
 
 namespace SpiritOfMurin.Elements;
 
@@ -17,6 +18,7 @@ public sealed class SalgueiroArt : ElementArt
     /// <inheritdoc />
     public override void Draw(CanvasItem c, ElementDef? def, in ElementPose p)
     {
+        if (EstiloNatureza.Codigo) { FloraCodigo.Salgueiro(c, def, p); return; } // style "Código": the old drawing in code
         int hv = Hv(p.Variation);
         float by = -3;
         if (p.State == ElementState.Depleted) { Stump(c, by); return; }

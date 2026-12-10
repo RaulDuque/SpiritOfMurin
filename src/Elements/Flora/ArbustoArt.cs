@@ -1,4 +1,5 @@
 using Godot;
+using SpiritOfMurin.Characters.Visual;
 
 namespace SpiritOfMurin.Elements;
 
@@ -27,6 +28,7 @@ public sealed class ArbustoArt : ElementArt
     /// <inheritdoc />
     public override void Draw(CanvasItem c, ElementDef? def, in ElementPose p)
     {
+        if (EstiloNatureza.Codigo) { FloraCodigo.Arbusto(c, def, p); return; } // style "Código": the old drawing in code
         int hv = Hv(p.Variation);
         string[] grupo = hv % 12 == 0 ? Bagas : hv % 12 == 5 ? Flores : Lisos;
         var sprite = NaturezaRaster.Obter("arbustos", grupo[hv / 5 % grupo.Length]);

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using SpiritOfMurin.Characters.Visual;
 namespace SpiritOfMurin.Elements;
 
 /// <summary>
@@ -24,6 +25,7 @@ public abstract class RochaTalhadaArt : ElementArt
 
     public override void Draw(CanvasItem c, ElementDef? def, in ElementPose p)
     {
+        if (EstiloNatureza.Codigo) { RochasCodigo.Talhada(c, def, p, Forma, Paleta); return; } // style "Código": the old drawing in code
         int seed = Hv(p.Variation);
         const float pe = -2;
         _familia ??= Familias.TryGetValue(GetType().Name, out var f) ? f : 5;

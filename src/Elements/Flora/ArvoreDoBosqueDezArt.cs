@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using SpiritOfMurin.Characters.Visual;
 
 namespace SpiritOfMurin.Elements;
 
@@ -36,6 +37,7 @@ public abstract class ArvoreDoBosqueDezArt : ElementArt
 
     public override void Draw(CanvasItem c, ElementDef? def, in ElementPose p)
     {
+        if (EstiloNatureza.Codigo) { FloraCodigo.BosqueDez(c, def, p, Camadas, Cores, Altura, Salgueiro); return; } // style "Código": the old drawing in code
         int hv = Hv(p.Variation) & int.MaxValue;
         bool salgueiro = Salgueiro;
         int pe = -3;

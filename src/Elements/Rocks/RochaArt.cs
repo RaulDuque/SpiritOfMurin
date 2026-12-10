@@ -1,4 +1,5 @@
 using Godot;
+using SpiritOfMurin.Characters.Visual;
 
 namespace SpiritOfMurin.Elements;
 
@@ -43,6 +44,7 @@ public sealed class RochaArt : ElementArt
     /// <inheritdoc />
     public override void Draw(CanvasItem c, ElementDef? def, in ElementPose p)
     {
+        if (EstiloNatureza.Codigo) { RochasCodigo.Rocha(c, def, p); return; } // style "Código": the old drawing in code
         int hv = Hv(p.Variation);
         const float pe = -2;
         int fam = Familia(def, hv);
