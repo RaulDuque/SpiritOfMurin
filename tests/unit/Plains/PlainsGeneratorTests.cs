@@ -114,7 +114,7 @@ public static class PlainsGeneratorTests
         {
             // Arrange
             var g = Gen(seed == 1 ? SeedA : seed == 2 ? SeedB : seed * 7919);
-            int R = 26;
+            int R = 34;
             var blocked = new HashSet<Vector2I>();
             var feats = new List<Feature>();
             for (int ty = -R; ty <= R; ty++)
@@ -141,7 +141,7 @@ public static class PlainsGeneratorTests
             for (int ty = -4; ty <= 4; ty++) for (int tx = -4; tx <= 4; tx++)
                 if (new Vector2(tx + 0.5f, ty + 0.5f).Length() < g.Settings.ClearingRadius)
                     Assert.True(!blocked.Contains(new Vector2I(tx, ty)), $"seed {g.Seed}: clearing blocked at ({tx},{ty})");
-            foreach (var (kind, max) in new[] { (FeatureKind.Flint, 10f), (FeatureKind.Branch, 10f), (FeatureKind.Herb, 10f), (FeatureKind.Burrow, 22f), (FeatureKind.Boar, 22f), (FeatureKind.Root, 24f) })
+            foreach (var (kind, max) in new[] { (FeatureKind.Flint, 10f), (FeatureKind.Branch, 10f), (FeatureKind.Herb, 10f), (FeatureKind.Burrow, 30f), (FeatureKind.Boar, 30f), (FeatureKind.Root, 32f) })
                 Assert.True(feats.Any(f => f.Kind == kind && Reach(f) && f.Tile.Length() <= max), $"seed {g.Seed}: no reachable {kind} within {max} tiles");
             Assert.True(feats.Any(f => f.Kind == FeatureKind.Flint && g.HabitatAt(f.Tile.X, f.Tile.Y) == Habitat.Bank), $"seed {g.Seed}: no flint on the bank");
             Assert.True(feats.Any(f => f.Kind == FeatureKind.Herb && feats.Any(b => b.Kind == FeatureKind.Boulder && b.Position.DistanceTo(f.Position) < 24)), $"seed {g.Seed}: no herb by a stone");

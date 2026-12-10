@@ -62,8 +62,8 @@ internal static class NaturezaRaster
     internal static string Rocha(int familia, int tamanho) => NomesRocha[familia * 6 + tamanho];
 
     /// <summary>Árvores: o sprite escolhido por índice dentro de um grupo (o índice dá a volta).</summary>
-    /// <remarks>Sprint 3 (A, curadoria): as árvores verdes da planície (a terceira é o tamanho jovem). <see cref="Neve"/> é só para um futuro bioma de neve: nenhum elemento da planície a usa.</remarks>
-    internal static readonly string[] Conifera = { "christmas_tree1", "christmas_tree2", "christmas_tree1", "christmas_tree3" };
+    /// <remarks>Sprint 3 (A, curadoria): as árvores verdes da planície (a Conifera não leva o christmas_tree3, um pinheiro jovem de 32 px, para não ter o tamanho diferente da colisão e da sombra do pinheiro grande). <see cref="Neve"/> é só para um futuro bioma de neve: nenhum elemento da planície a usa.</remarks>
+    internal static readonly string[] Conifera = { "christmas_tree1", "christmas_tree2" };
     internal static readonly string[] Neve = { "snow_christmas_tree1", "snow_christmas_tree2" };
     internal static readonly string[] Musgo = { "moss_tree1", "moss_tree2", "moss_tree1", "moss_tree3" };
     internal static readonly string[] Folhosa = { "tree1", "tree2", "tree1", "tree3" };
