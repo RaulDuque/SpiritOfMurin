@@ -17,10 +17,10 @@ public partial class ChunkGround
         var banks = ShoreNeighbors(tx, ty, ts, water: false);
         R(X, Y, ts, ts, ford ? Shallow : Deep);
 
-        bool fordN1 = Gen.TileAt(tx, ty - 1) == TileKind.Ford;
-        bool fordS1 = Gen.TileAt(tx, ty + 1) == TileKind.Ford;
-        bool fordN2 = Gen.TileAt(tx, ty - 2) == TileKind.Ford;
-        bool fordS2 = Gen.TileAt(tx, ty + 2) == TileKind.Ford;
+        bool fordN1 = T(tx, ty - 1) == TileKind.Ford;
+        bool fordS1 = T(tx, ty + 1) == TileKind.Ford;
+        bool fordN2 = T(tx, ty - 2) == TileKind.Ford;
+        bool fordS2 = T(tx, ty + 2) == TileKind.Ford;
 
         const int step = 4;
         for (int sy = 0; sy < ts; sy += step)

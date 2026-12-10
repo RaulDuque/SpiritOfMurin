@@ -61,11 +61,28 @@ public partial class ChunkGround : Node2D
     // Matriz Bayer 2x2 para dithering sutil de pixel art nos degradês
     private static readonly float[,] Bayer2 = { { 0.00f, 0.50f }, { 0.75f, 0.25f } };
 
+    /// <summary>Tile rows per painted band (P3: the bake paints a chunk in parts, a few per frame).</summary>
+    private const int BandRows = 2;
+
+    private int Bands => (Data.Size + BandRows - 1) / BandRows;
+
+    /// <summary>Parts of the drawing, in order: the tile bands, then the fringe bands, then trails and marks.</summary>
+    private int PartCount => Gen.Empty ? 1 : 2 * Bands + 1;
+
     /// <summary>
-    /// The chunk's ground, drawn rect by rect (the original art). It runs once into the bake (ChunkGround.Bake.cs);
-    /// the chunk then shows the baked picture.
+    /// The chunk's ground, drawn rect by rect (the original art), all parts in order. The straight drawing; the bake
+    /// (ChunkGround.Bake.cs) paints the same parts, one painter each, in the same order.
     /// </summary>
     private void PaintGround()
+    {
+        _fringeCount = _cornerCount = 0;
+        for (int p = 0, count = PartCount; p < count; p++) PaintPart(p);
+        FringePixels = _fringeCount;
+        CornerPixels = _cornerCount;
+    }
+
+    /// <summary>One part of the ground (see <see cref="PartCount"/>). Every part draws after the ones before it.</summary>
+    private void PaintPart(int part)
     {
         int n = Data.Size, ts = Gen.Settings.TileSize;
         if (Gen.Empty)
@@ -77,18 +94,27 @@ public partial class ChunkGround : Node2D
             return;
         }
 
-        // 1. Base e degradês físicos contínuos
-        for (int ly = 0; ly < n; ly++)
-            for (int lx = 0; lx < n; lx++)
-            {
-                int tx = Data.Coord.X * n + lx, ty = Data.Coord.Y * n + ly;
-                DrawTile(Data[lx, ly], tx, ty, lx * ts, ly * ts, ts);
-            }
-
-        // 2. Transições suaves e contínuas entre biomas
-        for (int ly = 0; ly < n; ly++)
-            for (int lx = 0; lx < n; lx++)
-                Fringe(Data[lx, ly], Data.Coord.X * n + lx, Data.Coord.Y * n + ly, lx * ts, ly * ts, ts);
+        _ = Near; // the tiles around, read once for every part
+        int bands = Bands;
+        if (part < bands)
+        {
+            // 1. Base e degradês físicos contínuos
+            for (int ly = part * BandRows, end = Mathf.Min(n, ly + BandRows); ly < end; ly++)
+                for (int lx = 0; lx < n; lx++)
+                {
+                    int tx = Data.Coord.X * n + lx, ty = Data.Coord.Y * n + ly;
+                    DrawTile(Data[lx, ly], tx, ty, lx * ts, ly * ts, ts);
+                }
+            return;
+        }
+        if (part < 2 * bands)
+        {
+            // 2. Transições suaves e contínuas entre biomas
+            for (int ly = (part - bands) * BandRows, end = Mathf.Min(n, ly + BandRows); ly < end; ly++)
+                for (int lx = 0; lx < n; lx++)
+                    Fringe(Data[lx, ly], Data.Coord.X * n + lx, Data.Coord.Y * n + ly, lx * ts, ly * ts, ts);
+            return;
+        }
 
         // 3. Trilhas
         for (int ly = 0; ly < n; ly++)
@@ -115,6 +141,68 @@ public partial class ChunkGround : Node2D
     }
 
     private void R(float x, float y, float w, float h, Color c) => DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(y), w, h), c);
+
+    // ------------------------------------------------------------------ P3: the tiles around the chunk, read once
+
+    /// <summary>Tiles of margin kept around the chunk: the widest look-up (moisture, 3 tiles) of a tile one step outside.</summary>
+    private const int NearMargin = 4;
+
+    /// <summary>
+    /// The ground kinds of the chunk and a margin around it, read once from the generator, and the per-tile moisture and
+    /// shade fields (one tile past the chunk, for the smooth interpolation). The drawing asked the generator the same tile
+    /// hundreds of thousands of times per chunk; the answers are the same (TileAt is a function of the tile), now read once.
+    /// </summary>
+    private sealed class NearTiles
+    {
+        public int X0, Y0, W;                 // first tile and width of Tiles
+        public TileKind[] Tiles = null!;
+        public int FX0, FY0, FW;              // first tile and width of the fields (the chunk plus one tile)
+        public float[] Moist = null!, Shade = null!;
+    }
+
+    private NearTiles? _near;
+
+    private NearTiles Near
+    {
+        get
+        {
+            var host = _owner ?? this;
+            return host._near ??= host.BuildNear();
+        }
+    }
+
+    private NearTiles BuildNear()
+    {
+        int n = Data.Size;
+        var near = new NearTiles { X0 = Data.Coord.X * n - NearMargin, Y0 = Data.Coord.Y * n - NearMargin, W = n + 2 * NearMargin };
+        near.Tiles = new TileKind[near.W * near.W];
+        for (int y = 0; y < near.W; y++)
+            for (int x = 0; x < near.W; x++)
+                near.Tiles[y * near.W + x] = Gen.TileAt(near.X0 + x, near.Y0 + y);
+        _near = near; // the fields below read the tiles through T()
+        near.FX0 = Data.Coord.X * n - 1; near.FY0 = Data.Coord.Y * n - 1; near.FW = n + 2;
+        near.Moist = new float[near.FW * near.FW];
+        near.Shade = new float[near.FW * near.FW];
+        for (int y = 0; y < near.FW; y++)
+            for (int x = 0; x < near.FW; x++)
+            {
+                near.Moist[y * near.FW + x] = ComputeTileMoisture(near.FX0 + x, near.FY0 + y);
+                near.Shade[y * near.FW + x] = ComputeTileShade(near.FX0 + x, near.FY0 + y);
+            }
+        return near;
+    }
+
+    /// <summary>The ground at a world tile (the same answer as <c>Gen.TileAt</c>; read from the chunk's copy when near).</summary>
+    private TileKind T(int tx, int ty)
+    {
+        var near = _owner?._near ?? _near;
+        if (near != null)
+        {
+            int x = tx - near.X0, y = ty - near.Y0;
+            if ((uint)x < (uint)near.W && (uint)y < (uint)near.W) return near.Tiles[y * near.W + x];
+        }
+        return Gen.TileAt(tx, ty);
+    }
 
     private float WorldNoise(float wx, float wy, int cellSize, int salt)
     {
@@ -181,13 +269,12 @@ public partial class ChunkGround : Node2D
             case TileKind.BushGrass:
             {
                 if (Gen.InDen(tx, ty)) { SpiritOfMurin.Elements.EncostaArt.Chao(this, h, X, Y, ts, 0); return; }
+                // P3: next to plain grass the bush floor fades into the grass (one shared field, see Relva), no tile step
+                bool edge = BushEdge(tx, ty);
                 const int step = 4;
                 for (int sy = 0; sy < ts; sy += step)
                     for (int sx = 0; sx < ts; sx += step)
-                    {
-                        float n = FractalNoise(worldX + sx + 2, worldY + sy + 2, 48, 950);
-                        R(X + sx, Y + sy, step, step, BushGround2.Lerp(BushGround, n));
-                    }
+                        R(X + sx, Y + sy, step, step, GroundCell(worldX + sx + 2, worldY + sy + 2, true, edge));
                 Tufts(tx, ty, X, Y, 4, false);
                 return;
             }

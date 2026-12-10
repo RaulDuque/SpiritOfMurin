@@ -26,7 +26,15 @@ public partial class ChunkGround
     /// <summary>Tries before the chunk gives up and keeps drawing straight.</summary>
     private const int BakeTries = 3;
 
-    private bool _painter;              // the copy inside the picture: it only paints
+    private bool _painter;              // a copy inside the picture: it only paints its part
+    private ChunkGround? _owner;        // a painter's chunk (its tiles, its counters)
+    private int _part;                  // the part a painter paints (see PartCount)
+    private bool _counted;              // a painter added its fringe counts to the chunk
+    private int _partsAdded;            // painters in the picture so far
+    private int _bakeFringe, _bakeCorner; // the painters' counts, shown once the picture is ready
+    private const int MaxPartsPerFrame = 2;
+    private static long _partsFrame = -1;
+    private static int _partsThisFrame;
     private ImageTexture? _bakedTex;    // the ground, ready to show (null: draw straight)
     private SubViewport? _bakeView;
     private int _bakeFrames, _bakeTry;
@@ -43,6 +51,21 @@ public partial class ChunkGround
     public bool Baked => _bakedTex != null;
 
     private bool _bakeGaveUp;
+
+    /// <summary>
+    /// P3: a chunk built ahead of the player (streamed, off screen) draws nothing until its picture is ready, so its ground
+    /// is painted once (in the bake), not twice. <see cref="ShowNow"/> (the player came close first) or a failed bake
+    /// make it draw straight.
+    /// </summary>
+    public bool Deferred { get; set; }
+
+    /// <summary>Draws the ground straight now if the picture is not ready (the chunk is about to be seen).</summary>
+    public void ShowNow()
+    {
+        if (!Deferred) return;
+        Deferred = false;
+        if (_bakedTex == null) QueueRedraw();
+    }
 
     /// <inheritdoc />
     public override void _EnterTree()
@@ -63,6 +86,14 @@ public partial class ChunkGround
             DrawTexture(_bakedTex, new Vector2(-BakePad, -BakePad));
             return;
         }
+        if (_painter)
+        {
+            _fringeCount = _cornerCount = 0;
+            PaintPart(_part);
+            if (!_counted && _owner != null) { _counted = true; _owner._bakeFringe += _fringeCount; _owner._bakeCorner += _cornerCount; }
+            return;
+        }
+        if (Deferred) return; // streamed, off screen: the picture comes first
         PaintGround();
     }
 
@@ -85,7 +116,8 @@ public partial class ChunkGround
         }
     }
 
-    // a fresh SubViewport with a painter copy inside; it renders every frame until it is read back
+    // a fresh SubViewport; the painters (one per part, in order) are added a few per frame by OnFrameDrawn, and it renders
+    // every frame until it is read back
     private void StartBakeView()
     {
         FreeBakeView();
@@ -99,18 +131,34 @@ public partial class ChunkGround
             RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
             CanvasItemDefaultTextureFilter = Viewport.DefaultCanvasItemTextureFilter.Nearest,
         };
-        _bakeView.AddChild(new ChunkGround { Data = Data, Gen = Gen, _painter = true, Position = new Vector2(BakePad, BakePad), Name = "Painter" });
         AddChild(_bakeView);
         _bakeFrames = 0;
+        _partsAdded = 0;
+        _bakeFringe = _bakeCorner = 0;
     }
 
     // after the picture rendered a few frames, read it back, check it and switch the chunk to it
     private void OnFrameDrawn()
     {
         if (!IsInstanceValid(this) || _bakeView == null) { StopListening(); return; }
+        long frame = Engine.GetFramesDrawn();
+        int parts = PartCount;
+        if (_partsAdded < parts)
+        {
+            // P3: painting a part costs a few ms (noise and ~2k rects): at most a couple per frame over all chunks, so a
+            // new row of chunks is spread over frames instead of one long frame. Each painter draws on its next frame.
+            if (frame != _partsFrame) { _partsFrame = frame; _partsThisFrame = 0; }
+            while (_partsAdded < parts && _partsThisFrame < MaxPartsPerFrame)
+            {
+                _partsThisFrame++;
+                int p = _partsAdded++;
+                _bakeView.AddChild(new ChunkGround { Data = Data, Gen = Gen, _painter = true, _owner = this, _part = p, Position = new Vector2(BakePad, BakePad), Name = $"Painter{p}" });
+            }
+            _bakeFrames = 0;
+            return;
+        }
         if (++_bakeFrames < BakeFrames) return;
         // a read-back waits for the GPU: at most a few per frame, so a row of new chunks does not hitch in one frame
-        long frame = Engine.GetFramesDrawn();
         if (frame != _readsFrame) { _readsFrame = frame; _readsThisFrame = 0; }
         if (_readsThisFrame >= MaxReadsPerFrame) return;
         _readsThisFrame++;
@@ -120,6 +168,9 @@ public partial class ChunkGround
         {
             _bakedTex = ImageTexture.CreateFromImage(img);
             img.Dispose(); // P2: the 592×592 read-back is no longer needed (the texture has its copy)
+            FringePixels = _bakeFringe; // the painters' counts: the same drawing, counted once
+            CornerPixels = _bakeCorner;
+            _near = null; // the tiles were for the painting only
             StopListening();
             FreeBakeView();
             QueueRedraw();
@@ -133,6 +184,7 @@ public partial class ChunkGround
         FreeBakeView();
         _bakeGaveUp = true;
         BakeFailures++;
+        if (Deferred) { Deferred = false; QueueRedraw(); } // never missing: draw it straight
         if (BakeFailures == 1) GD.PushWarning($"ChunkGround: bake came out empty for {Name}; drawing the ground straight.");
     }
 

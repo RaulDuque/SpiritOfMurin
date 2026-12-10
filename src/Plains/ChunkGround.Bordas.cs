@@ -25,6 +25,7 @@ public partial class ChunkGround
 
     public int FringePixels { get; private set; }
     public int CornerPixels { get; private set; }
+    private int _fringeCount, _cornerCount; // counted while painting; the totals above are set when a whole drawing is done
 
     private void Fringe(TileKind k, int tx, int ty, float X, float Y, int ts)
     {
@@ -41,7 +42,7 @@ public partial class ChunkGround
             for (int ox = -1; ox <= 1; ox++)
             {
                 if (ox == 0 && oy == 0) continue;
-                var nk = Gen.TileAt(tx + ox, ty + oy);
+                var nk = T(tx + ox, ty + oy);
                 if (nk != k) hasDiff = true;
                 if (nk is TileKind.Grass or TileKind.BushGrass) dominantGrass = nk;
                 if (nk is TileKind.Bank or TileKind.Mud) dominantGround = nk;
@@ -92,17 +93,17 @@ public partial class ChunkGround
                 float waterField = Mathf.Lerp(Mathf.Lerp(w00, w10, fx), Mathf.Lerp(w01, w11, fx), fy);
 
                 // 2) Campo contínuo Terra/Areia/Lama (-1) <-> Grama/Relva (+1)
-                float g00 = IsGrassLike(Gen.TileAt(x0, y0)) ? 1f : -1f;
-                float g10 = IsGrassLike(Gen.TileAt(x0 + 1, y0)) ? 1f : -1f;
-                float g01 = IsGrassLike(Gen.TileAt(x0, y0 + 1)) ? 1f : -1f;
-                float g11 = IsGrassLike(Gen.TileAt(x0 + 1, y0 + 1)) ? 1f : -1f;
+                float g00 = IsGrassLike(T(x0, y0)) ? 1f : -1f;
+                float g10 = IsGrassLike(T(x0 + 1, y0)) ? 1f : -1f;
+                float g01 = IsGrassLike(T(x0, y0 + 1)) ? 1f : -1f;
+                float g11 = IsGrassLike(T(x0 + 1, y0 + 1)) ? 1f : -1f;
                 float grassField = Mathf.Lerp(Mathf.Lerp(g00, g10, fx), Mathf.Lerp(g01, g11, fx), fy);
 
                 // 3) Campo contínuo Lama (-1) <-> Areia/Terra (+1)
-                float m00 = Gen.TileAt(x0, y0) == TileKind.Mud ? -1f : 1f;
-                float m10 = Gen.TileAt(x0 + 1, y0) == TileKind.Mud ? -1f : 1f;
-                float m01 = Gen.TileAt(x0, y0 + 1) == TileKind.Mud ? -1f : 1f;
-                float m11 = Gen.TileAt(x0 + 1, y0 + 1) == TileKind.Mud ? -1f : 1f;
+                float m00 = T(x0, y0) == TileKind.Mud ? -1f : 1f;
+                float m10 = T(x0 + 1, y0) == TileKind.Mud ? -1f : 1f;
+                float m01 = T(x0, y0 + 1) == TileKind.Mud ? -1f : 1f;
+                float m11 = T(x0 + 1, y0 + 1) == TileKind.Mud ? -1f : 1f;
                 float mudField = Mathf.Lerp(Mathf.Lerp(m00, m10, fx), Mathf.Lerp(m01, m11, fx), fy);
 
                 int bx = (int)(wx / 2f), by = (int)(wy / 2f);
@@ -112,20 +113,20 @@ public partial class ChunkGround
                 {
                     float t = Mathf.Clamp((0.58f - (waterField + dither)) / 1.16f, 0f, 1f);
                     R(X + px, Y + py, 2, 2, SampleTerraAguaContínua(t));
-                    FringePixels++;
+                    _fringeCount++;
                 }
                 else if (Mathf.Abs(grassField) < 0.58f && rk >= 1)
                 {
                     float t = Mathf.Clamp((0.58f - (grassField + dither)) / 1.16f, 0f, 1f);
                     R(X + px, Y + py, 2, 2, SampleGramaTerraContinua(dominantGround, dominantGrass, t));
-                    CornerPixels++;
+                    _cornerCount++;
                 }
                 else if (Mathf.Abs(mudField) < 0.65f && k is TileKind.Bank or TileKind.Mud)
                 {
                     // t = 0 na lama -> t = 1 na areia (dissolve totalmente o degrau quadrado Mud <-> Bank)
                     float t = Mathf.Clamp(((mudField + dither) + 0.65f) / 1.30f, 0f, 1f);
                     R(X + px, Y + py, 2, 2, SampleLamaAreiaContinua(t));
-                    CornerPixels++;
+                    _cornerCount++;
                 }
             }
     }
@@ -160,5 +161,5 @@ public partial class ChunkGround
 
     private static bool IsGrassLike(TileKind k) => k is TileKind.Grass or TileKind.BushGrass;
 
-    private bool IsWater(int tx, int ty) { var k = Gen.TileAt(tx, ty); return k is TileKind.Water or TileKind.Ford; }
+    private bool IsWater(int tx, int ty) { var k = T(tx, ty); return k is TileKind.Water or TileKind.Ford; }
 }
