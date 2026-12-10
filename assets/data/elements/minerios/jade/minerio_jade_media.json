@@ -4,10 +4,7 @@
   "family": "rocha",
   "species": "jade",
   "art": "veio_jade_media",
-  "habitats": {
-    "orvalho": 0.3,
-    "bank": 0.2
-  },
+  "habitats": {},
   "base_half_width": 11,
   "base_height": 7,
   "depleted_half_width": 0,

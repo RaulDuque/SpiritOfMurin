@@ -5,7 +5,7 @@
   "species": "obsidiana",
   "art": "veio_obsidiana_pequena",
   "habitats": {
-    "encosta": 0.25
+    "encosta": 0.010846
   },
   "base_half_width": 4,
   "base_height": 6,

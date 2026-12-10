@@ -5,9 +5,7 @@
   "species": "cobre",
   "art": "veio_cobre_media",
   "habitats": {
-    "encosta": 0.35,
-    "grass": 0.4,
-    "bank": 0.3
+    "encosta": 0.015184
   },
   "base_half_width": 13,
   "base_height": 12,

@@ -4,11 +4,7 @@
   "family": "arvore",
   "species": "pinheiro",
   "art": "pinheiro_bosque",
-  "habitats": {
-    "grass": 0.2,
-    "bushes": 0.12,
-    "bank": 0.1
-  },
+  "habitats": {},
   "base_half_width": 7,
   "base_height": 11,
   "depleted_half_width": 4,

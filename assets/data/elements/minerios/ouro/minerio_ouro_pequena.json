@@ -5,8 +5,7 @@
   "species": "ouro",
   "art": "veio_ouro_pequena",
   "habitats": {
-    "bank": 0.25,
-    "encosta": 0.2
+    "encosta": 0.008677
   },
   "base_half_width": 4,
   "base_height": 4,
