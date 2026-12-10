@@ -119,12 +119,14 @@ public partial class ChunkGround
         if (img != null && !img.IsEmpty() && HasGround(img))
         {
             _bakedTex = ImageTexture.CreateFromImage(img);
+            img.Dispose(); // P2: the 592×592 read-back is no longer needed (the texture has its copy)
             StopListening();
             FreeBakeView();
             QueueRedraw();
             return;
         }
 
+        img?.Dispose(); // P2: nor on the failure path
         // empty: try again a couple of times, then keep drawing straight (slower, never missing)
         if (++_bakeTry < BakeTries) { _bakeFrames = 0; return; }
         StopListening();

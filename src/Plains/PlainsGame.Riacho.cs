@@ -102,5 +102,15 @@ public partial class PlainsGame
     private void RestoreCreek(SaveData? d) { Venom.Set(d?.Poison ?? 0); }
 
     /// <summary>The viper nearest the swordsman (checks and the test map).</summary>
-    public Viper? NearestViper() => GetTree().Cached("creatures").OfType<Viper>().OrderBy(v => v.GlobalPosition.DistanceTo(Player.GlobalPosition)).FirstOrDefault();
+    public Viper? NearestViper()
+    {
+        Viper? best = null; float bestD = float.MaxValue;
+        foreach (var n in GetTree().Cached("creatures"))
+        {
+            if (n is not Viper v) continue;
+            float d = v.GlobalPosition.DistanceTo(Player.GlobalPosition);
+            if (d < bestD) { bestD = d; best = v; }
+        }
+        return best;
+    }
 }

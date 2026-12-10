@@ -25,7 +25,8 @@ public partial class WorldElement : StaticBody2D
     /// <summary>Seeded number for the small visual differences.</summary>
     public int Variation { get; set; }
     /// <summary>Work done so far (strikes of power 1).</summary>
-    public float Work { get; set; }
+    public float Work { get => _work; set { _work = value; _dirty = true; } }
+    private float _work;
     /// <summary>Now: standing, falling (or breaking), used up.</summary>
     public ElementState State { get; private set; }
     /// <summary>The bodies that bend a bush when they pass (the region sets it: the swordsman and the animals).</summary>
@@ -42,6 +43,9 @@ public partial class WorldElement : StaticBody2D
     public float MaxBend { get; private set; }
 
     private float _time, _fallT, _flash, _sinceHit = 99, _fallSide = 1;
+    // desempenho (P2): o que a vista já viu, quando se redesenhou pela última vez e se há desenho por fazer
+    private bool _seen, _seenKnown, _dirty = true, _barShown, _wasMoving, _animated, _asleep;
+    private float _sinceDraw;
     private Vector2 _bend, _bendVel, _rustleDir = Vector2.Right;
     private float _rustle;
     private CollisionShape2D? _shape;
@@ -55,12 +59,24 @@ public partial class WorldElement : StaticBody2D
     /// <summary>Spring of the bush leaves: stiffness and damping.</summary>
     public const float BendStiffness = 60f, BendDamping = 9f;
 
+    /// <summary>Desempenho (P2): onde o pé está no mundo, lido uma vez (o elemento não anda); os filtros de vista e de sono usam isto em vez de pedir ao motor.</summary>
+    public Vector2 Foot { get; private set; }
+
+    /// <summary>A cada quantos quadros a vista é conferida (cada elemento no seu quadro, pela <see cref="Variation"/>).</summary>
+    public const int SeenEvery = 4;
+    /// <summary>O intervalo mínimo (s) entre dois desenhos de um elemento que só balança (cerca de 20 Hz).</summary>
+    public const float RedrawEvery = 0.045f;
+
     /// <inheritdoc />
     public override void _Ready()
     {
         AddToGroup("elements");
         State = Def.Workable && Work >= Def.Toughness ? ElementState.Depleted : ElementState.Standing;
         _time = Variation * 0.37f;
+        Foot = GlobalPosition;
+        // a pedra comum não balança nem brilha: parada, o desenho feito basta (só muda quando é golpeada)
+        _animated = Def.Family != "rocha" || Def.Veined;
+        _sinceDraw = (uint)Variation % 5 * 0.01f; // os desenhos parados não caem todos no mesmo quadro
         UpdateShape();
     }
 
@@ -97,25 +113,87 @@ public partial class WorldElement : StaticBody2D
                 UsedUp?.Invoke(this);
             }
         }
+        Wake();
         QueueRedraw();
         return result;
     }
+
+    /// <summary>Desempenho (P2): nada em andamento (queda, clarão, folhas, mola, barra) — só então o elemento longe da vista pode dormir.</summary>
+    public bool Settled => State != ElementState.Falling && _flash <= 0 && _rustle <= 0 && _sinceHit >= BarSeconds
+        && _bend.LengthSquared() < 0.0004f && _bendVel.LengthSquared() < 0.0004f;
+
+    /// <summary>Desempenho (P2): longe da câmera o elemento para de processar; <see cref="Sweep"/> o acorda ao se aproximar.</summary>
+    public void Wake()
+    {
+        if (!_asleep) return;
+        _asleep = false; _seenKnown = false;
+        SetProcess(true);
+    }
+
+    private void Sleep()
+    {
+        if (_asleep) return;
+        _asleep = true;
+        SetProcess(false);
+    }
+
+    /// <summary>
+    /// Desempenho (P2): põe para dormir o elemento parado fora de <paramref name="keep"/> (coordenadas do mundo) e acorda o que
+    /// voltou a ele. Cada chamada olha um sexto da lista (<paramref name="frame"/> escolhe qual), então cada elemento é conferido
+    /// umas 10 vezes por segundo, só com contas (sem pedir nada ao motor).
+    /// </summary>
+    public static void Sweep(IReadOnlyList<Node> elements, Rect2 keep, ulong frame)
+    {
+        const int slots = 6;
+        for (int i = (int)(frame % slots); i < elements.Count; i += slots)
+        {
+            if (elements[i] is not WorldElement e || !GodotObject.IsInstanceValid(e)) continue;
+            if (keep.HasPoint(e.Foot)) e.Wake();
+            else if (e.Settled) e.Sleep();
+        }
+    }
+
+    // desempenho (2026-12-01, P2): longe da tela o elemento não se redesenha nem lê quem passa; volta ao entrar na vista
+    private void Redraw() { QueueRedraw(); _sinceDraw = 0; _dirty = false; }
 
     /// <inheritdoc />
     public override void _Process(double delta)
     {
         float dt = (float)delta;
-        _time += dt; _sinceHit += dt;
+        _time += dt; _sinceHit += dt; _sinceDraw += dt;
         _flash = Mathf.Max(0, _flash - dt * 6);
         if (State == ElementState.Falling)
         {
             _fallT += dt / FallSeconds;
-            if (_fallT >= 1) { State = ElementState.Depleted; UpdateShape(); QueueRedraw(); } // one last drawing: the stump
+            if (_fallT >= 1) { State = ElementState.Depleted; UpdateShape(); _dirty = true; } // one last drawing: the stump
         }
-        // desempenho (2026-12-01): longe da tela o elemento não se redesenha nem lê quem passa; volta ao entrar na vista
-        bool seen = this.OnScreen();
-        if (seen && Def.ContactRadius > 0) UpdateBend(dt);
-        if (seen && (State != ElementState.Depleted || Def.Family == "arbusto")) QueueRedraw();
+        // a vista é conferida de 4 em 4 quadros (cada elemento no seu, pela Variation): as margens de 96 a 140 px cobrem o passo
+        if (!_seenKnown || (Engine.GetProcessFrames() + (uint)Variation) % SeenEvery == 0)
+        {
+            bool now = this.OnScreen();
+            if (now && !_seen) _dirty = true; // entrou na vista: um desenho novo
+            _seen = now; _seenKnown = true;
+        }
+        if (!_seen)
+        {
+            // fora da vista a mola não anda: ao voltar o arbusto está em repouso (e o elemento pode dormir longe)
+            _bend = _bendVel = Vector2.Zero; _rustle = 0; _wasMoving = false;
+            return;
+        }
+        if (Def.ContactRadius > 0) UpdateBend(dt);
+
+        // o que se move de verdade (queda, clarão, mola, folhas) é desenhado todo quadro; o balanço parado, a uns 20 Hz;
+        // a pedra comum parada não é desenhada de novo; a barra de trabalho tem o seu último desenho quando some
+        bool moving = State == ElementState.Falling || _flash > 0 || _rustle > 0
+            || _bend.LengthSquared() >= 0.0004f || _bendVel.LengthSquared() >= 0.0004f;
+        bool bar = State == ElementState.Standing && Def.Workable && Work > 0 && _sinceHit < BarSeconds;
+        bool barEnded = _barShown && !bar;
+        _barShown = bar;
+        bool wasMoving = _wasMoving;
+        _wasMoving = moving;
+        bool swaying = State == ElementState.Standing ? _animated : Def.Family == "arbusto";
+        if (moving || wasMoving || barEnded || _dirty) Redraw();
+        else if ((swaying || bar) && _sinceDraw >= RedrawEvery) Redraw();
     }
 
     // a bush: the bodies within the radius push the leaves along their way; a spring brings them back
