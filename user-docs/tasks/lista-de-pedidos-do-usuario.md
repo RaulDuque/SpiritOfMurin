@@ -1,6 +1,6 @@
 # Lista de pedidos do usuário
 
-*Atualizada pelo Producer em 2026-12-09. `[x]` = feito e na versão principal (main). `[ ]` = ainda não terminado.*
+*Atualizada pelo Producer em 2026-12-10. `[x]` = feito e na versão principal (main). `[ ]` = ainda não terminado.*
 
 ## Desempenho (travadas)
 - [x] P1: chão desenhado uma vez só (bake), sem chão preto.
@@ -17,7 +17,12 @@
 - [ ] Chão e rio com acabamento mais fino (Pacote B). Na fila.
 
 ## Personagens
-- [ ] Protagonista e NPCs em 3 versões (atual, redesenhada em código, gerada com IA), com tecla para trocar no jogo (Pacote C). Em andamento com o Tech Artist.
+- [x] Versão gerada com IA: só como referência de estilo, em `exemple-visual/personagens-ia/`. Não serve para o jogo porque não muda com roupa, arma ou evolução.
+- [x] Protagonista e NPCs desenhados em código, em camadas (mudam com roupa, arma e evolução), com F4 para trocar entre Atual e Código. Na main (pacote C2), falta só o seu teste à mão.
+- [x] Manter as árvores e pedras feitas em código (não descartar). Recuperadas; Shift+F4 troca o estilo da natureza.
+- [ ] Prancha (imagem) da natureza no estilo Código. Não feita.
+- [ ] Cor da roupa vinda do item (wear.color) e evolução E3/E4 visível no jogo. Próximo acabamento.
+- [x] Criar agentes para dividir a arte do personagem: Equipment Artist (roupas), Weapons Artist (armas) e Powers Artist (poderes).
 
 ## Biomas
 - [x] Planejamento de Serra das Nuvens, Pântano, Costa e Subterrâneo (`docs/design/murim/mundo/01-biomas-e-exploracao.md`). Só no papel.
