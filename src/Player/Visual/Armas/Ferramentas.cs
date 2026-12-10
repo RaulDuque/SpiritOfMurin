@@ -20,6 +20,9 @@ public abstract class FerramentaCamada : ICamadaArma
     /// <summary>Polished stone on bamboo (the lapidated tools, as their icons).</summary>
     public static readonly Cores Lapidado = new(new("#e8e6dc"), new("#b8b6ac"), new("#8c8a80"), new("#ffffff"), new("#7fae5d"), new("#5a8a40"), new("#4e7a36"), new("#c8b48a"), true);
 
+    /// <summary>The shovel's T grip.</summary>
+    protected static readonly Color PunhoT = new("#4e3824");
+
     /// <inheritdoc />
     public abstract string Id { get; }
 
@@ -84,7 +87,7 @@ public abstract class FerramentaCamada : ICamadaArma
         var (d, n) = ArmaBrilho.Eixo(a);
         Vector2 hand = a.Hand, tip = a.Tip, nn = n * ArmaBrilho.Lado(a);
         Vector2 g = hand - d * 2;
-        L(p, g - n * 2, g + n * 2, new Color("#4e3824"), 1);     // the T grip
+        L(p, g - n * 2, g + n * 2, PunhoT, 1);                   // the T grip
         Vector2 end = tip + d * 5;
         L(p, tip, end, c.Base, 5);                               // the blade
         L(p, tip - nn * 2 + d, end - nn * 2, c.Luz, 1);          // its light side
@@ -139,6 +142,7 @@ public sealed class CamadaPicaretaLapidada : FerramentaCamada
 public sealed class CamadaPa : FerramentaCamada
 {
     private static readonly Cores Bronze = new(new("#d8c49a"), new("#9a7448"), new("#6e5232"), new("#d8c49a"), new("#7a5a3a"), new("#5a3e28"), new("#5a3e28"), new("#c8b48a"), false);
+    private static readonly Color Azinhavre = new("#5f8f72");
     /// <inheritdoc />
     public override string Id => "pa";
     /// <inheritdoc />
@@ -146,7 +150,7 @@ public sealed class CamadaPa : FerramentaCamada
     /// <inheritdoc />
     protected override float Alem => 5f;
     /// <inheritdoc />
-    protected override void Desenhar(PixelPainter p, in DollAnchors a) => Pa(p, a, Bronze, new Color("#5f8f72"));
+    protected override void Desenhar(PixelPainter p, in DollAnchors a) => Pa(p, a, Bronze, Azinhavre);
 }
 
 /// <summary>The lapidated shovel (<c>pa_lapidada</c>: polished stone on bamboo). Shown once the item's <c>tool.art</c> names it.</summary>
@@ -174,6 +178,7 @@ public sealed class CamadaMachadoJade : FerramentaCamada
 {
     private static readonly Cores Jade = new(new("#a6f2c8"), new("#3fae7e"), new("#1f6e4c"), new("#e6fff0"), new("#7a5a3a"), new("#5a3e28"), new("#5a3e28"), new("#c9b48a"), false);
     private static readonly Color Veia = new("#e6fff0"), Anel = new("#4eb87d");
+    private static readonly Color Respiro = new(Jade.Luz, 0.45f), VeiaHalo = new(Veia, 0.5f), AnelBrilho = new(Anel, 0.85f), Pulso = new(Colors.White, 0.8f);
 
     /// <inheritdoc />
     public override string Id => "machado_jade";
@@ -202,7 +207,7 @@ public sealed class CamadaMachadoJade : FerramentaCamada
             float s = ph / 0.35f;
             Vector2 q = edge + d * (s < 0.5f ? -1f : 0f);
             L(p, q, q + d, Veia, 1);
-            p.GlowLine(edge.X + nn.X, edge.Y + nn.Y, edge.X + nn.X, edge.Y + nn.Y, new Color(c.Luz, 0.45f), 3);
+            p.GlowLine(edge.X + nn.X, edge.Y + nn.Y, edge.X + nn.X, edge.Y + nn.Y, Respiro, 3);
         }
         if (!conduz) return;
 
@@ -210,14 +215,14 @@ public sealed class CamadaMachadoJade : FerramentaCamada
         float v = Mathf.PosMod(tm * 1.8f, 1f);
         Vector2 at = v < 0.75f ? hand.Lerp(h, v / 0.75f) : h.Lerp(edge, (v - 0.75f) / 0.25f);
         R(p, at, Veia);
-        p.GlowLine(at.X, at.Y, at.X, at.Y, new Color(Veia, 0.5f), 3);
+        p.GlowLine(at.X, at.Y, at.X, at.Y, VeiaHalo, 3);
 
         // the jade ring at the grip (under the hand)
         for (int k = 0; k < 6; k++)
         {
             float ang = k * Mathf.Tau / 6f + tm * 1.5f;
             Vector2 q = hand + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * 3f;
-            p.GlowLine(q.X, q.Y, q.X, q.Y, new Color(Anel, 0.85f), 1);
+            p.GlowLine(q.X, q.Y, q.X, q.Y, AnelBrilho, 1);
         }
 
         // the shot's pulse, from the grip to the edge as the gesture plays
@@ -225,7 +230,7 @@ public sealed class CamadaMachadoJade : FerramentaCamada
         {
             float s = Mathf.Clamp(a.Estado.Progresso, 0f, 1f);
             Vector2 q = s < 0.75f ? hand.Lerp(h, s / 0.75f) : h.Lerp(edge, (s - 0.75f) / 0.25f);
-            p.GlowLine(q.X, q.Y, q.X, q.Y, new Color(Colors.White, 0.8f), 3);
+            p.GlowLine(q.X, q.Y, q.X, q.Y, Pulso, 3);
             R(p, q, Veia);
         }
     }
