@@ -13,6 +13,7 @@ public sealed class PixelBuffer
     public readonly int W, H, Ox, Oy;
     /// <summary>The pixels, row by row.</summary>
     public readonly uint[] Px;
+    private uint[]? _copy;
 
     /// <summary>A buffer of <paramref name="w"/>×<paramref name="h"/> whose figure origin is at (<paramref name="ox"/>, <paramref name="oy"/>).</summary>
     public PixelBuffer(int w, int h, int ox, int oy) { W = w; H = h; Ox = ox; Oy = oy; Px = new uint[w * h]; }
@@ -65,6 +66,7 @@ public sealed class PixelBuffer
     /// <summary>Flips the picture left–right around the figure's x = 0 (a pixel at x goes to −x−1).</summary>
     public void FlipX()
     {
+        System.Diagnostics.Debug.Assert(W == 2 * Ox, "FlipX mirrors around x = 0: the buffer must be centred on the figure");
         for (int y = 0; y < H; y++)
             for (int x = 0; x < W; x++)
             {
@@ -78,7 +80,8 @@ public sealed class PixelBuffer
     /// <summary>The 1 px outline around the whole silhouette (8 neighbours), in <paramref name="c"/>.</summary>
     public void Outline(uint c)
     {
-        var src = (uint[])Px.Clone();
+        var src = _copy ??= new uint[Px.Length]; // reused: an outline is made on every bake
+        Array.Copy(Px, src, Px.Length);
         for (int y = 0; y < H; y++)
             for (int x = 0; x < W; x++)
             {

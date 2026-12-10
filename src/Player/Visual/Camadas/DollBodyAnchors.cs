@@ -42,5 +42,5 @@ public readonly record struct ItemPalette(uint Tint, string Rarity = "", string 
     public Tone Main => Tone.Of(Tint == 0 ? Tone.Rgb(0xD8D2C0) : Tint);
 
     /// <summary>True when the item has a rarity above "comum" (a layer may add a gleam).</summary>
-    public bool Rare => Rarity.Length > 0 && Rarity != "comum";
+    public bool Rare => !string.IsNullOrEmpty(Rarity) && Rarity != "comum"; // a default(ItemPalette) has a null rarity
 }

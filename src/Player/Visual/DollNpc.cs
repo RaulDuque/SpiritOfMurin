@@ -40,6 +40,7 @@ public static class DollNpc
     }
 
     private static readonly FighterPose Pose = new();
+    private static readonly PixelPainter Painter = new(); // reused: every Flush clears it
 
     /// <summary>Draws one person at (0, 0), feet on the ground; <paramref name="offset"/> is the node's own transform offset to come back to.</summary>
     public static void Draw(CanvasItem c, in DollLook look, Vector2 direction, float stride, GenteAtividade act, float time,
@@ -71,13 +72,15 @@ public static class DollNpc
         var hold = new DollHold();
         var spec = new DollSpec(side ? DollView.Side : back ? DollView.Back : DollView.Front, side && s < 0, frame, 0, bob, 0, look, asleep);
         var anchors = DollAnchors.Of(f, spec);
+        c.DrawSetTransform(offset); // the contact shadow follows the node's own offset, as the current drawing does
         GentePoseArt.Contato(c, 0, 0, 5);
         float lift = sit ? 6 : 0;
         c.DrawSetTransform(offset + new Vector2(0, -lift));
-        var p = new PixelPainter();
+        var p = Painter;
         DollFigure.Behind(p, anchors, look, hold);
         p.Flush(c, ink, tint);
-        DollTexture.Draw(c, spec, tint);
+        if (tint is { } silhouette) DollTexture.DrawSilhouette(c, spec, silhouette); // the dusk silhouette: body and arms in the same flat colour
+        else DollTexture.Draw(c, spec);
 
         if (forge)
         {

@@ -32,11 +32,14 @@ public static class EstiloNatureza
 {
     private static bool? _code;
 
+    /// <summary>Raised when the style changes: still scenery (rocks, veins, boulders) is not redrawn every frame, so it listens and redraws once.</summary>
+    public static event System.Action? Mudou;
+
     /// <summary>True for the "Código" style.</summary>
     public static bool Codigo
     {
         get => _code ??= Prefs.Load().NatureStyleCode;
-        set { if (_code == value) return; _code = value; var p = Prefs.Load(); p.NatureStyleCode = value; p.Save(); }
+        set { if (_code == value) return; _code = value; var p = Prefs.Load(); p.NatureStyleCode = value; p.Save(); Mudou?.Invoke(); }
     }
 
     /// <summary>The style in words, for the menu.</summary>

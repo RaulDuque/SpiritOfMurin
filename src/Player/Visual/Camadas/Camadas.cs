@@ -13,13 +13,28 @@ internal static class CamadaScan
     public static List<T> Instances<T>() where T : class
     {
         var list = new List<T>();
-        foreach (var t in typeof(T).Assembly.GetTypes())
+        // in a fixed order (GetTypes() gives none), so two layers with the same id always resolve the same way
+        foreach (var t in typeof(T).Assembly.GetTypes().OrderBy(x => x.FullName, StringComparer.Ordinal))
         {
-            if (t.IsAbstract || t.IsInterface || !typeof(T).IsAssignableFrom(t) || t.GetConstructor(Type.EmptyTypes) == null) continue;
+            if (t.IsAbstract || t.IsInterface || !typeof(T).IsAssignableFrom(t) || typeof(GodotObject).IsAssignableFrom(t) || t.GetConstructor(Type.EmptyTypes) == null) continue;
             try { list.Add((T)Activator.CreateInstance(t)!); }
             catch (Exception e) { GD.PushWarning($"layer {t.Name} skipped: {e.Message}"); }
         }
         return list;
+    }
+
+    /// <summary>A layer's id, or null when its getter throws (that layer is then skipped, not the whole registry).</summary>
+    public static string? IdOf<T>(T layer, Func<T, string> id)
+    {
+        try { return id(layer); }
+        catch (Exception e) { GD.PushWarning($"layer {layer?.GetType().Name} skipped (its Id failed): {e.Message}"); return null; }
+    }
+
+    /// <summary>Registers <paramref name="layer"/> under <paramref name="id"/>; a repeated id warns, and the later class (by name) wins.</summary>
+    public static void Add<T>(Dictionary<string, T> into, string id, T layer)
+    {
+        if (into.TryGetValue(id, out var other)) GD.PushWarning($"layers {other?.GetType().Name} and {layer?.GetType().Name} share the id '{id}'; the last one wins");
+        into[id] = layer;
     }
 }
 
@@ -31,7 +46,11 @@ public static class CamadasRoupa
     private static Dictionary<string, ICamadaRoupa> Build()
     {
         var d = new Dictionary<string, ICamadaRoupa>();
-        foreach (var l in CamadaScan.Instances<ICamadaRoupa>()) d[l.Id] = l;
+        foreach (var l in CamadaScan.Instances<ICamadaRoupa>())
+        {
+            string? id = CamadaScan.IdOf(l, x => x.Id);
+            if (id != null) CamadaScan.Add(d, id, l);
+        }
         return d;
     }
 
@@ -47,11 +66,16 @@ public static class CamadasArma
 {
     private static readonly Dictionary<string, ICamadaArma> All = Build();
     private static readonly ArmaGenerica Generic = new();
+    private static readonly Dictionary<string, ICamadaArma> Wrapped = new(); // the old drawings wrapped once, not once per call
 
     private static Dictionary<string, ICamadaArma> Build()
     {
         var d = new Dictionary<string, ICamadaArma>();
-        foreach (var l in CamadaScan.Instances<ICamadaArma>()) if (!l.Id.StartsWith('_')) d[l.Id] = l;
+        foreach (var l in CamadaScan.Instances<ICamadaArma>())
+        {
+            string? id = CamadaScan.IdOf(l, x => x.Id);
+            if (id != null && !id.StartsWith('_')) CamadaScan.Add(d, id, l);
+        }
         return d;
     }
 
@@ -60,7 +84,9 @@ public static class CamadasArma
     {
         if (id == null) return null;
         if (All.TryGetValue(id, out var l)) return l;
-        return ArmaArts.Get(id) is { } art ? new ArmaArtCamada(art) : Generic;
+        if (Wrapped.TryGetValue(id, out var w)) return w;
+        if (ArmaArts.Get(id) is not { } art) return Generic;
+        return Wrapped[id] = new ArmaArtCamada(art);
     }
 
     /// <summary>The registered ids.</summary>
