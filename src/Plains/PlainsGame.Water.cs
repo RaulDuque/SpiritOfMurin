@@ -179,11 +179,14 @@ public partial class PlainsGame
 
     // the animals that wade near the view: a ring each step in shallow water (a deer crossing leaves a line of them); the hawk
     // only when it touches the water (in the air its shadow is all it leaves); capped by the ripples' own limit
+    private readonly HashSet<ulong> _wadersSeen = new();
+
     private void UpdateWaders(float dt)
     {
         var fx = Ambient.WaterFx;
         Vector2 me = Player.GlobalPosition;
-        var seen = new HashSet<ulong>();
+        var seen = _wadersSeen; // P3: one set, cleared each step (not a new one)
+        seen.Clear();
         foreach (var n in GetTree().Cached("creatures"))
         {
             if (n is not Node2D body || !IsInstanceValid(body)) continue;

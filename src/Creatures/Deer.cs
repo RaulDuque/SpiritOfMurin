@@ -142,9 +142,15 @@ public partial class DeerHerd : Node2D, IRoamingGroup
         bool canHit = Target != null && Target.Health > 0 && !Target.Invulnerable;
         // T08f: a hunting wolf nearer than you is the danger the herd sees (loud: a pack on the move); the stags defend against it
         Vector2 c = Brain.GroupCenter();
-        ThreatWolf = GetTree().Cached("wolves").OfType<Wolf>()
-            .Where(w => IsInstanceValid(w) && !w.Pup && w.CanBeHit && w.Pack.Hunting && w.GlobalPosition.DistanceTo(c) < Settings.NoticeLoud * 1.6f)
-            .OrderBy(w => w.GlobalPosition.DistanceTo(c)).FirstOrDefault();
+        // P3: one pass, no LINQ (the nearest; ties keep the first, as OrderBy did)
+        ThreatWolf = null;
+        float best = Settings.NoticeLoud * 1.6f;
+        foreach (var n in GetTree().Cached("wolves"))
+        {
+            if (n is not Wolf w || !IsInstanceValid(w) || w.Pup || !w.CanBeHit || !w.Pack.Hunting) continue;
+            float wd = w.GlobalPosition.DistanceTo(c);
+            if (wd < best) { best = wd; ThreatWolf = w; }
+        }
         if (ThreatWolf != null && ThreatWolf.GlobalPosition.DistanceTo(c) < player.DistanceTo(c)) { player = ThreatWolf.GlobalPosition; d = Disturbance.Loud; canHit = true; }
         else ThreatWolf = null;
         var steps = Brain.Update(dt, player, d, hour, canHit, ChooseExit);
@@ -325,10 +331,10 @@ public partial class Deer : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
         var probe = v.Normalized() * 12;
         if (Free(probe)) return v;
         int side = (Index & 1) == 0 ? 1 : -1;
-        foreach (float deg in new[] { 30f, 60f, 90f, 120f })
-            foreach (int sgn in new[] { side, -side })
+        for (int deg = 30; deg <= 120; deg += 30) // P3: no arrays per call (same angles, same order)
+            for (int turn = 0; turn < 2; turn++)
             {
-                var w = v.Rotated(Mathf.DegToRad(deg * sgn));
+                var w = v.Rotated(Mathf.DegToRad(deg * (turn == 0 ? side : -side)));
                 if (Free(w.Normalized() * 12)) return w;
             }
         return Vector2.Zero;

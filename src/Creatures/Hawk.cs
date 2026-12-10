@@ -118,7 +118,7 @@ public partial class Hawk : Node2D, IHittable, IDirectionalHit, IGuarded
     {
         float r = HawkSettings.Current.PlayerOpenRadius;
         foreach (var n in GetTree().Cached("elements"))
-            if (n is WorldElement { Def.Family: "arvore", State: ElementState.Standing } e && e.GlobalPosition.DistanceTo(p) < r) return false;
+            if (n is WorldElement { Def.Family: "arvore", State: ElementState.Standing } e && e.Foot.DistanceSquaredTo(p) < r * r) return false; // P3: Foot (kept in C#), not GlobalPosition (an engine call per tree)
         return true;
     }
 

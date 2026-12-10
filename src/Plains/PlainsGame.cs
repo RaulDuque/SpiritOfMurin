@@ -517,7 +517,13 @@ public partial class PlainsGame : Node2D, IMapSource
         var c = Gen.ChunkOfPixel(Player.GlobalPosition);
         if (!InCave) // T11: below, the surface stays as it was around the mouth
         {
-            if (c != _lastChunk) { _lastChunk = c; World.UpdateAround(Player.GlobalPosition); }
+            // P3: walking streams the chunks (queued, nearest first, a little per frame) instead of building them all at once
+            bool moved = c != _lastChunk;
+            if (moved) { _lastChunk = c; World.StreamAround(Player.GlobalPosition); }
+            World.PumpStreaming(Player.GlobalPosition);
+            // P3: the animals far from the view sleep (no brain, no steering probes, no MoveAndSlide) until it comes near
+            var vp = GetViewport();
+            Creatures.FaunaSleep.Sweep(GetTree(), vp.GetCanvasTransform().AffineInverse() * vp.GetVisibleRect(), Engine.GetPhysicsFrames(), moved);
             Explored.Add(c);
         }
         Panels.Process(dt);
@@ -574,12 +580,17 @@ public partial class PlainsGame : Node2D, IMapSource
         UpdateFocus();
         UpdatePrompt();
         UpdateDungeon(); // T12: the leap's knowledge
-        Hud.SetKiKeyHint(KiKeyAction switch
+        string kiHint = KiKeyAction switch
         {
             "laje" => "[ki] dar Ki à laje", "esfolar" => "[ki] esfolar com Ki", "sulco" => "[ki] mão no sulco", "sentido" => "[ki] Sentido da Pedra", // T12b
             _ => $"[ki] disparo de Ki{KiShotHintState()}",
-        });
+        };
+        // P3: the footer is written again (key names through a Regex) only when the hint changed; a control rebind
+        // rewrites it on its own (the HUD's RefreshTexts)
+        if (kiHint != _lastKiHint) { _lastKiHint = kiHint; Hud.SetKiKeyHint(kiHint); }
     }
+
+    private string? _lastKiHint;
 
     // 2026-12-02: the hint tells the three reasons apart: sealed, too little Ki for the plain shot, or ready
     private string KiShotHintState()

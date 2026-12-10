@@ -119,12 +119,14 @@ public partial class Fox : CharacterBody2D, IHittable, IDirectionalHit
     /// Goes round a trunk or a rock: when the way ahead is blocked, it tries the way turned 35°, 70° and 105° to either
     /// side and takes the first one free (bushes have no body: it goes through them).
     /// </summary>
+    private static readonly float[] SteerAngles = { 35f, -35f, 70f, -70f, 105f, -105f };
+
     private Vector2 Steer(Vector2 v, float dt)
     {
         if (v.LengthSquared() < 1) return v;
         var probe = v.Normalized() * 10;
         if (!TestMove(GlobalTransform, probe)) return v;
-        foreach (float deg in new[] { 35f, -35f, 70f, -70f, 105f, -105f })
+        foreach (float deg in SteerAngles) // P3: one array, not one per call
         {
             var w = v.Rotated(Mathf.DegToRad(deg));
             if (!TestMove(GlobalTransform, w.Normalized() * 10)) return w;
