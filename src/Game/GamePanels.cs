@@ -58,6 +58,8 @@ public sealed class GamePanels
         new(false, "fullscreen", DisplayManager.Embedded ? "Tela cheia: indisponível dentro do editor" : Bindings.F($"Tela cheia: {(DisplayManager.Instance?.Fullscreen == true ? "ligada" : "desligada")} ([fullscreen])"), "", true),
         new(false, "controls", "Controles (trocar teclas e mouse)", "", true),
         new(false, "assist", $"Modo de assistência ({Assist.Summary})", "", true),
+        new(false, "style_chars", $"Estilo dos personagens: {Characters.Visual.EstiloPersonagens.Nome} (F4)", "", true),
+        new(false, "style_nature", $"Estilo da natureza: {Characters.Visual.EstiloNatureza.Nome} (Shift+F4)", "", true),
         new(false, "commands", "Lista de comandos", "", true),
         new(false, "quit", "Sair do jogo", "", true),
     };
@@ -123,6 +125,8 @@ public sealed class GamePanels
             case "assist_areas": Assist.Areas = !Assist.Areas; _hud.ShowPause(PauseRows()); break;
             case "assist_numbers": Assist.Numbers = !Assist.Numbers; _hud.ShowPause(PauseRows()); break;
             case "assist_strip": Assist.Strip = (Assist.Strip + 1) % 3; _hud.ShowPause(PauseRows()); break;
+            case "style_chars": Characters.Visual.EstiloPersonagens.Codigo = !Characters.Visual.EstiloPersonagens.Codigo; _hud.ShowPause(PauseRows()); break;
+            case "style_nature": Characters.Visual.EstiloNatureza.Codigo = !Characters.Visual.EstiloNatureza.Codigo; _hud.ShowPause(PauseRows()); break;
             case "assist_back": _pauseMode = "main"; _hud.ShowPause(PauseRows()); break;
             case "rebuild_preview": RequestPreviewBuild(); break;
             case "quit": Bindings.Save(); _player.GetTree().Quit(); break;

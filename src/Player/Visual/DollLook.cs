@@ -1,0 +1,141 @@
+using System.Collections.Generic;
+
+namespace SpiritOfMurin.Characters.Visual;
+
+/// <summary>Which way a figure is drawn.</summary>
+public enum DollView { Front, Back, Side }
+
+/// <summary>The shape of the garment worn over the tunic.</summary>
+public enum VestStyle { None, Plain, Fur, Plates }
+
+/// <summary>The shape of the head covering.</summary>
+public enum HatStyle { None, Cone, FurCap, Cap }
+
+/// <summary>The hair: the swordsman's topknot with a ribbon, a short cut, a bun at the back, a ponytail.</summary>
+public enum HairStyle { Knot, Short, Bun, Tail }
+
+/// <summary>
+/// Everything that makes one figure look like itself in the "Código" style: the colour of each layer (skin, trousers,
+/// boots, tunic, vest, sash, hat, apron, headband…) and a few shape switches. The swordsman's look is made from what he
+/// wears (<see cref="DollLooks.ForPlayer"/>); every Cais person is one of these in data (<see cref="DollLooks"/>).
+/// It is a value type: two equal looks share one cached picture.
+/// </summary>
+public readonly record struct DollLook(
+    uint Skin, uint Hair, HairStyle HairStyle, uint Ribbon,
+    uint Shirt, uint Trousers, uint Boots, bool Barefoot, bool BareArms,
+    uint Vest, VestStyle VestStyle, uint Sash, uint Trim, uint Accent,
+    uint Hat, HatStyle HatStyle, uint HatBand,
+    uint Apron, uint Headband, int Realm)
+{
+    /// <summary>The same look in another cultivation realm (the swordsman's marks).</summary>
+    public DollLook WithRealm(int realm) => this with { Realm = realm };
+}
+
+/// <summary>The looks: the swordsman by outfit and hat, the Cais people by name. A new item without a drawing of its own uses its colour on a generic layer.</summary>
+public static class DollLooks
+{
+    private static uint C(int rgb) => Tone.Rgb(rgb);
+
+    /// <summary>The swordsman with nothing else on: cream tunic, jade vest, dark jade sash.</summary>
+    public static DollLook Hero => new(
+        Skin: C(0xE2B58E), Hair: C(0x1C181D), HairStyle: HairStyle.Knot, Ribbon: C(0xC4503F),
+        Shirt: C(0xF5EEDC), Trousers: C(0x4A4234), Boots: C(0x6B5842), Barefoot: false, BareArms: false,
+        Vest: C(0x2F7A53), VestStyle: VestStyle.Plain, Sash: C(0xB5432F), Trim: C(0x68C28E), Accent: 0,
+        Hat: 0, HatStyle: HatStyle.None, HatBand: 0, Apron: 0, Headband: 0, Realm: 0);
+
+    /// <summary>An item's colour (a "#rrggbb" string, such as a rarity's) as an opaque pixel colour; 0 when empty or not a colour.</summary>
+    public static uint TintOf(string? hex)
+    {
+        if (string.IsNullOrEmpty(hex)) return 0;
+        string h = hex.TrimStart('#');
+        return h.Length == 6 && int.TryParse(h, System.Globalization.NumberStyles.HexNumber, null, out int rgb) ? Tone.Rgb(rgb) : 0;
+    }
+
+    /// <summary>True when the art id has a drawing of its own as an outfit (the others are drawn generic, in the item's colour).</summary>
+    public static bool KnownOutfit(string? id) => id is "tunica_verde" or "tunica_viajante" or "colete_pele" or "colete_casca_ferro";
+
+    /// <summary>True when the art id has a drawing of its own as a hat.</summary>
+    public static bool KnownHat(string? id) => id is "chapeu_bambu" or "gorro_pele";
+
+    /// <summary>
+    /// The swordsman's look from what he wears: the outfit's art id (its slot, "corpo"), the hat's, the colour the item
+    /// gives (its rarity) for the pieces without a drawing, and the cultivation realm (0..2).
+    /// </summary>
+    public static DollLook ForPlayer(string? outfit, uint outfitTint, string? hat, uint hatTint, int realm)
+    {
+        var l = Hero;
+        switch (outfit)
+        {
+            case null or "" or "tunica_verde": break;
+            case "tunica_viajante":
+                l = l with { Shirt = C(0xB3AD97), VestStyle = VestStyle.None, Vest = C(0xD6D2BF), Sash = C(0x4F7A64), Trim = C(0x6E5A40) };
+                break;
+            case "colete_pele":
+                l = l with { Shirt = C(0xC9BFA5), Vest = C(0x5F4C3D), VestStyle = VestStyle.Fur, Sash = C(0x3B2F26), Trim = C(0xC9B48A), Accent = C(0x8A857B) };
+                break;
+            case "colete_casca_ferro":
+                l = l with { Shirt = C(0x8A846F), Vest = C(0x5B5852), VestStyle = VestStyle.Plates, Sash = C(0x24221F), Trim = C(0xD8D2C2), Accent = C(0xA9A395) };
+                break;
+            default: // no drawing of its own: the tunic keeps its cream, the vest and the sash take the item's colour
+                uint t = outfitTint == 0 ? C(0xD8D2C0) : outfitTint;
+                l = l with { Vest = t, VestStyle = VestStyle.Plain, Sash = Tone.Mix(t, C(0x0D0A10), 0.55f), Trim = Tone.Mix(t, C(0xFFF3D0), 0.55f) };
+                break;
+        }
+        switch (hat)
+        {
+            case null or "": break;
+            case "chapeu_bambu": l = l with { Hat = C(0x98A06A), HatStyle = HatStyle.Cone, HatBand = C(0x1C4F35) }; break;
+            case "gorro_pele": l = l with { Hat = C(0x7D6247), HatStyle = HatStyle.FurCap, HatBand = C(0xCDBD9E) }; break;
+            default:
+                uint t = hatTint == 0 ? C(0xD8D2C0) : hatTint;
+                l = l with { Hat = t, HatStyle = HatStyle.Cap, HatBand = Tone.Mix(t, C(0xFFF3D0), 0.5f) };
+                break;
+        }
+        return l.WithRealm(realm);
+    }
+
+    // ---- the Cais people: the clothes are data (colour of the tunic, the hat, the apron, the headband…)
+    private static DollLook Person(int skin, int hair, HairStyle style, int shirt, int trousers, int boots = 0x3A3128) => Hero with
+    {
+        Skin = C(skin), Hair = C(hair), HairStyle = style, Ribbon = 0, Shirt = C(shirt), Trousers = C(trousers), Boots = C(boots),
+        VestStyle = VestStyle.None, Vest = 0, Sash = 0, Trim = 0,
+    };
+
+    /// <summary>Lumi: grey-blue tunic, a yellow headband and sash, dark trousers.</summary>
+    public static DollLook Lumi => Person(0xD9A988, 0x2A221E, HairStyle.Short, 0x5A7A8A, 0x3A4048) with { Sash = C(0xE8C35A), Trim = C(0xE8C35A), Headband = C(0xE8C35A) };
+
+    /// <summary>Tomé: green tunic, a conical straw hat, brown trousers.</summary>
+    public static DollLook Tome => Person(0xC99E79, 0x4A3A2A, HairStyle.Short, 0x6A7A5A, 0x4A4030) with { Hat = C(0xC9B060), HatStyle = HatStyle.Cone, HatBand = C(0x6A7A5A), Sash = C(0x8A6A3A), Trim = C(0x8A6A3A) };
+
+    /// <summary>Mei (dona-chá): teal tunic, a cream apron, a coral head scarf.</summary>
+    public static DollLook Mei => Person(0xD9A880, 0x302A28, HairStyle.Bun, 0x426D79, 0x2C4855) with { Apron = C(0xBCA988), Headband = C(0xCA7658) };
+
+    /// <summary>Brasa, the smith: bare arms, a leather apron, a red headband, barefoot-dark boots.</summary>
+    public static DollLook Brasa => Person(0xB9805A, 0x1A1410, HairStyle.Short, 0x5A4A40, 0x2A221A, 0x1C1915) with { BareArms = true, Apron = C(0x4A2E1E), Headband = C(0xB8402E), Sash = C(0x2A1A10), Trim = C(0x6A4A30) };
+
+    private static DollLook Pedestre(int shirt, int accent, int trousers, int skin, int hair, HairStyle style) =>
+        Person(skin, hair, style, shirt, trousers) with { Sash = C(accent), Trim = C(accent) };
+
+    /// <summary>The four passers-by of the Cais (index 0..3: Indigo, Plum, Olive, Teal).</summary>
+    public static DollLook Passerby(int index) => (index & 3) switch
+    {
+        0 => Pedestre(0x526F87, 0x91A5AC, 0x352922, 0xC99E79, 0x352922, HairStyle.Short),
+        1 => Pedestre(0x895C71, 0xB98C93, 0x302820, 0xC88E6B, 0x302820, HairStyle.Bun) with { Ribbon = C(0xD4B184) },
+        2 => Pedestre(0x67734B, 0xACB074, 0x584135, 0xB98265, 0x2A1E18, HairStyle.Short),
+        _ => Pedestre(0x4D8581, 0x86A59A, 0x38312A, 0xD9A880, 0x2A2420, HairStyle.Tail) with { Headband = C(0xC19860) },
+    };
+
+    /// <summary>The look of a Cais person by the id the village uses ("lumi", "tome", "mei", "dona-cha", "tratador", "brasa"), or null.</summary>
+    public static DollLook? ByName(string who) => who switch
+    {
+        "lumi" => Lumi, "tome" => Tome, "mei" or "dona-cha" => Mei, "brasa" => Brasa, "tratador" => Passerby(2),
+        _ => null,
+    };
+
+    /// <summary>Every look by name (the board uses it).</summary>
+    public static IEnumerable<KeyValuePair<string, DollLook>> All()
+    {
+        yield return new("lumi", Lumi); yield return new("tome", Tome); yield return new("mei", Mei); yield return new("brasa", Brasa);
+        for (int i = 0; i < 4; i++) yield return new($"passante{i}", Passerby(i));
+    }
+}

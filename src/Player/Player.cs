@@ -1288,6 +1288,7 @@ public partial class Player : CharacterBody2D
 
     private void DrawLying()
     {
+        if (Visual.EstiloPersonagens.Codigo) { DrawLyingCodigo(); return; }
         var p = _paint;
         p.Rect(-15, -7, 24, 7, Robe); p.Rect(-15, -7, 24, 2, Shade); p.Rect(-6, -7, 3, 7, Sash); p.Rect(-15, -2, 24, 1, Trim);
         p.Rect(-21, -6, 6, 3, Pants); p.Rect(-21, -3, 6, 3, Pants);
@@ -1302,6 +1303,7 @@ public partial class Player : CharacterBody2D
 
     private void DrawKneeling()
     {
+        if (Visual.EstiloPersonagens.Codigo) { DrawKneelingCodigo(); return; }
         var p = _paint;
         float x = 0, y = 0, k = 1 - Lying;
         float top = y - 18 - k * 9;
@@ -1412,6 +1414,7 @@ public partial class Player : CharacterBody2D
     /// </summary>
     private void DrawFighter()
     {
+        if (Visual.EstiloPersonagens.Codigo) { DrawFighterCodigo(); return; }
         var p = _paint;
         var weapon = Elements.ArmaArts.Get(HeldArt);
         var robe = Elements.RoupaArts.Get(Outfit);
