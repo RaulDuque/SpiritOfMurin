@@ -74,8 +74,9 @@ public static class SentidoPedraArt
         float ring = Mathf.Clamp(t / Abertura, 0, 1);
         if (ring < 1) c.DrawArc(Vector2.Zero, 12 + ring * (raio - 12), 0, Mathf.Tau, 48, new Color(JadeAtual, 0.7f * (1 - ring)), 2);
         float fade = Mathf.Clamp((vida - t) / 1.5f, 0, 1);
-        foreach (var m in marcas)
+        for (int i = 0; i < marcas.Count; i++) // an index, not foreach: no boxed enumerator each frame
         {
+            var m = marcas[i];
             if (m.Length() > 12 + ring * (raio - 12)) continue;
             var r = new Rect2(m + new Vector2(-9, -16), new Vector2(18, 18));
             c.DrawRect(r, new Color(JadeAtual, 0.9f * fade), false, 1);

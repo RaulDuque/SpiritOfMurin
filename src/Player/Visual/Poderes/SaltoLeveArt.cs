@@ -24,7 +24,7 @@ public static class SaltoLeveArt
         int n = OrcamentoFagulhas.Pedir(16);
         for (int i = 0; i < n; i++)
         {
-            float ang = i * Mathf.Tau / 16f;
+            float ang = i * Mathf.Tau / n; // a partial grant still closes the ring (fewer, wider-spaced dots)
             item.DrawRect(new Rect2(Mathf.Round(Mathf.Cos(ang) * rx), Mathf.Round(chao + Mathf.Sin(ang) * ry), 1, 1), c);
         }
     }

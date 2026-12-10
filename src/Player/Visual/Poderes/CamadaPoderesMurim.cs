@@ -24,8 +24,6 @@ public sealed class CamadaPoderesMurim : ICamadaPoder
     /// <inheritdoc />
     public string? Substitui => PoderBasico.Nome;
 
-    private DollAcao _anterior = DollAcao.Parado;
-    private float _decolagem = -99f, _pouso = -99f;
 
     /// <summary>The stage (0..4) of a realm index.</summary>
     public static int Estagio(int realm) => Math.Clamp(realm, 0, EstagioMax);
@@ -50,16 +48,17 @@ public sealed class CamadaPoderesMurim : ICamadaPoder
     {
         int e = Estagio(s.Realm);
         var pl = item as Player;
-        PoderesEstado.Estagio = e;
-        PoderesEstado.Conduz = pl != null && pl.HeldArtCodigo != null && pl.WeaponMaterial.Contains("jade", StringComparison.OrdinalIgnoreCase);
+        var mem = PoderesEstado.De(item); // one memory per figure: a mannequin's frame never touches the swordsman's
+        mem.Estagio = e;
+        mem.Conduz = pl != null && pl.HeldArtCodigo != null && pl.WeaponMaterial.Contains("jade", StringComparison.OrdinalIgnoreCase);
 
-        // the leap's moments, from the change of action (the layer is the swordsman's only)
-        if (s.Acao == DollAcao.Salto && _anterior != DollAcao.Salto) _decolagem = s.Tempo;
-        if (s.Acao != DollAcao.Salto && _anterior == DollAcao.Salto) _pouso = s.Tempo;
-        _anterior = s.Acao;
+        // the leap's moments, from the change of action
+        if (s.Acao == DollAcao.Salto && mem.Anterior != DollAcao.Salto) mem.Decolagem = s.Tempo;
+        if (s.Acao != DollAcao.Salto && mem.Anterior == DollAcao.Salto) mem.Pouso = s.Tempo;
+        mem.Anterior = s.Acao;
 
         AuraReino.Desenhar(item, a, e, s.Tempo);
-        if (s.Acao == DollAcao.Salto) SaltoLeveArt.Anel(item, s.Tempo - _decolagem, s.Altura, e);
+        if (s.Acao == DollAcao.Salto) SaltoLeveArt.Anel(item, s.Tempo - mem.Decolagem, s.Altura, e);
         if (s.Acao == DollAcao.Ki && a.Back) GestoKiArt.Clarao(item, p, a, s.Progresso, e); // seen from behind the palm is behind the body
     }
 
@@ -68,10 +67,11 @@ public sealed class CamadaPoderesMurim : ICamadaPoder
     {
         int e = Estagio(s.Realm);
         var pl = item as Player;
+        var mem = PoderesEstado.De(item);
         if (s.Acao == DollAcao.Salto) SaltoLeveArt.Vento(item, s.Altura, s.Tempo);
-        else SaltoLeveArt.Poeira(item, s.Tempo - _pouso);
+        else SaltoLeveArt.Poeira(item, s.Tempo - mem.Pouso);
         if (pl != null) RecuperacaoArt.Desenhar(item, a, pl.RecoveringLife, pl.RecoveringKi, pl.RecoveryRateMult, s.Tempo);
-        if (PoderesEstado.Conduz && pl != null)
+        if (mem.Conduz && pl != null)
         {
             bool fluindo = s.Acao is DollAcao.Ki or DollAcao.Reforco || pl.Charging;
             GestoKiArt.Conducao(item, a, CamadasArma.Resolve(pl.HeldArtCodigo), fluindo, s.Tempo);

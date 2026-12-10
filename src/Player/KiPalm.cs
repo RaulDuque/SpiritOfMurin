@@ -31,7 +31,7 @@ public partial class KiPalm : Node2D
         _shown = active;
     }
 
-    // the ReforÃ§o de Ki: Ki running up the blade during the gesture, a jade shimmer on it while charges remain,
+    // the Reforço de Ki: Ki running up the blade during the gesture, a jade shimmer on it while charges remain,
     // and the charges as pips over the head (3, 2, 1)
     private void DrawReinforce(Player p)
     {
@@ -105,7 +105,7 @@ public partial class KiPalm : Node2D
 
     private static Vector2 Spine(Player p, in DollAnchors a, float u) => CamadasArma.Resolve(p.HeldArtCodigo)?.Espinha(a, u) ?? a.Hand.Lerp(a.Tip, u);
 
-    // the ReforÃ§o in the blue family over the real blade: the Ki climbs it in four steps during the gesture, then while charges remain
+    // the Reforço in the blue family over the real blade: the Ki climbs it in four steps during the gesture, then while charges remain
     // a few light points run up it; the charges are three small diamonds over the head
     private void DrawReinforceCodigo(Player p, in DollAnchors a)
     {
