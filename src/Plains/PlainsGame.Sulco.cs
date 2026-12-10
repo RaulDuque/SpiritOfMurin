@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using SpiritOfMurin.Caves;
+using SpiritOfMurin.Characters.Visual;
 using SpiritOfMurin.Combat;
 using SpiritOfMurin.Creatures;
 using SpiritOfMurin.Dungeons;
@@ -438,17 +439,5 @@ public partial class StoneSensePulse : Node2D
     }
 
     /// <inheritdoc />
-    public override void _Draw()
-    {
-        float ring = Mathf.Clamp(_t / 0.9f, 0, 1);
-        if (ring < 1) DrawArc(Vector2.Zero, 12 + ring * (Radius - 12), 0, Mathf.Tau, 48, new Color(Jade, 0.7f * (1 - ring)), 2);
-        float fade = Mathf.Clamp((Life - _t) / 1.5f, 0, 1);
-        foreach (var m in Marks)
-        {
-            if (m.Length() > 12 + ring * (Radius - 12)) continue;
-            var r = new Rect2(m + new Vector2(-9, -16), new Vector2(18, 18));
-            DrawRect(r, new Color(Jade, 0.9f * fade), false, 1);
-            DrawRect(new Rect2(r.Position + new Vector2(2, 2), r.Size - new Vector2(4, 4)), new Color(Jade, 0.12f * fade));
-        }
-    }
+    public override void _Draw() => SentidoPedraArt.Desenhar(this, _t, Radius, Life, Marks); // the Powers Artist's drawing; the "Atual" style keeps the old one
 }
