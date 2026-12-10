@@ -21,13 +21,14 @@ public sealed class ArbustoArt : ElementArt
     /// <summary>The sprites (folder <c>arbustos</c>): plain, with berries (red flowers), with small flowers (blue, pink).</summary>
     private static readonly string[] Lisos = { "bush_simple1_1", "bush_simple2_1", "bush_simple1_2", "bush_simple2_2" };
     private static readonly string[] Bagas = { "bush_red_flowers2", "bush_orange_flowers2" };
-    private static readonly string[] Flores = { "bush_blue_flowers2", "bush_pink_flowers2" };
+    /// <remarks>Sprint 3 (A, curadoria): the pink flowers are out of the plain's style; the coloured bushes are a rare accent (about 1 in 12 each); the flower bush keeps only the 32 px sprite, the size of the plain and berry bushes.</remarks>
+    private static readonly string[] Flores = { "bush_blue_flowers2" };
 
     /// <inheritdoc />
     public override void Draw(CanvasItem c, ElementDef? def, in ElementPose p)
     {
         int hv = Hv(p.Variation);
-        string[] grupo = hv % 3 == 0 ? Bagas : hv % 4 == 1 ? Flores : Lisos;
+        string[] grupo = hv % 12 == 0 ? Bagas : hv % 12 == 5 ? Flores : Lisos;
         var sprite = NaturezaRaster.Obter("arbustos", grupo[hv / 5 % grupo.Length]);
         if (sprite == null) { NaturezaRaster.Reserva(c, -2, 22, 18); return; }
         int sway = Mathf.RoundToInt(Mathf.Sin(p.Time * 1.1f + hv) * 0.6f + Mathf.Clamp(p.Wind, -1, 1.5f));

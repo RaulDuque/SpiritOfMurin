@@ -5,8 +5,7 @@
   "species": "prata",
   "art": "veio_prata_pequena",
   "habitats": {
-    "encosta": 0.3,
-    "bank": 0.25
+    "encosta": 0.013015
   },
   "base_half_width": 4,
   "base_height": 4,

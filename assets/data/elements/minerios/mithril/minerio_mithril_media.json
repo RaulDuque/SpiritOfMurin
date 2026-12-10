@@ -5,7 +5,7 @@
   "species": "mithril",
   "art": "veio_mithril_media",
   "habitats": {
-    "encosta": 0.14
+    "encosta": 0.006074
   },
   "base_half_width": 9,
   "base_height": 8,

@@ -5,11 +5,7 @@
   "species": "quartzo",
   "art": "veio_quartzo_pequena",
   "habitats": {
-    "encosta": 0.15,
-    "grass": 0.5,
-    "bank": 0.6,
-    "bushes": 0.4,
-    "mud": 0.3
+    "encosta": 0.006508
   },
   "base_half_width": 5,
   "base_height": 5,

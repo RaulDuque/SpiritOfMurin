@@ -62,11 +62,13 @@ public abstract class ArvoreDoBosqueArt : ElementArt
     /// <summary>
     /// 2A (natureza): o sprite de cada modelo (0 a 4 salgueiros, 5 a 9 pinheiros), na pasta <c>arvores</c>; a parte 1 e a 2 do Dois Cumes
     /// são a árvore menor e a maior. Sem sombra pintada (a do chão é do PlainsShadows).
+    /// Sprint 3 (A, curadoria): só verdes na planície; as árvores de neve (<c>snow_*</c>) e de flor rosa (<c>flower_tree*</c>)
+    /// ficam fora (os PNGs continuam na pasta, para um bioma de neve e o acento raro do Bosque do Orvalho).
     /// </summary>
     private static readonly string[] Sprites =
     {
-        "moss_tree1", "moss_tree2", "flower_tree1", "tree2", "moss_tree1",
-        "snow_christmas_tree1", "christmas_tree2", "christmas_tree1", "christmas_tree2", "christmas_tree1"
+        "moss_tree1", "moss_tree2", "tree1", "tree2", "moss_tree1",
+        "christmas_tree3", "christmas_tree2", "christmas_tree1", "christmas_tree2", "christmas_tree1"
     };
 
     public override void Draw(CanvasItem c, ElementDef? def, in ElementPose p)

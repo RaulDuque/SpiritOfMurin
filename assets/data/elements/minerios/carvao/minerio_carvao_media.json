@@ -5,8 +5,7 @@
   "species": "carvao",
   "art": "veio_carvao_media",
   "habitats": {
-    "encosta": 0.4,
-    "mud": 0.4
+    "encosta": 0.017354
   },
   "base_half_width": 13,
   "base_height": 5,

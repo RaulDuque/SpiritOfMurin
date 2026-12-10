@@ -114,6 +114,8 @@ public sealed class PlainsGenSettings
     public int UnloadRadius { get; set; } = 3;
     /// <summary>Radius of the empty waking clearing, in tiles.</summary>
     public float ClearingRadius { get; set; } = 3.5f;
+    /// <summary>Radius of the open starting meadow; independent of the clearance used to place caves and landmarks.</summary>
+    public float StartMeadowRadius { get; set; } = 12f;
     /// <summary>How far east of the start the creek runs, in tiles.</summary>
     public float CreekOffset { get; set; } = 7f;
     /// <summary>Half width of the creek water, in tiles.</summary>
@@ -145,14 +147,22 @@ public sealed class PlainsGenSettings
     public int FordLength { get; set; } = 3;
     /// <summary>Frequency of the habitat noise.</summary>
     public float HabitatScale { get; set; } = 0.07f;
+    /// <summary>Low-frequency noise scale for broad open meadows and wooded patches.</summary>
+    public float MeadowMaskScale { get; set; } = 0.025f;
+    /// <summary>Noise threshold above which grass belongs to an open meadow.</summary>
+    public float MeadowMaskThreshold { get; set; } = 0.55f;
+    /// <summary>Multiplier for pine chance inside open meadows.</summary>
+    public float MeadowTreeChanceMultiplier { get; set; } = 0.02f;
+    /// <summary>Multiplier for pine chance in wooded grass outside meadows.</summary>
+    public float WoodTreeChanceMultiplier { get; set; } = 1.5f;
     /// <summary>Noise value above which a tile is mud.</summary>
     public float MudThreshold { get; set; } = 0.74f;
     /// <summary>Noise value above which a tile is bush field.</summary>
     public float BushThreshold { get; set; } = 0.65f;
     /// <summary>Minimum distance of the guaranteed habitats from the start, in tiles.</summary>
-    public float AnchorDistanceMin { get; set; } = 12f;
+    public float AnchorDistanceMin { get; set; } = 21f;
     /// <summary>Maximum distance of the guaranteed habitats from the start, in tiles.</summary>
-    public float AnchorDistanceMax { get; set; } = 16f;
+    public float AnchorDistanceMax { get; set; } = 27f;
     /// <summary>Radius of the guaranteed habitat blobs, in tiles.</summary>
     public float AnchorRadius { get; set; } = 6.5f;
     /// <summary>Direction of the guaranteed bush field (degrees; 0 = east, 90 = south).</summary>

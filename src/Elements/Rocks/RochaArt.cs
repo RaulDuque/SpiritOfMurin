@@ -4,9 +4,9 @@ namespace SpiritOfMurin.Elements;
 
 /// <summary>
 /// The rock (rocha): a PNG sprite (<c>assets/art/natureza/rochas/rockN_*</c>, no painted shadow: the projected shadow is
-/// <c>PlainsShadows</c>' (z −6)). The variation picks the profile, which picks the family of stone: <b>exposta</b> (tall)
-/// rock 5, <b>enterrada</b> (low and wide) rock 4, <b>fraturada</b> rock 1; a rusty rock (<c>look.rust</c>) is rock 2 and a
-/// rock that can be mined (<c>veined</c>) is rock 3, with white glints. The common rocks use the small sizes (3 and 4), so
+/// <c>PlainsShadows</c>' (z −6)). Every stone is rock 4 (mossy grey; the variation still
+/// picks the profile and the size); a rusty rock (<c>look.rust</c>) is rock 2 and a rock that can be mined (<c>veined</c>)
+/// is also rock 4, with white glints. The common rocks use the small sizes (3 and 4), so
 /// they differ from the special rocks (<see cref="RochaTalhadaArt"/>), which use the big ones. The pickaxe opens 1 px
 /// <b>cracks</b> that grow with the work; used up, it leaves rubble (small stones of the same family).
 /// <b>Where to change it:</b> the choice of sprite in <see cref="Sprite"/>. Data: <c>assets/data/elements/rochas/*.json</c>.
@@ -29,12 +29,15 @@ public sealed class RochaArt : ElementArt
     /// <summary>The profile of a variation.</summary>
     public static Perfil PerfilDe(int variation) => (Perfil)(Hv(variation) % 3);
 
-    /// <summary>The family (1 to 8) of the sprite: rust 2, vein 3, else by profile.</summary>
+    /// <summary>
+    /// The family (1 to 8) of the sprite. Sprint 3 (A, curadoria): a single grey family, rock 4 (mossy grey), for every common
+    /// and veined stone, so the plain does not mix beige, lavender and ice stones; only the rusty rock (<c>look.rust</c>) keeps
+    /// rock 2. The PNGs of rocks 1, 3, 5, 6, 7 and 8 stay in the folder (other biomes, dungeons), they are just not used here.
+    /// </summary>
     private static int Familia(ElementDef? def, int hv)
     {
         if (def != null && def.Look.ContainsKey("rust")) return 2;
-        if (def is { Veined: true }) return 3;
-        return (Perfil)(hv % 3) switch { Perfil.Exposta => 5, Perfil.Enterrada => 4, _ => 1 };
+        return 4;
     }
 
     /// <inheritdoc />

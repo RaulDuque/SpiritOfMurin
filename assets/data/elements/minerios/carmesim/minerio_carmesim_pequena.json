@@ -5,7 +5,7 @@
   "species": "carmesim",
   "art": "veio_carmesim_pequena",
   "habitats": {
-    "encosta": 0.15
+    "encosta": 0.006508
   },
   "base_half_width": 4,
   "base_height": 4,

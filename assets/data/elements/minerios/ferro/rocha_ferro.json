@@ -5,10 +5,7 @@
   "species": "ferro",
   "art": "veio_ferro_media",
   "habitats": {
-    "encosta": 0.105,
-    "mud": 0.21,
-    "grass": 0.105,
-    "bank": 0.07
+    "encosta": 0.004555
   },
   "base_half_width": 10,
   "base_height": 11,

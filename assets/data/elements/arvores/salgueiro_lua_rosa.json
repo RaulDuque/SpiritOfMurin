@@ -4,11 +4,7 @@
   "family": "arvore",
   "species": "salgueiro",
   "art": "salgueiro_bosque",
-  "habitats": {
-    "orvalho": 0.6,
-    "bank": 0.3,
-    "grass": 0.03
-  },
+  "habitats": {},
   "base_half_width": 8,
   "base_height": 11,
   "depleted_half_width": 5,

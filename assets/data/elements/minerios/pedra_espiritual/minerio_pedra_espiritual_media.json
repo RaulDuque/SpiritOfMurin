@@ -5,8 +5,7 @@
   "species": "pedra_espiritual",
   "art": "veio_pedra_espiritual_media",
   "habitats": {
-    "orvalho": 0.2,
-    "encosta": 0.12
+    "encosta": 0.005206
   },
   "base_half_width": 10,
   "base_height": 9,
