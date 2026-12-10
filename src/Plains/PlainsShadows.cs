@@ -18,15 +18,22 @@ public partial class PlainsShadows : Node2D
     private readonly Vector2[] _outline = new Vector2[6];
     private float _elapsed;
 
+    /// <summary>Desempenho (P2): quanto além da vista (px do mundo) o elemento ainda fica acordado; bem acima das margens da <see cref="ScreenCull"/>.</summary>
+    private const float KeepAwake = 400;
+
     public override void _Process(double delta)
     {
+        var tree = GetTree();
+        var visible = GetViewportRect() * GetCanvasTransform();
+        // os elementos longe da câmera dormem (sem _Process), os que voltam acordam: um sexto da lista por quadro
+        WorldElement.Sweep(tree.Cached("elements"), visible.Grow(KeepAwake), Engine.GetProcessFrames());
         if (Game.InCave || Game.Sky == null) SceneLight.Neutral();
         else
         {
             _fires.Clear();
-            var visible = GetViewportRect() * GetCanvasTransform();
-            foreach (var node in GetTree().GetNodesInGroup("shadow_campfires"))
-                if (node is Campfire { Lit: true } fire && visible.Grow(220).HasPoint(fire.GlobalPosition))
+            var near = visible.Grow(220);
+            foreach (var node in tree.Cached("shadow_campfires"))
+                if (node is Campfire { Lit: true } fire && near.HasPoint(fire.GlobalPosition))
                     _fires.Add(fire.GlobalPosition);
             SceneLight.Update(Game.Sky.Hour, Game.WeatherNow.Rain, _fires);
         }
@@ -62,14 +69,16 @@ public partial class PlainsShadows : Node2D
             DrawColoredPolygon(_outline, new Color(col.R, col.G, col.B, col.A * strength));
         }
         Cast(Game.Player, 18, 6);
-        foreach (var node in GetTree().GetNodesInGroup("elements"))
-            if (node is WorldElement { State: ElementState.Standing } e)
+        var tree = GetTree();
+        var coarse = visible.Grow(80); // o pé guardado do elemento (sem pedir nada ao motor) já descarta quem está longe
+        foreach (var node in tree.Cached("elements"))
+            if (node is WorldElement { State: ElementState.Standing } e && coarse.HasPoint(e.Foot))
             {
                 float hw = Mathf.Max(3, e.Def.BaseHalfWidth);
                 if (e.Def.Family == "rocha") Cast(e, 13, hw * .8f, hw); // a rock: the projection leaves the whole base
                 else Cast(e, e.Def.Family switch { "arvore" => 38, "bambu" => 23, _ => 7 }, hw);
             }
-        foreach (var node in GetTree().GetNodesInGroup("creatures"))
+        foreach (var node in tree.Cached("creatures"))
             if (node is CharacterBody2D animal && animal != Game.Player) Cast(animal, 10, 4);
     }
 }

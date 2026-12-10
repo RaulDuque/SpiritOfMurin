@@ -257,8 +257,15 @@ public partial class PlainsGame
     public void ToggleFocus()
     {
         if (Focused != null) { Focused = null; return; }
-        Focused = GetTree().Cached("creatures").OfType<IHittable>().Where(h => h.CanBeHit && IsInstanceValid((Node)h))
-            .OrderBy(h => h.GlobalPosition.DistanceTo(Player.GlobalPosition)).FirstOrDefault(h => h.GlobalPosition.DistanceTo(Player.GlobalPosition) < FocusRadius);
+        // the nearest that can be hit, if within the radius (the first in the list on a tie, as the sorted query gave)
+        IHittable? nearest = null; float nearestD = float.MaxValue;
+        foreach (var n in GetTree().Cached("creatures"))
+        {
+            if (n is not IHittable h || !h.CanBeHit || !IsInstanceValid(n)) continue;
+            float d = h.GlobalPosition.DistanceTo(Player.GlobalPosition);
+            if (d < nearestD) { nearestD = d; nearest = h; }
+        }
+        Focused = nearest != null && nearestD < FocusRadius ? nearest : null;
         if (Focused == null) Hud.Toast("Nenhum animal por perto para focar.");
     }
 

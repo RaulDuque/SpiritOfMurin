@@ -165,8 +165,12 @@ public partial class PlainsGame
     public Node2D? ChosenTarget()
     {
         var list = Interactables();
-        Choice.Update(list.Select(n => n.GetInstanceId().ToString()).ToList());
-        return list.FirstOrDefault(n => n.GetInstanceId().ToString() == Choice.Chosen);
+        var ids = new List<string>(list.Count);
+        foreach (var n in list) ids.Add(n.GetInstanceId().ToString());
+        Choice.Update(ids);
+        string chosen = Choice.Chosen;
+        foreach (var n in list) if (n.GetInstanceId().ToString() == chosen) return n; // the first one, as FirstOrDefault gave
+        return null;
     }
 
     /// <summary>What a target is called in the list ("erva", "pegada", "carcaça de coelho"…).</summary>
@@ -225,10 +229,14 @@ public partial class PlainsGame
     {
         if (InVillageRoom) return null;
         WorldElement? best = null; float bestD = 30;
+        Vector2 at = Player.GlobalPosition;
         foreach (var n in GetTree().Cached("elements"))
             if (n is WorldElement { State: ElementState.Standing } e && e.Def.Workable)
             {
-                float d = e.GlobalPosition.DistanceTo(Player.GlobalPosition) - e.Def.BaseHalfWidth;
+                // P2: the foot kept by the element throws out the far ones without asking the engine (d < 30 needs it within 30 + half width)
+                float far = bestD + e.Def.BaseHalfWidth + 4;
+                if (Mathf.Abs(e.Foot.X - at.X) > far || Mathf.Abs(e.Foot.Y - at.Y) > far) continue;
+                float d = e.GlobalPosition.DistanceTo(at) - e.Def.BaseHalfWidth;
                 if (d < bestD) { bestD = d; best = e; }
             }
         return best;
@@ -542,6 +550,15 @@ public partial class PlainsGame
         return true;
     }
 
+    // P2: an animal within the focus radius (a plain loop: this runs every frame and the LINQ chain allocated each time)
+    private bool AnyFocusable()
+    {
+        Vector2 at = Player.GlobalPosition;
+        foreach (var n in GetTree().Cached("creatures"))
+            if (n is IHittable h && h.CanBeHit && h.GlobalPosition.DistanceTo(at) < FocusRadius) return true;
+        return false;
+    }
+
     // the footer's useful actions now (T06): the target, the tool in front of a tree or rock, the water, an animal near
     private string ContextHints(Node2D? t, string? prompt)
     {
@@ -552,7 +569,7 @@ public partial class PlainsGame
         if (t is WorldElement fe && ElementForecast(fe) is { } fc) parts.Add(fc); // T05b: plain × reinforced, from what is left
         else if (t == null && prompt == null && Player.Equipped == Player.Weapon.Shovel) parts.Add("[cut] cavar"); // T10
         if (Player.OnWater != WaterState.None) parts.Add(Player.OnWater == WaterState.Walk ? "[sneak] segurado: sobre a água" : "[sneak] andar sobre a água");
-        if (Focused == null && GetTree().Cached("creatures").OfType<IHittable>().Any(h => h.CanBeHit && h.GlobalPosition.DistanceTo(Player.GlobalPosition) < FocusRadius)) parts.Add("[lock] focar");
+        if (Focused == null && AnyFocusable()) parts.Add("[lock] focar");
         else if (Focused != null) parts.Add("[cut] corte · [step] passo");
         if (HasPocket("erva") && Player.Health < Player.MaxHealth && Inventory.Entries.Any(e => Catalog.Get(e.Id).QuickSlot)) parts.Add("[heal] erva");
         if (HasPocket("comida") && Player.Vigor < Player.MaxVigor * 0.5f && BestFood() != null) parts.Add("[eat] comida"); // T06b
