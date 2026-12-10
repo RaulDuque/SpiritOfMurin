@@ -185,6 +185,7 @@ public partial class PlainsGame
         Player.Face(Vector2.Up);
         Player.TerrainSpeed = 1;
         Cave = dw;
+        Creatures.FaunaSleep.WakeAll(); // P3: below, no sweeps: the surface fauna is left as it was (Objects is disabled)
         _lastChamber = -1;
         Focused = null;
         Sfx?.Play("cave");

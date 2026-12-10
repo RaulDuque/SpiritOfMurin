@@ -197,13 +197,26 @@ public partial class PlainsWorld : Node2D
         return _streamFocus.DistanceSquaredTo(new Vector2((k.X + 0.5f) * px, (k.Y + 0.5f) * px));
     }
 
-    // the ground of the player's chunk and its ring draws straight if its picture is not ready yet (never a missing ground)
+    // the ground of the player's chunk, its ring and every chunk the view (plus a margin) touches draws straight if its
+    // picture is not ready yet (never a missing ground, also on very wide screens or zoomed out)
     private void ShowNear(Vector2I c)
     {
-        for (int dy = -1; dy <= 1; dy++)
-            for (int dx = -1; dx <= 1; dx++)
-                if (_chunks.TryGetValue(new Vector2I(c.X + dx, c.Y + dy), out var ch) && ch.Ground != null && IsInstanceValid(ch.Ground)) ch.Ground.ShowNow();
+        Vector2I lo = c - Vector2I.One, hi = c + Vector2I.One;
+        if (IsInsideTree())
+        {
+            var vp = GetViewport();
+            var view = (vp.GetCanvasTransform().AffineInverse() * vp.GetVisibleRect()).Grow(ShowMargin);
+            Vector2I a = Gen.ChunkOfPixel(view.Position), b = Gen.ChunkOfPixel(view.End);
+            lo = new Vector2I(Math.Min(lo.X, a.X), Math.Min(lo.Y, a.Y));
+            hi = new Vector2I(Math.Max(hi.X, b.X), Math.Max(hi.Y, b.Y));
+        }
+        for (int y = lo.Y; y <= hi.Y; y++)
+            for (int x = lo.X; x <= hi.X; x++)
+                if (_chunks.TryGetValue(new Vector2I(x, y), out var ch) && ch.Ground != null && IsInstanceValid(ch.Ground)) ch.Ground.ShowNow();
     }
+
+    /// <summary>Room around the view whose chunks draw straight if not baked yet (px).</summary>
+    private const float ShowMargin = 128f;
 
     /// <summary>The data of a built chunk, or null.</summary>
     public ChunkData? ChunkAt(Vector2I k) => _chunks.TryGetValue(k, out var ch) ? ch.Data : null;

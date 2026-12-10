@@ -35,6 +35,7 @@ public partial class ChunkGround
     private const int MaxPartsPerFrame = 2;
     private static long _partsFrame = -1;
     private static int _partsThisFrame;
+    private static long _nearPaintFrame = -10; // last frame a chunk on screen still had parts to paint
     private ImageTexture? _bakedTex;    // the ground, ready to show (null: draw straight)
     private SubViewport? _bakeView;
     private int _bakeFrames, _bakeTry;
@@ -102,6 +103,7 @@ public partial class ChunkGround
     {
         if (_painter || Data == null || Gen == null) return;
         _bakedTex = null;   // straight drawing until the new texture is ready
+        _near = null;       // P3: the tiles may have changed: read them again
         FringePixels = 0;   // the straight drawing counts them again
         CornerPixels = 0;
         QueueRedraw();
@@ -148,6 +150,9 @@ public partial class ChunkGround
             // P3: painting a part costs a few ms (noise and ~2k rects): at most a couple per frame over all chunks, so a
             // new row of chunks is spread over frames instead of one long frame. Each painter draws on its next frame.
             if (frame != _partsFrame) { _partsFrame = frame; _partsThisFrame = 0; }
+            // the chunks on screen (not Deferred) take the budget first: a streamed one waits while any of them still paints
+            if (!Deferred) _nearPaintFrame = frame;
+            else if (frame - _nearPaintFrame <= 1) return;
             while (_partsAdded < parts && _partsThisFrame < MaxPartsPerFrame)
             {
                 _partsThisFrame++;

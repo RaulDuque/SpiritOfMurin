@@ -439,6 +439,7 @@ public partial class PlainsGame : Node2D, IMapSource
         Player.MaxKi = Stats.MaxKi; Player.KiRegen = FreeKiRegen; Player.Recovery = Data.Recovery;
         Hud.SetSeed(SeedInUse);
         Hud.SetMiniMap(this, 0.06f);
+        Creatures.FaunaSleep.WakeAll(); // P3: a new game or a load starts with no sleeper left over
         World.UpdateAround(Player.GlobalPosition);
         _lastChunk = Gen.ChunkOfPixel(Player.GlobalPosition);
         Player.GetNode<Camera2D>("Camera").ResetSmoothing();

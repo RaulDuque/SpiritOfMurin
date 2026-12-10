@@ -42,7 +42,7 @@ public static class FaunaSleep
         foreach (var n in _drop) _asleep.Remove(n);
     }
 
-    /// <summary>Wakes every animal this class put to sleep (leaving the surface, a teleport).</summary>
+    /// <summary>Wakes every animal this class put to sleep (going below ground, a new game or a load; the sweep wakes the rest).</summary>
     public static void WakeAll()
     {
         foreach (var n in _asleep) if (GodotObject.IsInstanceValid(n)) n.SetPhysicsProcess(true);
