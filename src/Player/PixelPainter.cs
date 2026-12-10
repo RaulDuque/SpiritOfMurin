@@ -13,6 +13,15 @@ public sealed class PixelPainter
     private readonly List<(Rect2 Rect, Color Color)> _ops = new();
     private readonly List<(Rect2 Rect, Color Color)> _glow = new();
 
+    /// <summary>The shapes collected so far (the offline board renderer stamps them into a picture).</summary>
+    public IReadOnlyList<(Rect2 Rect, Color Color)> Ops => _ops;
+
+    /// <summary>The glow shapes collected so far.</summary>
+    public IReadOnlyList<(Rect2 Rect, Color Color)> Glow => _glow;
+
+    /// <summary>Forgets everything collected.</summary>
+    public void Clear() { _ops.Clear(); _glow.Clear(); }
+
     /// <summary>
     /// Adds a glow line: no outline, drawn between the outline pass and the colour pass, so it shows around
     /// the shapes and under them (the Reforço de Ki's light around the blade). Translucent colours blend.

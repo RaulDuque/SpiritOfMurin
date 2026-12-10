@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using SpiritOfMurin.Characters.Visual;
 
 namespace SpiritOfMurin.Elements;
 
@@ -43,7 +44,7 @@ internal sealed class BosqueCamada
 public abstract class ArvoreDoBosqueArt : ElementArt
 {
     protected abstract int PrimeiraVariante { get; }
-    private static readonly Color[][] Paletas =
+    internal static readonly Color[][] Paletas =
     {
         new Color[] { new("#202a23"), new("#56473c"), new("#786548"), new("#ae9367"), new("#393a32"), new("#415f45"), new("#62864e"), new("#88a757"), new("#b4c87c"), new("#c66c82"), new("#ffd4c4"), new("#f4c67c") },
         new Color[] { new("#202a23"), new("#56473c"), new("#786548"), new("#ae9367"), new("#393a32"), new("#2e5347"), new("#4b7653"), new("#739754"), new("#abc17c"), new("#c66c82"), new("#ffd4c4"), new("#f4c67c") },
@@ -57,7 +58,7 @@ public abstract class ArvoreDoBosqueArt : ElementArt
         new Color[] { new("#202a23"), new("#56473c"), new("#786548"), new("#ae9367"), new("#393a32"), new("#2d4743"), new("#456756"), new("#6f8c69"), new("#acb991"), new("#c66c82"), new("#ffd4c4"), new("#f4c67c") }
     };
     private static readonly int[] Raios = { 24,36,31,46,49,17,18,39,34,46 };
-    private static readonly int[] Alturas = { 36,51,62,58,82,34,57,55,84,71 };
+    internal static readonly int[] Alturas = { 36,51,62,58,82,34,57,55,84,71 };
 
     /// <summary>
     /// 2A (natureza): o sprite de cada modelo (0 a 4 salgueiros, 5 a 9 pinheiros), na pasta <c>arvores</c>; a parte 1 e a 2 do Dois Cumes
@@ -73,6 +74,7 @@ public abstract class ArvoreDoBosqueArt : ElementArt
 
     public override void Draw(CanvasItem c, ElementDef? def, in ElementPose p)
     {
+        if (EstiloNatureza.Codigo) { FloraCodigo.Bosque(c, def, p, PrimeiraVariante); return; } // style "Código": the old drawing in code
         int hv = Hv(p.Variation) & int.MaxValue;
         int escolha = (int)(def?.LookF("variante", 0) ?? 0);
         int id = PrimeiraVariante + (escolha >= 1 && escolha <= 5 ? escolha - 1 : hv % 5);

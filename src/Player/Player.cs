@@ -1288,6 +1288,7 @@ public partial class Player : CharacterBody2D
 
     private void DrawLying()
     {
+        if (Visual.EstiloPersonagens.Codigo) { DrawLyingCodigo(); return; }
         var p = _paint;
         p.Rect(-15, -7, 24, 7, Robe); p.Rect(-15, -7, 24, 2, Shade); p.Rect(-6, -7, 3, 7, Sash); p.Rect(-15, -2, 24, 1, Trim);
         p.Rect(-21, -6, 6, 3, Pants); p.Rect(-21, -3, 6, 3, Pants);
@@ -1302,6 +1303,7 @@ public partial class Player : CharacterBody2D
 
     private void DrawKneeling()
     {
+        if (Visual.EstiloPersonagens.Codigo) { DrawKneelingCodigo(); return; }
         var p = _paint;
         float x = 0, y = 0, k = 1 - Lying;
         float top = y - 18 - k * 9;
@@ -1342,7 +1344,10 @@ public partial class Player : CharacterBody2D
     /// The frame's pose for the layers: view, side, lean, the hands and the tip (from the action, the walk or the rest),
     /// the hem and the head's height. The weapon's <see cref="Elements.ArmaArt.Length"/> sets how far the tip is.
     /// </summary>
-    private Elements.FighterPose Pose(Elements.ArmaArt? weapon)
+    private Elements.FighterPose Pose(Elements.ArmaArt? weapon) => Pose(weapon?.Length ?? 1f);
+
+    /// <summary>The pose for a weapon whose tip is <paramref name="len"/> times the sword's reach (the "Código" style reads it from its layer).</summary>
+    private Elements.FighterPose Pose(float len)
     {
         var f = _pose;
         float face = Facing.Angle(), fx = Mathf.Cos(face), fy = Mathf.Sin(face);
@@ -1353,7 +1358,7 @@ public partial class Player : CharacterBody2D
         f.WalkCycle = _moving ? Mathf.Sin(_walk) : 0f;
         f.LeanX = f.Dashing ? Mathf.RoundToInt(fx * 2f) : 0;
         f.ShoulderY = -25;
-        float x = 0, sy = f.ShoulderY, nx = f.Nx, len = weapon?.Length ?? 1f;
+        float x = 0, sy = f.ShoulderY, nx = f.Nx;
         int s = f.S, leanX = f.LeanX;
         bool side = f.View == Elements.FighterView.Side;
         if (_act is { Kind: ActionKind.Cut } cut)
@@ -1412,8 +1417,9 @@ public partial class Player : CharacterBody2D
     /// </summary>
     private void DrawFighter()
     {
+        if (Visual.EstiloPersonagens.Codigo) { DrawFighterCodigo(); return; }
         var p = _paint;
-        var weapon = Elements.ArmaArts.Get(HeldArt);
+        var weapon = Elements.ArmaArts.GetAtual(HeldArt); // the lapidated tools keep the plain drawing here (their own look is the "Código" style's)
         var robe = Elements.RoupaArts.Get(Outfit);
         var hat = Elements.CapaceteArts.Get(Hat);
         var f = Pose(weapon);

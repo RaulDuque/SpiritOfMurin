@@ -26,6 +26,15 @@ public partial class Obstacle : StaticBody2D
     // base collision boxes (half width, height), the HTML prototype's BASE values
     private static readonly (float HalfWidth, float Height) PineBase = (7, 11), BoulderBase = (12, 13), BambooBase = (16, 7), BushBase = (9, 6);
 
+    // Shift+F4: a boulder is never redrawn on its own, so it redraws once when the nature style changes
+    private void OnStyleChanged() { if (IsInsideTree()) QueueRedraw(); }
+
+    /// <inheritdoc />
+    public override void _EnterTree() => Characters.Visual.EstiloNatureza.Mudou += OnStyleChanged;
+
+    /// <inheritdoc />
+    public override void _ExitTree() => Characters.Visual.EstiloNatureza.Mudou -= OnStyleChanged;
+
     /// <inheritdoc />
     public override void _Ready()
     {

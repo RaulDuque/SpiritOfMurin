@@ -230,6 +230,7 @@ public partial class PlainsGame : Node2D, IMapSource
             ShowIntro = false;
             SaveGame.Erase(TestMapSave);
         }
+        SpiritOfMurin.Characters.Visual.EstiloTeclas.Attach(this); // F4: character style Atual/Código; Shift+F4: nature style PNG/Código (src/Player/Visual/EstiloPersonagens.cs)
         FrameStatsOverlay.Attach(this); // debug: F3 liga o contador de FPS e frame time (src/Dev/FrameStatsOverlay.cs)
         Catalog = ItemCatalog.Load();
         LoadEquipmentData(); // T18

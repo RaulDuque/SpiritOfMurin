@@ -67,6 +67,15 @@ public partial class WorldElement : StaticBody2D
     /// <summary>O intervalo mínimo (s) entre dois desenhos de um elemento que só balança (cerca de 20 Hz).</summary>
     public const float RedrawEvery = 0.045f;
 
+    // Shift+F4: the standing ones are not redrawn on their own, so each redraws once when the nature style changes
+    private void OnStyleChanged() { if (IsInsideTree()) QueueRedraw(); }
+
+    /// <inheritdoc />
+    public override void _EnterTree() => SpiritOfMurin.Characters.Visual.EstiloNatureza.Mudou += OnStyleChanged;
+
+    /// <inheritdoc />
+    public override void _ExitTree() => SpiritOfMurin.Characters.Visual.EstiloNatureza.Mudou -= OnStyleChanged;
+
     /// <inheritdoc />
     public override void _Ready()
     {

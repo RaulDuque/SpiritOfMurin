@@ -1,4 +1,5 @@
 using Godot;
+using SpiritOfMurin.Characters.Visual;
 
 namespace SpiritOfMurin.Elements;
 
@@ -16,6 +17,7 @@ public sealed class PinheiroArt : ElementArt
     /// <inheritdoc />
     public override void Draw(CanvasItem c, ElementDef? def, in ElementPose p)
     {
+        if (EstiloNatureza.Codigo) { FloraCodigo.Pinheiro(c, def, p); return; } // style "Código": the old drawing in code
         int hv = Hv(p.Variation);
         float by = -3;
         // a sombra no chão é do PlainsShadows: o sprite e o toco não pintam nenhuma

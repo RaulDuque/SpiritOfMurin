@@ -106,5 +106,9 @@ public partial class VillageWalker : Node2D
     }
 
     public override void _Draw()
-        => PedestreCaisArt.Draw(this, Variant >= 0 ? Variant : Phase > 1f ? 1 : 0, _direction, _stride);
+    {
+        int variant = Variant >= 0 ? Variant : Phase > 1f ? 1 : 0;
+        if (SpiritOfMurin.Characters.Visual.EstiloPersonagens.Codigo) SpiritOfMurin.Characters.Visual.DollNpc.DrawPasserby(this, variant, _direction, _stride);
+        else PedestreCaisArt.Draw(this, variant, _direction, _stride);
+    }
 }

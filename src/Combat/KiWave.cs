@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using SpiritOfMurin.Characters;
+using SpiritOfMurin.Characters.Visual;
 
 namespace SpiritOfMurin.Combat;
 
@@ -8,6 +9,7 @@ namespace SpiritOfMurin.Combat;
 /// A ki shot in flight (the Disparo de Ki, or the Silent Blade Step's wave). It travels straight from
 /// the palm until its range runs out or the scene stops it; the scene tests what it touches every
 /// frame. Drawn as the prototype's crescent of ki; the lamina version is brighter and leaves sparks.
+/// In the "Código" style the crescent is the Powers Artist's cached picture (<see cref="CrescenteKiArt"/>), with the shooter's realm stage on it.
 /// </summary>
 public partial class KiWave : Node2D
 {
@@ -27,6 +29,11 @@ public partial class KiWave : Node2D
     private readonly List<(Vector2 P, float Life)> _sparks = new();
     private static readonly Color Ki = new("#3fae9e"), KiHi = new("#a6f2e2"), Learn = new("#d4fbf6");
 
+    // the "Código" style: the stage and the jade's conduction of the figure that fired, taken once on the first frame drawn
+    private bool _shooterRead;
+    private int _stage;
+    private bool _conducts;
+
     /// <summary>Moves the wave one step.</summary>
     public void Advance(float dt)
     {
@@ -40,8 +47,10 @@ public partial class KiWave : Node2D
     /// <inheritdoc />
     public override void _Draw()
     {
+        float k = 1 - Mathf.Clamp(Went / Mathf.Max(1, Shot.Range), 0, 1) * 0.6f;
+        if (EstiloPersonagens.Codigo) { DrawCodigo(k); return; }
         foreach (var (p, life) in _sparks) DrawRect(new Rect2((p - GlobalPosition).Round(), Vector2.One), new Color(KiHi, life / 0.3f));
-        float ang = Shot.Dir.Angle(), k = 1 - Mathf.Clamp(Went / Mathf.Max(1, Shot.Range), 0, 1) * 0.6f;
+        float ang = Shot.Dir.Angle();
         int half = Shot.Lamina ? 9 : 7;
         for (int i = -half; i <= half; i++)
         {
@@ -51,5 +60,21 @@ public partial class KiWave : Node2D
             DrawRect(new Rect2(p.Round() - Vector2.One, new Vector2(3, 3)), new Color(Ki, k));
             DrawRect(new Rect2(p.Round(), new Vector2(2, 2)), new Color(Mathf.Abs(u) < 0.5f ? (Shot.Lamina ? Learn : KiHi) : Ki, k));
         }
+    }
+
+    // the "Código" style: the lamina's sparks in the palette (only the live ones ask the global budget; a partial grant is spread along the trail),
+    // then the cached crescent with the shooter's stage
+    private void DrawCodigo(float k)
+    {
+        if (!_shooterRead) { (_stage, _conducts) = PoderesEstado.DoAtirador(Shot.Origin); _shooterRead = true; }
+        int live = _sparks.Count;
+        int n = live > 0 ? OrcamentoFagulhas.Pedir(live) : 0;
+        for (int j = 0; j < n; j++)
+        {
+            var (p, life) = _sparks[j * live / n];
+            float f = life / 0.3f;
+            DrawRect(new Rect2((p - GlobalPosition).Round(), Vector2.One), PaletaPoderes.A(f > 0.5f ? PaletaPoderes.Ki.Luz : PaletaPoderes.Ki.Meio, f));
+        }
+        CrescenteKiArt.Desenhar(this, Shot.Dir, CrescenteKiArt.Variante(Shot.Lamina, Shot.Charge), _stage, _conducts, Shot.Breaks, k, Went);
     }
 }

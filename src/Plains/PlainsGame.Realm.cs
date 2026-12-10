@@ -59,6 +59,7 @@ public partial class PlainsGame
         Stats.StoredXpLevels = Realms.StoredXpLevels;
         Stats.SetLevelCap(RealmCap);
         Player.RecoveryRateMult = RealmNow.RecoveryMult;
+        Player.DollRealm = System.Math.Min(2, Realm.Index); // the "Código" style's marks and aura
     }
 
     private void SnapshotRealm(SaveData d)

@@ -1,0 +1,476 @@
+using System;
+
+namespace SpiritOfMurin.Characters.Visual;
+
+/// <summary>What the body picture depends on: the view, the mirror, the walk frame, the lean, the bob, the ribbon's phase and the look.</summary>
+/// <param name="Asleep">Eyes closed (one pixel line instead of two).</param>
+/// <param name="Frame">−1 standing, 0..3 the four steps of the walk, 4 the dash stance.</param>
+public readonly record struct DollSpec(DollView View, bool Mirror, int Frame, int Lean, int Bob, int Tail, DollLook Look, bool Asleep = false);
+
+/// <summary>
+/// The paper doll's body in code, layer by layer, bottom to top: legs and boots, the tunic, the vest (with its own rim
+/// over the tunic), the apron, the sash, the neck and head, the hair, the headband, the hat, the ribbon and the marks of
+/// the cultivation realm. Arms and the weapon in the hand are live (<see cref="DollArms"/>), not here. Pure code
+/// (no Godot types): the same code paints the figure in the game and on the offline board.
+/// </summary>
+public static class DollBody
+{
+    /// <summary>Size of the buffer and where the figure's (0, 0) sits.</summary>
+    public const int W = 64, H = 72, Ox = 32, Oy = 56;
+
+    /// <summary>The outline colour of every figure (the art's 1 px dark line).</summary>
+    public static readonly uint Ink = Tone.Rgb(0x17130E);
+
+    private static readonly PixelBuffer Scratch = new(W, H, Ox, Oy);
+
+    /// <summary>A new buffer of the right size.</summary>
+    public static PixelBuffer NewBuffer() => new(W, H, Ox, Oy);
+
+    // ---- the head matrices (14 wide, facing the camera / the back / facing right). Letters: h hair, v hair light, a hair shine,
+    // s skin shade, p skin, l skin light, e eye, m mouth
+    private static readonly string[] HeadFront =
+    {
+        "...hhvvvvhh...",
+        "..hvvaavvvvh..",
+        ".hvvvvvvvvvvh.",
+        ".hvhhhhhhhhvh.",
+        ".hhhpllllphhh.",
+        ".hhpllllllphh.",
+        ".hhpllllllphh.",
+        ".hhpellllephh.",
+        ".hhpepllpephh.",
+        ".hhspllllpshh.",
+        "..hsppmmppsh..",
+        "....spppps....",
+        ".....ssss.....",
+    };
+
+    private static readonly string[] HeadBack =
+    {
+        "...hhvvvvhh...",
+        "..hvvaavvvvh..",
+        ".hvvvvvvvvvvh.",
+        ".hvvvvvvvvvvh.",
+        ".hvvvvhhvvvvh.",
+        ".hvvvvvhvvvvh.",
+        ".hvvvvvvhvvvh.",
+        ".hvvvvvvvvvvh.",
+        ".hhvvvvvvvvhh.",
+        ".hhhvvvvvvhhh.",
+        "..hhhvvvvhhh..",
+        "...hhhhhhhh...",
+        ".....hhhh.....",
+    };
+
+    private static readonly string[] HeadSide =
+    {
+        "....hhvvvhh...",
+        "...hvvaaavvhh.",
+        "..hvvvvvvvvvhh",
+        "..hvvvhhhhhhhp",
+        "..hvvvvhhhpllp",
+        "..hvvvhhhhllpp",
+        "..hvhvvhhhlllp",
+        "..hhvvvvhhplep",
+        "..hhvhvvhhplpp",
+        "...hhvvhhsplp.",
+        "....hhhhsppmp.",
+        ".....hhhsppps.",
+        ".......sssss..",
+    };
+
+    private static uint Pal(char ch, in Tone skin, in Tone hair, uint ink) => ch switch
+    {
+        'h' => hair.Base, 'v' => Tone.Mix(hair.Base, 0xFFFFFFFFu, 0.16f), 'a' => Tone.Mix(hair.Base, 0xFFFFFFFFu, 0.32f),
+        's' => skin.Shade, 'p' => skin.Base, 'l' => skin.Light, 'e' => ink, 'm' => Tone.Mix(skin.Shade, 0xFF5A2A28u, 0.4f),
+        _ => 0,
+    };
+
+    // ------------------------------------------------------------------------------------------------------------
+    /// <summary>Paints the body for <paramref name="s"/> into <paramref name="b"/> (cleared first), outline included.</summary>
+    public static void Render(PixelBuffer b, in DollSpec s)
+    {
+        b.Clear();
+        var look = s.Look;
+        var skin = Tone.Of(look.Skin);
+        var hair = Tone.Of(look.Hair);
+        int dy = -s.Bob;
+        bool front = s.View == DollView.Front, back = s.View == DollView.Back, side = s.View == DollView.Side;
+
+        Legs(b, s, look);
+        Torso(b, s, look, dy);
+        Head(b, s, look, skin, hair, dy);
+        CamadasPoder.MarcasNoCorpo(b, s, DollBodyAnchors.For(s)); // the realm's marks: src/Player/Visual/Camadas (PoderBasico, or the Powers layer)
+        if (s.Mirror) b.FlipX();
+        b.Outline(Ink);
+    }
+
+    // ---- blocks
+    private static void Blk(PixelBuffer d, int x, int y, int w, int h, in Tone t)
+    {
+        d.Rect(x, y, w, h, t.Base);
+        if (w >= 3) d.Rect(x + w - 1, y, 1, h, t.Shade);
+        if (w >= 6) d.Rect(x, y, 1, h, t.Light);
+        if (h >= 4) d.Rect(x, y, w, 1, t.Light);
+        if (h >= 3) d.Rect(x, y + h - 1, w, 1, t.Shade);
+        if (h >= 3 && w >= 3) d.Set(x + w - 1, y + h - 1, t.Dark);
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    private static void Legs(PixelBuffer b, in DollSpec s, in DollLook look)
+    {
+        var pants = Tone.Of(look.Trousers);
+        var boots = Tone.Of(look.Boots);
+        var foot = Tone.Of(look.Skin);
+        int f = s.Frame;
+        if (s.View != DollView.Side)
+        {
+            int liftL = f == 0 ? 2 : 0, liftR = f == 2 ? 2 : 0, spread = f == 4 ? 2 : 0;
+            Leg(b, -5 - spread, liftL, true, pants, boots, foot, look.Barefoot);
+            Leg(b, 1 + spread, liftR, false, pants, boots, foot, look.Barefoot);
+            return;
+        }
+        int frontDx, backDx, frontLift = 0, backLift = 0;
+        switch (f)
+        {
+            case 0: frontDx = 3; backDx = -3; break;
+            case 1: frontDx = 0; backDx = 0; frontLift = 2; break;
+            case 2: frontDx = -3; backDx = 3; break;
+            case 3: frontDx = 0; backDx = 0; backLift = 2; break;
+            case 4: frontDx = 4; backDx = -4; break;
+            default: frontDx = 1; backDx = -1; break;
+        }
+        var backPants = Tone.Of(Tone.Mix(look.Trousers, 0xFF0D0A10u, 0.25f));
+        var backBoots = Tone.Of(Tone.Mix(look.Boots, 0xFF0D0A10u, 0.25f));
+        SideLeg(b, -2, backDx, backLift, backPants, backBoots, foot, look.Barefoot);
+        SideLeg(b, -1, frontDx, frontLift, pants, boots, foot, look.Barefoot);
+    }
+
+    private static void Leg(PixelBuffer b, int x, int lift, bool left, in Tone pants, in Tone boots, in Tone foot, bool bare)
+    {
+        int bootTop = -3 - lift;
+        Blk(b, x, -11, 4, bootTop + 11, pants);
+        b.Rect(x, -8 - lift / 2, 3, 1, pants.Shade); // the knee's crease
+        if (bare) { b.Rect(x, bootTop, 4, 3, foot.Base); b.Rect(x, bootTop + 2, 4, 1, foot.Shade); return; }
+        int bx = left ? x - 1 : x;
+        b.Rect(bx, bootTop, 5, 3, boots.Base);
+        b.Rect(bx, bootTop, 5, 1, boots.Light);   // the cloth cuff
+        b.Rect(bx + 4, bootTop + 1, 1, 2, boots.Shade);
+        b.Rect(bx, bootTop + 2, 5, 1, boots.Dark); // the sole
+    }
+
+    private static void SideLeg(PixelBuffer b, int hip, int dx, int lift, in Tone pants, in Tone boots, in Tone foot, bool bare)
+    {
+        int bootTop = -3 - lift;
+        int upperX = hip + dx / 2, lowerX = hip + dx;
+        Blk(b, upperX, -11, 4, 4, pants);
+        if (bootTop - (-7) > 0) Blk(b, lowerX, -7, 4, bootTop + 7, pants);
+        if (bare) { b.Rect(lowerX, bootTop, 5, 3, foot.Base); b.Rect(lowerX, bootTop + 2, 5, 1, foot.Shade); return; }
+        b.Rect(lowerX, bootTop, 5, 3, boots.Base);
+        b.Rect(lowerX, bootTop, 4, 1, boots.Light);
+        b.Rect(lowerX + 4, bootTop + 1, 1, 2, boots.Shade);
+        b.Rect(lowerX, bootTop + 2, 5, 1, boots.Dark);
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    private static uint RealmTrim(in DollLook look) => look.Trim; // the realm's colours come through CamadasPoder.AjustarLook
+
+    private static void Torso(PixelBuffer b, in DollSpec s, in DollLook look, int dy)
+    {
+        var shirt = Tone.Of(look.Shirt);
+        bool side = s.View == DollView.Side, back = s.View == DollView.Back;
+        int top = -26 + dy, bottom = -11; // tunic from the shoulders to over the trousers' top
+        int x0 = side ? -4 : -6, w = side ? 8 : 12;
+        // tunic
+        Blk(b, x0, top, w, bottom - top + 1, shirt);
+        if (!side) { b.Set(x0, top, 0); b.Set(x0 + w - 1, top, 0); }
+        // collar and neck: the V of the neck in front
+        var skin = Tone.Of(look.Skin);
+        int nx = side ? -2 : -2;
+        b.Rect(nx, top - 2, 4, 2, skin.Base);
+        b.Rect(nx, top - 2, 1, 2, skin.Shade);
+        b.Rect(nx, top - 1, 4, 1, skin.Shade);
+        if (s.View == DollView.Front) { b.Rect(-1, top, 2, 2, skin.Base); b.Set(-1, top + 1, skin.Shade); b.Set(0, top + 1, skin.Shade); }
+        if (back) b.Rect(nx - 1, top, 6, 1, shirt.Dark);
+
+        // the vest over it, in its own layer so its rim shows over the tunic
+        if (look.BodyLayer is { } bl)
+        {
+            // an item's own drawing (src/Player/Visual/Roupas, by id): the registry takes the place of the generic vest
+            var layer = Scratch; layer.Clear();
+            bl.Pintar(layer, s, DollBodyAnchors.For(s), look.BodyPal);
+            b.Compose(layer, bl.Borda(look.BodyPal));
+        }
+        else if (look.VestStyle != VestStyle.None && look.Vest != 0)
+        {
+            var layer = Scratch; layer.Clear();
+            Vest(layer, s, look, dy);
+            b.Compose(layer, Tone.Of(look.Vest).Dark);
+        }
+        if (look.Apron != 0) Apron(b, s, look, dy);
+        if (look.Sash != 0) Sash(b, s, look, dy);
+    }
+
+    private static void Vest(PixelBuffer l, in DollSpec s, in DollLook look, int dy)
+    {
+        var v = Tone.Of(look.Vest);
+        uint trim = RealmTrim(look);
+        int top = -26 + dy, bot = -16 + dy;
+        bool side = s.View == DollView.Side, back = s.View == DollView.Back;
+        int h = bot - top + 1;
+        if (side)
+        {
+            Blk(l, -4, top, 8, h, v);
+            l.Rect(3, top + 1, 1, h - 1, trim);
+            l.Rect(-4, bot, 8, 1, v.Shade);
+        }
+        else if (back)
+        {
+            Blk(l, -6, top, 12, h, v);
+            l.Rect(-6, top, 1, 1, 0); l.Rect(5, top, 1, 1, 0);
+            l.Rect(0, top + 2, 1, h - 3, v.Shade);
+        }
+        else
+        {
+            Blk(l, -6, top, 4, h, v);
+            Blk(l, 2, top, 4, h, v);
+            l.Set(-6, top, 0); l.Set(5, top, 0);
+            l.Rect(-3, top + 1, 1, h - 1, trim); // the opening's trim
+            l.Rect(2, top + 1, 1, h - 1, trim);
+        }
+        switch (look.VestStyle)
+        {
+            case VestStyle.Fur:
+                {
+                    var fur = Tone.Of(look.Accent);
+                    int fx = side ? -5 : -6, fw = side ? 9 : 12;
+                    l.Rect(fx, top - 1, fw, 2, fur.Base);
+                    l.Rect(fx, top, fw, 1, fur.Shade);
+                    for (int i = 0; i < fw; i += 2) l.Set(fx + i, top - 2, fur.Light);
+                    for (int i = 1; i < fw; i += 2) l.Set(fx + i, top - 1, fur.Light);
+                    if (!back && !side) { l.Rect(-1, top + 3, 2, 1, trim); l.Set(-2, top + 4, trim); l.Set(1, top + 4, trim); l.Rect(-1, top + 5, 2, 1, trim); }
+                    break;
+                }
+            case VestStyle.Plates:
+                {
+                    var acc = Tone.Of(look.Accent);
+                    uint seam = v.Dark;
+                    int px = side ? -4 : -6, pw = side ? 8 : 12;
+                    for (int ry = top + 3; ry < bot; ry += 3) l.Rect(px, ry, pw, 1, seam);
+                    if (!side) l.Rect(back ? 0 : -1, top + 1, 1, h - 1, seam);
+                    for (int ry = top + 1; ry < bot; ry += 3) { l.Set(px + 1, ry, trim); l.Set(px + pw - 2, ry, trim); }
+                    // the shoulder pads with their bristles
+                    if (!side)
+                    {
+                        Blk(l, -8, top, 3, 3, v); Blk(l, 5, top, 3, 3, v);
+                        l.Set(-8, top - 1, acc.Base); l.Set(-6, top - 1, acc.Light); l.Set(5, top - 1, acc.Light); l.Set(7, top - 1, acc.Base);
+                    }
+                    else
+                    {
+                        Blk(l, -2, top - 0, 4, 3, v); l.Set(-1, top - 1, acc.Base); l.Set(1, top - 1, acc.Light);
+                    }
+                    break;
+                }
+            default:
+                if (DollLooks.Gleams(look.BodyPal.Rarity) && !back) l.Set(side ? 2 : -5, top + 2, Tone.Rgb(0xFFF8D8)); // the lendário and celestial gleam: 1 px, in the picture
+                break;
+        }
+    }
+
+    private static void Apron(PixelBuffer b, in DollSpec s, in DollLook look, int dy)
+    {
+        var a = Tone.Of(look.Apron);
+        bool side = s.View == DollView.Side, back = s.View == DollView.Back;
+        if (back)
+        {
+            b.Rect(-5, -25 + dy, 1, 3, a.Shade); b.Rect(4, -25 + dy, 1, 3, a.Shade); // the straps' back
+            return;
+        }
+        int x = side ? 1 : -4, w = side ? 4 : 8;
+        Blk(b, x, -22 + dy, w, 14 - dy, a);
+        if (!side) { b.Rect(-4, -26 + dy, 1, 5, a.Base); b.Rect(3, -26 + dy, 1, 5, a.Base); } // the straps over the shoulders
+    }
+
+    private static void Sash(PixelBuffer b, in DollSpec s, in DollLook look, int dy)
+    {
+        var t = Tone.Of(look.Sash);
+        uint trim = RealmTrim(look);
+        bool side = s.View == DollView.Side, back = s.View == DollView.Back;
+        int y = -16 + dy;
+        int x0 = side ? -4 : -6, w = side ? 8 : 12;
+        Blk(b, x0, y, w, 3, t);
+        b.Rect(x0, y + 1, w, 1, t.Base);
+        bool buckle = look.VestStyle is VestStyle.Fur or VestStyle.Plates;
+        if (side)
+        {
+            if (!buckle) { b.Rect(-6, y, 2, 3, t.Base); b.Rect(-7 - (s.Frame == 0 || s.Frame == 2 ? 1 : 0), y + 2, 2, 5, t.Shade); b.Rect(-6, y + 2, 1, 4, t.Base); }
+            else b.Rect(2, y, 2, 3, trim);
+            return;
+        }
+        if (buckle) { b.Rect(-1, y, 2, 3, trim); b.Set(-1, y + 1, Tone.Of(trim).Dark); return; }
+        int kx = back ? -1 : 1;
+        b.Rect(kx, y - 1, 3, 4, t.Light); b.Rect(kx + 1, y, 1, 2, t.Shade); // the knot
+        b.Rect(kx, y + 3, 2, 4, t.Base); b.Rect(kx + 2, y + 3, 2, 3, t.Shade); // the two tails
+        b.Rect(kx, y + 6, 2, 1, t.Shade);
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    private static void Head(PixelBuffer b, in DollSpec s, in DollLook look, in Tone skin, in Tone hair, int dy)
+    {
+        string[] rows = s.View switch { DollView.Front => HeadFront, DollView.Back => HeadBack, _ => HeadSide };
+        int left = -7, top = -40 + dy;
+        for (int y = 0; y < rows.Length; y++)
+            for (int x = 0; x < rows[y].Length; x++)
+            {
+                uint c = s.Asleep && y == 7 && rows[y][x] == 'e' ? skin.Base : Pal(rows[y][x], skin, hair, Ink);
+                if (c != 0) b.Set(left + x, top + y, c);
+            }
+        // a short cut has no crown shine
+        bool hat = look.HatStyle != HatStyle.None || look.HatLayer is { EscondeCoque: true };
+        if (!hat) HairExtras(b, s, look, hair, left, top);
+        if (look.Headband != 0) Headband(b, s, look, left, top);
+        if (look.HatLayer is { } hl)
+        {
+            var layer = Scratch; layer.Clear();
+            hl.Pintar(layer, s, DollBodyAnchors.For(s), look.HatPal);
+            b.Compose(layer, hl.Borda(look.HatPal));
+        }
+        else if (look.HatStyle != HatStyle.None) Hat(b, s, look, top);
+    }
+
+    private static void HairExtras(PixelBuffer b, in DollSpec s, in DollLook look, in Tone hair, int left, int top)
+    {
+        bool side = s.View == DollView.Side, back = s.View == DollView.Back;
+        switch (look.HairStyle)
+        {
+            case HairStyle.Knot:
+                {
+                    int cx = side ? -4 : -2; // the knot sits on the crown (toward the back in profile)
+                    b.Rect(cx + 1, top - 4, 2, 1, hair.Base);
+                    b.Rect(cx, top - 3, 4, 3, hair.Base);
+                    b.Rect(cx, top - 3, 1, 3, Tone.Mix(hair.Base, 0xFFFFFFFFu, 0.16f));
+                    b.Set(cx + 1, top - 3, Tone.Mix(hair.Base, 0xFFFFFFFFu, 0.32f));
+                    b.Rect(cx + 3, top - 2, 1, 2, hair.Shade);
+                    // the ribbon around its base, and its tail
+                    uint rb = look.Ribbon;
+                    var r = Tone.Of(rb);
+                    b.Rect(cx - 1, top - 1, 6, 1, r.Base);
+                    b.Rect(cx, top - 1, 2, 1, r.Light);
+                    b.Rect(cx + 4, top - 1, 1, 1, r.Shade);
+                    int bx = side ? cx - 2 : cx + 5; // where the band ends: the tail hangs from it and flutters outward
+                    int o = Math.Clamp(s.Tail, 0, 2) * (side ? -1 : 1);
+                    b.Rect(bx, top - 1, 2, 2, r.Base);
+                    b.Rect(bx + o, top + 1, 2, 2, r.Base);
+                    b.Rect(bx + o + (side ? 0 : 1), top + 1, 1, 2, r.Shade);
+                    b.Set(bx + o + (side ? 1 : 0), top + 3, r.Shade);
+                    break;
+                }
+            case HairStyle.Bun:
+                {
+                    int cx = side ? -4 : -2;
+                    b.Rect(cx, top - 3, 4, 3, hair.Base);
+                    b.Rect(cx + 1, top - 4, 2, 1, hair.Base);
+                    b.Rect(cx, top - 3, 1, 2, Tone.Mix(hair.Base, 0xFFFFFFFFu, 0.2f));
+                    if (look.Ribbon != 0) b.Rect(cx - 1, top - 1, 6, 1, look.Ribbon);
+                    break;
+                }
+            case HairStyle.Tail:
+                {
+                    if (back) { b.Rect(-1, top + 11, 3, 5, hair.Base); b.Rect(1, top + 11, 1, 5, hair.Shade); }
+                    else if (side) { b.Rect(-3, top + 6, 3, 8, hair.Base); b.Rect(-3, top + 6, 1, 8, Tone.Mix(hair.Base, 0xFFFFFFFFu, 0.16f)); b.Rect(-1, top + 6, 1, 8, hair.Shade); }
+                    else { b.Rect(5, top + 10, 2, 4, hair.Base); b.Rect(6, top + 10, 1, 4, hair.Shade); }
+                    break;
+                }
+        }
+    }
+
+    private static void Headband(PixelBuffer b, in DollSpec s, in DollLook look, int left, int top)
+    {
+        var h = Tone.Of(look.Headband);
+        bool side = s.View == DollView.Side, back = s.View == DollView.Back;
+        int y = top + 3;
+        if (side) { b.Rect(left + 2, y, 11, 1, h.Base); b.Rect(left + 2, y + 1, 11, 1, h.Shade); b.Rect(left - 1, y, 3, 2, h.Base); b.Rect(left - 2, y + 2, 2, 3, h.Shade); return; }
+        b.Rect(left + 1, y, 12, 1, h.Base);
+        b.Rect(left + 1, y + 1, 12, back ? 1 : 0, h.Shade);
+        b.Rect(left + 2, y, 3, 1, h.Light);
+        if (back) b.Rect(-1, y, 3, 5, h.Base);
+        else { b.Rect(left + 12, y, 2, 4, h.Base); b.Rect(left + 13, y + 2, 1, 2, h.Shade); }
+    }
+
+    private static void Hat(PixelBuffer b, in DollSpec s, in DollLook look, int top)
+    {
+        var h = Tone.Of(look.Hat);
+        var band = Tone.Of(look.HatBand);
+        bool side = s.View == DollView.Side, front = s.View == DollView.Front;
+        int cx = side ? -1 : 0; // the hat's centre column boundary
+        switch (look.HatStyle)
+        {
+            case HatStyle.Cone:
+                {
+                    // the cone: rows from the tip (2 wide) down, two wider each row; then the brim
+                    for (int i = 0; i < 8; i++)
+                    {
+                        int w = 2 + i * 2, y = top - 7 + i;
+                        b.Rect(cx - w / 2, y, w, 1, h.Base);
+                        b.Set(cx - w / 2, y, h.Light); b.Set(cx - w / 2 + 1, y, h.Light);
+                        b.Rect(cx + w / 2 - 2, y, 2, 1, h.Shade);
+                        for (int x = cx - w / 2 + 2; x < cx + w / 2 - 2; x++) if (((x + y) & 3) == 0) b.Set(x, y, h.Shade);
+                    }
+                    b.Rect(cx - 8, top + 1, 16, 1, band.Base);                 // the band at the cone's foot
+                    b.Rect(cx - 9, top + 2, 18, 1, h.Light);                  // the brim's top rim
+                    b.Rect(cx - 9, top + 3, 18, 1, h.Shade);                  // under the brim
+                    b.Rect(cx - 8, top + 4, 16, 1, Tone.Mix(look.Hat, Tone.Rgb(0x0D0A10), 0.6f)); // its shadow on the hair
+                    if (front) { b.Rect(-6, top + 4, 1, 4, band.Base); b.Rect(5, top + 4, 1, 4, band.Base); }
+                    break;
+                }
+            case HatStyle.FurCap:
+            case HatStyle.Cap:
+                {
+                    bool fur = look.HatStyle == HatStyle.FurCap;
+                    int[] ws = fur ? new[] { 6, 10, 12, 14, 14, 14 } : new[] { 6, 10, 12, 14, 14 };
+                    int y0 = top - ws.Length + 2;
+                    for (int i = 0; i < ws.Length; i++)
+                    {
+                        int w = ws[i], x = cx - w / 2 + (side ? 0 : 0);
+                        b.Rect(x, y0 + i, w, 1, h.Base);
+                        b.Set(x, y0 + i, h.Light);
+                        b.Set(x + w - 1, y0 + i, h.Shade);
+                    }
+                    if (fur) for (int i = 0; i < 14; i++) for (int j = 0; j < 4; j++) if (((i * 3 + j * 5) % 7) == 0) b.Set(cx - 7 + i, y0 + j, h.Light);
+                    int by = y0 + ws.Length;
+                    b.Rect(cx - 7, by, 14, 2, band.Base);
+                    b.Rect(cx - 7, by, 14, 1, band.Light);
+                    b.Rect(cx - 7, by + 1, 14, 1, band.Shade);
+                    if (fur) for (int i = 0; i < 14; i += 2) b.Set(cx - 7 + i, by + 2, h.Shade);
+                    if (look.HatLayer == null && DollLooks.Gleams(look.HatPal.Rarity)) b.Set(cx - 4, y0 + 1, Tone.Rgb(0xFFF8D8)); // the lendário and celestial gleam: 1 px, in the picture
+                    break;
+                }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    /// <summary>The base's realm marks (the power layer <see cref="PoderBasico"/> calls it): the sash's seal, and the last realm's gold studs and brow mark.</summary>
+    public static void MarcasBasicas(PixelBuffer b, in DollSpec s, in DollBodyAnchors a)
+    {
+        var look = s.Look;
+        if (look.HairStyle != HairStyle.Knot) return;
+        int dy = -s.Bob;
+        bool side = s.View == DollView.Side, back = s.View == DollView.Back;
+        uint jade = Tone.Rgb(0x68C28E), lightJade = Tone.Rgb(0xC8F5DC), gold = Tone.Rgb(0xF5CB5C), cinnabar = Tone.Rgb(0xD0503C);
+        int y = -16 + dy;
+        if (!back)
+        {
+            // the seal on the sash: a jade stone (1st realm), a gold one with its glint (2nd)
+            int sx = side ? 1 : -1;
+            if (look.VestStyle is VestStyle.Fur or VestStyle.Plates) { sx = side ? 3 : 1; }
+            b.Rect(sx, y, 2, 2, look.Realm >= 2 ? gold : jade);
+            b.Set(sx, y, lightJade);
+        }
+        if (look.Realm >= 2)
+        {
+            // gold studs on the shoulders, and the mark between the brows
+            if (!side) { b.Set(-6, -25 + dy, gold); b.Set(5, -25 + dy, gold); }
+            if (s.View == DollView.Front && look.HatStyle == HatStyle.None && look.HatLayer == null) b.Rect(-1, -36 + dy, 2, 1, cinnabar);
+        }
+    }
+}

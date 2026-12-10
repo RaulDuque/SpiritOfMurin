@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using SpiritOfMurin.Characters.Visual;
 
 namespace SpiritOfMurin.Elements;
 
@@ -24,9 +25,30 @@ public abstract class JazidaArt : ElementArt
     private readonly string nomePedra, nomeCristal, nomeLasca;
     /// <summary>Quanto do pé do cristal fica dentro da pedra (px acima do pé da pedra), pelo tamanho; o cristal é desenhado atrás da pedra.</summary>
     private readonly int pe;
+    // the old letter drawing (kept for the style "Código"): one letter a pixel, its palette and the runs of one colour
+    private readonly string[] forma;
+    private readonly Color[] cores;
+    private readonly int largura;
+    private readonly (int X, int Y, int W, int Cor)[] trechos;
 
     protected JazidaArt(string[] paleta, params string[] linhas)
     {
+        forma = linhas;
+        cores = System.Array.ConvertAll(paleta, cor => new Color(cor));
+        largura = linhas[0].Length;
+        var lista = new List<(int, int, int, int)>();
+        for (int y = 0; y < linhas.Length; y++)
+        {
+            string linha = linhas[y];
+            for (int x = 0; x < linha.Length;)
+            {
+                int fim = x + 1;
+                while (fim < linha.Length && linha[fim] == linha[x]) fim++;
+                if (linha[x] != '.') lista.Add((x, y, fim - x, linha[x] - 'a'));
+                x = fim;
+            }
+        }
+        trechos = lista.ToArray();
         string nome = GetType().Name;
         if (nome.StartsWith("Veio")) nome = nome.Substring(4);
         if (nome.EndsWith("Art")) nome = nome.Substring(0, nome.Length - 3);
@@ -43,6 +65,7 @@ public abstract class JazidaArt : ElementArt
 
     public override void Draw(CanvasItem c, ElementDef? def, in ElementPose p)
     {
+        if (EstiloNatureza.Codigo) { RochasCodigo.Jazida(c, def, p, forma, cores, largura, trechos); return; } // style "Código": the old drawing in code
         int seed = Hv(p.Variation);
         bool inteira = p.State == ElementState.Standing;
         float quebra = inteira ? 0 : p.State == ElementState.Depleted ? 1 : Mathf.Clamp(p.FallT, 0, 1);
