@@ -24,12 +24,12 @@ public abstract class ArvoreDoBosqueDezArt : ElementArt
     {
         ["PinheiroAgulhaDeAcoArt"] = ("christmas_tree1", "christmas_tree2"),
         ["PinheiroEscadaDaSerraArt"] = ("christmas_tree2", "christmas_tree1"),
-        ["PinheiroIrmaosDaGeadaArt"] = ("snow_christmas_tree2", "snow_christmas_tree1"),
+        ["PinheiroIrmaosDaGeadaArt"] = ("christmas_tree2", "christmas_tree3"),
         ["PinheiroLequeDoPenhascoArt"] = ("christmas_tree1", "christmas_tree2"),
-        ["PinheiroToucaDeNeveArt"] = ("snow_christmas_tree1", "snow_christmas_tree2"),
+        ["PinheiroToucaDeNeveArt"] = ("christmas_tree1", "christmas_tree3"),
         ["SalgueiroBrotoDaFonteArt"] = ("moss_tree2", "moss_tree3"),
         ["SalgueiroGuardiaoOcoArt"] = ("moss_tree1", "moss_tree2"),
-        ["SalgueiroLanternaDePrimaveraArt"] = ("flower_tree1", "flower_tree2"),
+        ["SalgueiroLanternaDePrimaveraArt"] = ("tree3", "tree1"),
         ["SalgueiroPonteDoRioArt"] = ("moss_tree2", "moss_tree1"),
         ["SalgueiroVeuDeJadeArt"] = ("tree1", "tree2"),
     };
@@ -45,7 +45,10 @@ public abstract class ArvoreDoBosqueDezArt : ElementArt
             if (p.State == ElementState.Depleted) return;
         }
         var (a, b) = Sprites.TryGetValue(GetType().Name, out var par) ? par : salgueiro ? ("moss_tree1", "moss_tree2") : ("christmas_tree1", "christmas_tree2");
-        var sprite = NaturezaRaster.Obter("arvores", hv % 4 == 0 ? b : a, true);
+        string nome = hv % 4 == 0 ? b : a;
+        // acento raro (1 em 12): a Lanterna de Primavera floresce em rosa; as outras árvores ficam sempre verdes
+        if (GetType().Name == "SalgueiroLanternaDePrimaveraArt" && (hv >> 3) % 12 == 0) nome = hv % 2 == 0 ? "flower_tree1" : "flower_tree2";
+        var sprite = NaturezaRaster.Obter("arvores", nome, true);
         if (sprite == null) { NaturezaRaster.Reserva(c, pe, 24, 60); return; }
         NaturezaRaster.Arvore(c, sprite, p, hv, pe, salgueiro ? 1.3f : 1f);
         if (p.State == ElementState.Falling) return;

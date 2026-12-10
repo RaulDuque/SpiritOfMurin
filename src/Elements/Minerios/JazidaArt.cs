@@ -4,10 +4,11 @@ using Godot;
 namespace SpiritOfMurin.Elements;
 
 /// <summary>
-/// A jazida (veio) de minério da Planície e das cavernas: um sprite de cristal (<c>assets/art/natureza/cristais</c>), sem
-/// sombra pintada (a do chão é do PlainsShadows). A cor vem do minério e o tamanho (grande, média, pequena) do nome da classe
-/// (<c>VeioOuroGrandeArt</c>: ouro, grande). Ao quebrar, o cristal afunda e deixa lascas; a picareta abre rachaduras de 1 px e
-/// as faíscas brancas mostram que a jazida pode ser minerada. As letras do desenho antigo, passadas pelas classes dos
+/// A jazida (veio) de minério da Planície e das cavernas. Sprint 3 (A, curadoria): não é mais um cristal solto na grama, e sim
+/// uma <b>pedra cinza</b> (rock 4, a mesma pedra comum) com a ponta de um cristal pequeno (<c>assets/art/natureza/cristais</c>)
+/// saindo do topo, sem sombra pintada (a do chão é do PlainsShadows). A cor do cristal vem do minério e o tamanho (grande, média,
+/// pequena) do nome da classe (<c>VeioOuroGrandeArt</c>: ouro, grande). Ao quebrar, a pedra e o cristal afundam e deixam lascas;
+/// a picareta abre rachaduras de 1 px na pedra e as faíscas brancas no cristal mostram que a jazida pode ser minerada. As letras do desenho antigo, passadas pelas classes dos
 /// minérios, não são mais usadas.
 /// </summary>
 public abstract class JazidaArt : ElementArt
@@ -20,7 +21,9 @@ public abstract class JazidaArt : ElementArt
         ["ouro"] = "yellow", ["pedraespiritual"] = "pink", ["prata"] = "white", ["quartzo"] = "white",
     };
 
-    private readonly string nomeInteiro, nomeLasca;
+    private readonly string nomePedra, nomeCristal, nomeLasca;
+    /// <summary>Quanto do pé do cristal fica dentro da pedra (px acima do pé da pedra), pelo tamanho; o cristal é desenhado atrás da pedra.</summary>
+    private readonly int pe;
 
     protected JazidaArt(string[] paleta, params string[] linhas)
     {
@@ -31,8 +34,11 @@ public abstract class JazidaArt : ElementArt
         foreach (var fim in new[] { "Grande", "Media", "Pequena" })
             if (nome.EndsWith(fim)) { nome = nome.Substring(0, nome.Length - fim.Length); break; }
         string cor = Cores.TryGetValue(nome.ToLowerInvariant(), out var c) ? c : "blue";
-        nomeInteiro = cor + "_crystal" + tamanho;
+        // a pedra base (rock 4: 2 grande, 3 média, 4 pequena) e o cristal pequeno que sai do topo dela
+        nomePedra = "rock4_" + (tamanho + 1);
+        nomeCristal = cor + "_crystal" + (tamanho == 3 ? 4 : 3);
         nomeLasca = cor + "_crystal4";
+        pe = tamanho == 1 ? 29 : tamanho == 2 ? 18 : 16;
     }
 
     public override void Draw(CanvasItem c, ElementDef? def, in ElementPose p)
@@ -40,15 +46,31 @@ public abstract class JazidaArt : ElementArt
         int seed = Hv(p.Variation);
         bool inteira = p.State == ElementState.Standing;
         float quebra = inteira ? 0 : p.State == ElementState.Depleted ? 1 : Mathf.Clamp(p.FallT, 0, 1);
-        const float pe = -2;
-        if (!inteira) NaturezaRaster.Entulho(c, "cristais", nomeLasca, nomeLasca, seed, quebra, pe);
+        const float chao = -2;
+        if (!inteira)
+        {
+            // as lascas: da pedra (cinza) e uma ou duas do cristal
+            string lascaPedra = nomePedra == "rock4_4" ? "rock4_5" : "rock4_4";
+            NaturezaRaster.Entulho(c, "rochas", lascaPedra, "rock4_5", seed, quebra, chao);
+            var lasca = NaturezaRaster.Obter("cristais", nomeLasca);
+            if (lasca != null)
+            {
+                float e = Mathf.Clamp(quebra, 0, 1);
+                NaturezaRaster.Desenhar(c, lasca, Mathf.Round(-4 - e * 6), chao + 1);
+                NaturezaRaster.Desenhar(c, lasca, Mathf.Round(5 + e * 6), chao + 2);
+            }
+        }
         if (quebra >= 1) return;
-        var sprite = NaturezaRaster.Obter("cristais", nomeInteiro);
-        if (sprite == null) { NaturezaRaster.Reserva(c, pe, 14, 14); return; }
-        // ao quebrar, o cristal afunda em volta do pé
-        NaturezaRaster.Desenhar(c, sprite, 0, pe, 0, 1, 1 - quebra, inteira ? p.Flash : 0);
+        var pedra = NaturezaRaster.Obter("rochas", nomePedra);
+        if (pedra == null) { NaturezaRaster.Reserva(c, chao, 14, 14); return; }
+        var cristal = NaturezaRaster.Obter("cristais", nomeCristal);
+        float flash = inteira ? p.Flash : 0;
+        // o cristal vem primeiro: a pedra, desenhada depois, cobre o pé dele e só a ponta aparece; ao quebrar, os dois afundam
+        float peCristal = chao - pe * (1 - quebra);
+        if (cristal != null) NaturezaRaster.Desenhar(c, cristal, 0, peCristal, 0, 1, 1 - quebra, flash);
+        NaturezaRaster.Desenhar(c, pedra, 0, chao, 0, 1, 1 - quebra, flash);
         if (!inteira) return;
-        if (p.Progress > 0) NaturezaRaster.Rachaduras(c, sprite, pe, p.Progress, seed);
-        NaturezaRaster.Brilho(c, sprite, pe, seed, p.Time);
+        if (p.Progress > 0) NaturezaRaster.Rachaduras(c, pedra, chao, p.Progress, seed);
+        if (cristal != null) NaturezaRaster.Brilho(c, cristal, peCristal, seed, p.Time);
     }
 }
