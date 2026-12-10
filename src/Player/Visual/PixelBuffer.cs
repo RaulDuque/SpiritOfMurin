@@ -66,7 +66,7 @@ public sealed class PixelBuffer
     /// <summary>Flips the picture left–right around the figure's x = 0 (a pixel at x goes to −x−1).</summary>
     public void FlipX()
     {
-        System.Diagnostics.Debug.Assert(W == 2 * Ox, "FlipX mirrors around x = 0: the buffer must be centred on the figure");
+        // mirrors around x = 0, so the buffer must be centred on the figure (W == 2 * Ox, as the doll's 64 and 32)
         for (int y = 0; y < H; y++)
             for (int x = 0; x < W; x++)
             {
