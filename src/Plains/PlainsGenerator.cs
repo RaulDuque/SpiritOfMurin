@@ -70,6 +70,7 @@ public sealed partial class PlainsGenerator
     private readonly float _phase1, _phase2;
     private readonly int _fordPhase;
     private readonly Dictionary<Vector2I, List<(FeatureKind Kind, Vector2 Offset)>> _forced = new();
+    private readonly Dictionary<Vector2I, Dictionary<FeatureKind, string>> _forcedIds = new();
     private readonly Dictionary<Vector2I, TileKind> _stampTiles = new();
 
     /// <summary>Creates a generator for a seed and a rule set.</summary>
@@ -191,6 +192,28 @@ public sealed partial class PlainsGenerator
     private bool InStartMeadow(int tx, int ty) =>
         StartDistance(tx, ty) < Math.Max(Settings.ClearingRadius, Settings.StartMeadowRadius);
 
+    private bool NearBank(int tx, int ty)
+    {
+        for (int dy = -1; dy <= 1; dy++)
+            for (int dx = -1; dx <= 1; dx++)
+                if (TileAt(tx + dx, ty + dy) == TileKind.Bank) return true;
+        return false;
+    }
+
+    private IEnumerable<Feature> WithoutBankPines(IEnumerable<Feature> features, int tx, int ty)
+    {
+        bool? nearBank = null;
+        foreach (var feature in features)
+        {
+            if (feature.Kind == FeatureKind.Pine)
+            {
+                nearBank ??= NearBank(tx, ty);
+                if (nearBank.Value) continue;
+            }
+            yield return feature;
+        }
+    }
+
     private float PineChance(int tx, int ty, Habitat habitat)
     {
         float chance = Settings.For(habitat).Pine;
@@ -198,6 +221,12 @@ public sealed partial class PlainsGenerator
         bool openMeadow = StartDistance(tx, ty) < Settings.StartMeadowRadius
             || Noise(tx * Settings.MeadowMaskScale, ty * Settings.MeadowMaskScale, 81) >= Settings.MeadowMaskThreshold;
         return chance * (openMeadow ? Settings.MeadowTreeChanceMultiplier : Settings.WoodTreeChanceMultiplier);
+    }
+
+    private float PineRollChance(int tx, int ty, Habitat habitat)
+    {
+        var chances = Settings.For(habitat);
+        return Math.Max(PineChance(tx, ty, habitat), chances.PineSuppressionSlot);
     }
 
     /// <summary>The ground at a world tile.</summary>
@@ -264,17 +293,58 @@ public sealed partial class PlainsGenerator
         _forced[tile] = new List<(FeatureKind, Vector2)>(objects ?? Array.Empty<(FeatureKind, Vector2)>());
     }
 
-    private void Force(int tx, int ty, FeatureKind kind, Vector2 offset)
+    private void Force(int tx, int ty, FeatureKind kind, Vector2 offset, string? stableId = null)
     {
         var key = new Vector2I(tx, ty);
         if (!_forced.TryGetValue(key, out var list)) _forced[key] = list = new List<(FeatureKind, Vector2)>();
         list.Add((kind, offset));
+        if (stableId != null)
+        {
+            if (!_forcedIds.TryGetValue(key, out var ids)) _forcedIds[key] = ids = new Dictionary<FeatureKind, string>();
+            ids[kind] = stableId;
+        }
     }
 
     // The first materials, a herb by a stone, burrows and a boar with its rooted earth, always within reach.
     private void PlaceStartGuarantees()
     {
         int BankTile(int ty) => Mathf.FloorToInt(CreekX(ty) - CreekReachAt(ty).HalfWidth - 1f);
+        Vector2I? StartPineTile()
+        {
+            for (int pass = 0; pass < 2; pass++)
+                for (int rowOffset = 0; rowOffset <= 8; rowOffset++)
+                    for (int side = 0; side < (rowOffset == 0 ? 1 : 2); side++)
+                    {
+                        int ty = -14 + (side == 0 ? -rowOffset : rowOffset);
+                        int bankX = BankTile(ty);
+                        for (int offset = 3; offset <= 20; offset++)
+                        {
+                            var candidate = new Vector2I(bankX - offset, ty);
+                            if (_forced.ContainsKey(candidate) || NearBank(candidate.X, candidate.Y) || InStartMeadow(candidate.X, candidate.Y)) continue;
+                            var ground = TileAt(candidate.X, candidate.Y);
+                            if (pass == 0 ? ground == TileKind.Grass : ground is TileKind.Grass or TileKind.BushGrass or TileKind.Mud)
+                                return candidate;
+                        }
+                    }
+            return null;
+        }
+        Vector2I? StartBundleTile()
+        {
+            for (int rowOffset = 0; rowOffset <= 24; rowOffset++)
+                for (int side = 0; side < (rowOffset == 0 ? 1 : 2); side++)
+                {
+                    int ty = -14 + (side == 0 ? -rowOffset : rowOffset);
+                    int bankX = BankTile(ty);
+                    for (int offset = 3; offset <= 48; offset++)
+                    {
+                        var candidate = new Vector2I(bankX - offset, ty);
+                        if (_forced.ContainsKey(candidate) || NearBank(candidate.X, candidate.Y) || InStartMeadow(candidate.X, candidate.Y)) continue;
+                        if (TileAt(candidate.X, candidate.Y) == TileKind.Grass) return candidate;
+                    }
+                }
+            return null;
+        }
+        int originalBankX = BankTile(-14);
         Vector2 mid = new(16, 20);
         Force(2, 1, FeatureKind.Campfire, mid); // east side of the clearing: the guaranteed trails leave to the west
         Force(1, -2, FeatureKind.MeditationMat, mid);
@@ -283,8 +353,6 @@ public sealed partial class PlainsGenerator
         Force(BankTile(-4), -4, FeatureKind.Flint, mid);
         Force(BankTile(2), 2, FeatureKind.Branch, mid);
         Force(BankTile(-6) - 1, -6, FeatureKind.Branch, mid);
-        Force(BankTile(-14), -14, FeatureKind.Pine, new Vector2(16, 26));
-        Force(BankTile(-14), -14, FeatureKind.Bundle, new Vector2(29, 30)); // T18: the traveller's bundle under the pine (moved outside the widened starting meadow)
         Force(BankTile(5), 5, FeatureKind.Boulder, new Vector2(10, 26));
         Force(BankTile(5), 5, FeatureKind.Herb, new Vector2(26, 28));
         var b = new Vector2I(Mathf.RoundToInt(BushAnchor.X), Mathf.RoundToInt(BushAnchor.Y));
@@ -320,6 +388,21 @@ public sealed partial class PlainsGenerator
         Force(m.X - 2, m.Y + 2, FeatureKind.Rooted, mid);
         Force(m.X - 2, m.Y + 2, FeatureKind.Root, new Vector2(12, 22));
         Force(m.X + 1, m.Y - 2, FeatureKind.Rooted, mid);
+
+        // Find this pair after the other guarantees so its tile cannot collide with an anchor or another forced feature.
+        if (StartPineTile() is { } travellerPine)
+        {
+            Force(travellerPine.X, travellerPine.Y, FeatureKind.Pine, new Vector2(16, 26), $"pine@{originalBankX},-14");
+            Force(travellerPine.X, travellerPine.Y, FeatureKind.Bundle, new Vector2(29, 30), $"bundle@{originalBankX},-14"); // keep T18 save IDs stable while moving it into grass
+        }
+        else
+        {
+            GD.PushWarning("Could not find safe grass for the traveller's pine; placing the T18 bundle alone on safe grass.");
+            if (StartBundleTile() is { } travellerBundle)
+                Force(travellerBundle.X, travellerBundle.Y, FeatureKind.Bundle, new Vector2(29, 30), $"bundle@{originalBankX},-14");
+            else
+                GD.PushWarning("Could not find safe grass for the T18 bundle; leaving it unplaced rather than putting it on the bank.");
+        }
     }
 
     /// <summary>
@@ -414,11 +497,21 @@ public sealed partial class PlainsGenerator
         int ts = Settings.TileSize;
         var origin = new Vector2(tx * ts, ty * ts);
         int variation = (int)(Hash(Seed, tx, ty, 30) % 1000);
-        if (_forced.TryGetValue(new Vector2I(tx, ty), out var forced))
+        var tileKey = new Vector2I(tx, ty);
+        if (_forced.TryGetValue(tileKey, out var forced))
         {
+            bool? nearBank = null;
             foreach (var (kind, off) in forced)
             {
-                var f = new Feature($"{Short(kind)}@{tx},{ty}", kind, new Vector2I(tx, ty), origin + off, variation);
+                if (kind == FeatureKind.Pine)
+                {
+                    nearBank ??= NearBank(tx, ty);
+                    if (nearBank.Value) continue;
+                }
+                string id = _forcedIds.TryGetValue(tileKey, out var ids) && ids.TryGetValue(kind, out var stableId)
+                    ? stableId
+                    : $"{Short(kind)}@{tx},{ty}";
+                var f = new Feature(id, kind, tileKey, origin + off, variation);
                 yield return f;
                 foreach (var t in Trail(f)) yield return t;
             }
@@ -427,13 +520,13 @@ public sealed partial class PlainsGenerator
         // T08e: the Bosque do Orvalho has its own rules (the ancient tree, the spaced trees, the dew flowers, the pasture and its herd)
         if (InGrove(tx, ty))
         {
-            foreach (var g in GroveFeatures(tx, ty, origin, variation)) yield return g;
+            foreach (var g in WithoutBankPines(GroveFeatures(tx, ty, origin, variation), tx, ty)) yield return g;
             yield break;
         }
         // T08f: the Encosta Cinzenta (the wolves' territory) has its own rules too
         if (InDen(tx, ty))
         {
-            foreach (var g in DenFeatures(tx, ty, origin, variation)) yield return g;
+            foreach (var g in WithoutBankPines(DenFeatures(tx, ty, origin, variation), tx, ty)) yield return g;
             yield break;
         }
         // T08g: a hawk's territory is added on top of whatever the tile has (it lives in the air)
@@ -446,7 +539,7 @@ public sealed partial class PlainsGenerator
         float r = Rand01(tx, ty, 10);
         FeatureKind? pick = null;
         foreach (var (kind, chance) in new[] {
-            (FeatureKind.Flint, ch.Flint), (FeatureKind.Branch, ch.Branch), (FeatureKind.Pine, PineChance(tx, ty, HabitatOf(tile))), (FeatureKind.Boulder, ch.Boulder),
+            (FeatureKind.Flint, ch.Flint), (FeatureKind.Branch, ch.Branch), (FeatureKind.Pine, PineRollChance(tx, ty, HabitatOf(tile))), (FeatureKind.Boulder, ch.Boulder),
             (FeatureKind.Bush, ch.Bush), (FeatureKind.Burrow, ch.Burrow), (FeatureKind.Rooted, ch.Rooted), (FeatureKind.Boar, ch.Boar) })
         {
             if (r < chance) { pick = kind; break; }
@@ -454,6 +547,7 @@ public sealed partial class PlainsGenerator
         }
         // 2026-12-01: an animal too close to a stronger one (within its own drawn spacing) does not spawn: the tile stays empty
         if (AnimalRollAt(tx, ty) is not null && !AnimalSpaced(tx, ty)) yield break;
+        if (pick == FeatureKind.Pine && NearBank(tx, ty)) yield break;
         if (pick is not { } k)
         {
             // bamboo: its own roll, only where nothing else stands (the seeds keep everything they had)
@@ -508,7 +602,7 @@ public sealed partial class PlainsGenerator
             float r = Rand01(tx, ty, 10);
             FeatureKind? pick = null;
             foreach (var (k, chance) in new[] {
-                (FeatureKind.Flint, ch.Flint), (FeatureKind.Branch, ch.Branch), (FeatureKind.Pine, PineChance(tx, ty, HabitatOf(tile))), (FeatureKind.Boulder, ch.Boulder),
+                (FeatureKind.Flint, ch.Flint), (FeatureKind.Branch, ch.Branch), (FeatureKind.Pine, PineRollChance(tx, ty, HabitatOf(tile))), (FeatureKind.Boulder, ch.Boulder),
                 (FeatureKind.Bush, ch.Bush), (FeatureKind.Burrow, ch.Burrow), (FeatureKind.Rooted, ch.Rooted), (FeatureKind.Boar, ch.Boar) })
             {
                 if (r < chance) { pick = k; break; }

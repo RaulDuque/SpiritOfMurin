@@ -13,6 +13,8 @@ public sealed class HabitatChances
     public float Branch { get; set; }
     /// <summary>A pine tree.</summary>
     public float Pine { get; set; }
+    /// <summary>A reserved pine roll slot that keeps later habitat rolls stable while pine spawning is disabled.</summary>
+    public float PineSuppressionSlot { get; set; }
     /// <summary>A lone boulder (may carry a herb beside it).</summary>
     public float Boulder { get; set; }
     /// <summary>A bush.</summary>
