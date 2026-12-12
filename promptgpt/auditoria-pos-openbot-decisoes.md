@@ -31,11 +31,34 @@ M = manter o estado atual. R = restaurar a decisão anterior. A = ajustar combin
 | D17 | Cais ampliado e missão | **M** | Preservar conteúdo entregue e delimitar a T14b |
 | D18 | Fauna distante | **A** | Preservar desempenho e continuidade |
 
-Resposta sugerida para copiar e editar:
+## Direção adotada em 12/12/2026
 
-`01A 02R 03R 04R 05A 06R 07R 08A 09A 10A 11A 12A 13A 14M 15A 16A 17M 18A`
+O criador adotou as 18 recomendações do [Ateliê 07 em 0236348](atelier/07-heroi-murim-arte-procedural-csharp.md). O diagnóstico abaixo conserva as alternativas históricas. Esta tabela passa a reger as próximas tarefas. A adoção da direção não aprova desenhos nem executa mudanças no jogo.
 
-Nenhuma alternativa foi aplicada. Alterações visuais importantes dependem de prancha HTML antes da implementação.
+**P0** cobre a [prancha do herói](../user-docs/relatorios/2026-12-12-atelier07-heroi-murim.html) e as [decisões visuais pendentes](../user-docs/relatorios/2026-12-12-atelier07-heroi-murim.md). Após a rodada do herói, tratar **P1** como pré-requisitos de mundo, persistência e validação. **P2** corrige os comportamentos dependentes. **P3** exige pranchas próprias. Cada linha é uma tarefa com o ID da auditoria. Revalidar a base e as jornadas antes de cada rodada.
+
+| Decisão adotada | Prioridade | Depende de | Escopo e critério de entrega |
+|---|---|---|---|
+| D01 · A | P1 | inventário de rotas salvas | Persistir a rota integral entre primeiro vau e portão gravado. Usar os 20 ladrilhos apenas como recorte de acabamento. Preservar rotas longas. Recompor somente o trecho ausente das reduzidas, com busca finita e sem apagar terreno alterado. Conferir que uma segunda carga preserva o mesmo traçado. |
+| D02 · R | P1 | D01, D09 | Após D01, Juca sai do Cais às 7h, alcança o primeiro vau por volta das 10h, trabalha até 12h e retorna antes das 17h quando a passagem está livre. Conferir a posição após meditar e continuar. |
+| D03 · R | P2 | D02 | Reativar os dois gestos de verificar e erguer o covo, falas contextuais e pista de subida pela manhã. Conservar a chave de caderno e evitar duplicatas nos saves antigos. |
+| D04 · R | P2 | D01, D09 | Calcular ramais pela rota completa. Hoje o recorte de 20 nunca atinge o mínimo de 24. Até três ramais válidos nos vaus, com seixos indicando a via principal mesmo quando atravessa o riacho. |
+| D05 · A | P3 | D04 e aprovação de largura | Prancha própria com a textura atual e faixas de 32, 48 e 64 px a 1× e 3×. Comparar pegadas, coleta e transição na chegada de dia e às 18h40. Medidas finais dependem dessa aprovação. |
+| D06 · R | P2 | D01, D09 | Placa da Trilha na Galeria leva ao primeiro vau real. A placa do Cais continua levando ao portão. Conferir poste em terreno firme e água rasa entre os seixos. |
+| D07 · R | P2 | D02, D18 | Juca espera em solo seguro diante de javali, lobo ou víbora a até seis ladrilhos inclusive. Retoma após a passagem, respeita o desvio de até três ladrilhos e regressa se bloqueado. |
+| D08 · A | P2 | D02 e definição de alvo | Antes de alterar o gasto, esclarecer como a ação distingue alvo explícito, direção livre e animal ao lado de Juca. Demonstrar as três situações. Recusar ação dirigida a Juca antes do custo e preservar a ação legítima contra o animal. |
+| D09 · A | P1 | D01, regras de maestria | Preferir o primeiro vau acessível com continuação segura para voltar à margem oeste. Considerar um vau bloqueado mais adiante e impedir que a rota libere a recompensa de maestria por outro acesso. |
+| D10 · A | P2 | D11, cadeia de fabricação | Verificar a cadeia de obtenção da jade no jogo. Propor jade pequena rara de volta ao Bosque do Orvalho e alinhar a pista de Brasa às fontes ativas. Preservar preço e receita. |
+| D11 · A | P1 | levantamento dos habitats | Revisar os 24 arquivos de distribuição por habitat, distinguindo peso relativo de chance por ladrilho. Comparar disponibilidade inicial e raridade antes de ajustar densidade. |
+| D12 · A | P3 | inventário dos originais e aprovação própria | Prancha específica dos 36 desenhos minerais nos dois estilos, com os originais do criador como referência de silhueta e paleta. Aguardar aprovação antes de trocar o padrão. |
+| D13 · A | P2 | D11, D14 | Manter a clareira aberta e demonstrar acesso aos primeiros recursos, ferramentas e encontros. Preservar áreas visitadas e modificadas. |
+| D14 · M | Vigente | curadoria P4 vigente | Respeitar a curadoria P4 da margem, vegetação e trouxa. Conservar o acervo artístico retirado do sorteio. |
+| D15 · A | P0 | aprovação visual do 01 | Propor o figurino fixo do despertar e a aparência equipada na jornada, conforme os três momentos acima. |
+| D16 · A | P0 | D15 e aprovação da separação de cores | Avaliar cor individual na prancha. Manter os três índices ativos e apresentar estágios posteriores como estudos. |
+| D17 · M | Vigente | escopo T14b independente | Preservar Cais ampliado, interiores, moradores, rotinas, Casa de Chá e missão do curral. T14b continua com escopo próprio. |
+| D18 · A | P1 | permissão para observar P3 | Preservar P3. Registrar para validação autorizada perseguição, retorno ao abrigo e coesão ao atravessar limites de blocos antes de rever as exceções. |
+
+D01 recupera o registro da rota sem escolher outro vau nas jornadas íntegras. D09 orienta a seleção nos trechos a recompor. Em D18, a primeira etapa é observar as exceções. A autorização de execução continua separada. D14 e D17 são limites permanentes das demais tarefas.
 
 ## Base documental e atribuição
 
