@@ -199,6 +199,8 @@ Nenhuma alternativa foi aplicada. Alterações visuais importantes dependem de p
 
 **M** aprovar a exceção no estilo Código. **R** usar o desenho fixo anterior nas duas poses. **A, recomendada** preservar a identidade do modelo 01 em Código, com figurino inicial fixo no despertar e equipamento normal após levantar. Não mudar o padrão sem aprovação visual.
 
+**Diretriz posterior incorporada à análise.** O [Ateliê 07](atelier/07-heroi-murim-arte-procedural-csharp.md) chegou em 4fe40d3 durante a auditoria, sem alteração de código. Confirma o Espadachim Negro 01 na campanha, o estilo anterior e a escolha persistente. Pede continuidade de identidade ao ajoelhar, leitura dos pés e da mão nas diagonais, coque e casaco negro com bronze. D15 distingue o despertar fixo da meditação equipada. A prancha futura deve comparar ambos. As proporções sugeridas ainda dependem de aprovação. D16 não autoriza por si só novos itens ou reinos.
+
 ### D16 · C2 e T13 · Cor de roupa e estágios visuais
 
 **Original.** T18 exige aparência ligada à peça. T13 fixa nível 10 no primeiro reino. A lista posterior registra a cor própria da roupa e E3/E4 como acabamento pendente, sem aprovação de novos reinos.
