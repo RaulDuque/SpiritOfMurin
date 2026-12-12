@@ -5,7 +5,7 @@
 
 ## Resultado que quero ver
 
-Quando o jogador descer a margem do riacho ao entardecer, quero reconhecer o protagonista pelo coque, pela linha dos ombros, pelo casaco negro de borda bronze e pelo espaço entre as botas. Na diagonal, quero enxergar qual pé recebeu o peso e de que lado está a mão. Ao equipar o colete, a silhueta muda. Ao se ajoelhar para meditar, ainda é a mesma pessoa.
+Quando o jogador descer a margem do riacho ao entardecer, quero reconhecer o protagonista pelo coque, pela linha dos ombros, pelo casaco negro de borda bronze e pelo espaço entre as botas. Na diagonal, quero enxergar qual pé recebeu o peso e de que lado está a mão. Ao equipar o colete, a silhueta muda. Durante o despertar e a meditação, quero reconhecer a mesma pessoa.
 
 Direção de arte original Murim/Wuxia em pixel art 2D vista de cima. Construa o protagonista do estilo **Código** integralmente com C# e parâmetros. As imagens de referência servem para estudar proporção, gesto e materiais. A geração em memória de uma textura a partir dos pixels faz parte do processo. Dispense PNGs externos em tempo de jogo, Blender, atlas novos, shaders obrigatórios e serviços de geração. Preserve a opção de estilo anterior, os arquivos originais e a seleção do jogador.
 
@@ -34,6 +34,49 @@ Os caminhos curtos da tabela partem de `src/Player/Visual/`.
 
 Antes da prancha, identifique a origem real dos pixels visíveis por pose e peça. Uma roupa opaca pode esconder a cintura redesenhada por baixo. O desenho ajoelhado não mede a cabeça de todas as poses. Separe a matriz da cabeça da área efetivamente ocupada pelo rosto e pelo cabelo. Registre dimensões, pivô e uma limitação concreta por vista na própria prancha.
 
+### Complemento da auditoria de 12/12 · decisões em lote
+
+Leia a [auditoria de conformidade](../auditoria-pos-openbot-decisoes.md) publicada em `95c6516`. Use as recomendações abaixo como proposta de direção. Registre as escolhas do criador quando ele as confirmar. A execução deste Ateliê começa pela prancha do protagonista. A aprovação dessa prancha cobre apenas o trabalho visual do herói que estiver explícito na resposta. A trilha, o mundo e a simulação têm rodadas próprias.
+
+#### D15 · O mesmo herói em três momentos
+
+1. **Despertar.** Confira quem escreve `Player.Lying` e em quais cenas. Na base auditada, `Player.cs` chama `DrawLying` com valor ≥ 0,99 e `DrawKneeling` no restante do intervalo positivo. Em `Player.Codigo.cs` as duas variantes consultam `CurrentDollLook()`. Na prancha, mostre deitado, apoiando-se para levantar, de joelhos e o primeiro quadro em pé. Indique quais são instantes da transição atual e quais são estudos. Proponho o 01 com figurino inicial fixo e cabeça descoberta na sequência de despertar. Resolva a aparência localmente no desenho da cena. Evite remover equipamento real, gravar um traje temporário, modificar bônus ou invalidar a jornada. Verifique se outros usos de `Lying` precisam de tratamento diferente.
+2. **Em pé.** Ao retomar o controle, desenhe o equipamento efetivamente vestido. Compare a transição com e sem colete e chapéu, incluindo o caso de jornada restaurada. Amplie a linha de contato no chão para detectar deslocamento indevido. Preserve a posição do personagem no mundo e a continuidade da animação ao se levantar.
+3. **Meditação durante a jornada.** Rastreie o fluxo da esteira em `src/Plains/PlainsGame.Realm.cs` e os respectivos consumidores. Identifique a pose que a cena usa de fato. Mostre o equipamento normal nesse contexto. Se ajoelhar durante a meditação exigir uma animação nova, apresente a ideia como alternativa para aprovação. Mantenha os estados do despertar e da meditação independentes.
+
+O estilo Atual continua disponível como padrão quando não há preferência gravada. Preserve a seleção persistente por F4, a seleção de natureza por Shift+F4 e o isolamento dos modelos de laboratório. Na comparação use o mesmo modelo 01 no estilo Código, com uma referência do estilo Atual ao lado. Preserve a movimentação diagonal aprovada de 0,8 por eixo. Corrija deslizes visuais pelo ciclo de animação e pelo apoio dos pés.
+
+#### D16 · O que vem de uma peça e o que vem do reino
+
+- Trace uma peça real desde a unidade equipada até `src/Plains/PlainsGame.Equipment.cs`, `CurrentDollLook()`, `DollLooks.ForPlayer` e a camada desenhada. Registre em uma tabela curta a origem de cor-base, tintura, raridade, material, reino e cor individual. Indique os campos que têm valor efetivamente atribuído. A existência de `OutfitColor` e `HatColor` na chave do cache só mostra que o desenho pode recebê-los.
+- Proponha, em colunas independentes, roupa básica, mesma peça com outro grau, mesma peça com outra cor individual ilustrativa e mesmo equipamento sob outro reino. Dê um exemplo de conflito entre cor do tecido, bronze, brilho do grau e marca de Ki. Recomendo tecido com sua cor própria, acabamento do material legível, raridade localizada e efeitos de reino em camadas separadas. Preserve a leitura dos itens antigos com cor ausente. O seletor de tintura por unidade e alterações no save dependem de uma decisão futura específica.
+- O limite encontrado é `Player.DollRealm = System.Math.Min(2, Realm.Index)`. Compare os índices atuais E0, E1 e E2 com Reunião, Refinamento e Fundação de Ki em `assets/data/reinos/reinos.json`. Legende E3 e E4 como **estudos de arte** em uma área opcional. Preserve o teto, as condições de ruptura, os custos e a progressão. Se os dados evoluírem, registre a diferença antes de assumir um novo estágio.
+
+#### Fila de correções depois do herói · propostas para o criador
+
+As letras abaixo seguem a legenda da auditoria. Use este quadro como resposta sugerida em lote. Antes de executar uma rodada futura, confira alterações posteriores, a aprovação correspondente e o estado real das jornadas.
+
+| Decisão | Escolha sugerida e critério de entrega |
+|---|---|
+| D01 · A | Persistir a rota integral entre primeiro vau e portão gravado. Usar os 20 ladrilhos apenas como recorte de acabamento. Preservar rotas longas. Recompor somente o trecho ausente das reduzidas, com busca finita e sem apagar terreno alterado. Conferir que uma segunda carga preserva o mesmo traçado. |
+| D02 · R | Após D01, Juca sai do Cais às 7h, alcança o primeiro vau por volta das 10h, trabalha até 12h e retorna antes das 17h quando a passagem está livre. Conferir a posição após meditar e continuar. |
+| D03 · R | Reativar os dois gestos de verificar e erguer o covo, falas contextuais e pista de subida pela manhã. Conservar a chave de caderno e evitar duplicatas nos saves antigos. |
+| D04 · R | Calcular ramais pela rota completa. Hoje o recorte de 20 nunca atinge o mínimo de 24. Até três ramais válidos nos vaus, com seixos indicando a via principal mesmo quando atravessa o riacho. |
+| D05 · A | Prancha própria com a textura atual e faixas de 32, 48 e 64 px a 1× e 3×. Comparar pegadas, coleta e transição na chegada de dia e às 18h40. Medidas finais dependem dessa aprovação. |
+| D06 · R | Placa da Trilha na Galeria leva ao primeiro vau real. A placa do Cais continua levando ao portão. Conferir poste em terreno firme e água rasa entre os seixos. |
+| D07 · R | Juca espera em solo seguro diante de javali, lobo ou víbora a até seis ladrilhos inclusive. Retoma após a passagem, respeita o desvio de até três ladrilhos e regressa se bloqueado. |
+| D08 · A | Antes de alterar o gasto, esclarecer como a ação distingue alvo explícito, direção livre e animal ao lado de Juca. Demonstrar as três situações. Recusar ação dirigida a Juca antes do custo e preservar a ação legítima contra o animal. |
+| D09 · A | Preferir o primeiro vau acessível com continuação segura para voltar à margem oeste. Considerar um vau bloqueado mais adiante e impedir que a rota libere a recompensa de maestria por outro acesso. |
+| D10 · A | Verificar a cadeia de obtenção da jade no jogo. Propor jade pequena rara de volta ao Bosque do Orvalho e alinhar a pista de Brasa às fontes ativas. Preservar preço e receita. |
+| D11 · A | Revisar os 24 arquivos de distribuição por habitat, distinguindo peso relativo de chance por ladrilho. Comparar disponibilidade inicial e raridade antes de ajustar densidade. |
+| D12 · A | Prancha específica dos 36 desenhos minerais nos dois estilos, com os originais do criador como referência de silhueta e paleta. Aguardar aprovação antes de trocar o padrão. |
+| D13 · A | Manter a clareira aberta e demonstrar acesso aos primeiros recursos, ferramentas e encontros. Preservar áreas visitadas e modificadas. |
+| D14 · M | Respeitar a curadoria P4 da margem, vegetação e trouxa. Conservar o acervo artístico retirado do sorteio. |
+| D15 · A | Propor o figurino fixo do despertar e a aparência equipada na jornada, conforme os três momentos acima. |
+| D16 · A | Avaliar cor individual na prancha. Manter os três índices ativos e apresentar estágios posteriores como estudos. |
+| D17 · M | Preservar Cais ampliado, interiores, moradores, rotinas, Casa de Chá e missão do curral. T14b continua com escopo próprio. |
+| D18 · A | Preservar P3. Registrar para validação autorizada perseguição, retorno ao abrigo e coesão ao atravessar limites de blocos antes de rever as exceções. |
+
 ## 2. Aprovação visual obrigatória
 
 Produza uma prancha HTML local, autônoma, em `user-docs/relatorios/AAAA-MM-DD-atelier07-heroi-murim.html`. Atualize o índice. Nesta fase use referências existentes e estudos de desenho isolados no HTML. Identifique claramente cada captura existente e cada proposta ilustrativa. Use a mesma escala, fundo e fase de animação em cada par. Não altere fontes do jogo nem compile para produzir a primeira proposta.
@@ -41,7 +84,7 @@ Produza uma prancha HTML local, autônoma, em `user-docs/relatorios/AAAA-MM-DD-a
 1. **Escolha do traje.** Mostre o 01 atual, A com a gola alta e os dois fechos refinados, B com lapela cruzada em Y e aba frontal mais longa. A é minha recomendação inicial para o 01. Aplique a gola em Y também a um modelo que já a use, como o 02. Um seletor alterna preenchimento, silhueta sólida e âncoras. Permita esconder legendas.
 2. **Giro.** Mesma pessoa em S, SO, O, NO, N, NE, L, SE, pousada na mesma linha. Ampliações inteiras 1×, 3× e 6×, filtro de vizinho mais próximo. Destaque os dois perfis e as quatro diagonais. Mostre uma volta completa e permita pausar ou avançar quadro a quadro.
 3. **Gesto.** Repouso, contato, passagem, apoio oposto, corrida, ação com ferramenta, gesto de Ki, ajoelhado e deitado. Compare o pé de apoio, a mão e o atraso da fita em três instantes. Inclua a silhueta da pós-imagem.
-4. **Equipamento.** Exiba o modelo 01 nas vestes básicas, túnica de viajante, colete de pele, Casca-de-Ferro, chapéu de bambu e gorro. Mostre troca de cor, raridade e reino em comparações onde muda uma única variável. Inclua miniaturas de 01–10.
+4. **Equipamento.** Exiba o modelo 01 nas vestes básicas, túnica de viajante, colete de pele, Casca-de-Ferro, chapéu de bambu e gorro. Use as comparações da D16 com uma variável por vez e identifique cores ilustrativas. Inclua miniaturas de 01–10.
 5. **Objetos nas mãos.** Mãos vazias, espada, sabre, par de adagas, lança, Machado de Jade e uma ferramenta lapidada. Demonstre a ordem de camadas de frente e costas. Compare duas peças do mesmo tipo com material ou grau diferente. Inclua um exemplo de fallback.
 6. **Ambiente.** Recortes no enquadramento real do jogo em relva, lama, margem às 18h40 e gruta escura. Mostre o casaco junto à luz da forja e o personagem em movimento próximo a um NPC do Cais. Preserve a cor dos minérios. Mostre a sombra de contato e a luz do cenário.
 7. **Decisão objetiva.** Termine com a opção recomendada, diferenças entre A e B, medidas propostas, limites visíveis e perguntas que ainda alterariam a implementação. Reúna dúvidas em um único bloco numerado. Publique a prancha na branch e ofereça caminho local, link e commit. Aguarde aprovação.
@@ -181,7 +224,7 @@ Os pesos acima são propostas visuais. Compare a 1× e ajuste por material. Use 
 - Preserve `DollView.Front/Back/Side`, `Quarter`, `Mirror`, a histerese de `DollTurn` e o ritmo de `DollFrame`. O corpo usa `dy = -s.Bob`. A inclinação `Lean` já desloca a textura. Aplique cada transformação uma vez. Confira o centro entre colunas no espelhamento. Preserve a movimentação e a velocidade diagonal escolhidas.
 - Use a ideia de articulações do rig procedural nas âncoras existentes. Ombro, cotovelo visual, punho, mão, quadril, joelho e sola devem formar um gesto contínuo. A planta do pé fica apoiada durante a transferência de peso. A cabeça acompanha a respiração com deslocamento discreto. A faixa e a ponta do cabelo respondem com atraso de uma fase e voltam ao repouso. Aproveite as três fases de `Tail` e `RibbonPhase`. Uma fita presa ao coque tem raiz fixa e ponta móvel. O cabelo deve mudar de ordem conforme passa atrás da gola ou à frente do ombro.
 - Preserve as diferentes silhuetas dos dez modelos, inclusive a cauda longa do 06 e os personagens sem coque. No laboratório, selecione modelos pelo controle existente. A troca de modelo não altera a jornada. Mantenha o laboratório vazio na entrada.
-- Revise ajoelhado e deitado nos métodos específicos. Reconstrua a dobra do joelho, a barra assentada, a mão sobre a perna e o coque visto de lado. Deitado, distribua o peso entre cabeça, ombro e quadril. Reaproveite a paleta e os detalhes do traje equipado, respeitando a intenção de cada cena. Não rotacione uma figura em pé para simular outra pose.
+- Revise ajoelhado e deitado nos métodos específicos. Reconstrua a dobra do joelho, a barra assentada, a mão sobre a perna e o coque visto de lado. Deitado, distribua o peso entre cabeça, ombro e quadril. Use o figurino definido para cada momento na D15 e aprovado na prancha. Não rotacione uma figura em pé para simular outra pose.
 - Preserve a sequência de `DrawFighterCodigo`: efeitos atrás, `DollFigure.Behind`, corpo em cache, `DollFigure.InFront`, efeitos à frente, com os respectivos `Flush`. Mantenha o contorno externo de 1 px com `Outline` e as bordas locais com `Compose`. Evite linha preta dupla entre mão e manga. Mantenha as silhuetas dos rastros alinhadas ao mesmo corpo.
 - Garanta que o recorte local continue coerente ao espelhar. Se uma luz tiver direção do mundo, aplique-a na etapa que conhece a cena. Evite inserir hora, clima ou posição contínua na chave do corpo. A sombra de contato deve acompanhar os pés, sem duplicar a projeção da cena.
 
@@ -205,7 +248,7 @@ private static float WidthAt(float t, float root, float middle, float end)
 
 - Para uma peça com bainha, use a âncora real do quadril e o contrato de `NoCorpo`. Mostre a diagonal e o acabamento onde a pose permitir. Evite pintar a bainha fixa no corpo em cache. Mãos vazias e ferramentas respeitam a presença real de acessórios. Uma peça quebrada ou trocada deve refletir o estado efetivo no próximo desenho.
 - Jade recebe reflexo translúcido curto em verde frio, obsidiana tem planos escuros com aresta estreita e couro Casca-de-Ferro tem placas foscas e costura. Tecido, couro, metal e pedra precisam diferir em área de luz e desenho. Preserve a assinatura do Machado de Jade, Lâmina de Obsidiana e Colete Casca-de-Ferro. Raridade segue `DollLooks.Tints/Gleams` e `ArmaBrilho`. Evite uma aura contínua em toda peça.
-- Compare o mesmo herói em E0–E4 com o mesmo equipamento. Mostre a energia vindo do gesto e das marcas de reino. Preserve `CamadasPoder.AjustarLook`, `MarcasNoCorpo`, rastro, recuperação, salto, Disparo, Reforço e Sentido da Pedra. Mantenha os sinais de ação legíveis no claro e no escuro. Preserve os números da T18c.
+- Compare o mesmo herói em E0–E2 com o mesmo equipamento. Reserve E3/E4 para a seção de estudos da prancha. Mostre a energia vindo do gesto e das marcas de reino. Preserve `CamadasPoder.AjustarLook`, `MarcasNoCorpo`, rastro, recuperação, salto, Disparo, Reforço e Sentido da Pedra. Mantenha os sinais de ação legíveis no claro e no escuro. Preserve os números da T18c.
 
 ## 6. Cache, compatibilidade e revisão técnica
 
@@ -224,7 +267,7 @@ Após a aprovação, integre o trabalho em commits pequenos e coerentes. Faça r
 |---|---|
 | Giro lento de oito direções com parado e caminhada | Mesma altura de apoio, sem inversão dupla, tremor ou desaparecimento de fechos. |
 | Movimento diagonal, pausa, retorno e mudança de modelo | Cabelo responde ao gesto, sola firme e silhueta acompanha o corpo. |
-| Ajoelhar e deitar com roupa e chapéu | Mesma identidade visual e volume da roupa em todas as poses. |
+| Despertar, levantar e meditar durante uma jornada equipada | Figurino inicial nas poses aprovadas do despertar, equipamento real em pé e durante a meditação, com inventário e bônus preservados. |
 | Trocar colete e gorro, tirar tudo, repetir com tintura e grau | Nenhuma camada antiga persiste. O detalhe visível corresponde à unidade equipada. |
 | Alternar ferramenta, mãos vazias, item de duas mãos e efeito de Ki | Mão, objeto e efeito alinhados e sem acessórios duplicados. |
 | Entardecer no Cais, lama e caverna | Rosto, mãos e pés distinguíveis. A luz local preserva o contraste do tecido negro. |
