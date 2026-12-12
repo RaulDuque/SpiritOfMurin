@@ -1,5 +1,9 @@
 # Ateliê da Planície
 
+## Ateliê 07 · [O Espadachim Negro em movimento](07-heroi-murim-arte-procedural-csharp.md)
+
+Prompt mestre para a arte procedural do protagonista em C#. Comece pela prancha de aprovação do modelo 01, trajes, poses e oito direções.
+
 ## Próximos prompts após o laboratório vazio
 
 | Ordem sugerida | Entrega |
