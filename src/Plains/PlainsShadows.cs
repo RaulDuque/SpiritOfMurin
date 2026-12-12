@@ -33,8 +33,12 @@ public partial class PlainsShadows : Node2D
             _fires.Clear();
             var near = visible.Grow(220);
             foreach (var node in tree.Cached("shadow_campfires"))
-                if (node is Campfire { Lit: true } fire && near.HasPoint(fire.GlobalPosition))
-                    _fires.Add(fire.GlobalPosition);
+            {
+                // a lista do GroupCache pode trazer, no mesmo passo, um nó já liberado ou fora da árvore: pula antes de pedir a posição
+                if (node is not Campfire fire || !IsInstanceValid(fire) || !fire.IsInsideTree() || !fire.Lit) continue;
+                Vector2 at = fire.GlobalPosition; // uma ida ao motor por fogueira, não duas
+                if (near.HasPoint(at)) _fires.Add(at);
+            }
             SceneLight.Update(Game.Sky.Hour, Game.WeatherNow.Rain, _fires);
         }
         _elapsed += (float)delta;
@@ -51,14 +55,19 @@ public partial class PlainsShadows : Node2D
 
         void Cast(Node2D body, float height, float width, float baseWidth = 0)
         {
+            // Correção (12/12): um bicho morto ou descartado pode seguir na lista em cache do grupo até ela ser podada; o
+            // invólucro C# ainda passa no teste de tipo, mas GlobalPosition lança ObjectDisposedException e derruba o resto
+            // do desenho. Nó liberado ou fora da árvore não projeta sombra.
+            if (!IsInstanceValid(body) || !body.IsInsideTree()) return;
             Vector2 foot = body.GlobalPosition;
             if (!visible.HasPoint(foot) || !body.IsVisibleInTree()) return;
             var (unit, strength) = SceneLight.Shadow(foot);
             if (strength < .04f) return;
             Vector2 offset = unit * height;
             if (offset.LengthSquared() <= 1) return;
-            Vector2 tip = foot + offset, side = offset.Normalized().Orthogonal() * width;
-            Vector2 foot2 = baseWidth > 0 ? offset.Normalized().Orthogonal() * baseWidth : side * .5f;
+            Vector2 across = offset.Normalized().Orthogonal(); // calculado uma vez (antes, duas vezes por rocha)
+            Vector2 tip = foot + offset, side = across * width;
+            Vector2 foot2 = baseWidth > 0 ? across * baseWidth : side * .5f;
             _outline[0] = foot - foot2;
             _outline[1] = foot + foot2;
             _outline[2] = tip + side;

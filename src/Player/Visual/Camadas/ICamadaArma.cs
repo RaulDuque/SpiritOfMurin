@@ -43,11 +43,19 @@ public readonly struct DollAnchors
     public static DollAnchors Of(FighterPose f, in DollSpec spec, in DollPowerState state = default)
     {
         var b = DollBodyAnchors.For(spec);
+        Vector2 shoulder = new(f.LeanX + (f.Profile ? -f.S * 1f : f.Nx * 6), f.ShoulderY + 2);
+        Vector2 backShoulder = f.Profile ? new Vector2(f.LeanX + f.S * 2f, f.ShoulderY + 2f) : new Vector2(f.LeanX - f.Nx * 6, f.ShoulderY + 2);
+        if (spec.Quarter && !f.Profile)
+        {
+            // the three-quarter turn: the chest is narrower (10 px) and pushed toward the facing side, so the shoulders sit at its edges (the weapon's on the character's right: the viewer's left when facing the camera)
+            float edge = f.Nx >= 0 ? 4.5f : -4.5f, turn = f.S * 0.5f;
+            shoulder = new Vector2(f.LeanX + turn + edge, f.ShoulderY + 2);
+            backShoulder = new Vector2(f.LeanX + turn - edge, f.ShoulderY + 2);
+        }
         return new DollAnchors
         {
             Body = b, Spec = spec, Estado = state, Pose = f, Hand = f.Hand, Tip = f.Tip,
-            Shoulder = new Vector2(f.LeanX + (f.Profile ? -f.S * 1f : f.Nx * 6), f.ShoulderY + 2),
-            BackShoulder = f.Profile ? new Vector2(f.LeanX + f.S * 2f, f.ShoulderY + 2f) : new Vector2(f.LeanX - f.Nx * 6, f.ShoulderY + 2),
+            Shoulder = shoulder, BackShoulder = backShoulder,
             Waist = new Vector2(f.LeanX, b.WaistY + 1), Head = new Vector2(f.LeanX, b.HeadTop),
         };
     }

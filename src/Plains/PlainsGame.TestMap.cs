@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using SpiritOfMurin.Characters;
+using SpiritOfMurin.Characters.Visual;
+using SpiritOfMurin.Characters.Visual.Roupas;
 using SpiritOfMurin.Combat;
 using SpiritOfMurin.Creatures;
 using SpiritOfMurin.Elements;
@@ -68,6 +70,53 @@ public partial class PlainsGame
             var result = GetTree().ChangeSceneToNode(next);
             if (result != Error.Ok) { next.Free(); Hud.Toast("Falha ao trocar de cenário."); }
         }).CallDeferred();
+    }
+
+    private MenuButton? _modelMenu;
+
+    /// <summary>
+    /// The swordsman's ten models of the character board (pedido do criador, 2026-12-12), tried in the empty laboratory: a button at the top, under "Cenário de teste", with the ten
+    /// models numbered (<see cref="HeroiModelos"/>), and an item to switch the characters' style (F4). Picking a model shows it at once, in the "Código" style (it turns that style on
+    /// when the style was "Atual"; F4 goes back). The choice lives only while a laboratory is open: the prologue and the campaign keep model 01.
+    /// </summary>
+    private void SetupModelMenu()
+    {
+        // the models and the style are temporary while this laboratory is on screen (nothing written to the preferences); any way out of it (menu, scene change) turns them off
+        bool emCena = true;
+        TreeExiting += () => emCena = false;
+        System.Func<bool> aberto = () => emCena;
+        HeroiModelos.EntrarLaboratorio(aberto);
+        EstiloPersonagens.EntrarTemporario(aberto);
+        _modelMenu = new MenuButton { AnchorLeft = 0.5f, AnchorRight = 0.5f, OffsetLeft = -170, OffsetRight = 170, OffsetTop = 38, OffsetBottom = 70, Modulate = new Color(1f, 0.92f, 0.55f) };
+        _modelMenu.AddThemeFontSizeOverride("font_size", 15);
+        Hud.AddChild(_modelMenu);
+        var popup = _modelMenu.GetPopup();
+        const int StyleItem = 100;
+        // the ten items and the style item are built once; a click or a reopen only updates the ticks and texts in place (the popup is never rebuilt while it handles its own click)
+        for (int n = 1; n <= HeroiModelos.Total; n++) popup.AddRadioCheckItem(HeroiModelos.Rotulo(n), n);
+        popup.AddSeparator();
+        popup.AddItem("", StyleItem);
+        void Fill()
+        {
+            for (int n = 1; n <= HeroiModelos.Total; n++) popup.SetItemChecked(popup.GetItemIndex(n), n == HeroiModelos.Atual);
+            popup.SetItemText(popup.GetItemIndex(StyleItem), $"Estilo dos personagens: {EstiloPersonagens.Nome} (F4 troca)");
+            _modelMenu.Text = $"Modelo do protagonista: {HeroiModelos.Rotulo(HeroiModelos.Atual)} ▾";
+        }
+        Fill();
+        _modelMenu.AboutToPopup += Fill; // F4 may have changed the style since the last time it was open
+        popup.IdPressed += id =>
+        {
+            if (id == StyleItem) EstiloPersonagens.Codigo = !EstiloPersonagens.Codigo;
+            else
+            {
+                int n = (int)id;
+                if (!EstiloPersonagens.Codigo) EstiloPersonagens.Codigo = true; // a model only exists in the "Código" style
+                HeroiModelos.Escolher(n);
+                Hud.Toast($"Modelo {HeroiModelos.Rotulo(n)}: {HeroiModelos.Descricao(n)}");
+            }
+            Fill();
+        };
+        Hud.Toast("Laboratório: o botão \"Modelo do protagonista\" (no topo) troca entre os 10 modelos; F4 liga ou desliga o estilo Código.");
     }
 
     /// <summary>How many of each kind the test map puts in the bag: pieces and tools, things to use, materials.</summary>
@@ -429,6 +478,7 @@ public partial class PlainsGame
             if (DemoCrossings) SetupMasteryDemo(); // atelier 04: apart from the campaign
             if (DemoRare) SetupRareDemo(); // T18c: the rare pieces at each rarity
             SetupLabMenu();
+            SetupModelMenu(); // the ten models of the swordsman
             RefreshRows(); RefreshQuickBar(); RefreshHands();
             return;
         }

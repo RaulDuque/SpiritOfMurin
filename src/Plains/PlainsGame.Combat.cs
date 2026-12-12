@@ -96,7 +96,7 @@ public partial class PlainsGame
             if (WaveInVillage(w.Foot)) w.Stop(); // T15: the Ki shot stops at the village's fence (also one fired from outside through an entrance)
             else foreach (var n in GetTree().Cached("creatures"))
             {
-                if (n is not IHittable h || !h.CanBeHit || w.HitSet.Contains(h.CreatureId)) continue;
+                if (n is not IHittable h || !IsInstanceValid(n) || !h.CanBeHit || w.HitSet.Contains(h.CreatureId)) continue;
                 if (h.GlobalPosition.DistanceTo(w.Foot) > (w.Shot.Lamina ? 22 : 16) + h.BodyRadius) continue;
                 w.HitSet.Add(h.CreatureId);
                 if (w.Shot.Breaks && h is IGuarded bb && bb.BreakGuard(w.Shot.Stagger))
@@ -160,7 +160,7 @@ public partial class PlainsGame
     {
         float r = FaunaSettings.Current.SeenRadius;
         foreach (var n in GetTree().Cached("creatures"))
-            if (n is IHittable h && n is Node2D b && b.Visible && !SeenAnimals.Contains(h.CreatureId) && b.GlobalPosition.DistanceTo(Player.GlobalPosition) <= r)
+            if (n is IHittable h && n is Node2D b && IsInstanceValid(b) && b.Visible && !SeenAnimals.Contains(h.CreatureId) && b.GlobalPosition.DistanceTo(Player.GlobalPosition) <= r)
                 SeenAnimals.Add(h.CreatureId);
     }
 
@@ -175,7 +175,7 @@ public partial class PlainsGame
             Vector2 me = Player.GlobalPosition;
             foreach (var n0 in GetTree().Cached("creatures"))
             {
-                if (n0 is not IHittable b || b is not IGuarded { Threatening: true } || !b.CanBeHit) continue;
+                if (n0 is not IHittable b || !IsInstanceValid(n0) || b is not IGuarded { Threatening: true } || !b.CanBeHit) continue;
                 float d = b.GlobalPosition.DistanceTo(me);
                 if (d <= f.CombatRadius && d < best) { best = d; who = b; }
             }
@@ -232,7 +232,7 @@ public partial class PlainsGame
         CutGrass(origin, dir, reach, swing); // T09: the grass in the blade's arc
         foreach (var n in GetTree().Cached("creatures"))
         {
-            if (n is not IHittable h || !h.CanBeHit || _hitThisSwing.Contains(h.CreatureId)) continue;
+            if (n is not IHittable h || !IsInstanceValid(n) || !h.CanBeHit || _hitThisSwing.Contains(h.CreatureId)) continue;
             if (!Player.InBladeArc(origin, dir, reach, Player.CutArcDegrees, h.GlobalPosition, h.BodyRadius)) continue;
             _hitThisSwing.Add(h.CreatureId);
             // the Reforço de Ki: +10% damage (fractional, no rounding) and one break roll against a boar's defence
@@ -247,7 +247,7 @@ public partial class PlainsGame
         // the world's elements (pedido 14, Entrega 5): a tree, a rock, a bamboo clump within the blade's arc
         foreach (var n in GetTree().Cached("elements"))
         {
-            if (n is not WorldElement e || e.State != ElementState.Standing || e.Def.Family == "arbusto" || _hitThisSwing.Contains(e.PlaceId)) continue;
+            if (n is not WorldElement e || !IsInstanceValid(e) || e.State != ElementState.Standing || e.Def.Family == "arbusto" || _hitThisSwing.Contains(e.PlaceId)) continue;
             if (!Player.InBladeArc(origin, dir, reach, Player.CutArcDegrees, e.GlobalPosition + new Vector2(0, -4), Mathf.Max(6, e.Def.BaseHalfWidth))) continue;
             _hitThisSwing.Add(e.PlaceId);
             StrikeElement(e);
@@ -269,7 +269,7 @@ public partial class PlainsGame
         IHittable? nearest = null; float nearestD = float.MaxValue;
         foreach (var n in GetTree().Cached("creatures"))
         {
-            if (n is not IHittable h || !h.CanBeHit || !IsInstanceValid(n)) continue;
+            if (n is not IHittable h || !IsInstanceValid(n) || !h.CanBeHit) continue;
             float d = h.GlobalPosition.DistanceTo(Player.GlobalPosition);
             if (d < nearestD) { nearestD = d; nearest = h; }
         }

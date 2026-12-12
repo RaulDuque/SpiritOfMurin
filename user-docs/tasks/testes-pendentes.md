@@ -2,6 +2,13 @@
 
 *Revisado em 2026-12-09. Não foram executados testes nem playtests nesta auditoria. Pela regra do criador (`CLAUDE.md` → “Protocolos de teste”), rodar apenas quando ele pedir expressamente. O checklist abaixo registra a validação manual ainda necessária; os roteiros automatizados pendentes permanecem separados mais adiante.*
 
+## Recuperação de 12/12/2026 — somente pelo criador
+
+- [ ] Laboratório vazio. Alternar os dez modelos e F4, sair e reabrir. Esperado modelo 01 e preferência da campanha intacta.
+- [ ] Planície e Cais. Andar nas oito direções, travar alvo, atacar e usar Ki. Conferir mãos, roupa, arma, pivô, câmera e colisões.
+- [ ] Cruzar chunks com fogueira e fauna, minerar e alternar Shift+F4. Conferir sombras, cristais, margem, fluidez e ausência de exceções.
+- [ ] Retomar jornada antiga e cópia anterior em perfil de validação. Conferir equipamentos, raridade, durabilidade, moedas, maestria, coleta, vila, Trilha e masmorras.
+
 ## Validação manual pendente no jogo
 
 - [ ] **Percurso principal:** numa jornada descartável, sair da clareira, seguir a Trilha do Riacho e o Juca até o Cais, descobrir a vila, obter uma pista, voltar à Planície, meditar, fechar e continuar. Conferir que a rota não termina em beco sem saída e o progresso reaparece.

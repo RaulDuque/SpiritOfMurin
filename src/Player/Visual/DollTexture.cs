@@ -83,6 +83,25 @@ public static class DollTexture
         SilhouetteCache.Clear();
     }
 
+    /// <summary>
+    /// Forgets the pictures (and silhouettes) whose spec matches <paramref name="quais"/>: they are freed one frame later like a cleared cache, so nothing already drawn in the
+    /// current frame points to a freed picture. Used when the swordsman's model changes (the ten models never sit in the cache together).
+    /// </summary>
+    public static void Descartar(System.Predicate<DollSpec> quais)
+    {
+        Sweep();
+        Mover(Cache, quais);
+        Mover(SilhouetteCache, quais);
+    }
+
+    private static void Mover(Dictionary<DollSpec, ImageTexture> from, System.Predicate<DollSpec> quais)
+    {
+        List<DollSpec>? gone = null;
+        foreach (var kv in from) if (quais(kv.Key)) (gone ??= new()).Add(kv.Key);
+        if (gone == null) return;
+        foreach (var k in gone) { Pending.Add(from[k]); from.Remove(k); }
+    }
+
     /// <summary>Forgets every picture.</summary>
     public static void Clear()
     {
@@ -92,9 +111,14 @@ public static class DollTexture
     }
 
     /// <summary>Draws the body picture of <paramref name="spec"/> on <paramref name="item"/> with the figure's feet at (0, 0), in <paramref name="modulate"/> when given (a silhouette).</summary>
-    public static void Draw(CanvasItem item, in DollSpec spec, Color? modulate = null) => item.DrawTexture(Get(spec), new Vector2(-DollBody.Ox + spec.Lean, -DollBody.Oy), modulate);
+    public static void Draw(CanvasItem item, in DollSpec spec, Color? modulate = null)
+    {
+        item.DrawTexture(Get(spec), new Vector2(-DollBody.Ox + spec.Lean, -DollBody.Oy), modulate);
+    }
 
     /// <summary>Draws the light silhouette of <paramref name="spec"/> in <paramref name="color"/>, feet at (0, 0), offset by <paramref name="offset"/> (an afterimage trails behind).</summary>
     public static void DrawSilhouette(CanvasItem item, in DollSpec spec, Color color, Vector2 offset = default)
-        => item.DrawTexture(GetSilhouette(spec), new Vector2(-DollBody.Ox + spec.Lean, -DollBody.Oy) + offset, color);
+    {
+        item.DrawTexture(GetSilhouette(spec), new Vector2(-DollBody.Ox + spec.Lean, -DollBody.Oy) + offset, color);
+    }
 }

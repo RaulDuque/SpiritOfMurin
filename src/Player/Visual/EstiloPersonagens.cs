@@ -11,12 +11,39 @@ namespace SpiritOfMurin.Characters.Visual;
 public static class EstiloPersonagens
 {
     private static bool? _code;
+    private static bool? _temp;
+    private static System.Func<bool>? _tempVivo;
 
-    /// <summary>True for the "Código" style.</summary>
+    /// <summary>True for the "Código" style. In the test laboratory (<see cref="EntrarTemporario"/>) it is a temporary style: reading and F4/menu changes touch only memory, never the preferences.</summary>
     public static bool Codigo
     {
-        get => _code ??= Prefs.Load().CharStyleCode;
-        set { if (_code == value) return; _code = value; var p = Prefs.Load(); p.CharStyleCode = value; p.Save(); }
+        get
+        {
+            if (_temp is { } t)
+            {
+                if (_tempVivo != null && _tempVivo()) return t;
+                _temp = null; _tempVivo = null; // the laboratory is gone (closed, scene changed): the saved style is back
+            }
+            return _code ??= Prefs.Load().CharStyleCode;
+        }
+        set
+        {
+            if (_temp != null && _tempVivo != null && _tempVivo()) { _temp = value; return; }
+            _temp = null; _tempVivo = null;
+            if (_code == value) return; _code = value; var p = Prefs.Load(); p.CharStyleCode = value; p.Save();
+        }
+    }
+
+    /// <summary>
+    /// The test laboratory opened: from now on the style is a temporary copy of the saved one (F4, the menu and picking a model change only that copy, nothing is written to the
+    /// preferences). It lasts while <paramref name="vivo"/> says the laboratory is still on screen; the first read after that returns the saved style again, so the campaign, the
+    /// prologue and the next scenes always start from the persisted style, however the laboratory was left.
+    /// </summary>
+    public static void EntrarTemporario(System.Func<bool> vivo)
+    {
+        bool atual = Codigo; // reads the saved style (or the previous laboratory's copy, which is dropped below if it is gone)
+        _tempVivo = vivo;
+        _temp = atual;
     }
 
     /// <summary>The style in words, for the menu.</summary>

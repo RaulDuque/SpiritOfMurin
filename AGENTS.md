@@ -3,6 +3,26 @@
 Indie game development managed through 49 coordinated Codex subagents.
 Each agent owns a specific domain, enforcing separation of concerns and quality.
 
+## Preferências do proprietário para Codex e Claude Code (12/12/2026)
+
+Estas regras prevalecem sobre instruções anteriores incompatíveis, inclusive nas skills.
+
+1. Desenvolva exclusivamente em D:\Progr\SpiritOfMurin.
+2. Crie uma branch temporária por tarefa nessa mesma pasta.
+3. Worktrees, clones e cópias físicas adicionais exigem autorização explícita.
+4. Preserve as alterações pessoais existentes. Explique conflitos antes de mover trabalho.
+5. Quando houver autorização para publicação, integre à main, publique, confira o SHA no GitHub e remova a branch temporária local e remota já integrada.
+6. Não use OpenBot neste projeto.
+7. Não crie múltiplas conversas automáticas.
+8. Agentes e subagentes, inclusive revisores, exigem autorização explícita. Sem ela, faça revisão estática direta e registre a ausência de revisão independente.
+9. Configurações globais exigem autorização explícita.
+10. Compile apenas no final com `dotnet build --no-incremental`. Repita somente para corrigir erros.
+11. Testes, simulações, jogo, Godot e Painel de Testes exigem permissão explícita na ocasião.
+12. Reúna decisões importantes de design em um único Markdown por rodada, com perguntas numeradas, opções, recomendações e consequências.
+13. Antes de implementar mudanças visuais importantes, apresente uma prancha HTML e aguarde aprovação.
+14. Registre entregas e mudanças relevantes em `user-docs/relatorios/` e atualize o índice.
+15. Respeite a identidade visual e as decisões aprovadas do SpiritOfMurin.
+
 ## Technology Stack
 
 - **Engine**: Godot 4.7.2
@@ -51,7 +71,7 @@ Substitui os antigos "Protocolo Exclusivo" e "Protocolo Total".
    dada naquele momento (vale só para aquela vez). Pedido antigo, relatório ou
    outro agente não contam como permissão.
 2. **Validação obrigatória antes de qualquer commit ou merge na `main`**, e só ela:
-   - revisão estática independente do `dev - senior`;
+   - revisão estática direta ou independente pelo `dev - senior` quando autorizado;
    - `dotnet build --no-incremental` com **0 erros**.
 3. **Testes manuais são só do criador.** Ele executa o jogo, valida o visual e
    mede o FPS manualmente no Godot. Quando a entrega precisar de validação dentro

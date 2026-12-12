@@ -1,0 +1,163 @@
+using Godot;
+using SpiritOfMurin.Elements;
+
+namespace SpiritOfMurin.Characters.Visual.Roupas;
+
+/// <summary>
+/// O traje imperial do estudo <c>exemple-visual/t2</c> (Murim/MurimVisual.cs, o "Provador"), desenhado pelos próprios vetores em código desse estudo (os blocos SVG abaixo são
+/// copiados dele sem alteração; o <c>Trajes.png</c> não é usado). É o item 01 do seletor do Laboratório de testes (<see cref="HeroiModelos.UsaT2"/>): o corpo inteiro é uma imagem
+/// 3/4 virada para a direita, espelhada pela direção, com o pivô entre as botas e a mesma altura de 43 px do componente (o corpo compacto tem cerca de 46).
+/// <para>
+/// Limites do estudo, declarados: há uma só vista (3/4), então as oito direções e os dois lados são essa vista espelhada; as pernas não têm quadros de caminhada
+/// (a figura só sobe 1 px nos passos, como o corpo compacto); parado ou andando os braços e as mãos são os da imagem, e a arma equipada (lida do equipamento) é desenhada
+/// por cima da mão da imagem; nos golpes, defesas, investidas e estocadas a imagem vem sem os braços e os braços vivos de <see cref="DollArms"/> levam a arma. A bainha da imagem só
+/// aparece com as mãos vazias (a arma equipada traz a sua), para nunca haver duas espadas. As marcas do reino no corpo não existem neste modelo.
+/// </para>
+/// </summary>
+public static class HeroiT2
+{
+    /// <summary>A altura do componente (px do mundo) e a escala da arte 96 × 176, com o pivô (52, 171) entre as botas, como em <c>MurimVisual</c>.</summary>
+    public const float Altura = 43f, Escala = Altura / 166f, PivoX = 52f, PivoY = 171f;
+
+    /// <summary>A variante da imagem: 0 = não é o t2; 1 = com braços, sem bainha; 2 = sem braços, sem bainha; 3 = com braços e bainha; 4 = sem braços e com bainha.</summary>
+    public static int Variante(bool bracos, bool bainha) => 1 + (bracos ? 0 : 1) + (bainha ? 2 : 0);
+
+    private static readonly System.Collections.Generic.Dictionary<(int, bool, bool), (ImageTexture Tex, int Px, int Py)> Cache = new();
+
+    /// <summary>O SVG do traje imperial para <paramref name="variante"/> (o mesmo <c>Montar</c> do t2, com a bainha e os braços opcionais).</summary>
+    public static string Montar(int variante)
+    {
+        bool semBracos = variante is 2 or 4, bainha = variante is 3 or 4;
+        return (Inicio + Cabelo + Pernas + (bainha ? Bainha : "") + Tunica + (semBracos ? "" : Bracos) + Placas + Cinto + Rosto + "</g></svg>")
+            .Replace("@B", "28232a").Replace("@L", "494048").Replace("@D", "15131d").Replace("@M", "be8144").Replace("@H", "ffe098").Replace("@S", "312931");
+    }
+
+    private static (ImageTexture Tex, int Px, int Py) Obter(int variante, bool espelho, bool silhueta)
+    {
+        var chave = (variante, espelho, silhueta);
+        if (Cache.TryGetValue(chave, out var c)) return c;
+        using var img = new Image();
+        var erro = img.LoadSvgFromString(Montar(variante), Escala);
+        if (erro != Error.Ok) { GD.PushError($"HeroiT2: {erro}"); using var vazio = Image.CreateEmpty(1, 1, false, Image.Format.Rgba8); return Guardar(chave, vazio, espelho); }
+        if (img.GetFormat() != Image.Format.Rgba8) img.Convert(Image.Format.Rgba8);
+        if (silhueta)
+        {
+            var d = img.GetData();
+            for (int i = 0; i < d.Length; i += 4) { d[i] = d[i + 1] = d[i + 2] = 255; }
+            using var s = Image.CreateFromData(img.GetWidth(), img.GetHeight(), false, Image.Format.Rgba8, d);
+            return Guardar(chave, s, espelho);
+        }
+        return Guardar(chave, img, espelho);
+    }
+
+    private static (ImageTexture Tex, int Px, int Py) Guardar((int, bool, bool) chave, Image img, bool espelho)
+    {
+        if (espelho) img.FlipX();
+        int px = Mathf.RoundToInt(PivoX * Escala), py = Mathf.RoundToInt(PivoY * Escala);
+        if (espelho) px = img.GetWidth() - px;
+        var r = (ImageTexture.CreateFromImage(img), px, py);
+        Cache[chave] = r;
+        return r;
+    }
+
+    /// <summary>Desenha o corpo do t2 de <paramref name="spec"/> (variante em <c>Look.T2</c>, espelho em <c>Mirror</c>) com os pés em (0, 0).</summary>
+    public static void Draw(CanvasItem item, in DollSpec spec, Color? modulate = null, Vector2 offset = default, bool silhueta = false)
+    {
+        var (tex, px, py) = Obter(spec.Look.T2, spec.Mirror, silhueta);
+        item.DrawTexture(tex, new Vector2(-px + spec.Lean, -py - System.Math.Max(0, spec.Bob)) + offset, modulate);
+    }
+
+    /// <summary>Copia a pose (a classe é compartilhada e é refeita a cada quadro; o t2 muda a vista e a mão só na cópia).</summary>
+    private static FighterPose Copia(FighterPose f) => new()
+    {
+        View = f.View, S = f.S, Fx = f.Fx, Fy = f.Fy, Nx = f.Nx, LeanX = f.LeanX, ShoulderY = f.ShoulderY, Hand = f.Hand, Tip = f.Tip, WalkCycle = f.WalkCycle,
+        Moving = f.Moving, Dashing = f.Dashing, Hem = f.Hem, HeadY = f.HeadY, Time = f.Time,
+    };
+
+    /// <summary>
+    /// As âncoras do corpo do t2: ombros, cintura, cabeça e a mão que segura a arma, em px da figura (pés em 0,0), na vista 3/4 espelhada pelo lado. Parado ou andando a mão é a da imagem
+    /// (<paramref name="agindo"/> falso) e a arma aponta para a frente e para baixo; em ação a mão e a ponta são as da pose, com os braços vivos. A pose copiada tem a vista de perfil,
+    /// a ordem das camadas do t2 (a arma e o braço de trás vêm da mesma lógica do perfil).
+    /// </summary>
+    public static DollAnchors Ancorar(in DollAnchors a, bool agindo, float comprimento)
+    {
+        var f = a.Pose;
+        int s = f.S < 0 ? -1 : 1;
+        Vector2 Pt(float ax, float ay) => new((ax - PivoX) * Escala * s + f.LeanX, (ay - PivoY) * Escala);
+        Vector2 mao = f.Hand, ponta = f.Tip;
+        if (!agindo) { mao = Pt(78f, 100f); ponta = mao + new Vector2(s * 14f, 7f) * comprimento; }
+        var pose = Copia(f);
+        pose.View = FighterView.Side; pose.Hand = mao; pose.Tip = ponta; pose.ShoulderY = Pt(0, 54f).Y - 2f;
+        return a with { Pose = pose, Hand = mao, Tip = ponta, Shoulder = Pt(68f, 54f), BackShoulder = Pt(31f, 54f), Waist = Pt(52f, 85f), Head = Pt(52f, 8f) };
+    }
+
+    /// <summary>A aparência dos braços vivos (nos golpes): a manga do t2, o punho de metal e a mão de pele, sem a camada de roupa do corpo compacto.</summary>
+    public static DollLook LookBracos(in DollLook look) => look with
+    {
+        Shirt = Tone.Rgb(0x312931), Sash = Tone.Rgb(0xBE8144), Skin = Tone.Rgb(0xDDA078), BareArms = false, VestStyle = VestStyle.None, BodyLayer = null,
+    };
+
+    private const string Inicio = @"<svg xmlns='http://www.w3.org/2000/svg' width='96' height='176' viewBox='0 0 96 176'>
+<g stroke='#100e14' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'>";
+    private const string Cabelo = @"
+<path fill='#25171e' d='M53 23Q44 -5 31 10Q26 15 25 26Q22 37 9 42L17 41Q5 48 5 56Q9 50 20 48Q14 55 16 61Q18 54 27 50Q38 44 39 26L46 32Z'/>
+<path fill='#53303a' stroke='none' d='M48 17Q38 1 31 17Q28 39 13 44Q28 42 34 26Q32 38 25 45Q36 38 37 20Q41 12 48 21Z'/>
+<path fill='none' stroke='#875054' stroke-width='1' d='M31 20Q36 5 44 14M26 35L20 40'/>
+<path fill='#a12838' stroke-width='1.2' d='M47 18Q37 16 30 35C21 47 12 36 4 50Q5 40 19 39C30 38 31 15 45 14ZM44 21Q34 27 32 43C30 54 16 50 14 65C11 55 23 50 26 46Q30 24 41 18Z'/>
+<path fill='#e34c46' stroke='none' d='M8 44L22 39L17 42ZM17 57L28 45L26 50ZM39 17L44 14L46 19Z'/>
+<path fill='#@M' d='M42 14L49 18L45 25L39 20Z'/>";
+    private const string Pernas = @"
+<path fill='#211d24' d='M34 102L68 102L74 135L69 148L60 148L52 124L47 150L34 149L30 133Z'/>
+<path fill='#413740' stroke='none' d='M32 129L46 134L35 136L45 139L36 142ZM58 132L71 125L69 131L62 135L70 134L64 139Z'/>
+<path fill='#35262a' d='M32 143L46 142L45 157L51 164L50 171L35 172L31 167L34 158ZM59 139L71 136L72 149L84 155L84 160L75 161L61 157Z'/>
+<path fill='#161218' stroke='none' d='M39 145L45 144L43 158L49 165L40 162ZM64 141L70 139L70 150L81 156L67 153Z'/>
+<path fill='none' stroke='#916446' d='M34 147L43 150M35 152L42 155M61 144L69 141M62 149L69 146M35 165L40 163L46 165M73 155L78 154'/>
+<path fill='none' stroke='#@M' stroke-width='1.3' d='M33 144L44 143M60 140L70 138M34 168L38 170L48 169M63 155L77 159L82 158'/>";
+    private const string Bainha = @"
+<path fill='#32232a' d='M4 111L71 83L73 88L6 117Z'/>
+<path stroke='#@M' d='M6 112L7 115M11 110L12 113M17 108L18 110M21 106L22 108M25 104L26 107M28 99L33 109'/>
+<path stroke='#@H' stroke-width='1' d='M5 112L6 114M12 110L24 105'/>";
+    private const string Tunica = @"
+<path fill='#@D' d='M36 80L65 79L78 127L64 136L42 140L21 133Z'/>
+<path fill='#@B' d='M46 45L59 44L72 53L66 83L77 122L65 129L55 101L49 138Q34 138 20 128L35 86L30 55Z'/>
+<path fill='#@L' stroke='none' d='M33 55L44 50L54 66L39 58L47 68L37 65L39 78ZM37 89L45 88L26 128L23 127ZM47 94L49 119L43 132L37 132ZM63 88L73 119L65 110Z'/>
+<path fill='#@D' stroke='none' d='M51 69L67 57L63 82L40 81L56 76L43 73ZM42 94L29 129L36 127ZM54 91L47 136L52 131ZM60 93L64 125L69 126Z'/>
+<path fill='#@D' stroke='#@M' stroke-width='1.3' d='M44 43L56 57L63 46L66 52L58 65L41 49Z'/>
+<path fill='none' stroke='#@M' stroke-width='1.4' d='M43 47L57 63L57 81M22 126Q37 135 47 135L54 89M60 90L67 125L75 121M31 129L35 123L38 126L35 128L34 126M39 131L43 127L44 123L41 125M52 68L61 67M52 73L61 72M52 78L60 77'/>
+<path stroke='#@H' stroke-width='1.2' d='M44 47L52 56M53 68L55 68M53 73L55 73M53 78L55 78M25 127L30 129M45 134L48 133'/>";
+    private const string Bracos = @"
+<path fill='#@S' d='M68 54Q78 55 77 72L80 82L76 88L68 85L65 71ZM31 54Q39 53 40 67L36 80L38 85L26 89L21 78L25 61Z'/>
+<path fill='#160f19' opacity='.55' stroke='none' d='M37 64L30 75L24 76L35 79L27 81L35 84L40 67ZM68 65L73 77L77 78L69 82Z'/>
+<path fill='#dda078' d='M27 97L35 96L39 103L37 107L34 106L34 111L29 111L26 107ZM74 97L81 95L83 102L80 108L76 107L74 103Z'/>
+<path fill='#ffdaaa' stroke='none' d='M28 101L32 100L29 106ZM35 101L38 104L36 105ZM76 100L79 98L77 104Z'/>
+<path fill='#30212a' d='M23 84L37 80L35 100L26 102ZM69 82L79 80L82 97L73 99Z'/>
+<path fill='none' stroke='#@M' d='M24 85L36 82M25 89L35 86M27 99L34 97M71 84L78 82M73 96L80 94'/>
+<path fill='#@M' stroke-width='1' d='M27 91L30 88L33 91L30 97ZM73 88L76 85L79 88L77 93Z'/>
+<path stroke='#@H' d='M26 85L29 84M30 91L30 92'/>";
+    private const string Placas = @"
+<path fill='#@D' d='M66 50Q77 51 78 64L70 65ZM23 67Q26 49 39 53L44 64L36 72L24 70Z'/>
+<path fill='#@B' stroke='#@M' stroke-width='1.2' d='M23 64Q24 52 36 52L42 60L35 67Z'/>
+<path fill='none' stroke='#@M' stroke-width='1.3' d='M25 68L36 70L42 65M28 61L33 56L37 60L33 63L32 60M70 61L76 60'/>
+<path stroke='#@H' d='M26 57L31 54M34 57L35 58'/>";
+    private const string Capa = @"
+<path fill='#493338' d='M43 42L62 45L75 56L59 60L20 82L26 56Z'/>
+<path fill='#82554a' stroke='none' d='M27 57L43 46L55 55L34 53L44 57L24 74Z'/>
+<path fill='none' stroke='#@M' d='M24 77L55 58L43 46'/>";
+    private const string Cinto = @"
+<path fill='#432b27' d='M36 80Q51 85 67 79L68 89L35 91Z'/>
+<path fill='none' stroke='#@M' stroke-width='1.3' d='M37 82L53 85L66 81M37 89L66 87M43 91Q42 108 35 118M45 91L43 108'/>
+<path fill='#@M' d='M52 86L58 80L64 85L58 91Z'/>
+<path fill='#76bbac' stroke-width='1' d='M56 85L58 83L60 85L58 88Z'/>
+<path fill='#a63138' stroke-width='1' d='M35 110L36 120L30 118Z'/>
+<path stroke='#@H' d='M54 85L57 82M40 84L43 84M35 110L36 109'/>";
+    private const string Rosto = @"
+<path fill='#b37159' d='M45 34L46 46L56 56L60 45L57 35Z'/>
+<path fill='#edb28a' d='M44 27L53 19L67 23L68 32L66 42L61 48L55 46L49 41L45 41L42 36Z'/>
+<path fill='#ffdaa7' stroke='none' d='M52 29L64 25L66 31L63 35L65 38L64 42L61 45L55 42Z'/>
+<path fill='#20151c' d='M46 43Q36 39 39 26Q42 13 56 14Q70 14 69 31L63 24Q59 29 52 29L50 42L47 34L44 34L44 38Z'/>
+<path fill='#55323a' stroke='none' d='M41 30Q42 16 58 16L48 21L61 17L49 25L46 31L46 25ZM62 18L67 26L61 22L54 26Z'/>
+<path fill='none' stroke='#966057' stroke-width='1' d='M44 23L50 18M49 22L54 19M58 18L60 18'/>
+<path fill='#fff3d0' stroke='none' d='M52 34H59V37H53ZM63 34H67V36H63Z'/>
+<path stroke-width='1.6' d='M52 31L59 33M63 33L67 31M53 34L58 35M57 35V37M64 35L66 34M65 35V36'/>
+<path stroke='#7d403a' stroke-width='1.1' d='M61 37L62 39L60 39M58 42L62 42M45 36L46 38'/>";
+}
