@@ -5,7 +5,8 @@ namespace SpiritOfMurin.Characters.Visual;
 /// <summary>What the body picture depends on: the view, the mirror, the walk frame, the lean, the bob, the ribbon's phase and the look.</summary>
 /// <param name="Asleep">Eyes closed (one pixel line instead of two).</param>
 /// <param name="Frame">−1 standing, 0..3 the four steps of the walk, 4 the dash stance.</param>
-public readonly record struct DollSpec(DollView View, bool Mirror, int Frame, int Lean, int Bob, int Tail, DollLook Look, bool Asleep = false);
+/// <param name="Quarter">The three-quarter turn: <c>View</c> is still Front or Back (so the clothes' layers draw as they always did), but the body is turned toward the side the picture faces (right, or left when <c>Mirror</c>): head, shoulders and steps.</param>
+public readonly record struct DollSpec(DollView View, bool Mirror, int Frame, int Lean, int Bob, int Tail, DollLook Look, bool Asleep = false, bool Quarter = false);
 
 /// <summary>
 /// The paper doll's body in code, layer by layer, bottom to top: legs and boots, the tunic, the vest (with its own rim
@@ -79,6 +80,42 @@ public static class DollBody
         ".......sssss..",
     };
 
+    // three-quarter heads, facing right (the picture is mirrored for the left): the face is pushed to the right edge, the hair mass stays behind
+    private static readonly string[] HeadQuarterFront =
+    {
+        "...hhvvvvhh...",
+        "..hvvaavvvvh..",
+        ".hvvvvvvvvvvhh",
+        ".hvvhhhhhhhhvh",
+        ".hhhhpllllllph",
+        ".hhhpllllllllp",
+        ".hhhpllllllllp",
+        ".hhhpellllelpp",
+        ".hhhpepllpeppp",
+        ".hhhspllllpspp",
+        "..hhspppmmpps.",
+        ".....spppps...",
+        "......ssss....",
+    };
+
+    // ... and the back of the head turned to the right: the cheek and the ear show on the right edge
+    private static readonly string[] HeadQuarterBack =
+    {
+        "...hhvvvvhh...",
+        "..hvvaavvvvh..",
+        ".hvvvvvvvvvvh.",
+        ".hvvvvvvvvvvhh",
+        ".hvvvvvhhvvvhp",
+        ".hvvvvvvhvvvhp",
+        ".hvvvvvvvhvvpp",
+        ".hvvvvvvvvvvpp",
+        ".hhvvvvvvvvhps",
+        ".hhhvvvvvvhhs.",
+        "..hhhvvvvhhh..",
+        "...hhhhhhhh...",
+        "......hhhh....",
+    };
+
     private static uint Pal(char ch, in Tone skin, in Tone hair, uint ink) => ch switch
     {
         'h' => hair.Base, 'v' => Tone.Mix(hair.Base, 0xFFFFFFFFu, 0.16f), 'a' => Tone.Mix(hair.Base, 0xFFFFFFFFu, 0.32f),
@@ -96,6 +133,7 @@ public static class DollBody
         var hair = Tone.Of(look.Hair);
         int dy = -s.Bob;
         bool front = s.View == DollView.Front, back = s.View == DollView.Back, side = s.View == DollView.Side;
+        if (s.Quarter && !side) { RenderQuarter(b, s, look, skin, hair, dy); return; }
 
         Legs(b, s, look);
         Torso(b, s, look, dy);
@@ -103,6 +141,79 @@ public static class DollBody
         CamadasPoder.MarcasNoCorpo(b, s, DollBodyAnchors.For(s)); // the realm's marks: src/Player/Visual/Camadas (PoderBasico, or the Powers layer)
         if (s.Mirror) b.FlipX();
         b.Outline(Ink);
+    }
+
+    // ---- the three-quarter turn (the four diagonals): the same layers as the front or the back, then the torso is narrowed and moved
+    // toward the facing side, the head is the turned one, the legs step in depth. The picture faces right; Mirror flips it for the left.
+    private static readonly PixelBuffer TorsoBuf = NewBuffer(), HeadBuf = NewBuffer(), MarkBuf = NewBuffer();
+
+    /// <summary>How far the chest is pushed toward the facing side (px), and the two columns of the tunic dropped to narrow it (12 → 10 wide).</summary>
+    private const int TurnShift = 1, DropA = -4, DropB = 3;
+
+    private static void RenderQuarter(PixelBuffer b, in DollSpec s, in DollLook look, in Tone skin, in Tone hair, int dy)
+    {
+        var tb = TorsoBuf; tb.Clear();
+        var hb = HeadBuf; hb.Clear();
+        var mb = MarkBuf; mb.Clear();
+        LegsQuarter(b, s, look);
+        Torso(tb, s, look, dy);
+        Head(hb, s, look, skin, hair, dy);
+        CamadasPoder.MarcasNoCorpo(mb, s, DollBodyAnchors.For(s)); // the realm's marks, painted as from the front, then turned with the body
+        int neck = -28 + dy; // rows up to here belong to the head
+        Turn(b, tb, int.MinValue, int.MaxValue, true);
+        Turn(b, hb, int.MinValue, int.MaxValue, false);
+        Turn(b, mb, neck + 1, int.MaxValue, true);
+        Turn(b, mb, int.MinValue, neck, false);
+        if (s.Mirror) b.FlipX();
+        b.Outline(Ink);
+    }
+
+    /// <summary>Paints the rows <paramref name="y0"/>..<paramref name="y1"/> of <paramref name="src"/> over <paramref name="dst"/>; <paramref name="body"/> narrows them (two columns dropped) and moves them toward the facing side.</summary>
+    private static void Turn(PixelBuffer dst, PixelBuffer src, int y0, int y1, bool body)
+    {
+        int ya = Math.Max(y0, -src.Oy), yb = Math.Min(y1, src.H - src.Oy - 1);
+        for (int y = ya; y <= yb; y++)
+            for (int x = -src.Ox; x < src.W - src.Ox; x++)
+            {
+                uint c = src.At(x, y);
+                if (c == 0) continue;
+                int tx = x;
+                if (body)
+                {
+                    if (x == DropA || x == DropB) continue;
+                    int right = (x < DropA ? 1 : 0) + (x < DropB ? 1 : 0), left = (x > DropA ? 1 : 0) + (x > DropB ? 1 : 0);
+                    tx = x + (right - left) / 2 + TurnShift;
+                }
+                dst.Set(tx, y, c);
+            }
+    }
+
+    private static void LegsQuarter(PixelBuffer b, in DollSpec s, in DollLook look)
+    {
+        var pants = Tone.Of(look.Trousers);
+        var boots = Tone.Of(look.Boots);
+        var foot = Tone.Of(look.Skin);
+        int f = s.Frame, ax = -4, bx = 1, liftA = 0, liftB = 0;
+        switch (f)
+        {
+            case 0: ax -= 2; bx += 2; break;           // the near leg strides forward, the far one stays back
+            case 1: liftB = 2; break;                   // passing
+            case 2: ax += 2; bx -= 2; break;           // the legs cross in depth
+            case 3: liftA = 2; break;
+            case 4: ax -= 2; bx += 2; break;           // the dash's wide stance
+        }
+        // which leg is in front: the one that strides toward the facing side is the near one from the front and the far one from behind (frames 0 and 4: the right one, frame 2: the left one)
+        bool aTop = s.View == DollView.Front ? f == 2 : f != 2;
+        if (aTop)
+        {
+            Leg(b, bx, liftB, false, pants, boots, foot, look.Barefoot, look.Edge);
+            Leg(b, ax, liftA, true, pants, boots, foot, look.Barefoot, look.Edge);
+        }
+        else
+        {
+            Leg(b, ax, liftA, true, pants, boots, foot, look.Barefoot, look.Edge);
+            Leg(b, bx, liftB, false, pants, boots, foot, look.Barefoot, look.Edge);
+        }
     }
 
     // ---- blocks
@@ -126,8 +237,8 @@ public static class DollBody
         if (s.View != DollView.Side)
         {
             int liftL = f == 0 ? 2 : 0, liftR = f == 2 ? 2 : 0, spread = f == 4 ? 2 : 0;
-            Leg(b, -5 - spread, liftL, true, pants, boots, foot, look.Barefoot);
-            Leg(b, 1 + spread, liftR, false, pants, boots, foot, look.Barefoot);
+            Leg(b, -5 - spread, liftL, true, pants, boots, foot, look.Barefoot, look.Edge);
+            Leg(b, 1 + spread, liftR, false, pants, boots, foot, look.Barefoot, look.Edge);
             return;
         }
         int frontDx, backDx, frontLift = 0, backLift = 0;
@@ -142,11 +253,13 @@ public static class DollBody
         }
         var backPants = Tone.Of(Tone.Mix(look.Trousers, 0xFF0D0A10u, 0.25f));
         var backBoots = Tone.Of(Tone.Mix(look.Boots, 0xFF0D0A10u, 0.25f));
-        SideLeg(b, -2, backDx, backLift, backPants, backBoots, foot, look.Barefoot);
-        SideLeg(b, -1, frontDx, frontLift, pants, boots, foot, look.Barefoot);
+        uint backEdge = look.Edge == 0 ? 0 : Tone.Mix(look.Edge, 0xFF0D0A10u, 0.25f);
+        SideLeg(b, -2, backDx, backLift, backPants, backBoots, foot, look.Barefoot, backEdge);
+        SideLeg(b, -1, frontDx, frontLift, pants, boots, foot, look.Barefoot, look.Edge);
     }
 
-    private static void Leg(PixelBuffer b, int x, int lift, bool left, in Tone pants, in Tone boots, in Tone foot, bool bare)
+    // edge: the colour of the boot's cuff (the look's Edge; 0 = the boot's own light tone)
+    private static void Leg(PixelBuffer b, int x, int lift, bool left, in Tone pants, in Tone boots, in Tone foot, bool bare, uint edge = 0)
     {
         int bootTop = -3 - lift;
         Blk(b, x, -11, 4, bootTop + 11, pants);
@@ -154,12 +267,12 @@ public static class DollBody
         if (bare) { b.Rect(x, bootTop, 4, 3, foot.Base); b.Rect(x, bootTop + 2, 4, 1, foot.Shade); return; }
         int bx = left ? x - 1 : x;
         b.Rect(bx, bootTop, 5, 3, boots.Base);
-        b.Rect(bx, bootTop, 5, 1, boots.Light);   // the cloth cuff
+        b.Rect(bx, bootTop, 5, 1, edge != 0 ? edge : boots.Light);   // the cloth cuff (the hero's: bronze)
         b.Rect(bx + 4, bootTop + 1, 1, 2, boots.Shade);
         b.Rect(bx, bootTop + 2, 5, 1, boots.Dark); // the sole
     }
 
-    private static void SideLeg(PixelBuffer b, int hip, int dx, int lift, in Tone pants, in Tone boots, in Tone foot, bool bare)
+    private static void SideLeg(PixelBuffer b, int hip, int dx, int lift, in Tone pants, in Tone boots, in Tone foot, bool bare, uint edge = 0)
     {
         int bootTop = -3 - lift;
         int upperX = hip + dx / 2, lowerX = hip + dx;
@@ -167,7 +280,7 @@ public static class DollBody
         if (bootTop - (-7) > 0) Blk(b, lowerX, -7, 4, bootTop + 7, pants);
         if (bare) { b.Rect(lowerX, bootTop, 5, 3, foot.Base); b.Rect(lowerX, bootTop + 2, 5, 1, foot.Shade); return; }
         b.Rect(lowerX, bootTop, 5, 3, boots.Base);
-        b.Rect(lowerX, bootTop, 4, 1, boots.Light);
+        b.Rect(lowerX, bootTop, 4, 1, edge != 0 ? edge : boots.Light);
         b.Rect(lowerX + 4, bootTop + 1, 1, 2, boots.Shade);
         b.Rect(lowerX, bootTop + 2, 5, 1, boots.Dark);
     }
@@ -317,7 +430,9 @@ public static class DollBody
     // ------------------------------------------------------------------------------------------------------------
     private static void Head(PixelBuffer b, in DollSpec s, in DollLook look, in Tone skin, in Tone hair, int dy)
     {
-        string[] rows = s.View switch { DollView.Front => HeadFront, DollView.Back => HeadBack, _ => HeadSide };
+        string[] rows = s.Quarter && s.View != DollView.Side
+            ? (s.View == DollView.Front ? HeadQuarterFront : HeadQuarterBack)
+            : s.View switch { DollView.Front => HeadFront, DollView.Back => HeadBack, _ => HeadSide };
         int left = -7, top = -40 + dy;
         for (int y = 0; y < rows.Length; y++)
             for (int x = 0; x < rows[y].Length; x++)
@@ -340,34 +455,31 @@ public static class DollBody
 
     private static void HairExtras(PixelBuffer b, in DollSpec s, in DollLook look, in Tone hair, int left, int top)
     {
-        bool side = s.View == DollView.Side, back = s.View == DollView.Back;
+        bool side = s.View == DollView.Side, back = s.View == DollView.Back, quarter = s.Quarter && !side;
         switch (look.HairStyle)
         {
             case HairStyle.Knot:
                 {
-                    int cx = side ? -4 : -2; // the knot sits on the crown (toward the back in profile)
+                    int cx = side ? -4 : quarter ? -3 : -2; // the knot sits on the crown (toward the back in profile, a little behind in three-quarters)
                     b.Rect(cx + 1, top - 4, 2, 1, hair.Base);
                     b.Rect(cx, top - 3, 4, 3, hair.Base);
                     b.Rect(cx, top - 3, 1, 3, Tone.Mix(hair.Base, 0xFFFFFFFFu, 0.16f));
                     b.Set(cx + 1, top - 3, Tone.Mix(hair.Base, 0xFFFFFFFFu, 0.32f));
                     b.Rect(cx + 3, top - 2, 1, 2, hair.Shade);
-                    // the ribbon around its base, and its tail
+                    // the ribbon around its base (a cream hair tie over it), and its streamer
                     uint rb = look.Ribbon;
                     var r = Tone.Of(rb);
                     b.Rect(cx - 1, top - 1, 6, 1, r.Base);
                     b.Rect(cx, top - 1, 2, 1, r.Light);
                     b.Rect(cx + 4, top - 1, 1, 1, r.Shade);
-                    int bx = side ? cx - 2 : cx + 5; // where the band ends: the tail hangs from it and flutters outward
-                    int o = Math.Clamp(s.Tail, 0, 2) * (side ? -1 : 1);
-                    b.Rect(bx, top - 1, 2, 2, r.Base);
-                    b.Rect(bx + o, top + 1, 2, 2, r.Base);
-                    b.Rect(bx + o + (side ? 0 : 1), top + 1, 1, 2, r.Shade);
-                    b.Set(bx + o + (side ? 1 : 0), top + 3, r.Shade);
+                    if (look.Edge != 0) b.Rect(cx + 1, top - 3, 2, 1, Tone.Rgb(0xEADFC4)); // the swordsman's cream tie (model 01)
+                    int dir = side || quarter ? -1 : 1; // the streamer trails behind: to the back of the head in profile and in three-quarters, to the right from the front and the back
+                    Streamer(b, cx + (dir < 0 ? -2 : 5), top - 1, dir, Math.Clamp(s.Tail, 0, 2), r);
                     break;
                 }
             case HairStyle.Bun:
                 {
-                    int cx = side ? -4 : -2;
+                    int cx = side ? -4 : quarter ? -3 : -2;
                     b.Rect(cx, top - 3, 4, 3, hair.Base);
                     b.Rect(cx + 1, top - 4, 2, 1, hair.Base);
                     b.Rect(cx, top - 3, 1, 2, Tone.Mix(hair.Base, 0xFFFFFFFFu, 0.2f));
@@ -376,11 +488,35 @@ public static class DollBody
                 }
             case HairStyle.Tail:
                 {
-                    if (back) { b.Rect(-1, top + 11, 3, 5, hair.Base); b.Rect(1, top + 11, 1, 5, hair.Shade); }
+                    if (back && quarter) { b.Rect(-3, top + 11, 3, 5, hair.Base); b.Rect(-1, top + 11, 1, 5, hair.Shade); }
+                    else if (quarter) { b.Rect(-6, top + 9, 2, 5, hair.Base); b.Rect(-6, top + 9, 1, 5, Tone.Mix(hair.Base, 0xFFFFFFFFu, 0.16f)); b.Rect(-5, top + 9, 1, 5, hair.Shade); }
+                    else if (back) { b.Rect(-1, top + 11, 3, 5, hair.Base); b.Rect(1, top + 11, 1, 5, hair.Shade); }
                     else if (side) { b.Rect(-3, top + 6, 3, 8, hair.Base); b.Rect(-3, top + 6, 1, 8, Tone.Mix(hair.Base, 0xFFFFFFFFu, 0.16f)); b.Rect(-1, top + 6, 1, 8, hair.Shade); }
                     else { b.Rect(5, top + 10, 2, 4, hair.Base); b.Rect(6, top + 10, 1, 4, hair.Shade); }
                     break;
                 }
+        }
+    }
+
+    // the ribbon's streamer by phase (0 hangs, 1 sways, 2 streams out): how far it reaches outward and how far it falls over its ten steps
+    private static readonly int[] StreamReach = { 3, 6, 9 }, StreamDrop = { 9, 7, 5 };
+
+    /// <summary>
+    /// The topknot ribbon's streamer from (<paramref name="ax"/>, <paramref name="ay"/>) toward <paramref name="dir"/> (+1 right, −1 left): a 2 px strip of ten steps that swings out
+    /// fast and then settles, a shade darker toward its end. The phase is part of the body's cache key (<see cref="DollSpec.Tail"/>); the player picks it from the step.
+    /// </summary>
+    private static void Streamer(PixelBuffer b, int ax, int ay, int dir, int phase, in Tone r)
+    {
+        const int L = 10;
+        for (int i = 0; i < L; i++)
+        {
+            float t = i / (float)(L - 1);
+            int dx = (int)MathF.Round(StreamReach[phase] * (1f - (1f - t) * (1f - t)));
+            int dy = (int)MathF.Round(StreamDrop[phase] * t) - (phase == 2 ? (int)MathF.Round(MathF.Sin(t * MathF.PI) * 1.5f) : 0);
+            int x = ax + dir * dx, px = dir > 0 ? x : x - 1, y = ay + dy;
+            b.Rect(px, y, 2, 2, r.Base);
+            if (i < 3) b.Rect(px, y, 2, 1, r.Light);            // lit where it leaves the knot
+            else if (i >= L - 2) b.Rect(px, y + 1, 2, 1, r.Shade); // the shaded end
         }
     }
 

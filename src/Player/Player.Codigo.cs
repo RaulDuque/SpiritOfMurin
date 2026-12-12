@@ -93,6 +93,60 @@ public partial class Player
         return new DollPowerState(DollRealm, acao, prog, _time, height, reinforce, Facing, corte);
     }
 
+    // which of the three bands of the facing the body is drawn in: 0 profile, 1 three-quarters (the four diagonals), 2 facing the camera or turned away; −1 before the first frame
+    private int _dollBand = -1;
+
+    /// <summary>
+    /// Chooses the view of the "Código" figure from where it faces (<see cref="Facing"/>, which the lock-on, the aim and the last step already drive, so a body
+    /// that stops keeps its last pose and a locked one looks at its target): profile within 22.5° of the horizontal, three-quarters up to 67.5°, front or back beyond.
+    /// The band the body is in is kept for 5° past its edge, so a target circling at the border never flips it every frame. Sets <paramref name="f"/>'s view
+    /// (and the hand of a walk or a dash the pose drew for a profile) and returns true for the three-quarters.
+    /// </summary>
+    private bool DollTurn(Elements.FighterPose f, float len)
+    {
+        float a = Mathf.RadToDeg(Mathf.Atan2(Mathf.Abs(f.Fy), Mathf.Abs(f.Fx)));
+        const float lo = 22.5f, hi = 67.5f, hold = 5f;
+        float loT = _dollBand < 0 ? lo : _dollBand == 0 ? lo + hold : lo - hold, hiT = _dollBand < 0 ? hi : _dollBand == 2 ? hi - hold : hi + hold;
+        int band = a < loT ? 0 : a < hiT ? 1 : 2;
+        _dollBand = band;
+        bool poseProfile = f.View == Elements.FighterView.Side;
+        f.View = band == 0 ? Elements.FighterView.Side : f.Fy > 0 ? Elements.FighterView.Down : Elements.FighterView.Up;
+        if (band != 1 || !poseProfile) return band == 1;
+        // the pose drew the walk's and the dash's hand for a profile (it turns to the front view at 38.7°): in three-quarters it is the front's, so it does not jump inside the band
+        if (_act is { Kind: ActionKind.Cut or ActionKind.Thrust or ActionKind.Parry or ActionKind.Ki }) return true;
+        if (f.Dashing)
+        {
+            f.Hand = new Vector2(f.LeanX - f.Fx * 6 + f.Nx * 6, f.ShoulderY + 8);
+            f.Tip = f.Hand + new Vector2(-f.Fx * 13, 8) * len;
+        }
+        else
+        {
+            float swing = f.WalkCycle * 1.5f;
+            f.Hand = new Vector2(f.LeanX + f.Nx * 7 + f.Fx * 3, f.ShoulderY + 9 + swing);
+            f.Tip = f.Hand + new Vector2(f.Fx * 14, 9 + f.Fy * 4 + swing * 0.5f) * len;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// The phase (0 hangs, 1 sways, 2 streams out) of the topknot ribbon's streamer: it follows the step. In a dash it streams out; in a walk it is a fixed phase of each
+    /// of the four frames (out at the two strides, falling and then hanging between them), so the body's cache holds a few pictures per look and not one per timer value;
+    /// standing it sways slowly (0, 1, 2, 1 every second).
+    /// </summary>
+    private static int RibbonPhase(int frame, float time)
+    {
+        switch (frame)
+        {
+            case 4: return 2;
+            case 0: return 2;
+            case 1: return 1;
+            case 2: return 2;
+            case 3: return 0;
+        }
+        int k = (int)(time * 4f) & 3;
+        return k == 3 ? 1 : k;
+    }
+
     private void DrawFighterCodigo()
     {
         var p = _paint;
@@ -107,8 +161,9 @@ public partial class Player
             Glow = glow, ToolGlow = ToolReinforced,
         };
         int breath = f.HeadY + 41; // 1 while the breath lifts the head
+        bool quarter = DollTurn(f, layer?.Comprimento ?? 1f);
         var view = f.View switch { Elements.FighterView.Up => DollView.Back, Elements.FighterView.Side => DollView.Side, _ => DollView.Front };
-        var spec = new DollSpec(view, view == DollView.Side && f.S < 0, frame, f.LeanX, DollFigure.Bob(frame) - breath, (int)(f.Time * 6f) % 3, look);
+        var spec = new DollSpec(view, (view == DollView.Side || quarter) && f.S < 0, frame, f.LeanX, DollFigure.Bob(frame) - breath, RibbonPhase(frame, f.Time), look, false, quarter);
         var state = DollState(glow);
         var anchors = DollAnchors.Of(f, spec, state);
         _dollAnchors = anchors; _dollSpec = spec; _dollAnchorsSet = true;

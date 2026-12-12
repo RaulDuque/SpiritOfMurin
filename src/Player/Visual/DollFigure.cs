@@ -28,9 +28,11 @@ public static class DollFigure
     /// <summary>The body's bob (px up) on the passing steps of the walk.</summary>
     public static int Bob(int frame) => frame is 1 or 3 ? 1 : 0;
 
-    private static Vector2 BackHand(FighterPose f, bool moving)
+    private static Vector2 BackHand(in DollAnchors a)
     {
-        var sh = BackShoulderOf(f);
+        FighterPose f = a.Pose;
+        bool moving = f.Moving;
+        var sh = a.BackShoulder; // the same point as the pose's own for the cardinal views, the turned chest's in three-quarters
         if (f.Profile)
         {
             float opp = -f.WalkCycle * 5.5f;
@@ -39,13 +41,9 @@ public static class DollFigure
         return new Vector2(sh.X - f.Nx - f.Fx, f.ShoulderY + 9f - f.WalkCycle * 2.2f);
     }
 
-    private static Vector2 BackShoulderOf(FighterPose f) => f.Profile
-        ? new Vector2(f.LeanX + f.S * 2f, f.ShoulderY + 2f)
-        : new Vector2(f.LeanX - f.Nx * 6, f.ShoulderY + 2);
-
     private static void BackArm(PixelPainter p, in DollAnchors a, in DollLook look)
     {
-        var hand = BackHand(a.Pose, a.Pose.Moving);
+        var hand = BackHand(a);
         DollArms.Sleeve(p, look, a.BackShoulder, hand, true);
         DollArms.Hand(p, look, hand, true);
     }

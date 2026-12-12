@@ -20,6 +20,7 @@ public enum HairStyle { Knot, Short, Bun, Tail }
 /// wears (<see cref="DollLooks.ForPlayer"/>); every Cais person is one of these in data (<see cref="DollLooks"/>).
 /// An item with its own drawing (<see cref="ICamadaRoupa"/>, by id) rides on the look as <c>BodyLayer</c>/<c>HatLayer</c> with its palette (tint and rarity), so
 /// two looks share a cached picture only when they wear the same pieces. It is a value type: two equal looks share one cached picture.
+/// <c>Edge</c> is the colour of the boots' cuff (the swordsman's bronze; 0 = the boot's own light tone, as every person of the Cais has it).
 /// </summary>
 public readonly record struct DollLook(
     uint Skin, uint Hair, HairStyle HairStyle, uint Ribbon,
@@ -27,7 +28,8 @@ public readonly record struct DollLook(
     uint Vest, VestStyle VestStyle, uint Sash, uint Trim, uint Accent,
     uint Hat, HatStyle HatStyle, uint HatBand,
     uint Apron, uint Headband, int Realm,
-    ICamadaRoupa? BodyLayer = null, ItemPalette BodyPal = default, ICamadaRoupa? HatLayer = null, ItemPalette HatPal = default)
+    ICamadaRoupa? BodyLayer = null, ItemPalette BodyPal = default, ICamadaRoupa? HatLayer = null, ItemPalette HatPal = default,
+    uint Edge = 0)
 {
     /// <summary>The same look in another cultivation realm (the swordsman's marks).</summary>
     public DollLook WithRealm(int realm) => this with { Realm = realm };
@@ -38,12 +40,25 @@ public static class DollLooks
 {
     private static uint C(int rgb) => Tone.Rgb(rgb);
 
-    /// <summary>The swordsman with nothing else on: cream tunic, jade vest, dark jade sash.</summary>
+    /// <summary>
+    /// The swordsman, model 01 of the board (the creator's choice): dark auburn hair in a topknot with a red ribbon, a black coat (the layer
+    /// <see cref="Roupas.Heroi01Camada"/> gives it its bronze borders when the base robe is worn), black trousers, black boots with a bronze cuff, a dark leather belt.
+    /// </summary>
     public static DollLook Hero => new(
+        Skin: C(0xE2B58E), Hair: C(0x4E2527), HairStyle: HairStyle.Knot, Ribbon: C(0xC83A32),
+        Shirt: C(0x34323C), Trousers: C(0x26242C), Boots: C(0x2E2622), Barefoot: false, BareArms: false,
+        Vest: 0, VestStyle: VestStyle.None, Sash: C(0x4A3426), Trim: C(0xB9833E), Accent: 0,
+        Hat: 0, HatStyle: HatStyle.None, HatBand: 0, Apron: 0, Headband: 0, Realm: 0, Edge: C(0xB9833E));
+
+    /// <summary>The plain base every person of the Cais is dressed from (the swordsman's old cream tunic, jade vest and dark jade sash): the village keeps it as it always was.</summary>
+    private static DollLook Neutral => new(
         Skin: C(0xE2B58E), Hair: C(0x1C181D), HairStyle: HairStyle.Knot, Ribbon: C(0xC4503F),
         Shirt: C(0xF5EEDC), Trousers: C(0x4A4234), Boots: C(0x6B5842), Barefoot: false, BareArms: false,
         Vest: C(0x2F7A53), VestStyle: VestStyle.Plain, Sash: C(0xB5432F), Trim: C(0x68C28E), Accent: 0,
         Hat: 0, HatStyle: HatStyle.None, HatBand: 0, Apron: 0, Headband: 0, Realm: 0);
+
+    /// <summary>True for what the swordsman wears when nothing else is on: no outfit, or the base robe (<c>tunica_verde</c>). In the "Código" style that is the model 01.</summary>
+    public static bool BaseRobe(string? outfit) => outfit is null or "" or "tunica_verde";
 
     /// <summary>An item's colour (a "#rrggbb" string, such as a rarity's) as an opaque pixel colour; 0 when empty or not a colour.</summary>
     public static uint TintOf(string? hex)
@@ -77,14 +92,15 @@ public static class DollLooks
         var l = Hero;
         var bp = new ItemPalette(outfitColor != 0 ? outfitColor : outfitTint, outfitRarity);
         var hp = new ItemPalette(hatColor != 0 ? hatColor : hatTint, hatRarity);
-        if (CamadasRoupa.Get(outfit, DollSlot.Corpo) is { } bl)
+        // the base robe is the model 01 in this style (src/Player/Visual/Roupas/Heroi01Camada.cs); any other outfit with a drawing goes over the black coat as before
+        var bl = BaseRobe(outfit) ? Roupas.Heroi01Camada.Instance : CamadasRoupa.Get(outfit, DollSlot.Corpo);
+        if (bl != null)
         {
             l = l with { BodyLayer = bl, BodyPal = bp, VestStyle = VestStyle.Plain, Vest = bp.Main.Base, Sash = bp.Main.Dark, Trim = bp.Main.Light };
             l = bl.Vestir(l, bp);
         }
         else switch (outfit)
         {
-            case null or "" or "tunica_verde": break;
             case "tunica_viajante":
                 l = l with { Shirt = C(0xB3AD97), VestStyle = VestStyle.None, Vest = C(0xD6D2BF), Sash = C(0x4F7A64), Trim = C(0x6E5A40) };
                 break;
@@ -120,7 +136,7 @@ public static class DollLooks
     }
 
     // ---- the Cais people: the clothes are data (colour of the tunic, the hat, the apron, the headband…)
-    private static DollLook Person(int skin, int hair, HairStyle style, int shirt, int trousers, int boots = 0x3A3128) => Hero with
+    private static DollLook Person(int skin, int hair, HairStyle style, int shirt, int trousers, int boots = 0x3A3128) => Neutral with
     {
         Skin = C(skin), Hair = C(hair), HairStyle = style, Ribbon = 0, Shirt = C(shirt), Trousers = C(trousers), Boots = C(boots),
         VestStyle = VestStyle.None, Vest = 0, Sash = 0, Trim = 0,
