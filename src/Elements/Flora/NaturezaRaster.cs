@@ -25,7 +25,7 @@ internal sealed class NaturezaSprite
     {
         if (_clarao != null) return _clarao;
         if (Recorte == null) return _clarao = Textura;
-        var img = new Image();
+        using var img = new Image();
         img.CopyFrom(Recorte);
         for (int y = 0; y < A; y++)
             for (int x = 0; x < L; x++)
@@ -47,7 +47,7 @@ internal sealed class NaturezaSprite
 internal static class NaturezaRaster
 {
     private const string Raiz = "res://assets/art/natureza/";
-    private static readonly Dictionary<(string, string), NaturezaSprite?> Cache = new();
+    private static readonly Dictionary<(string, string, bool), NaturezaSprite?> Cache = new();
     private static readonly string[] NomesRocha = MontarRochas();
     private static readonly Color CorRachadura = new("#24231f"), CorReserva = new("#5d5b51"), CorTinta = new("#16140f");
 
@@ -73,16 +73,18 @@ internal static class NaturezaRaster
     /// <summary>Carrega (uma vez) o sprite <c>pasta/nome.png</c>. <paramref name="pelaBase"/>: o apoio é o meio da linha mais baixa (tronco), não o meio do recorte.</summary>
     internal static NaturezaSprite? Obter(string pasta, string nome, bool pelaBase = false)
     {
-        if (Cache.TryGetValue((pasta, nome), out var pronto)) return pronto;
-        return Cache[(pasta, nome)] = Carregar(Raiz + pasta + "/" + nome + ".png", pelaBase);
+        if (Cache.TryGetValue((pasta, nome, pelaBase), out var pronto)) return pronto;
+        return Cache[(pasta, nome, pelaBase)] = Carregar(Raiz + pasta + "/" + nome + ".png", pelaBase);
     }
 
     private static NaturezaSprite? Carregar(string caminho, bool pelaBase)
     {
-        Image? img = null;
-        if (ResourceLoader.Exists(caminho, "Texture2D")) img = GD.Load<Texture2D>(caminho)?.GetImage();
-        // um PNG novo pode chegar antes de o Godot importá-lo: lê o arquivo direto
-        if ((img == null || img.IsEmpty() || img.IsCompressed()) && FileAccess.FileExists(caminho)) img = Image.LoadFromFile(caminho);
+        using var importada = ResourceLoader.Exists(caminho, "Texture2D") ? GD.Load<Texture2D>(caminho)?.GetImage() : null;
+        bool pronta = importada != null && !importada.IsEmpty()
+            && (!importada.IsCompressed() || importada.Decompress() == Error.Ok);
+        // No pacote exportado pode existir apenas a textura importada.
+        using var original = !pronta && FileAccess.FileExists(caminho) ? Image.LoadFromFile(caminho) : null;
+        var img = pronta ? importada : original;
         if (img == null || img.IsEmpty()) return null;
         img.Convert(Image.Format.Rgba8);
         Rect2I usado = img.GetUsedRect();

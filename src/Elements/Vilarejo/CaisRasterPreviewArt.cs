@@ -102,7 +102,7 @@ internal static class CaisRasterPreviewArt
         if (stall.RasterArtwork is not { } texture) return null;
         var bounds = DrawingBounds(stall, texture);
         using var image = texture.GetImage();
-        if (image == null || image.IsEmpty()) return null;
+        if (image == null || image.IsEmpty() || (image.IsCompressed() && image.Decompress() != Error.Ok)) return null;
 
         float pixelsPerUnit = image.GetHeight() / bounds.Size.Y;
         int center = image.GetWidth() / 2;

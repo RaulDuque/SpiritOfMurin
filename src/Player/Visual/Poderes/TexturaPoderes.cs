@@ -14,7 +14,8 @@ public static class TexturaPoderes
             uint c = b.Px[i];
             bytes[i * 4] = (byte)(c >> 16); bytes[i * 4 + 1] = (byte)(c >> 8); bytes[i * 4 + 2] = (byte)c; bytes[i * 4 + 3] = (byte)(c >> 24);
         }
-        return ImageTexture.CreateFromImage(Image.CreateFromData(b.W, b.H, false, Image.Format.Rgba8, bytes));
+        using var img = Image.CreateFromData(b.W, b.H, false, Image.Format.Rgba8, bytes);
+        return ImageTexture.CreateFromImage(img);
     }
 
     /// <summary>Paints a 1 px dark outline around everything already painted in <paramref name="b"/> (4 neighbours: a thin edge for small effects).</summary>

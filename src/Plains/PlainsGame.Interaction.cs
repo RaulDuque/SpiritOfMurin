@@ -127,9 +127,10 @@ public partial class PlainsGame
 
     // ------------------------------------------------------------------ interaction
 
-    /// <summary>The nearest thing E can act on, or null.</summary>
     /// <summary>Everything E can act on within reach now, nearest first (the trail's prints a little behind, as before).</summary>
-    public List<Node2D> Interactables()
+    public List<Node2D> Interactables() => new(CurrentInteractables());
+
+    private List<Node2D> CurrentInteractables()
     {
         // P3: the scan below reads every child of the objects layer (thousands); it ran three times per physics step
         // (the chosen target, the prompt, the hints). Now once per step while the swordsman stays put; a node used or
@@ -138,15 +139,14 @@ public partial class PlainsGame
         Vector2 me = Player.GlobalPosition;
         if (_interactFrame == frame && _interactAt.DistanceSquaredTo(me) < 1f && _interactObjects == ActiveObjects)
         {
-            var kept = new List<Node2D>(_interactList.Count);
-            foreach (var n in _interactList) if (IsInstanceValid(n) && !n.IsQueuedForDeletion()) kept.Add(n);
-            return kept;
+            _interactList.RemoveAll(static n => !IsInstanceValid(n) || !n.IsInsideTree() || n.IsQueuedForDeletion());
+            return _interactList;
         }
         _interactList = ScanInteractables();
         _interactFrame = frame;
         _interactAt = me;
         _interactObjects = ActiveObjects;
-        return new List<Node2D>(_interactList);
+        return _interactList;
     }
 
     private ulong _interactFrame = ulong.MaxValue;
@@ -189,13 +189,11 @@ public partial class PlainsGame
     /// <summary>The target E acts on now: the chosen one among <see cref="Interactables"/> (the nearest unless the wheel chose another).</summary>
     public Node2D? ChosenTarget()
     {
-        var list = Interactables();
+        var list = CurrentInteractables();
         var ids = new List<string>(list.Count);
         foreach (var n in list) ids.Add(n.GetInstanceId().ToString());
         Choice.Update(ids);
-        string chosen = Choice.Chosen;
-        foreach (var n in list) if (n.GetInstanceId().ToString() == chosen) return n; // the first one, as FirstOrDefault gave
-        return null;
+        return list.Count == 0 ? null : list[Choice.Index];
     }
 
     /// <summary>What a target is called in the list ("erva", "pegada", "carcaça de coelho"…).</summary>
@@ -261,6 +259,7 @@ public partial class PlainsGame
                 // P2: the foot kept by the element throws out the far ones without asking the engine (d < 30 needs it within 30 + half width)
                 float far = bestD + e.Def.BaseHalfWidth + 4;
                 if (Mathf.Abs(e.Foot.X - at.X) > far || Mathf.Abs(e.Foot.Y - at.Y) > far) continue;
+                if (!IsInstanceValid(e) || !e.IsInsideTree() || e.IsQueuedForDeletion()) continue;
                 float d = e.GlobalPosition.DistanceTo(at) - e.Def.BaseHalfWidth;
                 if (d < bestD) { bestD = d; best = e; }
             }
@@ -279,7 +278,7 @@ public partial class PlainsGame
         if (!Hud.AnyPanelOpen)
         {
             t = ChosenTarget();
-            var all = Interactables();
+            var all = CurrentInteractables();
             if (t != null && all.Count > 1) Target.Show(all.Select(TargetName).ToList(), Mathf.Max(0, all.IndexOf(t)), t.GlobalPosition);
             else Target.Show(System.Array.Empty<string>(), 0, Vector2.Zero);
         }
@@ -580,7 +579,7 @@ public partial class PlainsGame
     {
         Vector2 at = Player.GlobalPosition;
         foreach (var n in GetTree().Cached("creatures"))
-            if (n is IHittable h && h.CanBeHit && h.GlobalPosition.DistanceTo(at) < FocusRadius) return true;
+            if (n is IHittable h && IsInstanceValid(n) && h.CanBeHit && h.GlobalPosition.DistanceTo(at) < FocusRadius) return true;
         return false;
     }
 
@@ -589,7 +588,7 @@ public partial class PlainsGame
     {
         var parts = new List<string>();
         if (t != null && prompt != null) parts.Add(prompt.Replace(" · ", "  "));
-        if (Interactables().Count > 1) parts.Add("roda: trocar alvo");
+        if (CurrentInteractables().Count > 1) parts.Add("roda: trocar alvo");
         if (t == null && NearestWorkable() is { } we && ToolInHand is { } tool && we.Def.Tools.Contains(tool.Kind)) parts.Add($"[cut] {(we.Def.Family == "rocha" ? "quebrar" : "cortar")}");
         if (t is WorldElement fe && ElementForecast(fe) is { } fc) parts.Add(fc); // T05b: plain × reinforced, from what is left
         else if (t == null && prompt == null && Player.Equipped == Player.Weapon.Shovel) parts.Add("[cut] cavar"); // T10

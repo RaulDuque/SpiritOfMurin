@@ -68,6 +68,8 @@ internal static class VilarejoRaster
 
         using var imagem = origem.GetImage();
         if (imagem == null || imagem.IsEmpty()) return origem;
+        if (imagem.IsCompressed() && imagem.Decompress() != Error.Ok) return origem;
+        imagem.ClearMipmaps();
         imagem.Convert(Image.Format.Rgba8);
         imagem.Resize(largura, altura, Image.Interpolation.Lanczos);
         Endurecer(imagem);

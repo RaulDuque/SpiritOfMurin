@@ -43,8 +43,10 @@ public sealed class SaveData
     public const int CurrentFormat = 3; // T18b: the units of the pieces that wear
 
     /// <summary>Always "spiritofmurin".</summary>
+    [System.Text.Json.Serialization.JsonRequired]
     public string Game { get; set; } = "spiritofmurin";
     /// <summary>Format version.</summary>
+    [System.Text.Json.Serialization.JsonRequired]
     public int Format { get; set; } = CurrentFormat;
     /// <summary>Region of the journey ("planicie").</summary>
     public string Region { get; set; } = "planicie";
@@ -53,6 +55,7 @@ public sealed class SaveData
     /// <summary>World seed.</summary>
     public int Seed { get; set; }
     /// <summary>Meditation spot (world pixels): where Continuar wakes the character.</summary>
+    [System.Text.Json.Serialization.JsonRequired]
     public float[] Spot { get; set; } = { 0, 0 };
     /// <summary>Ids of collected objects.</summary>
     public List<string> Collected { get; set; } = new();
@@ -344,7 +347,20 @@ public static class SaveGame
         try
         {
             var d = JsonSerializer.Deserialize<SaveData>(KiMigration.Migrate(text), Json); // journeys from before Qi → Ki
-            if (d is not { Game: "spiritofmurin" } || d.Spot.Length != 2 || d.Format is < 1 or > SaveData.CurrentFormat) return null;
+            if (d is not { Game: "spiritofmurin" } || d.Spot is not { Length: 2 } || d.Format is < 1 or > SaveData.CurrentFormat) return null;
+            // Campos novos ausentes mantêm os valores padrão. Um null explícito ou um par
+            // incompleto pode quebrar a restauração depois que a cópia anterior já foi ignorada.
+            if (!float.IsFinite(d.Spot[0]) || !float.IsFinite(d.Spot[1]) ||
+                d.Collected == null || d.Dead == null || d.PartsTaken == null || d.Trails == null ||
+                d.Inventory == null || d.ValeInventory == null || d.Crafted == null || d.Clues == null ||
+                d.Explored == null || d.Markers == null) return null;
+            foreach (var at in d.Dead.Values)
+                if (at is not { Length: 2 } || !float.IsFinite(at[0]) || !float.IsFinite(at[1])) return null;
+            if (d.Inventory.Exists(static item => item?.Id == null) ||
+                d.ValeInventory.Exists(static item => item?.Id == null) ||
+                d.Units?.Exists(static unit => unit?.Id == null) == true ||
+                d.Explored.Exists(static point => point == null) ||
+                d.Markers.Exists(static point => point == null)) return null;
             if (d.Format == 1) { d.Region = "planicie"; d.Phase = "planicie"; d.Format = SaveData.CurrentFormat; } // migration: the journey stays in the Planície
             if (d.Format == 2) d.Format = SaveData.CurrentFormat; // T18b: no units yet; the Planície makes each piece full (PlainsGame.RestoreUnits)
             return d;

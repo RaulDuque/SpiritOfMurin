@@ -119,7 +119,7 @@ internal static class BosqueDesenho
                 y0 = Mathf.Min(y0, a); y1 = Mathf.Max(y1, b);
             }
             if (linhas.Count == 0 || x1 <= x0) continue;
-            var img = Image.CreateEmpty(x1 - x0, y1 - y0, false, Image.Format.Rgba8);
+            using var img = Image.CreateEmpty(x1 - x0, y1 - y0, false, Image.Format.Rgba8);
             var porLinha = new Dictionary<int, (int Inicio, int Altura)>();
             foreach (var l in linhas) porLinha[l.Fonte] = (l.Inicio, l.Altura);
             foreach (var f in parte.Faixas)

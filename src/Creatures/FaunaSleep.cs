@@ -47,6 +47,7 @@ public static class FaunaSleep
     {
         foreach (var n in _asleep) if (GodotObject.IsInstanceValid(n)) n.SetPhysicsProcess(true);
         _asleep.Clear();
+        _drop.Clear();
     }
 
     private static void Visit(IReadOnlyList<Node> nodes, Rect2 awake)

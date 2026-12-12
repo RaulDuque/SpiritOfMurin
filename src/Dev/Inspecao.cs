@@ -120,7 +120,7 @@ public partial class Inspecao : Node2D
             if (a.StartsWith("--pose=")) _pose = Mathf.Max(0, System.Array.FindIndex(Poses, q => q.Name == a["--pose=".Length..]));
             if (a.StartsWith("--dir=") && int.TryParse(a["--dir=".Length..], out int dd)) _dir = Mathf.PosMod(dd, 8);
         }
-        Show();
+        ShowSelection();
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--fauna=")) _faunaPage = Mathf.Max(0, System.Array.IndexOf(FaunaView.Pages, a["--fauna=".Length..]));
         if (OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--fauna"))) ToggleFauna();
@@ -129,7 +129,7 @@ public partial class Inspecao : Node2D
     }
 
     // the element in three variations, side by side, in the chosen state
-    private void Show()
+    private void ShowSelection()
     {
         foreach (var e in _shown) e.QueueFree();
         _shown.Clear();
@@ -204,19 +204,19 @@ public partial class Inspecao : Node2D
         if (k.Echo) return;
         switch (k.PhysicalKeycode)
         {
-            case Key.Right: _i = (_i + 1) % Mathf.Max(1, _defs.Count); Show(); break;
-            case Key.Left: _i = (_i - 1 + _defs.Count) % Mathf.Max(1, _defs.Count); Show(); break;
-            case Key.Down: _state = (_state + 1) % States.Length; Show(); break;
-            case Key.Up: _state = (_state - 1 + States.Length) % States.Length; Show(); break;
-            case Key.Tab: _tool = (_tool + 1) % Tools.Length; Show(); break;
-            case Key.R: _robe = (_robe + 1) % _robes.Count; Show(); break;
-            case Key.C: _hat = (_hat + 1) % _hats.Count; Show(); break;
-            case Key.Z: _pose = (_pose + 1) % Poses.Length; Show(); break;
-            case Key.Q: _dir = (_dir + 7) % 8; Show(); break;
-            case Key.E: _dir = (_dir + 1) % 8; Show(); break;
-            case Key.Space: _play = !_play; _playT = 0; Show(); break;
+            case Key.Right: _i = (_i + 1) % Mathf.Max(1, _defs.Count); ShowSelection(); break;
+            case Key.Left: _i = (_i - 1 + _defs.Count) % Mathf.Max(1, _defs.Count); ShowSelection(); break;
+            case Key.Down: _state = (_state + 1) % States.Length; ShowSelection(); break;
+            case Key.Up: _state = (_state - 1 + States.Length) % States.Length; ShowSelection(); break;
+            case Key.Tab: _tool = (_tool + 1) % Tools.Length; ShowSelection(); break;
+            case Key.R: _robe = (_robe + 1) % _robes.Count; ShowSelection(); break;
+            case Key.C: _hat = (_hat + 1) % _hats.Count; ShowSelection(); break;
+            case Key.Z: _pose = (_pose + 1) % Poses.Length; ShowSelection(); break;
+            case Key.Q: _dir = (_dir + 7) % 8; ShowSelection(); break;
+            case Key.E: _dir = (_dir + 1) % 8; ShowSelection(); break;
+            case Key.Space: _play = !_play; _playT = 0; ShowSelection(); break;
             case Key.F: ToggleFauna(); break;
-            case Key.G: _gust = !_gust; Show(); break;
+            case Key.G: _gust = !_gust; ShowSelection(); break;
             case Key.J: foreach (var e in _shown) if (e.Def.Workable) e.Strike(e.Def.Tools[0], 1, e.Position + new Vector2(-20, 0)); break;
             case Key.A: StartWalker(); break;
             case Key.Escape: GetTree().Quit(); break;
@@ -237,7 +237,7 @@ public partial class Inspecao : Node2D
         Wind.T = _gust ? Wind.Def.GustPeriod * 0.5f : 0; // a gust held, or the calm
         // "caindo": the fall plays again every 2 s
         _again += (float)delta;
-        if (_state == 3 && _again > 2) { _again = 0; Show(); }
+        if (_state == 3 && _again > 2) { _again = 0; ShowSelection(); }
         if (_walker != null && _walkT >= 0)
         {
             _walkT += (float)delta;

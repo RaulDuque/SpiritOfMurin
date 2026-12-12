@@ -113,6 +113,8 @@ public partial class PlainsGame
     public override void _ExitTree()
     {
         // leaving the Planície: the animals elsewhere (the Vale, the checks) hear and hide as in fair weather; the wind is calm
+        GroupCache.Clear();
+        FaunaSleep.WakeAll();
         FaunaWeather.Reset();
         Wind.Strength = 1;
         VegetationTouch.Clear();

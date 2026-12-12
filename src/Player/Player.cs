@@ -407,9 +407,10 @@ public partial class Player : CharacterBody2D
 
     private void UpdateReinforce(float dt, bool locked)
     {
-        var rp = ReinforceParams;
+        var tech = Tech;
+        var rp = tech?.Data.KiReinforce.Full;
         bool held = Input.IsActionPressed("cut") && InputMap.HasAction("reinforce") && Input.IsActionPressed("reinforce");
-        if (locked || rp == null || !held) { _reinforcing = false; _guard = true; return; } // let go early: nothing spent
+        if (locked || tech == null || rp == null || !held) { _reinforcing = false; _guard = true; return; } // let go early: nothing spent
         _reinforceT += dt;
         if (_reinforceT < rp.Hold) return;
         _reinforcing = false; _guard = true; // holding on never activates it again
@@ -417,15 +418,15 @@ public partial class Player : CharacterBody2D
         {
             _toolGesture = false;
             ToolGestureDone?.Invoke(); // T05b: the region turns the tool's reinforcement on (no Ki up front)
-            if (Tech!.State("ki_reinforce") == TechniqueState.Unknown) SecretFound?.Invoke("ki_reinforce"); // ReinforceParams came from Tech
+            if (tech.State("ki_reinforce") == TechniqueState.Unknown) SecretFound?.Invoke("ki_reinforce"); // ReinforceParams came from Tech
             return;
         }
         float rk = KiCostOf("ki_reinforce", rp.KiCost); // T18c: a conducting weapon in hand
-        if (Ki < rk) { ReinforceResult?.Invoke(false, $"{Tech!.Data.KiReinforce.Name}: falta Ki ({Mathf.FloorToInt(Ki)}/{rk:0})."); return; }
+        if (Ki < rk) { ReinforceResult?.Invoke(false, $"{tech.Data.KiReinforce.Name}: falta Ki ({Mathf.FloorToInt(Ki)}/{rk:0})."); return; }
         Ki -= rk;
         ReinforceCharges = rp.Charges;
-        ReinforceResult?.Invoke(true, $"{Tech!.Data.KiReinforce.Name}: os próximos {rp.Charges} golpes estão reforçados (+{rp.Bonus * 100:0}% de dano).");
-        if (Tech.State("ki_reinforce") == TechniqueState.Unknown) SecretFound?.Invoke("ki_reinforce");
+        ReinforceResult?.Invoke(true, $"{tech.Data.KiReinforce.Name}: os próximos {rp.Charges} golpes estão reforçados (+{rp.Bonus * 100:0}% de dano).");
+        if (tech.State("ki_reinforce") == TechniqueState.Unknown) SecretFound?.Invoke("ki_reinforce");
     }
 
     // a strike that starts spends one charge, whether it lands or not
