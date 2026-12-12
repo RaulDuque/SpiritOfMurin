@@ -2,6 +2,12 @@
 
 *Revisado em 2026-12-09. Não foram executados testes nem playtests nesta auditoria. Pela regra do criador (`CLAUDE.md` → “Protocolos de teste”), rodar apenas quando ele pedir expressamente. O checklist abaixo registra a validação manual ainda necessária; os roteiros automatizados pendentes permanecem separados mais adiante.*
 
+## Fechamento da recuperação — validação exclusiva do criador
+
+- [ ] Em perfil descartável com cópia anterior válida, conferir que um principal vazio ou com coordenadas incompletas oferece a cópia anterior. Conferir também uma jornada antiga válida.
+- [ ] Na Planície, trocar o alvo com a roda, coletar e atravessar chunks. Voltar ao título e retomar. Conferir indicação, fauna e sombras sem referências inválidas.
+- [ ] Conferir recortes e brilhos da vegetação e do Cais em versão exportada, além do reforço de Ki.
+
 ## Recuperação de 12/12/2026 — somente pelo criador
 
 - [ ] Laboratório vazio. Alternar os dez modelos e F4, sair e reabrir. Esperado modelo 01 e preferência da campanha intacta.

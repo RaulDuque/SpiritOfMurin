@@ -1,5 +1,62 @@
 # Recuperação pós-OpenBot · 12/12/2026
 
+## Fechamento da auditoria a partir de 08ac1f0
+
+[Correções bf30692](https://github.com/RaulDuque/SpiritOfMurin/commit/bf306922784c10fafeb587479617700ef4005aac) · [Histórico de publicação deste relatório](https://github.com/RaulDuque/SpiritOfMurin/commits/main/user-docs/relatorios/2026-12-12-recuperacao-pos-openbot.md)
+
+### Situação atual
+
+- Removidas som_pedras e som_shadows por git worktree remove após verificar caminhos, ausência de links e arquivos novos, e conferir os 27 arquivos ignorados de cada pasta em bin/obj. A única worktree restante é D:\Progr\SpiritOfMurin.
+- Originais preservados nas tags locais recuperacao-08ac1f0-som_pedras (088e2ee) e recuperacao-08ac1f0-som_shadows (579e7ce). O diff das pastas contra as tags era vazio. Os dois arquivos de pedras coincidiam com a main. Em sombras a única diferença era a ordem da verificação de validade antes de ler Lit, mantida a proteção da main. Para consultar um original, use `git show recuperacao-08ac1f0-som_shadows:src/Plains/PlainsShadows.cs`.
+- As três alterações pessoais ficaram fora da entrega, com o mesmo diff. Preservados stash, tags e upstream.
+- Repositório GitHub com um colaborador, o proprietário, zero hooks, chaves de implantação, workflows, execuções e runners registrados. Zero integrações revogadas. Apps instalados e OAuth da conta exigem autenticação no navegador. Não há confirmação de revogação externa.
+- O gerenciamento oficial do OpenBot não estava disponível. Os bancos foram consultados somente para leitura. Os anexos técnicos e artísticos selecionados foram preservados em 76 arquivos locais conferidos byte a byte, fora da árvore pública. O arquivo local não acompanha o push. Os registros com caminho vazio não foram contabilizados como arquivos independentes. A origem e a disponibilidade de conteúdo remoto continuam sem confirmação.
+
+| Histórico | Identificadas | Excluídas agora | Total excluído | Apenas arquivadas agora | Preservadas por dúvida | Pendentes confirmadas |
+|---|---:|---:|---:|---:|---:|---:|
+| OpenBot local | 19 | 0 | 0 | 0 | 0 | 19 |
+| Codex automático | 6 | 0 | 6 | 0 | 2 | 0 |
+
+### Escopo estático e resultados
+
+Varredura dos 450 C# em src (71.397 linhas na base), por módulo, com comparação das alterações desde o pai de 6108887 até 08ac1f0. A coluna Δ conta arquivos C# diferentes no intervalo, incluindo a integração anterior. A busca por blocos repetidos, métodos removidos, pontos de atualização, eventos e caminhos foi complementada por leitura dos trechos críticos. Isso não equivale a revisão manual linha por linha, análise dinâmica de memória ou validação de FPS. Sem subagentes.
+
+| Módulo | Arquivos | Δ | Inspeção e decisão |
+|---|---:|---:|---|
+| Audio | 1 | 0 | Reprodução por gerador e histórico limitado a 80 entradas. |
+| Campaign | 1 | 0 | Transição de cenas entre título, Vale e Planície, prólogo e retomada preservados. |
+| Caves | 4 | 0 | Configuração, entrada e saída da gruta e interação com a fauna da superfície. |
+| Combat | 7 | 1 | Dados de técnicas e representação de Ki. Sem mudança de custos ou dano. |
+| Creatures | 36 | 5 | Grupos, matilhas, presas e suspensão por distância. Liberada a lista de descarte ao despertar a fauna. |
+| Dev | 11 | 1 | Galeria e seleção de desenhos. Renomeado o método privado que ocultava Show do Godot. |
+| Dungeons | 9 | 0 | Resolução do arquivo por local e alternativa padrão, Eco e Sulco. |
+| Elements | 194 | 42 | Desenhos, sombras, camadas e texturas. Tratamento de compressão, descarte de imagens temporárias, remoção de mipmaps antes de reescrever alfa e chave de cache com tipo de âncora. |
+| Game | 20 | 5 | HUD, fontes, remapeamento e inscrições em Bindings.Changed. |
+| Items | 8 | 0 | Catálogo, fabricação, reparo e desgaste. 14 arquivos de equipamento sem ID repetido. |
+| Main | 1 | 0 | Entrada e encaminhamento de cenas preservados. |
+| Plains | 88 | 35 | Streaming por orçamento, anel imediato, descarte, sementes, margem, água, comércio, patrulha e Trilha. Reuso da lista interna de interações e do índice escolhido, mantendo cópia na API pública. Filtro de objetos removidos e limpeza ao sair. |
+| Player | 47 | 45 | Orientação, roupa, pose, arma, maestria e estilos. Mantida referência local às técnicas durante callbacks do reforço e liberada imagem temporária de Ki. |
+| Progression | 6 | 0 | Dados de reino, prática e atributos. Sem ajuste de progressão. |
+| Save | 3 | 1 | Leitura, migração de Qi, escrita temporária e cópia anterior. Corrigida aceitação indevida de objeto vazio e falha por campos nulos ou coordenadas inválidas. |
+| Vale | 9 | 1 | Prólogo, inventário restaurado e redesenho da água. |
+| World | 5 | 2 | Cache de grupos também filtra nós liberados na transição entre física e desenho, e descarta referências ao sair da Planície. |
+
+Os formatos 1 a 3 mantêm suas migrações. Game, Format e Spot já eram gravados no formato 1 (7e65dc2). Agora a leitura exige os três e rejeita estruturas que interromperiam a restauração de itens ou criaturas. Campos posteriores omitidos mantêm os padrões. Arquivos incompletos que dependiam dos valores implícitos desses três campos passam a acionar a leitura da cópia anterior.
+
+Sem exclusões de arquivos de src, assets ou scenes no intervalo comparado. As rotinas gráficas antigas de tronco, copa e árvore tiveram substituições. Os blocos semelhantes entre BosqueModelos e desenhos individuais foram mantidos por atenderem caminhos de desenho distintos. Os IDs de arte dos 73 JSONs de elementos encontram correspondência nominal nas classes, inclusive os veios de cultivo. Conferidos nomes das 40 rochas, famílias de cristais, referências do Cais e amostras da galeria. Não foi identificada desativação integral de um sistema aprovado. A auditoria não garante equivalência de cada cena em execução.
+
+### Compilação do fechamento
+
+Uma execução de dotnet build --no-incremental, 0 erros e 2 avisos preexistentes, CS0108 em InventarioCheck.cs:160 e CS0219 em TechCheck.cs:143. Nenhum teste ou simulação. Jogo, Godot e Painel não foram iniciados nesta etapa.
+
+Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo).
+
+- [Conferir recuperação de jornada, alvos, transições e imagens](../tasks/testes-pendentes.md).
+
+---
+
+## Registro histórico da primeira etapa
+
 A integração [6353232](https://github.com/RaulDuque/SpiritOfMurin/commit/63532325788ba904eab6b03c7ebe03925a9a8201) foi confirmada na main do GitHub. O fechamento documental acompanha este relatório.
 
 ## Estado inicial e limites
