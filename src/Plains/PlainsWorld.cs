@@ -396,9 +396,14 @@ public partial class PlainsWorld : Node2D
 
     // pedido 14, Entrega 5: which element a tree, rock, bamboo or bush feature becomes (data in assets/data/elements).
     // The clearing's guaranteed ones stay as they were (decor), so the waking place never changes.
+    // 2026-12-12 (pedras da margem): a pedra comum fixa (a da margem com a erva e a dos Campos das Tocas) não é mais
+    // decoração inquebrável: vira a mesma "pedra" da picareta, no mesmo lugar e com a mesma base 12×13, e guarda o
+    // trabalho pelo id fixo "boulder@tx,ty". Pinheiro e bambu fixos continuam decoração.
     private Node MakeElement(Feature f)
     {
         string family = f.Kind switch { FeatureKind.Pine or FeatureKind.AncientTree => "arvore", FeatureKind.Boulder => "rocha", FeatureKind.Bamboo => "bambu", _ => "arbusto" };
+        if (Elements != null && f.Kind == FeatureKind.Boulder && Gen.IsForced(f.Tile) && Elements.Get(ForcedBoulderElement) is { } stone)
+            return MakeWorldElement(f, stone);
         if (Elements == null || (Gen.IsForced(f.Tile) && f.Kind != FeatureKind.Bush))
         {
             var kind = f.Kind switch { FeatureKind.Pine => Obstacle.Kind.Pine, FeatureKind.Boulder => Obstacle.Kind.Boulder, FeatureKind.Bamboo => Obstacle.Kind.Bamboo, _ => Obstacle.Kind.Bush };
@@ -410,6 +415,15 @@ public partial class PlainsWorld : Node2D
             ?? (habitat is "orvalho" or "encosta" ? Elements.Pick(family, "grass", Gen.RollAt(f.Tile, 50)) : null)
             ?? Elements.Family(family).FirstOrDefault();
         if (def == null) return new Obstacle { Type = Obstacle.Kind.Pine, Variation = f.Variation, Position = f.Position, Name = Safe(f.Id) };
+        return MakeWorldElement(f, def);
+    }
+
+    /// <summary>A pedra comum que as rochas fixas do mapa viram (a mesma da picareta nas margens e no campo).</summary>
+    public const string ForcedBoulderElement = "pedra";
+
+    // the element node of a feature: its data, its place id (the key of its saved work) and, for bushes, who bends it
+    private SpiritOfMurin.Elements.WorldElement MakeWorldElement(Feature f, SpiritOfMurin.Elements.ElementDef def)
+    {
         var e = new SpiritOfMurin.Elements.WorldElement
         {
             Def = def, PlaceId = f.Id, Variation = f.Variation, Work = State.WorkOf(f.Id), Position = f.Position, Name = Safe(f.Id),

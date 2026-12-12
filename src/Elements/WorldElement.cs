@@ -205,29 +205,59 @@ public partial class WorldElement : StaticBody2D
         else if ((swaying || bar) && _sinceDraw >= RedrawEvery) Redraw();
     }
 
+    // desempenho (H1, 2026-12-12): quem passa é lido UMA vez por quadro para todos os arbustos da mesma fonte (a mesma
+    // função de uma mesma região), em vez de cada arbusto percorrer o jogador e todas as criaturas e pedir ao motor posição
+    // e velocidade de cada uma. A amostra guarda só valores (posição e velocidade), nunca os nós: um bicho que some não
+    // fica preso aqui. Só entram os corpos em movimento (parados nunca dobravam folhas). Fonte que não é um objeto do
+    // Godot (um lambda) não é compartilhada: é lida na hora, como antes.
+    private static readonly List<(Vector2 P, Vector2 V)> MoverSample = new(), MoverScratch = new();
+    private static ulong _sampleFrame = ulong.MaxValue, _sampleOwner;
+    private static System.Reflection.MethodInfo? _sampleMethod;
+
+    /// <summary>Quantas vezes a amostra de quem passa foi lida do motor (conferência estática da economia: 1 por quadro e região).</summary>
+    public static ulong MoverSamples { get; private set; }
+
+    private static List<(Vector2 P, Vector2 V)> SampleMovers(Func<IEnumerable<CharacterBody2D>> movers)
+    {
+        ulong frame = Engine.GetProcessFrames();
+        bool shared = movers.Target is GodotObject g && IsInstanceValid(g);
+        ulong owner = shared ? ((GodotObject)movers.Target!).GetInstanceId() : 0;
+        if (shared && frame == _sampleFrame && owner == _sampleOwner && movers.Method == _sampleMethod) return MoverSample;
+        var list = shared ? MoverSample : MoverScratch;
+        list.Clear();
+        foreach (var b in movers())
+            if (IsInstanceValid(b) && b.Velocity.LengthSquared() >= 4) list.Add((b.GlobalPosition, b.Velocity));
+        MoverSamples++;
+        if (shared) { _sampleFrame = frame; _sampleOwner = owner; _sampleMethod = movers.Method; }
+        return list;
+    }
+
     // a bush: the bodies within the radius push the leaves along their way; a spring brings them back
     private void UpdateBend(float dt)
     {
-        Vector2 target = Vector2.Zero;
+        Vector2 target = Vector2.Zero, at = GlobalPosition; // a posição do arbusto lida uma vez (antes: uma por corpo e por tiro)
         if (Movers != null)
-            foreach (var b in Movers())
+        {
+            float r = Def.ContactRadius, r2 = r * r;
+            foreach (var (bp, bv) in SampleMovers(Movers))
             {
-                if (!IsInstanceValid(b)) continue;
-                Vector2 d = b.GlobalPosition - GlobalPosition;
-                float dist = d.Length();
-                if (dist > Def.ContactRadius || b.Velocity.LengthSquared() < 4) continue;
-                float k = 1 - dist / Def.ContactRadius;
+                Vector2 d = bp - at;
+                float d2 = d.LengthSquared();
+                if (d2 > r2) continue; // fora do raio: descartado sem raiz quadrada
+                float dist = Mathf.Sqrt(d2);
+                float k = 1 - dist / r;
                 // along the way the body goes, a little away from it
-                target += (b.Velocity.Normalized() * 5f + (d.LengthSquared() > 0.01f ? -d.Normalized() * 2f : Vector2.Zero)) * k;
+                Vector2 way = bv.Normalized();
+                target += (way * 5f + (d2 > 0.01f ? -d.Normalized() * 2f : Vector2.Zero)) * k;
                 // T08d: a quick quiver across its way (the wind only sways slowly) and a few leaves thrown its way
-                Vector2 way = b.Velocity.Normalized();
                 target += new Vector2(-way.Y, way.X) * Mathf.Sin(_time * QuiverSpeed) * QuiverPx * k;
                 _rustle = RustleSeconds; _rustleDir = way;
             }
+        }
         // T09: the Ki shot passing by pushes the leaves along its way too
         foreach (var p in SpiritOfMurin.Plains.VegetationTouch.Pushes)
         {
-            float dist = p.P.DistanceTo(GlobalPosition);
+            float dist = p.P.DistanceTo(at);
             if (dist > Def.ContactRadius + p.Radius * 0.5f) continue;
             float k = 1 - dist / (Def.ContactRadius + p.Radius * 0.5f);
             target += p.Dir * 5f * p.Strength * k;
