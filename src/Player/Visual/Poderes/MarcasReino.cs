@@ -21,13 +21,13 @@ public static class MarcasReino
     {
         var look = s.Look;
         if (estagio <= 0 || look.HairStyle != HairStyle.Knot) return;
-        int dy = -s.Bob;
         bool side = s.View == DollView.Side, back = s.View == DollView.Back, front = s.View == DollView.Front;
         bool semChapeu = look.HatStyle == HatStyle.None && look.HatLayer == null;
 
         // E1+: the seal on the sash (jade; gold from E2), with its glint
         int sx = side ? 1 : -1;
         if (look.VestStyle is VestStyle.Fur or VestStyle.Plates) sx = side ? 3 : 1;
+        if (look.Modelo == 1) sx = side ? -1 : -3;
         int sy = a.WaistY;
         if (!back)
         {
@@ -37,8 +37,8 @@ public static class MarcasReino
         if (estagio < 2) return;
 
         // E2+: gold studs on the shoulders, the cinnabar mark between the brows
-        if (!side) { b.Set(-6, -25 + dy, Ouro); b.Set(5, -25 + dy, Ouro); }
-        if (front && semChapeu && estagio < 4) b.Rect(-1, -36 + dy, 2, 1, Cinabrio);
+        if (!side) { b.Set(-6, a.ShoulderY + 1, Ouro); b.Set(5, a.ShoulderY + 1, Ouro); }
+        if (front && semChapeu && estagio < 4) b.Rect(-1, a.HeadTop + 4, 2, 1, Cinabrio);
         if (estagio < 3) return;
 
         // E3+: the eyes catch a gold glint (front only: in profile the eye is one pixel), gold stitches on the hem
@@ -54,7 +54,7 @@ public static class MarcasReino
         // E4: the brow mark opens into a flower (5 px, gold heart), and clouds along the sash
         if (front && semChapeu)
         {
-            int fy = -36 + dy;
+            int fy = a.HeadTop + 4;
             b.Set(-1, fy, Cinabrio); b.Set(0, fy, Cinabrio); b.Set(-1, fy - 1, Cinabrio); b.Set(0, fy - 1, Cinabrio);
             b.Set(-2, fy, Cinabrio); b.Set(1, fy, Cinabrio);
             b.Set(0, fy, Ouro);

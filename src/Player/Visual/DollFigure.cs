@@ -35,7 +35,7 @@ public static class DollFigure
         var sh = a.BackShoulder; // the same point as the pose's own for the cardinal views, the turned chest's in three-quarters
         if (f.Profile)
         {
-            float opp = -f.WalkCycle * 5.5f;
+            float opp = -f.WalkCycle * 5.5f * (a.Spec.Look.Modelo == 1 ? f.S : 1);
             return new Vector2(sh.X + opp + (moving ? f.S * 1.5f : f.S * 2.5f), f.ShoulderY + 8.5f - Mathf.Abs(f.WalkCycle) * 1.2f);
         }
         return new Vector2(sh.X - f.Nx - f.Fx, f.ShoulderY + 9f - f.WalkCycle * 2.2f);

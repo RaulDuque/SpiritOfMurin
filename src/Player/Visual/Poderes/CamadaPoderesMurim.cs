@@ -32,7 +32,8 @@ public sealed class CamadaPoderesMurim : ICamadaPoder
     public DollLook AjustarLook(in DollLook look, int realm)
     {
         int e = Estagio(realm);
-        if (e <= 0) return look;
+        // B keeps the scarlet tie and the equipment finish. The realm has its own seal and brow mark.
+        if (e <= 0 || look.Modelo == 1) return look;
         uint jade = FamiliaPoder.U(PaletaPoderes.Ki.Meio), jadeLuz = FamiliaPoder.U(PaletaPoderes.Ki.Luz);
         uint ouro = FamiliaPoder.U(PaletaPoderes.Ouro.Meio), ouroLuz = FamiliaPoder.U(PaletaPoderes.Ouro.Luz);
         uint trim = e switch { 1 => Tone.Mix(look.Trim, jadeLuz, 0.5f), 2 => ouro, 3 => ouro, _ => ouroLuz };

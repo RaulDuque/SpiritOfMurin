@@ -22,7 +22,7 @@ public static class HeroiModelos
     /// <summary>Name and one-line description of each model (index 0 = model 01), for the selector.</summary>
     private static readonly (string Nome, string Descricao)[] Lista =
     {
-        ("Espadachim negro", "Casaco preto com bordas de bronze, gola alta, ombreiras e braçadeiras de bronze."),
+        ("Espadachim negro", "Casaco negro de lapela cruzada em Y, abas longas e acabamentos de bronze."),
         ("Andarilho cinzento", "Robe cinza de gola cruzada com gola creme, cinto largo de couro, xale de estopa com franja num ombro."),
         ("Discípulo jade", "Sobrerrobe verde sem mangas forrado de creme sobre saia longa creme, mangas bufantes, bolsa no cinto."),
         ("Guerreiro grená", "Túnica grená com peitoral laminar, ombreira de placa cinza, cachecol preto e tira rasgada no quadril."),

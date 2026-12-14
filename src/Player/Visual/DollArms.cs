@@ -18,9 +18,22 @@ public static class DollArms
     {
         var t = Tone.Of(look.BareArms ? look.Skin : look.Shirt);
         uint baseC = far ? Tone.Mix(t.Base, t.Dark, 0.3f) : t.Base, shadeC = far ? Tone.Mix(t.Shade, t.Dark, 0.3f) : t.Shade;
-        p.Line(shoulder.X, shoulder.Y, hand.X, hand.Y - 1, Col(baseC), 3);
-        p.Line(shoulder.X + 1, shoulder.Y + 1, hand.X + 1, hand.Y - 1, Col(shadeC), 1);
-        p.Line(shoulder.X - 1, shoulder.Y, hand.X - 1, hand.Y - 3, Col(far ? baseC : t.Light), 1);
+        if (look.Modelo == 1)
+        {
+            float elbowX = Mathf.Round((shoulder.X + hand.X) * 0.5f) + (shoulder.X < 0 ? -1 : 1);
+            float elbowY = Mathf.Round((shoulder.Y + hand.Y) * 0.5f) + 1;
+            p.Line(shoulder.X, shoulder.Y, elbowX, elbowY, Col(baseC), 4);
+            p.Line(elbowX, elbowY, hand.X, hand.Y - 1, Col(baseC), 3);
+            p.Line(shoulder.X - 1, shoulder.Y, elbowX - 1, elbowY, Col(far ? baseC : t.Light), 1);
+            p.Line(elbowX + 1, elbowY, hand.X + 1, hand.Y - 1, Col(shadeC), 1);
+            p.Rect(elbowX - 1, elbowY, 2, 1, Col(shadeC));
+        }
+        else
+        {
+            p.Line(shoulder.X, shoulder.Y, hand.X, hand.Y - 1, Col(baseC), 3);
+            p.Line(shoulder.X + 1, shoulder.Y + 1, hand.X + 1, hand.Y - 1, Col(shadeC), 1);
+            p.Line(shoulder.X - 1, shoulder.Y, hand.X - 1, hand.Y - 3, Col(far ? baseC : t.Light), 1);
+        }
         if (!look.BareArms)
         {
             var cuff = Tone.Of(look.Sash != 0 ? look.Sash : look.Shirt);

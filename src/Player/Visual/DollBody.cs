@@ -135,7 +135,7 @@ public static class DollBody
         bool front = s.View == DollView.Front, back = s.View == DollView.Back, side = s.View == DollView.Side;
         if (s.Quarter && !side) { RenderQuarter(b, s, look, skin, hair, dy); return; }
 
-        Legs(b, s, look);
+        if (look.Modelo == 1) Legs01(b, s); else Legs(b, s, look);
         Torso(b, s, look, dy);
         Head(b, s, look, skin, hair, dy);
         CamadasPoder.MarcasNoCorpo(b, s, DollBodyAnchors.For(s)); // the realm's marks: src/Player/Visual/Camadas (PoderBasico, or the Powers layer)
@@ -155,11 +155,11 @@ public static class DollBody
         var tb = TorsoBuf; tb.Clear();
         var hb = HeadBuf; hb.Clear();
         var mb = MarkBuf; mb.Clear();
-        LegsQuarter(b, s, look);
+        if (look.Modelo == 1) Legs01(b, s); else LegsQuarter(b, s, look);
         Torso(tb, s, look, dy);
         Head(hb, s, look, skin, hair, dy);
         CamadasPoder.MarcasNoCorpo(mb, s, DollBodyAnchors.For(s)); // the realm's marks, painted as from the front, then turned with the body
-        int neck = -28 + dy; // rows up to here belong to the head
+        int neck = DollBodyAnchors.For(s).NeckY; // rows up to here belong to the head
         Turn(b, tb, int.MinValue, int.MaxValue, true);
         Turn(b, hb, int.MinValue, int.MaxValue, false);
         Turn(b, mb, neck + 1, int.MaxValue, true);
@@ -186,6 +186,40 @@ public static class DollBody
                 }
                 dst.Set(tx, y, c);
             }
+    }
+
+    // Fixed sole, knee between hip and ankle. Only the swinging foot lifts.
+    private static void Legs01(PixelBuffer b, in DollSpec s)
+    {
+        var pants = Tone.Of(s.Look.Trousers);
+        var boots = Tone.Of(s.Look.Boots);
+        bool side = s.View == DollView.Side;
+        int stride = s.Frame switch { 0 => 1, 2 => -1, 4 => 2, _ => 0 };
+        for (int sign = 1; sign >= -1; sign -= 2)
+        {
+            int hip = sign * (side ? 2 : 3);
+            int dx = side ? (stride == 2 ? 5 : stride * 4) : s.Quarter ? stride * 2 : stride == 2 ? 2 : 0;
+            int foot = hip + sign * dx;
+            if (side && stride == -1) foot -= sign * 2;
+            int lift = (s.Frame == 1 && sign < 0 || s.Frame == 3 && sign > 0) ? 3 : 0;
+            if (!side && !s.Quarter && sign * stride == 1) lift = 2;
+            int knee = (hip + foot) / 2 + (lift > 0 ? side ? 2 : sign : 0);
+            bool far = side && sign > 0;
+            for (int y = -17; y < -4 - lift; y++)
+            {
+                int x = y < -9 ? hip + (knee - hip) * (y + 17) / 8
+                    : knee + (foot - knee) * (y + 9) / (5 - lift);
+                b.Rect(x - 2, y, 4, 1, far ? pants.Shade : pants.Base);
+                b.Set(x - 2, y, far ? pants.Base : pants.Light);
+                b.Set(x + 1, y, pants.Dark);
+                if (y == -9) b.Rect(x - 1, y, 2, 1, pants.Shade);
+            }
+            int toe = foot - 2 + (side || s.Quarter ? 1 : 0);
+            b.Rect(foot - 2, -5 - lift, 4, 4, far ? boots.Shade : boots.Base);
+            b.Rect(foot - 2, -5 - lift, 4, 1, s.Look.Edge != 0 ? s.Look.Edge : boots.Light);
+            b.Rect(toe, -2 - lift, 5, 2, boots.Dark);
+            b.Rect(toe, -2 - lift, 3, 1, far ? boots.Base : boots.Light);
+        }
     }
 
     private static void LegsQuarter(PixelBuffer b, in DollSpec s, in DollLook look)
@@ -292,14 +326,17 @@ public static class DollBody
     {
         var shirt = Tone.Of(look.Shirt);
         bool side = s.View == DollView.Side, back = s.View == DollView.Back;
-        int top = -26 + dy, bottom = -11; // tunic from the shoulders to over the trousers' top
+        var anchors = DollBodyAnchors.For(s);
+        int top = anchors.ShoulderY, bottom = anchors.HemY;
+        bool coat = look.BodyLayer is Roupas.Heroi01Camada;
         int x0 = side ? -4 : -6, w = side ? 8 : 12;
         // tunic
-        Blk(b, x0, top, w, bottom - top + 1, shirt);
+        if (!coat) Blk(b, x0, top, w, bottom - top + 1, shirt);
         if (!side) { b.Set(x0, top, 0); b.Set(x0 + w - 1, top, 0); }
         // collar and neck: the V of the neck in front
         var skin = Tone.Of(look.Skin);
-        int nx = side ? -2 : -2;
+        int nx = -2;
+        if (look.Modelo == 1) b.Rect(nx, top - 3, 4, 1, skin.Shade);
         b.Rect(nx, top - 2, 4, 2, skin.Base);
         b.Rect(nx, top - 2, 1, 2, skin.Shade);
         b.Rect(nx, top - 1, 4, 1, skin.Shade);
@@ -328,7 +365,8 @@ public static class DollBody
     {
         var v = Tone.Of(look.Vest);
         uint trim = RealmTrim(look);
-        int top = -26 + dy, bot = -16 + dy;
+        var a = DollBodyAnchors.For(s);
+        int top = a.ShoulderY, bot = a.WaistY;
         bool side = s.View == DollView.Side, back = s.View == DollView.Back;
         int h = bot - top + 1;
         if (side)
@@ -409,7 +447,20 @@ public static class DollBody
         var t = Tone.Of(look.Sash);
         uint trim = RealmTrim(look);
         bool side = s.View == DollView.Side, back = s.View == DollView.Back;
-        int y = -16 + dy;
+        int y = DollBodyAnchors.For(s).WaistY;
+        if (look.BodyLayer is Roupas.Heroi01Camada)
+        {
+            int half = side ? 3 : 4;
+            b.Rect(-half, y, half * 2, 3, t.Base);
+            b.Rect(-half, y, half * 2, 1, t.Light);
+            if (!back)
+            {
+                int buckleX = side ? 1 : -1;
+                b.Rect(buckleX, y, 3, 3, trim);
+                b.Set(buckleX + 1, y + 1, t.Dark);
+            }
+            return;
+        }
         int x0 = side ? -4 : -6, w = side ? 8 : 12;
         Blk(b, x0, y, w, 3, t);
         b.Rect(x0, y + 1, w, 1, t.Base);
@@ -428,21 +479,108 @@ public static class DollBody
     }
 
     // ------------------------------------------------------------------------------------------------------------
+    private static readonly string[] BRearQuarter =
+    {
+        "..dhhhhd..",
+        ".dhvvhhhd.",
+        "dhvhhdhhhd",
+        "dhhdddhhhd",
+        "ddhdhhdhdp",
+        "kdhdhdhddl",
+        "kddhdhddps",
+        ".kdhddkdps",
+        "..kddkkss.",
+        "...ksssk..",
+    };
+    private static readonly string[] BBack =
+    {
+        "..dhhhhd..",
+        ".dhvvhhhd.",
+        "dhvhhhhhhd",
+        "dhhhdhhdhd",
+        "ddhdhhddhd",
+        "kdhdhdhddk",
+        "kddhdhdddk",
+        ".kdhddkdk.",
+        "..kddddk..",
+        "...kssk...",
+    };
+    private static readonly string[] BSide =
+    {
+        "..dhhhhd..",
+        ".dhvvhhhd.",
+        "dhvhhhhdhd",
+        "dhhhddhlld",
+        "ddhhdplllp",
+        "kddhpdkkk.",
+        "kdhspppklp",
+        ".kddspllll",
+        "..kdssplp.",
+        "..kdssppp.",
+        "..d.ss....",
+    };
+    private static readonly string[] BQuarter =
+    {
+        "..dhhhhd..",
+        ".dhvvhhhd.",
+        "dhvhhhdhhd",
+        "dhhhdhpllp",
+        "ddhdplllil",
+        "kdhpkklplk",
+        "kdhsplklpk",
+        ".kdsplllip",
+        ".kd.sspsp.",
+        ".d..sspp..",
+        "....ss....",
+    };
+    private static readonly string[] BFront =
+    {
+        "..dhhhhd..",
+        ".dhvvhhhd.",
+        "dhvhhdhhhd",
+        "dhhdplldhd",
+        "dhdpllllld",
+        "dpkkplpkkd",
+        "dsilkplkps",
+        "dsplllilps",
+        "d.splspl.d",
+        "d..sppp..d",
+        "...ssss...",
+    };
     private static void Head(PixelBuffer b, in DollSpec s, in DollLook look, in Tone skin, in Tone hair, int dy)
     {
         string[] rows = s.Quarter && s.View != DollView.Side
             ? (s.View == DollView.Front ? HeadQuarterFront : HeadQuarterBack)
             : s.View switch { DollView.Front => HeadFront, DollView.Back => HeadBack, _ => HeadSide };
-        int left = -7, top = -40 + dy;
+        bool hero = look.Modelo == 1;
+        if (hero) rows = s.View switch
+        {
+            DollView.Side => BSide,
+            DollView.Back => s.Quarter ? BRearQuarter : BBack,
+            _ => s.Quarter ? BQuarter : BFront
+        };
+        var a = DollBodyAnchors.For(s);
+        int left = a.HeadLeft, top = a.HeadTop;
         for (int y = 0; y < rows.Length; y++)
             for (int x = 0; x < rows[y].Length; x++)
             {
                 uint c = s.Asleep && y == 7 && rows[y][x] == 'e' ? skin.Base : Pal(rows[y][x], skin, hair, Ink);
+                if (hero) c = rows[y][x] switch
+                {
+                    'd' => hair.Shade, 'k' => s.Asleep && y == 6 ? skin.Base : Ink,
+                    'i' => skin.Light, _ => c
+                };
                 if (c != 0) b.Set(left + x, top + y, c);
             }
         // a short cut has no crown shine
         bool hat = look.HatStyle != HatStyle.None || look.HatLayer is { EscondeCoque: true };
         if (!hat) HairExtras(b, s, look, hair, left, top);
+        if (hero && s.View == DollView.Front)
+        {
+            b.Rect(s.Quarter ? 1 : -1, top + 8, 2, 1, Tone.Rgb(0x9F5041));
+            b.Rect(-5, top + 5, 1, 5, hair.Shade);
+            b.Set(-5 - (hat ? 0 : s.Tail - 1), top + 10, hair.Dark);
+        }
         if (look.Headband != 0) Headband(b, s, look, left, top);
         if (look.HatLayer is { } hl)
         {
@@ -474,6 +612,20 @@ public static class DollBody
                     b.Rect(cx, top - 1, 2, 1, r.Light);
                     b.Rect(cx + 4, top - 1, 1, 1, r.Shade);
                     if (look.Edge != 0 || look.Modelo != 0) b.Rect(cx + 1, top - 3, 2, 1, Tone.Rgb(0xEADFC4)); // the swordsman's cream tie (the models of the board)
+                    if (look.Modelo == 1)
+                    {
+                        // B: fixed root, the fold travels toward the free end one phase later.
+                        int phase = Math.Clamp(s.Tail, 0, 2) - 1;
+                        for (int i = 0; i <= 14; i++)
+                        {
+                            int y = top - 1 - Math.Min(i, 7) * (2 + phase) / 7
+                                + Math.Max(0, i - 7) * (6 - phase) / 7;
+                            int x = cx - i;
+                            b.Rect(x, y, 1, 2, i > 11 ? r.Shade : r.Base);
+                            if (i is > 3 and < 12) b.Set(x, y, r.Light);
+                        }
+                        break;
+                    }
                     int dir = side || quarter ? -1 : 1; // the streamer trails behind: to the back of the head in profile and in three-quarters, to the right from the front and the back
                     Streamer(b, cx + (dir < 0 ? -2 : 5), top - 1, dir, Math.Clamp(s.Tail, 0, 2), r);
                     break;
@@ -627,10 +779,9 @@ public static class DollBody
     {
         var look = s.Look;
         if (look.HairStyle != HairStyle.Knot) return;
-        int dy = -s.Bob;
         bool side = s.View == DollView.Side, back = s.View == DollView.Back;
         uint jade = Tone.Rgb(0x68C28E), lightJade = Tone.Rgb(0xC8F5DC), gold = Tone.Rgb(0xF5CB5C), cinnabar = Tone.Rgb(0xD0503C);
-        int y = -16 + dy;
+        int y = a.WaistY;
         if (!back)
         {
             // the seal on the sash: a jade stone (1st realm), a gold one with its glint (2nd)
@@ -642,8 +793,8 @@ public static class DollBody
         if (look.Realm >= 2)
         {
             // gold studs on the shoulders, and the mark between the brows
-            if (!side) { b.Set(-6, -25 + dy, gold); b.Set(5, -25 + dy, gold); }
-            if (s.View == DollView.Front && look.HatStyle == HatStyle.None && look.HatLayer == null) b.Rect(-1, -36 + dy, 2, 1, cinnabar);
+            if (!side) { b.Set(-6, a.ShoulderY + 1, gold); b.Set(5, a.ShoulderY + 1, gold); }
+            if (s.View == DollView.Front && look.HatStyle == HatStyle.None && look.HatLayer == null) b.Rect(-1, a.HeadTop + 4, 2, 1, cinnabar);
         }
     }
 }

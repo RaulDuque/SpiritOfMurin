@@ -25,6 +25,10 @@ public readonly record struct DollBodyAnchors(
     {
         bool side = s.View == DollView.Side;
         int dy = -s.Bob;
+        // B, 48 px from sole to topknot. Keep the world pivot at the feet.
+        if (s.Look.Modelo == 1)
+            return new DollBodyAnchors(s.View, s.Frame, side ? -4 : -6, side ? 8 : 12,
+                -31 + dy, -19 + dy, -14 + dy, -33 + dy, -44 + dy, -5, 10, 11);
         return new DollBodyAnchors(s.View, s.Frame, side ? -4 : -6, side ? 8 : 12, -26 + dy, -16 + dy, -11, -28 + dy, -40 + dy, -7, 14, 13);
     }
 

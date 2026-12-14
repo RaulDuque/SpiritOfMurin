@@ -52,6 +52,12 @@ public readonly struct DollAnchors
             shoulder = new Vector2(f.LeanX + turn + edge, f.ShoulderY + 2);
             backShoulder = new Vector2(f.LeanX + turn - edge, f.ShoulderY + 2);
         }
+        if (spec.Look.Modelo == 1)
+        {
+            float roll = f.Moving ? Mathf.Round(f.WalkCycle) : 0;
+            shoulder.Y = b.ShoulderY + 2 + roll;
+            backShoulder.Y = b.ShoulderY + 2 - roll;
+        }
         return new DollAnchors
         {
             Body = b, Spec = spec, Estado = state, Pose = f, Hand = f.Hand, Tip = f.Tip,
