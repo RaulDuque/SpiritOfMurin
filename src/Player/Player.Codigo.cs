@@ -148,6 +148,10 @@ public partial class Player
         return k == 3 ? 1 : k;
     }
 
+    // Set by the awakening scene only. Gallery poses and restored equipment stay independent.
+    internal bool AwakeningCostume { get; set; }
+    internal float CoatLight { get; set; }
+
     private void DrawFighterCodigo()
     {
         var p = _paint;
@@ -164,8 +168,25 @@ public partial class Player
         int breath = f.HeadY + 41; // 1 while the breath lifts the head
         bool quarter = DollTurn(f, layer?.Comprimento ?? 1f);
         var view = f.View switch { Elements.FighterView.Up => DollView.Back, Elements.FighterView.Side => DollView.Side, _ => DollView.Front };
-        var spec = new DollSpec(view, (view == DollView.Side || quarter) && f.S < 0, frame, f.LeanX, DollFigure.Bob(frame) - breath, RibbonPhase(frame, f.Time), look, false, quarter);
+        int ribbonFrame = look.Modelo == 1 && frame is >= 0 and <= 3 ? (frame + 3) % 4 : frame;
+        var spec = new DollSpec(view, (view == DollView.Side || quarter) && f.S < 0, frame, f.LeanX, DollFigure.Bob(frame) - breath, RibbonPhase(ribbonFrame, f.Time), look, false, quarter);
         var state = DollState(glow);
+        if (look.Modelo == 1 && _act == null)
+        {
+            // Translate only the resting visual grip. Active techniques retain their authored endpoints.
+            int offset = -4 - spec.Bob;
+            if (f.Profile && f.Moving && f.S < 0)
+            {
+                // The cached stride mirrors at the pivot. Counter-swing must mirror too.
+                float correction = -5f * f.WalkCycle;
+                f.Hand.X += correction;
+                f.Tip.X += correction;
+            }
+            f.ShoulderY += offset;
+            f.Hand.Y += offset;
+            f.Tip.Y += offset;
+            f.HeadY = -44 - spec.Bob;
+        }
         var anchors = DollAnchors.Of(f, spec, state);
         _dollAnchors = anchors; _dollSpec = spec; _dollAnchorsSet = true;
 
@@ -175,6 +196,13 @@ public partial class Player
         p.Flush(this, Outline);
 
         DollTexture.Draw(this, spec);
+        if (look.Modelo == 1 && CoatLight != 0 && look.BodyLayer is Visual.Roupas.Heroi01Camada)
+        {
+            int edge = f.Profile ? 3 : quarter ? 4 : 5;
+            int x = f.LeanX + (CoatLight > 0 ? edge - 1 : -edge);
+            DrawRect(new Rect2(x, anchors.Body.ShoulderY + 1, 1, 3),
+                new Color(1f, 0.78f, 0.48f, 0.32f * Mathf.Abs(CoatLight)));
+        }
 
         DollFigure.InFront(p, anchors, look, hold);
         p.Flush(this, Outline);
@@ -182,8 +210,82 @@ public partial class Player
         p.Flush(this, Outline);
     }
 
+    private static readonly DollLook Initial01 = DollLooks.Hero;
+
+    private void DrawAwakening01(bool lying)
+    {
+        var p = _paint;
+        var l = Initial01;
+        Color cloth = DollArms.Col(l.Shirt), dark = DollArms.Col(Tone.Of(l.Shirt).Shade);
+        Color trim = DollArms.Col(l.Edge), skin = DollArms.Col(l.Skin), hair = DollArms.Col(l.Hair);
+        Color pants = DollArms.Col(l.Trousers), belt = DollArms.Col(l.Sash), ribbon = DollArms.Col(l.Ribbon);
+        if (lying)
+        {
+            p.Rect(-22, -6, 17, 6, pants);
+            p.Rect(-23, -6, 4, 6, belt);
+            p.Rect(-19, -6, 1, 6, trim);
+            p.Rect(-14, -9, 24, 9, cloth);
+            p.Rect(-14, -3, 24, 3, dark);
+            p.Rect(-14, -9, 1, 9, trim);
+            p.Rect(-5, -9, 3, 9, belt);
+            p.Line(9, -8, 3, -3, trim, 1);
+            p.Line(6, -6, 0, -4, dark, 3);
+            p.Rect(-1, -5, 3, 2, skin);
+            p.Rect(9, -9, 9, 9, skin);
+            p.Rect(14, -10, 5, 9, hair);
+            p.Rect(11, -10, 5, 2, hair);
+            p.Rect(19, -8, 3, 4, hair);
+            p.Line(18, -7, 25, -1, ribbon, 1);
+            p.Rect(12, -6, 1, 2, Outline);
+        }
+        else
+        {
+            // The existing 0.9 s clock drives the bracing hand, folded knee and final extension.
+            float t = 1 - Lying;
+            float support = Mathf.Clamp(1 - t / 0.42f, 0, 1);
+            float rise = Mathf.Clamp((t - 0.55f) / 0.45f, 0, 1);
+            int x = Mathf.RoundToInt(7 * support);
+            int top = -21 + Mathf.RoundToInt(10 * support - 10 * rise);
+            int waist = top + 12 - Mathf.RoundToInt(5 * support);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                int knee = s * (5 - Mathf.RoundToInt(2 * rise));
+                p.Line(x + s * 2, waist, knee, -4 - 5 * rise, pants, 4);
+                p.Line(knee, -4 - 5 * rise, knee, -2, pants, 4);
+                p.Rect(knee - 2, -3, 5, 3, belt);
+                p.Rect(knee - 2, -3, 4, 1, trim);
+                p.Line(x + s * 3, waist, knee, Mathf.Min(-4, waist + 8), dark, 4);
+            }
+            p.Rect(x - 5, top, 10, waist - top, cloth);
+            p.Line(x - 4, top, x + 1, top + 6, new Color("#efd4a6"), 1);
+            p.Line(x + 3, top, x - 2, top + 6, trim, 2);
+            p.Line(x - 2, top + 6, x - 2, waist, trim, 1);
+            p.Rect(x - 5, waist, 10, 3, belt);
+            p.Rect(x - 1, waist, 3, 2, trim);
+            int hy = top - 13;
+            p.Rect(x - 2, top - 4, 4, 4, skin);
+            p.Rect(x - 5, hy, 10, 9, hair);
+            p.Rect(x - 3, hy + 3, 7, 7, skin);
+            p.Rect(x - 2, hy - 4, 4, 4, hair);
+            p.Line(x - 1, hy - 1, x - 12, hy + 3 + support * 4, ribbon, 2);
+            p.Rect(x - 4, hy + 4, 1, 7, hair);
+            p.Rect(x - 2, hy + 6, 1, 1, Outline);
+            p.Rect(x + 2, hy + 6, 1, 1, Outline);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                int hx = x + s * (6 + Mathf.RoundToInt(2 * support));
+                int hand = Mathf.RoundToInt(-5 + 3 * support - 15 * rise);
+                p.Line(x + s * 5, top + 1, hx, hand - 1, cloth, 4);
+                p.Rect(hx - 2, hand - 2, 4, 1, trim);
+                p.Rect(hx - 1, hand, 3, 2, skin);
+            }
+        }
+        p.Flush(this, Outline);
+    }
+
     private void DrawLyingCodigo()
     {
+        if (AwakeningCostume) { DrawAwakening01(true); return; }
         var p = _paint; var l = CurrentDollLook();
         Color shirt = DollArms.Col(l.Shirt), shade = DollArms.Col(Tone.Of(l.Shirt).Shade), sash = DollArms.Col(l.Sash), trim = DollArms.Col(l.Trim), pants = DollArms.Col(l.Trousers), skin = DollArms.Col(l.Skin), hair = DollArms.Col(l.Hair);
         p.Rect(-15, -7, 24, 7, shirt); p.Rect(-15, -7, 24, 2, shade);
@@ -202,6 +304,7 @@ public partial class Player
 
     private void DrawKneelingCodigo()
     {
+        if (AwakeningCostume) { DrawAwakening01(false); return; }
         var p = _paint; var l = CurrentDollLook();
         Color shirt = DollArms.Col(l.Shirt), shade = DollArms.Col(Tone.Of(l.Shirt).Shade), vest = DollArms.Col(l.Vest), sash = DollArms.Col(l.Sash), pants = DollArms.Col(l.Trousers), skin = DollArms.Col(l.Skin), hair = DollArms.Col(l.Hair);
         bool hasVest = l.VestStyle != VestStyle.None;

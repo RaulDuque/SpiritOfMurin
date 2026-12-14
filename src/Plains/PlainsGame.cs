@@ -73,6 +73,8 @@ public partial class PlainsGame : Node2D, IMapSource
         Sky.Advance(dt);
         Wind.T += dt;
         float dark = Sky.Darkness;
+        Player.CoatLight = InCave || InVillageRoom ? 0f
+            : (1f - dark) * Mathf.Clamp(((float)Sky.Hour - 12f) / 4f, -1f, 1f);
         PlayerLight.Energy = Ambient.NightLight.PlayerEnergy * dark;
         var caveObjects = Cave?.Objects;
         foreach (var node in GetTree().Cached("shadow_campfires"))
@@ -455,6 +457,7 @@ public partial class PlainsGame : Node2D, IMapSource
             // from darkness into light: a pale glare that slowly clears, and the sounds of nature coming back
             Hud.Overlay("", 0.8f, new Color(1f, 0.97f, 0.9f), 3.2f);
             Sfx?.FadeMaster(0, 0); Sfx?.FadeMaster(1, 3.5f); Sfx?.Ambient(0.45f, 0.6f); Sfx?.Play("breath");
+            Player.AwakeningCostume = true;
             Player.Lying = 1; _riseHintAt = 2.5f; // he wakes on the ground, where the blast threw him
             Hud.Toast("Você desperta na Planície Verdejante. A espada, a bolsa, tudo se perdeu na explosão.");
             Hud.Toast(Bindings.F("Só o Livro de Técnicas ficou: as páginas do Vale estão seladas ([book])."));
@@ -553,7 +556,16 @@ public partial class PlainsGame : Node2D, IMapSource
             if (_riseHintAt > 0 && _riseClock >= _riseHintAt) { _riseHintAt = 0; Hud.Toast("Você está caído na relva. Mova-se (WASD) para se levantar."); }
             bool wants = Input.GetVector("move_left", "move_right", "move_up", "move_down") != Vector2.Zero || Input.IsActionPressed("use");
             if (!_rising && _riseClock > 1.2f && wants && !Hud.AnyPanelOpen) { _rising = true; Sfx?.Play("breath"); }
-            if (_rising) { Player.Lying = Mathf.Max(0, Player.Lying - dt / 0.9f); if (Player.Lying <= 0) { _rising = false; Hud.Toast("Você se levanta. Mãos vazias."); } }
+            if (_rising)
+            {
+                Player.Lying = Mathf.Max(0, Player.Lying - dt / 0.9f);
+                if (Player.Lying <= 0)
+                {
+                    Player.AwakeningCostume = false;
+                    _rising = false;
+                    Hud.Toast("Você se levanta. Mãos vazias.");
+                }
+            }
         }
         UpdateVenom(dt); // T08b
         UpdateBleed(dt); // 2026-12-02: the bat's bleeding
