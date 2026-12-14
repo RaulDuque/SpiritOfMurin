@@ -6,7 +6,7 @@ Documentação de cada sessão de trabalho para o criador revisar: o que foi dec
 
 | Data | Arquivo | Conteúdo |
 |---|---|---|
-| 2026-12-12 | [Ateliê 07 · relatório e decisões](2026-12-12-atelier07-heroi-murim.md) · [Prancha HTML](2026-12-12-atelier07-heroi-murim.html) | Espadachim Negro · estudos D15 e D16 para aprovação visual |
+| 2026-12-14 | [Ateliê 07 · relatório e decisões](2026-12-12-atelier07-heroi-murim.md) · [Prancha HTML](2026-12-12-atelier07-heroi-murim.html) | Espadachim Negro · B de 48 px implementado, D15 e D16 |
 | 2026-12-12 | [Recuperação pós-OpenBot](2026-12-12-recuperacao-pos-openbot.md) | Auditoria dos 17 módulos, jornadas, arte, worktrees e acessos pendentes |
 | 2026-12-09 | [Pacote Criativo 01, estabilização e Sprint 2](2026-12-09-pacote-criativo-01-e-estabilizacao.md) | Propostas Murim, responsabilidades dos agentes, revisão, QA e estado das entregas |
 | 2026-12-09 | [Auditoria técnica e conselho de estúdio](2026-12-09-auditoria-tecnica.md) | Build, revisão estática, otimizações conservadoras, checklist manual, pareceres e cinco prompts de sprint ([pedido original](prompts/36-auditoria-estudio.md)) |

@@ -2,6 +2,16 @@
 
 *Revisado em 2026-12-09. Não foram executados testes nem playtests nesta auditoria. Pela regra do criador (`CLAUDE.md` → “Protocolos de teste”), rodar apenas quando ele pedir expressamente. O checklist abaixo registra a validação manual ainda necessária; os roteiros automatizados pendentes permanecem separados mais adiante.*
 
+## Ateliê 07
+
+14/12/2026 · Modelo 01 B, 48 px. Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo).
+
+- [ ] F4 em Código, oito vistas em repouso e andando, diagonais e pausa. Conferir sola, punhos, fita e aba sem tremor. Shift+F4 só muda a natureza.
+- [ ] Despertar com roupa inicial e cabeça livre, apoio de mão e retorno às peças em pé. Na esteira conservar pose e equipamento. Continuar jornada antiga e equipada.
+- [ ] Trocar colete, bambu e gorro, retirar tudo e comparar grau, cor ausente, selo e fivela. Conferir mãos livres, ferramenta, item de duas mãos e Ki sem duplicação.
+- [ ] Cais ao entardecer, lama e gruta. Conferir contraste, contorno e sombra, inclusive ao lado dos moradores.
+- [ ] Laboratório com os dez modelos, retorno à campanha 01. Observar rastros, picos de quadro e descarte dos caches quando houver autorização.
+
 ## Fechamento da recuperação — validação exclusiva do criador
 
 - [ ] Em perfil descartável com cópia anterior válida, conferir que um principal vazio ou com coordenadas incompletas oferece a cópia anterior. Conferir também uma jornada antiga válida.

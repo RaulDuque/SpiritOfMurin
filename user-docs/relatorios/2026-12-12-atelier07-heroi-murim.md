@@ -2,7 +2,34 @@
 
 12/12/2026 · Base `0236348` · [Prancha autônoma](2026-12-12-atelier07-heroi-murim.html) · [Direção das 18 decisões e fila de tarefas](../../promptgpt/auditoria-pos-openbot-decisoes.md)
 
-**Recomendo A.** O rosto fica separado do metal por uma borda escura. Dois fechos curtos deixam espaço para a manga atravessar o peito. Na versão B, a diagonal clara conduz o olhar até o cinto, mas a aba três pixels mais comprida cobre parte do passo. O Y funciona melhor como identidade do Andarilho 02.
+## Identidade aprovada e implementada em 14/12/2026
+
+**B · 48 px** é a identidade oficial do modelo 01 em Código. A rodada de aprovação encerrou as seis escolhas. O arquivo da prancha preserva A para eventual traje futuro, B original e os estudos de 47 e 48 px. A marca de 48 px vai de Y −48 a −1, sem contorno, sem chapéu e sem oscilação. A câmera e o pivô permanecem iguais.
+
+| Escolha do criador | Implementação |
+|---|---|
+| 1 · B com aba +3 e lapela em Y | Heroi01Camada.Pintar desenha forro, lapela externa, fenda e bronze. A base retangular deixa de preencher a abertura |
+| 2 · 48 px | Em relação ao estudo B de 43 px, três linhas nas pernas, uma no tronco e uma na postura. Matrizes do rosto da prancha, sem redimensionamento |
+| 3 · Apoio da mão | PlainsGame delimita o despertar. DrawAwakening01 usa o relógio existente de 0,9 s. A exceção termina ao levantar |
+| 4 · Esteira | Mantém a postura normal equipada. Sem novo estado ou alteração de Snapshot |
+| 5 · Raridade | Acentos em fivela e rebites. CamadaPoderesMurim preserva fita e acabamento do 01. MarcasReino usa as novas âncoras |
+| 6 · Luz e atraso | Luz de borda pela hora e escuridão no exterior. Interior e gruta usam a iluminação da cena. Fita de três fases defasada do passo |
+
+**Revisão estática direta, sem revisão independente.** O perfil usa DollBodyAnchors.For, DollBody.Legs01, Head e HairExtras. Ombros em −31, faixa em −19 e matriz em −44 no repouso. A origem do buffer de 64 × 72 continua em (32,56). Na passagem o coque chega a −49 antes do contorno, dentro do limite −56. As peças desenhadas ao vivo usam DollAnchors.Of, DollArms e DollFigure. O ajuste vertical da empunhadura em Player.Codigo só ocorre sem ação ativa. A posição da ponta durante os golpes continua a cargo de Pose. O rastro conserva a chave da silhueta. Não houve alteração em dados de progressão, velocidade diagonal, colisões, salvamento ou atributos.
+
+A prancha é um estudo independente. A corrida animada compara proporções, sem adicionar corrida ao jogo. Lumi e Tomé vêm de h01-npc3. Brasa e os animais são aproximações. Os cenários são montagens. O HTML e o jogo não foram executados.
+
+**Compilação final** — `dotnet build --no-incremental` com 0 erros e 2 avisos em arquivos inalterados, CS0108 em InventarioCheck.cs e CS0219 em TechCheck.cs. Não foram executados testes, simulações, Godot ou Painel. Não há medições de desempenho.
+
+Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo).
+
+- Alternar F4 para Código, girar, andar e parar nas diagonais. Conferir apoio e lapela.
+- Vestir Casca-de-Ferro e bambu, retirar, meditar e continuar. Conferir ausência de peças residuais.
+- Conferir o despertar, o Cais ao entardecer, a gruta, os efeitos e o retorno ao 01 depois do laboratório. [Roteiro completo](../tasks/testes-pendentes.md#ateliê-07).
+
+## Registro histórico da primeira rodada · 12/12
+
+As observações seguintes descrevem a base anterior à implementação. As escolhas de 14/12 acima prevalecem.
 
 Baixe o HTML e abra no navegador. Comece a 1× em SE, alterne entre cor e silhueta, depois confira a 6× o pé apoiado. No provador escolha pele e bambu e acione **Ver levantamento**. A escala é a da grade de desenho em pixels CSS com zoom do navegador em 100%. A câmera e a escala física do monitor podem produzir outra leitura.
 
@@ -51,20 +78,3 @@ Caminhos relativos a [src/Player/Visual](../../src/Player/Visual/).
 | Luz e memória | PixelBuffer · Compose e Outline, DollTexture · Key, Get, GetSilhouette, Sweep | Contorno único, luz de cena fora da chave e pós-imagem com a mesma pose |
 
 64 × 72 × 4 = 18.432 bytes de pixels RGBA8 por textura. A 600 entradas seriam 10,55 MiB por conjunto, antes de metadados e descarte pendente. É cálculo teórico. Manter buffers reutilizados, Lean fora da chave, Tail discreto para Knot e descarte diferido. Acompanhar corpo e silhueta juntos quando houver autorização. Não há medição de FPS ou memória nesta fase.
-
-## Decisões visuais restantes
-
-| Nº | Opções | Recomendação e consequência |
-|---|---|---|
-| 1 | A alta, B cruzada ou conservar o 01 | **A** preserva dois fechos e deixa o Y para o 02 |
-| 2 | Perfil novo ou volume compacto atual | **Novo** com 43 px do coque à sola, face próxima de 7 × 8 e cintura de 8. Exige ajustar cada sobreposição opaca |
-| 3 | Inserir apoio de mão ou manter só os dois desenhos atuais antes de ficar em pé | **Inserir** dentro dos mesmos 0,9 s. Requer desenho intermediário, sem prolongar o bloqueio |
-| 4 | Esteira com pose corrente ou ajoelhar equipado | **Corrente** mantém a resposta imediata. Ajoelhar exige animação independente e decisão sobre interrupção |
-| 5 | Grau em rebites e fivela ou também no punho | **Rebites e fivela** para preservar o bronze. Índigo apenas como estudo de cor individual em ambas as opções |
-| 6 | Luz lateral discreta e fita com atraso ou manter iluminação local e fases atuais sem refinamento | **Discreta e atraso** com três fases, sem duplicar a sombra da cena. Exige conferir leitura no escuro |
-
-**Resposta sugerida** — 1 A, 2 novo, 3 inserir, 4 corrente, 5 rebites e fivela, 6 discreta e atraso. A implementação aguarda aprovação explícita.
-
-## Estado da entrega
-
-Mudanças limitadas à prancha, este relatório, índice de relatórios e auditoria. Revisão estática direta, sem revisor independente. Sem compilação, testes, simulação, execução do HTML, jogo, Godot ou Painel. Na etapa de implementação aprovada, registrar o roteiro do Ateliê 07 em testes-pendentes.md. Validação posterior pelo criador deve cobrir o giro, o despertar, a esteira equipada, a troca de peças e as luzes do Cais e da gruta.

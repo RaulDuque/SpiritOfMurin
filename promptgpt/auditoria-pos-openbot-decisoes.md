@@ -31,6 +31,10 @@ M = manter o estado atual. R = restaurar a decisão anterior. A = ajustar combin
 | D17 | Cais ampliado e missão | **M** | Preservar conteúdo entregue e delimitar a T14b |
 | D18 | Fauna distante | **A** | Preservar desempenho e continuidade |
 
+## Atualização de 14/12/2026 · D15 e D16
+
+O criador escolheu o 01 B com lapela em Y, aba +3 e 48 px. A [implementação na branch do Ateliê](../user-docs/relatorios/2026-12-12-atelier07-heroi-murim.md) preserva a postura da esteira, aplica o figurino inicial apenas no despertar, mantém as marcas separadas da raridade e conserva três reinos. Validação visual pendente. Cor individual permanece estudo. O restante da fila continua separado.
+
 ## Direção adotada em 12/12/2026
 
 O criador adotou as 18 recomendações do [Ateliê 07 em 0236348](atelier/07-heroi-murim-arte-procedural-csharp.md). O diagnóstico abaixo conserva as alternativas históricas. Esta tabela passa a reger as próximas tarefas. A adoção da direção não aprova desenhos nem executa mudanças no jogo.
