@@ -2,6 +2,19 @@
 
 12/12/2026 · Base `0236348` · [Prancha autônoma](2026-12-12-atelier07-heroi-murim.html) · [Direção das 18 decisões e fila de tarefas](../../promptgpt/auditoria-pos-openbot-decisoes.md)
 
+## Fechamento · 14/12/2026
+
+**Aprovação estética concluída.** O criador aprovou o modelo 01 B de 48 px, a lapela em Y, a aba alongada e os refinamentos implementados. A [Art Bible](../../design/art/art-bible.md) registra a referência oficial. Foram conferidos os quatro commits da tarefa sobre `0236348` — `cf2bebf` (prancha), `1bd4453` (perfil B), `0b13e8b` (integração visual) e `71d3665` (comparativo e decisões).
+
+**Padrão de campanha.** Prefs.CharStyleCode começa em verdadeiro. CampaignRoot.NewGame seleciona Código antes do Vale e grava essa escolha se o estilo era Atual. O seletor também abrange os moradores do Cais. Continuar respeita a preferência gravada. F4 e o menu permitem comparar estilos. Shift+F4 e o laboratório continuam independentes.
+
+**Verificações funcionais pendentes.** Revisão estática direta, sem revisão independente. Uma compilação final com `dotnet build --no-incremental`, 0 erros e 3 avisos. CS0108 e CS0219 nos arquivos de testes já citados e MSB3061 por bloqueio do arquivo temporário SourceLink pelo VBCSCompiler. Sem nova tentativa. Não foram executados testes, simulações, jogo, Godot ou Painel.
+
+Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo).
+
+- Conferir nova jornada em Código sem F4, inclusive após comparar com Atual.
+- Conferir Continuar, F4 e Shift+F4 e o [roteiro funcional do Ateliê 07](../tasks/testes-pendentes.md#ateliê-07).
+
 ## Identidade aprovada e implementada em 14/12/2026
 
 **B · 48 px** é a identidade oficial do modelo 01 em Código. A rodada de aprovação encerrou as seis escolhas. O arquivo da prancha preserva A para eventual traje futuro, B original e os estudos de 47 e 48 px. A marca de 48 px vai de Y −48 a −1, sem contorno, sem chapéu e sem oscilação. A câmera e o pivô permanecem iguais.
@@ -19,7 +32,7 @@
 
 A prancha é um estudo independente. A corrida animada compara proporções, sem adicionar corrida ao jogo. Lumi e Tomé vêm de h01-npc3. Brasa e os animais são aproximações. Os cenários são montagens. O HTML e o jogo não foram executados.
 
-**Compilação final** — `dotnet build --no-incremental` com 0 erros e 2 avisos em arquivos inalterados, CS0108 em InventarioCheck.cs e CS0219 em TechCheck.cs. Não foram executados testes, simulações, Godot ou Painel. Não há medições de desempenho.
+**Compilação da etapa de implementação anterior à troca do padrão** — `dotnet build --no-incremental` com 0 erros e 2 avisos em arquivos inalterados, CS0108 em InventarioCheck.cs e CS0219 em TechCheck.cs. Não foram executados testes, simulações, Godot ou Painel. Não há medições de desempenho.
 
 Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo).
 

@@ -28,8 +28,8 @@ public sealed class Prefs
     public bool AssistNumbers { get; set; }
     /// <summary>The boar's charge strip (T07): 0 full (default), 1 short, 2 off.</summary>
     public int ChargeStrip { get; set; }
-    /// <summary>Style of the characters (the swordsman and the Cais people): false = the current drawing, true = the layered drawing made in code ("Código"). F4 or the pause menu.</summary>
-    public bool CharStyleCode { get; set; }
+    /// <summary>Characters default to Código (01 B in the campaign). F4 and the pause menu also offer Atual.</summary>
+    public bool CharStyleCode { get; set; } = true;
     /// <summary>Style of the trees, bushes and rocks: false = the pictures (PNG), true = the drawing made in code ("Código"). Shift+F4 or the pause menu.</summary>
     public bool NatureStyleCode { get; set; }
     /// <summary>Controls: action → [main input, second input] ("k:physical keycode", "m:mouse button" or "").</summary>

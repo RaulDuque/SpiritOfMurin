@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Owned By**: art-director
-> **Last Updated**: 2026-12-03 (atelier 02: 6.6 afloramentos, rochas, luz e travessias; versão anterior em `historico/2026-12-03-art-bible-v6-antes-do-atelier02.md`)
+> **Last Updated** · 2026-12-14 · Ateliê 07, identidade oficial do protagonista aprovada pelo criador.
 > **Art Director Sign-Off (AD-ART-BIBLE)**: REVISED 2026-11-25 — CONCERNS em Seções 1, 2 e 4.6/4.8 corrigidos (ver `user-docs/relatorios/2026-11-25-ad-art-bible-revisao.md`)
 
 `/art-bible` writes these nine sections in this order and replaces each
@@ -10,6 +10,19 @@ section's `[To be designed]` line as that section is approved. A section still
 holding its placeholder is incomplete; a later run fills only those.
 
 ## 1. Visual Identity Statement
+
+### Referência oficial · Espadachim Negro 01 B · 48 px
+
+**Aprovação estética do criador em 14/12/2026.** Esta ficha prevalece sobre referências anteriores de altura, túnica clara e faixa jade para o protagonista padrão. [Prancha de proporções](../../user-docs/relatorios/2026-12-12-atelier07-heroi-murim.html) · [Relatório e decisões](../../user-docs/relatorios/2026-12-12-atelier07-heroi-murim.md).
+
+- **Silhueta.** Artista marcial adulto, ágil e ereto. Coque alto, mechas junto às têmporas, fita escarlate, ombros naturais e cintura marcada. Em repouso sem chapéu, 48 px da sola ao coque, sem contorno. Matriz frontal de 10 × 11 px. Botas separadas e joelho flexível. A linha dos pés fixa o peso nas oito vistas.
+- **Traje.** Casaco negro azulado `#34323C`, lapela cruzada em Y com forro `#EFD4A6`, bronze `#B9833E` e faixa de couro `#4A3426`. Aba alongada em 3 px no estudo B. A abertura revela a calça ao caminhar. Conservar o desenho do Y nas diagonais e a costura nas costas. A gola alta de A fica no arquivo de alternativas.
+- **Movimento e luz.** Alternar ombros e apoio, contrapor braços e pernas e atrasar a ponta da fita em três fases. Usar dobras na manga, sombra junto ao punho e luz lateral discreta. Preservar contraste a 1× na gruta e ao entardecer. Manter a fita vermelha e separar grau nos rebites e fivela das marcas de Ki.
+- **Continuidade.** Despertar com roupa inicial e cabeça descoberta, apoio de mão nos 0,9 s existentes. Em pé e na meditação, mostrar as peças reais. O chapéu cobre o coque. Manter a identidade ao trocar roupa, ferramenta ou equipamento.
+- **Futuras figuras.** Usar o 01 como régua de escala e acabamento. Dar a cada NPC porte, paleta e silhueta próprios. Reservar a combinação de coque, fita, Y e bronze para identificar o herói. Apresentar roupas novas a 1× ao lado do 01, de frente, perfil, costas e diagonal, com mão e sola visíveis. Conferir encaixe nas âncoras antes de aprovar a arte. Preservar câmera, colisão e alcance.
+- **Referência técnica.** Código é o padrão de nova jornada. O modelo 01 usa buffer 64 × 72, origem (32,56), topo da cabeça em −44, ombros em −31 e cintura em −19 no repouso. Ver `DollBodyAnchors.For`, `DollBody` e `Heroi01Camada`. Mudanças futuras na identidade dependem de aprovação visual do criador.
+
+### Direção geral
 
 Direção aprovada: **"Todo Golpe Deixa Marca"** (âncora do `game-concept.md`).
 
@@ -371,7 +384,7 @@ Todas são corrigidas abaixo.
 - A rampa ocupa **3 índices fixos** da paleta: trocar de caminho é trocar a paleta, não redesenhar sprites.
 - **Inimigos não têm ki de cor própria.** O ki deles usa a cor de intenção (ocre, no ataque) ou um neutro escuro.
 
-**Protagonista:**
+**Protagonista · paleta histórica do estilo Atual**
 - **Túnica clara:** brilho `#d6d2bf` (L\* ~84), tom `#b3ad97` (~71), sombra `#8a846f` (~55). A túnica fica abaixo do ciano-branco (L\* ≥ 90) e não colide com ele.
 - **Faixa em jade gasto (decidido):** sombra `#3a5a4b`, tom `#4f7a64` (matiz ~150°, saturação ~21%, L\* 40–50). Ela se separa do ki pela saturação e pelo valor, e do musgo do chão pelo matiz. Futuro opcional: cada caminho ganha sua versão gasta (2 índices trocados junto com o ki), sem redesenhar sprites.
 - **Calça escura:** L\* ~24–28, pelo menos 10 abaixo do chão (`#4c5a3e`, L\* ~36), para as pernas da barra dividida não sumirem.
@@ -942,7 +955,7 @@ Imagens geradas pelo criador (ChatGPT) e salvas no projeto. Seguem a Seção 8.2
 
 Prioridade desta etapa: **os personagens**. O cenário atual do protótipo agrada ao criador; a imagem do mundo orienta a ampliação, não uma troca.
 
-**Traduções obrigatórias (o que não vem das imagens):**
+**Traduções das referências históricas** — Para o protagonista padrão, prevalece a ficha 01 B da seção 1.
 
 *Protagonista:*
 - A pose é adaptada à câmera 3/4 e à escala do protótipo (46 px, Seção 3, 3.1).

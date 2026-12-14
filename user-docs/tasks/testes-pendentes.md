@@ -4,9 +4,10 @@
 
 ## Ateliê 07
 
-14/12/2026 · Modelo 01 B, 48 px. Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo).
+14/12/2026 · Modelo 01 B, 48 px. Aprovação estética concluída. Verificações funcionais pendentes. Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo).
 
-- [ ] F4 em Código, oito vistas em repouso e andando, diagonais e pausa. Conferir sola, punhos, fita e aba sem tremor. Shift+F4 só muda a natureza.
+- [ ] Nova jornada começa em Código sem F4, mesmo após comparar com Atual. Continuar respeita a escolha salva.
+- [ ] Em Código, oito vistas em repouso e andando, diagonais e pausa. Conferir sola, punhos, fita e aba sem tremor. Shift+F4 só muda a natureza.
 - [ ] Despertar com roupa inicial e cabeça livre, apoio de mão e retorno às peças em pé. Na esteira conservar pose e equipamento. Continuar jornada antiga e equipada.
 - [ ] Trocar colete, bambu e gorro, retirar tudo e comparar grau, cor ausente, selo e fivela. Conferir mãos livres, ferramenta, item de duas mãos e Ki sem duplicação.
 - [ ] Cais ao entardecer, lama e gruta. Conferir contraste, contorno e sombra, inclusive ao lado dos moradores.

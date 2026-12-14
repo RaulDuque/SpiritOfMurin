@@ -1,8 +1,10 @@
 # Tarefas do SpiritOfMurin — ponto de retomada
 
-*Atualizado em 2026-12-09 na branch `main`. Este índice substitui os estados antigos que ainda descreviam T14a como não iniciada.*
+*Atualizado em 2026-12-14 na branch `main`. Este índice substitui os estados antigos que ainda descreviam T14a como não iniciada.*
 
 Auditoria técnica e plano de próximas sprints: [relatório de 2026-12-09](../relatorios/2026-12-09-auditoria-tecnica.md). Pedido original: [auditoria de estúdio](../relatorios/prompts/36-auditoria-estudio.md).
+
+**Ateliê 07 encerrado · aprovação estética concluída.** [Espadachim Negro B de 48 px](../relatorios/2026-12-12-atelier07-heroi-murim.md) é o padrão de nova jornada. [Art Bible](../../design/art/art-bible.md) · [Verificações funcionais pendentes](testes-pendentes.md#ateliê-07).
 
 **Estado atual em 1 minuto:**
 - **Fase do projeto:** `Production` em `project.yaml` e `production/stage.txt`, pelo critério do repositório (engine configurada, código extenso e desenvolvimento ativo). O produto segue um protótipo jogável em consolidação, ainda sem percurso principal completo validado em uma rodada controlada.

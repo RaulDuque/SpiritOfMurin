@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using SpiritOfMurin.Characters.Visual;
 using SpiritOfMurin.Plains;
 using SpiritOfMurin.Save;
 using SpiritOfMurin.Vale;
@@ -115,6 +116,8 @@ public partial class CampaignRoot : Node
     /// <summary>Novo jogo: the prologue in the Vale.</summary>
     public void NewGame()
     {
+        // A new journey starts with 01 B even after comparing styles. Continue keeps the saved choice.
+        if (!EstiloPersonagens.Codigo) EstiloPersonagens.Codigo = true;
         TitleHud.ShowTitle(null); TitleHud.Visible = false;
         StartVale(null);
     }
