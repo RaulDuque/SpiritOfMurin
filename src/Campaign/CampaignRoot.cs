@@ -48,6 +48,7 @@ public partial class CampaignRoot : Node
     /// <inheritdoc />
     public override void _Ready()
     {
+        EstiloTeclas.Attach(this);
         foreach (string a in OS.GetCmdlineUserArgs().Concat(OS.GetCmdlineArgs()))
         {
             if (a == "--new") _start = "new";
@@ -116,8 +117,9 @@ public partial class CampaignRoot : Node
     /// <summary>Novo jogo: the prologue in the Vale.</summary>
     public void NewGame()
     {
-        // A new journey starts with 01 B even after comparing styles. Continue keeps the saved choice.
+        // A new journey starts with 01 B and Natureza Viva even after comparing styles. Continue keeps the saved choice.
         if (!EstiloPersonagens.Codigo) EstiloPersonagens.Codigo = true;
+        EstiloNatureza.Codigo = true;
         TitleHud.ShowTitle(null); TitleHud.Visible = false;
         StartVale(null);
     }

@@ -97,9 +97,9 @@ public static class Wind
 
     /// <summary>The push at a world point (base + the travelling gust), as a signed amount along <see cref="Dir"/>.</summary>
     public static float At(Vector2 p) => At(p, 0);
-    internal static float At(Vector2 p, float delay)
+    internal static float At(Vector2 p, float delay) => Sample(p, T - delay);
+    internal static float Sample(Vector2 p, float time)
     {
-        float time = T - delay;
         float phase = p.Dot(Dir) / Mathf.Max(30, Def.Wavelength) * Mathf.Tau;
         return Strength * (Def.Base * Mathf.Sin(time * 1.3f - phase * 0.5f) + Def.Gust * Envelope(time) * (0.6f + 0.4f * Mathf.Sin(time * 2.2f - phase)));
     }

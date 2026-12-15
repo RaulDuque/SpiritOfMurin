@@ -13,9 +13,9 @@ internal static class NaturezaViva
         new("#28493c"), new("#497344"), new("#769843"), new("#b4bf62"), new("#ffd1af"), new("#89974d"), new("#193b37") };
     private static readonly Dictionary<(bool, int, int, int), BosqueCamada[]> Modelos = new();
 
-    internal static void Desenhar(CanvasItem c, in ElementPose p, int hv, bool rio)
+    internal static void Desenhar(CanvasItem c, in ElementPose p, int hv, bool rio, VisibilidadeCopa? copa = null, int perfil = 0)
     {
-        int d = c is WorldElement e ? e.Densidade : 0;
+        int d = c is WorldElement e ? e.Densidade : perfil;
         int v = hv % 6, lado = VolumeKit.Luz(c).Side < 0 ? -1 : 1;
         int altura = rio ? 59 + 3 * d + v : 76 + 7 * d + v;
         var chave = (rio, d, v, lado);
@@ -43,7 +43,7 @@ internal static class NaturezaViva
         if (queda) c.DrawSetTransform(new Vector2(0, -3), p.FallSide * Mathf.Min(1, p.FallT * p.FallT) * 1.5f);
         var pal = rio ? Rio : Pinho;
         BosqueDesenho.Desenhar(c, camadas, pal, pal[5], pal[6], pal[7], 0, 1, altura, 0,
-            queda ? 0 : -3, hv, p.Time, p.Wind, 1, 0.55f);
+            queda ? 0 : -3, hv, p.Time, p.Wind, 1, 0.55f, copa);
         if (queda) c.DrawSetTransform(Vector2.Zero);
         else if (p.Flash > 0) VolumeKit.Pixel(c, -3, -12, 0xFFFFFFFF, p.Flash * 0.5f, 6, 9);
     }

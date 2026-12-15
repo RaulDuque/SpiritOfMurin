@@ -431,7 +431,7 @@ public partial class PlainsWorld : Node2D
         };
         if (def.Family == "arvore")
         {
-            e.Observador = Player;
+            e.Copa = new SpiritOfMurin.Elements.VisibilidadeCopa(Player);
             var t = f.Tile;
             float interior = Gen.Settings.Grove.Radius - Gen.GroveDistance(t.X, t.Y);
             if (!Gen.IsCreekTrail(t) && Gen.Village?.Footprint.Grow(2).HasPoint(t) != true)

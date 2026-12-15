@@ -31,7 +31,9 @@ public sealed class Prefs
     /// <summary>Characters default to Código (01 B in the campaign). F4 and the pause menu also offer Atual.</summary>
     public bool CharStyleCode { get; set; } = true;
     /// <summary>Style of the trees, bushes and rocks: false = the pictures (PNG), true = the drawing made in code ("Código"). Shift+F4 or the pause menu.</summary>
-    public bool NatureStyleCode { get; set; }
+    public bool NatureStyleCode { get; set; } = true;
+    /// <summary>Older installations stored PNG even when the player had never selected it.</summary>
+    public bool NatureVivaDefaultApplied { get; set; }
     /// <summary>Controls: action → [main input, second input] ("k:physical keycode", "m:mouse button" or "").</summary>
     public System.Collections.Generic.Dictionary<string, string[]> Bindings { get; set; } = new();
     /// <summary>Quick-use bindings: slot (1-4) → item id.</summary>
@@ -54,13 +56,20 @@ public sealed class Prefs
     public static Prefs Load()
     {
         // preferences from before Qi → Ki keep the control "qi": read it as "ki"
-        try { return FileAccess.FileExists(Path) ? JsonSerializer.Deserialize<Prefs>(KiMigration.Migrate(FileAccess.GetFileAsString(Path)), PlainsGenSettings.Json) ?? new Prefs() : new Prefs(); }
+        try
+        {
+            if (!FileAccess.FileExists(Path)) return new Prefs();
+            var prefs = JsonSerializer.Deserialize<Prefs>(KiMigration.Migrate(FileAccess.GetFileAsString(Path)), PlainsGenSettings.Json) ?? new Prefs();
+            if (!prefs.NatureVivaDefaultApplied) prefs.NatureStyleCode = true;
+            return prefs;
+        }
         catch (JsonException) { return new Prefs(); }
     }
 
     /// <summary>Writes the preferences.</summary>
     public void Save()
     {
+        NatureVivaDefaultApplied = true;
         using var f = FileAccess.Open(Path, FileAccess.ModeFlags.Write);
         f?.StoreString(JsonSerializer.Serialize(this, PlainsGenSettings.Json));
     }

@@ -3,6 +3,29 @@ using Godot;
 
 namespace SpiritOfMurin.Elements;
 
+internal sealed class VisibilidadeCopa
+{
+    private readonly Node2D? _ator;
+    internal VisibilidadeCopa(Node2D? ator) => _ator = ator;
+    internal int Cobertura;
+    internal float AlfaCopa = 1, AlfaFios = 1;
+
+    internal void Atualizar(float dt)
+    {
+        AlfaCopa = Mathf.MoveToward(AlfaCopa, (Cobertura & 2) != 0 ? 0.43f : 1, dt * 3);
+        AlfaFios = Mathf.MoveToward(AlfaFios, (Cobertura & 1) != 0 ? 0.43f : 1, dt * 3);
+    }
+
+    internal bool SobreHeroi(Node2D arvore, out Vector2 local)
+    {
+        local = default;
+        if (_ator == null || !GodotObject.IsInstanceValid(_ator) || !_ator.IsInsideTree()
+            || _ator.GetParent() != arvore.GetParent() || !_ator.IsVisibleInTree()) return false;
+        local = arvore.ToLocal(_ator.GlobalPosition);
+        return local.Y <= 0 && local.Y > -150 && Mathf.Abs(local.X) < 90;
+    }
+}
+
 /// <summary>
 /// Desenho compartilhado das árvores dos pacotes do criador (<see cref="ArvoreDoBosqueArt"/> e
 /// <see cref="ArvoreDoBosqueDezArt"/>), com o vento (2026-12-01).
@@ -58,13 +81,14 @@ internal static class BosqueDesenho
     /// Desenha as camadas no pé <paramref name="pe"/>, com a inclinação do tronco, o balanço e o tremor do vento.
     /// </summary>
     public static void Desenhar(CanvasItem c, BosqueCamada[] camadas, Color[] pal, Color escuro, Color mid, Color claro, int extra, float comprimento,
-        int alturaArvore, float inclinacao, int pe, int hv, float tempo, float ventoClima, float balanco, float tremor)
+        int alturaArvore, float inclinacao, int pe, int hv, float tempo, float ventoClima, float balanco, float tremor, VisibilidadeCopa? copa = null)
     {
         var chave = new Chave(camadas, pal, escuro, mid, claro, extra, comprimento, alturaArvore);
         if (!_prontas.TryGetValue(chave, out var prontas)) _prontas[chave] = prontas = Preparar(camadas, pal, escuro, mid, claro, extra, comprimento, alturaArvore);
         var elemento = c as WorldElement;
         Vector2 heroi = default;
-        bool perto = elemento != null && elemento.SobreHeroi(out heroi);
+        if (elemento?.State == ElementState.Standing) copa = elemento.Copa;
+        bool perto = copa != null && c is Node2D arvore && copa.SobreHeroi(arvore, out heroi);
         float atraso = 0.32f + hv % 9 * 0.02f;
         float tardio = ventoClima;
         float fase = hv % 37;
@@ -82,7 +106,7 @@ internal static class BosqueDesenho
             if (pr.Movimento == 1 && elemento != null)
                 tardio = Plains.Wind.At(elemento.GlobalPosition, atraso) * Plains.Wind.Dir.X;
             float ponta = brisa * 0.5f + Flexao(tardio, 2.95f);
-            float alfa = elemento == null ? 1 : pr.Movimento switch { 1 => elemento.AlfaFios, 2 => elemento.AlfaCopa, _ => 1 };
+            float alfa = copa == null ? 1 : pr.Movimento switch { 1 => copa.AlfaFios, 2 => copa.AlfaCopa, _ => 1 };
             var cor = new Color(1, 1, 1, alfa);
             int i = 0, n = pr.Linhas.Length;
             while (i < n)
@@ -95,9 +119,9 @@ internal static class BosqueDesenho
                     fim += pr.Linhas[j].Altura;
                     j++;
                 }
-                if (perto && pr.Movimento != 0 && (elemento!.Cobertura & pr.Movimento) == 0
+                if (perto && pr.Movimento != 0 && (copa!.Cobertura & pr.Movimento) == 0
                     && pr.Encobre(heroi - new Vector2(pr.X0 + dx, pe + pr.Y0), inicio, fim))
-                    elemento.Cobertura |= pr.Movimento;
+                    copa.Cobertura |= pr.Movimento;
                 c.DrawTextureRectRegion(pr.Textura, new Rect2(pr.X0 + dx, pe + pr.Y0 + inicio, pr.Largura, fim - inicio), new Rect2(0, inicio, pr.Largura, fim - inicio), cor);
                 i = j;
             }

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using Godot;
+using SpiritOfMurin.Elements;
+using SpiritOfMurin.Characters.Visual;
 using SpiritOfMurin.Plains;
 
 namespace SpiritOfMurin.Vale;
@@ -241,13 +243,38 @@ public partial class ValeTall : Node2D
     public int Ty { get; set; }
     /// <summary>What it is.</summary>
     public VTile Kind { get; set; }
+    private VisibilidadeCopa? _copa;
+    private int _perfil;
+    private float _intervalo;
+
+    /// <inheritdoc />
+    public override void _Ready()
+    {
+        if (Kind != VTile.Pine) return;
+        _copa = new VisibilidadeCopa(GetParent().GetNodeOrNull<Node2D>("Player"));
+        int vizinhos = 0;
+        for (int y = Ty - 1; y <= Ty + 1; y++)
+            for (int x = Tx - 1; x <= Tx + 1; x++)
+            {
+                var t = Map.At(x, y);
+                if (t is VTile.Path or VTile.Camp or VTile.Bridge or VTile.Gate or VTile.Tent) return;
+                if (t is VTile.Pine or VTile.Bamboo) vizinhos++;
+            }
+        _perfil = vizinhos >= 5 ? 2 : vizinhos >= 2 ? 1 : 0;
+    }
     private float _t;
 
     /// <inheritdoc />
     public override void _Process(double delta)
     {
         _t += (float)delta;
-        if (Kind is VTile.Pine or VTile.Bamboo or VTile.Stele || Kind == VTile.CutWall && Tx == 51) QueueRedraw();
+        if (Kind is VTile.Pine or VTile.Bamboo)
+        {
+            _copa?.Atualizar((float)delta);
+            _intervalo += (float)delta;
+            if (_intervalo >= 0.05f) { _intervalo %= 0.05f; QueueRedraw(); }
+        }
+        else if (Kind == VTile.Stele || Kind == VTile.CutWall && Tx == 51) QueueRedraw();
     }
 
     private void R(float x, float y, float w, float h, Color c) => DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(y), w, h), c);
@@ -259,6 +286,18 @@ public partial class ValeTall : Node2D
         float X = -16, Y = -TS + 1; // the tile's top-left, relative to the foot
         uint hv = ValeTerrain.H(Tx, Ty);
         var t = Kind;
+        if (_copa != null) _copa.Cobertura = 0;
+        if ((t is VTile.Pine or VTile.Bamboo) && EstiloNatureza.Codigo)
+        {
+            var pose = new ElementPose
+            {
+                Variation = (int)(hv % 1000), Time = _t, SinceHit = 99,
+                Wind = Wind.Sample(GlobalPosition, _t) * Wind.Dir.X
+            };
+            if (t == VTile.Pine) NaturezaViva.Desenhar(this, pose, ElementArt.Hv(pose.Variation), false, _copa, _perfil);
+            else ElementArts.Get("bambu").Draw(this, null, pose);
+            return;
+        }
         if (t == VTile.Pine)
         {
             float cx0 = X + 16, by = Y + TS - 3;

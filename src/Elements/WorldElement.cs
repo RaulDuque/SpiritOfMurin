@@ -45,19 +45,8 @@ public partial class WorldElement : StaticBody2D
     private float _time, _fallT, _flash, _sinceHit = 99, _fallSide = 1;
     // desempenho (P2): o que a vista já viu, quando se redesenhou pela última vez e se há desenho por fazer
     private bool _seen, _seenKnown, _dirty = true, _barShown, _wasMoving, _animated, _asleep;
-    internal Node2D? Observador;
     internal int Densidade;
-    internal int Cobertura;
-    internal float AlfaCopa = 1, AlfaFios = 1;
-
-    internal bool SobreHeroi(out Vector2 local)
-    {
-        local = default;
-        if (State != ElementState.Standing || Observador == null || !IsInstanceValid(Observador)
-            || !Observador.IsInsideTree() || Observador.GetParent() != GetParent() || !Observador.IsVisibleInTree()) return false;
-        local = ToLocal(Observador.GlobalPosition);
-        return local.Y <= 0 && local.Y > -150 && Mathf.Abs(local.X) < 90;
-    }
+    internal VisibilidadeCopa? Copa;
 
     private float _sinceDraw;
     private Vector2 _bend, _bendVel, _rustleDir = Vector2.Right;
@@ -94,8 +83,7 @@ public partial class WorldElement : StaticBody2D
     public override void _Ready()
     {
         AddToGroup("elements");
-        if (Def.Family == "arvore" && Observador == null)
-            Observador = GetParent()?.GetNodeOrNull<Node2D>("Player");
+        if (Def.Family == "arvore") Copa ??= new VisibilidadeCopa(GetParent()?.GetNodeOrNull<Node2D>("Player"));
         State = Def.Workable && Work >= Def.Toughness ? ElementState.Depleted : ElementState.Standing;
         _time = Variation * 0.37f;
         Foot = GlobalPosition;
@@ -205,11 +193,7 @@ public partial class WorldElement : StaticBody2D
             _bend = _bendVel = Vector2.Zero; _rustle = 0; _wasMoving = false;
             return;
         }
-        if (Observador != null)
-        {
-            AlfaCopa = Mathf.MoveToward(AlfaCopa, (Cobertura & 2) != 0 ? 0.43f : 1, dt * 3);
-            AlfaFios = Mathf.MoveToward(AlfaFios, (Cobertura & 1) != 0 ? 0.43f : 1, dt * 3);
-        }
+        Copa?.Atualizar(dt);
         if (Def.ContactRadius > 0) UpdateBend(dt);
 
         // o que se move de verdade (queda, clarão, mola, folhas) é desenhado todo quadro; o balanço parado, a uns 20 Hz;
@@ -306,7 +290,7 @@ public partial class WorldElement : StaticBody2D
     /// <inheritdoc />
     public override void _Draw()
     {
-        Cobertura = 0;
+        if (Copa != null) Copa.Cobertura = 0;
         var pose = new ElementPose
         {
             Variation = Variation, Time = _time, Wind = Plains.Wind.At(GlobalPosition) * Plains.Wind.Dir.X, Progress = ResourceRules.Progress(Def, Work),
