@@ -10,7 +10,7 @@ namespace SpiritOfMurin.Elements;
 /// saindo do topo, sem sombra pintada (a do chão é do PlainsShadows). A cor do cristal vem do minério e o tamanho (grande, média,
 /// pequena) do nome da classe (<c>VeioOuroGrandeArt</c>: ouro, grande). Ao quebrar, a pedra e o cristal afundam e deixam lascas;
 /// a picareta abre rachaduras de 1 px na pedra e as faíscas brancas no cristal mostram que a jazida pode ser minerada. As letras do desenho antigo, passadas pelas classes dos
-/// minérios, não são mais usadas.
+/// minérios, continuam sendo a fonte do estilo Código.
 /// </summary>
 public abstract class JazidaArt : ElementArt
 {
@@ -63,9 +63,80 @@ public abstract class JazidaArt : ElementArt
         pe = tamanho == 1 ? 29 : tamanho == 2 ? 18 : 16;
     }
 
+    // Uma entrada por lado de luz para esta matriz. Edições de paleta usam a via direta.
+    private readonly VolumeImagem?[] _encaixe = new VolumeImagem?[2];
+    private ElementDef? _fonte;
+    private Color _veio, _oxido;
+    private Vector2I _reflexo;
+
+    private bool Encaixar(CanvasItem c, ElementDef? def, in ElementPose p)
+    {
+        if (p.State != ElementState.Standing || def == null) return false;
+        if (_fonte != def)
+        {
+            var veio = def.LookC("vein", "#" + cores[6].ToHtml(false));
+            var oxido = def.LookC("rust", "#" + cores[5].ToHtml(false));
+            if (_fonte != null && (veio != _veio || oxido != _oxido)) return false;
+            _fonte = def;
+            _veio = veio;
+            _oxido = oxido;
+        }
+        var (lado, calor) = VolumeKit.Luz(c);
+        int l = lado < 0 ? 0 : 1, h = forma.Length, r = largura / 2;
+        var img = _encaixe[l];
+        if (img == null)
+        {
+            if (!VolumeKit.Pagar(1))
+            {
+                VolumeKit.Retomar(c);
+                img = _encaixe[1 - l];
+                if (img == null) return false;
+            }
+            else
+            {
+                var b = new PixelBuffer(largura + 18, h + 8, r + 9, h + 3);
+                foreach (var (x, y, w, cor) in trechos)
+                {
+                    var tom = cor switch { 5 => _oxido, 6 => _veio, _ => cores[cor] };
+                    b.Rect(x - r, y - h, w, 1, 0xff000000u | (uint)tom.R8 << 16 | (uint)tom.G8 << 8 | (uint)tom.B8);
+                    if (cor == 7 && _reflexo == Vector2I.Zero) _reflexo = new(x - r, y - h);
+                }
+                // Duas abas quebradas contra o pé. Preservar os pigmentos do veio.
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    int a = Mathf.Max(r - 2, 5), topo = Mathf.Min(h / 2, s < 0 ? 6 : 4);
+                    for (int j = 0; j <= topo; j++)
+                    for (int k = -Mathf.Min(4, r / 2) + j / 2; k <= 5 - j; k++)
+                    {
+                        int x = s * (a + k);
+                        if (j > 0 && x + r >= 0 && x + r < largura && forma[h - j][x + r] >= 'f') continue;
+                        uint tom = j == 0 || k == -Mathf.Min(4, r / 2) + j / 2 ? 0xff30282au :
+                            j == topo || k == 5 - j ? (lado == s ? 0xffc4b192u : 0xff928878u) :
+                            k == j / 2 - 2 ? 0xff3b3435u : lado == s ? 0xff887965u : 0xff544c48u;
+                        b.Set(x, -j, tom);
+                    }
+                    b.Rect(s * (r + 5), 1, 3, 1, 0xff574636);
+                    b.Rect(s * (r + 5), 0, 2, 1, 0xffaa9577);
+                }
+                VolumeKit.Sombra(b, 0, 0, r + 4, 3, lado);
+                img = _encaixe[l] = new VolumeImagem(b);
+            }
+        }
+        VolumeKit.Pintar(c, img, 0, 0, Afloramento.Luz(calor, p.Flash));
+        int seed = Hv(p.Variation);
+        if (_reflexo != Vector2I.Zero && Mathf.Sin(p.Time * 2.2f + seed) > .82f)
+            VolumeKit.Pixel(c, _reflexo.X, _reflexo.Y, 0xffffffff, .85f);
+        Afloramento.Fenda(c, seed, h, largura, p.Progress, lado, forma);
+        return true;
+    }
+
     public override void Draw(CanvasItem c, ElementDef? def, in ElementPose p)
     {
-        if (EstiloNatureza.Codigo) { RochasCodigo.Jazida(c, def, p, forma, cores, largura, trechos); return; } // style "Código": the old drawing in code
+        if (EstiloNatureza.Codigo)
+        {
+            if (!Encaixar(c, def, p)) RochasCodigo.Jazida(c, def, p, forma, cores, largura, trechos);
+            return;
+        }
         int seed = Hv(p.Variation);
         bool inteira = p.State == ElementState.Standing;
         float quebra = inteira ? 0 : p.State == ElementState.Depleted ? 1 : Mathf.Clamp(p.FallT, 0, 1);

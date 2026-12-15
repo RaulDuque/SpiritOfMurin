@@ -7,17 +7,11 @@ namespace SpiritOfMurin.Elements;
 
 /// <summary>
 /// The "Código" nature style for the rocks: the stone, the carved special stones and the ore lodes drawn in code (the PNG
-/// sprites stay the default). <see cref="RochaArt"/>, <see cref="RochaTalhadaArt"/> and <see cref="JazidaArt"/> call these from
+/// sprites remain selectable). <see cref="RochaArt"/>, <see cref="RochaTalhadaArt"/> and <see cref="JazidaArt"/> call these from
 /// the top of their <c>Draw</c> when <c>EstiloNatureza.Codigo</c> is on. Not <see cref="ElementArt"/>
 /// classes on purpose (the registry would take them for new elements). The projected ground shadow is <c>PlainsShadows</c>', not
 /// drawn here; the contact shadow at the foot of the common rock is.
-/// <b>The common rock (amostra de volume, 2026-12-12):</b> the same silhouette, scale and profiles as before (exposed, buried,
-/// fractured), now with one light from the upper left (the sun's side in the game): a bright top with a lit lip, a side face in
-/// two planes darkening toward the foot, a shaded far edge, speckle, moss on the top, the soil mound of the buried profile, a soft
-/// contact shadow. Each rock is baked once per variation (and light side, campfire step, break step, crack step) into one texture,
-/// so a resting rock is one picture and is never redrawn. The pickaxe's work reads in the picture: cracks that lengthen, branch and
-/// get a lit lip and a dark side with <c>Progress</c>, stone chips fallen at the foot; a strike flashes the silhouette white and
-/// throws chips while <c>Flash</c> lasts. The carved stones and the lodes (below) are as before.
+/// Afloramento draws the common stone. The legacy path provides rubble and fallback art.
 /// </summary>
 internal static class RochasCodigo
 {
@@ -44,6 +38,14 @@ internal static class RochasCodigo
     {
         int hv = ElementArt.Hv(p.Variation);
         var (side, warm) = VolumeKit.Luz(c);
+        if ((def == null || def.Id == "pedra") && p.State != ElementState.Depleted)
+        {
+            if (p.State == ElementState.Falling &&
+                (Imagens.ContainsKey(ChaveEntulho(hv, side, PassoEntulho(p.FallT))) || VolumeKit.Pagar(1)))
+                Pintar(c, Entulho(hv, p.FallT, side), 0);
+            if (!Afloramento.Desenhar(c, p, hv, side, warm)) RochaProvisoria.Desenhar(c, def, p);
+            return;
+        }
         int wq = Mathf.Clamp(Mathf.RoundToInt(warm * 3), 0, 3);
         var m = new Marcas(def);
         var st = p.State;

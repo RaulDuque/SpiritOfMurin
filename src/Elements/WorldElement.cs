@@ -46,6 +46,9 @@ public partial class WorldElement : StaticBody2D
     // desempenho (P2): o que a vista já viu, quando se redesenhou pela última vez e se há desenho por fazer
     private bool _seen, _seenKnown, _dirty = true, _barShown, _wasMoving, _animated, _asleep;
     internal int Densidade;
+    internal int PerfilPedra = -1;
+    private float _proximaLuz;
+    private int _ultimaLuz;
     internal VisibilidadeCopa? Copa;
 
     private float _sinceDraw;
@@ -194,6 +197,13 @@ public partial class WorldElement : StaticBody2D
             return;
         }
         Copa?.Atualizar(dt);
+        if (!_animated && SpiritOfMurin.Characters.Visual.EstiloNatureza.Codigo && State == ElementState.Standing && (_proximaLuz -= dt) <= 0)
+        {
+            _proximaLuz = .24f;
+            var (lado, calor) = VolumeKit.Luz(this);
+            int luz = lado * 100 + Mathf.RoundToInt(calor * 8) * 10 + Mathf.RoundToInt(Afloramento.Chuva * 6);
+            if (_ultimaLuz != luz) { _ultimaLuz = luz; _dirty = true; }
+        }
         if (Def.ContactRadius > 0) UpdateBend(dt);
 
         // o que se move de verdade (queda, clarão, mola, folhas) é desenhado todo quadro; o balanço parado, a uns 20 Hz;
@@ -297,6 +307,13 @@ public partial class WorldElement : StaticBody2D
             State = State, FallT = Mathf.Clamp(_fallT, 0, 1), FallSide = _fallSide, Bend = _bend, Flash = _flash, SinceHit = _sinceHit,
         };
         ElementArts.Get(Def.Art).Draw(this, Def, pose);
+        if (Def.Family == "rocha" && _flash > 0)
+        {
+            float q = 1 - _flash;
+            for (int i = 0; i < 5; i++)
+                VolumeKit.Pixel(this, (i - 2) * (1 + 6 * q), -9 - q * (15 + i % 3 * 4) + 29 * q * q,
+                    i % 2 == 0 ? 0xffdacba6u : 0xff70655cu, _flash, 1 + i % 2);
+        }
         if (_rustle > 0) DrawRustle();
         if (State == ElementState.Standing && Def.Workable && Work > 0 && _sinceHit < BarSeconds) DrawProgress(pose.Progress);
     }

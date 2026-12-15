@@ -429,6 +429,8 @@ public partial class PlainsWorld : Node2D
             Def = def, PlaceId = f.Id, Variation = f.Variation, Work = State.WorkOf(f.Id), Position = f.Position, Name = Safe(f.Id),
             Movers = def.ContactRadius > 0 ? MoversNear : null,
         };
+        if (def.Id == ForcedBoulderElement)
+            e.PerfilPedra = SpiritOfMurin.Elements.Afloramento.Escolher(Gen, f.Tile, f.Variation);
         if (def.Family == "arvore")
         {
             e.Copa = new SpiritOfMurin.Elements.VisibilidadeCopa(Player);

@@ -148,7 +148,7 @@ internal static class NaturezaRaster
         var cor = CorRachadura;
         for (int k = 0; k < n; k++)
         {
-            int x = s.L * (k + 1) / (n + 1) + hv % 3 - 1, y = s.A / 5;
+            int x = s.L * (k switch { 0 => 5, 1 => 3, 2 => 7, _ => 4 }) / 10 + hv % 3 - 1, y = s.A / 5;
             int tam = 3 + (int)(prog * s.A * 0.5f);
             for (int j = 0; j < tam; j++, y++)
             {
