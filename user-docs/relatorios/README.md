@@ -6,7 +6,7 @@ Documentação de cada sessão de trabalho para o criador revisar: o que foi dec
 
 | Data | Arquivo | Conteúdo |
 |---|---|---|
-| 2026-12-14 | [Ateliê 08 · Natureza Viva padrão e prólogo](2026-12-14-atelier08-natureza-viva.md) · [Prancha HTML](2026-12-14-atelier08-natureza-viva.html) | Natureza viva · Código compilado, aguarda aprovação estética final |
+| 2026-12-14 | [Ateliê 08 · Natureza Viva padrão e prólogo](2026-12-14-atelier08-natureza-viva.md) · [Prancha HTML](2026-12-14-atelier08-natureza-viva.html) | Natureza viva · Direção C aprovada e consolidada · validação funcional pendente |
 | 2026-12-14 | [Ateliê 07 · relatório e decisões](2026-12-12-atelier07-heroi-murim.md) · [Prancha HTML](2026-12-12-atelier07-heroi-murim.html) | Espadachim Negro · B de 48 px aprovado e padrão de nova jornada. Verificações funcionais pendentes |
 | 2026-12-12 | [Recuperação pós-OpenBot](2026-12-12-recuperacao-pos-openbot.md) | Auditoria dos 17 módulos, jornadas, arte, worktrees e acessos pendentes |
 | 2026-12-09 | [Pacote Criativo 01, estabilização e Sprint 2](2026-12-09-pacote-criativo-01-e-estabilizacao.md) | Propostas Murim, responsabilidades dos agentes, revisão, QA e estado das entregas |

@@ -2,13 +2,13 @@
 
 14/12/2026 · Auditoria de arte e decisão visual · [base 5559316](https://github.com/RaulDuque/SpiritOfMurin/tree/5559316) · [Prancha HTML](2026-12-14-atelier08-natureza-viva.html)
 
-**Direção C aprovada e implementada em atelier/natureza-viva.** A aprovação estética do resultado no jogo continua pendente. [Árvores, vento e oclusão](https://github.com/RaulDuque/SpiritOfMurin/commit/dbd8b6b) · [Bambu, arbustos e terreno](https://github.com/RaulDuque/SpiritOfMurin/commit/4602de4).
+**Ateliê 08 encerrado em 14/12/2026.** O criador aprovou a implementação da direção C, combinando Bosque Aberto e Bosque Antigo. A validação funcional segue separada da aprovação estética. [Árvores, vento e oclusão](https://github.com/RaulDuque/SpiritOfMurin/commit/dbd8b6b) · [Bambu, arbustos e terreno](https://github.com/RaulDuque/SpiritOfMurin/commit/4602de4).
 
-**Atualização de 14/12 · padrão e prólogo.** A campanha abre com Natureza Viva em Código. Preferências anteriores que guardavam PNG passam a Código na leitura até a próxima gravação das preferências, que marca a migração. Depois disso, Continuar respeita a escolha gravada. Nova jornada volta a Código. Shift+F4 permite comparar durante a campanha. A opção global também seleciona as versões em código já existentes das rochas e jazidas, sem editar seus desenhos.
+**Atualização de 14/12 · padrão e prólogo.** Nova jornada inicia em Código sem gravar por cima da preferência de natureza. Continuar lê o estilo salvo, inclusive PNG anterior ao Ateliê. Sem preferência, o padrão é Código. Shift+F4 permite comparar durante a campanha. A opção global também seleciona as versões em código já existentes das rochas e jazidas, sem editar seus desenhos.
 
 No [Vale de Bambus](../../src/Vale/ValeTerrain.cs), ValeTall compartilha NaturezaViva, BambuArt e VisibilidadeCopa com a Planície. O entorno da trilha e da ponte usa o perfil aberto. Os agrupamentos usam porte intermediário ou denso. O vento segue o relógio local. O estilo alternativo conserva os desenhos originais do prólogo. A prancha representa os exemplares em estudo, sem reproduzir o mapa do Vale.
 
-Na **Planície Verdejante**, o estilo inicial é **Código**. Compare a clareira e a margem do riacho com o interior do Bosque do Orvalho. Volte a PNG pelo mesmo atalho. Na prancha, 5 seleciona C, 1 recupera a reconstrução anterior e R repõe o instante inicial. A comparação abre a 1×. Os recortes abaixo abrem no HTML local.
+A **Planície Verdejante** recebe o estilo ativo no prólogo. Compare a clareira e a margem do riacho com o interior do Bosque do Orvalho. Volte a PNG pelo mesmo atalho. Na prancha, 5 seleciona C, 1 recupera a reconstrução anterior e R repõe o instante inicial. A comparação abre a 1×. Os recortes abaixo abrem no HTML local.
 
 ### Sete decisões do criador · implementação
 
@@ -26,7 +26,13 @@ Na **Planície Verdejante**, o estilo inicial é **Código**. Compare a clareira
 
 Teto conservador das novas árvores comuns com todos os perfis residentes, antes de recortar espaços vazios, em RGBA8 na GPU, 36 × (2 × 97 × 100 + 3 × 97 × 75) × 4 ≈ 5,66 MiB. Máscaras em CPU até 36 × 97 × (100 + 2 × 75) ≈ 0,83 MiB. Fora dessa conta ficam faixas, linhas, dicionários, buffers temporários, árvores autorais e custos do driver. Estimativa, sem medição de memória ou FPS.
 
-Compilado e revisado. Validação no jogo aguarda o criador ([checklist abaixo](../tasks/testes-pendentes.md#ateliê-08)). Uma execução de `dotnet build --no-incremental`, 0 erros e 2 avisos em arquivos inalterados, CS0108 em InventarioCheck.cs:160 e CS0219 em TechCheck.cs:143. Revisão estática direta sem revisão independente. JavaScript conferido apenas quanto à sintaxe. Sem testes, simulações, Godot, jogo ou Painel. Sem integração à main.
+Compilado e revisado. Validação no jogo aguarda o criador ([checklist abaixo](../tasks/testes-pendentes.md#ateliê-08)). Uma execução de `dotnet build --no-incremental`, 0 erros e 2 avisos em arquivos inalterados, CS0108 em InventarioCheck.cs:160 e CS0219 em TechCheck.cs:143. Revisão estática direta sem revisão independente. JavaScript conferido apenas quanto à sintaxe. Nesta consolidação não houve testes, simulações, Godot, jogo ou Painel.
+
+### Revisão de fechamento
+
+O histórico acima de 5559316 continha a prancha inicial fa4deb5 e quatro commits seguintes, dbd8b6b, 4602de4, 8954352 e 63f6fc6. A revisão identificou que a leitura das preferências podia substituir um PNG salvo. Removida a migração automática. [CampaignRoot](../../src/Campaign/CampaignRoot.cs) seleciona o estilo de início em memória por [EstiloNatureza](../../src/Player/Visual/EstiloPersonagens.cs). Apenas a troca explícita grava a escolha de natureza. A correção não recupera escolhas já sobrescritas em versões anteriores.
+
+Conferidos os caminhos locais do relatório, o registro dos elementos, as chamadas do Vale e da Planície, a proteção contra duplicação de EstiloTeclas e a validade do observador. A arte compartilhada usa os caches descritos acima. Texturas residentes são reutilizadas durante a sessão, sem descarte por bloco. A revisão não encontrou referência local quebrada ou alteração nos desenhos de minérios. Não houve medição em execução.
 
 ## Auditoria anterior à implementação · histórico de fa4deb5
 

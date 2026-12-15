@@ -4,7 +4,7 @@
 
 Auditoria técnica e plano de próximas sprints: [relatório de 2026-12-09](../relatorios/2026-12-09-auditoria-tecnica.md). Pedido original: [auditoria de estúdio](../relatorios/prompts/36-auditoria-estudio.md).
 
-**Ateliê 08 · direção C implementada na branch.** [Relatório e prancha](../relatorios/2026-12-14-atelier08-natureza-viva.md) · [Validação pendente](testes-pendentes.md#ateliê-08). Aguarda aprovação estética antes da integração.
+**Ateliê 08 encerrado · direção C aprovada.** [Relatório e prancha](../relatorios/2026-12-14-atelier08-natureza-viva.md) · [Validação pendente](testes-pendentes.md#ateliê-08). Natureza Viva é o padrão de novas jornadas desde o prólogo. Continuar respeita o estilo salvo.
 
 **Ateliê 07 encerrado · aprovação estética concluída.** [Espadachim Negro B de 48 px](../relatorios/2026-12-12-atelier07-heroi-murim.md) é o padrão de nova jornada. [Art Bible](../../design/art/art-bible.md) · [Verificações funcionais pendentes](testes-pendentes.md#ateliê-07).
 

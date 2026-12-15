@@ -59,6 +59,15 @@ public static class EstiloNatureza
 {
     private static bool? _code;
 
+    // Starting a journey sets the initial look without overwriting the player's saved comparison style.
+    internal static void IniciarJornada(bool nova)
+    {
+        bool codigo = nova || Prefs.Load().NatureStyleCode;
+        if (_code == codigo) return;
+        _code = codigo;
+        Mudou?.Invoke();
+    }
+
     /// <summary>Raised when the style changes: still scenery (rocks, veins, boulders) is not redrawn every frame, so it listens and redraws once.</summary>
     public static event System.Action? Mudou;
 

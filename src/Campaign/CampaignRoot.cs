@@ -119,7 +119,7 @@ public partial class CampaignRoot : Node
     {
         // A new journey starts with 01 B and Natureza Viva even after comparing styles. Continue keeps the saved choice.
         if (!EstiloPersonagens.Codigo) EstiloPersonagens.Codigo = true;
-        EstiloNatureza.Codigo = true;
+        EstiloNatureza.IniciarJornada(nova: true);
         TitleHud.ShowTitle(null); TitleHud.Visible = false;
         StartVale(null);
     }
@@ -127,6 +127,7 @@ public partial class CampaignRoot : Node
     /// <summary>Continuar: the region and phase the journey was written in.</summary>
     public void Continue()
     {
+        EstiloNatureza.IniciarJornada(nova: false);
         TitleHud.ShowTitle(null); TitleHud.Visible = false;
         var d = Saved!;
         if (d.Region == "vale" && d.Phase == "senior_won") Awaken(d); // the safe point of the ending

@@ -4,9 +4,9 @@
 
 ## Ateliê 08
 
-14/12/2026 · Direção C aprovada. Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo). Nenhum teste autorizado ou executado.
+14/12/2026 · Aprovação estética final da direção C concluída. Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo). Nenhum teste autorizado ou executado.
 
-- [ ] Conferir o primeiro carregamento com preferência antiga PNG. Esperado Código. Após escolher o estilo alternativo, Continuar deve respeitá-lo. Em nova jornada, esperar Código no Vale desde o início. Conferir pinheiros, bambus, passagem atrás da copa, ponte e transição para a Planície, sem apagar a jornada atual.
+- [ ] Continuar com preferência antiga PNG deve manter PNG. Sem preferência, esperar Código. Após escolher o estilo alternativo, Continuar deve respeitá-lo. Em nova jornada, esperar Código no Vale desde o início. Conferir pinheiros, bambus, passagem atrás da copa, ponte e transição para a Planície, sem apagar a jornada atual.
 - [ ] Na Planície, alternar Código e PNG com Shift+F4, retomar jornada antiga e conferir preferência, escala do herói, clareira, margem, Cais e Anciãos.
 - [ ] Cruzar duas copas em chuva e junto à fogueira. Só as camadas sobre o herói devem clarear e voltar. Conferir raízes imóveis, pontas atrasadas e projeção única.
 - [ ] Deixar pinheiro entalhado e bambu incompleto, meditar, sair do bloco e voltar. Conferir progresso, marcas, queda e tocos ao terminar. Verificar contato do arbusto e retorno de recursos colhidos conforme suas regras. Arbusto comum sem coleta própria.
