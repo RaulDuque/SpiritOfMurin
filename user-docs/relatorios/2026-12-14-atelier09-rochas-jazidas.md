@@ -1,5 +1,34 @@
 # Ateliê 09 · Pedra, veio e ofício
 
+## 15/12/2026 · Etapa 2 implementada na branch
+
+[Antes e depois](2026-12-14-atelier09-rochas-jazidas.html) · [Validação manual](../tasks/testes-pendentes.md#ateliê-09) · [Geologia futura](../tasks/atelier09-geologia-futura.md)
+
+**Direção aprovada em lote** · 1C, 2B, 3B, 4B, 5A, 6A e 7A. A aprovação estética final dentro do jogo permanece aberta. Branch atelier/rochas-jazidas-mineracao, arte 2955e06 e pista dc25402. Sem integração à main.
+
+### Onde olhar
+
+Na tela inicial, abra **Galeria de elementos** e procure as rochas e jazidas. Use **Shift+F4** para comparar Código e PNG. Para ver a escolha por habitat, visite as margens, lama, vegetação densa e Encosta Cinzenta na campanha. A Galeria e a Inspeção permitem conferir peças isoladas. Fora do mapa, sem perfil atribuído, o desenho depende da variação. A prancha é uma reprodução HTML independente, com luz e danos ilustrativos. Se já estava aberta, recarregue.
+
+### Revisão estática direta
+
+- [PlainsWorld](../../src/Plains/PlainsWorld.cs) atribui o perfil após a seleção da pedra. [Afloramento](../../src/Elements/Rocks/Afloramento.cs) dá precedência ao bosque e à encosta, usa uma amostra vizinha na grama para transição e encurta o Dente junto à trilha, travessia ou vau. Mantém o pé, aproxima as bases das Irmãs e limita Ombro e Barranco a ±12 px antes do contorno e detritos. Sem mudar colisão ou alcance.
+- [JazidaArt](../../src/Elements/Minerios/JazidaArt.cs) assenta os trechos originais em abas de pedra com oclusão e lascas. Mantém cores de dados e evita pintar sobre os pigmentos do veio. Ruptura e cascalho reaproveitam o desenho anterior. Os 36 arquivos de matrizes e seus PNGs ficaram intactos.
+- [WorldElement](../../src/Elements/WorldElement.cs) usa o clarão de trabalho aceito para emitir cinco lascas. Em Código, a pedra comum progride de íntegra para marca, avanço, ramos, fenda com fragmento e ruptura em 0–5 unidades. Jazidas seguem a fração real de resistência. Em PNG, as marcas receberam posições independentes da contagem. Trabalho, chave do local, gravação e remoção seguem as regras anteriores. Persistência em execução ainda precisa de confirmação.
+- Projeção única pelo sistema existente. A textura leva contato curto. A pedra em repouso verifica mudanças de lado, calor e chuva em intervalos de 0,24 s quando visível e ativa. A cena continua responsável pelo anoitecer. Sem alteração do protagonista, vegetação, ferramentas, durabilidade, recompensas ou geração.
+- **Memória RGBA8 estimada** · 48 × 40 × 4 = 7.680 bytes por pedra. Dez perfis e o Dente baixo × seis variantes × dois lados = 132 imagens, 1.013.760 bytes. As 36 jazidas têm duas faces de luz cada, (largura + 18) × (altura + 8) × 4 por imagem, 564.384 bytes totais. Novos caches somam até 1.578.144 bytes, sem custos do motor, buffers transitórios ou caches anteriores. Imagens compartilhadas permanecem pelo ciclo do registro, sem referências a nós de cena ou descarte ao sair do bloco. Os buffers de pixels temporários ficam disponíveis para coleta após a conversão. VolumeKit limita as criações e reagenda desenho com luz oposta ou desenho anterior enquanto falta cota. Progresso, hora e posição não criam chaves.
+- Brasa agora orienta procurar indícios minerais, cavar com pá e extrair com picareta se houver jade. Fontes e probabilidades abaixo. Só a fala foi alterada no JSON do vilarejo. Nenhum dos 24 arquivos de distribuição mudou. A futura redistribuição será exclusiva de novas jornadas inicialmente.
+
+**Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo).** Uma execução de `dotnet build --no-incremental`, zero erros e dois avisos em arquivos intocados, CS0108 em InventarioCheck.cs:160 e CS0219 em TechCheck.cs:143. Sintaxe do script HTML conferida estaticamente. Sem revisão independente, testes, simulações, Godot, jogo, Painel ou medição de FPS.
+
+- [ ] Conferir silhuetas, luz e leitura em escala real na Galeria e em campanha.
+- [ ] Conferir trabalho parcial, reentrada, saves e encomenda conforme o roteiro vinculado.
+- [ ] Aprovar o acabamento antes da integração.
+
+---
+
+## Arquivo histórico · diagnóstico anterior à implementação
+
 14/12/2026 · Etapa 1 · [Prancha interativa](2026-12-14-atelier09-rochas-jazidas.html) · [Sete decisões](#decisoes) · Base 6b0a034, com o mesmo jogo do fechamento 64682d4.
 
 **É possível encomendar o Machado de Jade sem possuir o machado.** O jogador que procurar somente cristais verdes na superfície seguindo Brasa pode voltar sem nada. A jade pequena e a média saíram da escolha de rocha exposta. A pá ainda pode revelar ambas no bosque e na margem. Há também jade pequena enterrada nos arbustos e jade grande no subsolo. Nenhuma dessas rotas garante duas unidades em toda semente.

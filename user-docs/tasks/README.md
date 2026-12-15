@@ -1,6 +1,8 @@
 # Tarefas do SpiritOfMurin — ponto de retomada
 
-*Atualizado em 2026-12-14 na branch `main`. Este índice substitui os estados antigos que ainda descreviam T14a como não iniciada.*
+**Ateliê 09 · implementação na branch, aprovação estética pendente.** [Relatório](../relatorios/2026-12-14-atelier09-rochas-jazidas.md) · [Antes e depois](../relatorios/2026-12-14-atelier09-rochas-jazidas.html) · [Verificações](testes-pendentes.md#ateliê-09) · [Geologia futura](atelier09-geologia-futura.md)
+
+*Atualizado em 2026-12-15 na branch `atelier/rochas-jazidas-mineracao`. Este índice substitui os estados antigos que ainda descreviam T14a como não iniciada.*
 
 Auditoria técnica e plano de próximas sprints: [relatório de 2026-12-09](../relatorios/2026-12-09-auditoria-tecnica.md). Pedido original: [auditoria de estúdio](../relatorios/prompts/36-auditoria-estudio.md).
 

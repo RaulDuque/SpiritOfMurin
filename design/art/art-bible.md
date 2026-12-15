@@ -980,3 +980,11 @@ Direção C aprovada em definitivo pelo criador. Bosque Aberto e Bosque Antigo s
 - Em [BosqueDesenho](../../src/Elements/Flora/BosqueDesenho.cs), Flexao e Deslocamento conduzem o vento. Tronco fixo, copa até 3 px, fios até 6 px com atraso máximo de 0,48 s. Encobre lê a máscara e WorldElement aproxima a camada de 43%. Luz lateral de VolumeKit e projeção única de PlainsShadows.
 - Em BambuArt.Flexivel, preservar a junta de corte a 12 px e limitar o arco a 8 px. Em ArbustoVolume.Assar, variar brotos e contorno sem sugerir coleta. Em ChunkGround.Relva.Tufts e GrassSway, capim de 2–7 px e margem até 12 px. Evitar padrões quadriculados. Manter a pista e a silhueta dos animais legíveis.
 - Ornamento não cria recurso. Natureza Viva é o padrão da campanha desde o Vale de Bambus. Nova jornada usa Código sem sobrescrever o estilo de natureza salvo. Conservar a comparação por Shift+F4. Continuar respeita a preferência anterior, inclusive PNG. O prólogo usa ValeTall com a mesma arte procedural da Planície e preserva o desenho histórico na alternativa. [Medidas e limites](../../user-docs/relatorios/2026-12-14-atelier08-natureza-viva.md).
+
+## Ateliê 09 · Pedra, veio e ofício · 15/12/2026
+
+Direção C aprovada. Acabamento em jogo aguarda o criador. [Prancha](../../user-docs/relatorios/2026-12-14-atelier09-rochas-jazidas.html).
+
+Usar o Espadachim Negro B de 48 px e a Natureza Viva C como escala e contraste. Na margem, Laje de Vau e Seixo Partido. Na lama, Pedra Enterrada e Rocha do Barranco. No bosque, Testemunha do Bosque e Pedra de Ombro Largo. Na encosta, Dente da Encosta, Duas Irmãs, Costela Antiga e Cunha de Granito. Baixar o Dente junto às passagens e manter as Irmãs em uma base comum.
+
+Construir a partir do pé com crista irregular, planos de luz quebrados, lado escuro definido e sedimento na base. Concentrar musgo na umidade. Dar peso com contato curto e deixar a projeção para a cena. Manter a matriz e a paleta autorais dos 36 veios. Encaixar a pedra ao redor do mineral sem redesenhá-lo. Distinguir fissura geológica de fratura de trabalho pela progressão com origem fixa. Conservar PNG para comparação.

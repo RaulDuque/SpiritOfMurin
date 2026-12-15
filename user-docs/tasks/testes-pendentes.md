@@ -1,5 +1,15 @@
 # Testes pendentes — implementado não significa testado
 
+## Ateliê 09
+
+Pendente de validação manual pelo criador em 15/12/2026. [Relatório](../relatorios/2026-12-14-atelier09-rochas-jazidas.md).
+
+- [ ] Galeria e Inspeção em Código e PNG com Shift+F4. Conferir os 36 minerais, cortes no contorno e no pé, contraste em chuva, noite e fogueira, uma só projeção e Laboratório vazio.
+- [ ] Campanha em margem, lama, bosque e encosta densa. Conferir passagens, base das Irmãs, leitura ao lado do herói de 48 px e FPS ao entrar e voltar aos blocos.
+- [ ] Recusar ferramenta errada sem avançar a marca nem emitir lascas. Usar picareta e acompanhar 0/5 até cascalho e resistência variável nos veios. A expectativa histórica de pedra comum inquebrável está desatualizada. Testes antigos preservados.
+- [ ] Meditar, sair do bloco, voltar e carregar com trabalho parcial. Conferir origem fixa, progresso, ausência de duplicação, jornada antiga e recuperação pela cópia anterior.
+- [ ] Seguir Brasa, escavar indícios minerais no bosque ou margens, extrair jade quando aparecer e conferir encomenda, prazo, preço e entrega do machado.
+
 *Revisado em 2026-12-09. Não foram executados testes nem playtests nesta auditoria. Pela regra do criador (`CLAUDE.md` → “Protocolos de teste”), rodar apenas quando ele pedir expressamente. O checklist abaixo registra a validação manual ainda necessária; os roteiros automatizados pendentes permanecem separados mais adiante.*
 
 ## Ateliê 08
