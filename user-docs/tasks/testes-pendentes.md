@@ -2,6 +2,11 @@
 
 ## Ateliê 10
 
+Aprovação final registrada em 15/12/2026. Verificações funcionais da consolidação ainda pendentes.
+
+- [ ] Reabrir sufixo com e sem escavação posterior e conferir preservação integral quando não houver prova. Comparar posição dos ramais antes e depois de cavar.
+- [ ] Interromper o próprio desvio, acompanhar o amanhecer, observar o jogador parado e afastar-se da região. Conferir ausência de vai-e-volta, teleporte visível e duplicação de Juca. Meditar no trabalho e no retorno.
+
 Roteiro futuro, sem execução. [Relatório](../relatorios/2026-12-15-atelier10-caminhos-e-viajantes.md).
 
 - [ ] Jornada nova, antiga sem trilha, completa curta ou longa, sufixo reconhecido e registro ambíguo. Comparar vau, portão e ordem após meditação, segunda carga e .anterior. Sem escrita automática, duplicação de ramais ou perda de trabalho.

@@ -1,6 +1,6 @@
 # SpiritOfMurin · Auditoria de conformidade das decisões
 
-**15/12/2026 · Ateliê 10 na branch da tarefa.** D01/D09 recuperam o eixo salvo com validação conservadora. D04–D06 tratam ramais, desgaste e acesso. D02/D03/D07 recuperam horário, covo, caderno e espera. D08 separa intenção explícita de ação livre sem transformar seleção de conversa em mira. D18 segue separada. [Evidências, limites e pendências](../user-docs/relatorios/2026-12-15-atelier10-caminhos-e-viajantes.md). O diagnóstico abaixo retrata a base anterior.
+**15/12/2026 · Ateliê 10 aprovado e consolidado. Verificações funcionais pendentes.** D01/D09 recuperam o eixo salvo com validação conservadora. D04–D06 tratam ramais, desgaste e acesso. D02/D03/D07 recuperam horário, covo, caderno e espera. D08 separa intenção explícita de ação livre sem transformar seleção de conversa em mira. A revisão final inclui a busca histórica sem escavações, ramais estáveis e retomada após bloqueio. D18 segue separada. [Evidências, limites e pendências](../user-docs/relatorios/2026-12-15-atelier10-caminhos-e-viajantes.md). O diagnóstico abaixo retrata a base anterior.
 
 12/12/2026 · [main examinada em ecf2331](https://github.com/RaulDuque/SpiritOfMurin/tree/ecf2331c66b8199d31502f42fa5dd351434b2d4e) · Diagnóstico para decisão do criador
 

@@ -991,6 +991,6 @@ Construir a partir do pé com crista irregular, planos de luz quebrados, lado es
 
 ## Ateliê 10 · Caminhos e viajantes
 
-Direção 1C, 2A e 3B aprovada para implementação. Acabamento final pendente. A margem domina no primeiro vau. A picada de 32 px ganha terra no miolo e passa a 48 px, chegando a 64 px nos três blocos finais quando há distância. Centro de cerca de 60%, bordas de capim tombado, madeira rachada só na lama e pedras com água visível no vau. Três seixos claros empilhados no ombro da saída principal, sem brilho ou aspecto de coleta. A primeira luz é a lanterna vermelha.
+Direção 1C, 2A e 3B e acabamento aprovados em 15/12/2026 como referência oficial. A margem domina no primeiro vau. A picada de 32 px ganha terra no miolo e passa a 48 px, chegando a 64 px nos três blocos finais quando há distância. Centro de cerca de 60%, bordas de capim tombado, madeira rachada só na lama e pedras com água visível no vau. Três seixos claros empilhados no ombro da saída principal, sem brilho ou aspecto de coleta. A primeira luz é a lanterna vermelha.
 
 Juca leva cesto trançado, vara e faixa. Pés apoiados, ombro recebe a carga e a corda antecede a subida do covo. No repouso, respirar e observar. Preservar o Espadachim B de 48 px, Natureza C e rochas C. [Referência ilustrativa](../../user-docs/relatorios/2026-12-15-atelier10-caminhos-e-viajantes.html).

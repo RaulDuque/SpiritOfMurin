@@ -1,8 +1,31 @@
 # Ateliê 10 · Trilha do Riacho e Juca dos Covos
 
+## Encerramento · 15/12/2026
+
+**Direção artística e funcionalidades aprovadas pelo criador.** Revisão estática direta dos sete commits sobre ae9c19d, sem revisão independente. 38fb770 documentou a base, 4323997 e 1e9de41 introduziram rota e pintura, eb7b8c0 integrou a jornada, 5149999 isolou D08, 2d44083 ajustou a apresentação e 043b3d7 registrou a etapa. As correções finais estão em [1ba49a6](https://github.com/RaulDuque/SpiritOfMurin/commit/1ba49a6).
+
+### Revisão final
+
+- **Jornadas.** ResolveTrail mantém rotas completas reconhecidas, inclusive curtas. Um sufixo compatível com o corte histórico precisa coincidir ponto por ponto até o acesso gravado. Primeiro reproduz a busca histórica com as escavações atuais. Se faltar a confirmação, tenta também o terreno anterior às escavações, sem modificar o solo. Ambas as tentativas usam o primeiro vau histórico e dividem o limite de 65.536 retiradas. A busca nova mantém até 32 candidatos. Sem prova, o registro e os dados de turno continuam preservados e a ligação fica suspensa. Não há tentativa de misturar arquivos ou gravar ao carregar.
+- **Ramais.** O traço lateral agora depende da rota e do terreno de base. Escavar não desloca automaticamente a bifurcação no próximo carregamento. Uma jornada da versão intermediária pode perceber mudança única se os buracos já tinham influenciado a escolha. Os ramais não eram serializados individualmente. A passagem física de Juca consulta os obstáculos atuais e só planeja desvios locais.
+- **Rotina.** Corrigidos o recuo repetitivo diante de obstrução permanente, o retorno ao ponto anterior após contorno adiantado e a espera indefinida diante do jogador parado. Ceder dura até 1,2 s por aproximação. Ao perder o destino de um desvio, tenta outro ponto próximo ou a âncora segura. Ao inverter o sentido, relê os obstáculos. Não corta o caminho em linha reta. Se completamente fechado, espera e reavalia. Um turno bloqueado do dia anterior pode terminar fora de vista entre o amanhecer e a próxima saída.
+- **Continuidade.** A fase, o sentido, os limites do progresso e o ponto de retorno são validados. Um retorno ainda em andamento pode atravessar o amanhecer. Se o apoio estiver ocupado ao carregar, há busca curta para trás e novas tentativas, sem posicionar Juca sobre o obstáculo. Mantém uma instância independente dos blocos. A meditação mantém a âncora do percurso, não o quadro da animação ou cada passo lateral.
+- **Memória e cena.** A lista de ameaças registra filhos adiados ao entrar na árvore e remove referências na saída. Reaproveita a leitura do achado de escavação e a classificação do acostamento. Os desvios continuam limitados a três ladrilhos Manhattan, com alocação de fila e mapa nas buscas locais. O desenho usa a mesma coordenada global nas bordas de bloco e a mesma cota de texturas. Nenhuma medição de memória ou FPS.
+- **Integridade.** Snapshot mantém o registro suspenso e SaveGame preserva a sequência de validação, substituição da principal válida e leitura da cópia anterior. Não foram abertos saves pessoais. O fechamento não alterou economia, distribuição mineral, matrizes, sprites, arte do herói, maestria, masmorras, Cais ou Laboratório.
+
+**Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo).** A única compilação do fechamento, `dotnet build --no-incremental`, teve zero erros e os dois avisos anteriores CS0108 e CS0219. Nenhum teste, simulação, jogo, Godot ou Painel foi executado.
+
+- [ ] Comparar rota e ramais após escavação, meditação, segunda carga e cópia anterior.
+- [ ] Acompanhar interrupção do desvio, retorno atrasado, passagem de dia e reaparecimento.
+- [ ] Medir desempenho e conferir emendas. [Roteiro funcional separado](../tasks/testes-pendentes.md#ateliê-10).
+
+---
+
+## Histórico das etapas anteriores
+
 ## Etapa 2 · 15/12/2026 · Implementação para avaliação
 
-Direção aprovada em lote **1C, 2A, 3B, 4B, 5A, 6A**. Aprovação final no jogo pendente. [Comparar antes e depois](2026-12-15-atelier10-caminhos-e-viajantes.html) · [Validação funcional](../tasks/testes-pendentes.md#ateliê-10).
+Direção aprovada em lote **1C, 2A, 3B, 4B, 5A, 6A**. Aprovação final registrada no encerramento. [Comparar antes e depois](2026-12-15-atelier10-caminhos-e-viajantes.html) · [Validação funcional](../tasks/testes-pendentes.md#ateliê-10).
 
 ### Onde encontrar Juca
 
@@ -149,5 +172,5 @@ As 18 decisões originais continuam aprovadas. As letras abaixo tratam somente d
 
 ```text
 Ateliê 10 · 1C 2A 3B 4B 5A 6A
-Etapa 2 autorizada. Integração pendente.
+Etapa 2 e consolidação autorizadas.
 ```

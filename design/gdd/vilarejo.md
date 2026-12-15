@@ -180,7 +180,9 @@ Tudo em `assets/data/plains/plains_vilarejo.json`:
 9. Meditar, fechar e continuar preserva Moedas, estoque, encomendas, amanheceres, a vila descoberta e a posição.
 10. Na Galeria, a placa leva ao portão norte. O Laboratório abre vazio.
 
-## T14a · Trilha do Riacho · implementação do Ateliê 10
+## T14a · Trilha do Riacho · Ateliê 10 aprovado em 15/12/2026
+
+Os ramais seguem o terreno de base e o eixo da jornada. Uma escavação altera a passagem local, preservando a orientação conhecida. Se a ligação antiga não puder ser demonstrada, conservar os dados e suspender a ronda. Um retorno atrasado continua após o amanhecer quando há passagem. Se o caminho permanecer fechado, Juca espera em segurança e pode encerrar a ronda anterior fora de vista antes da saída seguinte.
 
 O primeiro vau acessível e o acesso imediatamente ao norte do portão gravado delimitam a rota. O jogador encontra a água sozinho. Até três ramais secos e os marcos orientam sem revelar a vila. Descoberta por bloco. Prioridade à margem oeste e travessias rasas. O registro da jornada mantém a ordem vau–Cais. Registros incertos permanecem suspensos até recuperação segura.
 
