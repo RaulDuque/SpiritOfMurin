@@ -971,3 +971,12 @@ Prioridade desta etapa: **os personagens**. O cenário atual do protótipo agrad
 - A estátua ganha os pés em passo lateral e a pegada gravada (Seção 3, 4.4).
 - O ambiente não tem contorno (Seção 6.2). O bambuzal segue a regra de base sólida e corpo passável (Seção 6.5).
 - A paleta laranja das montanhas distantes no mapa não entra no jogo; o mapa do jogo é desenhado à mão em pergaminho (Seção 2).
+
+## Ateliê 08 · Natureza viva · 14/12/2026
+
+Direção C aprovada. Acabamento em avaliação na [prancha](../../user-docs/relatorios/2026-12-14-atelier08-natureza-viva.html). Espadachim Negro B de 48 px como unidade humana. Clareira, caminho e construções pedem espaço negativo. O interior fecha em planos e os marcos retêm peso. Na margem, arco robusto com intervalos de luz sobre o vau.
+
+- Em [NaturezaViva](../../src/Elements/Flora/NaturezaViva.cs), Pinho e Rio definem as rampas. Desenhar define porte e Criar recorta a casca, copa e fios pelo pé. Pinheiro em torno de 78 ou 92 px, salgueiro de 59–70 px. Preservar a matriz dos Anciãos de 119 × 84. Densidade vem de PlainsWorld.MakeWorldElement.
+- Em [BosqueDesenho](../../src/Elements/Flora/BosqueDesenho.cs), Flexao e Deslocamento conduzem o vento. Tronco fixo, copa até 3 px, fios até 6 px com atraso máximo de 0,48 s. Encobre lê a máscara e WorldElement aproxima a camada de 43%. Luz lateral de VolumeKit e projeção única de PlainsShadows.
+- Em BambuArt.Flexivel, preservar a junta de corte a 12 px e limitar o arco a 8 px. Em ArbustoVolume.Assar, variar brotos e contorno sem sugerir coleta. Em ChunkGround.Relva.Tufts e GrassSway, capim de 2–7 px e margem até 12 px. Evitar padrões quadriculados. Manter a pista e a silhueta dos animais legíveis.
+- Ornamento não cria recurso. Conservar PNG, preferência salva e Shift+F4. [Medidas e limites](../../user-docs/relatorios/2026-12-14-atelier08-natureza-viva.md).

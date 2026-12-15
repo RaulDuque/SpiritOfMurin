@@ -2,9 +2,29 @@
 
 14/12/2026 · Auditoria de arte e decisão visual · [base 5559316](https://github.com/RaulDuque/SpiritOfMurin/tree/5559316) · [Prancha HTML](2026-12-14-atelier08-natureza-viva.html)
 
-**Recomendo A nos caminhos e B nos marcos.** A flecha do pinheiro, o arco do salgueiro e o vão entre as moitas devem orientar o jogador a 1×. Reservaria o maior peso visual para o Salgueiro dos Anciãos. Na margem, escolheria a bifurcação de B com menos fios sobre o vau, como em A. Tudo nesta rodada permanece em avaliação.
+**Direção C aprovada e implementada em atelier/natureza-viva.** A aprovação estética do resultado no jogo continua pendente. [Árvores, vento e oclusão](https://github.com/RaulDuque/SpiritOfMurin/commit/dbd8b6b) · [Bambu, arbustos e terreno](https://github.com/RaulDuque/SpiritOfMurin/commit/4602de4).
 
-Abra o HTML localmente. Selecione **Lado a lado** e 1×. Compare a passagem entre a árvore e a água antes de aumentar o zoom. Use 1–4 para trocar a arte, R para voltar ao quadro inicial e → para avançar. Na cena de blocos, mova a câmera com a grade ligada. Compare o mesmo trecho sem a grade. O botão de projeção mantém o contato curto. A folha de extremos permanece a 3×.
+Na **Planície Verdejante**, use **Shift+F4** até aparecer **Código**. A preferência gravada continua valendo. Compare a clareira e a margem do riacho com o interior do Bosque do Orvalho. Volte a PNG pelo mesmo atalho. Na prancha, 5 seleciona C, 1 recupera a reconstrução anterior e R repõe o instante inicial. A comparação abre a 1×. Os recortes abaixo abrem no HTML local.
+
+### Sete decisões do criador · implementação
+
+1. [Habitat](2026-12-14-atelier08-natureza-viva.html#margin). Em PlainsWorld, três perfis discretos fazem a passagem de A para B. Trilha, margens e entorno da cerca ficam abertos. A borda do bosque e a grama de arbusto intermediária precedem o interior denso. A bifurcação mais grossa do salgueiro conserva o vão central. Marcos mantêm os desenhos do criador.
+2. [Pinheiro](2026-12-14-atelier08-natureza-viva.html#pine) e [salgueiros](2026-12-14-atelier08-natureza-viva.html#willow). Do pivô visual ao alto, 76–81, 83–88 e 90–95 px para o pinheiro e 59–70 para o salgueiro. Anciãos preservado em 119 × 84. Referência permanente de 48 px. O Vale com definição nula conserva o pinheiro anterior.
+3. [Rajadas](2026-12-14-atelier08-natureza-viva.html#gust) e [bambu](2026-12-14-atelier08-natureza-viva.html#canes). Wind usa a posição global e uma amostra de 0,32–0,48 s atrás nos fios. Raiz fixa, brisa de referência até 1 px, limites de 3, 6 e 8 px para copa, fios e colmo. O vento efetivo depende da direção e da força do clima. O Vale mantém os colmos sem marca de trabalho.
+4. [Passagem](2026-12-14-atelier08-natureza-viva.html#depth). A máscara de cada faixa deslocada precisa tocar uma região de 13 × 39 px da cabeça e corpo atrás da árvore. É uma aproximação do herói, sem leitura da textura animada. A camada atingida inteira tende a 43% em cerca de 0,19 s e se recompõe ao sair. Copa e fios independentes, tronco e projeção preservados. Aplica-se a WorldElement em Código com jogador no mesmo pai.
+5. [Solo](2026-12-14-atelier08-natureza-viva.html#grass). O grão em coordenadas globais substitui a matriz repetida de 2 × 2. Meio-tom de grama em 32 passos, manchas de 2–7 px, juncos com cabeça até 12 px e caminho menos carregado. Terreno compartilhado entre estilos. A redução da grade precisa de confirmação em movimento.
+6. [Arbusto](2026-12-14-atelier08-natureza-viva.html#shrubs) e [corte](2026-12-14-atelier08-natureza-viva.html#cutline). Brotos e massas desencontradas, exemplares jovens a antigos, inclinação, galho partido, raízes, musgo, flor no salgueiro e um nó escuro com borda clara de poucos pixels. São ornamentos dos IDs atuais. O arbusto comum reage ao contato e não tem estado de colheita próprio.
+7. [Comparação](2026-12-14-atelier08-natureza-viva.html#archive). Código primeiro. PNG, atalho, preferências, IDs, sorteios, colisões, desenhos minerais, jornadas, animais e progresso permanecem nos caminhos existentes. Na prancha C, os traços e paletas das árvores comuns são transcrições de [NaturezaViva.Criar](../../src/Elements/Flora/NaturezaViva.cs), sujeitas ao arredondamento do navegador. Anciãos usa a malha original. Poses, clima, bambu, arbusto e terreno são aproximações. Sem captura do motor.
+
+### Cache, limites e validação
+
+[BosqueDesenho](../../src/Elements/Flora/BosqueDesenho.cs) agrupa linhas com o mesmo deslocamento. Tronco reto é uma chamada. A reserva de VolumeKit permanece em oito texturas por quadro com a regra original do primeiro elemento. As novas árvores pedem duas ou três. Na espera usam o outro lado da luz ou FloraCodigo e agendam retomada. Imagens de preparação são descartadas. Os modelos comuns ficam compartilhados entre blocos, sem referência a nós. Duas espécies × três perfis × seis variantes × dois lados dão 72 chaves, sem hora, câmera ou posição.
+
+Teto conservador das novas árvores comuns com todos os perfis residentes, antes de recortar espaços vazios, em RGBA8 na GPU, 36 × (2 × 97 × 100 + 3 × 97 × 75) × 4 ≈ 5,66 MiB. Máscaras em CPU até 36 × 97 × (100 + 2 × 75) ≈ 0,83 MiB. Fora dessa conta ficam faixas, linhas, dicionários, buffers temporários, árvores autorais e custos do driver. Estimativa, sem medição de memória ou FPS.
+
+Compilado e revisado. Validação no jogo aguarda o criador ([checklist abaixo](../tasks/testes-pendentes.md#ateliê-08)). Uma execução de `dotnet build --no-incremental`, 0 erros e 2 avisos em arquivos inalterados, CS0108 em InventarioCheck.cs:160 e CS0219 em TechCheck.cs:143. Revisão estática direta sem revisão independente. JavaScript conferido apenas quanto à sintaxe. Sem testes, simulações, Godot, jogo ou Painel. Sem integração à main.
+
+## Auditoria anterior à implementação · histórico de fa4deb5
 
 ## Procedência e limites
 
@@ -46,24 +66,3 @@ As dimensões visíveis exatas dos desenhos procedurais compostos, inclusive pos
 - [SceneLight](../../src/Plains/SceneLight.cs) e [PlainsShadows](../../src/Plains/PlainsShadows.cs) resolvem sol, chuva, luz próxima e projeção. Manter contato curto e oclusão interna separados da projeção. No HTML são elipses inclinadas, tons por cenário e luz local em degraus. A atenuação proposta reduz o desenho do exemplar sobreposto a 43% de opacidade. A opção sem atenuação serve de controle. A regra de visibilidade da Art Bible continua obrigatória e não foi medida em execução.
 - **Orçamento.** VolumeKit.Pagar tem cota 8 após o primeiro elemento do quadro. O primeiro pode excedê-la para garantir progresso. Pinheiro pode pedir 11 imagens, moita 4 e rocha 2. Retomar agenda redesenho com verificação de instância. Preservar a alternativa de outra iluminação ou FloraCodigo enquanto o trabalho aguarda. Não invalidar a mata inteira por hora, vento ou câmera. Propor cache de formas e deslocamento de faixas, sem nó por folha. [BosqueDesenho](../../src/Elements/Flora/BosqueDesenho.cs) já separa camadas, altura e comprimento e agrupa linhas com deslocamento comum.
 - **Estimativa, sem perfil de execução.** Um envelope de 144 × 112 × 4 ocupa 63 KiB RGBA8. Seis variantes em dois lados de luz ocupariam 756 KiB por cópia residente. CPU e GPU simultâneas poderiam somar 1.512 KiB antes de metadados e camadas adicionais. Dimensionar pelo contorno e maior desvio. Verificar descarte ao descarregar blocos e referências válidas no próximo ciclo. [ChunkGround.Bake](../../src/Plains/ChunkGround.Bake.cs) mantém a pintura direta até a textura ficar disponível, libera a imagem intermediária e agenda a remoção da viewport. Separar poucas pontas móveis do solo estático.
-
-## Decisões em lote · aguardando o criador
-
-Os links apontam para seções do HTML local. No GitHub baixe a prancha para usar os controles.
-
-| Nº | Opções | Recomendação e diferença visível | Custo estimado | Recorte |
-|---|---|---|---|---|
-| 1 | A, B ou C combinada | **C**. Pinheiro A e moita A na circulação, pinheiro e bambu B no fundo, salgueiro B com lacunas A no vau, manter silhueta dos Anciãos | Médio, duas famílias de perfis | [Ambientes](2026-12-14-atelier08-natureza-viva.html#margin) |
-| 2 | Porte atual, A ou B | **A com marcos B**. Pinheiro adulto de referência PNG 74 ou 54 px, flecha A a 78 e B a 92 do pé visual. Salgueiro comum com referência de copa A a 59 e B a 70 antes das bordas. Manter o marco de 119 × 84. Herói fixo de 48 | Médio, rever limites e sobreposição | [Porte](2026-12-14-atelier08-natureza-viva.html#pine) |
-| 3 | Vento atual, discreto ou amplo | **Discreto**. Raiz fixa, até 1 px na calma e alvo de 2–3 px no pinheiro, 4–6 nas pontas pendentes e 5–8 no bambu em rajada. Atraso até 0,48 s nas cortinas | Médio, faixas móveis | [Extremos](2026-12-14-atelier08-natureza-viva.html#gust) |
-| 4 | Contorno do ator ou atenuação local | **Atenuar apenas o exemplar sobreposto** se o desenho ocultar o ator. Comparar controle e 43% antes de escolher o tratamento final | Médio, detectar sobreposição e restaurar opacidade | [Passagem](2026-12-14-atelier08-natureza-viva.html#depth) |
-| 5 | Solo atual, manchas esparsas ou vegetação contínua | **Manchas esparsas**. Mechas de 2–7 px, margem até 12, chão quieto nas pistas. Conservar o vermelho da lanterna às 18h40 | Baixo no solo estático, médio nas pontas | [Solo](2026-12-14-atelier08-natureza-viva.html#grass) |
-| 6 | Apenas cadastradas ou incluir ornamentos | **Apenas cadastradas** no primeiro ciclo. Manter estudo florido, cavidade e jovem no acervo. Sem alterar pesos ou sugerir coleta | Baixo | [Salgueiros](2026-12-14-atelier08-natureza-viva.html#willow) |
-| 7 | Código primeiro, PNG primeiro ou ambos | **Código primeiro** para camadas e vento. Manter PNG inicial e comparação por Shift+F4. Bambu compartilhado exige revisão no Vale | Médio, evita refazer o acervo | [Acervo](2026-12-14-atelier08-natureza-viva.html#archive) |
-
-Resposta sugerida para copiar e ajustar
-
-```text
-1 C combinada | 2 A com marcos B | 3 discreto | 4 atenuação local
-5 manchas esparsas | 6 apenas cadastradas | 7 Código primeiro
-```

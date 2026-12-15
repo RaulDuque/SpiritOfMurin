@@ -2,6 +2,16 @@
 
 *Revisado em 2026-12-09. Não foram executados testes nem playtests nesta auditoria. Pela regra do criador (`CLAUDE.md` → “Protocolos de teste”), rodar apenas quando ele pedir expressamente. O checklist abaixo registra a validação manual ainda necessária; os roteiros automatizados pendentes permanecem separados mais adiante.*
 
+## Ateliê 08
+
+14/12/2026 · Direção C aprovada. Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo). Nenhum teste autorizado ou executado.
+
+- [ ] Na Planície, alternar Código e PNG com Shift+F4, retomar jornada antiga e conferir preferência, escala do herói, clareira, margem, Cais e Anciãos.
+- [ ] Cruzar duas copas em chuva e junto à fogueira. Só as camadas sobre o herói devem clarear e voltar. Conferir raízes imóveis, pontas atrasadas e projeção única.
+- [ ] Deixar pinheiro entalhado e bambu incompleto, meditar, sair do bloco e voltar. Conferir progresso, marcas, queda e tocos ao terminar. Verificar contato do arbusto e retorno de recursos colhidos conforme suas regras. Arbusto comum sem coleta própria.
+- [ ] Passar pelo vau e pela gruta. Verificar pegadas, avisos dos animais, pistas, soleira, escavações, minérios e ausência de costura ao mover a câmera.
+- [ ] Carregar bosque denso, alternar a luz e voltar ao mesmo trecho. Observar FPS, memória, recomposição dos desenhos e eventuais piscadas. Comparar bambus do Vale e da Planície.
+
 ## Ateliê 07
 
 14/12/2026 · Modelo 01 B, 48 px. Aprovação estética concluída. Verificações funcionais pendentes. Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo).
