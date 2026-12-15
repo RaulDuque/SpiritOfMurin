@@ -19,6 +19,7 @@ public partial class PlainsGame
     private readonly Queue<Vector2I> _jucaDetour = new();
     private readonly HashSet<Vector2I> _trailObstacles = new();
     private Vector2[] _jucaVillageRoute = System.Array.Empty<Vector2>();
+    private int _yieldSide;
     private int _routeKey, _shiftDay = -1, _jucaRejoin;
     private float _progress, _dangerHold, _retry, _greeting, _yield, _gateProgress;
     private bool _onShift, _returning, _arrived, _heard, _working, _retreat;
@@ -330,6 +331,9 @@ public partial class PlainsGame
         _turnPause = Mathf.Max(0, _turnPause - dt);
         bool waiting = _dangerHold > 0 || _turnPause > 0;
         bool nearby = surface && distance < 26;
+        if (!_arrived && _jucaDetour.Count == 0 && _yield == 0 && !_approachGate
+            && _progress == 0 && hour < data.Leave && hour >= data.Arrive)
+            nearby = false;
         float goal = _returning ? (_retreat || !duty || VillageDawns != _shiftDay ? last :
             Mathf.Lerp(_returnStart, last, back)) : last * up;
         if (_returning) goal = Mathf.Max(goal, _progress);
@@ -350,10 +354,11 @@ public partial class PlainsGame
             else if (nearby && _jucaDetour.Count == 0)
             {
                 var side = Player.GlobalPosition.X < at.X ? 1 : -1;
-                var desired = RoutePoint(_progress) + new Vector2(9 * side, 0);
+                if (Mathf.Abs(_yield) < .01f) _yieldSide = side;
+                var desired = RoutePoint(_progress) + new Vector2(9 * _yieldSide, 0);
                 var cell = Gen.TileOfPixel(desired);
                 if (!Obstructed(cell) && Gen.TrailClear(cell) && !DangerAt(desired, radius))
-                    _yield = Mathf.MoveToward(_yield, 9 * side, dt * 32);
+                    _yield = Mathf.MoveToward(_yield, 9 * _yieldSide, dt * 32);
                 at = RoutePoint(_progress) + new Vector2(_yield, 0);
             }
             else if (_yield != 0)
@@ -401,6 +406,12 @@ public partial class PlainsGame
     {
         int size = Gen.Settings.TileSize;
         var color = new Color("#ac976e");
+        if (World.State.CreekTrail.Count > 0 && !view.Compact)
+        {
+            var ford = World.State.CreekTrail[0];
+            if (Explored.Contains(Gen.ChunkOfTile(ford.X, ford.Y)))
+                view.WorldLabel(TrailCenter(ford) + new Vector2(0, -20), "Trilha do Riacho", MapView.Ink);
+        }
         foreach (var branch in Gen.TrailBranches)
             if (Explored.Contains(Gen.ChunkOfTile(branch.X, branch.Y)))
                 view.WorldRect(TrailCenter(branch) - Vector2.One * (size / 3f), Vector2.One * (size * .66f), color);

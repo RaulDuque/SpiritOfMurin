@@ -90,7 +90,7 @@ public partial class JucaViajante : Node2D, IPlaceUse
         }
         _time += dt;
         _redraw -= dt;
-        if (Visible && _redraw <= 0) { QueueRedraw(); _redraw = 1f / 24; }
+        if (Visible && _redraw <= 0 && GetViewportRect().Grow(242).HasPoint(GetGlobalTransformWithCanvas().Origin)) { QueueRedraw(); _redraw = 1f / 24; }
     }
 
     public override void _Draw()

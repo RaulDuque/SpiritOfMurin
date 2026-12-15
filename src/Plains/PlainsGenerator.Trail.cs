@@ -30,6 +30,9 @@ public sealed partial class PlainsGenerator
     public void SetCreekTrail(IReadOnlyList<Vector2I> tiles)
     {
         _creekTrailTiles.Clear();
+        _creekTrailBranches.Clear();
+        _creekTrailCairns.Clear();
+        _trailMarkers.Clear();
         _creekTrailTiles.UnionWith(tiles);
         _trailWidths.Clear();
         int last = tiles.Count - 1, arrival = Math.Max(last / 2, last - 3 * Settings.ChunkTiles);
@@ -135,7 +138,7 @@ public sealed partial class PlainsGenerator
     // A short list is not evidence of loss. Replay the historical search before accepting a suffix.
     internal List<Vector2I> ResolveTrail(List<int[]>? saved, IReadOnlySet<Vector2I> dugGround)
     {
-        if (Empty || Village is not { } village) return new();
+        if (Empty || Village is not { } village || saved is { Count: > 65536 }) return new();
         var gate = TileOfPixel(village.GatePixel) + Vector2I.Up;
         int first = TileOfPixel(StartPixel).Y + 1;
         if (gate.Y <= first || (long)gate.Y - first > 65536) return new();
