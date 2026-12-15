@@ -88,21 +88,20 @@ public static class Wind
     public static Vector2 Dir => Vector2.Right.Rotated(Mathf.DegToRad(Def.Direction));
 
     /// <summary>The gust envelope now (0 calm … 1 peak).</summary>
-    public static float Gust
+    public static float Gust => Envelope(T);
+    private static float Envelope(float time)
     {
-        get
-        {
-            float p = Mathf.Max(1, Def.GustPeriod), x = T / p;
-            float g = Mathf.Max(0, Mathf.Sin(x * Mathf.Tau) * 0.6f + Mathf.Sin(x * Mathf.Tau * 2.3f + 1.7f) * 0.4f);
-            return Mathf.Clamp(g, 0, 1);
-        }
+        float x = time / Mathf.Max(1, Def.GustPeriod);
+        return Mathf.Clamp(Mathf.Sin(x * Mathf.Tau) * 0.6f + Mathf.Sin(x * Mathf.Tau * 2.3f + 1.7f) * 0.4f, 0, 1);
     }
 
     /// <summary>The push at a world point (base + the travelling gust), as a signed amount along <see cref="Dir"/>.</summary>
-    public static float At(Vector2 p)
+    public static float At(Vector2 p) => At(p, 0);
+    internal static float At(Vector2 p, float delay)
     {
+        float time = T - delay;
         float phase = p.Dot(Dir) / Mathf.Max(30, Def.Wavelength) * Mathf.Tau;
-        return Strength * (Def.Base * Mathf.Sin(T * 1.3f - phase * 0.5f) + Def.Gust * Gust * (0.6f + 0.4f * Mathf.Sin(T * 2.2f - phase)));
+        return Strength * (Def.Base * Mathf.Sin(time * 1.3f - phase * 0.5f) + Def.Gust * Envelope(time) * (0.6f + 0.4f * Mathf.Sin(time * 2.2f - phase)));
     }
 }
 
@@ -218,7 +217,7 @@ public partial class GrassSway : Node2D
                     {
                         uint h = PlainsGenerator.Hash(Gen.Seed, tx * 7 + i, ty * 13, 951);
                         if ((h % 1000) / 1000f >= rp - i) continue;
-                        _tufts.Add(new Tuft { P = new Vector2(lx * ts + 3 + h % (uint)(ts - 6), ly * ts + 8 + (h >> 8) % (uint)(ts - 10)), H = 12 + (h >> 16) % 7, V = (int)(h & 255), Reed = true });
+                        _tufts.Add(new Tuft { P = new Vector2(lx * ts + 3 + h % (uint)(ts - 6), ly * ts + 8 + (h >> 8) % (uint)(ts - 10)), H = 8 + (h >> 16) % 3, V = (int)(h & 255), Reed = true });
                         Reeds++;
                     }
                     continue;
@@ -228,7 +227,7 @@ public partial class GrassSway : Node2D
                 {
                     uint h = PlainsGenerator.Hash(Gen.Seed, tx * 5 + i, ty * 11, 950);
                     if ((h % 1000) / 1000f >= per - i) continue;
-                    _tufts.Add(new Tuft { P = new Vector2(lx * ts + 3 + h % (uint)(ts - 6), ly * ts + 6 + (h >> 8) % (uint)(ts - 8)), H = 6 + (h >> 16) % 6, V = (int)(h & 255) });
+                    _tufts.Add(new Tuft { P = new Vector2(lx * ts + 3 + h % (uint)(ts - 6), ly * ts + 6 + (h >> 8) % (uint)(ts - 8)), H = Gen.IsCreekTrail(new Vector2I(tx, ty)) || Gen.InVillageFootprint(tx, ty) ? 3 : 4 + (h >> 16) % 4, V = (int)(h & 255) });
                 }
             }
     }

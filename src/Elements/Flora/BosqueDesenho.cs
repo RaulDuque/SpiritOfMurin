@@ -23,14 +23,26 @@ internal static class BosqueDesenho
     public const float TremorPadrao = 0.7f;
     /// <summary>Velocidade do balanço e do tremor (rad/s) e quanto o tremor avança por linha (rad/px).</summary>
     public const float VelocidadeBalanco = 1.35f, VelocidadeTremor = 3.4f, OndaTremor = 0.42f;
-    /// <summary>Quanto a rajada do clima empurra (multiplica o vento da Planície, já limitado entre −1,5 e 2,5).</summary>
-    public const float ForcaRajada = 1.2f;
+    // Ganho contínuo entre a brisa de base e o pico da rajada.
+    internal static float Flexao(float vento, float ganho)
+        => vento * Mathf.Lerp(1, ganho, Mathf.SmoothStep(0.25f, 0.75f, Mathf.Abs(vento)));
 
     private readonly record struct Chave(BosqueCamada[] Camadas, Color[] Paleta, Color Escuro, Color Mid, Color Claro, int Extra, float Comprimento, int Altura);
 
     private sealed class Pronta
     {
         public ImageTexture? Textura;
+        public byte[] Mascara = System.Array.Empty<byte>();
+
+        public bool Encobre(Vector2 pe, int inicio, int fim)
+        {
+            int x = Mathf.RoundToInt(pe.X), y = Mathf.RoundToInt(pe.Y);
+            int a = Mathf.Max(0, x - 6), b = Mathf.Min(Largura, x + 7);
+            for (int v = Mathf.Max(inicio, y - 47); v < Mathf.Min(fim, y - 8); v++)
+                for (int u = a; u < b; u++)
+                    if (Mascara[v * Largura + u] != 0) return true;
+            return false;
+        }
         public int X0, Y0, Largura;
         public int Movimento, Topo, AlturaParte;
         /// <summary>Por linha do modelo: a linha de origem, a primeira linha na textura e quantas linhas ocupa.</summary>
@@ -50,40 +62,58 @@ internal static class BosqueDesenho
     {
         var chave = new Chave(camadas, pal, escuro, mid, claro, extra, comprimento, alturaArvore);
         if (!_prontas.TryGetValue(chave, out var prontas)) _prontas[chave] = prontas = Preparar(camadas, pal, escuro, mid, claro, extra, comprimento, alturaArvore);
-        float rajada = Mathf.Clamp(ventoClima, -1.5f, 2.5f) * ForcaRajada;
+        var elemento = c as WorldElement;
+        Vector2 heroi = default;
+        bool perto = elemento != null && elemento.SobreHeroi(out heroi);
+        float atraso = 0.32f + hv % 9 * 0.02f;
+        float tardio = ventoClima;
         float fase = hv % 37;
         for (int camada = 0; camada < prontas.Length; camada++)
         {
             var pr = prontas[camada];
             if (pr.Textura == null) continue;
-            float impulso = Mathf.Sin(tempo * VelocidadeBalanco + fase + camada * 0.8f) * balanco + rajada;
+            if (pr.Movimento == 0 && inclinacao == 0)
+            {
+                c.DrawTexture(pr.Textura, new Vector2(pr.X0, pe + pr.Y0));
+                continue;
+            }
+            float brisa = Mathf.Sin(tempo * VelocidadeBalanco + fase + camada * 0.8f) * balanco * 0.28f;
+            float impulso = brisa + Flexao(ventoClima, 2.45f);
+            if (pr.Movimento == 1 && elemento != null)
+                tardio = Plains.Wind.At(elemento.GlobalPosition, atraso) * Plains.Wind.Dir.X;
+            float ponta = brisa * 0.5f + Flexao(tardio, 2.95f);
+            float alfa = elemento == null ? 1 : pr.Movimento switch { 1 => elemento.AlfaFios, 2 => elemento.AlfaCopa, _ => 1 };
+            var cor = new Color(1, 1, 1, alfa);
             int i = 0, n = pr.Linhas.Length;
             while (i < n)
             {
-                int dx = Deslocamento(pr, pr.Linhas[i].Fonte, impulso, inclinacao, alturaArvore, tempo, fase, tremor);
+                int dx = Deslocamento(pr, pr.Linhas[i].Fonte, impulso, ponta, inclinacao, alturaArvore, tempo, fase, tremor);
                 int inicio = pr.Linhas[i].Destino, fim = inicio + pr.Linhas[i].Altura;
                 int j = i + 1;
-                while (j < n && pr.Linhas[j].Destino == fim && Deslocamento(pr, pr.Linhas[j].Fonte, impulso, inclinacao, alturaArvore, tempo, fase, tremor) == dx)
+                while (j < n && pr.Linhas[j].Destino == fim && Deslocamento(pr, pr.Linhas[j].Fonte, impulso, ponta, inclinacao, alturaArvore, tempo, fase, tremor) == dx)
                 {
                     fim += pr.Linhas[j].Altura;
                     j++;
                 }
-                c.DrawTextureRectRegion(pr.Textura, new Rect2(pr.X0 + dx, pe + pr.Y0 + inicio, pr.Largura, fim - inicio), new Rect2(0, inicio, pr.Largura, fim - inicio));
+                if (perto && pr.Movimento != 0 && (elemento!.Cobertura & pr.Movimento) == 0
+                    && pr.Encobre(heroi - new Vector2(pr.X0 + dx, pe + pr.Y0), inicio, fim))
+                    elemento.Cobertura |= pr.Movimento;
+                c.DrawTextureRectRegion(pr.Textura, new Rect2(pr.X0 + dx, pe + pr.Y0 + inicio, pr.Largura, fim - inicio), new Rect2(0, inicio, pr.Largura, fim - inicio), cor);
                 i = j;
             }
         }
     }
 
     // quanto o vento (e a inclinação do tronco) desloca uma linha do modelo
-    private static int Deslocamento(Pronta pr, int y, float impulso, float inclinacao, int alturaArvore, float tempo, float fase, float tremor)
+    private static int Deslocamento(Pronta pr, int y, float impulso, float ponta, float inclinacao, int alturaArvore, float tempo, float fase, float tremor)
     {
         float t = (y - pr.Topo) / (float)Mathf.Max(1, pr.AlturaParte - 1);
         float altura = -y / (float)alturaArvore;
-        float onda = Mathf.Sin(tempo * VelocidadeTremor - y * OndaTremor + fase) * tremor;
+        float onda = Mathf.Sin(tempo * VelocidadeTremor - y * OndaTremor * 0.4f + fase) * tremor * 0.38f;
         float vento = pr.Movimento switch
         {
-            1 => impulso * t * t * 2 + onda * t,        // fios que pendem: soltos embaixo
-            2 => impulso * altura + onda * altura * 0.7f, // copa: mais no alto
+            1 => Mathf.Clamp(Mathf.Lerp(impulso * altura, ponta * 2, t * t) + onda * t, -6, 6),        // fios que pendem: soltos embaixo
+            2 => Mathf.Clamp((impulso + onda) * altura, -3, 3), // copa: mais no alto
             _ => 0,
         };
         return Mathf.RoundToInt(inclinacao * altura + vento);
@@ -120,12 +150,16 @@ internal static class BosqueDesenho
             }
             if (linhas.Count == 0 || x1 <= x0) continue;
             using var img = Image.CreateEmpty(x1 - x0, y1 - y0, false, Image.Format.Rgba8);
+            if (parte.Movimento != 0) pr.Mascara = new byte[(x1 - x0) * (y1 - y0)];
             var porLinha = new Dictionary<int, (int Inicio, int Altura)>();
             foreach (var l in linhas) porLinha[l.Fonte] = (l.Inicio, l.Altura);
             foreach (var f in parte.Faixas)
             {
                 if (!porLinha.TryGetValue(f.Y, out var l)) continue;
                 Color tinta = f.Cor switch { 5 => escuro, 6 => mid, 7 => claro, _ => pal[f.Cor] };
+                if (parte.Movimento != 0 && tinta.A > 0)
+                    for (int r = 0; r < l.Altura; r++)
+                        System.Array.Fill(pr.Mascara, (byte)1, (l.Inicio - y0 + r) * (x1 - x0) + f.X - x0, f.Largura);
                 img.FillRect(new Rect2I(f.X - x0, l.Inicio - y0, f.Largura, l.Altura), tinta);
             }
             pr.Textura = ImageTexture.CreateFromImage(img);

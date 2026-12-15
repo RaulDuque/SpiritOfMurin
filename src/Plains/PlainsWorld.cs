@@ -429,6 +429,26 @@ public partial class PlainsWorld : Node2D
             Def = def, PlaceId = f.Id, Variation = f.Variation, Work = State.WorkOf(f.Id), Position = f.Position, Name = Safe(f.Id),
             Movers = def.ContactRadius > 0 ? MoversNear : null,
         };
+        if (def.Family == "arvore")
+        {
+            e.Observador = Player;
+            var t = f.Tile;
+            float interior = Gen.Settings.Grove.Radius - Gen.GroveDistance(t.X, t.Y);
+            if (!Gen.IsCreekTrail(t) && Gen.Village?.Footprint.Grow(2).HasPoint(t) != true)
+            {
+                var solo = Gen.TileAt(t.X, t.Y);
+                if (solo is not (TileKind.Bank or TileKind.Mud))
+                {
+                    e.Densidade = interior > 2 || Gen.InDen(t.X, t.Y) ? 2 : interior > 0 ? 1 : 0;
+                    if (solo == TileKind.BushGrass)
+                    {
+                        bool fechado = Gen.TileAt(t.X - 1, t.Y) == solo && Gen.TileAt(t.X + 1, t.Y) == solo
+                            && Gen.TileAt(t.X, t.Y - 1) == solo && Gen.TileAt(t.X, t.Y + 1) == solo;
+                        e.Densidade = Mathf.Max(e.Densidade, fechado ? 2 : 1);
+                    }
+                }
+            }
+        }
         if (def.Workable) ElementSpawned?.Invoke(e);
         return e;
     }

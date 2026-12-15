@@ -18,14 +18,18 @@ public sealed class SalgueiroArt : ElementArt
     /// <inheritdoc />
     public override void Draw(CanvasItem c, ElementDef? def, in ElementPose p)
     {
-        if (EstiloNatureza.Codigo) { FloraCodigo.Salgueiro(c, def, p); return; } // style "Código": the old drawing in code
+        if (EstiloNatureza.Codigo && def == null) { FloraCodigo.Salgueiro(c, def, p); return; } // style "Código": the old drawing in code
         int hv = Hv(p.Variation);
         float by = -3;
         if (p.State == ElementState.Depleted) { Stump(c, by); return; }
         if (p.State == ElementState.Falling) Stump(c, by);
-        var sprite = NaturezaRaster.Arvore(NaturezaRaster.Musgo, hv / 2);
-        if (sprite == null) { NaturezaRaster.Reserva(c, by, 24, 50); return; }
-        NaturezaRaster.Arvore(c, sprite, p, hv, by, 1.3f);
+        if (EstiloNatureza.Codigo) NaturezaViva.Desenhar(c, p, hv, true);
+        else
+        {
+            var sprite = NaturezaRaster.Arvore(NaturezaRaster.Musgo, hv / 2);
+            if (sprite == null) { NaturezaRaster.Reserva(c, by, 24, 50); return; }
+            NaturezaRaster.Arvore(c, sprite, p, hv, by, 1.3f);
+        }
         if (p.State == ElementState.Falling) return;
         if (p.Progress > 0)
         {
