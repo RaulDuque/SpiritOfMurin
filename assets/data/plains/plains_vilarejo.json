@@ -134,7 +134,7 @@
     "rare_materials": ["jade_bruta", "obsidiana", "couro_casca_ferro"],
     "orders": [
       { "id": "machado_jade", "inputs": { "jade_bruta": 2, "tora": 1, "tira_amarracao": 1 }, "fee": 24, "ready_dawns": 1,
-        "hint": "Jade: veios verdes no Bosque do Orvalho e nas margens. Quebre com picareta." },
+        "hint": "No Bosque do Orvalho e nas margens, procure indícios minerais. Cave com a pá. Se a terra revelar jade, extraia o veio com a picareta." },
       { "id": "lamina_obsidiana", "inputs": { "obsidiana": 2, "galho_rijo": 1, "tira_amarracao": 1 }, "fee": 18, "ready_dawns": 1,
         "hint": "Obsidiana: veios na encosta dos lobos e no fundo das grutas. Leve tocha." },
       { "id": "colete_casca_ferro", "inputs": { "couro_casca_ferro": 1, "tira_amarracao": 2, "agulha_osso": 1 }, "fee": 30, "ready_dawns": 1,
