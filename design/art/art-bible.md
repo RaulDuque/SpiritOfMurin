@@ -983,7 +983,7 @@ Direção C aprovada em definitivo pelo criador. Bosque Aberto e Bosque Antigo s
 
 ## Ateliê 09 · Pedra, veio e ofício · 15/12/2026
 
-Direção C aprovada. Acabamento em jogo aguarda o criador. [Prancha](../../user-docs/relatorios/2026-12-14-atelier09-rochas-jazidas.html).
+Direção C e acabamento aprovados em 15/12/2026 como padrão artístico oficial do SpiritOfMurin. Usar Código em novas jornadas, respeitar a preferência ao continuar e manter Shift+F4 para comparar com PNG. [Prancha](../../user-docs/relatorios/2026-12-14-atelier09-rochas-jazidas.html).
 
 Usar o Espadachim Negro B de 48 px e a Natureza Viva C como escala e contraste. Na margem, Laje de Vau e Seixo Partido. Na lama, Pedra Enterrada e Rocha do Barranco. No bosque, Testemunha do Bosque e Pedra de Ombro Largo. Na encosta, Dente da Encosta, Duas Irmãs, Costela Antiga e Cunha de Granito. Baixar o Dente junto às passagens e manter as Irmãs em uma base comum.
 

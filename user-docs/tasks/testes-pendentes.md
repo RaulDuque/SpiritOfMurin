@@ -2,7 +2,7 @@
 
 ## Ateliê 09
 
-Pendente de validação manual pelo criador em 15/12/2026. [Relatório](../relatorios/2026-12-14-atelier09-rochas-jazidas.md).
+Aprovação estética registrada em 15/12/2026. Validação funcional manual pendente. Medir também memória após reentradas e tempo de quadro na inversão da luz. [Relatório](../relatorios/2026-12-14-atelier09-rochas-jazidas.md).
 
 - [ ] Galeria e Inspeção em Código e PNG com Shift+F4. Conferir os 36 minerais, cortes no contorno e no pé, contraste em chuva, noite e fogueira, uma só projeção e Laboratório vazio.
 - [ ] Campanha em margem, lama, bosque e encosta densa. Conferir passagens, base das Irmãs, leitura ao lado do herói de 48 px e FPS ao entrar e voltar aos blocos.

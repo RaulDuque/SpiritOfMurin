@@ -1,10 +1,21 @@
 # Ateliê 09 · Pedra, veio e ofício
 
-## 15/12/2026 · Etapa 2 implementada na branch
+## 15/12/2026 · Encerramento e aprovação estética final
+
+**Direção C oficial do SpiritOfMurin.** O criador aprovou as rochas, o encaixe das jazidas e a progressão visual da mineração. A campanha já seleciona Código em novas jornadas e respeita a preferência salva ao continuar. Shift+F4 mantém a comparação com PNG.
+
+### Conferência final
+
+- Base 6b0a034. Quatro commits revisados para incorporação linear à main. 79033b0 traz a auditoria e a prancha, 2955e06 implementa a arte, dc25402 corrige a pista de Brasa e 7e69767 documenta a implementação.
+- As 36 matrizes Veio*Art.cs e os PNGs permanecem idênticos à base. Os 24 JSON identificados no histórico de f4ccf41 permanecem idênticos aos daquele commit. A revisão geológica continua em tarefa separada.
+- Revisão estática direta, sem revisão independente. Não identifiquei regressão bloqueante. A cota de criação, o reaproveitamento por lado de luz e o limite de imagens estão descritos abaixo. O cache retém texturas entre blocos. O custo de atualizar pedras visíveis, o uso real de memória e os picos na troca de luz continuam sem medição.
+- Fechamento documental, sem alteração de código ou nova compilação. Permanecem válidos os resultados de compilação da implementação abaixo. Os hashes SHA-256 das três edições pessoais foram conferidos. A aprovação visual não encerra as verificações funcionais.
+
+## Implementação e acesso
 
 [Antes e depois](2026-12-14-atelier09-rochas-jazidas.html) · [Validação manual](../tasks/testes-pendentes.md#ateliê-09) · [Geologia futura](../tasks/atelier09-geologia-futura.md)
 
-**Direção aprovada em lote** · 1C, 2B, 3B, 4B, 5A, 6A e 7A. A aprovação estética final dentro do jogo permanece aberta. Branch atelier/rochas-jazidas-mineracao, arte 2955e06 e pista dc25402. Sem integração à main.
+**Direção aprovada em lote** · 1C, 2B, 3B, 4B, 5A, 6A e 7A. Branch de origem atelier/rochas-jazidas-mineracao.
 
 ### Onde olhar
 
@@ -23,7 +34,7 @@ Na tela inicial, abra **Galeria de elementos** e procure as rochas e jazidas. Us
 
 - [ ] Conferir silhuetas, luz e leitura em escala real na Galeria e em campanha.
 - [ ] Conferir trabalho parcial, reentrada, saves e encomenda conforme o roteiro vinculado.
-- [ ] Aprovar o acabamento antes da integração.
+- [x] Acabamento aprovado pelo criador em 15/12/2026.
 
 ---
 
