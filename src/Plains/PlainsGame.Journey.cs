@@ -89,6 +89,7 @@ public partial class PlainsGame
         SnapshotVillage(save); // T15: the village's place, the stall's stock, the orders, the dawns
         if (World.State.CreekTrail.Count > 0)
             save.CreekTrail = World.State.CreekTrail.Select(tile => new[] { tile.X, tile.Y }).ToList();
+        else if (_suspendedTrail != null) save.CreekTrail = _suspendedTrail;
         return save;
     }
 

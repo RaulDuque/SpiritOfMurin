@@ -385,13 +385,10 @@ public partial class PlainsGame : Node2D, IMapSource
         PlaceVillage(d); // T15: the Cais da Lanterna (saved place, or the finite search away from what an older journey knows)
         if (!Laboratory && (!TestMap || Gallery) && Gen.Village != null)
         {
-            if (d?.CreekTrail is { Count: > 0 } savedRoute && savedRoute.All(tile => tile is { Length: 2 }))
-                state.SetCreekTrail(savedRoute.TakeLast(PlainsGenerator.CreekTrailMaxTiles).Select(tile => new Vector2I(tile[0], tile[1])).ToArray());
-            else
-            {
-                var dugGround = state.Digs.Select(dig => Gen.TileOfPixel(dig.At)).ToHashSet();
-                state.SetCreekTrail(Gen.FindCreekTrail(dugGround));
-            }
+            var holes = state.Digs.Select(dig => Gen.TileOfPixel(dig.At)).ToHashSet();
+            var route = Gen.ResolveTrail(d?.CreekTrail, holes);
+            state.SetCreekTrail(route);
+            if (route.Count == 0 && d?.CreekTrail is { Count: > 0 }) _suspendedTrail = d.CreekTrail;
         }
         BuildCrossings();
         Gen.SetCreekTrail(state.CreekTrail);

@@ -12,7 +12,10 @@ public sealed partial class PlainsGenerator
         Vector2I.Down, Vector2I.Left, Vector2I.Right, Vector2I.Up
     };
 
-    internal const int CreekTrailMaxTiles = 20;
+    private readonly Dictionary<Vector2I, int> _trailWidths = new();
+    private readonly Dictionary<Vector2I, Vector2> _trailMarkers = new();
+    public int TrailWidth(Vector2I tile) => _trailWidths.GetValueOrDefault(tile);
+    internal Vector2 MarkerOffset(Vector2I tile) => _trailMarkers[tile];
     internal static IReadOnlyList<Vector2I> TrailDirections => TrailSteps;
     private readonly HashSet<Vector2I> _creekTrailTiles = new();
 
@@ -20,6 +23,13 @@ public sealed partial class PlainsGenerator
     {
         _creekTrailTiles.Clear();
         _creekTrailTiles.UnionWith(tiles);
+        _trailWidths.Clear();
+        int last = tiles.Count - 1, arrival = Math.Max(last / 2, last - 3 * Settings.ChunkTiles);
+        for (int i = 0; i <= last; i++)
+        {
+            float t = i <= arrival ? (float)i / Math.Max(1, arrival) : (float)(i - arrival) / (last - arrival);
+            _trailWidths[tiles[i]] = (i <= arrival ? 32 : 48) + Mathf.RoundToInt(16 * t * t * (3 - 2 * t));
+        }
     }
 
     public bool IsCreekTrail(Vector2I tile) => _creekTrailTiles.Contains(tile) || _creekTrailBranches.Contains(tile);
@@ -32,32 +42,53 @@ public sealed partial class PlainsGenerator
     /// <summary>Adds up to three short dry side paths and marks their junctions on the main route.</summary>
     public void AddCreekTrailBranches(IReadOnlyList<Vector2I> route, IReadOnlySet<Vector2I> dugGround)
     {
+        foreach (var old in _creekTrailBranches)
+            if (!_creekTrailTiles.Contains(old)) _trailWidths.Remove(old);
         _creekTrailBranches.Clear();
         _creekTrailCairns.Clear();
+        _trailMarkers.Clear();
         if (route.Count < 24) return;
 
+        var used = new List<int>(3);
         for (int part = 1; part <= 3; part++)
         {
             int middle = route.Count * part / 4;
-            for (int index = middle; index < Math.Min(route.Count - 4, middle + 8); index++)
+            for (int delta = 0; delta < route.Count / 2; delta++)
             {
+                int index = middle + (delta % 2 == 0 ? delta / 2 : -(delta + 1) / 2);
+                if (index < 3 || index >= route.Count - 4 || used.Any(i => Math.Abs(i - index) < 8)) continue;
                 var junction = route[index];
-                var side = Vector2I.Left;
-                if (TileAt(junction.X, junction.Y) == TileKind.Ford) continue;
-                var spur = new List<Vector2I>();
-                for (int step = 1; step <= 3; step++)
+                if (!IsFordRow(junction.Y) || TileAt(junction.X, junction.Y) is TileKind.Ford or TileKind.Water) continue;
+                var forward = route[index + 1] - junction;
+                bool placed = false;
+                foreach (var side in TrailSteps)
                 {
-                    var tile = junction + side * step;
-                    if (IsCreekTrail(tile) || TileAt(tile.X, tile.Y) is TileKind.Ford or TileKind.Water
-                        || !IsTrailGround(tile, dugGround)
-                        || TrailSteps.Any(direction => tile + direction != junction && IsCreekTrail(tile + direction)))
-                        break;
-                    spur.Add(tile);
+                    if (side == forward || side == route[index - 1] - junction) continue;
+                    var spur = new List<Vector2I>(3);
+                    for (int step = 1; step <= 3; step++)
+                    {
+                        var tile = junction + side * step;
+                        if (IsCreekTrail(tile) || TileAt(tile.X, tile.Y) is TileKind.Ford or TileKind.Water
+                            || !IsTrailGround(tile, dugGround)
+                            || TrailSteps.Any(d => tile + d != junction && IsCreekTrail(tile + d))) break;
+                        spur.Add(tile);
+                    }
+                    if (spur.Count < 2 || !TrailSteps.Any(d => !spur.Contains(spur[^1] + d)
+                        && IsTrailGround(spur[^1] + d, dugGround))) continue;
+                    var normal = new Vector2I(-forward.Y, forward.X);
+                    if (normal == side || normal == route[index - 1] - junction) normal = -normal;
+                    var shoulder = junction + normal;
+                    if (IsCreekTrail(shoulder) || TileAt(shoulder.X, shoulder.Y) is TileKind.Ford or TileKind.Water
+                        || !IsTrailGround(shoulder, dugGround)) continue;
+                    _creekTrailBranches.UnionWith(spur);
+                    foreach (var t in spur) _trailWidths[t] = 24;
+                    _creekTrailCairns.Add(junction);
+                    _trailMarkers[junction] = (Vector2)forward * 12 + (Vector2)normal * 14;
+                    used.Add(index);
+                    placed = true;
+                    break;
                 }
-                if (spur.Count < 2) continue;
-                _creekTrailBranches.UnionWith(spur);
-                _creekTrailCairns.Add(junction);
-                break;
+                if (placed) break;
             }
         }
     }
@@ -89,31 +120,72 @@ public sealed partial class PlainsGenerator
         return new();
     }
 
-    /// <summary>Finds a walkable route along the creek without stamping terrain or removing features.</summary>
     public List<Vector2I> FindCreekTrail(IReadOnlySet<Vector2I> dugGround)
+        => ResolveTrail(null, dugGround);
+
+    // A short list is not evidence of loss. Replay the historical search before accepting a suffix.
+    internal List<Vector2I> ResolveTrail(List<int[]>? saved, IReadOnlySet<Vector2I> dugGround)
     {
         if (Empty || Village is not { } village) return new();
-
         var gate = TileOfPixel(village.GatePixel) + Vector2I.Up;
-        int firstRow = TileOfPixel(StartPixel).Y + 1;
-        int ford = NextFordEnd(firstRow, gate.Y);
-        if (ford < 0) return new();
-
-        int reach = Settings.ChunkTiles;
-        var westBank = new Vector2I(Mathf.FloorToInt(CreekX(ford) - CreekReachAt(ford).HalfWidth - 1f), ford);
-        var candidate = westBank;
-        while (!IsTrailGround(candidate, dugGround))
+        int first = TileOfPixel(StartPixel).Y + 1;
+        if (gate.Y <= first || (long)gate.Y - first > 65536) return new();
+        var original = new List<Vector2I>();
+        if (saved is { Count: > 0 })
         {
-            candidate += Vector2I.Left;
-            if (westBank.X - candidate.X >= reach) return new();
+            var seen = new HashSet<Vector2I>();
+            foreach (var pair in saved)
+            {
+                if (pair is not { Length: 2 } || Math.Abs((long)pair[0]) > 1000000 || pair[1] < first || pair[1] > gate.Y) return new();
+                var t = new Vector2I(pair[0], pair[1]);
+                if (!seen.Add(t) || (original.Count > 0 && (t - original[^1]).LengthSquared() != 1)
+                    || !IsTrailGround(t, NoHoles)) return new();
+                original.Add(t);
+            }
+            if (original[^1] != gate || original.Count < 2) return new();
+            var start = original[0];
+            if (IsFordRow(start.Y) && !IsFordRow(start.Y + 1) && start.X < CreekX(start.Y)
+                && CreekX(start.Y) - start.X <= Settings.ChunkTiles + CreekReachAt(start.Y).HalfWidth + 1)
+                return original;
+            if (original.Count != 20) return new();
         }
 
+        int budget = 65536;
+        var blocked = new Dictionary<Vector2I, bool>();
+        for (int attempt = 0; attempt < 32 && first < gate.Y && budget > 0; attempt++)
+        {
+            int ford = NextFordEnd(first, gate.Y);
+            if (ford < 0) break;
+            first = ford + 1;
+            var bank = new Vector2I(Mathf.FloorToInt(CreekX(ford) - CreekReachAt(ford).HalfWidth - 1f), ford);
+            var candidate = bank;
+            while (bank.X - candidate.X < Settings.ChunkTiles && !IsTrailGround(candidate, dugGround))
+                candidate += Vector2I.Left;
+            if (bank.X - candidate.X >= Settings.ChunkTiles) continue;
+            var path = SearchTrail(candidate, gate, dugGround, blocked, ref budget, original.Count > 0);
+            if (path.Count == 0) continue;
+            if (original.Count == 0) return path;
+            if (path.Count <= original.Count || !path.Skip(path.Count - original.Count).SequenceEqual(original)) return new();
+            path.RemoveRange(path.Count - original.Count, original.Count);
+            path.AddRange(original);
+            return path;
+        }
+        return new();
+    }
+
+    private static readonly HashSet<Vector2I> NoHoles = new();
+    internal bool TrailClear(Vector2I tile) => IsTrailGround(tile, NoHoles);
+
+    private List<Vector2I> SearchTrail(Vector2I candidate, Vector2I gate, IReadOnlySet<Vector2I> dugGround,
+        Dictionary<Vector2I, bool> blocked, ref int budget, bool historical)
+    {
+        int ford = candidate.Y, reach = Settings.ChunkTiles;
         var frontier = new PriorityQueue<(Vector2I Tile, int Cost), (int Estimate, int Order)>();
         var cost = new Dictionary<Vector2I, int> { [candidate] = 0 };
         var cameFrom = new Dictionary<Vector2I, Vector2I>();
         int order = 0;
         frontier.Enqueue((candidate, 0), (0, order++));
-        while (frontier.TryDequeue(out var entry, out _))
+        while (budget-- > 0 && frontier.TryDequeue(out var entry, out _))
         {
             var (tile, costSoFar) = entry;
             if (costSoFar != cost[tile]) continue;
@@ -122,8 +194,7 @@ public sealed partial class PlainsGenerator
                 var route = new List<Vector2I> { gate };
                 while (cameFrom.TryGetValue(tile, out tile)) route.Add(tile);
                 route.Reverse();
-                return route.Count <= CreekTrailMaxTiles
-                    ? route : route.GetRange(route.Count - CreekTrailMaxTiles, CreekTrailMaxTiles);
+                return route;
             }
 
             foreach (var step in TrailSteps)
@@ -132,12 +203,16 @@ public sealed partial class PlainsGenerator
                 if (next.Y < ford || next.Y > gate.Y) continue;
                 float bankOffset = next.X + 0.5f - CreekX(next.Y);
                 if (Mathf.Abs(bankOffset) > reach && Mathf.Abs(next.X - gate.X) > reach) continue;
-                if (!IsTrailGround(next, dugGround)) continue;
+                if (!blocked.TryGetValue(next, out bool invalid))
+                    blocked[next] = invalid = !IsTrailGround(next, dugGround);
+                if (invalid) continue;
 
                 // Prefer staying on the west bank and rejoining it at the first practical ford.
                 int distanceFromCreek = Mathf.CeilToInt(Mathf.Abs(bankOffset));
                 int eastBankCost = bankOffset >= CreekReachAt(next.Y).HalfWidth ? reach : 0;
+                // A crossing must connect to the gate. Prefer fewer rows spent east of the creek.
                 int nextCost = costSoFar + 1 + distanceFromCreek + eastBankCost;
+                if (!historical && eastBankCost > 0 && next.Y > tile.Y) nextCost += 256;
                 if (cost.TryGetValue(next, out int knownCost) && knownCost <= nextCost) continue;
                 cost[next] = nextCost;
                 cameFrom[next] = tile;

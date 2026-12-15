@@ -9,6 +9,7 @@ namespace SpiritOfMurin.Plains;
 
 public partial class PlainsGame
 {
+    private System.Collections.Generic.List<int[]>? _suspendedTrail;
     private const string JucaClue = "juca-dos-covos";
     private JucaViajante? _juca;
     private CreekTrailSettings? _trailSettings;
