@@ -206,6 +206,19 @@ public sealed class SaveData
 
     /// <summary>The Trilha do Riacho as ordered tile coordinates from its first ford to the Cais.</summary>
     public List<int[]>? CreekTrail { get; set; }
+    public TrailShift? JucaShift { get; set; }
+
+    public sealed class TrailShift
+    {
+        public int Route { get; set; }
+        public int Day { get; set; }
+        public string Phase { get; set; } = "";
+        public int Direction { get; set; }
+        public float Progress { get; set; }
+        public bool Heard { get; set; }
+        public float TurnAt { get; set; }
+        public bool EarlyReturn { get; set; }
+    }
     /// <summary>T10: the tiles where no dig sign may appear ([x, y]): what an older journey touched, fixed at its first load with the shovel. Null before the T10.</summary>
     public List<int[]>? DigBlocked { get; set; }
     /// <summary>T10: where the Pá Velha lies ([tx, ty]), chosen once per journey away from what it touched. Null before the T10.</summary>

@@ -130,6 +130,12 @@ public partial class PlainsGame
 
     private void OnCreatureSpawned(Node n)
     {
+        if (n is Boar or Wolf or Viper)
+        {
+            var animal = (Node2D)n;
+            _trailAnimals.Add(animal);
+            animal.TreeExiting += () => _trailAnimals.Remove(animal);
+        }
         if (n is Boar b)
         {
             b.Deflected += OnDeflected;

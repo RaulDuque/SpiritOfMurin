@@ -90,6 +90,7 @@ public partial class PlainsGame
         if (World.State.CreekTrail.Count > 0)
             save.CreekTrail = World.State.CreekTrail.Select(tile => new[] { tile.X, tile.Y }).ToList();
         else if (_suspendedTrail != null) save.CreekTrail = _suspendedTrail;
+        save.JucaShift = _suspendedTrail != null ? _saved?.JucaShift : SnapshotShift();
         return save;
     }
 

@@ -383,18 +383,19 @@ public partial class PlainsGame : Node2D, IMapSource
         PlaceDigs(d); // T10: the holes, the signs an older journey keeps off its places, the Pá Velha, the places below
         PlaceCrossings(d); // atelier 04: the ditch and the escarpment (an older journey gets them away from what it touched), the practice
         PlaceVillage(d); // T15: the Cais da Lanterna (saved place, or the finite search away from what an older journey knows)
+        var trailHoles = state.Digs.Select(dig => Gen.TileOfPixel(dig.At)).ToHashSet();
         if (!Laboratory && (!TestMap || Gallery) && Gen.Village != null)
         {
-            var holes = state.Digs.Select(dig => Gen.TileOfPixel(dig.At)).ToHashSet();
-            var route = Gen.ResolveTrail(d?.CreekTrail, holes);
+            var route = Gen.ResolveTrail(d?.CreekTrail, trailHoles);
             state.SetCreekTrail(route);
-            if (route.Count == 0 && d?.CreekTrail is { Count: > 0 }) _suspendedTrail = d.CreekTrail;
         }
+        if (!TestMap && state.CreekTrail.Count == 0 && d?.CreekTrail is { Count: > 0 })
+            _suspendedTrail = d.CreekTrail;
         BuildCrossings();
         Gen.SetCreekTrail(state.CreekTrail);
-        Gen.AddCreekTrailBranches(state.CreekTrail, state.Digs.Select(dig => Gen.TileOfPixel(dig.At)).ToHashSet());
+        Gen.AddCreekTrailBranches(state.CreekTrail, trailHoles);
         BuildVillage();
-        BuildCreekTrail();
+        BuildCreekTrail(d?.JucaShift);
         if (awaken != null)
         {
             // the prologue's equipment and items were lost in the explosion; the book survives, sealed
@@ -441,6 +442,7 @@ public partial class PlainsGame : Node2D, IMapSource
         Hud.SetMiniMap(this, 0.06f);
         Creatures.FaunaSleep.WakeAll(); // P3: a new game or a load starts with no sleeper left over
         World.UpdateAround(Player.GlobalPosition);
+        UpdateCreekTrail(0);
         _lastChunk = Gen.ChunkOfPixel(Player.GlobalPosition);
         Player.GetNode<Camera2D>("Camera").ResetSmoothing();
         RefreshHands(); RefreshRows(); RefreshSheet();

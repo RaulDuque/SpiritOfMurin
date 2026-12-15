@@ -6,6 +6,9 @@
   "whistle_tiles": 8,
   "danger_tiles": 6,
   "first_line": "Bom dia. Não perca a água de vista. Quem perde, perde o caminho de casa.",
-  "next_line": "Vou dar uma volta pelo Cais antes de pegar o caminho de volta.",
-  "note": "Juca dos Covos segue para o Cais de manhã e caminha pelas ruas até o meio-dia."
+  "next_line": "Sigo rio acima. Os covos ficam no primeiro vau.",
+  "working_line": "Devagar, que a corrente puxa o cesto.",
+  "return_line": "Vou levar a pesca ao mestre Tomé.",
+  "arrival_goal": 16.75,
+  "note": "Juca, aprendiz de Tomé, verifica os covos no primeiro vau e volta ao Cais rio abaixo."
 }

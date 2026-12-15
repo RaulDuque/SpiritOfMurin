@@ -41,6 +41,7 @@ public sealed partial class PlainsGenerator
     }
 
     public bool IsCreekTrail(Vector2I tile) => _creekTrailTiles.Contains(tile) || _creekTrailBranches.Contains(tile);
+    internal HashSet<Vector2I> TrailBranches => _creekTrailBranches;
     public bool IsTrailBranch(Vector2I tile) => _creekTrailBranches.Contains(tile);
     public bool IsTrailCairn(Vector2I tile) => _creekTrailCairns.Contains(tile);
 
@@ -66,7 +67,7 @@ public sealed partial class PlainsGenerator
                 int index = middle + (delta % 2 == 0 ? delta / 2 : -(delta + 1) / 2);
                 if (index < 3 || index >= route.Count - 4 || used.Any(i => Math.Abs(i - index) < 8)) continue;
                 var junction = route[index];
-                if (!IsFordRow(junction.Y) || TileAt(junction.X, junction.Y) is TileKind.Ford or TileKind.Water) continue;
+                if (used.Any(i => Math.Abs(route[i].Y - junction.Y) < Settings.FordLength) || !IsFordRow(junction.Y) || TileAt(junction.X, junction.Y) is TileKind.Ford or TileKind.Water) continue;
                 var forward = route[index + 1] - junction;
                 bool placed = false;
                 foreach (var side in TrailSteps)
@@ -146,7 +147,8 @@ public sealed partial class PlainsGenerator
             {
                 if (pair is not { Length: 2 } || Math.Abs((long)pair[0]) > 1000000 || pair[1] < first || pair[1] > gate.Y) return new();
                 var t = new Vector2I(pair[0], pair[1]);
-                if (!seen.Add(t) || (original.Count > 0 && (t - original[^1]).LengthSquared() != 1)
+                if (!seen.Add(t) || (original.Count > 0 &&
+                    Math.Abs((long)t.X - original[^1].X) + Math.Abs((long)t.Y - original[^1].Y) != 1)
                     || !IsTrailGround(t, NoHoles)) return new();
                 original.Add(t);
             }

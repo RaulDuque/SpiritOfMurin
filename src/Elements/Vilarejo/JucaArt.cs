@@ -9,34 +9,62 @@ public static class JucaArt
         Rope = new("#d4bb80"), Water = new("#95b6ae");
 
     public static void Draw(Node2D canvas, int facing, int stride, bool working, bool lifted,
-        GenteAtividade atividade = GenteAtividade.Idle, float tempo = 0f)
+        GenteAtividade atividade = GenteAtividade.Idle, float tempo = 0f, float cycle = -1, bool yielding = false)
     {
-        Vector2 P(float x, float y) => new(x * facing, y);
-        canvas.DrawRect(new Rect2(-5, -1, 10, 1), new Color(0, 0, 0, 0.31f));
-        canvas.DrawLine(P(-3, -7), P(-4 - stride, -1), Outline, 3);
-        canvas.DrawLine(P(2, -7), P(4 + stride, -1), Outline, 3);
-        bool rest = atividade == GenteAtividade.Rest;
-        int lean = working ? (lifted ? 3 : 4) : 0; // ao erguer o balde recua 1 px (antecipacao)
-        int headY = working ? -17 : -23;
-        if (!working && stride == 0) headY += GentePoseArt.Respira(tempo, 0.7f, rest ? 1.1f : 1.9f);
-        if (rest) headY += 2;
-        canvas.DrawLine(P(-2, -8), P(lean, headY + 5), Outline, 10);
-        canvas.DrawLine(P(-2, -9), P(lean, headY + 6), Robe, 8);
-        canvas.DrawLine(P(-6, -9), P(3, -9), Hem, 2);
-        canvas.DrawLine(P(-7, -17), P(-7, -9), Outline, 7);
-        canvas.DrawLine(P(-7, -17), P(-7, -10), Basket, 5);
-        canvas.DrawLine(P(-9, -14), P(-5, -14), Rope, 1);
-        canvas.DrawCircle(P(lean, headY), 4, Outline);
-        canvas.DrawCircle(P(lean + 1, headY + 1), 3, Skin);
-        canvas.DrawLine(P(lean - 3, headY - 1), P(lean + 3, headY - 1), Hem, 2);
-        GentePoseArt.Balao(canvas, lean * facing, headY - 7, atividade, tempo);
+        Vector2 P(float x, float y) => new(Mathf.Round(x) * facing, Mathf.Round(y));
+        float Ramp(float t) => Mathf.SmoothStep(0, 1, Mathf.Clamp(t, 0, 1));
+        float bend = !working ? 0 : cycle < 0 ? 1 : Ramp(cycle / .72f) * (1 - Ramp((cycle - 3.6f) / .8f));
+        float Lift(float t) => Ramp((t - 1.35f) / .75f) * (1 - Ramp((t - 2.95f) / .7f));
+        float raise = cycle < 0 ? (lifted ? 1 : 0) : Lift(cycle);
+        float weight = cycle < 0 ? raise : Lift(cycle - .15f);
+        float bob = Mathf.Abs(stride) * .5f;
+        float lean = bend * (5 - 2 * raise) + stride * .5f;
+        float breath = stride == 0 ? GentePoseArt.Respira(tempo, .7f, 1.9f) : 0;
+        float head = -24 + 7 * bend - bob + breath;
+        float hip = -9 + 2 * bend - bob;
+        void Stroke(Vector2 a, Vector2 b, Color c, int width) => canvas.DrawLine(a, b, c, width);
+        canvas.DrawRect(new Rect2(-7, -1, 14, 2), new Color(0, 0, 0, .31f));
+        for (int side = -1; side <= 1; side += 2)
+        {
+            var knee = P(side * 3 + 2 * bend, -5);
+            var foot = P(side * (4 + stride), -1 - (stride * side > 0 ? 1 : 0));
+            Stroke(P(side * 2, hip), knee, Outline, 3);
+            Stroke(knee, foot, Outline, 3);
+            Stroke(foot, foot + P(2,0), Rope, 1);
+        }
+        // The basket swings against the step and stays strapped to the shoulder.
+        float bx = -7 + lean * .4f - stride * .55f, by = hip - 1 - bob;
+        Stroke(P(bx, by - 10), P(bx, by), Outline, 8);
+        Stroke(P(bx, by - 10), P(bx, by), Basket, 6);
+        for (int j = 0; j < 4; j++) Stroke(P(bx - 3, by - 3*j), P(bx + 3, by - 3*j), Rope, 1);
+        Stroke(P(bx - 1, by - 8), P(bx - 4, by - 17), Basket, 1);
+        Stroke(P(-1, hip), P(lean, head + 5), Outline, 11);
+        Stroke(P(-1, hip), P(lean, head + 5), Robe, 9);
+        Stroke(P(lean - 3, head + 5), P(2, hip), Rope, 1);
+        Stroke(P(-6, hip), P(4, hip), Hem, 2);
+        canvas.DrawCircle(P(lean, head), 4, Outline);
+        canvas.DrawCircle(P(lean + 1, head + 1), 3, Skin);
+        Stroke(P(lean - 3, head - 1), P(lean + 3, head - 1), Hem, 2);
+        Stroke(P(lean + 2, head + 1), P(lean + 3, head + 1), Outline, 1);
+        GentePoseArt.Balao(canvas, lean * facing, head - 7, atividade, tempo);
+        var shoulder = P(lean + 1, head + 6);
+        var elbow = P(4 + 4 * bend - stride, head + 10 - raise * 3);
+        var grip = P(Mathf.Lerp(5 - stride * 2, 12, bend),
+            Mathf.Lerp(yielding ? -18 : hip - 1, -3 - 7 * raise, bend));
+        Stroke(shoulder, elbow, Robe, 4);
+        Stroke(elbow, grip, Hem, 3);
+        canvas.DrawCircle(grip, 1.6f, Skin);
         if (!working) return;
-
-        var grip = P(12, lifted ? -10 : -3);
-        canvas.DrawLine(P(lean, headY + 5), grip, Robe, 4);
-        canvas.DrawCircle(grip, 2, Skin);
-        canvas.DrawLine(grip, grip + P(4, 3), Basket, 5);
-        canvas.DrawLine(grip + P(1, 1), grip + P(5, 4), Rope, 1);
-        if (lifted) canvas.DrawLine(grip + P(5, 5), grip + P(5, 9), Water, 1);
+        var trap = P(17, -2 - 7 * weight);
+        Stroke(grip, trap, Rope, 1);
+        Stroke(trap - P(3,0), trap + P(5,1), Outline, 6);
+        Stroke(trap - P(3,0), trap + P(5,1), Basket, 4);
+        for (int j = -2; j < 6; j += 3) Stroke(trap + P(j,-2), trap + P(j,2), Rope, 1);
+        if (weight > .4f)
+            for (int j = 0; j < 3; j++)
+            {
+                var drop = trap + P(3*j - 2, 3 + Mathf.PosMod(tempo * 11 + j * 2, 5));
+                Stroke(drop, drop + Vector2.Down, Water, 1);
+            }
     }
 }
