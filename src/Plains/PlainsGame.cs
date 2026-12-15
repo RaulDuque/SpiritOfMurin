@@ -393,7 +393,7 @@ public partial class PlainsGame : Node2D, IMapSource
             _suspendedTrail = d.CreekTrail;
         BuildCrossings();
         Gen.SetCreekTrail(state.CreekTrail);
-        Gen.AddCreekTrailBranches(state.CreekTrail, trailHoles);
+        Gen.AddCreekTrailBranches(state.CreekTrail);
         BuildVillage();
         BuildCreekTrail(d?.JucaShift);
         if (awaken != null)

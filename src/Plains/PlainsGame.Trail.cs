@@ -26,8 +26,14 @@ public partial class PlainsGame
     private SaveData.TrailShift? _resume;
     private Vector2I? _probe;
     private string _probeId = "";
+    private string? _lastFind;
+    private bool _hadVein;
     private float _turnPause, _returnStart;
-    private bool _approachGate;
+    private bool _approachGate, _stranded;
+    private float _yieldTime, _placementRetry;
+    private bool _awaitingAnchor;
+    private Vector2I? _shoulder;
+    private bool _firmShoulder;
     private bool _trailNoticed;
 
     private sealed class CreekTrailSettings
@@ -62,9 +68,18 @@ public partial class PlainsGame
         _routeKey = Gen.Seed;
         foreach (var tile in route)
             _routeKey = unchecked((_routeKey * 397 ^ tile.X) * 397 ^ tile.Y);
-        if (saved != null && saved.Route == _routeKey && saved.Day == VillageDawns
+        if (saved != null && saved.Route == _routeKey && (saved.Day == VillageDawns ||
+            saved.Day >= 0 && saved.Day < VillageDawns && saved.Phase == "back")
             && float.IsFinite(saved.Progress) && saved.Progress >= 0 && saved.Progress <= route.Count - 1
-            && saved.Direction is -1 or 1 && saved.Phase is "up" or "work" or "back" or "home" or "closed")
+            && float.IsFinite(saved.TurnAt) && saved.TurnAt >= 0 && saved.TurnAt <= route.Count - 1
+            && (saved.Phase switch
+            {
+                "work" => saved.Direction == -1 && saved.Progress == 0,
+                "up" => saved.Direction == -1,
+                "back" => saved.Direction == 1,
+                "home" or "closed" => saved.Direction == 1 && saved.Progress == route.Count - 1,
+                _ => false
+            }))
             _resume = saved;
 
         var post = route[0];
@@ -144,17 +159,20 @@ public partial class PlainsGame
     private bool Obstructed(Vector2I tile)
     {
         if (_probe != tile) { _probe = tile; _probeId = DigRules.SpotId(tile); }
-        if (World.State.DigOf(_probeId) is { Stage: not DigStage.Intact } r &&
-            (r.Stage != DigStage.Exhausted || !DigRules.Closed(DigSettings.Current, r.Stage, r.FindNow.IsVein,
-                r.EmptiedAt, WeatherTime, Ambient.DaySeconds))) return true;
+        if (World.State.DigOf(_probeId) is { Stage: not DigStage.Intact } r)
+        {
+            if (r.Stage != DigStage.Exhausted) return true;
+            if (_lastFind != r.Find) { _lastFind = r.Find; _hadVein = r.FindNow.IsVein; }
+            if (!DigRules.Closed(DigSettings.Current, r.Stage, _hadVein, r.EmptiedAt, WeatherTime, Ambient.DaySeconds))
+                return true;
+        }
         foreach (var fire in _fires)
             if (fire.Place == "" && Gen.TileOfPixel(new Vector2(fire.X, fire.Y)) == tile) return true;
         return false;
     }
 
-    private bool Detour(int start, int direction, Vector2I obstacle)
+    private void ScanTrailObstacles(Vector2I obstacle)
     {
-        var path = World.State.CreekTrail;
         _trailObstacles.Clear();
         for (int x = -3; x <= 3; x++)
         for (int y = -3; y <= 3; y++)
@@ -162,6 +180,12 @@ public partial class PlainsGame
             var t = obstacle + new Vector2I(x, y);
             if (Mathf.Abs(x) + Mathf.Abs(y) <= 3 && Obstructed(t)) _trailObstacles.Add(t);
         }
+    }
+
+    private bool Detour(int start, int direction, Vector2I obstacle)
+    {
+        var path = World.State.CreekTrail;
+        ScanTrailObstacles(obstacle);
         _trailObstacles.Add(obstacle);
         for (int step = 2; step <= 4; step++)
         {
@@ -188,22 +212,28 @@ public partial class PlainsGame
                 if (_retry > 0) { _retry -= dt; return at; }
                 _retry = 1;
                 var here = Gen.TileOfPixel(at);
-                _trailObstacles.Clear();
-                for (int x = -3; x <= 3; x++)
-                for (int y = -3; y <= 3; y++)
+                ScanTrailObstacles(waypoint);
+                // A new obstruction can cover the old rejoin itself. Prefer the next
+                // reachable route cell, then retrace the bypass to its safe anchor.
+                int direction = _returning ? 1 : -1;
+                int anchor = Mathf.RoundToInt(_progress);
+                for (int i = 0; i <= 4; i++)
                 {
-                    var t = waypoint + new Vector2I(x, y);
-                    if (Obstructed(t)) _trailObstacles.Add(t);
-                }
-                var reroute = Gen.FindTrailDetour(here, path[_jucaRejoin], waypoint, _trailObstacles);
-                if (reroute.Count > 0)
-                {
+                    int end = i == 4 ? anchor : _jucaRejoin + i * direction;
+                    if (end < 0 || end >= path.Count || Obstructed(path[end])) continue;
+                    var reroute = Gen.FindTrailDetour(here, path[end], waypoint, _trailObstacles);
+                    if (reroute.Count == 0 && path[end] != here) continue;
                     _jucaDetour.Clear();
                     _jucaDetour.Enqueue(here);
                     foreach (var t in reroute) _jucaDetour.Enqueue(t);
+                    _jucaRejoin = end;
+                    _stranded = false;
+                    return at;
                 }
+                _stranded = true;
                 return at;
             }
+            _stranded = false;
             var target = TrailCenter(waypoint);
             at = at.MoveToward(target, step * Gen.Settings.TileSize);
             if (at == target)
@@ -225,16 +255,36 @@ public partial class PlainsGame
             if (_progress == from && !Detour(from, dir, tile))
             {
                 if (!_returning) { _returning = true; _retreat = true; }
-                else if (from > 0 && !Obstructed(path[from - 1]))
-                {
-                    _jucaDetour.Enqueue(path[from - 1]);
-                    _jucaRejoin = from - 1;
-                }
+                // Hold the last safe point instead of bouncing between two cells.
+                else _stranded = true;
                 _retry = 2;
             }
         }
-        else _progress = Mathf.MoveToward(_progress, goal, Mathf.Min(step, Mathf.Abs(next - _progress)));
+        else
+        {
+            _stranded = false;
+            _progress = Mathf.MoveToward(_progress, goal, Mathf.Min(step, Mathf.Abs(next - _progress)));
+        }
         return RoutePoint(_progress);
+    }
+
+    // Only at load or first placement, before showing the traveller. Never skip
+    // a wall of holes to reconstruct a schedule on the other side.
+    private bool RestoreSafeAnchor()
+    {
+        var path = World.State.CreekTrail;
+        int near = Mathf.RoundToInt(_progress);
+        if (!Obstructed(path[near])) return true;
+        int behind = _returning ? -1 : 1;
+        for (int delta = 1; delta <= 3; delta++)
+        {
+            int safe = near + behind * delta;
+            if (safe < 0 || safe >= path.Count) break;
+            if (Obstructed(path[safe])) continue;
+            _progress = safe;
+            return true;
+        }
+        return false;
     }
 
     private void UpdateCreekTrail(float dt)
@@ -264,21 +314,28 @@ public partial class PlainsGame
             _retreat |= saved.EarlyReturn;
             _progress = saved.Progress;
             _heard = saved.Heard;
-            // A saved progress value refers to the last main-road anchor during a detour.
-            if (Obstructed(World.State.CreekTrail[Mathf.RoundToInt(_progress)]))
-            {
-                int anchor = _returning ? Mathf.FloorToInt(_progress) : Mathf.CeilToInt(_progress);
-                if (!Obstructed(World.State.CreekTrail[anchor])) _progress = anchor;
-            }
-            juca.Position = RoutePoint(_progress);
+            _awaitingAnchor = _onShift;
+        }
+        // A completely sealed road must not cancel all subsequent days. Retire
+        // yesterday's blocked shift only outside view and before today's departure.
+        if (_onShift && (_stranded || _dangerHold > 0) && VillageDawns != _shiftDay && hour < data.Depart &&
+            (!surface || !GetViewportRect().Grow(96).HasPoint(juca.GetGlobalTransformWithCanvas().Origin)))
+        {
+            _onShift = false;
+            _jucaDetour.Clear();
+            juca.Visible = false;
+            juca.Silence();
+            return;
         }
         if (_arrived && duty && _shiftDay != VillageDawns && _onShift)
         {
             _approachGate = true;
-            _arrived = _returning = _retreat = false;
+            _arrived = _returning = _retreat = _stranded = false;
+            _returnStart = _yield = _yieldTime = _retry = 0;
             _shiftDay = VillageDawns;
             _progress = last;
             _gateProgress = 0;
+            _heard = false;
             juca.ResetPrints();
         }
         if (!_onShift && duty && _shiftDay != VillageDawns)
@@ -287,21 +344,26 @@ public partial class PlainsGame
             _onShift = true;
             _returning = hour >= data.Leave;
             _progress = last * (_returning ? back : up);
-            _arrived = _retreat = _heard = false;
+            _arrived = _retreat = _heard = _stranded = _approachGate = false;
+            _yieldTime = _placementRetry = 0;
             _gateProgress = _yield = _retry = _dangerHold = _returnStart = 0;
             _jucaDetour.Clear();
-            // Legacy saves have no traveller cursor. Never place him inside a new excavation.
-            int near = Mathf.RoundToInt(_progress);
-            if (Obstructed(World.State.CreekTrail[near]))
-            {
-                int safe = near;
-                while (safe < last && Obstructed(World.State.CreekTrail[safe])) safe++;
-                if (!Obstructed(World.State.CreekTrail[safe])) _progress = safe;
-            }
-            juca.Position = RoutePoint(_progress);
+            _awaitingAnchor = _onShift;
             juca.ResetPrints();
         }
         if (!_onShift) return;
+        if (_awaitingAnchor)
+        {
+            if (_placementRetry > 0) { _placementRetry -= dt; return; }
+            if (!RestoreSafeAnchor())
+            {
+                _placementRetry = 2;
+                _stranded = true;
+                return;
+            }
+            _awaitingAnchor = _stranded = false;
+            juca.Position = RoutePoint(_progress);
+        }
         if (!_returning && (hour >= data.Leave || !duty || VillageDawns != _shiftDay))
         {
             _returning = true;
@@ -312,6 +374,7 @@ public partial class PlainsGame
                 // Rejoin on the Cais side, never jump straight from a bend to the main road.
                 var here = Gen.TileOfPixel(juca.Position);
                 int anchor = Mathf.RoundToInt(_progress);
+                ScanTrailObstacles(here);
                 var reverse = Gen.FindTrailDetour(here, World.State.CreekTrail[anchor], here, _trailObstacles);
                 if (here == World.State.CreekTrail[anchor] || reverse.Count > 0)
                 {
@@ -330,13 +393,17 @@ public partial class PlainsGame
         _greeting = Mathf.Max(0, _greeting - dt);
         _turnPause = Mathf.Max(0, _turnPause - dt);
         bool waiting = _dangerHold > 0 || _turnPause > 0;
-        bool nearby = surface && distance < 26;
+        // Give way once per encounter. A stationary observer must not freeze the shift.
+        if (!surface || distance > 34) _yieldTime = 0;
+        bool nearby = surface && distance < 26 && _yieldTime < 1.2f;
+        if (nearby && !waiting) _yieldTime += dt;
         if (!_arrived && _jucaDetour.Count == 0 && _yield == 0 && !_approachGate
             && _progress == 0 && hour < data.Leave && hour >= data.Arrive)
             nearby = false;
         float goal = _returning ? (_retreat || !duty || VillageDawns != _shiftDay ? last :
             Mathf.Lerp(_returnStart, last, back)) : last * up;
-        if (_returning) goal = Mathf.Max(goal, _progress);
+        // A bypass can rejoin ahead of the clock. Wait there instead of walking backwards.
+        goal = _returning ? Mathf.Max(goal, _progress) : Mathf.Min(goal, _progress);
         float hours = _returning ? data.ArrivalGoal - data.Leave : data.Arrive - data.Depart;
         float speed = Mathf.Clamp(last * size * 24f / (Ambient.DaySeconds * hours) * 1.12f, 36, 88);
         if (!waiting && !_arrived)
@@ -357,7 +424,12 @@ public partial class PlainsGame
                 if (Mathf.Abs(_yield) < .01f) _yieldSide = side;
                 var desired = RoutePoint(_progress) + new Vector2(9 * _yieldSide, 0);
                 var cell = Gen.TileOfPixel(desired);
-                if (!Obstructed(cell) && Gen.TrailClear(cell) && !DangerAt(desired, radius))
+                if (_shoulder != cell)
+                {
+                    _shoulder = cell;
+                    _firmShoulder = Gen.TrailClear(cell) && Gen.DepthAt(cell.X, cell.Y) is WaterDepth.Bank or WaterDepth.Land;
+                }
+                if (_firmShoulder && !Obstructed(cell) && !DangerAt(desired, radius))
                     _yield = Mathf.MoveToward(_yield, 9 * _yieldSide, dt * 32);
                 at = RoutePoint(_progress) + new Vector2(_yield, 0);
             }
@@ -387,7 +459,7 @@ public partial class PlainsGame
             juca.ResetPrints();
             return;
         }
-        _working = !_returning && !waiting && !nearby && _progress == 0 && _jucaDetour.Count == 0 && hour >= data.Arrive;
+        _working = !_returning && !waiting && !nearby && _yield == 0 && _progress == 0 && _jucaDetour.Count == 0 && hour >= data.Arrive;
         juca.Visible = surface;
         juca.ShowPrints = Skills.Grade("rastreamento") > 0;
         juca.Place(at, _working, !at.IsEqualApprox(juca.Position), dt, waiting || nearby, _greeting > 0);

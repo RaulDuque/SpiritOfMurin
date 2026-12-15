@@ -145,7 +145,9 @@ public partial class PlainsGame
         if (n is Boar or Wolf or Viper)
         {
             var animal = (Node2D)n;
-            _trailAnimals.Add(animal);
+            // Packs and nests announce deferred children before they enter the scene.
+            if (animal.IsInsideTree()) _trailAnimals.Add(animal);
+            animal.TreeEntered += () => _trailAnimals.Add(animal);
             animal.TreeExiting += () => _trailAnimals.Remove(animal);
         }
         if (n is Boar b)

@@ -52,8 +52,9 @@ public sealed partial class PlainsGenerator
     private readonly HashSet<Vector2I> _creekTrailCairns = new();
 
     /// <summary>Adds up to three short dry side paths and marks their junctions on the main route.</summary>
-    public void AddCreekTrailBranches(IReadOnlyList<Vector2I> route, IReadOnlySet<Vector2I> dugGround)
+    public void AddCreekTrailBranches(IReadOnlyList<Vector2I> route)
     {
+        // The same base terrain must give the same branches even after the player digs.
         foreach (var old in _creekTrailBranches)
             if (!_creekTrailTiles.Contains(old)) _trailWidths.Remove(old);
         _creekTrailBranches.Clear();
@@ -68,9 +69,9 @@ public sealed partial class PlainsGenerator
             for (int delta = 0; delta < route.Count / 2; delta++)
             {
                 int index = middle + (delta % 2 == 0 ? delta / 2 : -(delta + 1) / 2);
-                if (index < 3 || index >= route.Count - 4 || used.Any(i => Math.Abs(i - index) < 8)) continue;
+                if (index < 3 || index >= route.Count - 4 || TooClose(used, index, route)) continue;
                 var junction = route[index];
-                if (used.Any(i => Math.Abs(route[i].Y - junction.Y) < Settings.FordLength) || !IsFordRow(junction.Y) || TileAt(junction.X, junction.Y) is TileKind.Ford or TileKind.Water) continue;
+                if (!IsFordRow(junction.Y) || TileAt(junction.X, junction.Y) is TileKind.Ford or TileKind.Water) continue;
                 var forward = route[index + 1] - junction;
                 bool placed = false;
                 foreach (var side in TrailSteps)
@@ -81,17 +82,17 @@ public sealed partial class PlainsGenerator
                     {
                         var tile = junction + side * step;
                         if (IsCreekTrail(tile) || TileAt(tile.X, tile.Y) is TileKind.Ford or TileKind.Water
-                            || !IsTrailGround(tile, dugGround)
+                            || !IsTrailGround(tile, NoHoles)
                             || TrailSteps.Any(d => tile + d != junction && IsCreekTrail(tile + d))) break;
                         spur.Add(tile);
                     }
                     if (spur.Count < 2 || !TrailSteps.Any(d => !spur.Contains(spur[^1] + d)
-                        && IsTrailGround(spur[^1] + d, dugGround))) continue;
+                        && IsTrailGround(spur[^1] + d, NoHoles))) continue;
                     var normal = new Vector2I(-forward.Y, forward.X);
                     if (normal == side || normal == route[index - 1] - junction) normal = -normal;
                     var shoulder = junction + normal;
                     if (IsCreekTrail(shoulder) || TileAt(shoulder.X, shoulder.Y) is TileKind.Ford or TileKind.Water
-                        || !IsTrailGround(shoulder, dugGround)) continue;
+                        || !IsTrailGround(shoulder, NoHoles)) continue;
                     _creekTrailBranches.UnionWith(spur);
                     foreach (var t in spur) _trailWidths[t] = 24;
                     _creekTrailCairns.Add(junction);
@@ -103,6 +104,13 @@ public sealed partial class PlainsGenerator
                 if (placed) break;
             }
         }
+    }
+
+    private bool TooClose(List<int> used, int index, IReadOnlyList<Vector2I> route)
+    {
+        foreach (int i in used)
+            if (Math.Abs(i - index) < 8 || Math.Abs(route[i].Y - route[index].Y) < Settings.FordLength) return true;
+        return false;
     }
 
     public List<Vector2I> FindTrailDetour(Vector2I start, Vector2I end, Vector2I obstacle, IReadOnlySet<Vector2I> blocked)
@@ -164,8 +172,33 @@ public sealed partial class PlainsGenerator
         }
 
         int budget = 65536;
+        if (original.Count == 0) return PlanTrail(first, gate, dugGround, ref budget, false);
+
+        // Old generation used the first ford only. Try the two reproducible states:
+        // current excavations, then pre-excavation terrain. Never guess a connector.
+        var path = PlanTrail(first, gate, dugGround, ref budget, true);
+        if (!HasSuffix(path, original) && dugGround.Count != 0 && budget > 0)
+            path = PlanTrail(first, gate, NoHoles, ref budget, true);
+        if (!HasSuffix(path, original)) return new();
+        path.RemoveRange(path.Count - original.Count, original.Count);
+        path.AddRange(original);
+        return path;
+    }
+
+    private static bool HasSuffix(List<Vector2I> path, List<Vector2I> suffix)
+    {
+        int offset = path.Count - suffix.Count;
+        if (offset <= 0) return false;
+        for (int i = 0; i < suffix.Count; i++)
+            if (path[offset + i] != suffix[i]) return false;
+        return true;
+    }
+
+    private List<Vector2I> PlanTrail(int first, Vector2I gate, IReadOnlySet<Vector2I> dugGround,
+        ref int budget, bool historical)
+    {
         var blocked = new Dictionary<Vector2I, bool>();
-        for (int attempt = 0; attempt < 32 && first < gate.Y && budget > 0; attempt++)
+        for (int attempt = 0; attempt < (historical ? 1 : 32) && first < gate.Y && budget > 0; attempt++)
         {
             int ford = NextFordEnd(first, gate.Y);
             if (ford < 0) break;
@@ -175,13 +208,8 @@ public sealed partial class PlainsGenerator
             while (bank.X - candidate.X < Settings.ChunkTiles && !IsTrailGround(candidate, dugGround))
                 candidate += Vector2I.Left;
             if (bank.X - candidate.X >= Settings.ChunkTiles) continue;
-            var path = SearchTrail(candidate, gate, dugGround, blocked, ref budget, original.Count > 0);
-            if (path.Count == 0) continue;
-            if (original.Count == 0) return path;
-            if (path.Count <= original.Count || !path.Skip(path.Count - original.Count).SequenceEqual(original)) return new();
-            path.RemoveRange(path.Count - original.Count, original.Count);
-            path.AddRange(original);
-            return path;
+            var path = SearchTrail(candidate, gate, dugGround, blocked, ref budget, historical);
+            if (path.Count != 0) return path;
         }
         return new();
     }
