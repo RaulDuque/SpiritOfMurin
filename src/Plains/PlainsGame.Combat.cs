@@ -28,7 +28,19 @@ public partial class PlainsGame
         else if (KiKeyAction == "laje" && DirectionalSlabNear() is { } ds) KiOnDirectionalSlab(ds); // T12b: gate 1
         else if (KiKeyAction == "sulco" && GrooveDoorNear() is { } gd) TouchGroove(gd); // T12b: the hand on the groove
         else if (KiKeyAction == "sentido") StoneSense(); // T12b: the Sentido da Pedra
-        else Player.BeginKi();
+        else RequestDirectedOffense(Focused as Node2D, Player.BeginKi);
+    }
+
+    // Only the offensive command owns intent. The conversation wheel and aim direction do not.
+    internal bool RequestDirectedOffense(Node2D? explicitTarget, System.Action begin)
+    {
+        if (explicitTarget is JucaViajante)
+        {
+            Hud.Toast("Ele só está trabalhando.");
+            return false;
+        }
+        begin();
+        return true;
     }
 
     /// <summary>
