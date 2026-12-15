@@ -2,20 +2,21 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101c1c;color:#e8e3cf;font:15px/1.55 system-ui}main,header,nav{max-width:1370px;margin:auto;padding:18px 3%}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #45544b}h1,h2{font:normal clamp(29px,4vw,52px)/1.1 Georgia;margin:.3em 0}h2{font-size:32px}small,b,a,figcaption{color:#e5b978}small{letter-spacing:3px;text-transform:uppercase}a{text-underline-offset:5px}p{color:#c1cfc3;max-width:94ch}nav,.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}nav{background:#182827;position:sticky;top:0;z-index:4;padding-block:9px;font-size:13px}select,button{background:#243b36;color:#ffe6b5;border:1px solid #536657;border-radius:4px;padding:8px;cursor:pointer}button:hover,button:focus{background:#465b47}input{accent-color:#eab774}section{border-top:1px solid #435148;margin:32px 0;padding-top:26px;scroll-margin-top:128px}.strip{display:flex;gap:14px;overflow:auto;padding:10px 0 15px}figure{margin:0;flex:none;background:#192b29}figcaption{font-size:13px;padding:8px 12px}canvas{display:block;image-rendering:pixelated}body.gray canvas{filter:grayscale(1)}.hide figcaption{display:none}td,th{text-align:left;padding:10px;border-bottom:1px solid #435148}table{border-collapse:collapse;width:100%}strong{color:#9ddbcc}#clock{min-width:260px}#hours{border-left:3px solid #cb875d;padding:10px 18px;background:#1a302c} @media(max-width:800px){nav{position:static}}
 </style>
-<header><div><small>Spirit of Murin　 /　 Ateliê 10</small><h1>O caminho dos covos</h1></div><a href="2026-12-15-atelier10-caminhos-e-viajantes.md">Auditoria e decisões ↗</a></header>
-<nav><select id=style aria-label=Comparação><option>C · Gradual</option><option>A · Picada</option><option>B · Carga</option><option>Atual</option></select><select id=zoom aria-label=Escala><option>1×</option><option>2×</option><option>3×</option></select><select id=sky aria-label=Luz><option>Manhã</option><option>Meio-dia</option><option>18h40</option><option>Chuva</option></select>
+<header><div><small>Spirit of Murin　 /　 Ateliê 10　 /　 Etapa 2</small><h1>O caminho dos covos</h1></div><a href="2026-12-15-atelier10-caminhos-e-viajantes.md">Auditoria e decisões ↗</a></header>
+<nav><select id=style aria-label=Comparação><option>C · Implementado</option><option>A · Picada</option><option>B · Carga</option><option>Antes</option></select><select id=zoom aria-label=Escala><option>1×</option><option>2×</option><option>3×</option></select><select id=sky aria-label=Luz><option>Manhã</option><option>Meio-dia</option><option>18h40</option><option>Chuva</option></select>
 <button id=play>Animar</button><button id=step>Quadro +</button><button id=reset>Restaurar</button>
 <label><input type=checkbox id=names checked>Nomes</label><label><input type=checkbox id=gray>Cinza</label><label><input type=checkbox id=grid>Grade</label><label><input type=checkbox id=edge>Bloco</label><label><input type=checkbox id=body>Colisão</label><label><input type=checkbox id=tech>Trajeto</label><label><input type=checkbox id=tracks checked>Rastreamento</label></nav>
 <main><small>Primeiro vau　 /　 11h　 /　 câmera fixa</small><div class=strip id=first></div>
-<p>O que mudou na margem? Na versão atual, Juca estaria perto do Cais em uma viagem livre. A proposta o traz de volta à água. A luz é independente do relógio para comparar o mesmo gesto.</p>
-<p>Estudos ilustrativos, sem captura do jogo. Todas as cenas combinam quadros da T14a com desenhos em código das pranchas 07–09. Mapas, horários e custos são diagramas. Role as faixas horizontalmente para ampliar a comparação.</p>
+<details><summary>Onde conferir dentro do jogo</summary><p>Galeria de elementos · use a placa da Trilha para ir ao primeiro vau. A placa da vila leva ao portão norte. Em campanha, siga o riacho ao sul e procure a corda em terra firme. Acompanhe Juca desde as 7h ou espere no vau das 10h ao meio-dia. Com o caminho bloqueado, ele pode chegar tarde ou antecipar a volta.</p><p>O seletor de horário mostra quadros pré-desenhados. A opção Antes representa a versão ae9c19d. O mapa é esquemático.</p></details>
+<p>O que mudou na margem? Antes da recuperação, Juca estaria perto do Cais em uma viagem livre. A nova rotina o traz de volta à água. A luz é independente do relógio para comparar o mesmo gesto.</p>
+<p><b>Implementação C na branch da tarefa.</b> Percurso integral, até três ramais, largura de 32 a 64 px, trabalho no vau e retorno com meta de 16h45. As imagens continuam sendo estudos ilustrativos, sem captura do jogo. Todas as cenas combinam quadros da T14a com desenhos em código das pranchas 07–09. Mapas, horários e custos são diagramas. Role as faixas horizontalmente para ampliar a comparação.</p>
 <section id=rota><small>01　 /　 Território</small><h2>De onde vem a trilha?</h2><div class=strip id=maps></div><p>De cima para baixo, clareira, primeiro vau e portão norte. <strong>Turquesa · ordem integral</strong>　<span style="color:#aecbf8">Azul · células de consulta</span>　<b>Ocre · ramais</b>　<span style="color:#ff8674">Coral · últimos 20</span>. Esquema comprimido. A mancha escura representa terreno desconhecido. No diagnóstico, a escarpa fica no alto à esquerda, a caverna abaixo e o Sulco à direita. O X indica o retorno inviável.</p></section>
 <section id=rumo><small>02　 /　 Escolha sem seta</small><h2>Por onde eu sigo?</h2><button id=reveal>Revelar a saída principal</button><div class=strip><figure><canvas id=west></canvas></figure><figure><canvas id=east></canvas></figure></div><p id=answer hidden>Na primeira cena, continue pela margem. Na segunda, atravesse pelo raso antes do lago. O anel destaca os três seixos. No mapa técnico acima, o primeiro retorno está bloqueado pelo lago. O seguinte permite voltar a oeste.</p></section>
 <section id=terra><small>03　 /　 Matéria e escala</small><h2>Quanta terra aparece?</h2><div class=row><select id=soil><option>Margem seca</option><option>Lama e toras</option><option>Areia do vau</option></select><select id=bend><option>Curva</option><option>Reta</option><option>Junção</option><option>Chegada</option></select><label><input type=checkbox id=bands>Centro e transição</label></div><div class=strip id=widths></div><p>Medida total pintada. Centro de 60% em dourado, transição de 20% por lado em verde. O contorno rosa é uma referência de corpo, não uma nova zona caminhável. Linha descontínua na emenda de bloco.</p><div class=strip id=stones></div></section>
 <section id=gestos><small>04　 /　 Gestos</small><h2>Quem anda aqui?</h2><div class=strip id=poses></div><div class=strip id=hands></div><p>♪ Um assobio vem da trilha. Entrada a oito ladrilhos (256 px). Alterne Rastreamento para retirar as sandálias e conservar as pegadas de fauna. No detalhe, o calcanhar sustenta o peso enquanto o cesto acompanha a mão.</p></section>
-<section id=dia><small>05　 /　 Relógio do mundo</small><h2>Um dia de Juca</h2><div class=row><input aria-label=Horário id=clock type=range min=0 max=6 value=3><b id=time></b><select id=delay><option>Caminho livre</option><option>Atraso ao meio-dia</option><option>Bloqueio às 17h</option></select></div><div class=strip id=schedule></div><p id=hours></p></section>
+<section id=dia><small>05　 /　 Relógio do mundo</small><h2>Um dia de Juca</h2><div class=row><input aria-label=Horário id=clock type=range min=0 max=7 value=3><b id=time></b><select id=delay><option>Caminho livre</option><option>Atraso ao meio-dia</option><option>Bloqueio às 17h</option></select></div><div class=strip id=schedule></div><p id=hours></p></section>
 <section id=perigo><small>06　 /　 Passagem e intenção</small><h2>Se o caminho fechar</h2><div class=strip id=risk></div><p>Raio de seis ladrilhos, medido entre centros. A ameaça tem prioridade sobre o passo e o trabalho. A linha clara do desvio volta ao mesmo caminho. Em caso de bloqueio total, recuar pelo trecho seguro.</p>
-<table><tr><th>Entrada</th><th>Início → custo</th><th>Impacto → resposta proposta</th></tr><tr><td>Juca explicitamente selecionado para ofensa</td><td>Recusa antes da ação → zero</td><td>Sem prática ou desgaste · “Ele só está trabalhando.”</td></tr><tr><td>Ação livre</td><td>Regra normal → custo habitual</td><td>Juca imune · sem reembolso</td></tr><tr><td>Animal ao lado</td><td>Ação válida → custo único</td><td>Contato real com o animal · efeito normal</td></tr></table></section>
+<table><tr><th>Entrada</th><th>Início → custo</th><th>Impacto → resposta</th></tr><tr><td>Juca explicitamente selecionado para ofensa</td><td>Recusa antes da ação → zero</td><td>Sem prática ou desgaste · “Ele só está trabalhando.”</td></tr><tr><td>Ação livre</td><td>Regra normal → custo habitual</td><td>Juca imune · sem reembolso</td></tr><tr><td>Animal ao lado</td><td>Ação válida → custo único</td><td>Contato real com o animal · efeito normal</td></tr></table></section>
 <section id=memoria><small>07　 /　 Continuidade</small><h2>O que fica da jornada?</h2><div class=strip id=saves></div><p><strong>Verde · registro preservado</strong>　<b>Ocre · prefixo proposto</b>　Coral · dúvida ou obstáculo. Na vista técnica, as massas isoladas representam escarpa, caverna e Sulco. Nenhuma recebe um novo acesso.</p></section>
 <section id=vila><small>08　 /　 Chegada</small><h2>A primeira luz é vermelha</h2><div class=strip id=gate></div><p>Galeria　/　Placa da Trilha → primeiro vau　 ·　 Placa do Cais → portão norte　 ·　 Laboratório → vazio</p><a href="#first">Voltar ao vau ↑</a></section></main><script>
 
@@ -616,7 +617,7 @@ function curve(g,w,h,d){
 }
 function animate(){
  for(let id of ['first','poses','hands'])$(id).replaceChildren()
- for(let k of [3,ix('style')])panel('first',472,236,k==3?'Atual · reconstrução':$('style').value+' · proposta',(g,w,h)=>home(g,w,h,k))
+ for(let k of [3,ix('style')])panel('first',472,236,k==3?'Antes · reconstrução':$('style').value+' · estudo HTML',(g,w,h)=>home(g,w,h,k))
  ;['Rio acima','Rio abaixo','Ceder','Repouso','Verificar','Erguer','Esperar','Recuar'].forEach((n,i)=>panel('poses',98,84,n,g=>{
  grass(g,0,0,98,84,39)
  if(i==4||i==5){water(g,54,0,44,84,2);jucaReach(g,46,65,i==5)}
@@ -630,29 +631,29 @@ function animate(){
 function scale(){for(let c of document.querySelectorAll('canvas'))c.style.width=c.width*(ix('zoom')+1)*(+c.dataset.z||1)+'px'}
 function schedule(){
  $('schedule').replaceChildren()
- let k=+$('clock').value,t=['7h','9h30','10h','11h','12h','15h','17h'][k],late=ix('delay')
+ let k=+$('clock').value,t=['7h','9h30','10h','11h','12h','15h','16h45','17h'][k],late=ix('delay')
  $('time').textContent=t
- for(let i of [0,1])panel('schedule',424,101,i?'Proposta · vau à esquerda':'Atual · sufixo perto da vila',(g,w,h)=>{
+ for(let i of [0,1])panel('schedule',424,101,i?'Depois · vau à esquerda':'Antes · sufixo perto da vila',(g,w,h)=>{
  grass(g,0,0,w,h,78);water(g,0,0,30,h,9);mooringPost(g,37,79);lanternPole(g,386,77)
  let a=i?42:315;R(g,a,70,377-a,6,C.earth)
- let x=i?[377,98,42,42,42,247,377][k]:[315,367,377,389,377,340,315][k]
- if(i&&late&&k>=4)x=late==1?[155,290,377][k-4]:[42,237,237][k-4]
- if(k<6||i&&late==2)if(i&&k>=2&&k<4){g.save();g.translate(x,74);g.scale(-1,1);jucaReach(g,0,0,k==3);g.restore()}else jucaSide(g,x,74,{look:(k<4)==!!i?-1:1,hand:i&&late==2&&k>=5})
+ let x=i?[377,98,42,42,42,254,377,377][k]:[315,367,377,389,377,340,318,315][k]
+ if(i&&late&&k>=4)x=late==1?[155,290,377,377][k-4]:[42,237,237,237][k-4]
+ if(k<7||i&&late==2)if(i&&k>=2&&k<4){g.save();g.translate(x,74);g.scale(-1,1);jucaReach(g,0,0,k==3);g.restore()}else jucaSide(g,x,74,{look:(k<4)==!!i?-1:1,hand:i&&late==2&&k>=5})
  })
- $('hours').textContent=late==1?'12h sem chegar ao vau · guardar o equipamento e retornar do ponto seguro, sem trabalhar no caminho.':late==2?'17h com bloqueio · permanecer visível e em segurança. Retomar a volta quando liberar.':['Partida pelo portão norte.','Subida · “Sigo rio acima. Os covos ficam no primeiro vau.”','Chegada e conferência da corda.','Trabalho · “Devagar, que a corrente puxa o cesto.”','Girar o corpo e acomodar a carga.','Volta · “Vou levar a pesca ao mestre Tomé.”','Expediente encerrado.'][k]
+ $('hours').textContent=late==1?'12h sem chegar ao vau · guardar o equipamento e retornar do ponto seguro, sem trabalhar no caminho.':late==2?'17h com bloqueio · permanecer visível e em segurança. Retomar a volta quando liberar.':['Partida pelo portão norte.','Subida · “Sigo rio acima. Os covos ficam no primeiro vau.”','Chegada e conferência da corda.','Trabalho · “Devagar, que a corrente puxa o cesto.”','Girar o corpo e acomodar a carga.','Volta · “Vou levar a pesca ao mestre Tomé.”','16h45 · meta no portão em percurso livre.','17h · encerrar em segurança, sem sumir à vista.'][k]
 }
 function draw(){
  document.body.className=(on('gray')?'gray ':'')+(on('names')?'':'hide')
  for(let id of ['maps','widths','stones','risk','saves','gate'])$(id).replaceChildren()
  animate();schedule()
- ;['Atual · 20 células','Descoberto · exemplo','Diagnóstico · rota completa'].forEach((n,i)=>panel('maps',352,312,n,(g,w,h)=>map10(g,w,h,i)))
+ ;['Antes · 20 células','Descoberto · exemplo','Diagnóstico · rota completa'].forEach((n,i)=>panel('maps',352,312,n,(g,w,h)=>map10(g,w,h,i)))
  let hour=[9,12,18.67,12][ix('sky')]
  forkA('west',hour);forkB('east',hour)
  for(let [id,x,y] of [['west',262,206],['east',298,121]]){
  let g=$(id).getContext('2d');if(hour<=18)sky(g,640,360);overlay(g,640,360,230,152,id=="west"?[[230,0],[230,175],[232,360]]:[[230,0],[228,150],[400,141],[520,141],[606,230],[606,360]])
  if(shown)circle(g,x,y,23,'#ffe39f')}
  $('answer').hidden=!shown;$('reveal').textContent=shown?'Esconder resposta':'Revelar a saída principal'
- for(let d of [16,32,48,64])panel('widths',232,158,(d==16?'Atual · ':'')+d+' px',(g,w,h)=>curve(g,w,h,d))
+ for(let d of [16,32,48,64])panel('widths',232,158,(d==16?'Antes · ':'')+d+' px',(g,w,h)=>curve(g,w,h,d))
  for(let k=0;k<2;k++)panel('stones',382,82,k?'Silhuetas':'Marco　 /　 Inteira　 /　 3 de 5　 /　 Cascalho',g=>{
  cairn(g,45,56);art.stone(g,134,56,6);art.stone(g,232,56,6);path(g,[[232,40],[234,44],[229,47],[231,51]],'#15161a',1);path(g,[[234,44],[238,46]],'#15161a',1);rubble(g,322,56,12)
  if(k){g.globalCompositeOperation='source-in';R(g,0,0,382,82,'#141a1c')}g.globalCompositeOperation='destination-over';R(g,0,0,382,82,k?'#c9c4ad':C.ground)})

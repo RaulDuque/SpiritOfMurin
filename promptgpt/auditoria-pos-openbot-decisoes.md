@@ -1,5 +1,7 @@
 # SpiritOfMurin · Auditoria de conformidade das decisões
 
+**15/12/2026 · Ateliê 10 na branch da tarefa.** D01/D09 recuperam o eixo salvo com validação conservadora. D04–D06 tratam ramais, desgaste e acesso. D02/D03/D07 recuperam horário, covo, caderno e espera. D08 separa intenção explícita de ação livre sem transformar seleção de conversa em mira. D18 segue separada. [Evidências, limites e pendências](../user-docs/relatorios/2026-12-15-atelier10-caminhos-e-viajantes.md). O diagnóstico abaixo retrata a base anterior.
+
 12/12/2026 · [main examinada em ecf2331](https://github.com/RaulDuque/SpiritOfMurin/tree/ecf2331c66b8199d31502f42fa5dd351434b2d4e) · Diagnóstico para decisão do criador
 
 **Juca faz o percurso inverso.** A mudança entrou em [2b82fc1](https://github.com/RaulDuque/SpiritOfMurin/commit/2b82fc1), em 08/12, antes da primeira coautoria identificada do OpenBot. O mesmo commit limitou o caminho aos últimos 20 ladrilhos e introduziu “Marcas no curral”. O problema principal é que Juca já não dispõe do percurso completo para chegar ao vau. Inverter apenas as horas ou as falas deixaria o erro geográfico.

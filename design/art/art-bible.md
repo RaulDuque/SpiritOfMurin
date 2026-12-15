@@ -988,3 +988,9 @@ Direção C e acabamento aprovados em 15/12/2026 como padrão artístico oficial
 Usar o Espadachim Negro B de 48 px e a Natureza Viva C como escala e contraste. Na margem, Laje de Vau e Seixo Partido. Na lama, Pedra Enterrada e Rocha do Barranco. No bosque, Testemunha do Bosque e Pedra de Ombro Largo. Na encosta, Dente da Encosta, Duas Irmãs, Costela Antiga e Cunha de Granito. Baixar o Dente junto às passagens e manter as Irmãs em uma base comum.
 
 Construir a partir do pé com crista irregular, planos de luz quebrados, lado escuro definido e sedimento na base. Concentrar musgo na umidade. Dar peso com contato curto e deixar a projeção para a cena. Manter a matriz e a paleta autorais dos 36 veios. Encaixar a pedra ao redor do mineral sem redesenhá-lo. Distinguir fissura geológica de fratura de trabalho pela progressão com origem fixa. Conservar PNG para comparação.
+
+## Ateliê 10 · Caminhos e viajantes
+
+Direção 1C, 2A e 3B aprovada para implementação. Acabamento final pendente. A margem domina no primeiro vau. A picada de 32 px ganha terra no miolo e passa a 48 px, chegando a 64 px nos três blocos finais quando há distância. Centro de cerca de 60%, bordas de capim tombado, madeira rachada só na lama e pedras com água visível no vau. Três seixos claros empilhados no ombro da saída principal, sem brilho ou aspecto de coleta. A primeira luz é a lanterna vermelha.
+
+Juca leva cesto trançado, vara e faixa. Pés apoiados, ombro recebe a carga e a corda antecede a subida do covo. No repouso, respirar e observar. Preservar o Espadachim B de 48 px, Natureza C e rochas C. [Referência ilustrativa](../../user-docs/relatorios/2026-12-15-atelier10-caminhos-e-viajantes.html).

@@ -1,5 +1,34 @@
 # Ateliê 10 · Trilha do Riacho e Juca dos Covos
 
+## Etapa 2 · 15/12/2026 · Implementação para avaliação
+
+Direção aprovada em lote **1C, 2A, 3B, 4B, 5A, 6A**. Aprovação final no jogo pendente. [Comparar antes e depois](2026-12-15-atelier10-caminhos-e-viajantes.html) · [Validação funcional](../tasks/testes-pendentes.md#ateliê-10).
+
+### Onde encontrar Juca
+
+Na campanha, siga o riacho ao sul da clareira. Procure o poste em terra junto ao primeiro vau. Os seixos marcam a saída principal. Na Galeria de elementos, a placa da Trilha leva ao começo da rota e a do Cais ao portão. Laboratório vazio. Para ver o dia inteiro, comece pelo acesso norte do Cais às 7h, acompanhe Juca rio acima e observe o trabalho entre 10h e 12h. Ao meio-dia ele volta. O assobio alcança oito ladrilhos. A sandália exige Rastreamento acima de zero. Use a ação de interação configurada. Observe também de longe para não fazê-lo ceder passagem.
+
+### Entregas e limites
+
+- **4323997 e 1e9de41 · D01, D04, D05, D06 e D09.** [ResolveTrail e SearchTrail](../../src/Plains/PlainsGenerator.Trail.cs) preservam a ordem vau–portão. Saíram GetRange e TakeLast. Busca limitada a 32 vaus e 65.536 retiradas de fila. O custo favorece oeste e retorno cedo, sem garantia matemática de usar o primeiro retorno em toda topografia. Só aceita percursos conectados à meta.
+- Pares válidos com trajeto cardinal simples, acesso ao portão e origem compatível com o vau são preservados. Recuperar exige coincidência exata do sufixo de 20 com a busca histórica. Alterações no terreno podem impedir essa prova. A rota incerta permanece separada da lista ativa, sem poste nem viajante. O próximo snapshot reaproveita o registro suspenso. Sem escrita ao carregar ou mudança de leitor principal e .anterior.
+- Ramais de 2–3 passos secos em linhas de vau, até três, conforme espaço. São derivados ao carregar, considerando escavações atuais. Um novo buraco pode mudar a escolha de um ramal na carga seguinte. O caminho principal permanece registrado. [TrilhaArt](../../src/Elements/Vilarejo/TrilhaArt.cs) usa vizinhança de 3 × 3, até 36 meios segmentos em pilha, passos de 2 px e ruído mundial. Centro nominal de 60%, 32–48–64 px por distância e 24 px no ramal. Sem novas texturas ou alargamento de colisão.
+- **eb7b8c0 e 2d44083 · D02, D03 e D07.** [Rotina](../../src/Plains/PlainsGame.Trail.cs), [arte](../../src/Elements/Vilarejo/JucaArt.cs) e [falas](../../assets/data/plains/plains_trilha.json). A sequência é cardinal, portanto progresso em índices equivale a distância dividida pelo lado do ladrilho. A meta de regresso é 16h45. Limite físico de 36 a 88 px/s para alcançar a meta móvel. Reaproveita o acesso da vila e aguarda sair do enquadramento para encerrar. O ciclo de trabalho de 5,6 s inclui pausa, antecipação e defasagem do cesto. A fila de 12 marcas mantém alternância. Redesenho limitado a 24 atualizações por segundo perto da câmera.
+- [TrailShift](../../src/Save/SaveGame.cs) opcional, associado à assinatura da rota e ao contador de amanheceres. Registra fase, sentido, progresso, início do retorno e estado do assobio. Sem registro compatível usa o relógio. Durante desvio salva a âncora principal, não a posição exata entre pontos laterais. A fila é refeita se necessário ao retomar.
+- A lista de ameaças acompanha o nascimento e saída de animais. Verifica javali, lobo adulto e víbora atingíveis no mundo ativo, sem exigir ataque iniciado. Raio inclusivo de seis ladrilhos e espera adicional de 0,55 s. Busca local para fogo e escavação até três passos Manhattan do bloqueio, com recuo ou espera. Sem alteração de P3. Bloqueios permanentes podem impedir chegada.
+- **5149999 · D08 isolada.** [RequestDirectedOffense](../../src/Plains/PlainsGame.Combat.cs) recusa referência ofensiva explícita a Juca antes do início. O pedido de disparo usa o foco de combate. A interface atual não permite travar Juca como alvo ofensivo. A roda de interação escolhe conversa e o corte livre continua baseado em arco. Apontar na direção dele não produz recusa gratuita. Sem mudança global em Player.
+- Revisão direta sem revisor independente. Sem edição de matrizes, pesos minerais, arte do protagonista, árvores, travessias, masmorras ou economia. Três arquivos pessoais fora dos commits.
+
+**Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo).** Uma execução de `dotnet build --no-incremental`, 0 erros e 2 avisos em arquivos intocados, CS0108 em InventarioCheck.cs:160 e CS0219 em TechCheck.cs:143. Sem testes, simulações, Godot, jogo ou Painel. Prancha ilustrativa sem inspeção visual. Sem medições de desempenho.
+
+- [ ] Conferir segunda carga, inclusive pela cópia anterior.
+- [ ] Observar trabalho, conversas, perigos e volta ao portão.
+- [ ] Conferir emendas, larguras, revelação e desempenho.
+
+---
+
+## Histórico da etapa 1 · diagnóstico anterior à implementação
+
 15/12/2026 · [Prancha interativa](2026-12-15-atelier10-caminhos-e-viajantes.html) · [Decisões em lote](#lote) · Etapa 1, somente diagnóstico e desenhos. Abra o HTML local por duplo clique. No GitHub, baixe o arquivo para ver os controles.
 
 **O caminho ainda é calculado até o portão. A perda acontece ao devolver o resultado e novamente ao continuar a jornada.** Recomendo recuperar primeiro a sequência ordenada, testar conceitualmente sua ligação com o relevo e só então usar a distância percorrida para distribuir desgaste e horário. Um registro com vinte pontos pode estar completo. É o encontro dos extremos com o mundo que permite decidir.
@@ -107,7 +136,7 @@ FindTrailDetour usa distância Manhattan ao ladrilho obstruído ≤ 3, não comp
 D01/D09 e compatibilidade → D04/D06 → D05 → D02/D03/D07. D08 em commit separado apenas se aprovado. A prancha usa quadros desenhados e esquemas. Revisão de sintaxe e links por leitura estática, sem validação visual em navegador. Não abri saves pessoais, não executei o jogo, testes, simulações, Godot, Painel ou compilação. Nenhuma mudança de produção nesta rodada.
 
 <a id="lote"></a>
-## Decisões pendentes
+## Decisões da etapa 1 · aprovadas na etapa 2
 
 As 18 decisões originais continuam aprovadas. As letras abaixo tratam somente da execução ainda aberta.
 
@@ -120,5 +149,5 @@ As 18 decisões originais continuam aprovadas. As letras abaixo tratam somente d
 
 ```text
 Ateliê 10 · 1C 2A 3B 4B 5A 6A
-Autorizo a etapa 2 conforme as escolhas acima.
+Etapa 2 autorizada. Integração pendente.
 ```

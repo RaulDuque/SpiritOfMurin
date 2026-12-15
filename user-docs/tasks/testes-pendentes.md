@@ -1,5 +1,16 @@
 # Testes pendentes — implementado não significa testado
 
+## Ateliê 10
+
+Roteiro futuro, sem execução. [Relatório](../relatorios/2026-12-15-atelier10-caminhos-e-viajantes.md).
+
+- [ ] Jornada nova, antiga sem trilha, completa curta ou longa, sufixo reconhecido e registro ambíguo. Comparar vau, portão e ordem após meditação, segunda carga e .anterior. Sem escrita automática, duplicação de ramais ou perda de trabalho.
+- [ ] Galeria com placas distintas e Laboratório vazio. Conferir mapa e minimapa somente no explorado, margem oeste, retorno por vau, postes em terra e ausência de atalhos ao Eco, Sulco e escarpa.
+- [ ] Seguir Juca às 7h, carregar às 9h30, 11h e 15h. Conferir trabalho, fala contextual, caderno único, remapeamento, assobio a 256 px e sandálias com domínio. Observar 12h, 16h45, 17h e próximo amanhecer. Sem duplicação, saltos ou sons em interiores.
+- [ ] Comparar 191, 192 e 193 px para javalis, lobos e víboras. Verificar espera, liberação, desvio e recuo diante de escavação ou fogueira. Repetir quando a volta atrasar e ao salvar durante desvio.
+- [ ] Conferir intenção explícita se houver consumidor com alvo, ação livre e animal vizinho. Juca imune, custo normal único no animal e ausência de prática indevida.
+- [ ] Inspecionar 32/48/64 px, emendas, toras, coleta e rastros a 1×, sob chuva e à noite. Medir tempo de carga, quadros e memória ao entrar e sair de blocos densos.
+
 ## Ateliê 09
 
 Aprovação estética registrada em 15/12/2026. Validação funcional manual pendente. Medir também memória após reentradas e tempo de quadro na inversão da luz. [Relatório](../relatorios/2026-12-14-atelier09-rochas-jazidas.md).

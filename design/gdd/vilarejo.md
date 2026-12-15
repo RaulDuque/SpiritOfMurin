@@ -179,3 +179,9 @@ Tudo em `assets/data/plains/plains_vilarejo.json`:
    retirada uma unidade com raridade sorteada.
 9. Meditar, fechar e continuar preserva Moedas, estoque, encomendas, amanheceres, a vila descoberta e a posição.
 10. Na Galeria, a placa leva ao portão norte. O Laboratório abre vazio.
+
+## T14a · Trilha do Riacho · implementação do Ateliê 10
+
+O primeiro vau acessível e o acesso imediatamente ao norte do portão gravado delimitam a rota. O jogador encontra a água sozinho. Até três ramais secos e os marcos orientam sem revelar a vila. Descoberta por bloco. Prioridade à margem oeste e travessias rasas. O registro da jornada mantém a ordem vau–Cais. Registros incertos permanecem suspensos até recuperação segura.
+
+Juca dos Covos, aprendiz de Tomé, sai do Cais às 7h em sentido inverso ao registro. A meta é alcançar o vau às 10h e trabalhar até meio-dia. Volta com meta de 16h45 e encerra às 17h se estiver seguro. Perigo a até seis ladrilhos interrompe o trabalho. Desvio local de até três ladrilhos Manhattan do obstáculo. Espera ou recuo prevalecem sobre o horário. Assobio a oito ladrilhos, sandálias com Rastreamento e pista única. Ação livre preserva custo. Juca não é alvo do foco de combate. [Decisões e limites](../../user-docs/relatorios/2026-12-15-atelier10-caminhos-e-viajantes.md).
