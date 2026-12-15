@@ -121,12 +121,11 @@ public partial class ChunkGround : Node2D
             for (int lx = 0; lx < n; lx++)
             {
                 var tile = Data.Coord * n + new Vector2I(lx, ly);
-                if (!Gen.IsCreekTrail(tile)) continue;
+                if (!Gen.NearTrail(tile)) continue;
                 var center = new Vector2((lx + 0.5f) * ts, (ly + 0.5f) * ts);
-                int width = Mathf.Max(8, ts / 2);
-                if (Gen.IsTrailBranch(tile)) width /= 2;
+                int width = Gen.TrailWidth(tile);
                 Elements.TrilhaArt.DrawGround(this, center, tile, ts, Data[lx, ly], Gen, width);
-                if (Gen.IsTrailCairn(tile)) Elements.TrilhaArt.DrawCairn(this, center + new Vector2(7, 4));
+                if (Gen.IsTrailCairn(tile)) Elements.TrilhaArt.DrawCairn(this, center + Gen.MarkerOffset(tile));
             }
 
         // 4. Marcas de objetos no chão

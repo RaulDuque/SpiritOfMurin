@@ -44,6 +44,7 @@ public static class TrilhaArt
 
         if (terrain == TileKind.Ford)
         {
+            if (width == 0) return;
             // Alpondras (pedras de travessia) com sombra na água e brilho no topo
             canvas.DrawRect(new Rect2(center - new Vector2(5, 2), new Vector2(11, 6)), Shade);
             canvas.DrawRect(new Rect2(center - new Vector2(4, 3), new Vector2(9, 4)), Pebble);
@@ -51,41 +52,69 @@ public static class TrilhaArt
             return;
         }
 
-        var arms = new System.Collections.Generic.List<Vector2>(4);
-        foreach (var direction in PlainsGenerator.TrailDirections)
-            if (generator.IsCreekTrail(tile + direction))
-                arms.Add(new Vector2(direction.X, direction.Y));
-
+        // Each tile samples the same world segments on either side of a chunk seam.
+        System.Span<(Vector2 A, Vector2 D, float Inv, float R, float Delta)> segments =
+            stackalloc (Vector2, Vector2, float, float, float)[36];
+        int count = 0;
+        Vector2 axis = Vector2.Down;
+        for (int j = -1; j <= 1; j++)
+        for (int i = -1; i <= 1; i++)
+        {
+            var here = tile + new Vector2I(i, j);
+            int w = generator.TrailWidth(here);
+            if (w == 0) continue;
+            var a = new Vector2(i, j) * size;
+            foreach (var dir in PlainsGenerator.TrailDirections)
+            {
+                int other = generator.TrailWidth(here + dir);
+                if (other == 0) continue;
+                if (i == 0 && j == 0) axis = dir;
+                var d = (Vector2)dir * (size * .5f);
+                segments[count++] = (a, d, 1f / d.LengthSquared(), w * .5f, (other - w) * .25f);
+            }
+        }
+        if (count == 0) return;
         const int step = 2;
-        float radius = width * 0.5f;
-        var corner = center - Vector2.One * (size * 0.5f);
+        var corner = center - Vector2.One * (size * .5f);
         for (int y = 0; y < size; y += step)
         for (int x = 0; x < size; x += step)
         {
-            var relative = new Vector2(x + 1, y + 1) - Vector2.One * (size * 0.5f);
-            float distance = relative.LengthSquared();
-            foreach (var arm in arms)
-            {
-                float length = Mathf.Clamp(relative.Dot(arm), 0, size * 0.5f);
-                distance = Mathf.Min(distance, (relative - arm * length).LengthSquared());
-            }
             var world = tile * size + new Vector2I(x, y);
-            float feather = (WorldNoise(seed, world.X, world.Y, 13, 1410) - 0.5f) * 5f;
-            float edge = Mathf.Sqrt(distance) - radius - feather;
-            if (edge > 1) continue;
-
+            var relative = new Vector2(x + 1, y + 1) - Vector2.One * (size * .5f);
+            relative.X += (WorldNoise(seed, world.X, world.Y, 36, 1418) - .5f) * 7;
+            relative.Y += (WorldNoise(seed, world.X, world.Y, 42, 1419) - .5f) * 6;
+            float ratio = 2;
+            for (int n = 0; n < count; n++)
+            {
+                var seg = segments[n];
+                var q = relative - seg.A;
+                float t = Mathf.Clamp(q.Dot(seg.D) * seg.Inv, 0, 1);
+                float r = seg.R + t * seg.Delta;
+                ratio = Mathf.Min(ratio, (q - seg.D * t).LengthSquared() / (r * r));
+            }
+            if (ratio > 1.35f) continue;
+            float edge = Mathf.Sqrt(ratio) + (WorldNoise(seed, world.X, world.Y, 13, 1410) - .5f) * .24f;
+            if (edge >= 1) continue;
             uint grain = PlainsGenerator.Hash(seed, world.X, world.Y, 1405);
-            if (edge > -0.4f && grain % 4 == 0) continue;
+            float fringe = Mathf.Clamp((edge - .60f) * 2.5f, 0, 1);
+            if (grain % 100 < fringe * 85) continue;
             float worn = WorldNoise(seed, world.X, world.Y, 11, 1412);
-            Color color = edge > -1.7f ? EdgeSoft : Earth.Lerp(EarthWarm, worn);
+            Color baseTone = terrain switch
+            {
+                TileKind.Mud => Edge.Lerp(Timber, worn),
+                TileKind.Bank => EarthWarm.Lerp(Dust, worn),
+                _ => Earth.Lerp(EarthWarm, worn)
+            };
             var at = corner + new Vector2(x, y);
-            canvas.DrawRect(new Rect2(at, new Vector2(Mathf.Min(step, size - x), Mathf.Min(step, size - y))), color);
-            if (edge < -2f && grain % 41 == 0)
-                canvas.DrawRect(new Rect2(at, new Vector2(2, 1)), Dust);
+            canvas.DrawRect(new Rect2(at, new Vector2(step, step)), baseTone.Lerp(EdgeSoft, fringe));
+            if (fringe > .25f && grain % 7 == 0)
+                canvas.DrawRect(new Rect2(at, new Vector2(3, 1)), new Color("#a1a065"));
+            else if (grain % 41 == 0)
+                canvas.DrawRect(new Rect2(at, new Vector2(2, 1)), terrain == TileKind.Mud ? Shade : Dust);
         }
 
-        if (terrain != TileKind.Mud) return;
-        var axis = arms.Count > 0 ? arms[0] : Vector2.Down;
+        if (terrain != TileKind.Mud || width == 0) return;
+        width = Mathf.Min(width, size);
         var board = axis.X != 0 ? new Vector2(3, width - 2) : new Vector2(width - 2, 3);
         for (int i = -1; i <= 1; i++)
         {
@@ -93,6 +122,9 @@ public static class TrilhaArt
             canvas.DrawRect(new Rect2(at + Vector2.Down, board), Shade);
             canvas.DrawRect(new Rect2(at, board), Timber);
             canvas.DrawRect(new Rect2(at, new Vector2(board.X, 1)), TimberLight);
+            var grainAxis = new Vector2(axis.Y, axis.X);
+            var split = at + board / 2 + grainAxis * (i * 3);
+            canvas.DrawLine(split, split + grainAxis * 5, Shade);
         }
     }
 
@@ -103,7 +135,8 @@ public static class TrilhaArt
         {
             var corner = foot + new Vector2(i - 4, -3 * (i + 1));
             canvas.DrawRect(new Rect2(corner, new Vector2(9 - 2 * i, 3)), Edge);
-            canvas.DrawRect(new Rect2(corner + Vector2.Right, new Vector2(7 - 2 * i, 1)), PebbleLight);
+            canvas.DrawRect(new Rect2(corner + Vector2.Right, new Vector2(7 - 2 * i, 2)), PebbleLight);
+            canvas.DrawRect(new Rect2(corner + Vector2.Right * 2, new Vector2(4 - i, 1)), new Color("#f0e6cc"));
         }
     }
 
@@ -113,6 +146,11 @@ public static class TrilhaArt
         canvas.DrawRect(new Rect2(-3, -24, 6, 25), Shade);
         canvas.DrawRect(new Rect2(-2, -23, 4, 22), Timber);
         canvas.DrawRect(new Rect2(-2, -23, 1, 20), TimberLight);
-        canvas.DrawLine(new Vector2(-4, -17), new Vector2(4, -15), Pebble, 2);
+        canvas.DrawRect(new Rect2(0, -21, 1, 7), Shade);
+        canvas.DrawRect(new Rect2(-3, -25, 5, 2), TimberLight);
+        for (int n = 0; n < 3; n++)
+            canvas.DrawLine(new Vector2(-4, -17 + 2*n), new Vector2(4, -15 + 2*n), Dust, 1);
+        canvas.DrawLine(new Vector2(3, -14), new Vector2(6, -8), EarthWarm, 2);
+        canvas.DrawLine(new Vector2(6, -8), new Vector2(4, -6), Dust);
     }
 }

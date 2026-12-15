@@ -15,6 +15,14 @@ public sealed partial class PlainsGenerator
     private readonly Dictionary<Vector2I, int> _trailWidths = new();
     private readonly Dictionary<Vector2I, Vector2> _trailMarkers = new();
     public int TrailWidth(Vector2I tile) => _trailWidths.GetValueOrDefault(tile);
+    internal bool NearTrail(Vector2I tile)
+    {
+        if (IsCreekTrail(tile)) return true;
+        for (int y = -1; y <= 1; y++)
+        for (int x = -1; x <= 1; x++)
+            if (TrailWidth(tile + new Vector2I(x, y)) > 0) return true;
+        return false;
+    }
     internal Vector2 MarkerOffset(Vector2I tile) => _trailMarkers[tile];
     internal static IReadOnlyList<Vector2I> TrailDirections => TrailSteps;
     private readonly HashSet<Vector2I> _creekTrailTiles = new();
