@@ -263,7 +263,7 @@ public partial class ChunkGround
     private static Color SampleBankGradient(float t, int bx, int by)
     {
         // Dithering sutil sem quantização dura (elimina os anéis concêntricos na areia)
-        float dither = (Bayer2[bx & 1, by & 1] - 0.375f) * 0.03f;
+        float dither = Grao(bx, by) * 0.03f;
         t = Mathf.Clamp(t + dither, 0f, 1f);
 
         if (t < 0.35f) return SandWet.Lerp(Sand2, t / 0.35f);

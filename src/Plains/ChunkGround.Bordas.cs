@@ -107,7 +107,7 @@ public partial class ChunkGround
                 float mudField = Mathf.Lerp(Mathf.Lerp(m00, m10, fx), Mathf.Lerp(m01, m11, fx), fy);
 
                 int bx = (int)(wx / 2f), by = (int)(wy / 2f);
-                float dither = (Bayer2[bx & 1, by & 1] - 0.375f) * 0.14f;
+                float dither = Grao(bx, by) * 0.14f;
 
                 if (Mathf.Abs(waterField) < 0.58f && (hereIsWater || k is TileKind.Bank or TileKind.Mud))
                 {

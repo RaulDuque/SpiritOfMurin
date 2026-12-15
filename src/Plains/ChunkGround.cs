@@ -4,7 +4,7 @@ namespace SpiritOfMurin.Plains;
 
 /// <summary>
 /// Draws one chunk's ground using continuous multi-octave world-space noise and smooth
-/// color-ramp interpolation (Lerp + Bayer pixel dithering) driven by physical moisture,
+/// color-ramp interpolation (Lerp + world-space grain) driven by physical moisture,
 /// solar warmth, and canopy shade across tile and chunk boundaries.
 /// </summary>
 public partial class ChunkGround : Node2D
@@ -58,8 +58,8 @@ public partial class ChunkGround : Node2D
         Hole          = new("#16140f"),
         Mound         = new("#6b5a3e");
 
-    // Matriz Bayer 2x2 para dithering sutil de pixel art nos degradês
-    private static readonly float[,] Bayer2 = { { 0.00f, 0.50f }, { 0.75f, 0.25f } };
+    // Grão sem período curto, contínuo entre blocos
+    private static float Grao(int x, int y) => ((PlainsGenerator.Hash(0, x, y, 976) & 255) - 127.5f) / 340f;
 
     /// <summary>Tile rows per painted band (P3: the bake paints a chunk in parts, a few per frame).</summary>
     private const int BandRows = 2;
@@ -231,7 +231,7 @@ public partial class ChunkGround : Node2D
 
     /// <summary>
     /// Interpolação contínua de cor ao longo da rampa térmica/hídrica da grama (t de 0.0 a 1.0),
-    /// quantizada em 16 degraus suaves com micro-dithering Bayer para manter estética de pixel art.
+    /// quantizada em 32 degraus suaves com grão irregular para manter estética de pixel art.
     /// </summary>
 
     /// <summary>Rampa contínua da margem terrosa (0.0 = encharcado -> 1.0 = seco/arenoso).</summary>

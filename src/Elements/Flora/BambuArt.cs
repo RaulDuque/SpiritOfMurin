@@ -1,4 +1,5 @@
 using Godot;
+using SpiritOfMurin.Characters.Visual;
 
 namespace SpiritOfMurin.Elements;
 
@@ -35,8 +36,40 @@ public sealed class BambuArt : ElementArt
                 if (i == cut - 1 && p.SinceHit < FallSeconds && p.State != ElementState.Depleted) Falling(c, bx, ht, h2, p.SinceHit / FallSeconds, p.FallSide);
                 continue;
             }
-            Stalk(c, bx, ht, h2, p.Time, def == null ? 0 : p.Wind); // the Vale's clumps keep their own sway
+            if (EstiloNatureza.Codigo) Flexivel(c, bx, (int)ht, h2, p.Time, p.Wind);
+            else Stalk(c, bx, ht, h2, p.Time, def == null ? 0 : p.Wind); // the Vale's clumps keep their own sway
             if (def is { Workable: true }) Fill(c, bx, -12, 3, 1, Green[4]); // where the cut goes
+        }
+    }
+
+    private static void Flexivel(CanvasItem c, float bx, int altura, int fase, float tempo, float vento)
+    {
+        float brisa = Mathf.Sin(tempo * 1.45f + fase) * 0.52f;
+        float arco = Mathf.Clamp(brisa + BosqueDesenho.Flexao(vento, 5 + fase % 4), -8, 8);
+        Fill(c, bx + 1, -3, 5, 3, Green[2]);
+        for (int y = 0; y < altura; y += 3)
+        {
+            float t = Mathf.Max(0, y - 12) / (float)(altura - 13);
+            float x = bx + Mathf.Round(arco * t * t);
+            int h = Mathf.Min(3, altura - y);
+            Fill(c, x, -y - h, 3, h, Green[2]);
+            Fill(c, x, -y - h, 2, h, Green[0]);
+            Fill(c, x, -y - h, 1, h, Green[1]);
+            if (y % 9 == 6)
+            {
+                Fill(c, x - 1, -y - 2, 5, 1, Green[2]);
+                Fill(c, x, -y - 3, 2, 1, Green[4]);
+                if (y > altura - 21)
+                {
+                    int s = (y + fase) % 2 == 0 ? 1 : -1;
+                    for (int k = 0; k < 9; k++)
+                    {
+                        float a = x + 1 + s * k;
+                        Fill(c, a, -y - 2 - Mathf.Min(k, 3) + k * k / 16, 1, k < 6 ? 2 : 1, Green[k < 3 ? 2 : 3]);
+                        if (k < 6) Fill(c, a, -y - 3 - k, 1, 2, Green[1]);
+                    }
+                }
+            }
         }
     }
 

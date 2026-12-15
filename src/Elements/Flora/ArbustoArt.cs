@@ -89,7 +89,7 @@ internal static class ArbustoVolume
         {
             var (lx, ly, _) = Lobos[i];
             float push = i == 0 ? -part : i == 1 ? part : 0;
-            float x = lx + push + Mathf.Round(lean * (i == 2 ? 1f : 0.6f)) + (i == 2 ? sway : 0), y = ly + (i == 2 ? dip : dip * 0.5f);
+            float x = lx + (i == 2 ? hv % 7 - 3 : 0) + push + Mathf.Round(lean * (i == 2 ? 1f : 0.6f)) + (i == 2 ? sway : 0), y = ly - (hv >> (i * 2) & 3) + (i == 2 ? dip : dip * 0.5f);
             VolumeKit.Pintar(c, Lobo(hv, i, side), x, y);
         }
         float bx = Mathf.Round(lean * 0.6f);
@@ -161,7 +161,7 @@ internal static class ArbustoVolume
             {
                 float fx = x + 0.5f, fy = y + 0.5f, d = Mathf.Sqrt(fx * fx + fy * fy);
                 int bin = (int)((Mathf.Atan2(fy, fx) + Mathf.Pi) * 3f);
-                float edge = r + (VolumeKit.N(bin, idx, hv) - 0.5f) * 1.6f; // a leafy, uneven rim
+                float edge = r + (VolumeKit.N(bin, idx, hv) - 0.5f) * 3.2f + (VolumeKit.N(x, y, hv) - 0.5f) * 1.1f; // a leafy, uneven rim
                 if (d > edge) continue;
                 float nx = fx / edge, ny = fy / edge, nz = Mathf.Sqrt(Mathf.Max(0.05f, 1 - nx * nx - ny * ny));
                 float v = 0.10f + 0.95f * Mathf.Max(0, nx * lx + ny * ly + nz * lz);   // the sphere's light: bright upper-left, deep underside
@@ -177,6 +177,16 @@ internal static class ArbustoVolume
                 v += (h - 0.5f) * 0.12f;
                 b.Set(x, y, VolumeKit.Pick(ramp, v));
             }
+        // Brotos assimétricos quebram a linha das três massas sem separar as flores da moita.
+        for (int j = 0; j < 3; j++)
+        {
+            int x = (int)(VolumeKit.H(idx, j, hv) % 9) - 4;
+            int y = -r + Mathf.Abs(x) / 2;
+            int s = (hv + j) % 2 == 0 ? 1 : -1;
+            b.Rect(x, y - 1, 1, 4, ramp[3]);
+            b.Rect(x + s, y - 1, 1, 2, ramp[1]);
+            b.Set(x + s * 2, y - 2, ramp[0]);
+        }
         b.Outline(Tinta);
         return b;
     }

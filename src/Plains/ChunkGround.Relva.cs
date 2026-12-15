@@ -34,7 +34,7 @@ public partial class ChunkGround
 
         Tufts(tx, ty, X, Y, moisture > 0.3f ? 4 : 3, moisture > 0.35f);
 
-        if (h % (moisture > 0.3f ? 9 : 14) == 0)
+        if (!Gen.IsCreekTrail(new Vector2I(tx, ty)) && h % (moisture > 0.3f ? 9 : 14) == 0)
         {
             float fx = X + 4 + (h % 24);
             float fy = Y + 4 + ((h >> 6) % 24);
@@ -82,7 +82,7 @@ public partial class ChunkGround
         if (!edge) return hereBush ? BushCell(wx, wy) : GrassCell(wx, wy);
         float b = BushField(wx, wy, hereBush);
         int bx = Mathf.FloorToInt(wx / 4f), by = Mathf.FloorToInt(wy / 4f);
-        float w = Mathf.SmoothStep(0.25f, 0.75f, b + (Bayer2[bx & 1, by & 1] - 0.375f) * 0.12f);
+        float w = Mathf.SmoothStep(0.25f, 0.75f, b + Grao(bx, by) * 0.12f);
         if (w <= 0f) return GrassCell(wx, wy);
         if (w >= 1f) return BushCell(wx, wy);
         return GrassCell(wx, wy).Lerp(BushCell(wx, wy), w);
@@ -151,12 +151,12 @@ public partial class ChunkGround
 
     private static Color SampleGrassGradient(float t, int bx, int by, bool allowWear)
     {
-        // Micro-dither ordenado para suavizar a transição entre tons vizinhos
-        float dither = (Bayer2[bx & 1, by & 1] - 0.375f) * 0.045f;
+        // Grão em coordenadas globais para suavizar a transição entre tons vizinhos
+        float dither = Grao(bx, by) * 0.045f;
         t = Mathf.Clamp(t + dither, 0f, 1f);
 
-        // Quantiza em 16 níveis contínuos para manter o grão de pixel art sem bandas duras
-        t = Mathf.Round(t * 16f) / 16f;
+        // Quantiza em 32 níveis contínuos para manter o grão de pixel art sem bandas duras
+        t = Mathf.Round(t * 32f) / 32f;
 
         if (t < 0.18f)
             return GrassShade.Lerp(GrassCoolDark, t / 0.18f);
@@ -209,18 +209,31 @@ public partial class ChunkGround
 
     private void Tufts(int tx, int ty, float X, float Y, int count, bool coolBiome)
     {
-        for (int i = 0; i < count; i++)
+        int ts = Gen.Settings.TileSize;
+        bool passagem = Gen.IsCreekTrail(new Vector2I(tx, ty)) || Gen.InVillageFootprint(tx, ty);
+        for (int i = 0; i < (passagem ? 1 : count); i++)
         {
-            uint g = PlainsGenerator.Hash(Gen.Seed, tx * 3 + i, ty * 7, 903);
-            float gx = X + 2 + (g % 27);
-            float gy = Y + 2 + ((g >> 8) % 27);
-
+            uint g = PlainsGenerator.Hash(Gen.Seed, tx * 7 + i, ty * 7, 903);
+            int x = 3 + (int)(g % (uint)(ts - 6)), y = 7 + (int)((g >> 8) % (uint)(ts - 8));
+            float campo = FractalNoise(tx * ts + x, ty * ts + y, 51, 978);
+            if (campo < 0.36f)
+            {
+                if (i == 0 && !coolBiome)
+                {
+                    R(X + x - 3, Y + y, 6, 1, GrassDry.Lerp(SoilWear, 0.45f));
+                    R(X + x - 2, Y + y - 1, 3, 1, GrassDry);
+                }
+                continue;
+            }
+            int h = passagem ? 2 : 2 + (int)((g >> 16) % 6);
+            float gx = X + x, gy = Y + y;
             Color blade = coolBiome ? TuftCool : Tuft;
-            R(gx - 1, gy + 2, 3, 1, TuftDark);
-            R(gx, gy - 1, 1, 3, TuftLight);
-            R(gx + 2, gy, 1, 2, blade);
-            if ((g & 1) == 0)
-                R(gx - 2, gy, 1, 2, blade);
+            R(gx - 2, gy, 5, 1, TuftDark);
+            R(gx, gy - h, 1, h, blade);
+            R(gx + 1, gy - h, 1, 1, TuftLight);
+            R(gx - 1, gy - h / 2, 1, h / 2, blade);
+            R(gx - 2, gy - h / 2 - 1, 1, 2, TuftLight);
+            if (campo > 0.55f) R(gx + 2, gy - h / 2, 1, h / 2, blade);
         }
     }
 }
