@@ -2,7 +2,7 @@
 
 ## Ateliê 11A
 
-Direção B aprovada em 16/12/2026. Aparência implementada e funcionamento pendentes de avaliação. [Prancha](../relatorios/2026-12-16-atelier11a-fauna-lobos.html#5) · [Relatório](../relatorios/2026-12-16-atelier11a-fauna-lobos.md)
+Aprovação estética definitiva em 16/12/2026. Verificações funcionais ainda não executadas. [Prancha](../relatorios/2026-12-16-atelier11a-fauna-lobos.html#5) · [Relatório](../relatorios/2026-12-16-atelier11a-fauna-lobos.md)
 
 - [ ] Galeria e Inspeção F → 8. Comparar Alerta do Carmesim com B a 1× e 3×. Conferir pelagens, cabeça, cauda, crista, pés e ausência de cortes nas fileiras. Conferir que as cinco matrizes do Atlas permanecem independentes.
 - [ ] Observar perfil espelhado, diagonais e verticais, especialmente ao cruzar X zero. Verificar apoios, despertar, farejo, uivo e cauda durante mudanças de direção.
@@ -10,6 +10,8 @@ Direção B aprovada em 16/12/2026. Aparência implementada e funcionamento pend
 - [ ] Encosta e mapa opcional. Observar 5 e 9 adultos, crias na toca, caça, alimentação e retirada. Comparar 18h40 e 19h30, lama, sombra, chuva e fogueira. Conferir leitura do aviso e uma única sombra projetada.
 - [ ] Cruzar bordas de bloco, meditar, afastar e voltar. Conferir saves antigos, carcaças e partes já consumidas sem duplicação. Na trilha, Juca espera diante do adulto atingível a 192 px inclusive e ignora a cria. Conferir rastros com e sem Rastreamento.
 - [ ] Comparar tempo de quadro e memória no mesmo enquadramento com grupos pequenos e grandes, em deslocamento e após reentrada. Anotar para 11G eventuais bloqueios, oscilações ou perda de coesão, sem alterar a IA nesta rodada.
+
+**Para o futuro Ateliê 11G** — Se houver evidência de retorno bloqueado, avaliar desvio local limitado. Para oscilação e sobreposição, registrar primeiro o obstáculo, os rumos e a posição dos membros. Conferir continuidade após meditação e custo de busca de presas antes de propor mudanças. A decisão 8A continua vigente.
 
 ## Ateliê 10
 

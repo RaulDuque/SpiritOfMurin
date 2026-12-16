@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Owned By**: art-director
-> **Last Updated** · 2026-12-14 · Ateliê 07, identidade oficial do protagonista aprovada pelo criador.
+> **Last Updated** · 2026-12-16 · Ateliê 11A, Guardião da Alcateia B e Alfa Carmesim oficiais.
 > **Art Director Sign-Off (AD-ART-BIBLE)**: REVISED 2026-11-25 — CONCERNS em Seções 1, 2 e 4.6/4.8 corrigidos (ver `user-docs/relatorios/2026-11-25-ad-art-bible-revisao.md`)
 
 `/art-bible` writes these nine sections in this order and replaces each
@@ -997,7 +997,7 @@ Juca leva cesto trançado, vara e faixa. Pés apoiados, ombro recebe a carga e a
 
 ## Ateliê 11A · Lobos da Encosta Cinzenta · 16/12/2026
 
-**Direção escolhida pelo criador — Guardião da Alcateia B em todos os adultos.** A pose de referência é [Alfa Carmesim em Alerta, lado a lado em 1× e 3×](../../user-docs/relatorios/2026-12-16-atelier11a-fauna-lobos.html#5). Implementação em avaliação estética final.
+**Referência artística oficial aprovada pelo criador — Guardião da Alcateia B em todos os adultos.** A pose de referência é [Alfa Carmesim em Alerta, lado a lado em 1× e 3×](../../user-docs/relatorios/2026-12-16-atelier11a-fauna-lobos.html#5). Aprovação estética definitiva em 16/12/2026. O Alfa Carmesim em Alerta é o modelo oficial de anatomia e cor para todas as suas animações. A validação funcional permanece separada.
 
 - Desenhar a partir da cernelha e do quadril. Perfil 9/4, peito profundo, ventre recolhido, coxa arredondada, jarrete recuado e patas distantes mais escuras. Manter o vazio entre apoios. O líder usa 1,25 uma única vez. Usar o Espadachim B de 48 px na mesma linha de chão para avaliar a escala.
 - No Negro, grafite frio, nuca recortada e olho âmbar. No Cinzento, manto irregular e garganta clara. No Alfa, peito dominante e pigmento de esforço. No Carmesim, conservar a crista quebrada e o desenho da cabeça de Alerta em todos os gestos. Base #0c0809, #140f13, #2a1f26 e #4a3640, transição #804049, pontas #e2463a e olho #ff653e. Brasa limitada à juba e à cauda, sem cicatriz, cristais ou partículas. Filhote de forma 0,60 com cabeça proporcionalmente maior, focinho curto, patas pequenas e pelagem juvenil própria.

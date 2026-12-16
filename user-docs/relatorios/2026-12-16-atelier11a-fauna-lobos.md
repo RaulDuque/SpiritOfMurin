@@ -1,8 +1,23 @@
 # 11A · Lobos da Encosta Cinzenta
 
+## Encerramento · 16/12/2026
+
+**Aprovação estética definitiva do criador.** Guardião da Alcateia B, perfil 9/4 para todos os adultos, e Alfa Carmesim em Alerta são as referências oficiais da [Art Bible](../../design/art/art-bible.md). As animações aprovadas permanecem como em 998ab9b.
+
+| Commit | Escopo conferido |
+|---|---|
+| 061fd03 | Auditoria, decisões e prancha inicial |
+| a704c0f | Malha, pelagens e leitura dos estados de Wolf |
+| d6c64db | Galeria, Inspeção e mapa opcional |
+| 998ab9b | Comparação em 1× e 3×, documentação e roteiro |
+
+**Revisão estática direta, sem revisor independente.** A comparação com 767f8a7 não mostrou regressão comprovada que exigisse alterar código. Wolf lê a distância percorrida e os estados para desenhar, sem escrever na mira, nos parâmetros de colisão ou no cérebro. A apresentação mantém o último lado na zona morta, o pouso em 75% e a abertura baseada no tempo extra real. O buffer de índices tem margem para a vizinhança do contorno e reutiliza as linhas ocupadas. Galeria, Inspeção e mapa continuam usando LoboArt. As definições de IA, balanceamento, Atlas, Juca e saves ficaram intactas.
+
+O fechamento altera apenas documentação. A compilação da etapa 2 continua válida para o mesmo código. [Validação funcional pendente](../tasks/testes-pendentes.md#ateliê-11a), incluindo desempenho e continuidade. As hipóteses para 11G ficam registradas abaixo, sem mudança de comportamento.
+
 ## Etapa 2 · Guardião da Alcateia implementado
 
-16/12/2026 · **1B · 2B · 3B · 4B · 5B · 6B · 7B · 8A**. O criador escolheu o perfil B para todos os adultos. A referência do Alfa Carmesim é B em Alerta. A escolha substitui a recomendação inicial de combinar A e B. Direção aprovada, aparência implementada ainda em avaliação. A branch `atelier/fauna-viva-lobos` permanece separada da main.
+16/12/2026 · **1B · 2B · 3B · 4B · 5B · 6B · 7B · 8A**. O criador escolheu o perfil B para todos os adultos. A referência do Alfa Carmesim é B em Alerta. A escolha substitui a recomendação inicial de combinar A e B. O trabalho foi desenvolvido em `atelier/fauna-viva-lobos` para integração à main após a aprovação definitiva.
 
 [Abrir a comparação em 1× e 3×](2026-12-16-atelier11a-fauna-lobos.html#5) · [Roteiro de validação](../tasks/testes-pendentes.md#ateliê-11a)
 

@@ -1,12 +1,12 @@
 # Tarefas do SpiritOfMurin — ponto de retomada
 
-**Ateliê 11A · Guardião B implementado em 16/12/2026.** Branch `atelier/fauna-viva-lobos`, aprovação estética final e validação funcional pendentes. [Relatório](../relatorios/2026-12-16-atelier11a-fauna-lobos.md) · [Comparação](../relatorios/2026-12-16-atelier11a-fauna-lobos.html#5) · [Roteiro](testes-pendentes.md#ateliê-11a)
+**Ateliê 11A · Encerrado em 16/12/2026.** Guardião B e Alfa Carmesim aprovados definitivamente. Validação funcional pendente. [Relatório](../relatorios/2026-12-16-atelier11a-fauna-lobos.md) · [Comparação](../relatorios/2026-12-16-atelier11a-fauna-lobos.html#5) · [Roteiro](testes-pendentes.md#ateliê-11a)
 
 **Ateliê 10 encerrado · arte e funcionalidades aprovadas.** [Relatório](../relatorios/2026-12-15-atelier10-caminhos-e-viajantes.md) · [Prancha](../relatorios/2026-12-15-atelier10-caminhos-e-viajantes.html) · [Validação pendente](testes-pendentes.md#ateliê-10).
 
 **Ateliê 09 encerrado · direção C oficial e estética aprovada. Validação funcional pendente.** [Relatório](../relatorios/2026-12-14-atelier09-rochas-jazidas.md) · [Antes e depois](../relatorios/2026-12-14-atelier09-rochas-jazidas.html) · [Verificações](testes-pendentes.md#ateliê-09) · [Geologia futura](atelier09-geologia-futura.md)
 
-*Atualizado em 2026-12-16 na branch `atelier/fauna-viva-lobos`. Este índice substitui os estados antigos que ainda descreviam T14a como não iniciada.*
+*Atualizado em 2026-12-16 na branch `main`. Este índice substitui os estados antigos que ainda descreviam T14a como não iniciada.*
 
 Auditoria técnica e plano de próximas sprints: [relatório de 2026-12-09](../relatorios/2026-12-09-auditoria-tecnica.md). Pedido original: [auditoria de estúdio](../relatorios/prompts/36-auditoria-estudio.md).
 
