@@ -54,34 +54,34 @@ public partial class Inspecao
             var s = WolfSettings.Current;
             Text("FAUNA — Lobos da Planície (T08f): negro, cinzento, o Alfa e o Alfa Carmesim", new Vector2(10, 16), 11, "#ffd166");
             var rows = new (bool Alpha, WolfCoat Coat, bool Rare, string Name)[] { (false, WolfCoat.Negro, false, "Lobo Negro"), (false, WolfCoat.Cinza, false, "Lobo Cinzento"), (true, WolfCoat.Negro, false, "Lobo Alfa"), (true, WolfCoat.Negro, true, "Alfa Carmesim (1% por alcateia)") };
-            var poses = new (LoboFase F, string N)[] { (LoboFase.Deitado, "descanso"), (LoboFase.Farejando, "fareja"), (LoboFase.Uivando, "uivo"), (LoboFase.Cercando, "cerco"), (LoboFase.Agachado, "! bote"), (LoboFase.Bote, "bote"), (LoboFase.Recuando, "recuo") };
+            System.ReadOnlySpan<LoboFase> poses = [LoboFase.Deitado, LoboFase.Farejando, LoboFase.Alerta, LoboFase.Cercando,
+                LoboFase.Agachado, LoboFase.Bote, LoboFase.Recuando, LoboFase.Uivando];
             for (int r = 0; r < rows.Length; r++)
             {
                 var row = rows[r];
-                float y = 76 + r * 62;
+                float y = 94 + r * 69;
                 var (st, k, stT) = WolfLoop(row.Alpha, s, _t + r * 0.6f);
                 float dx = st switch { WolfState.Lunge => 26 * k, WolfState.Recover => 26, WolfState.Retreat => 26 - 26 * k, WolfState.Feint => 8 * Mathf.Sin(k * Mathf.Pi), _ => 0 };
                 Vector2 facing = st == WolfState.Retreat ? Vector2.Left : Vector2.Right;
-                DrawSetTransform(new Vector2(40 + dx * 2, y), 0, Vector2.One * 2);
+                DrawSetTransform(new Vector2(34 + dx, y - 6), 0, Vector2.One);
                 LoboArt.Draw(this, Wolf.PoseOf(row.Alpha, row.Coat, row.Rare, st, facing, _t, st is WolfState.Retreat or WolfState.Lunge or WolfState.Circle or WolfState.Feint, 0, stT, s));
                 DrawSetTransform(Vector2.Zero, 0, Vector2.One);
-                Text(row.Name, new Vector2(10, y - 44), 9, row.Rare ? "#ff7a6a" : "#a6f2e2");
+                Text(row.Name, new Vector2(10, y - 53), 9, row.Rare ? "#ff7a6a" : "#a6f2e2");
                 for (int i = 0; i < poses.Length; i++)
                 {
-                    var at = new Vector2(150 + i * 32, y);
+                    var at = new Vector2(124 + i % 4 * 68, y - (i < 4 ? 36 : 0));
                     DrawSetTransform(at, 0, Vector2.One);
                     LoboArt.Draw(this, new LoboPose
                     {
-                        Papel = row.Alpha ? LoboPapel.Alfa : LoboPapel.Comum, Pelagem = row.Coat == WolfCoat.Cinza ? LoboPelagem.Cinza : LoboPelagem.Negro, Fase = poses[i].F,
-                        Lado = 1, T = _t, Carmesim = row.Rare, Marca = true, Aviso = Mathf.PosMod(_t, 1), Forma = s.Shape.ToForma(),
+                        Papel = row.Alpha ? LoboPapel.Alfa : LoboPapel.Comum, Pelagem = row.Coat == WolfCoat.Cinza ? LoboPelagem.Cinza : LoboPelagem.Negro, Fase = poses[i], Progresso = poses[i] == LoboFase.Uivando ? .5f : .4f,
+                        Lado = 1, T = _t, Carmesim = row.Rare, Marca = true, Aviso = Mathf.PosMod(_t / Mathf.Max(.05f, s.TellSeconds), 1), Forma = s.Shape.ToForma(),
                     });
                     DrawSetTransform(Vector2.Zero, 0, Vector2.One);
-                    if (r == 0) Text(poses[i].N, at + new Vector2(-12, -34), 7, poses[i].F == LoboFase.Agachado ? "#ff9a7a" : "#a39e8c");
                 }
             }
             DrawKnobs(new Vector2(372, 40));
-            Text("corpo, focinho, orelhas, cauda, pernas: src/Elements/Fauna/LoboArt.cs → Corpo, Cabeca, Orelhas, Cauda, Pernas · pelagens: Negro, Cinza · Alfa: Ombros, Alfa, shape.alfa", new Vector2(10, 318), 7);
-            Text("Carmesim: Carmesim, ListraCor, ListraLuz, OlhoCarmesim, Listras · alcateia, cerco, bote, recuo: assets/data/plains/plains_lobo.json · comportamento: WolfPackBrain.cs", new Vector2(10, 330), 7);
+            Text("Guardião B · ciclo à esquerda · acima: descanso, farejo, alerta, cerco · abaixo: aviso, bote, recuo e uivo", new Vector2(10, 318), 7);
+            Text("LoboArt.cs → Corpo, Juba, Cabeca, Pata, Cauda · alcateia, cerco, bote, recuo: assets/data/plains/plains_lobo.json · comportamento: WolfPackBrain.cs", new Vector2(10, 330), 7);
             Text("território: plains_worldgen.json → wolf_den; chão, ossadas, garras: src/Elements/Rocks/EncostaArt.cs · o ! vermelho: AmeacaArt.cs", new Vector2(10, 342), 7);
             Text(_note, new Vector2(10, 354), 7, "#ffd166");
         }

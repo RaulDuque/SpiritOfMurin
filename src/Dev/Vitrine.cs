@@ -242,12 +242,16 @@ public partial class Vitrine : Node2D
             y = Grid(y, cells, 86, 50);
         }
         var wolfLooks = new (LoboPapel P, LoboPelagem C, bool Rare, string Name)[] { (LoboPapel.Comum, LoboPelagem.Negro, false, "Lobo Negro"), (LoboPapel.Comum, LoboPelagem.Cinza, false, "Lobo Cinzento"), (LoboPapel.Alfa, LoboPelagem.Negro, false, "Lobo Alfa"), (LoboPapel.Alfa, LoboPelagem.Negro, true, "Alfa Carmesim") };
-        var wolfPoses = new (LoboFase F, string Name)[] { (LoboFase.Deitado, "descanso"), (LoboFase.Farejando, "fareja"), (LoboFase.Uivando, "uivo"), (LoboFase.Cercando, "cerco"), (LoboFase.Agachado, "! aviso"), (LoboFase.Bote, "bote"), (LoboFase.Recuando, "recuo") };
+        var wolfPoses = new (LoboFase F, string Name)[] { (LoboFase.Alerta, "alerta"), (LoboFase.Deitado, "descanso"), (LoboFase.Farejando, "fareja"), (LoboFase.Uivando, "uivo"), (LoboFase.Cercando, "cerco"), (LoboFase.Agachado, "! aviso"), (LoboFase.Bote, "bote"), (LoboFase.Recuando, "recuo") };
         foreach (var look in wolfLooks)
         {
             var cells = wolfPoses.Select(p => ($"{look.Name}\n{p.Name}", (Node2D)new PlainsGame.StillWolf { Pose = new LoboPose { Fase = p.F, Papel = look.P, Pelagem = look.C, Carmesim = look.Rare, Lado = 1, Progresso = 0.4f } })).ToList();
-            y = Grid(y, cells, 86, 40);
+            y = Grid(y, cells, 86, 48);
         }
+        var crias = new List<(string, Node2D)>();
+        foreach (var fase in new[] { LoboFase.Deitado, LoboFase.Correndo, LoboFase.Andando })
+            crias.Add(("Filhote\n" + fase, new PlainsGame.StillWolf { Pose = new LoboPose { Papel = LoboPapel.Filhote, Fase = fase, Lado = 1 } }));
+        y = Grid(y, crias, 86, 32);
         var hawkPoses = new (FalcaoFase F, float H, string Name)[] { (FalcaoFase.Planando, 40, "voo circular"), (FalcaoFase.Guinchando, 40, "guincho (!)"), (FalcaoFase.Mergulho, 20, "mergulho"), (FalcaoFase.Pousado, 0, "no chão"), (FalcaoFase.Subindo, 14, "subindo") };
         foreach (var (rare, name) in new[] { (false, "Falcão-de-Vento"), (true, "Asas-de-Nuvem") })
         {

@@ -257,7 +257,12 @@ public partial class PlainsGame
         public override void _Draw()
         {
             var p = Pose; p.Forma = WolfSettings.Current.Shape.ToForma(); p.Trava = WolfSettings.Current.TellTrackFraction; p.Marca = true;
-            if (!Fixo) { p.T = _t; p.Aviso = Mathf.PosMod(_t, 1); }
+            if (!Fixo)
+            {
+                p.T = _t;
+                p.Aviso = Mathf.PosMod(_t / Mathf.Max(.05f, WolfSettings.Current.TellSeconds), 1);
+                if (p.Fase == LoboFase.Uivando) p.Progresso = Mathf.PosMod(_t / Mathf.Max(.05f, WolfSettings.Current.HowlSeconds), 1);
+            }
             LoboArt.Draw(this, p);
         }
     }
@@ -687,7 +692,7 @@ public partial class PlainsGame
         var wolfPoses = new (LoboPose P, bool Fixo, string Name)[]
         {
             (new() { Fase = LoboFase.Deitado }, false, "descanso"), (new() { Fase = LoboFase.Farejando }, false, "fareja"), (new() { Fase = LoboFase.Alerta }, false, "alerta"),
-            (new() { Fase = LoboFase.Uivando }, false, "uivo"), (new() { Fase = LoboFase.Cercando }, false, "cerco"),
+            (new() { Fase = LoboFase.Uivando, Progresso = .5f }, false, "uivo"), (new() { Fase = LoboFase.Cercando }, false, "cerco"),
             (new() { Fase = LoboFase.Agachado, Aviso = 0.25f }, true, "! mira"), (new() { Fase = LoboFase.Agachado, Aviso = 0.85f }, true, "! travado"),
             (new() { Fase = LoboFase.Bote, Progresso = 0.4f }, true, "bote: no ar"), (new() { Fase = LoboFase.Bote, Progresso = 0.85f }, true, "bote: pousa"),
             (new() { Fase = LoboFase.Recuperando, Progresso = 0.3f }, true, "abertura"), (new() { Fase = LoboFase.Recuperando, Progresso = 0.85f }, true, "abertura: fim"),
