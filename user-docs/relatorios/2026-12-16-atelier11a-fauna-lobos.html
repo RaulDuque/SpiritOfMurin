@@ -1,0 +1,685 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Encosta Cinzenta · Ateliê 11A</title>
+<style>
+*{box-sizing:border-box}body{background:#101819;color:#e6e4d5;font:15px/1.5 system-ui;margin:0}main{margin:auto;max-width:1380px;padding:2vw}header,nav,section,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}h1,h2{font:normal clamp(26px,4vw,47px) Georgia;margin:5px 0 14px}h2{font-size:26px;margin-top:24px}small,b,a,output{color:#efbd76}small{letter-spacing:.17em}nav{border-block:1px solid #43504a;padding:10px 0}button,select{border:1px solid #485954;background:#1e2c2b;color:inherit;padding:8px;border-radius:5px;cursor:pointer;font:inherit}button:hover,select:hover{border-color:#efbd76}.sel{background:#efbd76;color:#131d19}section{padding:8px 0}label{cursor:pointer;color:#bdcfc6}input{accent-color:#efbd76;vertical-align:middle}figure{margin:0;background:#192525;border:1px solid #354744;max-width:100%;border-radius:6px;overflow:auto;flex:auto;text-align:center}canvas{image-rendering:pixelated;display:block;margin:auto}figcaption{font-size:13px;padding:7px;color:#c7d6cd}p{max-width:94ch;color:#bfccc4}#sheet{display:flex;gap:10px;flex-wrap:wrap}#sheet>div{width:100%}#transport{background:#101819ed;position:sticky;top:0;z-index:2}strong{color:#fff}footer{margin:32px 0;color:#9dafaa}button:focus-visible{outline:2px solid white}
+</style><main><header><div><small>SPIRIT OF MURIN　 /　 ESTUDO 11A　 ·　 16 DEZ 2026</small><h1>Lobos da Encosta Cinzenta</h1></div><a href="2026-12-16-atelier11a-fauna-lobos.md">Auditoria e decisões ↗</a></header>
+<nav id="tabs"></nav><section id="models"></section><section id="transport"><button id="play">▶ Animar</button><button id="prev">◀</button><input id="frame" aria-label="Quadro" type="range" min="0" max="40" value="16"><button id="next">▶</button><button id="reset">↺ Início</button><output id="count"></output></section><section id="opts"></section><section id="checks"></section><div id="sheet"></div><footer>Estudo gráfico local · montagem em pixels e poses desenhadas. Nenhuma captura de execução. Referências T08f e Ateliês 05, 07–10. Ampliação inteira com rolagem lateral quando necessário.</footer></main><script>
+'use strict';
+
+
+// ------------------------------------------------------------------ helpers (1 unit = 1 game pixel); palette of the T15 board
+const T = 32;
+const C = { ground:'#4c5a3e', ground2:'#526142', tuft:'#65774c', tuftDark:'#3d4a33', bloom:'#8e9a6c', sand:'#8f8466', sand2:'#7f755a',
+  pebble:'#a3a091', water:'#2f5560', water2:'#3b6a73', waterHi:'#8fb3b0', shallow:'#557f7c', stone:'#8a877a', outline:'#16140f',
+  bamboo:'#a8a04a', bambooDark:'#6f6a2e', bambooNode:'#d6cf7a', wood:'#7a5a3a', woodDark:'#4e3826', plank:'#9a7a52',
+  lantern:'#c8402a', lanternHi:'#ff9a5a',
+  earth:'#a48c60', earthHi:'#b8a174', earthEdge:'#8a7550', flat:'#8a8c5a', flatHi:'#9c9c66',
+  mud:'#4a3e2a', mud2:'#3e3322', mudWet:'#5a6a6a', cairn:'#d9d3bf', cairnHi:'#f2eee0', cairnLo:'#a49c84',
+  mark:'#2a2219', markLight:'#5e4a34', shine:'#d4fbf6', reed:'#6f8a4c', reedHi:'#9cb06a' };
+function rng(seed){ let s = seed>>>0 || 1; return () => { s ^= s<<13; s>>>=0; s ^= s>>17; s ^= s<<5; s>>>=0; return s/4294967296; }; }
+const R = (g,x,y,w,h,c) => { g.fillStyle=c; g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); };
+function grass(g,x0,y0,w,h,seed){ R(g,x0,y0,w,h,C.ground); const r=rng(seed);
+  for(let i=0;i<w*h/90;i++){ const x=x0+r()*w, y=y0+r()*h; const k=r(); R(g,x,y,k<0.5?2:3,1,k<0.3?C.tuftDark:k<0.8?C.tuft:C.ground2); if(k>0.97) R(g,x,y-1,1,1,C.bloom); } }
+function sand(g,x0,y0,w,h,seed){ R(g,x0,y0,w,h,C.sand); const r=rng(seed); for(let i=0;i<w*h/60;i++){ R(g,x0+r()*w,y0+r()*h,1,1,r()<0.6?C.sand2:C.pebble); } }
+function water(g,x0,y0,w,h,seed){ R(g,x0,y0,w,h,C.water); const r=rng(seed); for(let i=0;i<w*h/50;i++){ const x=x0+r()*w,y=y0+r()*h; R(g,x,y,3+r()*4,1,r()<0.7?C.water2:C.waterHi); } }
+// the creek, north-south: west bank, water, east bank; fords = rows of shallow stones across
+function creek(g,x,y0,h,fords,seed){ const wW=Math.round(2.4*T), b=3*T;
+  sand(g,x-b,y0,b,h,seed+1); water(g,x,y0,wW,h,seed+2); sand(g,x+wW,y0,b,h,seed+3);
+  R(g,x-1,y0,1,h,C.shallow); R(g,x+wW,y0,1,h,C.shallow);
+  for(const f of fords){ R(g,x,f,wW,3*T,C.shallow); const r=rng(seed+f); for(let i=0;i<40;i++) R(g,x+r()*wW,f+r()*3*T,3,2,r()<0.5?C.stone:C.pebble); }
+  return {wW,b}; }
+function hourColor(h){ const P=[[0,'#5a6690'],[4.5,'#5f6a94'],[6,'#c99a8a'],[7.5,'#f2e6d0'],[12,'#ffffff'],[16.5,'#fff4e2'],[18.2,'#e8a07a'],[19.5,'#8a7aa0'],[21,'#5a6690'],[24,'#5a6690']];
+  const hx=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16)); for(let i=1;i<P.length;i++) if(h<=P[i][0]){ const a=P[i-1],b=P[i],k=(h-a[0])/(b[0]-a[0]); const A=hx(a[1]),B=hx(b[1]); return 'rgb('+A.map((v,j)=>Math.round(v+(B[j]-v)*k)).join(',')+')'; } return P[0][1]; }
+function night(g,w,h,hour,lights){ g.save(); g.globalCompositeOperation='multiply'; g.fillStyle=hourColor(hour); g.fillRect(0,0,w,h);
+  g.globalCompositeOperation='screen'; for(const l of lights||[]){ const gr=g.createRadialGradient(l.x,l.y,0,l.x,l.y,l.r); gr.addColorStop(0,l.c); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.beginPath(); g.arc(l.x,l.y,l.r,0,Math.PI*2); g.fill(); }
+  g.restore(); }
+function sandal(g,x,y,glow){ const c=glow?C.shine:C.mark; if(glow) R(g,x-3,y-5,10,10,'rgba(212,251,246,0.25)'); R(g,x,y,2,4,c); R(g,x+3,y-2,2,4,c); R(g,x,y+1,2,1,glow?C.shine:C.markLight); }
+function boar(g,x,y,face){ // a rough boar seen from the side, feet at y (sketch, not the game's drawing)
+  const f=face||1, X=dx=>x+dx*f-(f<0?1:0);
+  R(g,x-12,y-1,24,3,'rgba(8,10,8,0.4)');
+  R(g,Math.min(X(-11),X(9)),y-15,20,11,C.outline); R(g,Math.min(X(-10),X(8)),y-14,18,9,'#4a3a2c'); R(g,Math.min(X(-10),X(8)),y-14,18,2,'#6b5640');
+  R(g,Math.min(X(8),X(14)),y-12,6,7,C.outline); R(g,Math.min(X(9),X(13)),y-11,4,5,'#4a3a2c'); R(g,Math.min(X(13),X(15)),y-9,2,3,'#8a6a58'); R(g,Math.min(X(12),X(13)),y-8,1,2,'#e6dcc0');
+  for(const lx of [-8,-4,4,7]) R(g,Math.min(X(lx),X(lx+2)),y-5,2,5,'#2c2219'); R(g,X(11),y-11,1,1,'#e6dcc0'); }
+function mudPatch(g,x0,y0,w,h,seed){ const r=rng(seed); for(let yy=0;yy<h;yy+=2){ const k=1-Math.abs(yy-h/2)/(h/2); const ww=w*(0.55+0.45*Math.sqrt(k))*(0.92+r()*0.1); R(g,x0+(w-ww)/2,y0+yy,ww,2,C.mud); }
+  for(let i=0;i<w*h/45;i++) R(g,x0+w*0.15+r()*w*0.7,y0+h*0.15+r()*h*0.7,3,1,r()<0.6?C.mud2:'#5a4a32');
+  R(g,x0+w*0.55,y0+h*0.6,14,4,C.mudWet); R(g,x0+w*0.55+2,y0+h*0.6,7,1,'#9fb3b0'); }
+const J = { robe:'#5d6b7a', shade:'#435060', rope:'#b49a5a', pants:'#4a4030', skin:'#c8956c', hair:'#2a221e', band:'#c9b060', basket:'#b49a5a', basketDk:'#7a6a3a', covo:'#c9b878', covoDk:'#8a7a44', rod:'#8a6a3a' };
+function jucaSide(g,x,y,o){ // facing right; o.hand = arm raised (giving way), o.look = -1 to face left
+  const f=(o&&o.look)||1, X=dx=>x+dx*f-(f<0?1:0), W=(dx,w)=>Math.min(X(dx),X(dx+w-1));
+  R(g,x-6,y-1,12,2,'#00000045');
+  R(g,W(-9,8),y-35,8,14,C.outline); R(g,W(-8,6),y-34,6,12,J.basket); R(g,W(-8,6),y-34,6,1,'#d6c08a'); R(g,W(-8,1),y-34,1,12,J.basketDk); R(g,W(-8,3),y-39,3,5,C.outline); R(g,W(-7,1),y-38,1,4,J.covo);
+  R(g,W(-2,2),y-9,2,8,J.pants); R(g,W(1,2),y-9,2,8,J.pants); R(g,W(-2,3),y-1,3,1,'#6a5030'); R(g,W(1,3),y-1,3,1,'#6a5030');
+  R(g,W(-4,9),y-24,9,16,C.outline); R(g,W(-3,7),y-23,7,14,J.robe); R(g,W(-3,2),y-23,2,14,J.shade); R(g,W(-3,7),y-15,7,1,J.rope);
+  if(o&&o.hand){ R(g,W(3,2),y-30,2,9,J.robe); R(g,W(3,2),y-32,2,2,J.skin); } else { R(g,W(1,3),y-22,3,10,J.robe); R(g,W(1,3),y-12,3,2,J.skin); }
+  R(g,W(-3,8),y-33,8,9,C.outline); R(g,W(-2,6),y-32,6,7,J.skin); R(g,X(2),y-29,1,1,C.outline); R(g,W(-3,8),y-34,8,2,J.hair); R(g,W(-3,8),y-32,8,1,J.band);
+  for(let i=0;i<12;i++) R(g,X(-5+Math.round(i*0.3)),y-22-i,1,1,J.rod); }
+const art=(()=>{
+let ctx,light=-1;const {round,abs,sin,cos,floor,trunc,min,max}=Math,breeze=()=>0
+const C=()=>document.createElement('canvas'),palette={k:'#18151e',d:'#322333',h:'#523440',v:'#795159',w:'#a77468',s:'#b06449',p:'#e69c70',l:'#ffce94',i:'#ffdfac',r:'#bc3941',t:'#ff7453',g:'#f7c879',b:'#b9833e'}
+function hero({study=false,height=43,beat=0,action=0,d=0,p=0,b=false,coat=0,hat=0,item=0,realm=0,rare=false,dye=false,shadow=false,grey=false,old=false,phase=0,light=false}){
+let c=C();c.width=80;c.height=64
+let ctx=c.getContext('2d'),mir=d>=1&&d<=3,side=d==2||d==6,q=d%2,back=d>=3&&d<=5,sl=side||q,lying=p==8,knee=p==7,up=p==9,step=[0,1,0,-1,1][p]||0,run=p==4,move=step||p==2||p==10,lag=[0,1,-1,0,-1,1,2,1,0,1,2][p],bob=move&&!step?-1:0
+if(p==0&&phase){bob=phase==2?-1:0;lag=[0,1,0,-1][phase]}
+let extra=height-43,legs=extra?extra-2:0,chest=extra?1:0,neck=chest
+let gait=study&&(action==1||action==2),swing=[1,1,0,0,-1,-1,0,0][beat%8],shift=gait?swing:0
+if(gait){run=action==2;move=true;step=shift;bob=[0,0,-1,0,0,0,-1,0][beat%8];lag=[0,1,1,0,0,-1,-1,0][beat%8]}
+let Y=knee?10:up?18:bob,X=up?7:run&&sl?2:0,ink='#15131d',bronze='#b9833e',gold='#ffcf7d',skin='#edab7e',shade='#212035',cloth=dye?'#516283':['#34323c','#386259','#754732','#494149'][coat],lit=dye?'#8fa7c8':['#595569','#67a68a','#be895d','#83716a'][coat],mat=coat==2?'#e3bc86':bronze
+let crouch=study&&action==5?1:0
+if(study){if(action==3&&knee)Y-=Math.max(0,beat-4)*2;Y-=knee?chest:up?0:legs+chest;Y+=crouch
+if(gait)X=sl?(run?2:0):shift
+if(action==6&&sl)X=1}
+if(grey){cloth="#78746e";lit="#b7ad99";shade="#48454a";bronze="#e5cea4"}
+let pix=new Map(),pins=[]
+function R(x,y,w,h,col){for(let j=0;j<h;j++)for(let i=0;i<w;i++)pix.set(80*(56+Math.round(y)+j)+40+Math.round(x)+i,col)}
+function L(x,y,a,f,col,n=1){let m=Math.max(1,Math.abs(a-x),Math.abs(f-y));for(let i=0;i<=m;i++)R(x+(a-x)*i/m,y+(f-y)*i/m,n,n,col)}
+function tile(rows,x,y){rows.split('/').forEach((row,j)=>[...row].forEach((t,i)=>{if(palette[t])R(x+i,y+j,1,1,palette[t])}))}
+function head(x,y){
+if(!hat){
+let u=x-(sl?2:0)
+L(u,y-1,u-8,y-3+lag,'#8b2337',2);L(u-8,y-3+lag,u-15,y+3+lag*2,'#922136',2);L(u-8,y-3+lag,u-14,y+2+lag*2,'#fa7053')
+tile('..hh../.hvvd./.vwhd./ghhhdb/..rrr.',u-3,y-4)}
+let face=back?(q?'..dhhhhd../.dhvvhhhd./dhvhhdhhhd/dhhdddhhhd/ddhdhhdhdp/kdhdhdhddl/kddhdhddps/.kdhddkdps/..kddkkss./...ksssk..':'..dhhhhd../.dhvvhhhd./dhvhhhhhhd/dhhhdhhdhd/ddhdhhddhd/kdhdhdhddk/kddhdhdddk/.kdhddkdk./..kddddk../...kssk...'):side?'..dhhhhd../.dhvvhhhd./dhvhhhhdhd/dhhhddhlld/ddhhdplllp/kddhpdkkk./kdhspppklp/.kddspllll/..kdssplp./..kdssppp./..d.ss....':q?'..dhhhhd../.dhvvhhhd./dhvhhhdhhd/dhhhdhpllp/ddhdplllil/kdhpkklplk/kdhsplklpk/.kdsplllip/.kd.sspsp./.d..sspp../....ss....':'..dhhhhd../.dhvvhhhd./dhvhhdhhhd/dhhdplldhd/dhdpllllld/dpkkplpkkd/dsilkplkps/dsplllilps/d.splspl.d/d..sppp..d/...ssss...'
+if(old&&d==0)tile("...hhvvvvhh.../..hvvwwvvvvh../.hvvvvvvvvvvh./.hvhhhhhhhhvh./.hhhpllllphhh./.hhpllllllphh./.hhpllllllphh./.hhpkllllkphh./.hhpkpllkphhh./.hhspllllpshh./..hsppssppsh../....spppps..../.....ssss.....",x-7,y-1)
+else tile(face,x-5,y)
+if(study&&extra&&!hat&&!back){L(x-5,y+5,x-5-lag,y+10,'#412539');R(x-5,y+6,1,2,'#87535b')}
+if(!old&&!back&&!side){R(x+(q?1:-1),y+8,2,1,'#9f5041');if(realm>=2&&!hat)R(x+(q?2:0),y+4,1,1,'#cf3826')}
+if(hat==1){for(let i=0;i<3;i++){R(x-4-i,y-2+i,8+i*2,1,'#c19653');R(x-4-i,y-2+i,3,1,gold)}R(x-6,y+1,12,1,'#255044');R(x-8,y+2,16,1,gold);R(x-8,y+3,16,1,'#734828')}
+if(hat==2)tile('...hhhhh.../..hvvvhhh../.hvwhhhhhd./.hhhhhhhhd./dddddbddddd/bbbbbgbbbbb',x-6,y-2)
+}
+function blade(x,y,left){
+let a=p==5?6:p==6?0:item;if(!a||left&&a!=3)return
+let sign=left?-1:1,len=[0,19,18,10,28,15,12,17,19][a],end=x+sign*Math.round(len*.63),top=y-len+(p==5?6:0),gem=a==5?'#58c69b':a==8?'#5e527a':'#b7cad3'
+L(x-sign*3,y+4,end,top,'#774834',2);L(x,y,end,top,bronze)
+if(a==5||a==6){L(end-5,top-3,end+5,top+3,gem,3);L(end+3,top+2,end,top+6,'#d4fff0',2);R(end-2,top,2,2,gold)}
+else{let u=x+sign*3,v=y-4;if(a==4){u=end-sign*3;v=top+5}
+L(u-2,v-1,u+2,v+1,bronze,2);for(let i=1;i<=len;i++){let t=i/len,z=u+(end-u)*t-(a==2?3*Math.sin(Math.PI*t):0),j=v+(top-v)*t;R(z,j,a==2?3:2,1,gem);R(z,j,1,1,a==8?'#cbaee7':'#fff7dd')}}
+}
+function arm(s){
+let ax=X+s*(side?2:q?5:6),ay=Y-26,far=sl&&s==1,hand=ax+s+(sl?s*step*4:0),hy=ay+10+(far?-2:0)
+if(study){ay+=s*shift;hy+=chest+s*shift
+if(gait){hand=ax+s-(sl?s*shift*(run?6:4):0);hy-=run?3:0}
+if(action==5||action==6){hand=ax-s*(action==5?4:2)+(sl?4:0);hy-=action==5?6:2}}
+if(knee){hand=X+s*4;hy=-5-(study?Math.max(0,beat-4):0)}if(up){hand=s<0?-1:14;hy=-2}
+if((p==5||p==6)&&s==(sl?-1:1)){hand=X+13;hy=ay+4}
+let ex=hand==X+13?X+4:ax+s*2,ey=ay+5
+L(ax-2,ay,ex-2,ey,far?shade:cloth,4);L(ex-2,ey,hand-2,hy-2,far?shade:cloth,4)
+L(ax-2,ay,ex-2,ey,far?cloth:lit);if(coat==3){R(ax-3,ay-1,6,4,'#655f59');R(ax-3,ay-2,2,2,'#aeada0');R(ax+2,ay,1,1,rare?'#ce98ff':'#eadfc5')}R(ax-2,ay,4,2,mat);R(ax-2,ay,2,1,gold);R(ex-2,ey,3,1,shade)
+blade(hand,hy,sl?s>0:s<0);R(hand-2,hy-2,4,2,'#4a3426');R(hand-2,hy-2,4,1,rare&&!study?'#bd96fe':bronze);R(hand-1,hy,3,3,'#ba6748');R(hand-1,hy,2,2,skin)
+if(p==6&&s==(sl?-1:1)){R(hand+3,hy-2,4,4,'#47ceb0');R(hand+4,hy-1,2,2,'#e8ffea');L(hand+6,hy,hand+12,hy-3,'#78ffce')}
+pins.push([ax,ay],[ex,ey],[hand,hy])}
+
+if(lying){
+R(-20,-6,20,6,shade);R(-22,-6,5,6,'#46343b');R(-19,-6,1,6,bronze)
+for(let i=0;i<9;i++){R(-13+i%2,i-9,23,1,i<3?lit:cloth);R(-12,i-9,1,1,bronze)}
+R(-4,-9,3,9,'#4a3426');R(-4,-4,2,2,gold);L(7,-7,1,-3,shade,3);R(0,-4,3,2,skin);L(18,-6,25,-1,'#d34547',2)
+tile('.......hhhd../..sppphhvhhdd/.slllldhhhdhd/sllkllddhhdrh/pllklppdhhdhd/splllppdddh../.ssspshddk.../..ddddddk....',9,-9)
+}else{
+if(item>0&&item<=2&&p!=5){L(X-4,Y-17,X-14,Y-3,"#432d33",2);R(X-14,Y-3,2,2,bronze)}
+if(back||sl)arm(1);if(back&&!sl)arm(-1)
+for(let s of [1,-1]){
+let fx=s*(side?1:3)+s*step*(side?5:q?3:1)*(run?2:1),fy=step*s>0?-2:(!step&&move&&s==(p==2?1:-1)?-3:0)
+if(gait){
+let k=(beat+(s==1?0:4))%8
+fx=s*(side?1:3)+(sl?Math.round([4,3,1,-2,-4,-3,-1,2][k]*(run?1.5:1)*(q ? 0.65 : 1)):0)
+fy=[0,0,0,0,0,-2,-3,-2][k]*(run?2:1)
+}
+if(knee||up){fx=s*(up?9:5)+(up?-5:0);fy=0}
+let jx=up?0:knee?s*5:fx+(side?2:0),jy=knee||up?-5:fy-7-Math.floor(legs/2);if(gait&&fy<0)jx+=sl?2:s
+L((up?3:s*2)-2,Y-14,jx-2,jy,shade,4);L(jx-2,jy,fx-2,fy-4,'#302c44',4);L(jx-2,jy,fx-2,fy-4,'#544f62')
+R(fx-2,fy-5,4,4,'#4a3426');R(fx-2,fy-5,4,1,bronze);R(fx-2,fy-2,5,2,ink);R(fx-1,fy-2,3,1,'#715140');if(study&&extra){R(fx-2,fy-4,1,2,'#82614a');R(fx-1,fy-2,2,1,'#987252');if(sl)R(fx+3,fy-2,1,2,'#251f2d')}
+pins.push([fx,fy-1],[jx,jy])}
+let waist=Y-16+chest,cx=X+(q?1:0)
+for(let row=0;row<(up?12:knee?17:b?22:19)+chest;row++){
+let i=row-(row>9?chest:0)
+let w=(side?4:q?5:6)+(old?0:i==0?-1:i<5?0:i<8?-1:i<=12?-2:i<15?-1:i<17?0:1),y=Y-27+row,mid=X-(up?Math.floor(i/2):0),gap=!old&&i>=16?1+Math.floor((i-16)/3):0
+if(gait&&i>=16){mid-=i>18?lag:0;gap+=i>17&&shift?1:0}
+for(let j=-w;j<w;j++){if(gap&&j>=-gap&&j<gap)continue
+let tone=j<1-w||j==1?lit:j>=w-2||j==-3?shade:cloth
+if(i>=13&&(j==-w||j==w-1||i==(knee?16:b?21:18)))tone=mat
+if(coat==3&&i<10)tone=(i%3==0?lit:j%4==0?shade:cloth)
+if(study&&extra&&i>13&&Math.abs(j)==gap+1&&i<20)tone=j>0?shade:lit;R(mid+j,y,1,1,tone)}}
+if(back){L(X,Y-25,X,waist,bronze);R(X-2,Y-23,5,1,bronze);R(X,Y-24,1,2,gold)}
+else if(b){L(cx-4,Y-27,cx+1,Y-21,'#efd4a6');L(cx+3,Y-27,cx-2,Y-20,bronze,2);L(cx-2,Y-20,cx-2,waist,gold)}
+else{R(cx-4,Y-29,7,3,shade);R(cx-4,Y-29,7,1,bronze);L(cx,Y-26,cx,waist,bronze);for(let i of [4,7]){R(cx-2,Y-27+i,5,1,mat);R(cx+1,Y-27+i,1,1,gold)}}
+if(coat==3)for(let j of [-3,3])for(let i of [3,6,9])R(X+j,Y-27+i,1,1,rare?"#ce98ff":"#d8d2c2")
+if(coat==2)for(let i=-5;i<6;i++)R(X+i,Y-28+Math.floor((5-Math.abs(i))/2),1,2+i*i%3,mat)
+let belt=X-(up?5:0)
+R(belt-5,waist,10,3,'#4a3426');R(belt-5,waist,10,1,'#926046');if(!back){R(belt-1,waist,3,3,study&&rare?'#dfaaff':bronze);R(belt,waist+1,1,1,realm>=2?gold:realm?'#67e6b1':ink)}
+if(realm>=2)R(X-5,Y-26,2,1,gold)
+if(realm>2)for(let i=0;i<realm*3;i++)R(X+Math.round(15*Math.sin(i*2)),Y-3-i*3,1,2,realm==3?'#91ffdc':gold)
+if(neck){R(X-2,Y-31,4,3,'#9b5039');R(X-1,Y-30,2,2,skin);R(X-3,Y-28,5,1,shade)}
+head(X+(run&&sl&&study?1:0),Y-39-neck)
+if(!back&&!sl)arm(1);if(!back||sl)arm(-1)
+pins.push([X,Y-32-neck],[belt,waist])
+}
+let mask=0;if(study&&mask==1)ink='#000000'
+if(mir){ctx.translate(80,0);ctx.scale(-1,1)}
+for(let [i] of pix){ctx.fillStyle=ink;let x=i%80,y=Math.floor(i/80);ctx.fillRect(x-1,y,3,1);ctx.fillRect(x,y-1,1,3)}
+for(let [i,color] of pix){ctx.fillStyle=mask==1||shadow?ink:(light||(!study&&0))&&!pix.has(i+(mir?-1:1)*(study?-1:(0||-1)))?'#f2a953':color;ctx.fillRect(i%80,Math.floor(i/80),1,1)}
+if(mask==2)for(let [x,y] of [...pins,[0,0]]){ctx.fillStyle=y?'#58fff1':'#ff4452';ctx.fillRect(39+x,55+y,2,2)}
+return c}
+
+
+const variantesC=new Map()
+function matrizC(rio,d,v,lado,altura){
+ const cores=["#23252a", "#483332", "#74503b", "#b18153", "#936542", "#163b38", "#245844", "#427a50", "#82ac61", "#efcf9b", "#778741", "#102f32", "#25262b", "#463839", "#715346", "#ba905f", "#937456", "#28493c", "#497344", "#769843", "#b4bf62", "#ffd1af", "#89974d", "#193b37"]
+ let plano,camadas=[]
+ function Limpar(){plano=new Map()}
+ function P(x,y,c){if(abs(x)<=48&&y<=altura&&y>=-4)plano.set((y+4)*97+x+48,cores[(rio?12:0)+'obwcrdmhlfeg'.indexOf(c)])}
+ function Salvar(i,m){
+ let pixels=Array.from(plano,([k,c])=>[k%97-48,Math.floor(k/97)-4,c])
+ let ys=pixels.map(p=>p[1])
+ camadas.push([m,pixels,Math.min(...ys),Math.max(...ys)])
+ }
+        const Ruido=(x,y)=> ((x * 337 + y * 179 + v * 613 + x * y * 17) & 1023) % 29;
+        const Curva=y=> round((v - 2) * y * 0.034 + (rio ? 3 : 1) * sin(y * 0.13) * Math.min(1, y / 18));
+        function Galho(x,y,a,b,raio)
+        {
+            let n = Math.max(1, Math.max(abs(a - x), abs(b - y)));
+            for (let i = 0; i <= n; i++)
+            {
+                let t = i / n;
+                let u = x + round((a - x) * t);
+                let z = y + round((b - y) * t - 2 * t * (1 - t));
+                let r = round(raio * (1 - t));
+                for (let k = -r - 1; k <= r; k++) P(u, z + k, k == r ? 'r' : k == -r - 1 ? 'o' : 'b');
+            }
+        }
+        Limpar();
+        let baseR = (rio ? 5 : 3) + d;
+        for (let j = -2; j <= 2; j++) Galho(j, 6, j * (5 + d) + v - 3, Ruido(j, 3) % 4 - 1, 2);
+        let alto = rio ? altura - 12 : altura - 4;
+        for (let y = 0; y <= alto; y++)
+        {
+            let r = 1 + round((baseR - 1) * (1 - y / alto)) + (y < 6 ? Math.trunc((6-y)/2) : 0);
+            for (let i = -r; i <= r; i++)
+            {
+                let luz = i * lado;
+                let sulco = Ruido(i + Math.trunc(y/9), Math.trunc(y/6));
+                let cor = abs(i) == r ? 'o' : luz == r - 1 ? 'c' : luz < 0 || sulco < 5 ? 'b' : sulco > 20 ? 'r' : 'w';
+                if ((rio || d > 0) && y < 12 && sulco > 21 && luz < 0) cor = 'e';
+                if (v == 4 && y >= 14 && y < 18 && abs(i) <= 1) cor = y == 14 ? 'c' : 'o';
+                P(Curva(y) + i, y, cor);
+            }
+        }
+        if (v % 2 == 0) Galho(0, 15, -baseR - 4, 21, 2);
+        for (let plano = 0; plano < (rio ? 3 : 2); plano++)
+        {
+            if (plano != 0) Limpar();
+            let total = rio ? 8 + d * 2 : 10 + d * 2;
+            for (let j = 0; j < total; j++)
+            {
+                let s = j % 2 == 0 ? -1 : 1;
+                let q = Ruido(j, 11);
+                let t = j / (total - 1);
+                let y = altura - 7 - round((1 - t) * (rio ? 19 : altura - 33)) + q % 4 - 2;
+                let alcance = round((1 - t) * (rio ? 24 : 15 + d * 2)) + q % 5;
+                let x = Curva(y) + s * alcance;
+                let raiz = y - (rio ? 14 : 5);
+                if (plano == 0)
+                {
+                    Galho(Curva(raiz), raiz, x, y, rio ? 3 : 2);
+                    continue;
+                }
+                if (plano == 2)
+                {
+                    for (let f = -6; f <= 6; f += 3)
+                    {
+                        let a = x + f;
+                        if (abs(a) < 8 || Ruido(a, j) < 8 - d) continue;
+                        let len = Math.min(y - 9, 12 + Ruido(j, f));
+                        for (let k = 0; k < len; k++)
+                        {
+                            let u = a + round(1.7 * sin(k * 0.17 + j));
+                            P(u, y - k, k < 5 ? 'd' : 'm');
+                            if (k % 3 != 0) P(u + (k % 6 < 3 ? -1 : 1), y - k, v == 3 && k == len - 2 ? 'f' : k % 5 == 0 ? 'l' : 'h');
+                        }
+                    }
+                    continue;
+                }
+                // Ilhas de agulhas em leque ou almofadas de folhas sobre o arco.
+                let raio = rio ? 8 + d : 5 + round(5 * (1 - t)) + d;
+                for (let i = -raio; i <= raio; i++)
+                {
+                    let u = i / raio;
+                    let borda = Ruido(i + 22, j) % 3;
+                    let crista = round((rio ? 7 : 5) * (1 - u * u)) + borda;
+                    let cauda = round((rio ? 4 : 3) * (1 - u * u)) + (i % 3 == 0 ? 2 : 0);
+                    for (let k = -cauda; k <= crista; k++)
+                    {
+                        if (!rio && k < -1 && (i + j) % 4 == 0 && borda == 0) continue;
+                        let z = y + k - (rio ? 0 : round(i * s * 0.29));
+                        let mancha = Ruido(Math.trunc((i+25)/3), Math.trunc((k+12)/2) + j);
+                        let luz = k + u * lado * 3 + mancha * 0.12 - 2;
+                        if (k == crista && borda == 2) luz += 2;
+                        if (!rio && (i + k * s) % 4 == 0) luz -= 1.6;
+                        P(x + i, z, luz < -4 ? 'g' : luz < -1 ? 'd' : luz < 2 ? 'm' : luz < 5 ? 'h' : 'l');
+                    }
+                }
+            }
+            if (plano == 1)
+                for (let k = 0; k < 7; k++)
+                {
+                    let x = Curva(altura - 6);
+                    P(x, altura - k, k < 2 ? 'l' : 'h');
+                    if (k > 1) P(x - lado, altura - k, 'm');
+                    if (k > 3) P(x + lado, altura - k, 'l');
+                }
+            Salvar(plano, plano == 1 ? 2 : plano == 2 ? 1 : 0);
+        }
+
+ return camadas
+}
+function naturalC(x,y,rio,id,d){
+ const v=rio&&id==5?3:id%6,l=light>0?1:-1,h=rio?59+3*d+v:76+7*d+v,key=[rio,d,v,l].join()
+ if(!variantesC.has(key))variantesC.set(key,matrizC(rio,d,v,l,h))
+ const impulso=breeze(x),ponta=breeze(x,.32+id%9*.02)
+ const alfa=ctx.globalAlpha
+ for(let [m,px,lo,hi] of variantesC.get(key)){
+ ctx.globalAlpha=m?alfa:1
+ let zAnterior=null,dx=0
+ for(let [u,z,c] of px){
+ if(z!==zAnterior){
+ let t=(hi-z)/Math.max(1,hi-lo),a=impulso*2.45*z/h
+ dx=m==0?0:m==2?round(Math.max(-3,Math.min(3,a))):round(Math.max(-6,Math.min(6,a*(1-t*t)+ponta*5.9*t*t)))
+ zAnterior=z}
+ box(x+u+dx,y-z,1,1,c)
+ }}
+ ctx.globalAlpha=alfa
+}
+
+function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(round(x),round(y),w,h)}
+function line(x,y,a,b,c,n=1){let k=Math.max(abs(x-a),abs(y-b),1);for(let i=0;i<=k;i++)box(x+(a-x)*i/k,y+(b-y)*i/k,n,n,c)}
+const outlines=[
+[[-16,-3],[-13,-10],[-3,-14],[9,-13],[15,-8],[14,-2],[5,0],[-10,-1]],
+[[-14,-6],[-12,-16],[-5,-21],[1,-19],[3,-15],[5,-18],[12,-14],[15,-4],[9,0],[-8,0]],
+[[-12,-2],[-10,-15],[2,-29],[8,-27],[11,-14],[14,-8],[11,-1],[-5,0]],
+[[-16,-3],[-13,-15],[-7,-19],[-2,-14],[2,-22],[9,-24],[15,-15],[14,-4],[5,0],[-8,-1]],
+[[-14,-3],[-12,-17],[3,-24],[12,-20],[14,-13],[13,-2],[2,0]],
+[[-16,-4],[-10,-14],[-3,-19],[7,-18],[13,-12],[15,-3],[4,-1],[-7,0]],
+[[-13,-3],[-14,-14],[-9,-19],[-4,-18],[2,-23],[11,-19],[13,-5],[7,-1],[-8,0]],
+[[-15,-5],[-12,-17],[1,-24],[12,-22],[14,-16],[11,-3],[0,0],[-8,-1]],
+[[-15,-6],[-10,-21],[-2,-23],[11,-15],[14,-2],[4,0],[-10,-3]],
+[[-16,-4],[-16,-12],[-9,-13],[-8,-21],[1,-24],[10,-20],[15,-10],[13,-5],[9,-5],[10,-1],[-6,0]]]
+function afloramento(X,Y,i){
+ const v=2,seed=i*71+v,T=Math.trunc,A=Math.abs,min=Math.min,max=Math.max
+ const ramp=[['#ded5b4','#b3aa94','#88867b','#646463','#424244','#24252a'],['#e0d4ab','#c3c3a0','#909987','#64706b','#3e4b4b','#242e32'],['#edd0a0','#bca282','#917c68','#665956','#443c42','#26232c']][(v+i)%3]
+ const N=(x,y)=>{let n=(Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(seed,2246822519)+1013904223)>>>0;n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))&65535)/65535}
+ let p=outlines[i].map(([a,b])=>{let y=round(b*(.93+.025*v)),x=a+round(y*(v%3-1)*.075)
+ if(i==3&&y>-16)x=T(x*4/5)
+ if(i==8||i==9||y>-6)x=max(-12,min(12,x))
+ return [x,y]})
+ let h=-min(...p.map(a=>a[1])),pixels=[]
+ for(let y=-h;y<0;y++){
+ let cuts=[]
+ p.forEach(([a,b],j)=>{let [d,e]=p[(j+1)%p.length];if((b>y)!=(e>y))cuts.push(a+T((y-b)*(d-a)/(e-b)))})
+ cuts.sort((a,b)=>a-b)
+ for(let j=0;j<cuts.length;j+=2)for(let x=cuts[j];x<=cuts[j+1];x++){
+ let g=N(x,y),edge=min(x-cuts[j],cuts[j+1]-x)
+ if(!edge&&g<.18)continue
+ let dx=x-(i==3?(x< -2?-7:5):v-3),z=y+T(h*2/3)+T(A(dx)/3)-T((v%2?-x:x)/5)
+ let f=z<0?1:z==0?0:dx*light>T((y+h)/4)?2:dx*light< -4?4:3
+ if(y>-5||edge<2&&z>1)f++
+ if((y+h+T(x/4)+16)%(6+v)==0&&g<.55)f++
+ if(g>.94)f--
+ let color=ramp[min(5,max(0,f))]
+ if(x==v-4+T((y+h)/3)+T((y+h)/2)%2&&y<T(-h/3)&&g>.17)color=ramp[4]
+ if([0,1,5,6,8,9].includes(i)&&(z<2||y>-4)&&N(T((x+24)/4),T((y+34)/3))+g*.31>.91)color=f<=1?'#9dab59':f<=3?'#657b40':'#394b31'
+ if((i==5||i==8)&&y>-3-g*3)color=g>.75?'#82633f':'#534534'
+ pixels.push([x,y,color]);box(X+x-1,Y+y-1,3,3,'#1d1c20')
+ }}
+ for(let [x,y,c] of pixels)box(X+x,Y+y,1,1,c)
+ for(let k=0;k<7;k++){let x=X+(k%2?-1:1)*(7+(seed+7*k)%12),y=Y+(seed+3*k)%5-2;box(x,y,2+k%2,1,'#463829');box(x,y-1,1+k%2,1,ramp[2+k%2])}
+}
+
+const model=hero({study:true,height:48,b:true})
+return {hero(g,x,y){g.drawImage(model,x-40,y-56)},tree(g,x,y,r,v){ctx=g;naturalC(x,y,r,v,1)},stone(g,x,y,i){ctx=g;afloramento(x,y,i)}}
+})()
+function road(g,p,w,style=0){
+ let r=rng(551),edge=false,s=0
+ for(let i=1;i<p.length;i++){
+ let [a,b]=p[i-1],[c,d]=p[i],len=Math.hypot(c-a,d-b)
+ for(let j=0;j<len;j++){let f=j/len,x=a+(c-a)*f,y=b+(d-b)*f,n=(d-b)/len,m=(a-c)/len,W=(typeof w=='number'?w:w[i-1]+f*(w[i]-w[i-1]))/2
+ for(let k=-W-3;k<=W+3;k++){
+ let u=x+k*n,v=y+k*m,t=Math.abs(k)/W,q=r(),noise=Math.sin(v*.13+u*.06)+.6*Math.sin(u*.34-v*.12)
+ if(t>1+noise*.07||q<t*t*.63+(style==1?.32:style==2?-.12:0))continue
+ let col=t>.8?'#8e8655':q>.91?'#c3aa77':noise>.38?'#aa8f61':noise<-.55?'#90744f':'#9c8256'
+ R(g,u,v,2,2,edge?(t<.6?'#d8a65a':'#77ae7a'):col)
+ }}}
+}
+
+const old=(()=>{
+// ============================================================ Godot-like helpers (MathF.Round rounds half to even; float math emulated in float32)
+const RE=v=>{const f=Math.floor(v),d=v-f;if(d>0.5)return f+1;if(d<0.5)return f;return f%2===0?f:f+1;};
+const fr=Math.fround,M=(a,b)=>fr(fr(a)*fr(b));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,posmod=(a,b)=>{const r=a%b;return r<0?r+b:r;};
+function hex(h){const n=parseInt(h.slice(1),16);return[(n>>16)/255,((n>>8)&255)/255,(n&255)/255,1];}
+const lerpC=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
+const css=c=>`rgba(${Math.round(c[0]*255)},${Math.round(c[1]*255)},${Math.round(c[2]*255)},${c[3]})`;
+class G{constructor(ctx,ox,oy){this.c=ctx;this.ox=ox;this.oy=oy;}
+ rect(x,y,w,h,col){this.c.fillStyle=css(col);this.c.fillRect(this.ox+x,this.oy+y,w,h);}
+ // a rect at fractional coordinates, rasterized like the GPU (a pixel is covered when its centre is inside)
+ frect(x,y,w,h,col){const x0=Math.ceil(x-0.5),x1=Math.ceil(x+w-0.5),y0=Math.ceil(y-0.5),y1=Math.ceil(y+h-0.5);if(x1>x0&&y1>y0)this.rect(x0,y0,x1-x0,y1-y0,col);}}
+
+// ============================================================ LoboArt (port of src/Elements/Fauna/LoboArt.cs)
+const PAL={Negro:["#414956","#1a1e27","#55607a","#11141a"],Cinza:["#a2a7a6","#6e7378","#e6e8e0","#3a3943"],
+ Alfa:["#4a5163","#262b36","#8a91a2","#14161c"],Carmesim:["#2a1f26","#140f13","#4a3640","#0c0809"]};
+const CO={Contorno:"#0f0d0b",Olho:"#e8ad56",PigmentoAlfa:"#8a3a2c",ListraCor:"#b4202c",ListraLuz:"#e2463a",OlhoCarmesim:"#ff5a3a",Boca:"#7a2026",Dente:"#efe2b9"};
+const K=n=>hex(CO[n]);
+const SOMBRA=[8/255,10/255,8/255,0.35],BRANCO=[1,1,1,1];
+const LISTRAS=[0.15,0.32,0.5,0.68];
+const PADRAO={corpo:16,focinho:4,orelha:4,cauda:9,perna:7,alfa:1.25};
+const FORMA=Object.assign({},PADRAO);
+function ouPadrao(){const k={};for(const n in PADRAO)k[n]=FORMA[n]>0?FORMA[n]:PADRAO[n];return k;}
+function paleta(n){const a=PAL[n];return{Pelo:hex(a[0]),Escuro:hex(a[1]),Claro:hex(a[2]),Focinho:hex(a[3])};}
+
+let LIST=[],SIDE=1,FLASH=0;
+function R(x,y,w,h,c,outline=true){if(w<=0||h<=0)return;const X=SIDE<0?-x-w:x;LIST.push([RE(X),RE(y),Math.max(1,RE(w)),Math.max(1,RE(h)),c,outline]);}
+function flush(g){const o=K("Contorno");for(const p of LIST)if(p[5])g.rect(p[0]-1,p[1]-1,p[2]+2,p[3]+2,o);
+ for(const p of LIST)g.rect(p[0],p[1],p[2],p[3],FLASH>0?lerpC(p[4],BRANCO,clamp(FLASH*3,0,0.85)):p[4]);LIST=[];}
+
+// p: {Papel:"Comum"|"Alfa", Pelagem:"Negro"|"Cinza", Fase, Lado, T, Carmesim, Aviso, Marca, Flash}
+function lobo(g,p){
+ const k=ouPadrao();LIST=[];SIDE=p.Lado<0?-1:1;FLASH=p.Flash||0;
+ const alfa=p.Papel==="Alfa",f=alfa?k.alfa:1;if(p.pup){Object.assign(k,{corpo:10,perna:4,cauda:5,focinho:1,orelha:2});PAL.Negro=['#6a615a','#463f3a','#a89c90','#24201d']}else PAL.Negro=['#414956','#1a1e27','#55607a','#11141a'];
+ const pal=paleta(p.Carmesim?"Carmesim":alfa?"Alfa":p.Pelagem==="Cinza"?"Cinza":"Negro");
+ const L=RE(M(k.corpo,f)),leg=RE(M(k.perna,f)),bh=alfa?6:p.pup?4:5;
+ g.frect(-L/2-3,-1,L+6,3,SOMBRA);
+ if(p.Fase==="Morto"){morto(p,k,L,bh,pal);flush(g);return;}
+ if(p.Fase==="Deitado"){deitado(p,k,L,bh,pal,f);flush(g);return;}
+ const low=p.Fase==="Cercando"?2:p.Fase==="Agachado"?3:(p.Fase==="Cercando"||p.Fase==="Recuando")?1:0;
+ const bob=(p.Fase==="Correndo"||p.Fase==="Recuando")?(Math.sin(p.T*16)>0?-1:0):p.Fase==="Bote"?-3:0;
+ const top=-(leg+bh)+low+bob;
+ pernas(p,L,top+bh,pal);
+ cauda(p,k,L,top,pal,f);
+ corpo(p,L,top,bh,pal);
+ if(alfa)ombros(p,L,top,pal);
+ const head=cabeca(p,k,L,top,bh,pal,f);
+ flush(g);
+ if(p.Marca&&p.Fase==="Agachado")ameaca(g,SIDE*(head[0]+2)-(SIDE<0?1:0),fr(head[1]-M(k.orelha,f)-3),p.Aviso);}
+
+function corpo(p,L,t,b,pal){
+ let x=-L/2,f=t+(p.Fase==='Cercando'?1:0);
+ R(x+1,t,L*.5-1,b-2,pal.Pelo);R(0,f,L*.5-1,b-2,pal.Pelo);
+ R(x,t+1,L*.34,b-1,pal.Pelo);R(x+L*.53,f+1,L*.44,b+1,pal.Pelo);
+ R(x+L*.62,f-1,L*.27,2,pal.Claro);R(x+1,t,L*.5-1,1,pal.Escuro,false);
+ R(0,f,L*.5-2,1,pal.Escuro,false);R(x+L*.6,f+b,L*.25,1,pal.Escuro,false);
+ if(p.Carmesim)for(let i of LISTRAS){let a=x+L*i,y=i<.5?t:f;R(a,y,1,b-1,K('ListraCor'),false);R(a+1,y,1,2,K('ListraLuz'),false)}
+}
+function ombros(p,L,t,pal){
+ let x=L/2;t+=p.Fase==='Cercando'?1:0;
+ R(x-8,t-2,7,6,pal.Pelo);R(x-7,t-3,4,2,pal.Claro);
+ for(let i=0;i<4;i++)R(x-8+i*2,t-(i==1||i==2?4:3),1,1,pal.Pelo);
+ R(x-5,t+3,4,5,pal.Pelo);R(x-4,t+8,2,1,pal.Claro);R(x-7,t+3,2,3,pal.Escuro);
+ R(x-5,t-2,4,1,p.Carmesim?K('ListraCor'):K('PigmentoAlfa'),false);
+ R(x-2,t+1,2,3,pal.Claro,false)
+}
+function pernas(p,L,b,pal){
+ let f=L/2-3,h=-L/2+2,c=p.Fase==='Cercando',v=c||p.Fase==='Andando'?Math.sin(p.T*(c?9:7)):0,a=v?Math.sign(v):0,k=c?.5:.3;
+ function leg(x,d,l,col){let y=b+(c&&x>0?1:0),q=(-y-l)/2,j=x<0?2:0;R(x+d,y,2+j,Math.max(1,q),col);R(x+d-j/2,y+q,2,Math.max(1,q),col);R(x+d,-1-l,2,1,pal.Focinho,false)}
+ if(['Correndo','Recuando'].includes(p.Fase)){
+ if(Math.sin(p.T*16)>0){leg(f-2,0,2,pal.Pelo);leg(f-4,0,1,pal.Escuro);leg(h+2,0,2,pal.Pelo);leg(h+4,0,1,pal.Escuro)}
+ else{R(f,b,4,2,pal.Pelo);R(f+3,b+1,2,2,pal.Escuro);R(h-4,b,4,2,pal.Pelo);R(h-5,b+1,2,2,pal.Escuro)}return}
+ leg(f,a,v>k?1:0,pal.Pelo);leg(f-2,-a,v< -k?1:0,pal.Escuro);leg(h,-a,v< -k?1:0,pal.Pelo);leg(h+2,a,v>k?1:0,pal.Escuro)
+}
+function cauda(p,k,L,top,pal,f){const len=RE(M(k.cauda,f)),x=-L/2;
+ switch(p.Fase){
+ case"Recuando":R(x-1,top+2,2,M(len,0.6),pal.Escuro);return;
+ case"Alerta":case"Cercando":R(x-len*.45,top+1,len*.6,3,pal.Pelo);R(x-len*.8,top+3,len*.55,4,pal.Pelo);R(x-len,top+5,len*.35,2,p.Carmesim?K("ListraCor"):pal.Claro);return;case"Agachado":case"Bote":case"Correndo":{const lift=p.Fase==="Alerta"?-1:0;
+  R(x-len,top+1+lift,len,3,pal.Pelo);R(x-len,top+1+lift,2,3,pal.Escuro,false);return;}
+ case"Uivando":R(x-2,top+2,2,M(len,0.8),pal.Pelo);R(x-3,fr(top+1+M(len,0.8)),3,2,pal.Escuro,false);return;
+ default:{const sway=RE(fr(Math.sin(p.T*2)*0.6));
+  R(x-2+sway,top+1,3,M(len,0.75),pal.Pelo);R(x-2+sway,fr(top+1+M(len,0.75)-2),3,2,pal.Escuro,false);return;}}}
+
+// returns the head's top-left (unmirrored) for the !
+function cabeca(p,k,L,top,bh,pal,f){
+ const hw=RE(M(4,f)),hh=RE(M(4,f)),sn=RE(M(k.focinho,f));
+ let hx=L/2-1,hy=top-2;
+ const olho=p.Carmesim?K("OlhoCarmesim"):K("Olho");
+ switch(p.Fase){
+ case"Farejando":case"Comendo":hx=L/2;hy=-hh-1;R(L/2-3,top+1,4,-top-hh,pal.Pelo);break;
+ case"Agachado":case"Cercando":hy=top+(p.Fase==="Agachado"?0:-1);hx=L/2;break;
+ case"Bote":hx=L/2+1;hy=top;break;
+ case"Alerta":hy=top-4;R(L/2-3,top-2,3,3,pal.Pelo);break;
+ case"Recuperando":hy=top-1;hx=L/2-2;break;
+ case"Uivando":{
+  hy=top-hh-sn-1;hx=L/2-2;
+  R(L/2-4,top-3,4,4,pal.Pelo);
+  R(hx,hy+sn,hw,hh,pal.Pelo);
+  R(hx+1,hy,hw-2,sn+1,pal.Pelo);R(hx+1,hy,hw-2,1,pal.Focinho,false);
+  R(hx+hw-1,hy+sn+1,1,1,olho,false);
+  orelhas(p,k,hx-1,hy+sn,pal,f,true);
+  if(p.Carmesim)R(hx,hy+sn+hh-1,hw,1,K("ListraCor"),false);
+  return[hx,hy];}}
+ R(hx,hy,hw,hh,pal.Pelo);
+ R(hx+hw,hy+hh-3,sn,2,pal.Pelo);
+ R(hx+hw+sn-1,hy+hh-3,1,1,pal.Focinho,false);
+ R(hx+hw,hy+hh-1,sn,1,(p.Fase==="Bote"||p.Fase==="Agachado")?K("Boca"):pal.Claro,false);
+ if(p.Fase==="Bote"){R(hx+hw,hy+hh,sn-1,1,pal.Pelo);R(hx+hw+1,hy+hh-1,1,1,K("Dente"),false);}
+ if(p.Fase==="Agachado")R(hx+hw+1,hy+hh-2,1,1,K("Dente"),false);
+ R(hx+hw-2,hy+1,1,1,olho,false);
+ if(p.Carmesim){R(hx+1,hy,1,hh-1,K("ListraCor"),false);R(hx+hw-2,hy+2,2,1,K("ListraCor"),false);}
+ R(hx,hy+hh-1,2,2,pal.Claro,false);
+ orelhas(p,k,hx,hy,pal,f,p.Fase==="Agachado"||p.Fase==="Recuando");
+ return[hx,hy];}
+
+function orelhas(p,k,hx,hy,pal,f,back){const eh=RE(M(k.orelha,f));
+ if(back){R(hx-2,hy,3,1,pal.Escuro);return;}
+ R(hx,hy-eh,2,eh,pal.Pelo);R(hx,hy-eh,1,1,pal.Escuro,false);
+ R(hx+2,hy-eh+1,1,eh-1,pal.Escuro);}
+
+function deitado(p,k,L,bh,pal,f){
+ const top=-bh-1,len=RE(M(k.cauda,f));
+ R(fr(-L/2-M(len,0.5)),-3,M(len,0.6),2,pal.Pelo);
+ R(-L/2,top,L,bh,pal.Pelo);R(-L/2+1,top,L-3,1,pal.Escuro,false);R(L/2-3,-2,5,1,pal.Escuro,false);
+ if(p.Carmesim)for(const s of LISTRAS)R(fr(-L/2+M(L,s)),top,1,bh-1,K("ListraCor"),false);
+ if(p.Papel==="Alfa")R(L/2-6,top-1,6,2,pal.Pelo);
+ const hw=RE(M(4,f)),sn=RE(M(k.focinho,f)),hx=L/2-1,hy=top-1;
+ R(hx,hy,hw,3,pal.Pelo);R(hx+hw,hy+1,sn,2,pal.Pelo);R(hx+hw+sn-1,hy+1,1,1,pal.Focinho,false);
+ R(hx+hw-2,hy+1,1,1,p.Carmesim?K("OlhoCarmesim"):K("Olho"),false);
+ R(hx,hy-2,2,2,pal.Pelo);}
+
+function morto(p,k,L,bh,pal){
+ R(-L/2,-bh,L,bh-1,pal.Pelo);R(-L/2+1,-2,L-2,1,pal.Claro,false);
+ if(p.Carmesim)for(const s of LISTRAS)R(fr(-L/2+M(L,s)),-bh,1,bh-2,K("ListraCor"),false);
+ R(L/2-4,0,1,3,pal.Pelo);R(L/2-2,0,1,3,pal.Escuro);R(-L/2+2,0,1,3,pal.Pelo);R(-L/2+4,0,1,3,pal.Escuro);
+ R(L/2,-bh+1,4,3,pal.Pelo);R(L/2+4,-bh+2,RE(k.focinho),2,pal.Pelo);
+ const c=RE(M(k.cauda,0.7));R(-L/2-c,-3,c,2,pal.Pelo);}
+
+// ============================================================ AmeacaArt (the red !)
+const AM={Vermelho:"#e0402e",Luz:"#ff8a6a",Contorno:"#16140f"};
+function ameaca(g,ax,ay,k){
+ const pop=k<0.15?k/0.15:1;
+ const y=ay-2*pop-Math.sin(k*Math.PI*3)*0.6;
+ const x=RE(ax-1);
+ g.rect(x-1,RE(y-9),4,7,hex(AM.Contorno));
+ g.rect(x-1,RE(y-1),4,3,hex(AM.Contorno));
+ g.rect(x,RE(y-8),2,5,hex(AM.Vermelho));
+ g.rect(x,RE(y-8),1,2,hex(AM.Luz));
+ g.rect(x,RE(y),2,1,hex(AM.Vermelho));}
+
+;return {lobo,css,ameaca}})();
+const atlas=[[["#171c24", "#282e3e", "#3d4559", "#596077", "#7c8092", "#b2b0ba", "#c48580", "#e8ad56", "#efe2b9", "#faf6dc"], [[-12, -12, ["a...a.............a..a", "aaa.aaa...........aaaaaa", "accaabbaa.........accabbaa", "acccabbba.........accabbba", "accaabba..........accabba", "accaabba..........accabba", "accaabba..........accabba", "accaaba...........accaba", "accaba............acaba", "accaba............acaba", ".acaa.............acaa", ".aabbaa...........aabbaa", ".aaaaaa...........aaaaaa"]], [-27, -21, [".....................................aaaa", ".................................aaaaecca", "...............................aacceeeeca", "..................aaaaa......aaceeeeeeeeca", "..aa.............acdeeeeaaaaacdddeeeeeeeea", ".accaaaa........aeeeddddeeeeddddddeeeeeeee", ".accccccaaa....addddddddddddeeddddeeeeeeee", "acffffcccccaaaaccccccccddddddddddddeeeeeeca", ".affffccccccccaccccccccccccccdccccceeeeeeca", "...aaaccccccccacccccccccccccccccccceeeeeeca", "......aaacccccaccccccccccccccccccceeceeeca", ".........aaaccaccccccaaaaccccccaaaecceeea", "............aaaccccca....aaaaaa..accceea", "..............aaccaa..............accea", "................aa................acaa", "...................................a"]], [9, -27, ["a", "aa", "abaa....a", ".bbda.aaa", ".abddadda", ".abbdddda", ".abbbddda", ".addddddda", ".adddddafa", "adddffffhaaa", "addddfffffddaaa", "adddddfffffddddaa", "addddddffffffffaa", "addddddfffffffda", ".addaaffdaaaaaaa", ".aaa.afaa", "......a"]]]], [["#232a30", "#3b4951", "#566974", "#788b91", "#9baca6", "#c4cdc0", "#c48580", "#e8ad56", "#efe2b9", "#faf6dc"], [[-12, -12, ["a...a.............a..a", "aaa.aaa...........aaaaaa", "accaabbaa.........accabbaa", "acccabbba.........accabbba", "accaabba..........accabba", "accaabba..........accabba", "accaabba..........accabba", "accaaba...........accaba", "accaba............acaba", "accaba............acaba", ".acaa.............acaa", ".aabbaa...........aabbaa", ".aaaaaa...........aaaaaa"]], [-26, -21, ["....................................aaaa", "................................aaaaecca", "..............................aacceeeeca", ".................aaaaa......aaceeeeeeeeca", "................acdcccaaaaaacdddeeeeeeeea", "...............acddddddddddddddddeeeeeeee", "..............addddddddddddddddddeeeeeeee", "..........aaaaccccccccddddddddddddeeeeeeca", ".......aaacccaccccccccccccccdccccceeeeeeca", "....aaaccccccacccccccccccccccccccceeeeeeca", "..aacccccccccaccccccccccccccccccceeceeeca", ".acccccccccccaccccccaaaaccccccaaaecceeea", ".acccccccccaaaccccca....aaaaaa..accceea", "acffffccaaa..aaccaa..............accea", ".affffaa.......aa................acaa", "...aaa............................a"]], [9, -27, ["a", "aa", "abaa....a", ".bbda.aaa", ".abddadda", ".abbdddda", ".abbbddda", ".addddddda", ".adddddafa", "adddffffhaaa", "addddfffffddaaa", "adddddfffffddddaa", "addddddffffffffaa", "addddddfffffffda", ".addaaffdaaaaaaa", ".aaa.afaa", "......a"]]]], [["#3a3943", "#777b81", "#a2a7a6", "#c7cbc5", "#daded8", "#f4f1dd", "#c48580", "#e8ad56", "#efe2b9", "#faf6dc"], [[-12, -12, ["a...a.............a..a", "aaa.aaa...........aaaaaa", "accaabbaa.........accabbaa", "acccabbba.........accabbba", "accaabba..........accabba", "accaabba..........accabba", "accaabba..........accabba", "accaaba...........accaba", "accaba............acaba", "accaba............acaba", ".acaa.............acaa", ".aabbaa...........aabbaa", ".aaaaaa...........aaaaaa"]], [-25, -22, ["...................................aaaa", "...............................aaaaecca", ".............................aacceeeeca", "................aaaaa......aaceeeeeeeeca", "..aa...........acdcccaaaaaacdddeeeeeeeca", ".accaa........acdddddddddddddddeeeeeeeea", ".accccaa......adddddddddddddddddeeeeeeee", "acffffccaa...addddddddddddddddddeeeeeeee", ".affffccccaaaccccccccddddddddddddeeeeeeca", "...aacccccccaccccccccccccccdccccceeeeeeca", ".....aacccccacccccccccccccccccccceeeeeeca", ".......aacccaccccccccccccccccccceeceeeca", ".........aacaccccccaaaaccccccaaaecceeea", "...........aaccccca....aaaaaa..accceea", "............aaccaa..............accea", "..............aa................acaa", ".................................a"]], [9, -28, ["a", "aa", "abaa....a", ".bbda.aaa", ".abddadda", ".abbdddda", ".abbbddda", ".addddddda", ".adddddafa", "adddffffhaaa", "addddfffffddaaa", "adddddfffffddddaa", "addddddffffffffaa", "addddddfffffffda", ".addaaffdaaaaaaa", ".aaa.afaa", "......a"]]]], [["#293333", "#485955", "#708177", "#97a79a", "#b6bfab", "#d6d8be", "#c48580", "#e8ad56", "#efe2b9", "#faf6dc"], [[-12, -12, ["a...a.............a..a", "aaa.aaa...........aaaaaa", "accaabbaa.........accabbaa", "acccabbba.........accabbba", "accaabba..........accabba", "accaabba..........accabba", "accaabba..........accabba", "accaaba...........accaba", "accaba............acaba", "accaba............acaba", ".acaa.............acaa", ".aabbaa...........aabbaa", ".aaaaaa...........aaaaaa"]], [-25, -27, ["....................................f", "...................................ff", "..............................f...ffffa", "..............................ffffffffa", ".............................afffffffff", "................aaaaa......aaffffffffff", "................adcccaaaaaacdffffffffffa", "...............acddddddddddddfffffffffca", "...............adddddddddddddfffffffffca", "..............acddddddddddddddffffffffea", "..............adddddddddddddddfffefffeea", ".............acdddddddddddddddfdeffffeee", ".............adddddddddddddddddddfeeeeeea", "..........aaaccccccccddddddddddddeeeeeeca", ".........accaccccccccccccccdccccceeeeeeca", ".......aacccacccccccccccccccccccceeeeeeca", "......acccccaccccccccccccccccccceeceeeca", ".....accccccaccccccaaaaccccccaaaecceeea", "...aaccccccaaccccca....aaaaaa..accceea", "..accccccca.aaccaa..............accea", ".accccccca....aa................acaa", ".acccccaa........................a", "acffffa", ".affff", "...aa"]], [9, -31, ["a", "aa", "abaa....a", ".bbda.aaa", ".abddadda", ".abbdddda", ".abbbddda", ".addddddda", ".adddddafa", "adddffffhaaa", "addddfffffddaaa", "adddddfffffddddaa", "addddddffffffffaa", "addddddfffffffda", ".addaaffdaaaaaaa", ".aaa.afaa", "......a"]]]], [["#30232b", "#663a38", "#94523e", "#b5754d", "#cf986c", "#e8c798", "#c48580", "#e8ad56", "#efe2b9", "#faf6dc"], [[-12, -12, ["a...a.............a..a", "aaa.aaa...........aaaaaa", "accaabbaa.........accabbaa", "acccabbba.........accabbba", "accaabba..........accabba", "accaabba..........accabba", "accaabba..........accabba", "accaaba...........accaba", "accaba............acaba", "accaba............acaba", ".acaa.............acaa", ".aabbaa...........aabbaa", ".aaaaaa...........aaaaaa"]], [-28, -19, ["......................................aaaa", "..................................aaaaecca", "................................aacceeeeeca", "..................aaaaaa......aaceeeeeeeeee", "................addddcccaaaaaacddddeeeeeeee", ".............aaaccccccccddddddddddddeeeeeea", "...........aaccaccccccccccccccdccccceeeeeeca", ".........aaccccacccccccccccccccccccceeeeeeca", ".......aaccccccaccccccccccccccccccceeceeeca", ".....aaccccccccaccccccaaaaccccccaaaecceeea", "...aacccccccccaaccccca....aaaaaa..accceea", "..acccccccccaa.aaccaa..............accea", ".accccccccaa.....aa................acaa", ".accccccca..........................a", "acffffcaa", ".affffa", "...aa"]], [9, -25, ["a", "aa", "abaa....a", ".bbda.aaa", ".abddadda", ".abbddbda", ".abbbddbb", ".addddddda", ".adddddafa", "adddffffhaaa", "addddfffffddaaa", "adddddfffffddddaa", "addddddffffffffaa", "addddddfffffffda", ".addaaffdaaaaaaa", ".aaa.afaa", "......a"]]]]], plates=[[["r",-11,-1,22,3,"rgba(8,10,8,0.35)"],["r",5,-7,4,5,"rgba(15,13,11,1)"],["r",5,-4,4,5,"rgba(15,13,11,1)"],["r",3,-7,4,5,"rgba(15,13,11,1)"],["r",3,-4,4,5,"rgba(15,13,11,1)"],["r",-8,-6,6,5,"rgba(15,13,11,1)"],["r",-9,-4,4,4,"rgba(15,13,11,1)"],["r",-6,-6,6,5,"rgba(15,13,11,1)"],["r",-7,-4,4,4,"rgba(15,13,11,1)"],["r",-18,-9,11,5,"rgba(15,13,11,1)"],["r",-8,-10,9,5,"rgba(15,13,11,1)"],["r",-1,-12,9,5,"rgba(15,13,11,1)"],["r",-3,-11,6,6,"rgba(15,13,11,1)"],["r",-9,-9,7,6,"rgba(15,13,11,1)"],["r",-1,-11,10,8,"rgba(15,13,11,1)"],["r",1,-13,6,4,"rgba(15,13,11,1)"],["r",-3,-11,3,3,"rgba(15,13,11,1)"],["r",-1,-11,3,3,"rgba(15,13,11,1)"],["r",1,-13,3,3,"rgba(15,13,11,1)"],["r",3,-13,3,3,"rgba(15,13,11,1)"],["r",7,-12,6,6,"rgba(15,13,11,1)"],["r",11,-11,6,4,"rgba(15,13,11,1)"],["r",5,-12,5,3,"rgba(15,13,11,1)"],["r",6,-6,2,3,"rgba(65,73,86,1)"],["r",6,-3,2,3,"rgba(65,73,86,1)"],["r",6,-1,2,1,"rgba(17,20,26,1)"],["r",4,-6,2,3,"rgba(26,30,39,1)"],["r",4,-3,2,3,"rgba(26,30,39,1)"],["r",4,-1,2,1,"rgba(17,20,26,1)"],["r",-7,-5,4,3,"rgba(65,73,86,1)"],["r",-8,-3,2,2,"rgba(65,73,86,1)"],["r",-8,-1,4,1,"rgba(17,20,26,1)"],["r",-5,-5,4,3,"rgba(26,30,39,1)"],["r",-6,-3,2,2,"rgba(26,30,39,1)"],["r",-6,-1,4,1,"rgba(17,20,26,1)"],["r",-17,-8,9,3,"rgba(65,73,86,1)"],["r",-17,-8,2,3,"rgba(26,30,39,1)"],["r",-7,-9,7,3,"rgba(65,73,86,1)"],["r",0,-11,7,3,"rgba(65,73,86,1)"],["r",-2,-10,4,4,"rgba(65,73,86,1)"],["r",-8,-8,5,4,"rgba(65,73,86,1)"],["r",0,-10,8,6,"rgba(65,73,86,1)"],["r",2,-12,4,2,"rgba(85,96,122,1)"],["r",-7,-9,7,1,"rgba(26,30,39,1)"],["r",0,-11,6,1,"rgba(26,30,39,1)"],["r",2,-6,4,1,"rgba(26,30,39,1)"],["r",-2,-10,1,1,"rgba(26,30,39,1)"],["r",0,-10,1,1,"rgba(26,30,39,1)"],["r",2,-12,1,1,"rgba(26,30,39,1)"],["r",4,-12,1,1,"rgba(26,30,39,1)"],["r",8,-11,4,4,"rgba(65,73,86,1)"],["r",12,-10,4,2,"rgba(65,73,86,1)"],["r",15,-10,1,1,"rgba(17,20,26,1)"],["r",12,-8,4,1,"rgba(122,32,38,1)"],["r",13,-9,1,1,"rgba(239,226,185,1)"],["r",10,-10,1,1,"rgba(232,173,86,1)"],["r",8,-8,2,2,"rgba(85,96,122,1)"],["r",6,-11,3,1,"rgba(26,30,39,1)"],["r",8,-29,4,7,"rgba(22,20,15,1)"],["r",8,-21,4,3,"rgba(22,20,15,1)"],["r",9,-28,2,5,"rgba(224,64,46,1)"],["r",9,-28,1,2,"rgba(255,138,106,1)"],["r",9,-20,2,1,"rgba(224,64,46,1)"]],[["r",-11,-1,22,3,"rgba(8,10,8,0.35)"],["r",5,-7,4,5,"rgba(15,13,11,1)"],["r",5,-4,4,5,"rgba(15,13,11,1)"],["r",3,-7,4,5,"rgba(15,13,11,1)"],["r",3,-4,4,5,"rgba(15,13,11,1)"],["r",-8,-4,6,5,"rgba(15,13,11,1)"],["r",-9,-2,4,3,"rgba(15,13,11,1)"],["r",-6,-4,6,5,"rgba(15,13,11,1)"],["r",-7,-2,4,3,"rgba(15,13,11,1)"],["r",-18,-7,11,5,"rgba(15,13,11,1)"],["r",-8,-8,9,5,"rgba(15,13,11,1)"],["r",-1,-12,9,5,"rgba(15,13,11,1)"],["r",-3,-11,6,8,"rgba(15,13,11,1)"],["r",-9,-7,7,6,"rgba(15,13,11,1)"],["r",-1,-11,10,8,"rgba(15,13,11,1)"],["r",1,-13,6,4,"rgba(15,13,11,1)"],["r",-3,-9,3,3,"rgba(15,13,11,1)"],["r",-1,-9,3,3,"rgba(15,13,11,1)"],["r",1,-13,3,3,"rgba(15,13,11,1)"],["r",3,-13,3,3,"rgba(15,13,11,1)"],["r",7,-12,6,6,"rgba(15,13,11,1)"],["r",11,-11,6,4,"rgba(15,13,11,1)"],["r",5,-12,5,3,"rgba(15,13,11,1)"],["r",6,-6,2,3,"rgba(65,73,86,1)"],["r",6,-3,2,3,"rgba(65,73,86,1)"],["r",6,-1,2,1,"rgba(17,20,26,1)"],["r",4,-6,2,3,"rgba(26,30,39,1)"],["r",4,-3,2,3,"rgba(26,30,39,1)"],["r",4,-1,2,1,"rgba(17,20,26,1)"],["r",-7,-3,4,3,"rgba(65,73,86,1)"],["r",-8,-1,2,1,"rgba(65,73,86,1)"],["r",-8,-1,4,1,"rgba(17,20,26,1)"],["r",-5,-3,4,3,"rgba(26,30,39,1)"],["r",-6,-1,2,1,"rgba(26,30,39,1)"],["r",-6,-1,4,1,"rgba(17,20,26,1)"],["r",-17,-6,9,3,"rgba(65,73,86,1)"],["r",-17,-6,2,3,"rgba(26,30,39,1)"],["r",-7,-7,7,3,"rgba(65,73,86,1)"],["r",0,-11,7,3,"rgba(65,73,86,1)"],["r",-2,-10,4,6,"rgba(65,73,86,1)"],["r",-8,-6,5,4,"rgba(65,73,86,1)"],["r",0,-10,8,6,"rgba(65,73,86,1)"],["r",2,-12,4,2,"rgba(85,96,122,1)"],["r",-7,-7,7,1,"rgba(26,30,39,1)"],["r",0,-11,6,1,"rgba(26,30,39,1)"],["r",2,-6,4,1,"rgba(26,30,39,1)"],["r",-2,-8,1,1,"rgba(26,30,39,1)"],["r",0,-8,1,1,"rgba(26,30,39,1)"],["r",2,-12,1,1,"rgba(26,30,39,1)"],["r",4,-12,1,1,"rgba(26,30,39,1)"],["r",8,-11,4,4,"rgba(65,73,86,1)"],["r",12,-10,4,2,"rgba(65,73,86,1)"],["r",15,-10,1,1,"rgba(17,20,26,1)"],["r",12,-8,4,1,"rgba(122,32,38,1)"],["r",13,-9,1,1,"rgba(239,226,185,1)"],["r",10,-10,1,1,"rgba(232,173,86,1)"],["r",8,-8,2,2,"rgba(85,96,122,1)"],["r",6,-11,3,1,"rgba(26,30,39,1)"],["r",8,-30,4,7,"rgba(22,20,15,1)"],["r",8,-22,4,3,"rgba(22,20,15,1)"],["r",9,-29,2,5,"rgba(224,64,46,1)"],["r",9,-29,1,2,"rgba(255,138,106,1)"],["r",9,-21,2,1,"rgba(224,64,46,1)"]],[["r",-11,-1,22,3,"rgba(8,10,8,0.35)"],["r",4,-11,7,4,"rgba(15,13,11,1)"],["r",-12,-11,7,4,"rgba(15,13,11,1)"],["r",-21,-15,11,5,"rgba(15,13,11,1)"],["r",-11,-16,12,5,"rgba(15,13,11,1)"],["r",-1,-16,12,5,"rgba(15,13,11,1)"],["r",-12,-15,9,6,"rgba(15,13,11,1)"],["r",0,-15,11,8,"rgba(15,13,11,1)"],["r",2,-17,8,4,"rgba(15,13,11,1)"],["r",9,-16,6,6,"rgba(15,13,11,1)"],["r",13,-15,6,4,"rgba(15,13,11,1)"],["r",13,-12,5,3,"rgba(15,13,11,1)"],["r",7,-16,5,3,"rgba(15,13,11,1)"],["r",5,-10,5,2,"rgba(65,73,86,1)"],["r",9,-9,2,1,"rgba(17,20,26,1)"],["r",-11,-10,5,2,"rgba(65,73,86,1)"],["r",-12,-9,2,1,"rgba(17,20,26,1)"],["r",-20,-14,9,3,"rgba(65,73,86,1)"],["r",-20,-14,2,3,"rgba(26,30,39,1)"],["r",-10,-15,10,3,"rgba(65,73,86,1)"],["r",0,-15,10,3,"rgba(65,73,86,1)"],["r",-11,-14,7,4,"rgba(65,73,86,1)"],["r",1,-14,9,6,"rgba(65,73,86,1)"],["r",3,-16,6,2,"rgba(85,96,122,1)"],["r",-10,-15,10,1,"rgba(26,30,39,1)"],["r",0,-15,9,1,"rgba(26,30,39,1)"],["r",2,-10,6,1,"rgba(26,30,39,1)"],["r",10,-15,4,4,"rgba(65,73,86,1)"],["r",14,-14,4,2,"rgba(65,73,86,1)"],["r",17,-14,1,1,"rgba(17,20,26,1)"],["r",14,-12,4,1,"rgba(122,32,38,1)"],["r",14,-11,3,1,"rgba(65,73,86,1)"],["r",15,-12,1,1,"rgba(239,226,185,1)"],["r",12,-14,1,1,"rgba(232,173,86,1)"],["r",10,-12,2,2,"rgba(85,96,122,1)"],["r",8,-15,3,1,"rgba(26,30,39,1)"]],[["r",-11,-1,22,3,"rgba(8,10,8,0.35)"],["r",7,-9,4,6,"rgba(15,13,11,1)"],["r",7,-5,4,6,"rgba(15,13,11,1)"],["r",5,-9,4,6,"rgba(15,13,11,1)"],["r",5,-5,4,5,"rgba(15,13,11,1)"],["r",-12,-9,7,4,"rgba(15,13,11,1)"],["r",-21,-13,11,5,"rgba(15,13,11,1)"],["r",-11,-14,12,5,"rgba(15,13,11,1)"],["r",-1,-14,12,5,"rgba(15,13,11,1)"],["r",-12,-13,9,6,"rgba(15,13,11,1)"],["r",0,-13,11,8,"rgba(15,13,11,1)"],["r",2,-15,8,4,"rgba(15,13,11,1)"],["r",9,-14,6,6,"rgba(15,13,11,1)"],["r",13,-13,6,4,"rgba(15,13,11,1)"],["r",13,-10,5,3,"rgba(15,13,11,1)"],["r",7,-14,5,3,"rgba(15,13,11,1)"],["r",8,-8,2,4,"rgba(65,73,86,1)"],["r",8,-4,2,4,"rgba(65,73,86,1)"],["r",8,-1,2,1,"rgba(17,20,26,1)"],["r",6,-8,2,4,"rgba(26,30,39,1)"],["r",6,-4,2,3,"rgba(26,30,39,1)"],["r",6,-2,2,1,"rgba(17,20,26,1)"],["r",-11,-8,5,2,"rgba(65,73,86,1)"],["r",-12,-7,2,1,"rgba(17,20,26,1)"],["r",-20,-12,9,3,"rgba(65,73,86,1)"],["r",-20,-12,2,3,"rgba(26,30,39,1)"],["r",-10,-13,10,3,"rgba(65,73,86,1)"],["r",0,-13,10,3,"rgba(65,73,86,1)"],["r",-11,-12,7,4,"rgba(65,73,86,1)"],["r",1,-12,9,6,"rgba(65,73,86,1)"],["r",3,-14,6,2,"rgba(85,96,122,1)"],["r",-10,-13,10,1,"rgba(26,30,39,1)"],["r",0,-13,9,1,"rgba(26,30,39,1)"],["r",2,-8,6,1,"rgba(26,30,39,1)"],["r",10,-13,4,4,"rgba(65,73,86,1)"],["r",14,-12,4,2,"rgba(65,73,86,1)"],["r",17,-12,1,1,"rgba(17,20,26,1)"],["r",14,-10,4,1,"rgba(122,32,38,1)"],["r",14,-9,3,1,"rgba(65,73,86,1)"],["r",15,-10,1,1,"rgba(239,226,185,1)"],["r",12,-12,1,1,"rgba(232,173,86,1)"],["r",10,-10,2,2,"rgba(85,96,122,1)"],["r",8,-13,3,1,"rgba(26,30,39,1)"]],[["r",-11,-1,22,3,"rgba(8,10,8,0.35)"],["r",6,-6,4,5,"rgba(15,13,11,1)"],["r",6,-3,4,4,"rgba(15,13,11,1)"],["r",3,-6,4,5,"rgba(15,13,11,1)"],["r",3,-3,4,4,"rgba(15,13,11,1)"],["r",-8,-9,6,6,"rgba(15,13,11,1)"],["r",-9,-5,4,6,"rgba(15,13,11,1)"],["r",-5,-9,6,6,"rgba(15,13,11,1)"],["r",-6,-5,4,6,"rgba(15,13,11,1)"],["r",-15,-12,8,4,"rgba(15,13,11,1)"],["r",-16,-11,4,5,"rgba(15,13,11,1)"],["r",-8,-14,9,5,"rgba(15,13,11,1)"],["r",-1,-11,9,5,"rgba(15,13,11,1)"],["r",-3,-13,6,7,"rgba(15,13,11,1)"],["r",-9,-13,7,6,"rgba(15,13,11,1)"],["r",-1,-10,10,8,"rgba(15,13,11,1)"],["r",1,-12,6,4,"rgba(15,13,11,1)"],["r",6,-10,6,6,"rgba(15,13,11,1)"],["r",10,-9,6,4,"rgba(15,13,11,1)"],["r",6,-14,4,6,"rgba(15,13,11,1)"],["r",8,-13,3,5,"rgba(15,13,11,1)"],["r",7,-5,2,3,"rgba(65,73,86,1)"],["r",7,-2,2,2,"rgba(65,73,86,1)"],["r",7,-1,2,1,"rgba(17,20,26,1)"],["r",4,-5,2,3,"rgba(26,30,39,1)"],["r",4,-2,2,2,"rgba(26,30,39,1)"],["r",4,-1,2,1,"rgba(17,20,26,1)"],["r",6,-1,4,1,"rgba(17,20,26,1)"],["r",-7,-8,4,4,"rgba(65,73,86,1)"],["r",-8,-4,2,4,"rgba(65,73,86,1)"],["r",-7,-1,2,1,"rgba(17,20,26,1)"],["r",-4,-8,4,4,"rgba(26,30,39,1)"],["r",-5,-4,2,4,"rgba(26,30,39,1)"],["r",-4,-1,2,1,"rgba(17,20,26,1)"],["r",-14,-11,6,2,"rgba(65,73,86,1)"],["r",-15,-10,2,3,"rgba(26,30,39,1)"],["r",-7,-13,7,3,"rgba(65,73,86,1)"],["r",0,-10,7,3,"rgba(65,73,86,1)"],["r",-2,-12,4,5,"rgba(65,73,86,1)"],["r",-8,-12,5,4,"rgba(65,73,86,1)"],["r",0,-9,8,6,"rgba(65,73,86,1)"],["r",2,-11,4,2,"rgba(85,96,122,1)"],["r",-7,-13,7,1,"rgba(26,30,39,1)"],["r",0,-10,6,1,"rgba(26,30,39,1)"],["r",2,-5,4,1,"rgba(26,30,39,1)"],["r",7,-9,4,4,"rgba(65,73,86,1)"],["r",11,-8,4,2,"rgba(65,73,86,1)"],["r",14,-8,1,1,"rgba(17,20,26,1)"],["r",11,-6,4,1,"rgba(122,32,38,1)"],["r",9,-8,1,1,"rgba(232,173,86,1)"],["r",7,-6,2,2,"rgba(85,96,122,1)"],["r",7,-13,2,4,"rgba(65,73,86,1)"],["r",7,-13,1,1,"rgba(26,30,39,1)"],["r",9,-12,1,3,"rgba(26,30,39,1)"]],[["r",-11,-1,22,3,"rgba(8,10,8,0.35)"],["r",6,-7,4,5,"rgba(15,13,11,1)"],["r",6,-4,4,5,"rgba(15,13,11,1)"],["r",3,-7,4,5,"rgba(15,13,11,1)"],["r",3,-4,4,5,"rgba(15,13,11,1)"],["r",-8,-8,6,5,"rgba(15,13,11,1)"],["r",-9,-5,4,6,"rgba(15,13,11,1)"],["r",-5,-8,6,5,"rgba(15,13,11,1)"],["r",-6,-5,4,6,"rgba(15,13,11,1)"],["r",-15,-11,8,4,"rgba(15,13,11,1)"],["r",-16,-10,4,5,"rgba(15,13,11,1)"],["r",-8,-13,9,5,"rgba(15,13,11,1)"],["r",-1,-12,9,5,"rgba(15,13,11,1)"],["r",-3,-12,6,5,"rgba(15,13,11,1)"],["r",-9,-12,7,6,"rgba(15,13,11,1)"],["r",-1,-11,10,8,"rgba(15,13,11,1)"],["r",1,-13,6,4,"rgba(15,13,11,1)"],["r",6,-11,6,6,"rgba(15,13,11,1)"],["r",10,-10,6,4,"rgba(15,13,11,1)"],["r",6,-15,4,6,"rgba(15,13,11,1)"],["r",8,-14,3,5,"rgba(15,13,11,1)"],["r",7,-6,2,3,"rgba(65,73,86,1)"],["r",7,-3,2,3,"rgba(65,73,86,1)"],["r",7,-1,2,1,"rgba(17,20,26,1)"],["r",4,-6,2,3,"rgba(26,30,39,1)"],["r",4,-3,2,3,"rgba(26,30,39,1)"],["r",4,-1,2,1,"rgba(17,20,26,1)"],["r",6,-1,4,1,"rgba(17,20,26,1)"],["r",-7,-7,4,3,"rgba(65,73,86,1)"],["r",-8,-4,2,4,"rgba(65,73,86,1)"],["r",-7,-1,2,1,"rgba(17,20,26,1)"],["r",-4,-7,4,3,"rgba(26,30,39,1)"],["r",-5,-4,2,4,"rgba(26,30,39,1)"],["r",-4,-1,2,1,"rgba(17,20,26,1)"],["r",-14,-10,6,2,"rgba(65,73,86,1)"],["r",-15,-9,2,3,"rgba(26,30,39,1)"],["r",-7,-12,7,3,"rgba(65,73,86,1)"],["r",0,-11,7,3,"rgba(65,73,86,1)"],["r",-2,-11,4,3,"rgba(65,73,86,1)"],["r",-8,-11,5,4,"rgba(65,73,86,1)"],["r",0,-10,8,6,"rgba(65,73,86,1)"],["r",2,-12,4,2,"rgba(85,96,122,1)"],["r",-7,-12,7,1,"rgba(26,30,39,1)"],["r",0,-11,6,1,"rgba(26,30,39,1)"],["r",2,-6,4,1,"rgba(26,30,39,1)"],["r",7,-10,4,4,"rgba(65,73,86,1)"],["r",11,-9,4,2,"rgba(65,73,86,1)"],["r",14,-9,1,1,"rgba(17,20,26,1)"],["r",11,-7,4,1,"rgba(122,32,38,1)"],["r",9,-9,1,1,"rgba(232,173,86,1)"],["r",7,-7,2,2,"rgba(85,96,122,1)"],["r",7,-14,2,4,"rgba(65,73,86,1)"],["r",7,-14,1,1,"rgba(26,30,39,1)"],["r",9,-13,1,3,"rgba(26,30,39,1)"]],[["r",-11,-1,22,3,"rgba(8,10,8,0.35)"],["r",5,-7,4,5,"rgba(15,13,11,1)"],["r",5,-4,4,5,"rgba(15,13,11,1)"],["r",3,-7,4,5,"rgba(15,13,11,1)"],["r",3,-4,4,5,"rgba(15,13,11,1)"],["r",-8,-6,6,5,"rgba(15,13,11,1)"],["r",-9,-4,4,4,"rgba(15,13,11,1)"],["r",-6,-6,6,5,"rgba(15,13,11,1)"],["r",-7,-4,4,4,"rgba(15,13,11,1)"],["r",-18,-9,11,5,"rgba(15,13,11,1)"],["r",-8,-10,9,5,"rgba(15,13,11,1)"],["r",-1,-12,9,5,"rgba(15,13,11,1)"],["r",-3,-11,6,6,"rgba(15,13,11,1)"],["r",-9,-9,7,6,"rgba(15,13,11,1)"],["r",-1,-11,10,8,"rgba(15,13,11,1)"],["r",1,-13,6,4,"rgba(15,13,11,1)"],["r",-3,-11,3,3,"rgba(15,13,11,1)"],["r",-1,-11,3,3,"rgba(15,13,11,1)"],["r",1,-13,3,3,"rgba(15,13,11,1)"],["r",3,-13,3,3,"rgba(15,13,11,1)"],["r",7,-12,6,6,"rgba(15,13,11,1)"],["r",11,-11,6,4,"rgba(15,13,11,1)"],["r",5,-12,5,3,"rgba(15,13,11,1)"],["r",6,-6,2,3,"rgba(162,167,166,1)"],["r",6,-3,2,3,"rgba(162,167,166,1)"],["r",6,-1,2,1,"rgba(58,57,67,1)"],["r",4,-6,2,3,"rgba(110,115,120,1)"],["r",4,-3,2,3,"rgba(110,115,120,1)"],["r",4,-1,2,1,"rgba(58,57,67,1)"],["r",-7,-5,4,3,"rgba(162,167,166,1)"],["r",-8,-3,2,2,"rgba(162,167,166,1)"],["r",-8,-1,4,1,"rgba(58,57,67,1)"],["r",-5,-5,4,3,"rgba(110,115,120,1)"],["r",-6,-3,2,2,"rgba(110,115,120,1)"],["r",-6,-1,4,1,"rgba(58,57,67,1)"],["r",-17,-8,9,3,"rgba(162,167,166,1)"],["r",-17,-8,2,3,"rgba(110,115,120,1)"],["r",-7,-9,7,3,"rgba(162,167,166,1)"],["r",0,-11,7,3,"rgba(162,167,166,1)"],["r",-2,-10,4,4,"rgba(162,167,166,1)"],["r",-8,-8,5,4,"rgba(162,167,166,1)"],["r",0,-10,8,6,"rgba(162,167,166,1)"],["r",2,-12,4,2,"rgba(230,232,224,1)"],["r",-7,-9,7,1,"rgba(110,115,120,1)"],["r",0,-11,6,1,"rgba(110,115,120,1)"],["r",2,-6,4,1,"rgba(110,115,120,1)"],["r",-2,-10,1,1,"rgba(110,115,120,1)"],["r",0,-10,1,1,"rgba(110,115,120,1)"],["r",2,-12,1,1,"rgba(110,115,120,1)"],["r",4,-12,1,1,"rgba(110,115,120,1)"],["r",8,-11,4,4,"rgba(162,167,166,1)"],["r",12,-10,4,2,"rgba(162,167,166,1)"],["r",15,-10,1,1,"rgba(58,57,67,1)"],["r",12,-8,4,1,"rgba(122,32,38,1)"],["r",13,-9,1,1,"rgba(239,226,185,1)"],["r",10,-10,1,1,"rgba(232,173,86,1)"],["r",8,-8,2,2,"rgba(230,232,224,1)"],["r",6,-11,3,1,"rgba(110,115,120,1)"],["r",8,-29,4,7,"rgba(22,20,15,1)"],["r",8,-21,4,3,"rgba(22,20,15,1)"],["r",9,-28,2,5,"rgba(224,64,46,1)"],["r",9,-28,1,2,"rgba(255,138,106,1)"],["r",9,-20,2,1,"rgba(224,64,46,1)"]],[["r",-11,-1,22,3,"rgba(8,10,8,0.35)"],["r",5,-7,4,5,"rgba(15,13,11,1)"],["r",5,-4,4,5,"rgba(15,13,11,1)"],["r",3,-7,4,5,"rgba(15,13,11,1)"],["r",3,-4,4,5,"rgba(15,13,11,1)"],["r",-8,-4,6,5,"rgba(15,13,11,1)"],["r",-9,-2,4,3,"rgba(15,13,11,1)"],["r",-6,-4,6,5,"rgba(15,13,11,1)"],["r",-7,-2,4,3,"rgba(15,13,11,1)"],["r",-18,-7,11,5,"rgba(15,13,11,1)"],["r",-8,-8,9,5,"rgba(15,13,11,1)"],["r",-1,-12,9,5,"rgba(15,13,11,1)"],["r",-3,-11,6,8,"rgba(15,13,11,1)"],["r",-9,-7,7,6,"rgba(15,13,11,1)"],["r",-1,-11,10,8,"rgba(15,13,11,1)"],["r",1,-13,6,4,"rgba(15,13,11,1)"],["r",-3,-9,3,3,"rgba(15,13,11,1)"],["r",-1,-9,3,3,"rgba(15,13,11,1)"],["r",1,-13,3,3,"rgba(15,13,11,1)"],["r",3,-13,3,3,"rgba(15,13,11,1)"],["r",7,-12,6,6,"rgba(15,13,11,1)"],["r",11,-11,6,4,"rgba(15,13,11,1)"],["r",5,-12,5,3,"rgba(15,13,11,1)"],["r",6,-6,2,3,"rgba(162,167,166,1)"],["r",6,-3,2,3,"rgba(162,167,166,1)"],["r",6,-1,2,1,"rgba(58,57,67,1)"],["r",4,-6,2,3,"rgba(110,115,120,1)"],["r",4,-3,2,3,"rgba(110,115,120,1)"],["r",4,-1,2,1,"rgba(58,57,67,1)"],["r",-7,-3,4,3,"rgba(162,167,166,1)"],["r",-8,-1,2,1,"rgba(162,167,166,1)"],["r",-8,-1,4,1,"rgba(58,57,67,1)"],["r",-5,-3,4,3,"rgba(110,115,120,1)"],["r",-6,-1,2,1,"rgba(110,115,120,1)"],["r",-6,-1,4,1,"rgba(58,57,67,1)"],["r",-17,-6,9,3,"rgba(162,167,166,1)"],["r",-17,-6,2,3,"rgba(110,115,120,1)"],["r",-7,-7,7,3,"rgba(162,167,166,1)"],["r",0,-11,7,3,"rgba(162,167,166,1)"],["r",-2,-10,4,6,"rgba(162,167,166,1)"],["r",-8,-6,5,4,"rgba(162,167,166,1)"],["r",0,-10,8,6,"rgba(162,167,166,1)"],["r",2,-12,4,2,"rgba(230,232,224,1)"],["r",-7,-7,7,1,"rgba(110,115,120,1)"],["r",0,-11,6,1,"rgba(110,115,120,1)"],["r",2,-6,4,1,"rgba(110,115,120,1)"],["r",-2,-8,1,1,"rgba(110,115,120,1)"],["r",0,-8,1,1,"rgba(110,115,120,1)"],["r",2,-12,1,1,"rgba(110,115,120,1)"],["r",4,-12,1,1,"rgba(110,115,120,1)"],["r",8,-11,4,4,"rgba(162,167,166,1)"],["r",12,-10,4,2,"rgba(162,167,166,1)"],["r",15,-10,1,1,"rgba(58,57,67,1)"],["r",12,-8,4,1,"rgba(122,32,38,1)"],["r",13,-9,1,1,"rgba(239,226,185,1)"],["r",10,-10,1,1,"rgba(232,173,86,1)"],["r",8,-8,2,2,"rgba(230,232,224,1)"],["r",6,-11,3,1,"rgba(110,115,120,1)"],["r",8,-30,4,7,"rgba(22,20,15,1)"],["r",8,-22,4,3,"rgba(22,20,15,1)"],["r",9,-29,2,5,"rgba(224,64,46,1)"],["r",9,-29,1,2,"rgba(255,138,106,1)"],["r",9,-21,2,1,"rgba(224,64,46,1)"]],[["r",-11,-1,22,3,"rgba(8,10,8,0.35)"],["r",4,-11,7,4,"rgba(15,13,11,1)"],["r",-12,-11,7,4,"rgba(15,13,11,1)"],["r",-21,-15,11,5,"rgba(15,13,11,1)"],["r",-11,-16,12,5,"rgba(15,13,11,1)"],["r",-1,-16,12,5,"rgba(15,13,11,1)"],["r",-12,-15,9,6,"rgba(15,13,11,1)"],["r",0,-15,11,8,"rgba(15,13,11,1)"],["r",2,-17,8,4,"rgba(15,13,11,1)"],["r",9,-16,6,6,"rgba(15,13,11,1)"],["r",13,-15,6,4,"rgba(15,13,11,1)"],["r",13,-12,5,3,"rgba(15,13,11,1)"],["r",7,-16,5,3,"rgba(15,13,11,1)"],["r",5,-10,5,2,"rgba(162,167,166,1)"],["r",9,-9,2,1,"rgba(58,57,67,1)"],["r",-11,-10,5,2,"rgba(162,167,166,1)"],["r",-12,-9,2,1,"rgba(58,57,67,1)"],["r",-20,-14,9,3,"rgba(162,167,166,1)"],["r",-20,-14,2,3,"rgba(110,115,120,1)"],["r",-10,-15,10,3,"rgba(162,167,166,1)"],["r",0,-15,10,3,"rgba(162,167,166,1)"],["r",-11,-14,7,4,"rgba(162,167,166,1)"],["r",1,-14,9,6,"rgba(162,167,166,1)"],["r",3,-16,6,2,"rgba(230,232,224,1)"],["r",-10,-15,10,1,"rgba(110,115,120,1)"],["r",0,-15,9,1,"rgba(110,115,120,1)"],["r",2,-10,6,1,"rgba(110,115,120,1)"],["r",10,-15,4,4,"rgba(162,167,166,1)"],["r",14,-14,4,2,"rgba(162,167,166,1)"],["r",17,-14,1,1,"rgba(58,57,67,1)"],["r",14,-12,4,1,"rgba(122,32,38,1)"],["r",14,-11,3,1,"rgba(162,167,166,1)"],["r",15,-12,1,1,"rgba(239,226,185,1)"],["r",12,-14,1,1,"rgba(232,173,86,1)"],["r",10,-12,2,2,"rgba(230,232,224,1)"],["r",8,-15,3,1,"rgba(110,115,120,1)"]],[["r",-11,-1,22,3,"rgba(8,10,8,0.35)"],["r",7,-9,4,6,"rgba(15,13,11,1)"],["r",7,-5,4,6,"rgba(15,13,11,1)"],["r",5,-9,4,6,"rgba(15,13,11,1)"],["r",5,-5,4,5,"rgba(15,13,11,1)"],["r",-12,-9,7,4,"rgba(15,13,11,1)"],["r",-21,-13,11,5,"rgba(15,13,11,1)"],["r",-11,-14,12,5,"rgba(15,13,11,1)"],["r",-1,-14,12,5,"rgba(15,13,11,1)"],["r",-12,-13,9,6,"rgba(15,13,11,1)"],["r",0,-13,11,8,"rgba(15,13,11,1)"],["r",2,-15,8,4,"rgba(15,13,11,1)"],["r",9,-14,6,6,"rgba(15,13,11,1)"],["r",13,-13,6,4,"rgba(15,13,11,1)"],["r",13,-10,5,3,"rgba(15,13,11,1)"],["r",7,-14,5,3,"rgba(15,13,11,1)"],["r",8,-8,2,4,"rgba(162,167,166,1)"],["r",8,-4,2,4,"rgba(162,167,166,1)"],["r",8,-1,2,1,"rgba(58,57,67,1)"],["r",6,-8,2,4,"rgba(110,115,120,1)"],["r",6,-4,2,3,"rgba(110,115,120,1)"],["r",6,-2,2,1,"rgba(58,57,67,1)"],["r",-11,-8,5,2,"rgba(162,167,166,1)"],["r",-12,-7,2,1,"rgba(58,57,67,1)"],["r",-20,-12,9,3,"rgba(162,167,166,1)"],["r",-20,-12,2,3,"rgba(110,115,120,1)"],["r",-10,-13,10,3,"rgba(162,167,166,1)"],["r",0,-13,10,3,"rgba(162,167,166,1)"],["r",-11,-12,7,4,"rgba(162,167,166,1)"],["r",1,-12,9,6,"rgba(162,167,166,1)"],["r",3,-14,6,2,"rgba(230,232,224,1)"],["r",-10,-13,10,1,"rgba(110,115,120,1)"],["r",0,-13,9,1,"rgba(110,115,120,1)"],["r",2,-8,6,1,"rgba(110,115,120,1)"],["r",10,-13,4,4,"rgba(162,167,166,1)"],["r",14,-12,4,2,"rgba(162,167,166,1)"],["r",17,-12,1,1,"rgba(58,57,67,1)"],["r",14,-10,4,1,"rgba(122,32,38,1)"],["r",14,-9,3,1,"rgba(162,167,166,1)"],["r",15,-10,1,1,"rgba(239,226,185,1)"],["r",12,-12,1,1,"rgba(232,173,86,1)"],["r",10,-10,2,2,"rgba(230,232,224,1)"],["r",8,-13,3,1,"rgba(110,115,120,1)"]],[["r",-11,-1,22,3,"rgba(8,10,8,0.35)"],["r",6,-6,4,5,"rgba(15,13,11,1)"],["r",6,-3,4,4,"rgba(15,13,11,1)"],["r",3,-6,4,5,"rgba(15,13,11,1)"],["r",3,-3,4,4,"rgba(15,13,11,1)"],["r",-8,-9,6,6,"rgba(15,13,11,1)"],["r",-9,-5,4,6,"rgba(15,13,11,1)"],["r",-5,-9,6,6,"rgba(15,13,11,1)"],["r",-6,-5,4,6,"rgba(15,13,11,1)"],["r",-15,-12,8,4,"rgba(15,13,11,1)"],["r",-16,-11,4,5,"rgba(15,13,11,1)"],["r",-8,-14,9,5,"rgba(15,13,11,1)"],["r",-1,-11,9,5,"rgba(15,13,11,1)"],["r",-3,-13,6,7,"rgba(15,13,11,1)"],["r",-9,-13,7,6,"rgba(15,13,11,1)"],["r",-1,-10,10,8,"rgba(15,13,11,1)"],["r",1,-12,6,4,"rgba(15,13,11,1)"],["r",6,-10,6,6,"rgba(15,13,11,1)"],["r",10,-9,6,4,"rgba(15,13,11,1)"],["r",6,-14,4,6,"rgba(15,13,11,1)"],["r",8,-13,3,5,"rgba(15,13,11,1)"],["r",7,-5,2,3,"rgba(162,167,166,1)"],["r",7,-2,2,2,"rgba(162,167,166,1)"],["r",7,-1,2,1,"rgba(58,57,67,1)"],["r",4,-5,2,3,"rgba(110,115,120,1)"],["r",4,-2,2,2,"rgba(110,115,120,1)"],["r",4,-1,2,1,"rgba(58,57,67,1)"],["r",6,-1,4,1,"rgba(58,57,67,1)"],["r",-7,-8,4,4,"rgba(162,167,166,1)"],["r",-8,-4,2,4,"rgba(162,167,166,1)"],["r",-7,-1,2,1,"rgba(58,57,67,1)"],["r",-4,-8,4,4,"rgba(110,115,120,1)"],["r",-5,-4,2,4,"rgba(110,115,120,1)"],["r",-4,-1,2,1,"rgba(58,57,67,1)"],["r",-14,-11,6,2,"rgba(162,167,166,1)"],["r",-15,-10,2,3,"rgba(110,115,120,1)"],["r",-7,-13,7,3,"rgba(162,167,166,1)"],["r",0,-10,7,3,"rgba(162,167,166,1)"],["r",-2,-12,4,5,"rgba(162,167,166,1)"],["r",-8,-12,5,4,"rgba(162,167,166,1)"],["r",0,-9,8,6,"rgba(162,167,166,1)"],["r",2,-11,4,2,"rgba(230,232,224,1)"],["r",-7,-13,7,1,"rgba(110,115,120,1)"],["r",0,-10,6,1,"rgba(110,115,120,1)"],["r",2,-5,4,1,"rgba(110,115,120,1)"],["r",7,-9,4,4,"rgba(162,167,166,1)"],["r",11,-8,4,2,"rgba(162,167,166,1)"],["r",14,-8,1,1,"rgba(58,57,67,1)"],["r",11,-6,4,1,"rgba(122,32,38,1)"],["r",9,-8,1,1,"rgba(232,173,86,1)"],["r",7,-6,2,2,"rgba(230,232,224,1)"],["r",7,-13,2,4,"rgba(162,167,166,1)"],["r",7,-13,1,1,"rgba(110,115,120,1)"],["r",9,-12,1,3,"rgba(110,115,120,1)"]],[["r",-11,-1,22,3,"rgba(8,10,8,0.35)"],["r",6,-7,4,5,"rgba(15,13,11,1)"],["r",6,-4,4,5,"rgba(15,13,11,1)"],["r",3,-7,4,5,"rgba(15,13,11,1)"],["r",3,-4,4,5,"rgba(15,13,11,1)"],["r",-8,-8,6,5,"rgba(15,13,11,1)"],["r",-9,-5,4,6,"rgba(15,13,11,1)"],["r",-5,-8,6,5,"rgba(15,13,11,1)"],["r",-6,-5,4,6,"rgba(15,13,11,1)"],["r",-15,-11,8,4,"rgba(15,13,11,1)"],["r",-16,-10,4,5,"rgba(15,13,11,1)"],["r",-8,-13,9,5,"rgba(15,13,11,1)"],["r",-1,-12,9,5,"rgba(15,13,11,1)"],["r",-3,-12,6,5,"rgba(15,13,11,1)"],["r",-9,-12,7,6,"rgba(15,13,11,1)"],["r",-1,-11,10,8,"rgba(15,13,11,1)"],["r",1,-13,6,4,"rgba(15,13,11,1)"],["r",6,-11,6,6,"rgba(15,13,11,1)"],["r",10,-10,6,4,"rgba(15,13,11,1)"],["r",6,-15,4,6,"rgba(15,13,11,1)"],["r",8,-14,3,5,"rgba(15,13,11,1)"],["r",7,-6,2,3,"rgba(162,167,166,1)"],["r",7,-3,2,3,"rgba(162,167,166,1)"],["r",7,-1,2,1,"rgba(58,57,67,1)"],["r",4,-6,2,3,"rgba(110,115,120,1)"],["r",4,-3,2,3,"rgba(110,115,120,1)"],["r",4,-1,2,1,"rgba(58,57,67,1)"],["r",6,-1,4,1,"rgba(58,57,67,1)"],["r",-7,-7,4,3,"rgba(162,167,166,1)"],["r",-8,-4,2,4,"rgba(162,167,166,1)"],["r",-7,-1,2,1,"rgba(58,57,67,1)"],["r",-4,-7,4,3,"rgba(110,115,120,1)"],["r",-5,-4,2,4,"rgba(110,115,120,1)"],["r",-4,-1,2,1,"rgba(58,57,67,1)"],["r",-14,-10,6,2,"rgba(162,167,166,1)"],["r",-15,-9,2,3,"rgba(110,115,120,1)"],["r",-7,-12,7,3,"rgba(162,167,166,1)"],["r",0,-11,7,3,"rgba(162,167,166,1)"],["r",-2,-11,4,3,"rgba(162,167,166,1)"],["r",-8,-11,5,4,"rgba(162,167,166,1)"],["r",0,-10,8,6,"rgba(162,167,166,1)"],["r",2,-12,4,2,"rgba(230,232,224,1)"],["r",-7,-12,7,1,"rgba(110,115,120,1)"],["r",0,-11,6,1,"rgba(110,115,120,1)"],["r",2,-6,4,1,"rgba(110,115,120,1)"],["r",7,-10,4,4,"rgba(162,167,166,1)"],["r",11,-9,4,2,"rgba(162,167,166,1)"],["r",14,-9,1,1,"rgba(58,57,67,1)"],["r",11,-7,4,1,"rgba(122,32,38,1)"],["r",9,-9,1,1,"rgba(232,173,86,1)"],["r",7,-7,2,2,"rgba(230,232,224,1)"],["r",7,-14,2,4,"rgba(162,167,166,1)"],["r",7,-14,1,1,"rgba(110,115,120,1)"],["r",9,-13,1,3,"rgba(110,115,120,1)"]],[["r",-13,-1,26,3,"rgba(8,10,8,0.35)"],["r",7,-9,4,6,"rgba(15,13,11,1)"],["r",7,-5,4,6,"rgba(15,13,11,1)"],["r",5,-9,4,6,"rgba(15,13,11,1)"],["r",5,-5,4,6,"rgba(15,13,11,1)"],["r",-10,-8,6,5,"rgba(15,13,11,1)"],["r",-11,-6,4,6,"rgba(15,13,11,1)"],["r",-8,-8,6,5,"rgba(15,13,11,1)"],["r",-9,-6,4,6,"rgba(15,13,11,1)"],["r",-22,-12,13,5,"rgba(15,13,11,1)"],["r",-10,-13,11,6,"rgba(15,13,11,1)"],["r",-1,-15,11,6,"rgba(15,13,11,1)"],["r",-3,-14,6,7,"rgba(15,13,11,1)"],["r",-11,-12,9,7,"rgba(15,13,11,1)"],["r",0,-14,10,9,"rgba(15,13,11,1)"],["r",1,-16,8,4,"rgba(15,13,11,1)"],["r",-4,-14,3,3,"rgba(15,13,11,1)"],["r",-2,-14,3,3,"rgba(15,13,11,1)"],["r",0,-16,3,3,"rgba(15,13,11,1)"],["r",2,-16,3,3,"rgba(15,13,11,1)"],["r",1,-17,9,8,"rgba(15,13,11,1)"],["r",2,-18,6,4,"rgba(15,13,11,1)"],["r",1,-18,3,3,"rgba(15,13,11,1)"],["r",3,-19,3,3,"rgba(15,13,11,1)"],["r",5,-19,3,3,"rgba(15,13,11,1)"],["r",7,-18,3,3,"rgba(15,13,11,1)"],["r",4,-12,6,7,"rgba(15,13,11,1)"],["r",5,-7,4,3,"rgba(15,13,11,1)"],["r",2,-12,4,5,"rgba(15,13,11,1)"],["r",9,-15,7,7,"rgba(15,13,11,1)"],["r",14,-13,7,4,"rgba(15,13,11,1)"],["r",7,-15,5,3,"rgba(15,13,11,1)"],["r",8,-8,2,4,"rgba(74,81,99,1)"],["r",8,-4,2,4,"rgba(74,81,99,1)"],["r",8,-1,2,1,"rgba(20,22,28,1)"],["r",6,-8,2,4,"rgba(38,43,54,1)"],["r",6,-4,2,4,"rgba(38,43,54,1)"],["r",6,-1,2,1,"rgba(20,22,28,1)"],["r",-9,-7,4,3,"rgba(74,81,99,1)"],["r",-10,-5,2,4,"rgba(74,81,99,1)"],["r",-10,-1,4,1,"rgba(20,22,28,1)"],["r",-7,-7,4,3,"rgba(38,43,54,1)"],["r",-8,-5,2,4,"rgba(38,43,54,1)"],["r",-8,-1,4,1,"rgba(20,22,28,1)"],["r",-8,-6,2,1,"rgba(138,58,44,1)"],["r",-21,-11,11,3,"rgba(74,81,99,1)"],["r",-21,-11,2,3,"rgba(38,43,54,1)"],["r",-9,-12,9,4,"rgba(74,81,99,1)"],["r",0,-14,9,4,"rgba(74,81,99,1)"],["r",-2,-13,4,5,"rgba(74,81,99,1)"],["r",-10,-11,7,5,"rgba(74,81,99,1)"],["r",1,-13,8,7,"rgba(74,81,99,1)"],["r",2,-15,6,2,"rgba(138,145,162,1)"],["r",-9,-12,9,1,"rgba(38,43,54,1)"],["r",0,-14,8,1,"rgba(38,43,54,1)"],["r",2,-8,5,1,"rgba(38,43,54,1)"],["r",-3,-13,1,1,"rgba(38,43,54,1)"],["r",-1,-13,1,1,"rgba(38,43,54,1)"],["r",1,-15,1,1,"rgba(38,43,54,1)"],["r",3,-15,1,1,"rgba(38,43,54,1)"],["r",2,-16,7,6,"rgba(74,81,99,1)"],["r",3,-17,4,2,"rgba(138,145,162,1)"],["r",2,-17,1,1,"rgba(74,81,99,1)"],["r",4,-18,1,1,"rgba(74,81,99,1)"],["r",6,-18,1,1,"rgba(74,81,99,1)"],["r",8,-17,1,1,"rgba(74,81,99,1)"],["r",5,-11,4,5,"rgba(74,81,99,1)"],["r",6,-6,2,1,"rgba(138,145,162,1)"],["r",3,-11,2,3,"rgba(38,43,54,1)"],["r",5,-16,4,1,"rgba(138,58,44,1)"],["r",8,-13,2,3,"rgba(138,145,162,1)"],["r",10,-14,5,5,"rgba(74,81,99,1)"],["r",15,-12,5,2,"rgba(74,81,99,1)"],["r",19,-12,1,1,"rgba(20,22,28,1)"],["r",15,-10,5,1,"rgba(122,32,38,1)"],["r",16,-11,1,1,"rgba(239,226,185,1)"],["r",13,-13,1,1,"rgba(232,173,86,1)"],["r",10,-10,2,2,"rgba(138,145,162,1)"],["r",8,-14,3,1,"rgba(38,43,54,1)"],["r",10,-33,4,7,"rgba(22,20,15,1)"],["r",10,-25,4,3,"rgba(22,20,15,1)"],["r",11,-32,2,5,"rgba(224,64,46,1)"],["r",11,-32,1,2,"rgba(255,138,106,1)"],["r",11,-24,2,1,"rgba(224,64,46,1)"]],[["r",-13,-1,26,3,"rgba(8,10,8,0.35)"],["r",7,-9,4,6,"rgba(15,13,11,1)"],["r",7,-5,4,6,"rgba(15,13,11,1)"],["r",5,-9,4,6,"rgba(15,13,11,1)"],["r",5,-5,4,6,"rgba(15,13,11,1)"],["r",-10,-6,6,5,"rgba(15,13,11,1)"],["r",-11,-4,4,4,"rgba(15,13,11,1)"],["r",-8,-6,6,5,"rgba(15,13,11,1)"],["r",-9,-4,4,4,"rgba(15,13,11,1)"],["r",-22,-10,13,5,"rgba(15,13,11,1)"],["r",-10,-11,11,6,"rgba(15,13,11,1)"],["r",-1,-15,11,6,"rgba(15,13,11,1)"],["r",-3,-14,6,9,"rgba(15,13,11,1)"],["r",-11,-10,9,7,"rgba(15,13,11,1)"],["r",0,-14,10,9,"rgba(15,13,11,1)"],["r",1,-16,8,4,"rgba(15,13,11,1)"],["r",-4,-12,3,3,"rgba(15,13,11,1)"],["r",-2,-12,3,3,"rgba(15,13,11,1)"],["r",0,-16,3,3,"rgba(15,13,11,1)"],["r",2,-16,3,3,"rgba(15,13,11,1)"],["r",1,-17,9,8,"rgba(15,13,11,1)"],["r",2,-18,6,4,"rgba(15,13,11,1)"],["r",1,-18,3,3,"rgba(15,13,11,1)"],["r",3,-19,3,3,"rgba(15,13,11,1)"],["r",5,-19,3,3,"rgba(15,13,11,1)"],["r",7,-18,3,3,"rgba(15,13,11,1)"],["r",4,-12,6,7,"rgba(15,13,11,1)"],["r",5,-7,4,3,"rgba(15,13,11,1)"],["r",2,-12,4,5,"rgba(15,13,11,1)"],["r",9,-15,7,7,"rgba(15,13,11,1)"],["r",14,-13,7,4,"rgba(15,13,11,1)"],["r",7,-15,5,3,"rgba(15,13,11,1)"],["r",8,-8,2,4,"rgba(74,81,99,1)"],["r",8,-4,2,4,"rgba(74,81,99,1)"],["r",8,-1,2,1,"rgba(20,22,28,1)"],["r",6,-8,2,4,"rgba(38,43,54,1)"],["r",6,-4,2,4,"rgba(38,43,54,1)"],["r",6,-1,2,1,"rgba(20,22,28,1)"],["r",-9,-5,4,3,"rgba(74,81,99,1)"],["r",-10,-3,2,2,"rgba(74,81,99,1)"],["r",-10,-1,4,1,"rgba(20,22,28,1)"],["r",-7,-5,4,3,"rgba(38,43,54,1)"],["r",-8,-3,2,2,"rgba(38,43,54,1)"],["r",-8,-1,4,1,"rgba(20,22,28,1)"],["r",-8,-4,2,1,"rgba(138,58,44,1)"],["r",-21,-9,11,3,"rgba(74,81,99,1)"],["r",-21,-9,2,3,"rgba(38,43,54,1)"],["r",-9,-10,9,4,"rgba(74,81,99,1)"],["r",0,-14,9,4,"rgba(74,81,99,1)"],["r",-2,-13,4,7,"rgba(74,81,99,1)"],["r",-10,-9,7,5,"rgba(74,81,99,1)"],["r",1,-13,8,7,"rgba(74,81,99,1)"],["r",2,-15,6,2,"rgba(138,145,162,1)"],["r",-9,-10,9,1,"rgba(38,43,54,1)"],["r",0,-14,8,1,"rgba(38,43,54,1)"],["r",2,-8,5,1,"rgba(38,43,54,1)"],["r",-3,-11,1,1,"rgba(38,43,54,1)"],["r",-1,-11,1,1,"rgba(38,43,54,1)"],["r",1,-15,1,1,"rgba(38,43,54,1)"],["r",3,-15,1,1,"rgba(38,43,54,1)"],["r",2,-16,7,6,"rgba(74,81,99,1)"],["r",3,-17,4,2,"rgba(138,145,162,1)"],["r",2,-17,1,1,"rgba(74,81,99,1)"],["r",4,-18,1,1,"rgba(74,81,99,1)"],["r",6,-18,1,1,"rgba(74,81,99,1)"],["r",8,-17,1,1,"rgba(74,81,99,1)"],["r",5,-11,4,5,"rgba(74,81,99,1)"],["r",6,-6,2,1,"rgba(138,145,162,1)"],["r",3,-11,2,3,"rgba(38,43,54,1)"],["r",5,-16,4,1,"rgba(138,58,44,1)"],["r",8,-13,2,3,"rgba(138,145,162,1)"],["r",10,-14,5,5,"rgba(74,81,99,1)"],["r",15,-12,5,2,"rgba(74,81,99,1)"],["r",19,-12,1,1,"rgba(20,22,28,1)"],["r",15,-10,5,1,"rgba(122,32,38,1)"],["r",16,-11,1,1,"rgba(239,226,185,1)"],["r",13,-13,1,1,"rgba(232,173,86,1)"],["r",10,-10,2,2,"rgba(138,145,162,1)"],["r",8,-14,3,1,"rgba(38,43,54,1)"],["r",10,-34,4,7,"rgba(22,20,15,1)"],["r",10,-26,4,3,"rgba(22,20,15,1)"],["r",11,-33,2,5,"rgba(224,64,46,1)"],["r",11,-33,1,2,"rgba(255,138,106,1)"],["r",11,-25,2,1,"rgba(224,64,46,1)"]],[["r",-13,-1,26,3,"rgba(8,10,8,0.35)"],["r",6,-13,7,4,"rgba(15,13,11,1)"],["r",-14,-13,7,4,"rgba(15,13,11,1)"],["r",-25,-18,13,5,"rgba(15,13,11,1)"],["r",-13,-19,14,6,"rgba(15,13,11,1)"],["r",-1,-19,14,6,"rgba(15,13,11,1)"],["r",-14,-18,11,7,"rgba(15,13,11,1)"],["r",0,-18,13,9,"rgba(15,13,11,1)"],["r",2,-20,9,4,"rgba(15,13,11,1)"],["r",4,-21,9,8,"rgba(15,13,11,1)"],["r",5,-22,6,4,"rgba(15,13,11,1)"],["r",4,-22,3,3,"rgba(15,13,11,1)"],["r",6,-23,3,3,"rgba(15,13,11,1)"],["r",8,-23,3,3,"rgba(15,13,11,1)"],["r",10,-22,3,3,"rgba(15,13,11,1)"],["r",7,-16,6,7,"rgba(15,13,11,1)"],["r",8,-11,4,3,"rgba(15,13,11,1)"],["r",5,-16,4,5,"rgba(15,13,11,1)"],["r",11,-19,7,7,"rgba(15,13,11,1)"],["r",16,-17,7,4,"rgba(15,13,11,1)"],["r",16,-14,6,3,"rgba(15,13,11,1)"],["r",9,-19,5,3,"rgba(15,13,11,1)"],["r",7,-12,5,2,"rgba(74,81,99,1)"],["r",11,-11,2,1,"rgba(20,22,28,1)"],["r",-13,-12,5,2,"rgba(74,81,99,1)"],["r",-14,-11,2,1,"rgba(20,22,28,1)"],["r",-24,-17,11,3,"rgba(74,81,99,1)"],["r",-24,-17,2,3,"rgba(38,43,54,1)"],["r",-12,-18,12,4,"rgba(74,81,99,1)"],["r",0,-18,12,4,"rgba(74,81,99,1)"],["r",-13,-17,9,5,"rgba(74,81,99,1)"],["r",1,-17,11,7,"rgba(74,81,99,1)"],["r",3,-19,7,2,"rgba(138,145,162,1)"],["r",-12,-18,12,1,"rgba(38,43,54,1)"],["r",0,-18,11,1,"rgba(38,43,54,1)"],["r",3,-12,6,1,"rgba(38,43,54,1)"],["r",5,-20,7,6,"rgba(74,81,99,1)"],["r",6,-21,4,2,"rgba(138,145,162,1)"],["r",5,-21,1,1,"rgba(74,81,99,1)"],["r",7,-22,1,1,"rgba(74,81,99,1)"],["r",9,-22,1,1,"rgba(74,81,99,1)"],["r",11,-21,1,1,"rgba(74,81,99,1)"],["r",8,-15,4,5,"rgba(74,81,99,1)"],["r",9,-10,2,1,"rgba(138,145,162,1)"],["r",6,-15,2,3,"rgba(38,43,54,1)"],["r",8,-20,4,1,"rgba(138,58,44,1)"],["r",11,-17,2,3,"rgba(138,145,162,1)"],["r",9,-14,3,2,"rgba(138,58,44,1)"],["r",12,-18,5,5,"rgba(74,81,99,1)"],["r",17,-16,5,2,"rgba(74,81,99,1)"],["r",21,-16,1,1,"rgba(20,22,28,1)"],["r",17,-14,5,1,"rgba(122,32,38,1)"],["r",17,-13,4,1,"rgba(74,81,99,1)"],["r",18,-14,1,1,"rgba(239,226,185,1)"],["r",15,-17,1,1,"rgba(232,173,86,1)"],["r",12,-14,2,2,"rgba(138,145,162,1)"],["r",10,-18,3,1,"rgba(38,43,54,1)"]],[["r",-13,-1,26,3,"rgba(8,10,8,0.35)"],["r",9,-11,4,7,"rgba(15,13,11,1)"],["r",9,-6,4,7,"rgba(15,13,11,1)"],["r",7,-11,4,6,"rgba(15,13,11,1)"],["r",7,-7,4,7,"rgba(15,13,11,1)"],["r",-14,-11,7,4,"rgba(15,13,11,1)"],["r",-25,-16,13,5,"rgba(15,13,11,1)"],["r",-13,-17,14,6,"rgba(15,13,11,1)"],["r",-1,-17,14,6,"rgba(15,13,11,1)"],["r",-14,-16,11,7,"rgba(15,13,11,1)"],["r",0,-16,13,9,"rgba(15,13,11,1)"],["r",2,-18,9,4,"rgba(15,13,11,1)"],["r",4,-19,9,8,"rgba(15,13,11,1)"],["r",5,-20,6,4,"rgba(15,13,11,1)"],["r",4,-20,3,3,"rgba(15,13,11,1)"],["r",6,-21,3,3,"rgba(15,13,11,1)"],["r",8,-21,3,3,"rgba(15,13,11,1)"],["r",10,-20,3,3,"rgba(15,13,11,1)"],["r",7,-14,6,7,"rgba(15,13,11,1)"],["r",8,-9,4,3,"rgba(15,13,11,1)"],["r",5,-14,4,5,"rgba(15,13,11,1)"],["r",11,-17,7,7,"rgba(15,13,11,1)"],["r",16,-15,7,4,"rgba(15,13,11,1)"],["r",16,-12,6,3,"rgba(15,13,11,1)"],["r",9,-17,5,3,"rgba(15,13,11,1)"],["r",10,-10,2,5,"rgba(74,81,99,1)"],["r",10,-5,2,5,"rgba(74,81,99,1)"],["r",10,-1,2,1,"rgba(20,22,28,1)"],["r",8,-10,2,4,"rgba(38,43,54,1)"],["r",8,-6,2,5,"rgba(38,43,54,1)"],["r",8,-2,2,1,"rgba(20,22,28,1)"],["r",-13,-10,5,2,"rgba(74,81,99,1)"],["r",-14,-9,2,1,"rgba(20,22,28,1)"],["r",-24,-15,11,3,"rgba(74,81,99,1)"],["r",-24,-15,2,3,"rgba(38,43,54,1)"],["r",-12,-16,12,4,"rgba(74,81,99,1)"],["r",0,-16,12,4,"rgba(74,81,99,1)"],["r",-13,-15,9,5,"rgba(74,81,99,1)"],["r",1,-15,11,7,"rgba(74,81,99,1)"],["r",3,-17,7,2,"rgba(138,145,162,1)"],["r",-12,-16,12,1,"rgba(38,43,54,1)"],["r",0,-16,11,1,"rgba(38,43,54,1)"],["r",3,-10,6,1,"rgba(38,43,54,1)"],["r",5,-18,7,6,"rgba(74,81,99,1)"],["r",6,-19,4,2,"rgba(138,145,162,1)"],["r",5,-19,1,1,"rgba(74,81,99,1)"],["r",7,-20,1,1,"rgba(74,81,99,1)"],["r",9,-20,1,1,"rgba(74,81,99,1)"],["r",11,-19,1,1,"rgba(74,81,99,1)"],["r",8,-13,4,5,"rgba(74,81,99,1)"],["r",9,-8,2,1,"rgba(138,145,162,1)"],["r",6,-13,2,3,"rgba(38,43,54,1)"],["r",8,-18,4,1,"rgba(138,58,44,1)"],["r",11,-15,2,3,"rgba(138,145,162,1)"],["r",9,-12,3,2,"rgba(138,58,44,1)"],["r",12,-16,5,5,"rgba(74,81,99,1)"],["r",17,-14,5,2,"rgba(74,81,99,1)"],["r",21,-14,1,1,"rgba(20,22,28,1)"],["r",17,-12,5,1,"rgba(122,32,38,1)"],["r",17,-11,4,1,"rgba(74,81,99,1)"],["r",18,-12,1,1,"rgba(239,226,185,1)"],["r",15,-15,1,1,"rgba(232,173,86,1)"],["r",12,-12,2,2,"rgba(138,145,162,1)"],["r",10,-16,3,1,"rgba(38,43,54,1)"]],[["r",-13,-1,26,3,"rgba(8,10,8,0.35)"],["r",8,-8,4,5,"rgba(15,13,11,1)"],["r",8,-5,4,6,"rgba(15,13,11,1)"],["r",5,-8,4,5,"rgba(15,13,11,1)"],["r",5,-5,4,6,"rgba(15,13,11,1)"],["r",-10,-11,6,7,"rgba(15,13,11,1)"],["r",-11,-6,4,7,"rgba(15,13,11,1)"],["r",-7,-11,6,7,"rgba(15,13,11,1)"],["r",-8,-6,4,7,"rgba(15,13,11,1)"],["r",-19,-15,10,4,"rgba(15,13,11,1)"],["r",-20,-14,4,5,"rgba(15,13,11,1)"],["r",-10,-17,11,6,"rgba(15,13,11,1)"],["r",-1,-14,11,6,"rgba(15,13,11,1)"],["r",-3,-16,6,8,"rgba(15,13,11,1)"],["r",-11,-16,9,7,"rgba(15,13,11,1)"],["r",0,-13,10,9,"rgba(15,13,11,1)"],["r",1,-15,8,4,"rgba(15,13,11,1)"],["r",1,-16,9,8,"rgba(15,13,11,1)"],["r",2,-17,6,4,"rgba(15,13,11,1)"],["r",1,-17,3,3,"rgba(15,13,11,1)"],["r",3,-18,3,3,"rgba(15,13,11,1)"],["r",5,-18,3,3,"rgba(15,13,11,1)"],["r",7,-17,3,3,"rgba(15,13,11,1)"],["r",4,-11,6,7,"rgba(15,13,11,1)"],["r",5,-6,4,3,"rgba(15,13,11,1)"],["r",2,-11,4,5,"rgba(15,13,11,1)"],["r",8,-13,7,7,"rgba(15,13,11,1)"],["r",13,-11,7,4,"rgba(15,13,11,1)"],["r",8,-18,4,7,"rgba(15,13,11,1)"],["r",10,-17,3,6,"rgba(15,13,11,1)"],["r",9,-7,2,3,"rgba(74,81,99,1)"],["r",9,-4,2,4,"rgba(74,81,99,1)"],["r",9,-1,2,1,"rgba(20,22,28,1)"],["r",6,-7,2,3,"rgba(38,43,54,1)"],["r",6,-4,2,4,"rgba(38,43,54,1)"],["r",6,-1,2,1,"rgba(20,22,28,1)"],["r",8,-1,4,1,"rgba(20,22,28,1)"],["r",-9,-10,4,5,"rgba(74,81,99,1)"],["r",-10,-5,2,5,"rgba(74,81,99,1)"],["r",-9,-1,2,1,"rgba(20,22,28,1)"],["r",-6,-10,4,5,"rgba(38,43,54,1)"],["r",-7,-5,2,5,"rgba(38,43,54,1)"],["r",-6,-1,2,1,"rgba(20,22,28,1)"],["r",9,-7,2,1,"rgba(138,58,44,1)"],["r",-18,-14,8,2,"rgba(74,81,99,1)"],["r",-19,-13,2,3,"rgba(38,43,54,1)"],["r",-9,-16,9,4,"rgba(74,81,99,1)"],["r",0,-13,9,4,"rgba(74,81,99,1)"],["r",-2,-15,4,6,"rgba(74,81,99,1)"],["r",-10,-15,7,5,"rgba(74,81,99,1)"],["r",1,-12,8,7,"rgba(74,81,99,1)"],["r",2,-14,6,2,"rgba(138,145,162,1)"],["r",-9,-16,9,1,"rgba(38,43,54,1)"],["r",0,-13,8,1,"rgba(38,43,54,1)"],["r",2,-7,5,1,"rgba(38,43,54,1)"],["r",2,-15,7,6,"rgba(74,81,99,1)"],["r",3,-16,4,2,"rgba(138,145,162,1)"],["r",2,-16,1,1,"rgba(74,81,99,1)"],["r",4,-17,1,1,"rgba(74,81,99,1)"],["r",6,-17,1,1,"rgba(74,81,99,1)"],["r",8,-16,1,1,"rgba(74,81,99,1)"],["r",5,-10,4,5,"rgba(74,81,99,1)"],["r",6,-5,2,1,"rgba(138,145,162,1)"],["r",3,-10,2,3,"rgba(38,43,54,1)"],["r",5,-15,4,1,"rgba(138,58,44,1)"],["r",8,-12,2,3,"rgba(138,145,162,1)"],["r",9,-12,5,5,"rgba(74,81,99,1)"],["r",14,-10,5,2,"rgba(74,81,99,1)"],["r",18,-10,1,1,"rgba(20,22,28,1)"],["r",14,-8,5,1,"rgba(122,32,38,1)"],["r",12,-11,1,1,"rgba(232,173,86,1)"],["r",9,-8,2,2,"rgba(138,145,162,1)"],["r",9,-17,2,5,"rgba(74,81,99,1)"],["r",9,-17,1,1,"rgba(38,43,54,1)"],["r",11,-16,1,4,"rgba(38,43,54,1)"]],[["r",-13,-1,26,3,"rgba(8,10,8,0.35)"],["r",8,-9,4,6,"rgba(15,13,11,1)"],["r",8,-5,4,6,"rgba(15,13,11,1)"],["r",5,-9,4,6,"rgba(15,13,11,1)"],["r",5,-5,4,6,"rgba(15,13,11,1)"],["r",-10,-10,6,7,"rgba(15,13,11,1)"],["r",-11,-5,4,6,"rgba(15,13,11,1)"],["r",-7,-10,6,7,"rgba(15,13,11,1)"],["r",-8,-5,4,6,"rgba(15,13,11,1)"],["r",-19,-14,10,4,"rgba(15,13,11,1)"],["r",-20,-13,4,5,"rgba(15,13,11,1)"],["r",-10,-16,11,6,"rgba(15,13,11,1)"],["r",-1,-15,11,6,"rgba(15,13,11,1)"],["r",-3,-15,6,6,"rgba(15,13,11,1)"],["r",-11,-15,9,7,"rgba(15,13,11,1)"],["r",0,-14,10,9,"rgba(15,13,11,1)"],["r",1,-16,8,4,"rgba(15,13,11,1)"],["r",1,-17,9,8,"rgba(15,13,11,1)"],["r",2,-18,6,4,"rgba(15,13,11,1)"],["r",1,-18,3,3,"rgba(15,13,11,1)"],["r",3,-19,3,3,"rgba(15,13,11,1)"],["r",5,-19,3,3,"rgba(15,13,11,1)"],["r",7,-18,3,3,"rgba(15,13,11,1)"],["r",4,-12,6,7,"rgba(15,13,11,1)"],["r",5,-7,4,3,"rgba(15,13,11,1)"],["r",2,-12,4,5,"rgba(15,13,11,1)"],["r",8,-14,7,7,"rgba(15,13,11,1)"],["r",13,-12,7,4,"rgba(15,13,11,1)"],["r",8,-19,4,7,"rgba(15,13,11,1)"],["r",10,-18,3,6,"rgba(15,13,11,1)"],["r",9,-8,2,4,"rgba(74,81,99,1)"],["r",9,-4,2,4,"rgba(74,81,99,1)"],["r",9,-1,2,1,"rgba(20,22,28,1)"],["r",6,-8,2,4,"rgba(38,43,54,1)"],["r",6,-4,2,4,"rgba(38,43,54,1)"],["r",6,-1,2,1,"rgba(20,22,28,1)"],["r",8,-1,4,1,"rgba(20,22,28,1)"],["r",-9,-9,4,5,"rgba(74,81,99,1)"],["r",-10,-4,2,4,"rgba(74,81,99,1)"],["r",-9,-1,2,1,"rgba(20,22,28,1)"],["r",-6,-9,4,5,"rgba(38,43,54,1)"],["r",-7,-4,2,4,"rgba(38,43,54,1)"],["r",-6,-1,2,1,"rgba(20,22,28,1)"],["r",9,-8,2,1,"rgba(138,58,44,1)"],["r",-18,-13,8,2,"rgba(74,81,99,1)"],["r",-19,-12,2,3,"rgba(38,43,54,1)"],["r",-9,-15,9,4,"rgba(74,81,99,1)"],["r",0,-14,9,4,"rgba(74,81,99,1)"],["r",-2,-14,4,4,"rgba(74,81,99,1)"],["r",-10,-14,7,5,"rgba(74,81,99,1)"],["r",1,-13,8,7,"rgba(74,81,99,1)"],["r",2,-15,6,2,"rgba(138,145,162,1)"],["r",-9,-15,9,1,"rgba(38,43,54,1)"],["r",0,-14,8,1,"rgba(38,43,54,1)"],["r",2,-8,5,1,"rgba(38,43,54,1)"],["r",2,-16,7,6,"rgba(74,81,99,1)"],["r",3,-17,4,2,"rgba(138,145,162,1)"],["r",2,-17,1,1,"rgba(74,81,99,1)"],["r",4,-18,1,1,"rgba(74,81,99,1)"],["r",6,-18,1,1,"rgba(74,81,99,1)"],["r",8,-17,1,1,"rgba(74,81,99,1)"],["r",5,-11,4,5,"rgba(74,81,99,1)"],["r",6,-6,2,1,"rgba(138,145,162,1)"],["r",3,-11,2,3,"rgba(38,43,54,1)"],["r",5,-16,4,1,"rgba(138,58,44,1)"],["r",8,-13,2,3,"rgba(138,145,162,1)"],["r",9,-13,5,5,"rgba(74,81,99,1)"],["r",14,-11,5,2,"rgba(74,81,99,1)"],["r",18,-11,1,1,"rgba(20,22,28,1)"],["r",14,-9,5,1,"rgba(122,32,38,1)"],["r",12,-12,1,1,"rgba(232,173,86,1)"],["r",9,-9,2,2,"rgba(138,145,162,1)"],["r",9,-18,2,5,"rgba(74,81,99,1)"],["r",9,-18,1,1,"rgba(38,43,54,1)"],["r",11,-17,1,4,"rgba(38,43,54,1)"]],[["r",-13,-1,26,3,"rgba(8,10,8,0.35)"],["r",7,-9,4,6,"rgba(15,13,11,1)"],["r",7,-5,4,6,"rgba(15,13,11,1)"],["r",5,-9,4,6,"rgba(15,13,11,1)"],["r",5,-5,4,6,"rgba(15,13,11,1)"],["r",-10,-8,6,5,"rgba(15,13,11,1)"],["r",-11,-6,4,6,"rgba(15,13,11,1)"],["r",-8,-8,6,5,"rgba(15,13,11,1)"],["r",-9,-6,4,6,"rgba(15,13,11,1)"],["r",-22,-12,13,5,"rgba(15,13,11,1)"],["r",-10,-13,11,6,"rgba(15,13,11,1)"],["r",-1,-15,11,6,"rgba(15,13,11,1)"],["r",-3,-14,6,7,"rgba(15,13,11,1)"],["r",-11,-12,9,7,"rgba(15,13,11,1)"],["r",0,-14,10,9,"rgba(15,13,11,1)"],["r",1,-16,8,4,"rgba(15,13,11,1)"],["r",-4,-14,3,3,"rgba(15,13,11,1)"],["r",-2,-14,3,3,"rgba(15,13,11,1)"],["r",0,-16,3,3,"rgba(15,13,11,1)"],["r",2,-16,3,3,"rgba(15,13,11,1)"],["r",1,-17,9,8,"rgba(15,13,11,1)"],["r",2,-18,6,4,"rgba(15,13,11,1)"],["r",1,-18,3,3,"rgba(15,13,11,1)"],["r",3,-19,3,3,"rgba(15,13,11,1)"],["r",5,-19,3,3,"rgba(15,13,11,1)"],["r",7,-18,3,3,"rgba(15,13,11,1)"],["r",4,-12,6,7,"rgba(15,13,11,1)"],["r",5,-7,4,3,"rgba(15,13,11,1)"],["r",2,-12,4,5,"rgba(15,13,11,1)"],["r",9,-15,7,7,"rgba(15,13,11,1)"],["r",14,-13,7,4,"rgba(15,13,11,1)"],["r",7,-15,5,3,"rgba(15,13,11,1)"],["r",8,-8,2,4,"rgba(42,31,38,1)"],["r",8,-4,2,4,"rgba(42,31,38,1)"],["r",8,-1,2,1,"rgba(12,8,9,1)"],["r",6,-8,2,4,"rgba(20,15,19,1)"],["r",6,-4,2,4,"rgba(20,15,19,1)"],["r",6,-1,2,1,"rgba(12,8,9,1)"],["r",-9,-7,4,3,"rgba(42,31,38,1)"],["r",-10,-5,2,4,"rgba(42,31,38,1)"],["r",-10,-1,4,1,"rgba(12,8,9,1)"],["r",-7,-7,4,3,"rgba(20,15,19,1)"],["r",-8,-5,2,4,"rgba(20,15,19,1)"],["r",-8,-1,4,1,"rgba(12,8,9,1)"],["r",-8,-6,2,1,"rgba(180,32,44,1)"],["r",-21,-11,11,3,"rgba(42,31,38,1)"],["r",-21,-11,2,3,"rgba(20,15,19,1)"],["r",-9,-12,9,4,"rgba(42,31,38,1)"],["r",0,-14,9,4,"rgba(42,31,38,1)"],["r",-2,-13,4,5,"rgba(42,31,38,1)"],["r",-10,-11,7,5,"rgba(42,31,38,1)"],["r",1,-13,8,7,"rgba(42,31,38,1)"],["r",2,-15,6,2,"rgba(74,54,64,1)"],["r",-9,-12,9,1,"rgba(20,15,19,1)"],["r",0,-14,8,1,"rgba(20,15,19,1)"],["r",2,-8,5,1,"rgba(20,15,19,1)"],["r",-3,-13,1,1,"rgba(20,15,19,1)"],["r",-1,-13,1,1,"rgba(20,15,19,1)"],["r",1,-15,1,1,"rgba(20,15,19,1)"],["r",3,-15,1,1,"rgba(20,15,19,1)"],["r",-7,-12,1,5,"rgba(180,32,44,1)"],["r",-6,-12,1,2,"rgba(226,70,58,1)"],["r",-4,-12,1,5,"rgba(180,32,44,1)"],["r",-3,-12,1,2,"rgba(226,70,58,1)"],["r",0,-14,1,5,"rgba(180,32,44,1)"],["r",1,-14,1,2,"rgba(226,70,58,1)"],["r",4,-14,1,5,"rgba(180,32,44,1)"],["r",5,-14,1,2,"rgba(226,70,58,1)"],["r",2,-16,7,6,"rgba(42,31,38,1)"],["r",3,-17,4,2,"rgba(74,54,64,1)"],["r",2,-17,1,1,"rgba(42,31,38,1)"],["r",4,-18,1,1,"rgba(42,31,38,1)"],["r",6,-18,1,1,"rgba(42,31,38,1)"],["r",8,-17,1,1,"rgba(42,31,38,1)"],["r",5,-11,4,5,"rgba(42,31,38,1)"],["r",6,-6,2,1,"rgba(74,54,64,1)"],["r",3,-11,2,3,"rgba(20,15,19,1)"],["r",5,-16,4,1,"rgba(180,32,44,1)"],["r",8,-13,2,3,"rgba(74,54,64,1)"],["r",10,-14,5,5,"rgba(42,31,38,1)"],["r",15,-12,5,2,"rgba(42,31,38,1)"],["r",19,-12,1,1,"rgba(12,8,9,1)"],["r",15,-10,5,1,"rgba(122,32,38,1)"],["r",16,-11,1,1,"rgba(239,226,185,1)"],["r",13,-13,1,1,"rgba(255,90,58,1)"],["r",11,-14,1,4,"rgba(180,32,44,1)"],["r",13,-12,2,1,"rgba(180,32,44,1)"],["r",10,-10,2,2,"rgba(74,54,64,1)"],["r",8,-14,3,1,"rgba(20,15,19,1)"],["r",10,-33,4,7,"rgba(22,20,15,1)"],["r",10,-25,4,3,"rgba(22,20,15,1)"],["r",11,-32,2,5,"rgba(224,64,46,1)"],["r",11,-32,1,2,"rgba(255,138,106,1)"],["r",11,-24,2,1,"rgba(224,64,46,1)"]],[["r",-13,-1,26,3,"rgba(8,10,8,0.35)"],["r",7,-9,4,6,"rgba(15,13,11,1)"],["r",7,-5,4,6,"rgba(15,13,11,1)"],["r",5,-9,4,6,"rgba(15,13,11,1)"],["r",5,-5,4,6,"rgba(15,13,11,1)"],["r",-10,-6,6,5,"rgba(15,13,11,1)"],["r",-11,-4,4,4,"rgba(15,13,11,1)"],["r",-8,-6,6,5,"rgba(15,13,11,1)"],["r",-9,-4,4,4,"rgba(15,13,11,1)"],["r",-22,-10,13,5,"rgba(15,13,11,1)"],["r",-10,-11,11,6,"rgba(15,13,11,1)"],["r",-1,-15,11,6,"rgba(15,13,11,1)"],["r",-3,-14,6,9,"rgba(15,13,11,1)"],["r",-11,-10,9,7,"rgba(15,13,11,1)"],["r",0,-14,10,9,"rgba(15,13,11,1)"],["r",1,-16,8,4,"rgba(15,13,11,1)"],["r",-4,-12,3,3,"rgba(15,13,11,1)"],["r",-2,-12,3,3,"rgba(15,13,11,1)"],["r",0,-16,3,3,"rgba(15,13,11,1)"],["r",2,-16,3,3,"rgba(15,13,11,1)"],["r",1,-17,9,8,"rgba(15,13,11,1)"],["r",2,-18,6,4,"rgba(15,13,11,1)"],["r",1,-18,3,3,"rgba(15,13,11,1)"],["r",3,-19,3,3,"rgba(15,13,11,1)"],["r",5,-19,3,3,"rgba(15,13,11,1)"],["r",7,-18,3,3,"rgba(15,13,11,1)"],["r",4,-12,6,7,"rgba(15,13,11,1)"],["r",5,-7,4,3,"rgba(15,13,11,1)"],["r",2,-12,4,5,"rgba(15,13,11,1)"],["r",9,-15,7,7,"rgba(15,13,11,1)"],["r",14,-13,7,4,"rgba(15,13,11,1)"],["r",7,-15,5,3,"rgba(15,13,11,1)"],["r",8,-8,2,4,"rgba(42,31,38,1)"],["r",8,-4,2,4,"rgba(42,31,38,1)"],["r",8,-1,2,1,"rgba(12,8,9,1)"],["r",6,-8,2,4,"rgba(20,15,19,1)"],["r",6,-4,2,4,"rgba(20,15,19,1)"],["r",6,-1,2,1,"rgba(12,8,9,1)"],["r",-9,-5,4,3,"rgba(42,31,38,1)"],["r",-10,-3,2,2,"rgba(42,31,38,1)"],["r",-10,-1,4,1,"rgba(12,8,9,1)"],["r",-7,-5,4,3,"rgba(20,15,19,1)"],["r",-8,-3,2,2,"rgba(20,15,19,1)"],["r",-8,-1,4,1,"rgba(12,8,9,1)"],["r",-8,-4,2,1,"rgba(180,32,44,1)"],["r",-21,-9,11,3,"rgba(42,31,38,1)"],["r",-21,-9,2,3,"rgba(20,15,19,1)"],["r",-9,-10,9,4,"rgba(42,31,38,1)"],["r",0,-14,9,4,"rgba(42,31,38,1)"],["r",-2,-13,4,7,"rgba(42,31,38,1)"],["r",-10,-9,7,5,"rgba(42,31,38,1)"],["r",1,-13,8,7,"rgba(42,31,38,1)"],["r",2,-15,6,2,"rgba(74,54,64,1)"],["r",-9,-10,9,1,"rgba(20,15,19,1)"],["r",0,-14,8,1,"rgba(20,15,19,1)"],["r",2,-8,5,1,"rgba(20,15,19,1)"],["r",-3,-11,1,1,"rgba(20,15,19,1)"],["r",-1,-11,1,1,"rgba(20,15,19,1)"],["r",1,-15,1,1,"rgba(20,15,19,1)"],["r",3,-15,1,1,"rgba(20,15,19,1)"],["r",-7,-10,1,5,"rgba(180,32,44,1)"],["r",-6,-10,1,2,"rgba(226,70,58,1)"],["r",-4,-10,1,5,"rgba(180,32,44,1)"],["r",-3,-10,1,2,"rgba(226,70,58,1)"],["r",0,-14,1,5,"rgba(180,32,44,1)"],["r",1,-14,1,2,"rgba(226,70,58,1)"],["r",4,-14,1,5,"rgba(180,32,44,1)"],["r",5,-14,1,2,"rgba(226,70,58,1)"],["r",2,-16,7,6,"rgba(42,31,38,1)"],["r",3,-17,4,2,"rgba(74,54,64,1)"],["r",2,-17,1,1,"rgba(42,31,38,1)"],["r",4,-18,1,1,"rgba(42,31,38,1)"],["r",6,-18,1,1,"rgba(42,31,38,1)"],["r",8,-17,1,1,"rgba(42,31,38,1)"],["r",5,-11,4,5,"rgba(42,31,38,1)"],["r",6,-6,2,1,"rgba(74,54,64,1)"],["r",3,-11,2,3,"rgba(20,15,19,1)"],["r",5,-16,4,1,"rgba(180,32,44,1)"],["r",8,-13,2,3,"rgba(74,54,64,1)"],["r",10,-14,5,5,"rgba(42,31,38,1)"],["r",15,-12,5,2,"rgba(42,31,38,1)"],["r",19,-12,1,1,"rgba(12,8,9,1)"],["r",15,-10,5,1,"rgba(122,32,38,1)"],["r",16,-11,1,1,"rgba(239,226,185,1)"],["r",13,-13,1,1,"rgba(255,90,58,1)"],["r",11,-14,1,4,"rgba(180,32,44,1)"],["r",13,-12,2,1,"rgba(180,32,44,1)"],["r",10,-10,2,2,"rgba(74,54,64,1)"],["r",8,-14,3,1,"rgba(20,15,19,1)"],["r",10,-34,4,7,"rgba(22,20,15,1)"],["r",10,-26,4,3,"rgba(22,20,15,1)"],["r",11,-33,2,5,"rgba(224,64,46,1)"],["r",11,-33,1,2,"rgba(255,138,106,1)"],["r",11,-25,2,1,"rgba(224,64,46,1)"]],[["r",-13,-1,26,3,"rgba(8,10,8,0.35)"],["r",6,-13,7,4,"rgba(15,13,11,1)"],["r",-14,-13,7,4,"rgba(15,13,11,1)"],["r",-25,-18,13,5,"rgba(15,13,11,1)"],["r",-13,-19,14,6,"rgba(15,13,11,1)"],["r",-1,-19,14,6,"rgba(15,13,11,1)"],["r",-14,-18,11,7,"rgba(15,13,11,1)"],["r",0,-18,13,9,"rgba(15,13,11,1)"],["r",2,-20,9,4,"rgba(15,13,11,1)"],["r",4,-21,9,8,"rgba(15,13,11,1)"],["r",5,-22,6,4,"rgba(15,13,11,1)"],["r",4,-22,3,3,"rgba(15,13,11,1)"],["r",6,-23,3,3,"rgba(15,13,11,1)"],["r",8,-23,3,3,"rgba(15,13,11,1)"],["r",10,-22,3,3,"rgba(15,13,11,1)"],["r",7,-16,6,7,"rgba(15,13,11,1)"],["r",8,-11,4,3,"rgba(15,13,11,1)"],["r",5,-16,4,5,"rgba(15,13,11,1)"],["r",11,-19,7,7,"rgba(15,13,11,1)"],["r",16,-17,7,4,"rgba(15,13,11,1)"],["r",16,-14,6,3,"rgba(15,13,11,1)"],["r",9,-19,5,3,"rgba(15,13,11,1)"],["r",7,-12,5,2,"rgba(42,31,38,1)"],["r",11,-11,2,1,"rgba(12,8,9,1)"],["r",-13,-12,5,2,"rgba(42,31,38,1)"],["r",-14,-11,2,1,"rgba(12,8,9,1)"],["r",-24,-17,11,3,"rgba(42,31,38,1)"],["r",-24,-17,2,3,"rgba(20,15,19,1)"],["r",-12,-18,12,4,"rgba(42,31,38,1)"],["r",0,-18,12,4,"rgba(42,31,38,1)"],["r",-13,-17,9,5,"rgba(42,31,38,1)"],["r",1,-17,11,7,"rgba(42,31,38,1)"],["r",3,-19,7,2,"rgba(74,54,64,1)"],["r",-12,-18,12,1,"rgba(20,15,19,1)"],["r",0,-18,11,1,"rgba(20,15,19,1)"],["r",3,-12,6,1,"rgba(20,15,19,1)"],["r",-9,-18,1,5,"rgba(180,32,44,1)"],["r",-8,-18,1,2,"rgba(226,70,58,1)"],["r",-5,-18,1,5,"rgba(180,32,44,1)"],["r",-4,-18,1,2,"rgba(226,70,58,1)"],["r",0,-18,1,5,"rgba(180,32,44,1)"],["r",1,-18,1,2,"rgba(226,70,58,1)"],["r",5,-18,1,5,"rgba(180,32,44,1)"],["r",6,-18,1,2,"rgba(226,70,58,1)"],["r",5,-20,7,6,"rgba(42,31,38,1)"],["r",6,-21,4,2,"rgba(74,54,64,1)"],["r",5,-21,1,1,"rgba(42,31,38,1)"],["r",7,-22,1,1,"rgba(42,31,38,1)"],["r",9,-22,1,1,"rgba(42,31,38,1)"],["r",11,-21,1,1,"rgba(42,31,38,1)"],["r",8,-15,4,5,"rgba(42,31,38,1)"],["r",9,-10,2,1,"rgba(74,54,64,1)"],["r",6,-15,2,3,"rgba(20,15,19,1)"],["r",8,-20,4,1,"rgba(180,32,44,1)"],["r",11,-17,2,3,"rgba(74,54,64,1)"],["r",9,-14,3,2,"rgba(180,32,44,1)"],["r",12,-18,5,5,"rgba(42,31,38,1)"],["r",17,-16,5,2,"rgba(42,31,38,1)"],["r",21,-16,1,1,"rgba(12,8,9,1)"],["r",17,-14,5,1,"rgba(122,32,38,1)"],["r",17,-13,4,1,"rgba(42,31,38,1)"],["r",18,-14,1,1,"rgba(239,226,185,1)"],["r",15,-17,1,1,"rgba(255,90,58,1)"],["r",13,-18,1,4,"rgba(180,32,44,1)"],["r",15,-16,2,1,"rgba(180,32,44,1)"],["r",12,-14,2,2,"rgba(74,54,64,1)"],["r",10,-18,3,1,"rgba(20,15,19,1)"]],[["r",-13,-1,26,3,"rgba(8,10,8,0.35)"],["r",9,-11,4,7,"rgba(15,13,11,1)"],["r",9,-6,4,7,"rgba(15,13,11,1)"],["r",7,-11,4,6,"rgba(15,13,11,1)"],["r",7,-7,4,7,"rgba(15,13,11,1)"],["r",-14,-11,7,4,"rgba(15,13,11,1)"],["r",-25,-16,13,5,"rgba(15,13,11,1)"],["r",-13,-17,14,6,"rgba(15,13,11,1)"],["r",-1,-17,14,6,"rgba(15,13,11,1)"],["r",-14,-16,11,7,"rgba(15,13,11,1)"],["r",0,-16,13,9,"rgba(15,13,11,1)"],["r",2,-18,9,4,"rgba(15,13,11,1)"],["r",4,-19,9,8,"rgba(15,13,11,1)"],["r",5,-20,6,4,"rgba(15,13,11,1)"],["r",4,-20,3,3,"rgba(15,13,11,1)"],["r",6,-21,3,3,"rgba(15,13,11,1)"],["r",8,-21,3,3,"rgba(15,13,11,1)"],["r",10,-20,3,3,"rgba(15,13,11,1)"],["r",7,-14,6,7,"rgba(15,13,11,1)"],["r",8,-9,4,3,"rgba(15,13,11,1)"],["r",5,-14,4,5,"rgba(15,13,11,1)"],["r",11,-17,7,7,"rgba(15,13,11,1)"],["r",16,-15,7,4,"rgba(15,13,11,1)"],["r",16,-12,6,3,"rgba(15,13,11,1)"],["r",9,-17,5,3,"rgba(15,13,11,1)"],["r",10,-10,2,5,"rgba(42,31,38,1)"],["r",10,-5,2,5,"rgba(42,31,38,1)"],["r",10,-1,2,1,"rgba(12,8,9,1)"],["r",8,-10,2,4,"rgba(20,15,19,1)"],["r",8,-6,2,5,"rgba(20,15,19,1)"],["r",8,-2,2,1,"rgba(12,8,9,1)"],["r",-13,-10,5,2,"rgba(42,31,38,1)"],["r",-14,-9,2,1,"rgba(12,8,9,1)"],["r",-24,-15,11,3,"rgba(42,31,38,1)"],["r",-24,-15,2,3,"rgba(20,15,19,1)"],["r",-12,-16,12,4,"rgba(42,31,38,1)"],["r",0,-16,12,4,"rgba(42,31,38,1)"],["r",-13,-15,9,5,"rgba(42,31,38,1)"],["r",1,-15,11,7,"rgba(42,31,38,1)"],["r",3,-17,7,2,"rgba(74,54,64,1)"],["r",-12,-16,12,1,"rgba(20,15,19,1)"],["r",0,-16,11,1,"rgba(20,15,19,1)"],["r",3,-10,6,1,"rgba(20,15,19,1)"],["r",-9,-16,1,5,"rgba(180,32,44,1)"],["r",-8,-16,1,2,"rgba(226,70,58,1)"],["r",-5,-16,1,5,"rgba(180,32,44,1)"],["r",-4,-16,1,2,"rgba(226,70,58,1)"],["r",0,-16,1,5,"rgba(180,32,44,1)"],["r",1,-16,1,2,"rgba(226,70,58,1)"],["r",5,-16,1,5,"rgba(180,32,44,1)"],["r",6,-16,1,2,"rgba(226,70,58,1)"],["r",5,-18,7,6,"rgba(42,31,38,1)"],["r",6,-19,4,2,"rgba(74,54,64,1)"],["r",5,-19,1,1,"rgba(42,31,38,1)"],["r",7,-20,1,1,"rgba(42,31,38,1)"],["r",9,-20,1,1,"rgba(42,31,38,1)"],["r",11,-19,1,1,"rgba(42,31,38,1)"],["r",8,-13,4,5,"rgba(42,31,38,1)"],["r",9,-8,2,1,"rgba(74,54,64,1)"],["r",6,-13,2,3,"rgba(20,15,19,1)"],["r",8,-18,4,1,"rgba(180,32,44,1)"],["r",11,-15,2,3,"rgba(74,54,64,1)"],["r",9,-12,3,2,"rgba(180,32,44,1)"],["r",12,-16,5,5,"rgba(42,31,38,1)"],["r",17,-14,5,2,"rgba(42,31,38,1)"],["r",21,-14,1,1,"rgba(12,8,9,1)"],["r",17,-12,5,1,"rgba(122,32,38,1)"],["r",17,-11,4,1,"rgba(42,31,38,1)"],["r",18,-12,1,1,"rgba(239,226,185,1)"],["r",15,-15,1,1,"rgba(255,90,58,1)"],["r",13,-16,1,4,"rgba(180,32,44,1)"],["r",15,-14,2,1,"rgba(180,32,44,1)"],["r",12,-12,2,2,"rgba(74,54,64,1)"],["r",10,-16,3,1,"rgba(20,15,19,1)"]],[["r",-13,-1,26,3,"rgba(8,10,8,0.35)"],["r",8,-8,4,5,"rgba(15,13,11,1)"],["r",8,-5,4,6,"rgba(15,13,11,1)"],["r",5,-8,4,5,"rgba(15,13,11,1)"],["r",5,-5,4,6,"rgba(15,13,11,1)"],["r",-10,-11,6,7,"rgba(15,13,11,1)"],["r",-11,-6,4,7,"rgba(15,13,11,1)"],["r",-7,-11,6,7,"rgba(15,13,11,1)"],["r",-8,-6,4,7,"rgba(15,13,11,1)"],["r",-19,-15,10,4,"rgba(15,13,11,1)"],["r",-20,-14,4,5,"rgba(15,13,11,1)"],["r",-10,-17,11,6,"rgba(15,13,11,1)"],["r",-1,-14,11,6,"rgba(15,13,11,1)"],["r",-3,-16,6,8,"rgba(15,13,11,1)"],["r",-11,-16,9,7,"rgba(15,13,11,1)"],["r",0,-13,10,9,"rgba(15,13,11,1)"],["r",1,-15,8,4,"rgba(15,13,11,1)"],["r",1,-16,9,8,"rgba(15,13,11,1)"],["r",2,-17,6,4,"rgba(15,13,11,1)"],["r",1,-17,3,3,"rgba(15,13,11,1)"],["r",3,-18,3,3,"rgba(15,13,11,1)"],["r",5,-18,3,3,"rgba(15,13,11,1)"],["r",7,-17,3,3,"rgba(15,13,11,1)"],["r",4,-11,6,7,"rgba(15,13,11,1)"],["r",5,-6,4,3,"rgba(15,13,11,1)"],["r",2,-11,4,5,"rgba(15,13,11,1)"],["r",8,-13,7,7,"rgba(15,13,11,1)"],["r",13,-11,7,4,"rgba(15,13,11,1)"],["r",8,-18,4,7,"rgba(15,13,11,1)"],["r",10,-17,3,6,"rgba(15,13,11,1)"],["r",9,-7,2,3,"rgba(42,31,38,1)"],["r",9,-4,2,4,"rgba(42,31,38,1)"],["r",9,-1,2,1,"rgba(12,8,9,1)"],["r",6,-7,2,3,"rgba(20,15,19,1)"],["r",6,-4,2,4,"rgba(20,15,19,1)"],["r",6,-1,2,1,"rgba(12,8,9,1)"],["r",8,-1,4,1,"rgba(12,8,9,1)"],["r",-9,-10,4,5,"rgba(42,31,38,1)"],["r",-10,-5,2,5,"rgba(42,31,38,1)"],["r",-9,-1,2,1,"rgba(12,8,9,1)"],["r",-6,-10,4,5,"rgba(20,15,19,1)"],["r",-7,-5,2,5,"rgba(20,15,19,1)"],["r",-6,-1,2,1,"rgba(12,8,9,1)"],["r",9,-7,2,1,"rgba(180,32,44,1)"],["r",-18,-14,8,2,"rgba(42,31,38,1)"],["r",-19,-13,2,3,"rgba(20,15,19,1)"],["r",-9,-16,9,4,"rgba(42,31,38,1)"],["r",0,-13,9,4,"rgba(42,31,38,1)"],["r",-2,-15,4,6,"rgba(42,31,38,1)"],["r",-10,-15,7,5,"rgba(42,31,38,1)"],["r",1,-12,8,7,"rgba(42,31,38,1)"],["r",2,-14,6,2,"rgba(74,54,64,1)"],["r",-9,-16,9,1,"rgba(20,15,19,1)"],["r",0,-13,8,1,"rgba(20,15,19,1)"],["r",2,-7,5,1,"rgba(20,15,19,1)"],["r",-7,-16,1,5,"rgba(180,32,44,1)"],["r",-6,-16,1,2,"rgba(226,70,58,1)"],["r",-4,-16,1,5,"rgba(180,32,44,1)"],["r",-3,-16,1,2,"rgba(226,70,58,1)"],["r",0,-13,1,5,"rgba(180,32,44,1)"],["r",1,-13,1,2,"rgba(226,70,58,1)"],["r",4,-13,1,5,"rgba(180,32,44,1)"],["r",5,-13,1,2,"rgba(226,70,58,1)"],["r",2,-15,7,6,"rgba(42,31,38,1)"],["r",3,-16,4,2,"rgba(74,54,64,1)"],["r",2,-16,1,1,"rgba(42,31,38,1)"],["r",4,-17,1,1,"rgba(42,31,38,1)"],["r",6,-17,1,1,"rgba(42,31,38,1)"],["r",8,-16,1,1,"rgba(42,31,38,1)"],["r",5,-10,4,5,"rgba(42,31,38,1)"],["r",6,-5,2,1,"rgba(74,54,64,1)"],["r",3,-10,2,3,"rgba(20,15,19,1)"],["r",5,-15,4,1,"rgba(180,32,44,1)"],["r",8,-12,2,3,"rgba(74,54,64,1)"],["r",9,-12,5,5,"rgba(42,31,38,1)"],["r",14,-10,5,2,"rgba(42,31,38,1)"],["r",18,-10,1,1,"rgba(12,8,9,1)"],["r",14,-8,5,1,"rgba(122,32,38,1)"],["r",12,-11,1,1,"rgba(255,90,58,1)"],["r",10,-12,1,4,"rgba(180,32,44,1)"],["r",12,-10,2,1,"rgba(180,32,44,1)"],["r",9,-8,2,2,"rgba(74,54,64,1)"],["r",9,-17,2,5,"rgba(42,31,38,1)"],["r",9,-17,1,1,"rgba(20,15,19,1)"],["r",11,-16,1,4,"rgba(20,15,19,1)"]],[["r",-13,-1,26,3,"rgba(8,10,8,0.35)"],["r",8,-9,4,6,"rgba(15,13,11,1)"],["r",8,-5,4,6,"rgba(15,13,11,1)"],["r",5,-9,4,6,"rgba(15,13,11,1)"],["r",5,-5,4,6,"rgba(15,13,11,1)"],["r",-10,-10,6,7,"rgba(15,13,11,1)"],["r",-11,-5,4,6,"rgba(15,13,11,1)"],["r",-7,-10,6,7,"rgba(15,13,11,1)"],["r",-8,-5,4,6,"rgba(15,13,11,1)"],["r",-19,-14,10,4,"rgba(15,13,11,1)"],["r",-20,-13,4,5,"rgba(15,13,11,1)"],["r",-10,-16,11,6,"rgba(15,13,11,1)"],["r",-1,-15,11,6,"rgba(15,13,11,1)"],["r",-3,-15,6,6,"rgba(15,13,11,1)"],["r",-11,-15,9,7,"rgba(15,13,11,1)"],["r",0,-14,10,9,"rgba(15,13,11,1)"],["r",1,-16,8,4,"rgba(15,13,11,1)"],["r",1,-17,9,8,"rgba(15,13,11,1)"],["r",2,-18,6,4,"rgba(15,13,11,1)"],["r",1,-18,3,3,"rgba(15,13,11,1)"],["r",3,-19,3,3,"rgba(15,13,11,1)"],["r",5,-19,3,3,"rgba(15,13,11,1)"],["r",7,-18,3,3,"rgba(15,13,11,1)"],["r",4,-12,6,7,"rgba(15,13,11,1)"],["r",5,-7,4,3,"rgba(15,13,11,1)"],["r",2,-12,4,5,"rgba(15,13,11,1)"],["r",8,-14,7,7,"rgba(15,13,11,1)"],["r",13,-12,7,4,"rgba(15,13,11,1)"],["r",8,-19,4,7,"rgba(15,13,11,1)"],["r",10,-18,3,6,"rgba(15,13,11,1)"],["r",9,-8,2,4,"rgba(42,31,38,1)"],["r",9,-4,2,4,"rgba(42,31,38,1)"],["r",9,-1,2,1,"rgba(12,8,9,1)"],["r",6,-8,2,4,"rgba(20,15,19,1)"],["r",6,-4,2,4,"rgba(20,15,19,1)"],["r",6,-1,2,1,"rgba(12,8,9,1)"],["r",8,-1,4,1,"rgba(12,8,9,1)"],["r",-9,-9,4,5,"rgba(42,31,38,1)"],["r",-10,-4,2,4,"rgba(42,31,38,1)"],["r",-9,-1,2,1,"rgba(12,8,9,1)"],["r",-6,-9,4,5,"rgba(20,15,19,1)"],["r",-7,-4,2,4,"rgba(20,15,19,1)"],["r",-6,-1,2,1,"rgba(12,8,9,1)"],["r",9,-8,2,1,"rgba(180,32,44,1)"],["r",-18,-13,8,2,"rgba(42,31,38,1)"],["r",-19,-12,2,3,"rgba(20,15,19,1)"],["r",-9,-15,9,4,"rgba(42,31,38,1)"],["r",0,-14,9,4,"rgba(42,31,38,1)"],["r",-2,-14,4,4,"rgba(42,31,38,1)"],["r",-10,-14,7,5,"rgba(42,31,38,1)"],["r",1,-13,8,7,"rgba(42,31,38,1)"],["r",2,-15,6,2,"rgba(74,54,64,1)"],["r",-9,-15,9,1,"rgba(20,15,19,1)"],["r",0,-14,8,1,"rgba(20,15,19,1)"],["r",2,-8,5,1,"rgba(20,15,19,1)"],["r",-7,-15,1,5,"rgba(180,32,44,1)"],["r",-6,-15,1,2,"rgba(226,70,58,1)"],["r",-4,-15,1,5,"rgba(180,32,44,1)"],["r",-3,-15,1,2,"rgba(226,70,58,1)"],["r",0,-14,1,5,"rgba(180,32,44,1)"],["r",1,-14,1,2,"rgba(226,70,58,1)"],["r",4,-14,1,5,"rgba(180,32,44,1)"],["r",5,-14,1,2,"rgba(226,70,58,1)"],["r",2,-16,7,6,"rgba(42,31,38,1)"],["r",3,-17,4,2,"rgba(74,54,64,1)"],["r",2,-17,1,1,"rgba(42,31,38,1)"],["r",4,-18,1,1,"rgba(42,31,38,1)"],["r",6,-18,1,1,"rgba(42,31,38,1)"],["r",8,-17,1,1,"rgba(42,31,38,1)"],["r",5,-11,4,5,"rgba(42,31,38,1)"],["r",6,-6,2,1,"rgba(74,54,64,1)"],["r",3,-11,2,3,"rgba(20,15,19,1)"],["r",5,-16,4,1,"rgba(180,32,44,1)"],["r",8,-13,2,3,"rgba(74,54,64,1)"],["r",9,-13,5,5,"rgba(42,31,38,1)"],["r",14,-11,5,2,"rgba(42,31,38,1)"],["r",18,-11,1,1,"rgba(12,8,9,1)"],["r",14,-9,5,1,"rgba(122,32,38,1)"],["r",12,-12,1,1,"rgba(255,90,58,1)"],["r",10,-13,1,4,"rgba(180,32,44,1)"],["r",12,-11,2,1,"rgba(180,32,44,1)"],["r",9,-9,2,2,"rgba(74,54,64,1)"],["r",9,-18,2,5,"rgba(42,31,38,1)"],["r",9,-18,1,1,"rgba(20,15,19,1)"],["r",11,-17,1,4,"rgba(20,15,19,1)"]]];
+const $=id=>document.getElementById(id),ix=id=>$(id).selectedIndex,on=id=>$(id).checked,cv=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}),ctx=c=>c.getContext('2d'),{sin,cos,PI,round,max,min,abs}=Math;
+const roles=['Negro','Cinzento','Alfa','Alfa Carmesim','Filhote'],phases='Repouso|Despertar|Patrulha|Farejo parado|Farejo em marcha|Alerta|Uivo|Perseguição|Cerco móvel|Cerco parado|Finta|Aviso|Bote|Abertura|Recuo|Cobertura|Retorno|Até a presa|Alimentação|Morte|Recuo parado|Aparo · abertura longa'.split('|'),mapping='Deitado Deitado Andando Farejando Andando Alerta Uivando Correndo Cercando Alerta Cercando Agachado Bote Recuperando Recuando Alerta Andando Correndo Comendo Morto Alerta Recuperando'.split(' ');
+const colors=['11141a 1a1e27 303948 414956 65758b 9baebd','3a3943 565b67 6e7378 a2a7a6 c1c6bf e6e8e0','14161c 262b36 363c50 4a5163 8a91a2 ccd2d0','0c0809 140f13 2a1f26 4a3640 804049 e2463a','24201d 463f3a 594f48 6a615a a89c90 d5c4aa'].map(s=>s.split(' ').map(x=>'#'+x));
+function band(g,x1,y1,x2,y2,c,w=1){let n=max(1,Math.ceil(Math.hypot(x1-x2,y1-y2)));for(let i=0;i<=n;i++)R(g,x1+(x2-x1)*i/n,y1+(y2-y1)*i/n,w,w,c)}
+function bounds(c){let a=ctx(c).getImageData(0,0,c.width,c.height).data,x=128,y=128,X=0,Y=0;for(let i=3;i<a.length;i+=4)if(a[i]){let u=(i>>2)%c.width,v=Math.floor((i>>2)/c.width);x=min(x,u);X=max(X,u);y=min(y,v);Y=max(Y,v)}return (X-x+1)+'×'+(Y-y+1)}
+function sprite(r,m,s,u,dir=0){
+let raw=cv(112,80),g=ctx(raw),out=cv(112,80),o=ctx(out),pins=[],p=colors[r],pup=r==4,alpha=r==2||r==3,red=r==3,big=m==2||m==3&&alpha,side=[1,1,1,-1,-1,-1,-1,1][dir],depth=[0,1,2,1,0,-1,-2,-1][dir],ms=0;
+g.translate(56,60);o.translate(56,60);
+let hasInk=false,tip=[12,-24];
+if(!m){
+ let q=[11,12,13,21].indexOf(s);
+ if(!pup&&q>=0){let list=plates[r*6+min(q,2)*2+(u>=(q==0?.7:q==1?.75:.7)?1:0)];for(let [,x,y,w,h,c] of list.slice(1,s==11?-5:undefined)){R(o,x,y,w,h,c);if(c!='rgba(15,13,11,1)')R(g,x,y,w,h,c)}hasInk=true}
+ else{let plot=(x,y,w,h,c)=>{R(o,x,y,w,h,old.css(c));if(old.css(c)!='rgba(15,13,11,1)')R(g,x,y,w,h,old.css(c))};old.lobo({rect:plot,frect(){}},{pup,Papel:alpha?'Alfa':'Comum',Carmesim:red,Pelagem:r==1?'Cinza':'Negro',Fase:mapping[s],Lado:1,T:u,Marca:false});hasInk=true}
+}else{
+let z=alpha?1.25:pup?.6:1,theta=2*PI*u,air=s==12,land=air?max(0,(u-.75)*4):0,leap=air?sin(PI*u):0,run=[7,14,17].includes(s)||pup&&s==2,walk=[2,4,8,16].includes(s),rest=s==0||s==19||s==1,dead=s==19,low=s==11||s==13||s==21,howl=s==6?min(1,sin(PI*u)*1.7):0,eat=s==3||s==18,fake=s==10?sin(PI*u):0,coil=low?(s==11?.6+.4*u:min(1,(1-u)/.3)):0;
+let breath=dead?0:sin(theta)*.6,bob=run?-2*abs(sin(theta)):walk?-.8*abs(sin(theta)):breath,short=1-abs(depth)*.19,spread=air?3*leap:run?cos(theta)*1.4:0;
+let H=(-6-spread)*short,F=(5+spread)*short-fake,Y=rest?-6: -13+bob+coil*2-leap*4+land,front=Y-(big?2:1)-howl*2+coil*2+fake*2+(eat?2:0)+depth*1.4,back=Y-depth*1.3+(rest?1:0);
+if(rest)front=Y-(s==1?u*3:0);
+if(s==15){front-=2;F+=1}if(s==8){front+=2;back+=1}if(s==14){front+=1;back+=2}
+if(s==11)back+=min(1,u/.7)*3;
+function point(x,y){return [round(x*z),round(y*z)]}
+function dot(x,y,c,w=1,h=1){R(g,...point(x,y),max(1,round(w*z)),max(1,round(h*z)),p[c]||c)}
+function l(x,y,a,b,c,w=1){band(g,...point(x,y),...point(a,b),p[c]||c,max(1,round(w*z)))}
+function poly(c,...a){let b=[];for(let j=0;j<a.length;j+=2)b.push(point(a[j],a[j+1]));for(let y=min(...b.map(k=>k[1]));y<=max(...b.map(k=>k[1]));y++){let xs=[];b.forEach(([x1,y1],j)=>{let [x2,y2]=b[(j+1)%b.length];if((y1<=y&&y<y2)||(y2<=y&&y<y1))xs.push(round(x1+(x2-x1)*(y-y1)/(y2-y1)))});xs.sort((a,b)=>a-b);for(let i=0;i<xs.length;i+=2)R(g,xs[i],y,xs[i+1]-xs[i]+1,1,p[c]||c)}}
+let tx=H-2,ty=back+2;
+for(let j=0;j<=13;j++){let a=j/13,x=H-2-j*(s==14?.42:pup?.74:.93),y=back+1+(rest?2:air?1:s==14?10:r==1?5:8)*sin(a*1.65)+a*(dead?0:sin(theta-a*2)*(run?3:1.5))+(red?-3*a*a:0),w=1+round((big?2.6:2)*sin(a*PI));l(tx,ty,x,y,1,w);dot(x,y-1,red&&a>.7?5:3,1,w*.66);if(j<9)dot(x,y-1,4);tx=x;ty=y}
+function leg(f,near){
+ let x=(f?F:H)+(near?-1:2),y=(f?front:back)+3,phase=(u+(near?0:run?.14:.5)+(f?0:run?.5:.25))%1,stride=walk?(phase<.6?1-2*phase/.6:-1+2*(phase-.6)/.4)*3:run?cos(phase*PI*2)*6:0;
+ let foot=x+(f?1:-1)+stride+(air?(f?6:-6)*leap:0)+(f?fake*(near?3:-1):0),base=-1-(air?leap*(f?6:5):walk?max(0,sin((phase-.6)*PI/.4))*2:run?max(0,sin(phase*PI*2))*4:0);
+ if(s==15&&f)foot+=near?2:-1;if(s==11&&!f){heel-=2;hy=base-1}if(air&&u>=.75&&f){base=-1;foot+=1}if(rest){foot=x+(dead?2:f?4:3);base=dead?1:-1}
+ let knee=x+(f?-2:2)+stride*.22,ky=y+(rest?1:3),heel=(knee+foot)/2+(f?.4:-2),hy=(ky+base)/2,shade=near?3:1;
+ l(x-1,y-1,knee-1,ky-1,shade,f?2:3);l(knee,ky,heel,hy,near?2:0,2);l(heel,hy,foot,base,shade);dot(foot,base,near?3:1,3,1);
+ if(near){l(x-1,y-1,knee-1,ky-1,4);dot(foot+1,base,4);pins.push([point(x,y),point(knee,ky),point(heel,hy),point(foot,base)])}
+}
+leg(false,false);leg(true,false);
+let belly=rest?-1:Y+(big?4:3),chest=rest?-1:front+(big?9:7);
+poly(2,H-3,back+2,H,back-1,0,Y,F,front-1,F+4,front+2,F+2,chest,F-1,chest,0,belly,H+3,belly+1,H-2,back+6);
+poly(3,H-3,back+1,H,back-1,0,Y,F,front-1,F+2,front+4,0,belly-1,H+2,back+5,H-2,back+5);
+l(H-2,back,H,back-1,4);l(H+1,back,0,Y,2);l(0,Y,F,front-1,4);
+if(r==1)poly(2,H,back,0,Y,F,front,F-3,front+3,0,Y+1,H+2,back+3);
+leg(false,true);leg(true,true);
+let hx=F+(rest?4:5)-howl*2-coil*2,hy=rest?front+2:front-1-howl*4+(eat?8+sin(theta):s==4?5:fake*2)+depth,crest=big?5:2;
+poly(3,F-4,front+1,F+1,front-crest,hx+2,hy-1,hx+1,hy+3,F+2,chest,F-1,front+4);
+for(let j=0;j<(big?5:3);j++){let x=F+1-j*.36,y=front-crest+j*2,w=(big?6:3)+(j%2?0:1)+(red&&j%2==0?2:0)+(r==0&&j==0?1:0);
+poly(j%2?2:3,x+2,y,x-w,y+(red?-2:j?2:0),x-1,y+3);l(x-w,y+(red?-2:j?2:0),x-1,y,red&&on('ember')?5:j?3:4)}
+if(red&&!on('ember'))for(let i=-5;i<=1;i+=2)l(i,Y,i-1,Y+3,5);
+poly(r==1?5:4,hx,hy+1,hx+2,hy+2,F+2,chest,F+1,front+4);
+if(alpha&&[11,12,13,21].includes(s)){let x=s==11?H-1:s==12?F:F+2;dot(x,s==11?-3:s==12?front+4:-4,red?'#ff5933':'#a94b38',2)}
+if(big)l(F-2,front,F,front-1,red?5:'#a44b37');
+let angle=howl*-.94+(eat?.65:s==4?.37:0),head=pup?1.42:1,ear=low||run||s==14?3:s==1?3*(1-u):rest?2:0;
+function hp(x,y){return [hx+head*(x*cos(angle)-y*sin(angle)),hy+head*(y*cos(angle)+x*sin(angle))]}
+function face(c,...a){let v=[];for(let i=0;i<a.length;i+=2)v.push(...hp(a[i],a[i+1]));poly(c,...v)}
+face(1,0,-1,2-ear,-6,3,-1);face(3,-3,1,-2,-3,1,-3,3,-1,3,2,0,3);face(3,-3,-1,-3-ear,-6-(pup?1:0),0,-2);l(...hp(-3-ear,-5),...hp(-2,-2),2);
+let sn=pup?4:depth?5:6,jaw=howl||air||s==11?1:0;
+face(4,1,0,3,-1,sn,0,sn,2,1,2);l(...hp(1,2),...hp(sn-1,2+jaw),0);l(...hp(1,3),...hp(sn-1,3+jaw),r==1?5:3);
+dot(...hp(sn,0),0,1,2);l(...hp(-1,-2),...hp(2,-2),4);dot(...hp(1,-1),0,2);if(!dead&&(!rest||s==1&&u>.3))dot(...hp(2,-1),red?'#ff653e':'#ffcd69');
+if(jaw)dot(...hp(sn-1,2),'#fff0c6');if(alpha&&on('scar'))l(...hp(-1,-1),...hp(0,1),'#d8b996');
+if(depth>0)dot(...hp(0,-1),'#eab361');if(depth<0)l(...hp(0,-1),...hp(2,-1),3);
+if(on('rim')){l(H,back-1,H+2,back-1,5);dot(...hp(1,-2),5)}
+pins.push([point(H,back),point(0,Y),point(F,front),point(F+2,chest)],[point(...hp(0,2)),point(...hp(sn,2+jaw))]);tip=point(hx,hy-10);
+}
+if(!hasInk){for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)o.drawImage(raw,i-56,j-60);o.globalCompositeOperation='source-in';R(o,-56,-60,112,80,'#100f13');o.globalCompositeOperation='source-over';o.drawImage(raw,-56,-60)}
+return {raw,out,pins,side,tip}
+}
+let tab=0,model=3,u=.4,zoom=1,role=0,phase=5,dir=0,timer,blind=false;
+const titles=['Quem está na trilha?','Anatomia','Passada','Qual deles salta?','Alfa e Carmesim','A alcateia','O ambiente','Continuidade'],models=['Atual¹','A · Caçador da Encosta','B · Guardião da Alcateia','C · Por papel'],names=()=>on('names');
+function select(id,label,values,parent='opts',i=0){$(parent).insertAdjacentHTML('beforeend','<label>'+label+' <select id="'+id+'">'+values.map((v,j)=>'<option '+(i==j?'selected':'')+'>'+v+'</option>').join('')+'</select></label>')}
+function buttons(id,arr,fn){arr.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>fn(i);$(id).append(b)})}
+buttons('tabs',titles.map((s,i)=>(i+1)+' '+s),i=>{location.hash=i+1;go(i)});
+buttons('models',models,i=>{model=i;draw()});
+select('zoom','',['1×','2×','3×'],'transport');select('role','Papel',roles);select('phase','Fase',phases,'opts',5);select('dir','Rumo',['→','↘','↓','↙','←','↖','↑','↗']);select('hour','Luz',['Dia','18h40','19h30']);select('soil','Solo',['Trilha','Relva','Lama','Pinheiro','Rochas','Margem','Fogueira']);select('pack','Grupo',['Cerco','Toca','Caça','Alimento','Retirada','Retorno','Uivo']);select('noise','Sinal',['Parado','Furtivo','Marcha','Ruído']);select('pups','Crias',['0','1','2','3'],'opts',2);
+for(let [id,text] of Object.entries({names:'Nomes',black:'Preto',gray:'Cinza',pins:'Pivôs',area:'Raios',lines:'Guias',mark:'Ameaça',scar:'Cicatriz',ember:'Brasa',rim:'Luz de recorte',rain:'Chuva',ink:'Contorno',flash:'Clarão de dano',rest:'Deitados',rare:'Alfa raro'}))$('checks').insertAdjacentHTML('beforeend','<label><input type="checkbox" id="'+id+'" '+(['names','mark','ember','ink'].includes(id)?'checked':'')+'>'+text+'</label>');
+function title(h,p=''){let d=document.createElement('div');d.innerHTML='<h2>'+h+'</h2>'+(p?'<p>'+p+'</p>':'');$('sheet').append(d);return d}
+function tile(w,h,caption,paint,bg='#887e65'){let f=document.createElement('figure'),c=cv(w,h),g=ctx(c);c.style.width=w*zoom+'px';c.style.height=h*zoom+'px';if(on('gray'))c.style.filter='grayscale(1)';R(g,0,0,w,h,bg);f.append(c);let extra=paint(g);let cap=document.createElement('figcaption');cap.textContent=caption+(typeof extra=='string'?extra:'');f.append(cap);$('sheet').append(f)}
+function ring(g,x,y,r,c){g.beginPath();g.strokeStyle=c;g.arc(x,y,r,0,2*PI);g.stroke()}
+function allowed(r,s){return r==4?([0,1,2,16,19].includes(s)?s:2):s==6||s==15?(r==2||r==3?s:5):s==10&&(r==2||r==3)?8:s}
+function wolf(g,x,y,r=role,m=model,s=phase,t=u,d=dir,black=on('black'),clean=false){
+ s=allowed(r,s);let {out,raw,pins,tip,side}=sprite(r,m,s,t,d),c=on('ink')?out:raw;x=round(x);y=round(y);
+ g.save();g.translate(x,y);g.scale(side,1);
+ if(!clean){let w=[11,11,13,13,8][r];if(on("lines"))band(g,0,0,(ix("hour")?12:-6)*side,5,"#19203042",4);R(g,-w,-1,2*w,3,s==12?'#0c101344':'#090e1166')}
+ if(on('flash')&&!clean&&!black){let b=ctx(c);b.save();b.resetTransform();b.globalCompositeOperation='source-atop';R(b,0,0,112,80,'#ffffff99');b.restore()}if(black){let b=ctx(c);b.save();b.resetTransform();b.globalCompositeOperation='source-in';R(b,0,0,112,80,'black');b.restore()}
+ g.drawImage(c,-56,-60);
+ if(!clean&&s==11&&on('mark'))old.ameaca({rect:(x,y,w,h,c)=>R(g,x,y,w,h,old.css(c))},...tip,t);
+ if(!clean&&on('pins')){for(let chain of pins)chain.forEach(([a,b],i)=>{if(i)band(g,...chain[i-1],a,b,'#7dffed');R(g,a,b,2,2,'#ffc543')});R(g,-1,-1,2,2,'#fff')}
+ if(!clean&&on('area')){ring(g,0,0,[9,9,12,12,6][r],'#65ffe1');ring(g,0,0,[4,4,5,5,3][r],'#ffb352')}
+ g.restore();return [raw,out]
+}
+const backgrounds=new Map();
+function cached(g,k,paint){
+ if(!backgrounds.has(k)){let c=cv(g.canvas.width,g.canvas.height);paint(ctx(c));if(backgrounds.size>=24)backgrounds.delete(backgrounds.keys().next().value);backgrounds.set(k,c)}
+ g.drawImage(backgrounds.get(k),0,0)
+}
+function forest(g,w,h,soil=ix('soil')){cached(g,[w,h,soil].join(),b=>backdrop(b,w,h,soil))}
+function backdrop(g,w,h,soil){
+ grass(g,0,0,w,h,31);if(soil==0)road(g,[[-8,h-12],[w*.27,h-42],[w*.48,h-45],[w*.69,h-38],[w*.84,h-40],[w+15,h-77]],48);
+ if(soil==2)mudPatch(g,0,h-74,w,64,24);
+ if(soil==5)creek(g,w-21,0,h,[],7);
+ for(let j=0;j<w/54;j++){let x=j*54-9,y=h-105+(j*37%25);art.tree(g,x,y,j%3==1,1+j%4)}
+ art.stone(g,35,h-56,3);if(soil==4)for(let j=0;j<4;j++)art.stone(g,80+j*85,h-68,j+1);
+ if(soil==3){art.tree(g,88,h-52,false,3);g.fillStyle='#15282968';g.beginPath();g.ellipse(165,h-40,104,21,0,0,2*PI);g.fill()}
+ if(soil==6){let x=w/2,y=h-22;for(let i=0;i<7;i++){R(g,x+i*3-10,y,3,3,'#453a33');R(g,x+i*2-7,y-4-i%3*3,2,6+i%3*3,i%2?'#ff993c':'#ffdb76')}}
+}
+function light(g,w,h,hour=ix('hour'),soil=ix('soil')){night(g,w,h,[12,18+2/3,19.5][hour],soil==6?[{x:w/2,y:h-25,c:'#f98328ab',r:90}]:[]);if(on('rain')){R(g,0,0,w,h,'#2a476b42');for(let i=0;i<w*h/650;i++){let x=i*137%w,y=(i*41+round(u*60))%h;band(g,x,y,x-1,y+4,'#c7e4ec67')}}}
+function trail(m,w=520,h=195,hour=ix('hour'),soil=ix('soil')){
+ tile(w,h,names()?models[m]+' · B 48 px / Negro / Alfa':'',g=>{forest(g,w,h,soil);let y=h-40;art.hero(g,round(w*.25),y);wolf(g,w*.49,y,0,m);wolf(g,w*.71,y,2,m);light(g,w,h,hour,soil)})}
+function anatomy(r,m,s=phase,d=dir){tile(132,78,names()?models[m].split(' ·')[0]+' · '+roles[r]+'　':'',g=>{R(g,0,60,132,1,'#b6a883');let [a,b]=wolf(g,66,60,r,m,s,u,d);return bounds(a)+' / '+bounds(b)},'#8b886f')}
+function pack(n,hour,mode){
+ let w=410,h=290,nighttime=hour==2,dist=[60,100,200,260][ix('noise')]*(nighttime?1.25:1)*(on('rest')?.6:1);
+ tile(w,h,n+' adultos + '+ix('pups')+' crias · '+$('hour').options[hour].text+' · percepção '+dist.toLocaleString('pt-BR')+' px',g=>{
+ cached(g,"pack",g=>{grass(g,0,0,w,h,12);for(let i=0;i<7;i++)art.tree(g,13+i*66,54+i%3*7,i%2,1+i%4);
+ art.stone(g,52,129,3);art.stone(g,86,115,2);R(g,56,113,23,16,'#211e1e')});let x=216,y=167;
+ if(mode==2)boar(g,x,y,1);else if(mode==3){R(g,x-11,y-4,22,5,'#542e20');band(g,x-5,y,x+7,y-5,'#d4ba8b',2)}else if(mode!=1)art.hero(g,x,y);
+ if(on('lines')){ring(g,x,y,mode==2?56:mode==3?24:72,'#ffe0ae99');ring(g,68,133,36,'#c4ffeb99');ring(g,68,133,320,'#ed9264');ring(g,x,y,dist,'#86dcff99')}
+ let actors=[];for(let j=0;j<n;j++){let a=2*PI*(j?j-1:.5)/(n-1),rad=(j?72:94),dx=cos(a)*rad,dy=sin(a)*rad,st=[j==1?11:j==2?10:8,j%3==0?3:0,7,18,j?14:15,16,j?5:6][mode];
+ if(mode==1){dx=-64+(j%4)*63;dy=-48+Math.floor(j/4)*53}
+ if(mode==3){dx*=.53;dy*=.47;if(j>=5)st=17}
+ if(mode==4||mode==5){dx=-44-(j%4)*42;dy=-46+Math.floor(j/4)*57;if(!j&&mode==4){dx=-30;dy=0}}
+ if(mode==2){dx*=.78;dy*=.78}
+ if(on('rest'))st=0;
+ actors.push([x+dx,y+dy,j?j%2:on('rare')?3:2,st,mode==4&&!j?0:mode==4||mode==5?4:dx>0?4:0])}
+ for(let j=0;j<ix('pups');j++)actors.push([49+j*21,140+j%2*19,4,mode==0||mode==4?16:j%2?0:2,4]);
+ actors.sort((a,b)=>a[1]-b[1]).forEach(([X,Y,r,s,d],i)=>wolf(g,X,Y,r,model,s,(u+i*.137)%1,d));light(g,w,h,hour,0)})}
+function combat(){
+ let seconds=u*2.5,r=role==4?0:role;
+ title('04　Quem vai saltar?','Relógio comum de 2,50 s · '+seconds.toFixed(3)+' s. O primeiro ensaia e recua. O segundo acompanha até 0,385 s, fixa por 0,165 s e salta. O corredor é uma guia de assistência. O alvo desenhado marca a distância, sem cálculo de acerto.');
+ for(let i=0;i<5;i++){
+ let block=i==2,extra=i==3||block,end=.55+(block?36:84)/230,finish=end+(extra?1.5:.9),s=seconds<.55?11:seconds<end?12:seconds<finish?extra?21:13:7,t=s==11?seconds/.55:s==12?(seconds-.55)*230/84:s==7?0:(seconds-end)/(finish-end),dist=min(block?36:84,max(0,(seconds-.55)*230));
+ if(i==0){s=seconds<.6?10:8;t=seconds<.6?seconds/.6:u;dist=max(0,26*(1-abs(seconds/.3-1)))}
+ if(i==4){s=8;t=u;dist=0}
+ tile(260,100,[ 'Finta · 26 px ida e volta','Livre · 84 px','Tronco · exemplo a 36 px','Aparo ao fim · +0,60 s','Cerco · olha para dentro'][i]+' · '+phases[s],g=>{
+ grass(g,0,0,260,100,4);let y=65;if(block)R(g,100,25,13,44,'#412b21');art.hero(g,142,y);
+ if(on('lines')&&[11,12].includes(s))R(g,58+dist,y-11,84-dist,22,'#ff794965');
+ wolf(g,58+dist,y+(i==4?12*sin(2*PI*u):0),i==0?0:r,model,s,t,0);
+ for(let j=0;j<250;j++){let a=j/100;R(g,5+j,84,1,5,i==0?a<.6?'#dcaf69':'#455050':i==4?'#b7c9ad':a<.385?'#f7bc5b':a<.55?'#f16846':a<end?'#fbebc7':a<finish?'#73d1be':'#455050')}
+ R(g,5+u*249,80,1,13,'#fff')})}
+ title('Mira　/　trava　/　voo　/　abertura','Âmbar → vermelho → marfim → jade. O contato pode ocorrer antes do pouso. A pose muda aos 63 px. Um obstáculo encurta a trajetória e prolonga a abertura. O aparo também empurra 14 px no jogo, omitidos aqui para alinhar os apoios.');
+ for(let [s,t,label] of [[11,0,'Início'],[11,.699,'Última mira'],[11,.70,'Fixação'],[12,0,'Saída'],[12,.4,'Extensão'],[12,.75,'Pouso'],[13,.3,'Absorção'],[13,.95,'Fim']])tile(100,72,label,g=>{wolf(g,50,59,r,model,s,t,0)})
+}
+let order=[0,1,2,3,4].sort(()=>Math.random()-.5);
+function draw(){
+ $('sheet').replaceChildren();u=+$('frame').value/40;role=ix('role');phase=ix('phase');dir=ix('dir');zoom=1+ix('zoom');$('count').textContent='Q '+$('frame').value+' / 40　·　'+round(u*100)+'%';
+ for(let [id,k] of [['models',model],['tabs',tab]])[...$(id).children].forEach((b,i)=>b.classList.toggle('sel',i==k));
+ for(let id of ['pack','noise','pups','rest','rare'])$(id).parentElement.hidden=tab!=5;
+ let name=r=>names()?roles[r]:'',label=m=>names()?models[m]:'';
+ if(tab==0){
+ trail(model);tile(380,195,names()?'Campanha · '+models[model]:'',g=>{for(let i=0;i<5;i++){wolf(g,40+75*i,82,i,model,5,u,0,true,true);wolf(g,40+75*i,151,i,model,5,u,0,false,true)}},'#bbb397');
+ let top=title('01　Reconheça pelo contorno','Da esquerda para a direita, a faixa superior segue a ordem do catálogo. A prova abaixo embaralha os papéis. Escolha antes de revelar.');let b=document.createElement('button');b.textContent=blind?'Embaralhar novamente':'Revelar papéis';b.onclick=()=>{blind=!blind;if(!blind)order.sort(()=>Math.random()-.5);draw()};top.append(b);
+ order.forEach((r,i)=>tile(104,70,blind?roles[r]:String(i+1),g=>{wolf(g,52,55,r,model,5,.3,0,true,true)},'#d3c9ae'));
+ title('Mesmo chão, mesmo instante','¹ Atual combina comandos originais do Ateliê 05 no combate adulto e transcrição T08f adaptada nas demais cenas. Veja as diferenças no relatório. A, B e C são estudos novos.');for(let i=0;i<4;i++)trail(i,340,162);
+ title('Catálogo da campanha','Cada papel usa apenas gestos compatíveis. Uma fase incompatível cede lugar ao alerta, cerco ou trote juvenil.');roles.forEach((v,r)=>tile(133,90,name(r)+' · '+phases[allowed(r,phase)],g=>{wolf(g,66,65,r)}));
+ title('Atlas　/　referências independentes','Matrizes de patas, corpo e cabeça sobrepostas em repouso gráfico. Galeria e mapa opcional.');atlas.forEach(([pal,parts],i=>tile(127,74,names()?['Sombra de Ébano','Manto da Bruma','Luar Branco','Guardião da Geada','Brasa do Poente'][i]:'',g=>{for(let [x,y,rows] of parts)rows.forEach((row,j)=>[...row].forEach((k,l)=>{if(k!='.')R(g,64+x+l,55+y+j,1,1,on('black')?'black':pal[k.charCodeAt(0)-97])}))})));
+ }else if(tab==1){
+ title('02　O peso da cernelha','Medidas em pixels sem / com contorno, calculadas sobre a tinta do quadro. Sem sombra nem sinal. Pivôs em jade mostram coluna, peito, cotovelo, jarrete, mandíbula e apoios das propostas. Raios em jade para o corpo e laranja para a colisão de movimento.');
+ for(let r of [role,...[0,1,2,3,4].filter(x=>x!=role)]){title(name(r)+'　'+phases[allowed(r,phase)]);for(let i=0;i<4;i++)anatomy(r,i)}
+ }else if(tab==2){
+ title('03　Apoio e suspensão','Acima, o ciclo no lugar e o deslocamento ilustrado em oito rumos. O original conserva o perfil lateral. Nas propostas há encurtamento e sobreposição em profundidade. Abaixo, repertório do papel selecionado.');anatomy(role,model);
+ for(let i=0;i<8;i++)tile(147,119,$('dir').options[i].text,g=>{let a=i*PI/4,len=[2,4,8,16].includes(phase)?10:[7,14,17].includes(phase)?48:0,x=73+cos(a)*(u-.5)*len,y=70+sin(a)*(u-.5)*len;band(g,73-28*cos(a),70-28*sin(a),73+28*cos(a),70+28*sin(a),'#bbb796');wolf(g,x,y,role,model,phase,u,i)});
+ title('Do repouso ao retorno','A cadência de leitura é ajustada por fase. O despertar é uma interpolação proposta. Passada de referência em marcha com 10 px por ciclo. A faixa não impõe uma sequência de IA.');
+ phases.forEach((v,i)=>{if(allowed(role,i)==i)tile(126,74,v,g=>{R(g,0,60,126,1,'#b4ab93');wolf(g,63,60,role,model,i)})});
+ }else if(tab==3)combat();
+ else if(tab==4){
+ title('05　Uma crista, dois sinais','Alterne cicatriz, brasa, cinza e ameaça. O vermelho da pelagem é permanente. Só o aviso recebe a exclamação.');for(let s of [...new Set([phase,6,11,12,13,15])]){title(phases[s]);for(let r of [2,3])for(let m of [0,model])tile(119,80,name(r)+' '+label(m),g=>{wolf(g,59,63,r,m,s)})}
+ }else if(tab==5){
+ title('06　Uma vaga para o bote','Montagens de posições, sem IA. Compare a mesma composição em cada horário. Guias mostram anel de 72 px (56 na caça e 24 de alcance para comer), abrigo de 36 px, arco territorial de 320 px e referência azul de percepção centrada no alvo. “Deitados” isola o modificador de repouso.');
+ for(let n of [5,9])for(let j of [0,1,2])pack(n,j,ix('pack'));
+ title('18h40 ≠ 19h30','A busca distante por cervos abre às 18h. A percepção noturna só cresce às 19h30. Dentro de 320 px da toca, a noite impede a retirada. As crias ficam perto da toca. A posição da refeição é esquemática.');
+ }else if(tab==6){
+ title('07　Contraste na Encosta','O primeiro recorte segue seus controles. Compare a faixa de luz em seguida e escolha um horário para a sequência de terrenos. Use Aviso para conferir a marca sob chuva.');
+ trail(model);for(let j=0;j<3;j++){title($('hour').options[j].text);trail(model,370,170,j);trail(model,370,170,j,6)}
+ for(let i=1;i<=6;i++){title($('soil').options[i].text);trail(model,390,177,ix('hour'),i)}
+ }else{
+ title('08　À distância de seis ladrilhos','192 px de centro a centro. Juca espera diante do adulto atingível. A cria no mesmo lugar não aciona essa espera. A sandália depende de Rastreamento. As pegadas de lobo continuam visíveis.');
+ for(let r of [0,4])for(let track of [0,1])tile(390,157,(r?'Filhote · segue':'Adulto · espera')+(track?' · com Rastreamento':' · sem Rastreamento'),g=>{forest(g,390,157,0);let y=116;if(track)for(let i=0;i<4;i++)sandal(g,14+i*15,y+(i%2)*3,false);for(let i=0;i<4;i++){let x=292+i*18;R(g,x,y,2,2,C.mark);for(let j=-2;j<2;j++)R(g,x-3+abs(j),y+j*2,1,1,C.mark)}jucaSide(g,80,y,{hand:r==0});wolf(g,272,y,r,model,r?2:5,u,4);if(on('lines'))for(let i=0;i<=6;i++)R(g,80+32*i,y+9,1,6,'#fff');light(g,390,157,ix('hour'),0)});
+ title('Ao voltar ao bloco','O estado da jornada conserva a toca e os restos por identificador. Os vivos podem ser recriados no ponto da alcateia quando o grupo é descarregado. Partes já recolhidas não retornam.');
+ for(let [s,l] of [[0,'Vivo · repouso'],[19,'Morto · partes restantes'],[19,'Reentrada · partes restantes'],[-1,'Tudo recolhido']])tile(158,92,l,g=>{grass(g,0,0,158,92,9);if(s>=0)wolf(g,79,63,role,model,s,u,0)})}
+}
+function go(i){tab=i;draw()}
+function pause(){clearInterval(timer);timer=null;$('play').textContent='▶ Animar'}
+function advance(n){$('frame').value=(+$('frame').value+n+41)%41;draw()}
+$('play').onclick=()=>{if(timer)return pause();$('play').textContent='Ⅱ Pausar';let duration=tab==3?2.5:({5:.7,6:1.2,10:.6,11:.55,12:84/230,13:.9,21:1.5}[phase]||1.2),start=performance.now()-u*duration*1000;timer=setInterval(()=>{$('frame').value=round(((performance.now()-start)/(duration*1000)%1)*40);draw()},32)};
+$('prev').onclick=()=>{pause();advance(-1)};$('next').onclick=()=>{pause();advance(1)};$('reset').onclick=()=>{pause();$('frame').value=0;draw()};
+document.oninput=e=>{if(e.target.id=='frame'||e.target.id=='phase')pause();draw()};
+function fromHash(){pause();go(max(0,min(7,(parseInt(location.hash.slice(1))||1)-1)))}window.onhashchange=fromHash;fromHash()
+</script></html>
