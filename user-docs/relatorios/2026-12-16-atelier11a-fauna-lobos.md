@@ -1,5 +1,53 @@
 # 11A · Lobos da Encosta Cinzenta
 
+## Etapa 2 · Guardião da Alcateia implementado
+
+16/12/2026 · **1B · 2B · 3B · 4B · 5B · 6B · 7B · 8A**. O criador escolheu o perfil B para todos os adultos. A referência do Alfa Carmesim é B em Alerta. A escolha substitui a recomendação inicial de combinar A e B. Direção aprovada, aparência implementada ainda em avaliação. A branch `atelier/fauna-viva-lobos` permanece separada da main.
+
+[Abrir a comparação em 1× e 3×](2026-12-16-atelier11a-fauna-lobos.html#5) · [Roteiro de validação](../tasks/testes-pendentes.md#ateliê-11a)
+
+### Como comparar
+
+A primeira faixa mantém o Alfa Carmesim de perfil em Alerta, na mesma linha de chão, com luz neutra e respiração a 40%. À esquerda fica a função B original da prancha 061fd03. À direita fica uma segunda implementação em JavaScript, transcrita de Quadro em [LoboArt.cs](../../src/Elements/Fauna/LoboArt.cs), com paletas e expressões geométricas extraídas do código. A rasterização reproduz o preenchimento em faixas, o arredondamento e a vizinhança de oito pixels para o contorno. A prancha usa fase escolhida e formas padrão. Ela não executa C#, não lê a cena nem demonstra equivalência pixel a pixel no Godot. Abertura local no navegador integrado bloqueada na etapa 1. Nesta entrega a revisão do HTML foi estática, incluindo sintaxe JavaScript.
+
+Para julgar as diferenças em movimento, selecione uma fase, desative os nomes e alterne B e C# no mesmo quadro. A vista de anatomia mostra o envelope com e sem contorno. Na transcrição, a chuva e a noite ativam o recorte automaticamente. Os controles históricos de cicatriz e listras alteram apenas os estudos. As referências do Atlas permanecem separadas.
+
+### Onde encontrar
+
+| Variante | Campanha | Referência direta |
+|---|---|---|
+| Negro e Cinzento | Encosta Cinzenta, adultos comuns com pelagem determinada pela semente | Galeria, fileiras de lobos da Planície, ou Inspeção F → 8 |
+| Alfa | Líder de alcateia comum | Mesmos mostruários, coluna Alerta e ciclo do uivo |
+| Alfa Carmesim | Líder raro, 1% por alcateia. Uma jornada específica pode não ter o raro | Galeria → Alfa Carmesim → Alerta. Inspeção F → 8, quarta linha. Mapa opcional, encontro de alcateia com ForceRare |
+| Filhotes | Perto da toca quando gerados, 35% por grupo | Galeria, nova fileira juvenil após os adultos, com descanso, trote e retorno |
+
+### Mudanças e limites técnicos
+
+- **a704c0f** traz a malha B e a conexão a Wolf.PoseOf. O desenho usa peito 9, ventre 4 e apenas um fator de porte. A cabeça juvenil usa 1,42 sobre a malha reduzida. A crista do Carmesim conserva as pontas assimétricas, o grafite avermelhado e o olho aceso. O uivo gira o focinho sobre a garganta. A carcaça usa o mesmo desenho em Morto, com olhos fechados e membros estendidos.
+- O perfil é espelhado depois da rasterização. A componente vertical de Facing controla encurtamento, sobreposição da cabeça e altura de ombro e quadril. Mantém-se o último lado válido dentro da zona morta de 0,05. O despertar de até 0,22 s é apenas visual ao sair do repouso para estados compatíveis. O passo deriva da distância efetiva. A finta usa o tempo de Feint, a cobertura abre a base e o aviso é exclusivo de Tell. Travel e ExtraRecover continuam comandando o salto e a abertura.
+- SceneLight fornece luz diurna e chuva para o recorte no dorso e na face. Sombra local com opacidade 0,35 no chão e 0,17 em voo. A projeção ambiental continua em PlainsShadows. Não há consulta de oclusão por árvore ou material específico de lama. O contraste nesses fundos precisa de avaliação em cena.
+- **d6c64db** adapta a grade de [Inspeção](../../src/Dev/InspecaoLobo.cs), a [Galeria](../../src/Dev/Vitrine.cs) e o [mapa opcional](../../src/Plains/PlainsGame.TestMap.cs). A Inspeção mostra o ciclo a 1× para acomodar os novos envelopes. O Atlas e a seleção natural da campanha permanecem independentes.
+- O desenho reutiliza um buffer de índices de 192×128, 24 KiB por thread que desenha, e doze cores. Limpa as linhas usadas e agrupa pixels contíguos. Os polígonos usam espaço temporário na pilha. Não há textura por quadro, cache por instante ou busca de criaturas nova. A malha custa mais operações geométricas. Não há medição de FPS ou memória nesta etapa.
+- Revisão estática direta sem revisor independente. Steer e seu limite de sondagens, o tratamento de corpos inválidos, a remoção de Died, o consumo das carcaças, o vetor de passos e a busca de presas continuam na lógica anterior. Nenhuma alteração no cérebro, JSON, dano, progressão, assistência, colisões, rastreamento, Juca, saves ou desenhos das outras famílias.
+
+### Validação e encaminhamento
+
+Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo).
+
+Uma execução de `dotnet build --no-incremental` concluiu com **0 erros e 2 avisos**. CS0108 em InventarioCheck.cs, linha 160, por ocultação de Control.Size. CS0219 em TechCheck.cs, linha 143, por variável went sem uso. Ambos em arquivos alheios à alteração. Nenhum teste, simulação, jogo, Godot ou Painel executado.
+
+- [ ] Conferir B e Carmesim em Alerta, no escuro e em silhueta.
+- [ ] Observar troca de rumo, finta, mira, pouso e duração da recuperação.
+- [ ] Conferir grupo, filhotes, Juca, reentrada e custo conforme o roteiro vinculado.
+
+**Ateliê 11G, apenas para avaliação futura.** Investigar retorno a Spot bloqueado, oscilação nos desvios, sobreposição no cerco, continuidade P3 após meditação e custo das buscas de presas. Registrar evidência antes de propor alterações. A decisão 8A mantém o comportamento atual.
+
+---
+
+## Histórico da etapa 1 · referências e diagnóstico anteriores à implementação
+
+As descrições de código, limites da primeira entrega e recomendações seguintes referem-se à base 767f8a7. A escolha acima prevalece.
+
 16/12/2026 · Etapa 1 · Direção em avaliação · [Abrir prancha](2026-12-16-atelier11a-fauna-lobos.html)
 
 **Recomendo C por papel.** Em 1×, comece pela fileira embaralhada em preto. Procure a nuca curta e a cauda baixa do Negro, a linha mais alta da cauda do Cinzento, o peito de apoio do Alfa, as duas quebras longas na crista do Carmesim e a relação cabeça/patas do filhote. Revele os papéis só depois. Se o reconhecimento depender do olho ou da cor, o desenho ainda precisa de ajuste. Compare depois o aviso e a finta na aba 4. A avaliação visual permanece aberta.
@@ -91,7 +139,7 @@ A direção lógica abaixo é Facing. A arte atual conserva o último sinal de X
 | Hipótese de leitura | Corpos próximos podem sobrepor caudas e a troca de sinal além da zona morta pode inverter o desenho em desvios curtos. Checar nove adultos, uma única exclamação, pés e crista no limite de bloco. Não ampliar colisões para compensar volume visual. |
 | Limitação documentada D18 | Coesão após afastamento, meditação, descarregamento e reentrada exige observação autorizada. Preservar P3. Sem alegação de duplicação ou perda comprovada. |
 
-## Oito decisões para aprovação
+## Oito decisões apresentadas na etapa 1
 
 Custos relativos de implementação futura. Baixo indica ajuste localizado, médio exige redesenhar um conjunto de fases, alto envolve várias vistas ou consumidores. As medidas são alvos na malha base, antes da escala. Nenhuma opção já foi aplicada ao jogo.
 
@@ -106,8 +154,8 @@ Custos relativos de implementação futura. Baixo indica ajuste localizado, méd
 | [7 · Integração](2026-12-16-atelier11a-fauna-lobos.html#1) | Campanha isolada, médio, risco de divergência | Arte comum à campanha, carcaça, Galeria, Inspeção e mapa, Atlas intacto, alto | B e revisão das cinco matrizes, alto e escopo adicional | **B** mantém mostruários coerentes e preserva originais |
 | [8 · IA independente](2026-12-16-atelier11a-fauna-lobos.html#6) | Manter regras e balanceamento, custo zero | Investigar retorno bloqueado em rodada futura autorizada, médio | Estudar separação local após evidência, alto | **A** não há falha funcional reproduzida que justifique mudança agora |
 
-### Resposta copiável
+### Escolha do criador em substituição à sugestão inicial
 
 ```text
-1C · 2B · 3B · 4B · 5B · 6B · 7B · 8A
+1B · 2B · 3B · 4B · 5B · 6B · 7B · 8A
 ```

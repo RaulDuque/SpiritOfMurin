@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Encosta Cinzenta · Ateliê 11A</title>
 <style>
 *{box-sizing:border-box}body{background:#101819;color:#e6e4d5;font:15px/1.5 system-ui;margin:0}main{margin:auto;max-width:1380px;padding:2vw}header,nav,section,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}h1,h2{font:normal clamp(26px,4vw,47px) Georgia;margin:5px 0 14px}h2{font-size:26px;margin-top:24px}small,b,a,output{color:#efbd76}small{letter-spacing:.17em}nav{border-block:1px solid #43504a;padding:10px 0}button,select{border:1px solid #485954;background:#1e2c2b;color:inherit;padding:8px;border-radius:5px;cursor:pointer;font:inherit}button:hover,select:hover{border-color:#efbd76}.sel{background:#efbd76;color:#131d19}section{padding:8px 0}label{cursor:pointer;color:#bdcfc6}input{accent-color:#efbd76;vertical-align:middle}figure{margin:0;background:#192525;border:1px solid #354744;max-width:100%;border-radius:6px;overflow:auto;flex:auto;text-align:center}canvas{image-rendering:pixelated;display:block;margin:auto}figcaption{font-size:13px;padding:7px;color:#c7d6cd}p{max-width:94ch;color:#bfccc4}#sheet{display:flex;gap:10px;flex-wrap:wrap}#sheet>div{width:100%}#transport{background:#101819ed;position:sticky;top:0;z-index:2}strong{color:#fff}footer{margin:32px 0;color:#9dafaa}button:focus-visible{outline:2px solid white}
-</style><main><header><div><small>SPIRIT OF MURIN　 /　 ESTUDO 11A　 ·　 16 DEZ 2026</small><h1>Lobos da Encosta Cinzenta</h1></div><a href="2026-12-16-atelier11a-fauna-lobos.md">Auditoria e decisões ↗</a></header>
+</style><main><header><div><small>SPIRIT OF MURIN　 /　 ETAPA 2 · 11A　 ·　 16 DEZ 2026</small><h1>Lobos da Encosta Cinzenta</h1></div><a href="2026-12-16-atelier11a-fauna-lobos.md">Auditoria e decisões ↗</a></header>
 <nav id="tabs"></nav><section id="models"></section><section id="transport"><button id="play">▶ Animar</button><button id="prev">◀</button><input id="frame" aria-label="Quadro" type="range" min="0" max="40" value="16"><button id="next">▶</button><button id="reset">↺ Início</button><output id="count"></output></section><section id="opts"></section><section id="checks"></section><div id="sheet"></div><footer>Estudo gráfico local · montagem em pixels e poses desenhadas. Nenhuma captura de execução. Referências T08f e Ateliês 05, 07–10. Ampliação inteira com rolagem lateral quando necessário.</footer></main><script>
 'use strict';
 
@@ -504,9 +504,222 @@ const roles=['Negro','Cinzento','Alfa','Alfa Carmesim','Filhote'],phases='Repous
 const colors=['11141a 1a1e27 303948 414956 65758b 9baebd','3a3943 565b67 6e7378 a2a7a6 c1c6bf e6e8e0','14161c 262b36 363c50 4a5163 8a91a2 ccd2d0','0c0809 140f13 2a1f26 4a3640 804049 e2463a','24201d 463f3a 594f48 6a615a a89c90 d5c4aa'].map(s=>s.split(' ').map(x=>'#'+x));
 function band(g,x1,y1,x2,y2,c,w=1){let n=max(1,Math.ceil(Math.hypot(x1-x2,y1-y2)));for(let i=0;i<=n;i++)R(g,x1+(x2-x1)*i/n,y1+(y2-y1)*i/n,w,w,c)}
 function bounds(c){let a=ctx(c).getImageData(0,0,c.width,c.height).data,x=128,y=128,X=0,Y=0;for(let i=3;i<a.length;i+=4)if(a[i]){let u=(i>>2)%c.width,v=Math.floor((i>>2)/c.width);x=min(x,u);X=max(X,u);y=min(y,v);Y=max(Y,v)}return (X-x+1)+'×'+(Y-y+1)}
+// 11A · Transcrição independente de Quadro. Geometria e paletas extraídas do C#.
+// O navegador recebe uma fase escolhida, sem executar movimento, IA ou física.
+const malhas=[["11141a", "1a1e27", "303948", "414956", "65758b", "9baebd"], ["3a3943", "565b67", "6e7378", "a2a7a6", "c1c6bf", "e6e8e0"], ["14161c", "262b36", "363c50", "4a5163", "8a91a2", "ccd2d0"], ["0c0809", "140f13", "2a1f26", "4a3640", "804049", "e2463a"], ["24201d", "463f3a", "594f48", "6a615a", "a89c90", "d5c4aa"]];
+function implementado(r,s,u,d,raw,out,pins,side,depth){
+ const pal=malhas[r].map(c=>'#'+c).concat([r==3?'#ff653e':'#ffcd69','#a44b37','#fff0c6',r==3?'#ff5933':'#a94b38','#eab361','#100f13']);
+ let _cria=r==4,_alfa=r==2||r==3,_raro=r==3,_cinza=r==1,_z=_cria?.6:_alfa?1.25:1;
+ let _forma={Corpo:16,Focinho:4,Orelha:4,Cauda:9,Perna:7},fase=s==1?'Alerta':mapping[s];
+ if(_cria&&s==2)fase='Correndo';
+ let p={Fase:fase,Vista:depth,Trava:.7,Finta:s==10,Farejo:s==4,Cobertura:s==15,Despertar:s==1?1-u:0,Recorte:on('rim')||ix('hour')==2||on('rain')},_p=p;
+ let _morto,_repouso,_voo,_corre,_anda,_theta,_salto,_finta,_quadril,_ombro,_frente,_tras,_hx,_hy,_sin,_cos,_cabeca,_u;
+ const W=192,buf=new Uint8Array(W*128),idx=(x,y)=>(y+96)*W+x+96,Ar=Math.round,Px=n=>Ar(n*_z),pt=(X,Y)=>({X,Y});
+ let left=96,right=-96,top=96,bottom=-96;
+ function Faixa(x,y,w,c){buf.fill(c+1,idx(x,y),idx(x+w,y));left=min(left,x);right=max(right,x+w-1);top=min(top,y);bottom=max(bottom,y)}
+ function Ponto(x,y,c,w=1,h=1){for(let i=0;i<max(1,Px(h));i++)Faixa(Px(x),Px(y)+i,max(1,Px(w)),c)}
+ function Linha(a,b,c,w=1){
+  let x=Px(a.X),y=Px(a.Y),dx=Px(b.X)-x,dy=Px(b.Y)-y,n=max(1,Math.ceil(Math.sqrt(dx*dx+dy*dy))),l=max(1,Px(w));
+  for(let i=0;i<=n;i++)for(let j=0;j<l;j++)Faixa(Ar(x+dx*i/n),Ar(y+dy*i/n)+j,l,c)
+ }
+ function Plano(c,...v){
+  let ys=v.map(k=>Px(k.Y));
+  for(let y=min(...ys);y<max(...ys);y++){
+   let xs=[],a=v.at(-1);
+   for(let b of v){let y1=Px(a.Y),y2=Px(b.Y),x=Px(a.X);if((y1<=y)!=(y2<=y))xs.push(Ar(x+(Px(b.X)-x)*(y-y1)/(y2-y1)));a=b}
+   xs.sort((a,b)=>a-b);for(let i=0;i+1<xs.length;i+=2)Faixa(xs[i],y,xs[i+1]-xs[i]+1,c)
+  }
+ }
+            _morto=fase=='Morto';
+            _repouso=_morto || fase=='Deitado';
+            _voo=fase=='Bote';
+            _corre=['Correndo','Recuando'].includes(fase);
+            _anda=(['Andando','Cercando'].includes(fase)) && !p.Finta;
+            _u=_morto?0:u;
+            _theta=(2*PI)*_u;
+            _salto=_voo?sin(Math.PI*_u):0;
+            _finta=p.Finta?sin(Math.PI*_u):0;
+            let uivo=fase=='Uivando'?min(1,1.7*sin(Math.PI*_u)):0;
+            let peso=fase=='Agachado'?.6+.4*_u:fase=='Recuperando'?min(1,(1-_u)/.3):0;
+            let respiro=_morto?0:.6*sin(_theta);
+            let oscila=_corre?-2*abs(sin(_theta)):_anda?-.8*abs(sin(_theta)):respiro;
+            let extensao=_voo?3*_salto:_corre?cos(_theta)*1.4:0;
+            let curto=(1-abs(p.Vista)*.19)*_forma.Corpo/16;
+            _quadril=(-6-extensao)*curto; _ombro=(5+extensao)*curto-_finta;
+            let y=_repouso?-6+respiro: -6-_forma.Perna+oscila+peso*2-_salto*4+(_voo?max(0,(_u-.75)*4):0);
+            let come=['Farejando','Comendo'].includes(fase);
+            _frente=y-2-uivo*2+peso*2+_finta*2+(come?2:0)+p.Vista*1.4;
+            _tras=y-p.Vista*1.3+(_repouso?1:0);
+            if (_repouso) _frente=y;
+            if (p.Cobertura) { _frente-=2; _ombro++; }
+            if (fase=='Cercando' && !p.Finta) { _frente+=2; _tras++; }
+            if (fase=='Recuando') { _frente++; _tras+=2; }
+            if (fase=='Agachado') _tras+=3*min(1,_u/(p.Trava>0?p.Trava:.7));
+            if (!_repouso)
+            {
+                _frente+=(-6-_frente)*p.Despertar;
+                _tras+=(-5-_tras)*p.Despertar;
+                y+=(-6-y)*p.Despertar;
+            }
+            Cauda();
+            Pata(false,false); Pata(true,false);
+            Corpo(y);
+            Pata(false,true); Pata(true,true);
+            _hx=_ombro+(_morto?6:_repouso?4:5)-uivo*2-peso*2;
+            _hy=_morto?-3:_repouso?_frente+2:_frente-1-uivo*4+(come?8+sin(_theta):p.Farejo?5:_finta*2)+p.Vista;
+            Juba();
+            Cabeca(uivo,come,peso);
+
+        function Cauda()
+        {
+            let anterior=pt(_quadril-2,_tras+2);
+            let comprimento=(_p.Fase=='Recuando'?.42:_cria?.74:.93)*_forma.Cauda/9;
+            for (let j=0;j<=13;j++)
+            {
+                let a=j/13, x=_quadril-2-j*comprimento;
+                let y=_tras+1+(_repouso?2:_voo?1:_p.Fase=='Recuando'?10:_cinza?5:8)*sin(a*1.65)
+                    +a*(_morto?0:sin(_theta-a*2)*(_corre?3:1.5))-(_raro?3*a*a:0);
+                let w=1+Ar(2.6*sin(a*Math.PI));
+                let ponta=pt(x,y);
+                Linha(anterior,ponta,1,w);
+                Ponto(x,y-1,_raro && a>.7?5:3,1,w*.66);
+                if (j<9) Ponto(x,y-1,4);
+                anterior=ponta;
+            }
+        }
+
+        function Pata(dianteira, perto)
+        {
+            let x=(dianteira?_ombro:_quadril)+(perto?-1:2);
+            let y=(dianteira?_frente:_tras)+3;
+            let fase=(_u+(perto?0:_corre?.14:.5)+(dianteira?0:_corre?.5:.25))%1;
+            let passo=_anda?(fase<.6?1-2*fase/.6:-1+2*(fase-.6)/.4)*3:_corre?cos(fase*(2*PI))*6:0;
+            let pe=x+(dianteira?1:-1)+passo+(dianteira?6:-6)*_salto+(dianteira?_finta*(perto?3:-1):0);
+            let sola=-1-(_voo?_salto*(dianteira?6:5):_anda?max(0,sin((fase-.6)*Math.PI/.4))*2:
+                _corre?max(0,sin(fase*(2*PI)))*4:0);
+            let joelho=x+(dianteira?-2:2)+passo*.22, jy=y+(_repouso?1:3);
+            let jarrete=(joelho+pe)/2+(dianteira?.4:-2), ay=(jy+sola)/2;
+            if (_p.Fase == 'Recuperando' && dianteira)
+            {
+                let carga = min(1,(1-_u)/.3);
+                joelho -= carga;
+                pe += (perto ? 2 : -1)*carga;
+                jarrete = (joelho+pe)/2;
+            }
+            if (_p.Cobertura && dianteira) pe+=perto?2:-1;
+            if (_p.Fase=='Agachado' && !dianteira) { jarrete-=2; ay=sola-1; }
+            if (_voo && _u>=.75 && dianteira) { sola=-1; pe++; }
+            if (_repouso)
+            {
+                pe=x+(_morto?(dianteira?5:-3):dianteira?4:3);
+                sola=_morto?1:-1;
+                jy=min(jy,-2); ay=-1;
+            }
+            let tom=perto?3:1;
+            Linha(pt(x-1,y-1),pt(joelho-1,jy-1),tom,dianteira?2:3);
+            Linha(pt(joelho,jy),pt(jarrete,ay),perto?2:0,2);
+            Linha(pt(jarrete,ay),pt(pe,sola),tom);
+            Ponto(pe,sola,tom,3);
+            if (!perto) return;
+            pins.push([[x,y],[joelho,jy],[jarrete,ay],[pe,sola]].map(k=>k.map(Px)));
+            Linha(pt(x-1,y-1),pt(joelho-1,jy-1),4);
+            Ponto(pe+1,sola,4);
+        }
+
+        function Corpo(y)
+        {
+            let h=_quadril, f=_ombro, b=_tras, t=_frente;
+            pins.push([[h,b],[0,y],[f,t],[f+2,t+9]].map(k=>k.map(Px)));
+            let ventre=_repouso?-1:y+4, peito=_repouso?-1:t+9;
+            Plano(2,pt(h-3,b+2),pt(h,b-1),pt(0,y),pt(f,t-1),pt(f+4,t+2),
+                pt(f+2,peito),pt(f-1,peito),pt(0,ventre),pt(h+3,ventre+1),pt(h-2,b+6));
+            Plano(3,pt(h-3,b+1),pt(h,b-1),pt(0,y),pt(f,t-1),pt(f+2,t+4),
+                pt(0,ventre-1),pt(h+2,b+5),pt(h-2,b+5));
+            Linha(pt(h-2,b),pt(h,b-1),4);
+            Linha(pt(h+1,b),pt(0,y),2);
+            Linha(pt(0,y),pt(f,t-1),4);
+            if (_cinza) Plano(2,pt(h,b),pt(0,y),pt(f,t),pt(f-3,t+3),pt(0,y+1),pt(h+2,b+3));
+            if (_p.Recorte && !_morto) Linha(pt(h,b-1),pt(h+2,b-1),_raro?4:5);
+        }
+
+        function Juba()
+        {
+            let f=_ombro,t=_frente,peito=_repouso?-1:t+9;
+            Plano(3,pt(f-4,t+1),pt(f+1,t-5),pt(_hx+2,_hy-1),pt(_hx+1,_hy+3),pt(f+2,peito),pt(f-1,t+4));
+            let tufos=_cria?3:5;
+            for(let j=0;j<tufos;j++)
+            {
+                let x=f+1-j*.36,y=t-5+j*2;
+                let par=j%2==0;
+                let w=(_cria?3:6)+(par?1:0)+(_raro && par?2:0)+(!_cria && !_alfa && !_cinza && j==0?1:0);
+                let ponta=pt(x-w,y+(_raro?-2:j>0?2:0));
+                Plano(par?3:2,pt(x+2,y),ponta,pt(x-1,y+3));
+                Linha(ponta,pt(x-1,y),_raro?5:j>0?3:4);
+            }
+            Plano(_cinza?5:4,pt(_hx,_hy+1),pt(_hx+2,_hy+2),pt(f+2,peito),pt(f+1,t+4));
+            if (!_cria) Linha(pt(f-2,t),pt(f,t-1),_alfa?(_raro?5:7):4);
+            if (!_alfa) return;
+            if (_p.Fase=='Agachado') Ponto(_quadril-1,-3,9,2);
+            if (_voo) Ponto(f,t+4,9,2);
+            if (_p.Fase=='Recuperando') Ponto(f+2,-4,9,2);
+        }
+
+        function Face(x,y){return pt(_hx+_cabeca*(x*_cos-y*_sin),_hy+_cabeca*(y*_cos+x*_sin));}
+        function Detalhe(x,y,cor,altura=1)
+        {
+            let a=Face(x,y);
+            Ponto(a.X,a.Y,cor,1,altura);
+        }
+        function Cabeca(uivo,come,peso)
+        {
+            let angulo=-.94*uivo+(come?.65:_p.Farejo?.37:0);
+            _sin=sin(angulo);_cos=cos(angulo);
+            _cabeca=_cria?1.42:1;
+            let orelha=peso>0 || _corre?3:_morto?4:_repouso?2:2*_p.Despertar;
+            let altura=2+_forma.Orelha;
+            Plano(1,Face(0,-1),Face(2-orelha,-altura),Face(3,-1));
+            Plano(3,Face(-3,1),Face(-2,-3),Face(1,-3),Face(3,-1),Face(3,2),Face(0,3));
+            Plano(3,Face(-3,-1),Face(-3-orelha,-altura-(_cria?1:0)),Face(0,-2));
+            Linha(Face(-3-orelha,1-altura),Face(-2,-2),2);
+            let sn=(_cria?4:_p.Vista!=0?5:6)*_forma.Focinho/4;
+            let boca=uivo>0 || _voo || _p.Fase=='Agachado'?1:0;
+            Plano(4,Face(1,0),Face(3,-1),Face(sn,0),Face(sn,2),Face(1,2));
+            Linha(Face(1,2),Face(sn-1,2+boca),0);
+            Linha(Face(1,3),Face(sn-1,3+boca),_cinza?5:3);
+            Detalhe(sn,0,0,2);
+            Linha(Face(-1,-2),Face(2,-2),4);
+            let olho=Face(1,-1);
+            Ponto(olho.X,olho.Y,0,2);
+            if (!_repouso) Detalhe(2,-1,6);
+            if (boca!=0) Detalhe(sn-1,2,8);
+            if (_p.Vista>0 && !_repouso)
+            {
+                // Três quartos frontal. A ponte vem para dentro e as duas orelhas se separam.
+                Detalhe(0,-1,_raro?6:10);
+                if (_p.Vista==2) Linha(Face(3,1),Face(sn,2),2);
+            }
+            if (_p.Vista<0)
+            {
+                Linha(Face(0,-1),Face(2,-1),3);
+                Plano(2,Face(-3,1),Face(-2,-2),Face(1,-1),Face(0,3));
+            }
+            if (_p.Recorte && !_morto) Detalhe(1,-2,_raro?4:5);
+            pins.push([Face(0,2),Face(sn,2+boca)].map(q=>[Px(q.X),Px(q.Y)]));
+        }
+ let a=ctx(raw),b=ctx(out);
+ for(let y=top-1;y<=bottom+1;y++)for(let x=left-1;x<=right+1;x++){
+  let i=idx(x,y),c=buf[i];
+  if(c)R(a,x,y,1,1,pal[c-1]);
+  else if(buf[i-1]|buf[i+1]|buf[i-W]|buf[i+W]|buf[i-W-1]|buf[i-W+1]|buf[i+W-1]|buf[i+W+1])c=12;
+  if(c)R(b,x,y,1,1,pal[c-1])
+ }
+ return {raw,out,pins,side,tip:[Px(_hx),min(Px(_hy-10),top-4)]}
+}
+
 function sprite(r,m,s,u,dir=0){
 let raw=cv(112,80),g=ctx(raw),out=cv(112,80),o=ctx(out),pins=[],p=colors[r],pup=r==4,alpha=r==2||r==3,red=r==3,big=m==2||m==3&&alpha,side=[1,1,1,-1,-1,-1,-1,1][dir],depth=[0,1,2,1,0,-1,-2,-1][dir],ms=0;
 g.translate(56,60);o.translate(56,60);
+if(m==4)return implementado(r,s,u,dir,raw,out,pins,side,depth);
 let hasInk=false,tip=[12,-24];
 if(!m){
  let q=[11,12,13,21].indexOf(s);
@@ -563,8 +776,8 @@ pins.push([point(H,back),point(0,Y),point(F,front),point(F+2,chest)],[point(...h
 if(!hasInk){for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)o.drawImage(raw,i-56,j-60);o.globalCompositeOperation='source-in';R(o,-56,-60,112,80,'#100f13');o.globalCompositeOperation='source-over';o.drawImage(raw,-56,-60)}
 return {raw,out,pins,side,tip}
 }
-let tab=0,model=3,u=.4,zoom=1,role=0,phase=5,dir=0,timer,blind=false;
-const titles=['Quem está na trilha?','Anatomia','Passada','Qual deles salta?','Alfa e Carmesim','A alcateia','O ambiente','Continuidade'],models=['Atual¹','A · Caçador da Encosta','B · Guardião da Alcateia','C · Por papel'],names=()=>on('names');
+let tab=0,model=4,u=.4,zoom=1,role=0,phase=5,dir=0,timer,blind=false;
+const titles=['Quem está na trilha?','Anatomia','Passada','Qual deles salta?','Alfa e Carmesim','A alcateia','O ambiente','Continuidade'],models=['Antes¹','A · Caçador da Encosta','B · Guardião da Alcateia ✓','C · Por papel','C# · Guardião implementado'],names=()=>on('names');
 function select(id,label,values,parent='opts',i=0){$(parent).insertAdjacentHTML('beforeend','<label>'+label+' <select id="'+id+'">'+values.map((v,j)=>'<option '+(i==j?'selected':'')+'>'+v+'</option>').join('')+'</select></label>')}
 function buttons(id,arr,fn){arr.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>fn(i);$(id).append(b)})}
 buttons('tabs',titles.map((s,i)=>(i+1)+' '+s),i=>{location.hash=i+1;go(i)});
@@ -578,7 +791,7 @@ function allowed(r,s){return r==4?([0,1,2,16,19].includes(s)?s:2):s==6||s==15?(r
 function wolf(g,x,y,r=role,m=model,s=phase,t=u,d=dir,black=on('black'),clean=false){
  s=allowed(r,s);let {out,raw,pins,tip,side}=sprite(r,m,s,t,d),c=on('ink')?out:raw;x=round(x);y=round(y);
  g.save();g.translate(x,y);g.scale(side,1);
- if(!clean){let w=[11,11,13,13,8][r];if(on("lines"))band(g,0,0,(ix("hour")?12:-6)*side,5,"#19203042",4);R(g,-w,-1,2*w,3,s==12?'#0c101344':'#090e1166')}
+ if(!clean){let w=[11,11,13,13,8][r];if(on("lines"))band(g,0,0,(ix("hour")?12:-6)*side,5,"#19203042",4);R(g,-w,-1,2*w,3,s==12?'#080a082b':'#080a0859')}
  if(on('flash')&&!clean&&!black){let b=ctx(c);b.save();b.resetTransform();b.globalCompositeOperation='source-atop';R(b,0,0,112,80,'#ffffff99');b.restore()}if(black){let b=ctx(c);b.save();b.resetTransform();b.globalCompositeOperation='source-in';R(b,0,0,112,80,'black');b.restore()}
  g.drawImage(c,-56,-60);
  if(!clean&&s==11&&on('mark'))old.ameaca({rect:(x,y,w,h,c)=>R(g,x,y,w,h,old.css(c))},...tip,t);
@@ -643,16 +856,32 @@ function draw(){
  for(let [id,k] of [['models',model],['tabs',tab]])[...$(id).children].forEach((b,i)=>b.classList.toggle('sel',i==k));
  for(let id of ['pack','noise','pups','rest','rare'])$(id).parentElement.hidden=tab!=5;
  let name=r=>names()?roles[r]:'',label=m=>names()?models[m]:'';
+ if(tab==0||tab==4){
+ title('Guardião da Alcateia　/　Alfa Carmesim · Alerta','À esquerda, B aprovada. À direita, a transcrição das rotinas e paletas de LoboArt.cs. Perfil fixo, fase de respiração 40%, luz neutra e apoio comum. Sem captura do jogo. A comparação fixa ignora os filtros.');
+ let pair=document.createElement('div');pair.style.cssText='display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px';$('sheet').append(pair);
+ const saved=['rim','rain','ember','scar'].map(id=>on(id)),hour=ix('hour');
+ $('hour').selectedIndex=0;$('rim').checked=$('rain').checked=$('scar').checked=false;$('ember').checked=true;
+ for(let k of [1,3]){
+  let c=cv(186,64),g=ctx(c);c.style.width=186*k+'px';c.style.height=64*k+'px';
+  for(let i=0;i<2;i++){
+   g.save();g.translate(i*94,0);grass(g,0,0,92,64,22);R(g,34,46,26,3,'#080a0859');g.drawImage(sprite(3,i?4:2,5,.4,0).out,-9,-13);g.restore()
+  }
+  let f=document.createElement('figure'),cap=document.createElement('figcaption');cap.textContent=k+'×　·　B aprovada　 /　 C# transcrito';f.append(c,cap);pair.append(f)
+ }
+ $('hour').selectedIndex=hour;['rim','rain','ember','scar'].forEach((id,i)=>$(id).checked=saved[i]);
+ title('Comparação interativa','Escolha papel, rumo e fase. O controle de recorte força o acento de luz. No C# ele também aparece na chuva e à noite. Cicatriz e listras alternativas pertencem só aos estudos.');
+ for(let m of [2,4])anatomy(role,m);
+ }
  if(tab==0){
  trail(model);tile(380,195,names()?'Campanha · '+models[model]:'',g=>{for(let i=0;i<5;i++){wolf(g,40+75*i,82,i,model,5,u,0,true,true);wolf(g,40+75*i,151,i,model,5,u,0,false,true)}},'#bbb397');
  let top=title('01　Reconheça pelo contorno','Da esquerda para a direita, a faixa superior segue a ordem do catálogo. A prova abaixo embaralha os papéis. Escolha antes de revelar.');let b=document.createElement('button');b.textContent=blind?'Embaralhar novamente':'Revelar papéis';b.onclick=()=>{blind=!blind;if(!blind)order.sort(()=>Math.random()-.5);draw()};top.append(b);
  order.forEach((r,i)=>tile(104,70,blind?roles[r]:String(i+1),g=>{wolf(g,52,55,r,model,5,.3,0,true,true)},'#d3c9ae'));
- title('Mesmo chão, mesmo instante','¹ Atual combina comandos originais do Ateliê 05 no combate adulto e transcrição T08f adaptada nas demais cenas. Veja as diferenças no relatório. A, B e C são estudos novos.');for(let i=0;i<4;i++)trail(i,340,162);
+ title('Mesmo chão, mesmo instante','¹ Antes combina comandos originais do Ateliê 05 no combate adulto e transcrição T08f adaptada nas demais cenas. Veja as diferenças no relatório. A, B e C são estudos da etapa 1. O C# segue B para todos os adultos.');for(let i=0;i<5;i++)trail(i,340,162);
  title('Catálogo da campanha','Cada papel usa apenas gestos compatíveis. Uma fase incompatível cede lugar ao alerta, cerco ou trote juvenil.');roles.forEach((v,r)=>tile(133,90,name(r)+' · '+phases[allowed(r,phase)],g=>{wolf(g,66,65,r)}));
  title('Atlas　/　referências independentes','Matrizes de patas, corpo e cabeça sobrepostas em repouso gráfico. Galeria e mapa opcional.');atlas.forEach(([pal,parts],i=>tile(127,74,names()?['Sombra de Ébano','Manto da Bruma','Luar Branco','Guardião da Geada','Brasa do Poente'][i]:'',g=>{for(let [x,y,rows] of parts)rows.forEach((row,j)=>[...row].forEach((k,l)=>{if(k!='.')R(g,64+x+l,55+y+j,1,1,on('black')?'black':pal[k.charCodeAt(0)-97])}))})));
  }else if(tab==1){
  title('02　O peso da cernelha','Medidas em pixels sem / com contorno, calculadas sobre a tinta do quadro. Sem sombra nem sinal. Pivôs em jade mostram coluna, peito, cotovelo, jarrete, mandíbula e apoios das propostas. Raios em jade para o corpo e laranja para a colisão de movimento.');
- for(let r of [role,...[0,1,2,3,4].filter(x=>x!=role)]){title(name(r)+'　'+phases[allowed(r,phase)]);for(let i=0;i<4;i++)anatomy(r,i)}
+ for(let r of [role,...[0,1,2,3,4].filter(x=>x!=role)]){title(name(r)+'　'+phases[allowed(r,phase)]);for(let i=0;i<5;i++)anatomy(r,i)}
  }else if(tab==2){
  title('03　Apoio e suspensão','Acima, o ciclo no lugar e o deslocamento ilustrado em oito rumos. O original conserva o perfil lateral. Nas propostas há encurtamento e sobreposição em profundidade. Abaixo, repertório do papel selecionado.');anatomy(role,model);
  for(let i=0;i<8;i++)tile(147,119,$('dir').options[i].text,g=>{let a=i*PI/4,len=[2,4,8,16].includes(phase)?10:[7,14,17].includes(phase)?48:0,x=73+cos(a)*(u-.5)*len,y=70+sin(a)*(u-.5)*len;band(g,73-28*cos(a),70-28*sin(a),73+28*cos(a),70+28*sin(a),'#bbb796');wolf(g,x,y,role,model,phase,u,i)});
@@ -660,7 +889,7 @@ function draw(){
  phases.forEach((v,i)=>{if(allowed(role,i)==i)tile(126,74,v,g=>{R(g,0,60,126,1,'#b4ab93');wolf(g,63,60,role,model,i)})});
  }else if(tab==3)combat();
  else if(tab==4){
- title('05　Uma crista, dois sinais','Alterne cicatriz, brasa, cinza e ameaça. O vermelho da pelagem é permanente. Só o aviso recebe a exclamação.');for(let s of [...new Set([phase,6,11,12,13,15])]){title(phases[s]);for(let r of [2,3])for(let m of [0,model])tile(119,80,name(r)+' '+label(m),g=>{wolf(g,59,63,r,m,s)})}
+ title('05　Uma crista, dois sinais','Alterne cicatriz, brasa, cinza e ameaça. O vermelho da pelagem é permanente. Só o aviso recebe a exclamação.');for(let s of [...new Set([phase,6,11,12,13,15])]){title(phases[s]);for(let r of [2,3])for(let m of new Set([2,4,model]))tile(119,80,name(r)+' '+label(m),g=>{wolf(g,59,63,r,m,s)})}
  }else if(tab==5){
  title('06　Uma vaga para o bote','Montagens de posições, sem IA. Compare a mesma composição em cada horário. Guias mostram anel de 72 px (56 na caça e 24 de alcance para comer), abrigo de 36 px, arco territorial de 320 px e referência azul de percepção centrada no alvo. “Deitados” isola o modificador de repouso.');
  for(let n of [5,9])for(let j of [0,1,2])pack(n,j,ix('pack'));

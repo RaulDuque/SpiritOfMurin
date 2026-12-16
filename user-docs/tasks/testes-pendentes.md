@@ -1,5 +1,16 @@
 # Testes pendentes — implementado não significa testado
 
+## Ateliê 11A
+
+Direção B aprovada em 16/12/2026. Aparência implementada e funcionamento pendentes de avaliação. [Prancha](../relatorios/2026-12-16-atelier11a-fauna-lobos.html#5) · [Relatório](../relatorios/2026-12-16-atelier11a-fauna-lobos.md)
+
+- [ ] Galeria e Inspeção F → 8. Comparar Alerta do Carmesim com B a 1× e 3×. Conferir pelagens, cabeça, cauda, crista, pés e ausência de cortes nas fileiras. Conferir que as cinco matrizes do Atlas permanecem independentes.
+- [ ] Observar perfil espelhado, diagonais e verticais, especialmente ao cruzar X zero. Verificar apoios, despertar, farejo, uivo e cauda durante mudanças de direção.
+- [ ] Conferir finta sem aviso, cerco lateral, cobertura e aviso verdadeiro com assistência. Mira acompanha por 0,385 s, fixa por 0,165 s. Conferir bote livre e interrompido, pouso em 75%, abertura de 0,9 s, +0,6 s no aparo e +0,2 s por golpe aplicável.
+- [ ] Encosta e mapa opcional. Observar 5 e 9 adultos, crias na toca, caça, alimentação e retirada. Comparar 18h40 e 19h30, lama, sombra, chuva e fogueira. Conferir leitura do aviso e uma única sombra projetada.
+- [ ] Cruzar bordas de bloco, meditar, afastar e voltar. Conferir saves antigos, carcaças e partes já consumidas sem duplicação. Na trilha, Juca espera diante do adulto atingível a 192 px inclusive e ignora a cria. Conferir rastros com e sem Rastreamento.
+- [ ] Comparar tempo de quadro e memória no mesmo enquadramento com grupos pequenos e grandes, em deslocamento e após reentrada. Anotar para 11G eventuais bloqueios, oscilações ou perda de coesão, sem alterar a IA nesta rodada.
+
 ## Ateliê 10
 
 Aprovação final registrada em 15/12/2026. Verificações funcionais da consolidação ainda pendentes.
