@@ -302,6 +302,10 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
     /// <summary>Moves it for its pack's step this frame; a bite that reaches the player hurts unless parried.</summary>
     public void Drive(float dt, WolfPackBrain.Step step, WolfMember m)
     {
+        // Só apresentação. A passada acompanha o deslocamento efetivo após Steer.
+        if (_estadoVisual == WolfState.Rest && m.State != WolfState.Rest) _levantou = _t;
+        _estadoVisual = m.State;
+        var inicioVisual = GlobalPosition;
         _t += dt; _flash = Mathf.Max(0, _flash - dt);
         if (!m.Alive) return;
         if (m.State == WolfState.Lunge)
@@ -329,6 +333,15 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
                 float dmg = Pack.Brain.BiteDamage(m) + (def == null ? 0 : Mathf.Floor(def.DamagePerLevel * Mathf.Max(0, Level - def.MinLevel)));
                 if (target.TakeDamage(dmg, GlobalPosition - m.Facing * 10)) BitPlayer?.Invoke(this);
             }
+        }
+        if (m.State is WolfState.Patrol or WolfState.Chase or WolfState.Circle or WolfState.Return or WolfState.Retreat or WolfState.Feed or WolfState.Sniff)
+        {
+            bool corrida = m.State is WolfState.Chase or WolfState.Retreat or WolfState.Feed
+                || (Pup && m.State == WolfState.Patrol);
+            float ciclo = corrida ? 38 : m.State == WolfState.Circle ? 24 : 10;
+            var forma = Pack.Settings.Shape;
+            float escala = Alpha ? forma.Alfa : Pup ? forma.Filhote : 1;
+            _passada = Mathf.PosMod(_passada + GlobalPosition.DistanceTo(inicioVisual) / Mathf.Max(1, ciclo * escala), 1);
         }
         this.RedrawIfOnScreen();
     }
@@ -361,12 +374,22 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
         return r;
     }
 
-    /// <summary>The drawing's pose now.</summary>
-    private Vector2 _artFacing = Vector2.Right;
+    private int _ladoVisual = 1;
+    private WolfState? _estadoVisual;
+    private float _levantou = -1, _passada;
+
     public LoboPose Pose()
     {
-        if (Mathf.Abs(Member.Facing.X) > .05f) _artFacing = Member.Facing;
-        return PoseOf(Alpha, Coat, Rare, Member.State, _artFacing, _t, Velocity.LengthSquared() > 4, _flash, Member.StateTime, Pack.Settings, Pup, Member.Travel, Member.ExtraRecover);
+        var m = Member;
+        if (Mathf.Abs(m.Facing.X) > .05f) _ladoVisual = m.Facing.X < 0 ? -1 : 1;
+        var pose = PoseOf(Alpha, Coat, Rare, m.State, m.Facing, _t, Velocity.LengthSquared() > 4,
+            _flash, m.StateTime, Pack.Settings, Pup, m.Travel, m.ExtraRecover);
+        pose.Lado = _ladoVisual;
+        pose.Passada = _passada;
+        if (m.State is WolfState.Patrol or WolfState.Sniff or WolfState.Alert or WolfState.Return)
+            pose.Despertar = Mathf.Clamp(1 - (_t - _levantou) / .22f, 0, 1);
+        pose.Recorte = SceneLight.Live && (SceneLight.Daylight < .6f || SceneLight.Rain > .45f);
+        return pose;
     }
 
     /// <summary>
@@ -401,9 +424,15 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
         },
         Lado = facing.X < 0 ? -1 : 1, T = t, Carmesim = rare, Flash = flash, Marca = FaunaSettings.Current.ThreatMark,
         Aviso = st == WolfState.Tell ? Mathf.Clamp(stateTime / Mathf.Max(0.05f, s.TellSeconds), 0, 1) : 0,
+        Vista = Mathf.Abs(facing.Y) < .38f ? 0 : (facing.Y < 0 ? -1 : 1) * (Mathf.Abs(facing.X) < .38f ? 2 : 1),
+        Finta = st == WolfState.Feint,
+        Cobertura = st == WolfState.Cover,
+        Farejo = st == WolfState.Sniff && moving,
         Trava = s.TellTrackFraction,
         Progresso = st switch
         {
+            WolfState.Feint => Mathf.Clamp(stateTime / Mathf.Max(.05f, s.FeintSeconds), 0, 1),
+            WolfState.Howl => Mathf.Clamp(stateTime / Mathf.Max(.05f, s.HowlSeconds), 0, 1),
             WolfState.Lunge => travel >= 0 ? Mathf.Clamp(travel / Mathf.Max(1, s.LungeDistance), 0, 1) : LoboArt.ProgressoBote(stateTime, s.LungeDistance, s.LungeSpeed),
             WolfState.Recover => Mathf.Clamp(stateTime / Mathf.Max(0.05f, s.RecoverSeconds + extra), 0, 1),
             _ => 0,

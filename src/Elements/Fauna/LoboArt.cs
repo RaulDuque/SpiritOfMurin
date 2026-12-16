@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using Godot;
 
 namespace SpiritOfMurin.Elements;
@@ -84,6 +83,11 @@ public struct LoboPose
     /// <summary>Atelier 05: the fraction of the warning at which the aim locks (<c>tell_track_fraction</c>; 0 = 0.7). The
     /// weight finishes sinking onto the hocks at that instant.</summary>
     public float Trava;
+    // 11A: sinais de apresentação. Não participam de mira, velocidade ou colisão.
+    public int Vista;
+    public bool Finta, Cobertura, Farejo, Recorte;
+    public float Despertar;
+    public float? Passada;
 }
 
 /// <summary>The wolf's shape, in data (<c>assets/data/plains/plains_lobo.json</c> → <c>shape</c>).</summary>
@@ -127,74 +131,27 @@ public struct LoboForma
     }
 }
 
-/// <summary>
-/// The Lobos da Planície (T08f, element standard), seen from the side like the other animals: a long body on long legs,
-/// a narrow snout, upright triangular ears, a bushy tail. The <b>common wolf</b> is black/charcoal or silver-grey/white
-/// (<see cref="Negro"/>, <see cref="Cinza"/>); the <b>alpha</b> is bigger (<c>shape.alfa</c>), with heavy shoulders and a ruff
-/// (<see cref="Ombros"/>) and faint rust pigments on the ruff (<see cref="PigmentoAlfa"/>); the <b>Alfa Carmesim</b> is
-/// near-black with crimson stripes (<see cref="Listras"/>) and burning eyes. Each moment reads by its silhouette: lying
-/// curled, nose down, ears up on the alert, the muzzle up in the howl, low in the ring, <b>crouched with the hackles up</b>
-/// before the bite (with the red !), stretched in the lunge, off balance after it, the tail tucked in retreat.
-/// <b>Where to change it:</b>
-/// <list type="bullet">
-/// <item>body, snout, ears, tail, legs: <c>plains_lobo.json</c> → <c>shape</c> (or Inspeção F → 8); the body in
-/// <see cref="Corpo"/>, the head and snout in <see cref="Cabeca"/>, the ears in <see cref="Orelhas"/>, the tail in
-/// <see cref="Cauda"/>, the legs in <see cref="Pernas"/>;</item>
-/// <item>the coats: <see cref="Negro"/> and <see cref="Cinza"/>; the alpha's size: <c>shape.alfa</c>, shoulders and ruff in
-/// <see cref="Ombros"/>, its colours in <see cref="Alfa"/>;</item>
-/// <item>the Carmesim's marks and tones: <see cref="Carmesim"/> (coat), <see cref="ListraCor"/>, <see cref="OlhoCarmesim"/>,
-/// where the stripes go in <see cref="Listras"/>;</item>
-/// <item>the behaviour: <c>src/Creatures/WolfPackBrain.cs</c>.</item>
-/// </list>
-/// </summary>
+/// <summary>Ateliê 11A. Guardião 9/4. Uma malha para a campanha, mostruários e carcaças.</summary>
 public static class LoboArt
 {
-    // ---- the pup (pedido do criador 2026-12-02): its look in one place. Its size is plains_lobo.json → shape.filhote.
-    /// <summary>The pup's snout against its scaled size (shorter: a round face).</summary>
-    public const float FilhoteFocinho = 0.5f;
-    /// <summary>The pup's legs against its scaled size (stubbier).</summary>
-    public const float FilhotePerna = 0.85f;
-    /// <summary>The pup's body height, px (the adults: 5, the alpha: 6).</summary>
-    public const float FilhoteAltura = 4;
-    /// <summary>The pup's head scale against an adult's: big for its body (a 4 px head on a ~10 px body).</summary>
-    public const float FilhoteCabeca = 1f;
-    /// <summary>The pups' soft coat: brown-grey, a lighter belly.</summary>
-    public static readonly Paleta Filhote = new(new("#6a615a"), new("#463f3a"), new("#a89c90"), new("#24201d"));
+    public const float FilhoteFocinho = 0.5f, FilhotePerna = 0.85f;
+    public const float AterrissagemBote = 0.75f;
+    public static float ProgressoBote(float seconds, float distance, float speed) =>
+        Mathf.Clamp(seconds * Mathf.Max(1, speed) / Mathf.Max(1, distance), 0, 1);
 
-    /// <summary>A coat: body, dark (back, tail tip), light (chest, belly), muzzle and paws.</summary>
-    public readonly record struct Paleta(Color Pelo, Color Escuro, Color Claro, Color Focinho_);
+    // Índices 0–5 da prancha B, depois olho, pigmento, presa, esforço, segundo olho e tinta.
+    private static Color[] Tons(string a, string b, string c, string d, string e, string f, bool raro = false) =>
+        [new("#"+a), new("#"+b), new("#"+c), new("#"+d), new("#"+e), new("#"+f), new(raro ? "#ff653e" : "#ffcd69"),
+         new("#a44b37"), new("#fff0c6"), new(raro ? "#ff5933" : "#a94b38"), new("#eab361"), new("#100f13")];
 
-    /// <summary>The black/charcoal wolf.</summary>
-    public static readonly Paleta Negro = new(new("#414956"), new("#1a1e27"), new("#55607a"), new("#11141a"));
-    /// <summary>The silver-grey/white wolf.</summary>
-    public static readonly Paleta Cinza = new(new("#a2a7a6"), new("#6e7378"), new("#e6e8e0"), new("#3a3943"));
-    /// <summary>The alpha: dark grey, lighter chest.</summary>
-    public static readonly Paleta Alfa = new(new("#4a5163"), new("#262b36"), new("#8a91a2"), new("#14161c"));
-    /// <summary>The Alfa Carmesim: near-black.</summary>
-    public static readonly Paleta Carmesim = new(new("#2a1f26"), new("#140f13"), new("#4a3640"), new("#0c0809"));
+    private static readonly Color[] Negro = Tons("11141a", "1a1e27", "303948", "414956", "65758b", "9baebd");
+    private static readonly Color[] Cinza = Tons("3a3943", "565b67", "6e7378", "a2a7a6", "c1c6bf", "e6e8e0");
+    private static readonly Color[] Alfa = Tons("14161c", "262b36", "363c50", "4a5163", "8a91a2", "ccd2d0");
+    private static readonly Color[] Carmesim = Tons("0c0809", "140f13", "2a1f26", "4a3640", "804049", "e2463a", true);
+    private static readonly Color[] Filhote = Tons("24201d", "463f3a", "594f48", "6a615a", "a89c90", "d5c4aa");
+    private static readonly Color SombraCor = new(8/255f, 10/255f, 8/255f, 0.35f);
 
-    /// <summary>Outline, eyes (amber), the alpha's rust pigment, the Carmesim's stripes and eyes, the open mouth, the shadow.</summary>
-    public static readonly Color Contorno = new("#0f0d0b"), Olho = new("#e8ad56"), PigmentoAlfa = new("#8a3a2c"),
-        ListraCor = new("#b4202c"), ListraLuz = new("#e2463a"), OlhoCarmesim = new("#ff5a3a"), Boca = new("#7a2026"), Dente = new("#efe2b9"),
-        SombraCor = new(8 / 255f, 10 / 255f, 8 / 255f, 0.35f);
-
-    /// <summary>Where the Carmesim's stripes cross the back (fractions of the body length from the rump).</summary>
-    public static readonly float[] Listras = { 0.15f, 0.32f, 0.5f, 0.68f };
-
-    private readonly struct Px { public readonly Rect2 R; public readonly Color C; public readonly bool O; public Px(Rect2 r, Color c, bool o) { R = r; C = c; O = o; } }
-    [ThreadStatic] private static List<Px>? _list;
-    [ThreadStatic] private static int _side;
-
-    // atelier 05: the rect's edges are snapped, not its size, so a row keeps the same pixels whichever way the wolf faces
-    // and however it bobs (mirrored edges are the exact negatives: the rounding is symmetric about zero)
-    private static void R(float x, float y, float w, float h, Color c, bool outline = true)
-    {
-        if (w <= 0 || h <= 0) return;
-        float X = _side < 0 ? -x - w : x;
-        _list!.Add(new Px(Encaixe(X, y, w, h), c, outline));
-    }
-
-    /// <summary>The pixel rect of a drawn rect: each edge rounded; a sliver under a pixel takes the pixel under its centre.</summary>
+    // Também usado por CervoArt e FalcaoArt.
     internal static Rect2 Encaixe(float x, float y, float w, float h)
     {
         float x0 = Mathf.Round(x), x1 = Mathf.Round(x + w), y0 = Mathf.Round(y), y1 = Mathf.Round(y + h);
@@ -202,347 +159,319 @@ public static class LoboArt
         if (y1 <= y0) { y0 = Mathf.Floor(y + h / 2); y1 = y0 + 1; }
         return new Rect2(x0, y0, x1 - x0, y1 - y0);
     }
-
-    /// <summary>Atelier 05: the share of the leap after which the forelegs reach down to land (the bite can still land
-    /// on any frame of the leap; the landing is what opens the wolf).</summary>
-    public const float AterrissagemBote = 0.75f;
-
-    /// <summary>Atelier 05: how far through the leap a wolf is, from the seconds in it (<c>lunge_distance / lunge_speed</c>
-    /// is how long <c>WolfPackBrain</c> keeps it in the lunge).</summary>
-    public static float ProgressoBote(float seconds, float distance, float speed) => Mathf.Clamp(seconds * Mathf.Max(1, speed) / Mathf.Max(1, distance), 0, 1);
-
-    /// <summary>
-    /// Atelier 05: where the weight sits in a pose, px — the whole wolf lowered (<paramref name="Baixo"/>), lifted in the
-    /// leap (<paramref name="Salto"/>), and the chest (<paramref name="Frente"/>) and the haunch (<paramref name="Tras"/>)
-    /// below their usual line (negative: above). The ring keeps the chest low; the warning sinks the haunch onto the hocks
-    /// until the aim locks; the landing drops the chest onto the forelegs and lifts the hips, easing back in the last 30 %.
-    /// </summary>
-    public readonly record struct Peso(float Baixo, float Salto, float Frente, float Tras);
-
-    /// <summary>The weight of pose <paramref name="p"/> (see <see cref="Peso"/>).</summary>
-    public static Peso PesoDe(in LoboPose p)
+    [ThreadStatic] private static Quadro? _quadro;
+    private static Quadro Montar(LoboPose p)
     {
-        switch (p.Fase)
+        var q = _quadro ??= new Quadro();
+        q.Montar(p);
+        return q;
+    }
+
+    public static Rect2 Caixa(LoboPose p) => Montar(p).Limites();
+
+    public static void Draw(CanvasItem c, LoboPose p) => Montar(p).Pintar(c);
+
+    // Coordenadas locais antes de aplicar o porte. O desenho é espelhado somente na saída.
+    private readonly record struct P(double X, double Y);
+
+    private sealed class Quadro
+    {
+        private const int W = 192, H = 128, X0 = 96, Y0 = 96;
+        private readonly byte[] _tinta = new byte[W * H];
+        private readonly Color[] _cores = new Color[12];
+        private int _x0, _x1, _y0, _y1;
+        private double _z, _u, _theta, _quadril, _ombro, _tras, _frente, _salto, _finta;
+        private double _hx, _hy, _cos, _sin, _cabeca;
+        private bool _cria, _alfa, _raro, _cinza, _repouso, _morto, _voo, _corre, _anda;
+        private LoboForma _forma;
+        private LoboPose _p;
+        private Vector2 _marca;
+        private Rect2 _sombra;
+
+        // A prancha arredonda meios pixels para o inteiro superior, inclusive em x negativo.
+        private static int Ar(double n) => (int)Math.Floor(n + 0.5);
+        private int Px(double n) => Ar(n * _z);
+        private void Faixa(int x, int y, int len, int cor)
         {
-            case LoboFase.Cercando: return new(2, 0, 1, 0);
-            case LoboFase.Agachado:
-            {
-                float a = Mathf.Clamp(p.Aviso / (p.Trava > 0 ? p.Trava : 0.7f), 0, 1);
-                return new(1, 0, 0, Mathf.Round(1 + 3 * a));
-            }
-            case LoboFase.Bote: return new(0, p.Progresso < AterrissagemBote ? 3 : 1, 0, 0);
-            case LoboFase.Recuperando:
-            {
-                float d = p.Progresso < 0.7f ? 1 : Mathf.Clamp((1 - p.Progresso) / 0.3f, 0, 1);
-                return new(0, 0, Mathf.Round(2 * d), -Mathf.Round(d));
-            }
-            case LoboFase.Recuando: return new(1, 0, 0, 0);
-            default: return new(0, 0, 0, 0);
+            if (y < -Y0 + 2 || y >= H - Y0 - 2) return;
+            int fim = Math.Min(W - X0 - 3, x + len - 1);
+            x = Math.Max(-X0 + 2, x);
+            if (fim < x) return;
+            _tinta.AsSpan((Y0+y)*W + X0+x, fim-x+1).Fill((byte)(cor+1));
+            _x0 = Math.Min(_x0, x); _x1 = Math.Max(_x1, fim);
+            _y0 = Math.Min(_y0, y); _y1 = Math.Max(_y1, y);
         }
-    }
 
-    private readonly record struct Medidas(LoboForma K, float F, float L, Vector2 Cabeca, bool Marca);
-
-    // the wolf as rects in _list (nothing drawn yet)
-    private static Medidas Montar(in LoboPose p)
-    {
-        var k = p.Forma.OuPadrao();
-        _list ??= new List<Px>(); _list.Clear(); _side = p.Lado < 0 ? -1 : 1;
-        bool alfa = p.Papel == LoboPapel.Alfa, pup = p.Papel == LoboPapel.Filhote;
-        if (pup) k = k.DoFilhote(); // the lengths already scaled; the head keeps an adult's size × FilhoteCabeca
-        float f = alfa ? k.Alfa : pup ? FilhoteCabeca : 1;
-        var pal = pup ? Filhote : p.Carmesim ? Carmesim : alfa ? Alfa : p.Pelagem == LoboPelagem.Cinza ? Cinza : Negro;
-        float L = Mathf.Round(k.Corpo * (pup ? 1 : f)), leg = Mathf.Round(k.Perna * (pup ? 1 : f)), bh = alfa ? 6 : pup ? FilhoteAltura : 5;
-
-        if (p.Fase == LoboFase.Morto) { Morto(p, k, L, bh, pal); return new(k, f, L, Vector2.Zero, false); }
-        if (p.Fase == LoboFase.Deitado) { Deitado(p, k, L, bh, pal, f); return new(k, f, L, Vector2.Zero, false); }
-
-        var w = PesoDe(p);
-        float bob = p.Fase is LoboFase.Correndo or LoboFase.Recuando ? (Mathf.Sin(p.T * 16) > 0 ? -1 : 0) : -w.Salto;
-        float top = -(leg + bh) + w.Baixo + bob;
-        Pernas(p, L, top, bh, pal, w);
-        Cauda(p, k, L, top + w.Tras, pal, pup ? 1 : f);
-        Corpo(p, L, top, bh, pal, w);
-        if (alfa) Ombros(p, p.Fase == LoboFase.Bote ? L + 6 : L, top + w.Frente, pal); // the ruff moves with the chest drawn out in the leap
-        Vector2 head = Cabeca(p, k, L, top + w.Frente, bh, pal, f);
-        return new(k, f, L, head, true);
-    }
-
-    /// <summary>Draws the wolf <paramref name="p"/> on <paramref name="c"/> (origin at its feet).</summary>
-    public static void Draw(CanvasItem c, LoboPose p)
-    {
-        var m = Montar(p);
-        c.DrawRect(new Rect2(-m.L / 2 - 3, -1, m.L + 6, 3), SombraCor);
-        Flush(c, p.Flash);
-        if (m.Marca && p.Marca && p.Fase == LoboFase.Agachado)
-            AmeacaArt.Draw(c, new Vector2(_side * (m.Cabeca.X + 2) - (_side < 0 ? 1 : 0), m.Cabeca.Y - m.K.Orelha * m.F - 3), p.Aviso);
-    }
-
-    /// <summary>Atelier 05: the box the drawing of <paramref name="p"/> fills, outline included (local px) — the Galeria
-    /// spaces its columns by it.</summary>
-    public static Rect2 Caixa(LoboPose p)
-    {
-        var m = Montar(p);
-        var box = new Rect2(-m.L / 2 - 3, -1, m.L + 6, 3);
-        foreach (var px in _list!) box = box.Merge(px.O ? px.R.Grow(1) : px.R);
-        _list.Clear();
-        return box;
-    }
-
-    private static void Flush(CanvasItem c, float flash)
-    {
-        foreach (var px in _list!) if (px.O) c.DrawRect(px.R.Grow(1), Contorno);
-        foreach (var px in _list!) c.DrawRect(px.R, flash > 0 ? px.C.Lerp(Colors.White, Mathf.Clamp(flash * 3, 0, 0.85f)) : px.C);
-        _list.Clear();
-    }
-
-    /// <summary>The red of effort on the alpha (the rust pigment; crimson on the Carmesim), none on the others.</summary>
-    private static Color? Esforco(in LoboPose p) => p.Papel != LoboPapel.Alfa ? null : p.Carmesim ? ListraCor : PigmentoAlfa;
-
-    /// <summary>The body: the haunch half and the chest half each at its weight's height (<see cref="Peso"/>), the dark
-    /// back, the light belly; stretched in the leap; the hackles up when crouched; the Carmesim's stripes.</summary>
-    public static void Corpo(in LoboPose p, float L, float top, float bh, Paleta pal, Peso w)
-    {
-        float x = -L / 2;
-        if (p.Fase == LoboFase.Bote) { x -= 3; L += 6; } // the whole body drawn out in the leap
-        float tr = top + w.Tras, fr = top + w.Frente, hi = Mathf.Min(tr, fr), lo = Mathf.Max(tr, fr);
-        R(x + 1, tr, L * .5f - 1, bh - 2, pal.Pelo);
-        R(x + L * .5f, fr, L * .5f - 1, bh - 2, pal.Pelo);
-        if (lo > hi) R(x + L * .4f, hi + 1, L * .2f, lo - hi + bh - 3, pal.Pelo); // the waist bridging the two heights
-        R(x, tr + 1, L * .34f, bh - 1, pal.Pelo);
-        R(x + L * .53f, fr + 1, L * .44f, bh + 1, pal.Pelo);
-        R(x + L * .62f, fr - 1, L * .27f, 2, pal.Claro);
-        R(x + 1, tr, L * .5f - 1, 1, pal.Escuro, false);
-        R(x + L * .5f, fr, L * .5f - 2, 1, pal.Escuro, false);
-        R(x + L * .6f, fr + bh, L * .25f, 1, pal.Escuro, false);
-        if (p.Fase == LoboFase.Agachado) for (int i = 0; i < 4; i++) R(x + L * 0.35f + i * 2, (i < 2 ? tr : fr) - 1, 1, 1, pal.Escuro); // hackles
-        if (p.Carmesim)
-            foreach (float s in Listras) { float yy = s < .5f ? tr : fr; R(x + L * s, yy, 1, bh - 1, ListraCor, false); R(x + L * s + 1, yy, 1, 2, ListraLuz, false); }
-    }
-
-    /// <summary>
-    /// The alpha's heavy shoulders, the <b>ruff</b> — tufts that break the outline above the neck — and the <b>deep chest</b>
-    /// hanging below the belly line: both read by the silhouette alone, in any light. The faint rust pigment on the ruff
-    /// (crimson on the Carmesim) turns to the effort's red on the chest in the leap. <paramref name="top"/> is the chest's line.
-    /// </summary>
-    public static void Ombros(in LoboPose p, float L, float top, Paleta pal)
-    {
-        R(L / 2 - 8, top - 2, 7, 6, pal.Pelo);
-        R(L / 2 - 7, top - 3, 4, 2, pal.Claro);
-        // the ruff's crest
-        R(L / 2 - 8, top - 3, 1, 1, pal.Pelo); R(L / 2 - 6, top - 4, 1, 1, pal.Pelo); R(L / 2 - 4, top - 4, 1, 1, pal.Pelo); R(L / 2 - 2, top - 3, 1, 1, pal.Pelo);
-        // the deep chest: a bib below the belly, its lowest tuft
-        R(L / 2 - 5, top + 3, 4, 5, pal.Pelo);
-        R(L / 2 - 4, top + 8, 2, 1, pal.Claro);
-        R(L / 2 - 7, top + 3, 2, 3, pal.Escuro);
-        R(L / 2 - 5, top - 2, 4, 1, p.Carmesim ? ListraCor : PigmentoAlfa, false);
-        R(L / 2 - 2, top + 1, 2, 3, pal.Claro, false); // the ruff at the chest
-        if (p.Fase == LoboFase.Bote && Esforco(p) is { } red) R(L / 2 - 4, top + 4, 3, 2, red, false); // the chest drives the leap
-    }
-
-    /// <summary>The legs for each pose: the gait, the low sideways step of the ring, the hind legs folded on the hocks in
-    /// the warning, stretched in the leap and reaching down to land, the forelegs braced under the weight after it.</summary>
-    public static void Pernas(in LoboPose p, float L, float top, float bh, Paleta pal, Peso w)
-    {
-        float fx = L / 2 - 3, bx = -L / 2 + 2;
-        float fb = top + bh + w.Frente, bb = top + bh + w.Tras; // where the forelegs and the hind legs leave the body
-        var red = Esforco(p);
-        void Leg(float x, float bottom, float dx, float lift, Color col)
+        private void Ponto(double x, double y, int cor, double w = 1, double h = 1)
         {
-            float h = -bottom, knee = x < 0 ? 2 : 0;
-            R(x + dx, bottom, 2 + knee, Mathf.Max(1, (h - lift) * .5f), col);
-            R(x + dx - knee * .5f, bottom + (h - lift) * .5f, 2, Mathf.Max(1, (h - lift) * .5f), col); R(x + dx, -1 - lift, 2, 1, pal.Focinho_, false);
+            int n = Math.Max(1, Px(h)), largura = Math.Max(1, Px(w));
+            for (int i = 0; i<n; i++) Faixa(Px(x), Px(y)+i, largura, cor);
         }
-        switch (p.Fase)
+
+        private void Linha(P a, P b, int cor, double w = 1)
         {
-            case LoboFase.Bote:
-                if (p.Progresso < AterrissagemBote)
+            int x = Px(a.X), y = Px(a.Y), dx = Px(b.X)-x, dy = Px(b.Y)-y;
+            int n = Math.Max(1, (int)Math.Ceiling(Math.Sqrt(dx*dx+dy*dy))), l = Math.Max(1, Px(w));
+            for (int i = 0; i <= n; i++)
+            {
+                int u = Ar(x+dx*(double)i/n), v = Ar(y+dy*(double)i/n);
+                for (int j = 0; j<l; j++) Faixa(u, v+j, l, cor);
+            }
+        }
+
+        // Interseções na grade nativa. O maior polígono é o torso de dez vértices.
+        private void Plano(int cor, params ReadOnlySpan<P> pontos)
+        {
+            Span<int> xs = stackalloc int[12];
+            int lo = H, hi = -H;
+            foreach (var p in pontos) { lo = Math.Min(lo, Px(p.Y)); hi = Math.Max(hi, Px(p.Y)); }
+            for (int y = lo; y<hi; y++)
+            {
+                int n = 0;
+                P a = pontos[^1];
+                foreach (var b in pontos)
                 {
-                    // in the air: the forelegs reaching ahead, the hind legs pushed out behind
-                    R(fx, fb, 5, 2, pal.Pelo); R(fx + 4, fb + 1, 2, 1, pal.Focinho_, false);
-                    R(bx - 5, bb, 5, 2, pal.Pelo); R(bx - 6, bb + 1, 2, 1, pal.Focinho_, false);
+                    int y1 = Px(a.Y), y2 = Px(b.Y);
+                    if ((y1 <= y) != (y2 <= y))
+                    {
+                        int x = Px(a.X);
+                        xs[n++] = Ar(x+(Px(b.X)-x)*(double)(y-y1)/(y2-y1));
+                    }
+                    a = b;
                 }
-                else
-                {
-                    // coming down: the forelegs reach for the ground, the hind legs still trailing
-                    Leg(fx + 2, fb, 1, 0, pal.Pelo); Leg(fx, fb, 1, 1, pal.Escuro);
-                    R(bx - 5, bb, 5, 2, pal.Pelo); R(bx - 6, bb + 1, 2, 1, pal.Focinho_, false);
-                }
-                break;
-            case LoboFase.Correndo:
-            case LoboFase.Recuando:
-            {
-                bool gather = Mathf.Sin(p.T * 16) > 0;
-                if (gather) { Leg(fx - 2, fb, 0, 2, pal.Pelo); Leg(fx - 4, fb, 0, 1, pal.Escuro); Leg(bx + 2, bb, 0, 2, pal.Pelo); Leg(bx + 4, bb, 0, 1, pal.Escuro); }
-                else { R(fx, fb, 4, 2, pal.Pelo); R(fx + 3, fb + 1, 2, 2, pal.Escuro); R(bx - 4, bb, 4, 2, pal.Pelo); R(bx - 5, bb + 1, 2, 2, pal.Escuro); }
-                break;
+                xs[..n].Sort();
+                for (int j = 0; j+1<n; j += 2) Faixa(xs[j], y, xs[j+1]-xs[j]+1, cor);
             }
-            case LoboFase.Agachado:
-            {
-                // the forelegs straight and planted ahead; the hind legs folded: thigh over the hock, the long foot flat
-                Leg(fx + 1, fb, 0, 0, pal.Pelo); Leg(fx - 1, fb, 0, 0, pal.Escuro);
-                for (int i = 0; i < 2; i++)
-                {
-                    float hx = bx + i * 2; Color col = i == 0 ? pal.Pelo : pal.Escuro;
-                    R(hx - 1, bb - 1, 4, 3, col);
-                    R(hx - 2, bb + 1, 2, Mathf.Max(1, -bb - 2), col);
-                    R(hx - 2, -1, 4, 1, pal.Focinho_, false);
-                }
-                if (red is { } r) R(bx, bb, 2, 1, r, false); // the effort sits in the hocks
-                break;
-            }
-            case LoboFase.Recuperando:
-                // the forelegs braced under the dropped chest, the paws spread: the weight is on them
-                Leg(fx + 1, fb, 1, 0, pal.Pelo); Leg(fx - 1, fb, 0, 0, pal.Escuro); R(fx + 1, -1, 4, 1, pal.Focinho_, false);
-                Leg(bx, bb, -1, 0, pal.Pelo); Leg(bx + 2, bb, 0, 0, pal.Escuro);
-                if (red is { } rr) R(fx + 2, fb, 2, 1, rr, false);
-                break;
-            case LoboFase.Cercando:
-            {
-                // the ring: a low, short sideways step, the near and far pairs crossing
-                float s = Mathf.Sin(p.T * 9), a = s > 0 ? 1 : -1;
-                Leg(fx, fb, a, s > 0.5f ? 1 : 0, pal.Pelo); Leg(fx - 2, fb, -a, s < -0.5f ? 1 : 0, pal.Escuro);
-                Leg(bx, bb, -a, s < -0.5f ? 1 : 0, pal.Pelo); Leg(bx + 2, bb, a, s > 0.5f ? 1 : 0, pal.Escuro);
-                break;
-            }
-            case LoboFase.Andando:
-            {
-                float s = Mathf.Sin(p.T * 7), a = s > 0 ? 1 : -1;
-                Leg(fx, fb, a, s > 0.3f ? 1 : 0, pal.Pelo); Leg(fx - 2, fb, -a, s < -0.3f ? 1 : 0, pal.Escuro); Leg(bx, bb, -a, s < -0.3f ? 1 : 0, pal.Pelo); Leg(bx + 2, bb, a, s > 0.3f ? 1 : 0, pal.Escuro);
-                break;
-            }
-            default:
-                Leg(fx, fb, 0, 0, pal.Pelo); Leg(fx - 2, fb, 0, 0, pal.Escuro); Leg(bx, bb, 0, 0, pal.Pelo); Leg(bx + 2, bb, 0, 0, pal.Escuro);
-                break;
         }
-    }
 
-    /// <summary>The bushy tail (<paramref name="top"/>: the haunch's line): hanging at rest, out on the alert and in the
-    /// ring, straight back and stiff in the warning and the leap, low after it, tucked in retreat.</summary>
-    public static void Cauda(in LoboPose p, in LoboForma k, float L, float top, Paleta pal, float f)
-    {
-        float len = Mathf.Round(k.Cauda * f), x = -L / 2;
-        if (p.Fase == LoboFase.Bote) x -= 3;
-        switch (p.Fase)
+        public void Montar(LoboPose p)
         {
-            case LoboFase.Recuando:
-                R(x - 1, top + 2, 2, len * 0.6f, pal.Escuro); // tucked under
-                return;
-            case LoboFase.Alerta:
-            case LoboFase.Cercando:
-                R(x - len * .45f, top + 1, len * .6f, 3, pal.Pelo);
-                R(x - len * .8f, top + 3, len * .55f, 4, pal.Pelo);
-                R(x - len, top + 5, len * .35f, 2, p.Carmesim ? ListraCor : pal.Claro);
-                return;
-            case LoboFase.Agachado:
-            case LoboFase.Bote:
-            case LoboFase.Correndo:
-                R(x - len, top + 1, len, 3, pal.Pelo); R(x - len, top + 1, 2, 3, pal.Escuro, false);
-                return;
-            case LoboFase.Recuperando:
-                R(x - len * .7f, top + 2, len * .7f, 2, pal.Pelo); R(x - len * .7f - 1, top + 3, 2, 3, pal.Escuro); // low, dragging
-                return;
-            case LoboFase.Uivando:
-                R(x - 2, top + 2, 2, len * 0.8f, pal.Pelo); R(x - 3, top + 1 + len * 0.8f, 3, 2, pal.Escuro, false);
-                return;
-            default:
+            // Somente a faixa de linhas ocupada pelo quadro anterior precisa ser limpa.
+            if (_y1 >= _y0) Array.Clear(_tinta, (_y0+Y0)*W, (_y1-_y0+1)*W);
+            _x0 = _y0 = 128; _x1 = _y1 = -128;
+            _p = p; _forma = p.Forma.OuPadrao();
+            _cria = p.Papel == LoboPapel.Filhote; _alfa = p.Papel == LoboPapel.Alfa;
+            _raro = _alfa && p.Carmesim; _cinza = !_alfa && !_cria && p.Pelagem == LoboPelagem.Cinza;
+            var pal = _cria ? Filhote : _raro ? Carmesim : _alfa ? Alfa : _cinza ? Cinza : Negro;
+            for (int i = 0;i<pal.Length;i++)
+                _cores[i] = p.Flash>0 && i != 11 ? pal[i].Lerp(Colors.White, Mathf.Clamp(p.Flash*3, 0, 0.85f)) : pal[i];
+            _z = _alfa ? _forma.Alfa : _cria ? _forma.Filhote : 1;
+            int raio = Px(_forma.Corpo/2)+3;
+            _sombra = new Rect2(-raio, -1, 2*raio, 3);
+            var fase = p.Fase;
+            _morto = fase == LoboFase.Morto;
+            _repouso = _morto || fase == LoboFase.Deitado;
+            _voo = fase == LoboFase.Bote;
+            _corre = fase is LoboFase.Correndo or LoboFase.Recuando;
+            _anda = (fase is LoboFase.Andando or LoboFase.Cercando) && !p.Finta;
+            double ciclo = p.T*(_corre ? 2.65 : _anda ? 1.55 : fase == LoboFase.Comendo ? 1.3 : 0.52);
+            _u = _morto ? 0 : p.Finta || fase is LoboFase.Bote or LoboFase.Recuperando or LoboFase.Uivando
+                ? Math.Clamp(p.Progresso, 0, 1) : fase == LoboFase.Agachado ? p.Aviso : ciclo-Math.Floor(ciclo);
+            if ((_anda || _corre) && p.Passada is float passada) _u = passada;
+            _theta = Math.Tau*_u;
+            _salto = _voo ? Math.Sin(Math.PI*_u) : 0;
+            _finta = p.Finta ? Math.Sin(Math.PI*_u) : 0;
+            double uivo = fase == LoboFase.Uivando ? Math.Min(1, 1.7*Math.Sin(Math.PI*_u)) : 0;
+            double peso = fase == LoboFase.Agachado ? 0.6+0.4*_u : fase == LoboFase.Recuperando ? Math.Min(1, (1-_u)/0.3) : 0;
+            double respiro = _morto ? 0 : 0.6*Math.Sin(_theta);
+            double oscila = _corre ? -2*Math.Abs(Math.Sin(_theta)) : _anda ? -0.8*Math.Abs(Math.Sin(_theta)) : respiro;
+            double extensao = _voo ? 3*_salto : _corre ? Math.Cos(_theta)*1.4 : 0;
+            double curto = (1-Math.Abs(p.Vista)*0.19)*_forma.Corpo/16;
+            _quadril = (-6-extensao)*curto; _ombro = (5+extensao)*curto-_finta;
+            double y = _repouso ? -6+respiro : -6-_forma.Perna+oscila+peso*2-_salto*4+(_voo ? Math.Max(0, (_u-0.75)*4) : 0);
+            bool come = fase is LoboFase.Farejando or LoboFase.Comendo;
+            _frente = y-2-uivo*2+peso*2+_finta*2+(come ? 2 : 0)+p.Vista*1.4;
+            _tras = y-p.Vista*1.3+(_repouso ? 1 : 0);
+            if (_repouso) _frente = y;
+            if (p.Cobertura) { _frente -= 2; _ombro++; }
+            if (fase == LoboFase.Cercando && !p.Finta) { _frente += 2; _tras++; }
+            if (fase == LoboFase.Recuando) { _frente++; _tras += 2; }
+            if (fase == LoboFase.Agachado) _tras += 3*Math.Min(1, _u/(p.Trava>0 ? p.Trava : 0.7));
+            if (!_repouso)
             {
-                // hanging, a gentle sway
-                float sway = Mathf.Round(Mathf.Sin(p.T * 2) * 0.6f);
-                R(x - 2 + sway, top + 1, 3, len * 0.75f, pal.Pelo); R(x - 2 + sway, top + 1 + len * 0.75f - 2, 3, 2, pal.Escuro, false);
-                return;
+                _frente += (-6-_frente)*p.Despertar;
+                _tras += (-5-_tras)*p.Despertar;
+                y += (-6-y)*p.Despertar;
             }
+            Cauda();
+            Pata(false, false); Pata(true, false);
+            Corpo(y);
+            Pata(false, true); Pata(true, true);
+            _hx = _ombro+(_morto ? 6 : _repouso ? 4 : 5)-uivo*2-peso*2;
+            _hy = _morto ? -3 : _repouso ? _frente+2 : _frente-1-uivo*4+(come ? 8+Math.Sin(_theta) : p.Farejo ? 5 : _finta*2)+p.Vista;
+            Juba();
+            Cabeca(uivo, come, peso);
         }
-    }
 
-    /// <summary>The head, snout, eyes, ears and mouth for each pose (<paramref name="top"/>: the chest's line); returns the
-    /// head's top-left (for the !).</summary>
-    public static Vector2 Cabeca(in LoboPose p, in LoboForma k, float L, float top, float bh, Paleta pal, float f)
-    {
-        float hw = Mathf.Round(4 * f), hh = Mathf.Round(4 * f), sn = Mathf.Round(k.Focinho * f);
-        float hx = L / 2 - 1, hy = top - 2;
-        switch (p.Fase)
+        private void Cauda()
         {
-            case LoboFase.Farejando:
-            case LoboFase.Comendo:
-                hx = L / 2; hy = -hh - 1;
-                R(L / 2 - 3, top + 1, 4, -top - hh, pal.Pelo); // the neck down
-                break;
-            case LoboFase.Agachado:
-            case LoboFase.Cercando:
-                hy = top; // the head at the chest's height, eyes on the prey
-                hx = L / 2;
-                break;
-            case LoboFase.Bote:
-                hx = L / 2 + 2; hy = top;
-                break;
-            case LoboFase.Alerta:
-                hy = top - 4; R(L / 2 - 3, top - 2, 3, 3, pal.Pelo);
-                break;
-            case LoboFase.Recuperando:
-                hy = top + 1; hx = L / 2 - 1; // the head down past the braced forelegs: the opening
-                break;
-            case LoboFase.Uivando:
+            P anterior = new(_quadril-2, _tras+2);
+            double comprimento = (_p.Fase == LoboFase.Recuando ? 0.42 : _cria ? 0.74 : 0.93)*_forma.Cauda/9;
+            for (int j = 0;j <= 13;j++)
             {
-                // the muzzle pointed up: the head turned on its back
-                hy = top - hh - sn - 1; hx = L / 2 - 2;
-                R(L / 2 - 4, top - 3, 4, 4, pal.Pelo);
-                R(hx, hy + sn, hw, hh, pal.Pelo);
-                for (int i = 0; i < sn; i++)
-                    R(hx + hw - 2 + i, hy + sn - i, 3, 2, pal.Pelo);
-                R(hx + hw + sn - 3, hy + 1, 2, 1, pal.Focinho_, false);
-                R(hx + hw, hy + sn + 2, 3, 1, pal.Claro);
-                R(hx + hw - 1, hy + sn + 1, 1, 1, p.Carmesim ? OlhoCarmesim : Olho, false);
-                Orelhas(p, k, hx - 1, hy + sn, pal, f, true);
-                if (p.Carmesim) R(hx, hy + sn + hh - 1, hw, 1, ListraCor, false);
-                return new Vector2(hx, hy);
+                double a = j/13d, x = _quadril-2-j*comprimento;
+                double y = _tras+1+(_repouso ? 2 : _voo ? 1 : _p.Fase == LoboFase.Recuando ? 10 : _cinza ? 5 : 8)*Math.Sin(a*1.65)
+                    +a*(_morto ? 0 : Math.Sin(_theta-a*2)*(_corre ? 3 : 1.5))-(_raro ? 3*a*a : 0);
+                int w = 1+Ar(2.6*Math.Sin(a*Math.PI));
+                P ponta = new(x, y);
+                Linha(anterior, ponta, 1, w);
+                Ponto(x, y-1, _raro && a>0.7 ? 5 : 3, 1, w*0.66);
+                if (j<9) Ponto(x, y-1, 4);
+                anterior = ponta;
             }
         }
-        // the head and the snout (open in the lunge and panting after it, a snarl when crouched)
-        bool open = p.Fase is LoboFase.Bote or LoboFase.Agachado or LoboFase.Recuperando;
-        R(hx, hy, hw, hh, pal.Pelo);
-        R(hx + hw, hy + hh - 3, sn, 2, pal.Pelo);
-        R(hx + hw + sn - 1, hy + hh - 3, 1, 1, pal.Focinho_, false); // the nose
-        R(hx + hw, hy + hh - 1, sn, 1, open ? Boca : pal.Claro, false);
-        if (p.Fase == LoboFase.Bote) { R(hx + hw, hy + hh, sn - 1, 1, pal.Pelo); R(hx + hw + 1, hy + hh - 1, 1, 1, Dente, false); }
-        if (p.Fase == LoboFase.Agachado) R(hx + hw + 1, hy + hh - 2, 1, 1, Dente, false);
-        R(hx + hw - 2, hy + 1, 1, 1, p.Carmesim ? OlhoCarmesim : Olho, false);
-        if (p.Carmesim) { R(hx + 1, hy, 1, hh - 1, ListraCor, false); R(hx + hw - 2, hy + 2, 2, 1, ListraCor, false); }
-        R(hx, hy + hh - 1, 2, 2, pal.Claro, false); // the cheek
-        Orelhas(p, k, hx, hy, pal, f, p.Fase is LoboFase.Agachado or LoboFase.Recuando or LoboFase.Bote);
-        return new Vector2(hx, hy);
-    }
 
-    /// <summary>The ears: upright triangles; flat back when crouched, in the leap or retreating.</summary>
-    public static void Orelhas(in LoboPose p, in LoboForma k, float hx, float hy, Paleta pal, float f, bool back)
-    {
-        float eh = Mathf.Round(k.Orelha * f);
-        if (back) { R(hx - 2, hy, 3, 1, pal.Escuro); return; }
-        R(hx, hy - eh, 2, eh, pal.Pelo); R(hx, hy - eh, 1, 1, pal.Escuro, false);
-        R(hx + 2, hy - eh + 1, 1, eh - 1, pal.Escuro);
-    }
+        private void Pata(bool dianteira, bool perto)
+        {
+            double x = (dianteira ? _ombro : _quadril)+(perto ? -1 : 2);
+            double y = (dianteira ? _frente : _tras)+3;
+            double fase = (_u+(perto ? 0 : _corre ? 0.14 : 0.5)+(dianteira ? 0 : _corre ? 0.5 : 0.25))%1;
+            double passo = _anda ? (fase<0.6 ? 1-2*fase/0.6 : -1+2*(fase-0.6)/0.4)*3 : _corre ? Math.Cos(fase*Math.Tau)*6 : 0;
+            double pe = x+(dianteira ? 1 : -1)+passo+(dianteira ? 6 : -6)*_salto+(dianteira ? _finta*(perto ? 3 : -1) : 0);
+            double sola = -1-(_voo ? _salto*(dianteira ? 6 : 5) : _anda ? Math.Max(0, Math.Sin((fase-0.6)*Math.PI/0.4))*2 :
+                _corre ? Math.Max(0, Math.Sin(fase*Math.Tau))*4 : 0);
+            double joelho = x+(dianteira ? -2 : 2)+passo*0.22, jy = y+(_repouso ? 1 : 3);
+            double jarrete = (joelho+pe)/2+(dianteira ? 0.4 : -2), ay = (jy+sola)/2;
+            if (_p.Fase == LoboFase.Recuperando && dianteira)
+            {
+                double carga = Math.Min(1, (1-_u)/0.3);
+                joelho -= carga;
+                pe += (perto ? 2 : -1)*carga;
+                jarrete = (joelho+pe)/2;
+            }
+            if (_p.Cobertura && dianteira) pe += perto ? 2 : -1;
+            if (_p.Fase == LoboFase.Agachado && !dianteira) { jarrete -= 2; ay = sola-1; }
+            if (_voo && _u >= AterrissagemBote && dianteira) { sola = -1; pe++; }
+            if (_repouso)
+            {
+                pe = x+(_morto ? (dianteira ? 5 : -3) : dianteira ? 4 : 3);
+                sola = _morto ? 1 : -1;
+                jy = Math.Min(jy, -2); ay = -1;
+            }
+            int tom = perto ? 3 : 1;
+            Linha(new(x-1, y-1), new(joelho-1, jy-1), tom, dianteira ? 2 : 3);
+            Linha(new(joelho, jy), new(jarrete, ay), perto ? 2 : 0, 2);
+            Linha(new(jarrete, ay), new(pe, sola), tom);
+            Ponto(pe, sola, tom, 3);
+            if (!perto) return;
+            Linha(new(x-1, y-1), new(joelho-1, jy-1), 4);
+            Ponto(pe+1, sola, 4);
+        }
 
-    private static void Deitado(in LoboPose p, in LoboForma k, float L, float bh, Paleta pal, float f)
-    {
-        float top = -bh - 1;
-        float len = Mathf.Round(k.Cauda * f);
-        R(-L / 2 - len * 0.5f, -3, len * 0.6f, 2, pal.Pelo); // the tail curled along the ground
-        R(-L / 2, top, L, bh, pal.Pelo); R(-L / 2 + 1, top, L - 3, 1, pal.Escuro, false); R(L / 2 - 3, -2, 5, 1, pal.Escuro, false);
-        if (p.Carmesim) foreach (float s in Listras) R(-L / 2 + L * s, top, 1, bh - 1, ListraCor, false);
-        if (p.Papel == LoboPapel.Alfa) { R(L / 2 - 6, top - 1, 6, 2, pal.Pelo); R(L / 2 - 5, top - 2, 1, 1, pal.Pelo); R(L / 2 - 3, top - 2, 1, 1, pal.Pelo); } // the ruff, lying
-        float hw = Mathf.Round(4 * f), sn = Mathf.Round(k.Focinho * f);
-        float hx = L / 2 - 1, hy = top - 1;
-        R(hx, hy, hw, 3, pal.Pelo); R(hx + hw, hy + 1, sn, 2, pal.Pelo); R(hx + hw + sn - 1, hy + 1, 1, 1, pal.Focinho_, false);
-        R(hx + hw - 2, hy + 1, 1, 1, p.Carmesim ? OlhoCarmesim : Olho, false);
-        R(hx, hy - 2, 2, 2, pal.Pelo);
-    }
+        private void Corpo(double y)
+        {
+            double h = _quadril, f = _ombro, b = _tras, t = _frente;
+            double ventre = _repouso ? -1 : y+4, peito = _repouso ? -1 : t+9;
+            Plano(2, new(h-3, b+2), new(h, b-1), new(0, y), new(f, t-1), new(f+4, t+2),
+                new(f+2, peito), new(f-1, peito), new(0, ventre), new(h+3, ventre+1), new(h-2, b+6));
+            Plano(3, new(h-3, b+1), new(h, b-1), new(0, y), new(f, t-1), new(f+2, t+4),
+                new(0, ventre-1), new(h+2, b+5), new(h-2, b+5));
+            Linha(new(h-2, b), new(h, b-1), 4);
+            Linha(new(h+1, b), new(0, y), 2);
+            Linha(new(0, y), new(f, t-1), 4);
+            if (_cinza) Plano(2, new(h, b), new(0, y), new(f, t), new(f-3, t+3), new(0, y+1), new(h+2, b+3));
+            if (_p.Recorte && !_morto) Linha(new(h, b-1), new(h+2, b-1), _raro ? 4 : 5);
+        }
 
-    private static void Morto(in LoboPose p, in LoboForma k, float L, float bh, Paleta pal)
-    {
-        R(-L / 2, -bh, L, bh - 1, pal.Pelo); R(-L / 2 + 1, -2, L - 2, 1, pal.Claro, false);
-        if (p.Carmesim) foreach (float s in Listras) R(-L / 2 + L * s, -bh, 1, bh - 2, ListraCor, false);
-        R(L / 2 - 4, 0, 1, 3, pal.Pelo); R(L / 2 - 2, 0, 1, 3, pal.Escuro); R(-L / 2 + 2, 0, 1, 3, pal.Pelo); R(-L / 2 + 4, 0, 1, 3, pal.Escuro);
-        R(L / 2, -bh + 1, 4, 3, pal.Pelo); R(L / 2 + 4, -bh + 2, Mathf.Round(k.Focinho), 2, pal.Pelo);
-        R(-L / 2 - Mathf.Round(k.Cauda * 0.7f), -3, Mathf.Round(k.Cauda * 0.7f), 2, pal.Pelo);
+        private void Juba()
+        {
+            double f = _ombro, t = _frente, peito = _repouso ? -1 : t+9;
+            Plano(3, new(f-4, t+1), new(f+1, t-5), new(_hx+2, _hy-1), new(_hx+1, _hy+3), new(f+2, peito), new(f-1, t+4));
+            int tufos = _cria ? 3 : 5;
+            for (int j = 0;j<tufos;j++)
+            {
+                double x = f+1-j*0.36, y = t-5+j*2;
+                bool par = j%2 == 0;
+                double w = (_cria ? 3 : 6)+(par ? 1 : 0)+(_raro && par ? 2 : 0)+(!_cria && !_alfa && !_cinza && j == 0 ? 1 : 0);
+                P ponta = new(x-w, y+(_raro ? -2 : j>0 ? 2 : 0));
+                Plano(par ? 3 : 2, new(x+2, y), ponta, new(x-1, y+3));
+                Linha(ponta, new(x-1, y), _raro ? 5 : j>0 ? 3 : 4);
+            }
+            Plano(_cinza ? 5 : 4, new(_hx, _hy+1), new(_hx+2, _hy+2), new(f+2, peito), new(f+1, t+4));
+            if (!_cria) Linha(new(f-2, t), new(f, t-1), _alfa ? (_raro ? 5 : 7) : 4);
+            if (!_alfa) return;
+            if (_p.Fase == LoboFase.Agachado) Ponto(_quadril-1, -3, 9, 2);
+            if (_voo) Ponto(f, t+4, 9, 2);
+            if (_p.Fase == LoboFase.Recuperando) Ponto(f+2, -4, 9, 2);
+        }
+
+        private P Face(double x, double y) => new(_hx+_cabeca*(x*_cos-y*_sin), _hy+_cabeca*(y*_cos+x*_sin));
+        private void Detalhe(double x, double y, int cor, double altura = 1)
+        {
+            var a = Face(x, y);
+            Ponto(a.X, a.Y, cor, 1, altura);
+        }
+        private void Cabeca(double uivo, bool come, double peso)
+        {
+            double angulo = -0.94*uivo+(come ? 0.65 : _p.Farejo ? 0.37 : 0);
+            (_sin, _cos) = Math.SinCos(angulo);
+            _cabeca = _cria ? 1.42 : 1;
+            double orelha = peso>0 || _corre ? 3 : _morto ? 4 : _repouso ? 2 : 2*_p.Despertar;
+            double altura = 2+_forma.Orelha;
+            Plano(1, Face(0, -1), Face(2-orelha, -altura), Face(3, -1));
+            Plano(3, Face(-3, 1), Face(-2, -3), Face(1, -3), Face(3, -1), Face(3, 2), Face(0, 3));
+            Plano(3, Face(-3, -1), Face(-3-orelha, -altura-(_cria ? 1 : 0)), Face(0, -2));
+            Linha(Face(-3-orelha, 1-altura), Face(-2, -2), 2);
+            double sn = (_cria ? 4 : _p.Vista != 0 ? 5 : 6)*_forma.Focinho/4;
+            int boca = uivo>0 || _voo || _p.Fase == LoboFase.Agachado ? 1 : 0;
+            Plano(4, Face(1, 0), Face(3, -1), Face(sn, 0), Face(sn, 2), Face(1, 2));
+            Linha(Face(1, 2), Face(sn-1, 2+boca), 0);
+            Linha(Face(1, 3), Face(sn-1, 3+boca), _cinza ? 5 : 3);
+            Detalhe(sn, 0, 0, 2);
+            Linha(Face(-1, -2), Face(2, -2), 4);
+            P olho = Face(1, -1);
+            Ponto(olho.X, olho.Y, 0, 2);
+            if (!_repouso) Detalhe(2, -1, 6);
+            if (boca != 0) Detalhe(sn-1, 2, 8);
+            if (_p.Vista>0 && !_repouso)
+            {
+                // Três quartos frontal. A ponte vem para dentro e as duas orelhas se separam.
+                Detalhe(0, -1, _raro ? 6 : 10);
+                if (_p.Vista == 2) Linha(Face(3, 1), Face(sn, 2), 2);
+            }
+            if (_p.Vista<0)
+            {
+                Linha(Face(0, -1), Face(2, -1), 3);
+                Plano(2, Face(-3, 1), Face(-2, -2), Face(1, -1), Face(0, 3));
+            }
+            if (_p.Recorte && !_morto) Detalhe(1, -2, _raro ? 4 : 5);
+            _marca = new Vector2((_p.Lado<0 ? -1 : 1)*Px(_hx), Math.Min(Px(_hy-10), _y0-4));
+        }
+
+        private bool Aviso => _p.Marca && _p.Fase == LoboFase.Agachado;
+        private Rect2 Retangulo(int x, int y, int largura, int altura) =>
+            new(_p.Lado<0 ? -x-largura : x, y, largura, altura);
+
+        public Rect2 Limites()
+        {
+            var caixa = _sombra.Merge(Retangulo(_x0-1, _y0-1, _x1-_x0+3, _y1-_y0+3));
+            return Aviso ? caixa.Merge(new Rect2(_marca.X-2, _marca.Y-12, 4, 14)) : caixa;
+        }
+
+        private byte Amostra(int i)
+        {
+            if (_tinta[i] != 0) return _tinta[i];
+            return (_tinta[i-1]|_tinta[i+1]|_tinta[i-W]|_tinta[i+W]|_tinta[i-W-1]|
+                _tinta[i-W+1]|_tinta[i+W-1]|_tinta[i+W+1]) != 0 ? (byte)12 : (byte)0;
+        }
+
+        public void Pintar(CanvasItem c)
+        {
+            c.DrawRect(_sombra, _voo ? new Color(SombraCor, 0.17f) : SombraCor);
+            // Emitir apenas faixas visíveis e unir vizinhos de mesma cor, inclusive no contorno.
+            for (int y = _y0-1;y <= _y1+1;y++)
+            {
+                int inicio = _x0-1;
+                byte anterior = 0;
+                for (int x = inicio;x <= _x1+2;x++)
+                {
+                    byte cor = x>_x1+1 ? (byte)0 : Amostra((y+Y0)*W+x+X0);
+                    if (cor == anterior) continue;
+                    if (anterior != 0) c.DrawRect(Retangulo(inicio, y, x-inicio, 1), _cores[anterior-1]);
+                    inicio = x; anterior = cor;
+                }
+            }
+            if (Aviso) AmeacaArt.Draw(c, _marca, _p.Aviso);
+        }
     }
 }
