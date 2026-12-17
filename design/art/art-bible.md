@@ -1026,7 +1026,7 @@ Referências oficiais aprovadas definitivamente em 17/12/2026. **1C · 2B · 3B 
 
 ## 11D · Aves da Planície · 17/12/2026
 
-Direção aprovada para implementação. [Comparação](../../user-docs/relatorios/2026-12-17-atelier11d-aves.html#17) aguarda avaliação estética final.
+Referências artísticas oficiais das seis variantes. **1C · 2B · 3C · 4B · 5C · 6B · 7B · 8B · 9B · 10B · 11B · 12B · 13B · 14B**. [Comparação](../../user-docs/relatorios/2026-12-17-atelier11d-aves.html#17) aprovada definitivamente. Validação funcional pendente.
 
 - Predador Celeste C. Projetar cotovelo, punho e primárias a partir da direção de voo. Peito compacto, garras tardias e cauda corrigindo a curva. O guincho mantém a marca livre. Pouso em dois tempos. Espírito das Nuvens B usa prata azulada, olho frio e um fio de vento.
 - Sentinela do Capim C. Pescoço acima da folhagem, pés finos, coxas comprimidas no fim da corrida, batida curta e rápida. Brasas do Poente B mantém vinho, cobre e barras claras sem emissão de fogo.

@@ -2,7 +2,9 @@
 
 ## Ateliê 11D
 
-Implementação compilada. Aprovação estética final e validação funcional independentes, ambas pendentes.
+Aprovação estética definitiva das 14 decisões. Implementação compilada. Todas as verificações funcionais do 11D continuam pendentes.
+
+Orientação vigente para os roteiros históricos de fauna. O Laboratório abre vazio. Selecione um cenário para povoá-lo. A Galeria mostra poses nas seções 5 e 6 e omite o pato submerso. Confira ocultação, bolhas e perda de foco no lago. Na Inspeção de fauna use 9 para falcões e − para patos. Para aparência, use a [prancha 11D](../relatorios/2026-12-17-atelier11d-aves.html#17). As pranchas T08 documentam as versões anteriores.
 
 - Nos Campos das Tocas, de dia, observar bico e marca de perigo, esquiva, contato, abertura e subida. Comparar assistência ligada e desligada e sombra sobre lama.
 - Aproximar-se do bando de faisões. Observar pescoço da sentinela, pés, carga, decolagem, cauda e viradas. Conferir o raro na Galeria.

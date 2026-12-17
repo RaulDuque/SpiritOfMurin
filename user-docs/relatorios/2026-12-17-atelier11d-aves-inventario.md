@@ -1,5 +1,14 @@
 # 11D · Inventário de aves
 
+## Inventário final · aprovação estética definitiva
+
+13 fontes em c5191cd, todas sob src.
+
+- Creatures — Hawk.cs, Pheasant.cs, Duck.cs e Carcass.cs fornecem estado, deslocamento e variante.
+- Elements/Fauna — AveArt.cs, FaunaPixel.cs, FalcaoArt.cs, FaisaoArt.cs e PatoArt.cs compõem o desenho e os efeitos.
+- Dev — Vitrine.cs, InspecaoFauna.cs, InspecaoPato.cs e InspecaoFalcao.cs apresentam amostras.
+- Referências intactas — Creatures/HawkBrain.cs, Creatures/DuckFlockBrain.cs e Plains/PlainsGame.TestMap.cs. Validação funcional pendente.
+
 ## Implementação posterior à base
 
 [AveArt.cs](../../src/Elements/Fauna/AveArt.cs) concentra Hawk, Pheasant, Duck, Wing, Feather, Feet, Tail, Head, Breast e Folded. FaunaPixel.Bird seleciona os oito tons por variante. FalcaoArt.Montar, Ave, Caixa e Sombra substituem a montagem antiga. FaisaoArt e PatoArt fornecem Draw e Carcaca. Os três controladores fornecem fase e direção. Os números de linha abaixo pertencem à auditoria anterior.

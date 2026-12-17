@@ -1,8 +1,17 @@
 # Ateliê 11D · Asas da Planície
 
+## Encerramento · 17/12/2026
+
+Revisão estática direta dos 22 arquivos em 0ddd4d0, c5191cd e 0e9c434, sem revisão independente. Fechamento documental. Mantida a compilação anterior. Nenhuma regressão confirmada que exigisse mudar o código.
+
+- O aviso usa Spot e TellSeconds. O mergulho segue o progresso real. HawkBrain resolve o contato uma vez no fim da trajetória e entra em Ground. A marca de abertura acompanha Ground. A possibilidade de acertar a ave depende também da altura, inclusive nas transições. A abertura das asas não controla o dano.
+- O faisão mede a passada pelo deslocamento. A carga usa o relógio da corrida e a extensão das asas acompanha a altura. No pato, Submerged bloqueia CanBeHit e Submerso encerra o desenho antes da sombra e do reflexo. As bolhas pertencem ao bando. O foco pode voltar antes do fim da emergência visual. RareIndex mantém 3% por bando.
+- Seis variantes e 21 estados revistos por leitura. Conferir em movimento a proporção junto ao herói de 48 px e à fauna anterior, a oclusão das asas, o apoio dos pés e a continuidade ao recriar blocos. O desenho reutiliza a área de trabalho por thread e não guarda nós de presas. O custo de limpar e pintar essa área por ave precisa de medição com vários bandos.
+- Sem mudanças no Atlas, PNGs, preferências, IA, migração, recompensas ou persistência. A Galeria omite o pato invisível. O mapa opcional e a Inspeção exibem amostras. A campanha é a referência para contato, assistência e foco.
+
 ## Implementação · 17/12/2026
 
-**1C · 2B · 3C · 4B · 5C · 6B · 7B · 8B · 9B · 10B · 11B · 12B** · [Seção 17](2026-12-17-atelier11d-aves.html#17) · branch atelier/fauna-viva-aves · aguardando avaliação estética final.
+**1C · 2B · 3C · 4B · 5C · 6B · 7B · 8B · 9B · 10B · 11B · 12B · 13B · 14B** · [Seção 17](2026-12-17-atelier11d-aves.html#17) · aprovação estética definitiva. Validação funcional pendente.
 
 AveArt compartilha articulações, projeção, coberturas e leques de sete primárias e sete secundárias por asa. A composição usa FaunaPixel de 112 × 80 por thread, deslocamento interno de 24 px e altura aplicada na pintura. A tabela fixa de comprimentos é construída uma vez. A sombra do falcão usa dois retângulos na pilha. Sem textura ou lista nova por pena. As escolhas de ritmo abaixo são parâmetros visuais, sem novos estados da IA.
 
