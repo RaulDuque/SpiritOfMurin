@@ -1,5 +1,35 @@
 # Ateliê 11D · Asas da Planície
 
+## Implementação · 17/12/2026
+
+**1C · 2B · 3C · 4B · 5C · 6B · 7B · 8B · 9B · 10B · 11B · 12B** · [Seção 17](2026-12-17-atelier11d-aves.html#17) · branch atelier/fauna-viva-aves · aguardando avaliação estética final.
+
+AveArt compartilha articulações, projeção, coberturas e leques de sete primárias e sete secundárias por asa. A composição usa FaunaPixel de 112 × 80 por thread, deslocamento interno de 24 px e altura aplicada na pintura. A tabela fixa de comprimentos é construída uma vez. A sombra do falcão usa dois retângulos na pilha. Sem textura ou lista nova por pena. As escolhas de ritmo abaixo são parâmetros visuais, sem novos estados da IA.
+
+- Hawk guarda o último rumo e suaviza a inclinação pela curva. O desenho usa Aviso, Progresso e NaFase. Contato de 0,18 s e abertura de 0,27 s preservados. Marca acima da caixa do corpo. Um traço orientado substitui os três traços de vento. A assistência conserva o destino lógico.
+- Pheasant usa distância para a passada, carga no último trecho de Run e impulso proporcional à altura. Batida de 26 rad/s. A paleta laranja permanece opcional, sem novo sorteio.
+- Duck suaviza profundidade a 28 px/s, recorta nos primeiros 0,25 s, omite o corpo submerso e revela a figura em cerca de 0,17 s ao voltar a nadar. O foco segue a lógica original. Batida de 17 rad/s. A camada de bolhas e a esteira existentes continuam responsáveis pelos efeitos. As matrizes antigas foram mantidas como acervo.
+- Carcass agora encaminha pato e faisão à própria anatomia com a paleta da variante. Falcão conserva Morto. Redimensionados quadros e miniaturas existentes. Sem mudança nas regras de coleta, migração, combate, raridade, save, geração, laboratório, PNGs, Atlas ou minerais.
+
+### Onde observar
+
+Campos das Tocas perto do início têm referências garantidas de bando de faisões e território de falcão. Preferir 6h–19h. Patos dependem de lagos elegíveis. No mapa opcional procurar as fileiras de faisões e FALCÕES, incluindo o Asas-de-Nuvem vivo. Galeria e Inspeção de fauna oferecem as variantes sem depender dos sorteios. O Jade mantém 3% por bando.
+
+### Evidência e limites
+
+Revisão estática direta sem revisor independente. Uma compilação com dotnet build --no-incremental em 26,62 s, zero erros e dois avisos anteriores em InventarioCheck.cs (CS0108) e TechCheck.cs (CS0219). Três hashes SHA-256 pessoais inalterados. Sem testes, simulação do jogo, Godot, jogo ou Painel.
+
+A seção 17 usa o seletor Série. O navegador mostrou os cartões após correção de uma variável do HTML, a relação dos 21 estados e quadros de ciclos completos. Conferência parcial via localhost encerrado. As colunas comparam a base reconstruída ou matricial, a proposta e a transcrição das fórmulas em JavaScript. O HTML usa fase normalizada e cenário ilustrativo. Arredondamento, luz, projeção de sombra, marca, retorno da água e tempos podem diferir do motor. Não houve medição de custo ou verificação funcional de oclusão, viradas e recarga. Fases cosméticas podem reiniciar ao recriar o indivíduo.
+
+Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo).
+
+- Nos Campos das Tocas, de dia, observar bico e marca de perigo, esquiva, contato, abertura e subida. Comparar assistência ligada e desligada e sombra sobre lama.
+- Aproximar-se do bando de faisões. Observar pescoço da sentinela, pés, carga, decolagem, cauda e viradas. Conferir o raro na Galeria.
+- Na margem de lago com juncos, acompanhar raso, nado, mergulho em água profunda, bolhas e reaparecimento. Conferir o sono ao anoitecer e o Jade na Inspeção.
+- Conferir carcaças e coleta, Galeria, Inspeção, mapa opcional, laboratório vazio, recarga de jornada antiga, blocos e FPS com bandos.
+
+## Registro histórico · auditoria anterior à implementação
+
 17/12/2026 · Fase documental · base a26ce36 · atelier/fauna-viva-aves
 
 [Prancha](2026-12-17-atelier11d-aves.html) · [Decisões](2026-12-17-atelier11d-aves-decisoes.md) · [Inventário](2026-12-17-atelier11d-aves-inventario.md) · [Estudos para 11G](2026-12-17-atelier11d-aves-11g.md)

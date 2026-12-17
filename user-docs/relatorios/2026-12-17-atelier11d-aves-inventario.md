@@ -1,5 +1,9 @@
 # 11D · Inventário de aves
 
+## Implementação posterior à base
+
+[AveArt.cs](../../src/Elements/Fauna/AveArt.cs) concentra Hawk, Pheasant, Duck, Wing, Feather, Feet, Tail, Head, Breast e Folded. FaunaPixel.Bird seleciona os oito tons por variante. FalcaoArt.Montar, Ave, Caixa e Sombra substituem a montagem antiga. FaisaoArt e PatoArt fornecem Draw e Carcaca. Os três controladores fornecem fase e direção. Os números de linha abaixo pertencem à auditoria anterior.
+
 Base a26ce36 · [Auditoria](2026-12-17-atelier11d-aves.md) · caminhos relativos à raiz do projeto. Números de linha dessa revisão. A relação inclui classes de apoio e referências incidentais. O índice textual associa ocorrências ao método anterior quando a assinatura cabe em uma linha. Para o fluxo de execução, usar a auditoria.
 
 ## Código

@@ -1,5 +1,7 @@
 # 11D · Escolhas em lote
 
+**Aprovadas para implementação em 17/12/2026 — 1C · 2B · 3C · 4B · 5C · 6B · 7B · 8B · 9B · 10B · 11B · 12B.** A tabela abaixo registra a escolha original. [Resultado em C#](2026-12-17-atelier11d-aves.html#17) aguarda aprovação estética final.
+
 [Prancha](2026-12-17-atelier11d-aves.html) · [Auditoria](2026-12-17-atelier11d-aves.md)
 
 Escolha uma letra por linha. As decisões 1 a 6 são independentes. Na prancha, Forma controla a anatomia e Acabamento controla o raro. Nas páginas de raros, as três colunas variam o acabamento mantendo a forma. Compare primeiro em 1× e depois em 3× com Articulações. Custos relativos de implementação e revisão, sem medições. As alternativas mantêm as regras de combate, coleta, raridade, geração e persistência.

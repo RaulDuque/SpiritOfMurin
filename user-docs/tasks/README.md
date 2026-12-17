@@ -1,6 +1,6 @@
 # Tarefas do SpiritOfMurin — ponto de retomada
 
-**Ateliê 11D · 17/12/2026.** Estudo de aves em atelier/fauna-viva-aves. Aguardar aprovação artística e das escolhas antes do C#. [Prancha](../relatorios/2026-12-17-atelier11d-aves.html) · [Decisões](../relatorios/2026-12-17-atelier11d-aves-decisoes.md) · [Auditoria](../relatorios/2026-12-17-atelier11d-aves.md)
+**Ateliê 11D · 17/12/2026.** Aves implementadas na branch atelier/fauna-viva-aves. Aguardar aprovação estética final antes da integração. [Verificações](testes-pendentes.md#ateliê-11d) · [Prancha](../relatorios/2026-12-17-atelier11d-aves.html#17) · [Decisões](../relatorios/2026-12-17-atelier11d-aves-decisoes.md) · [Auditoria](../relatorios/2026-12-17-atelier11d-aves.md)
 
 
 **Ateliê 11C · Encerrado em 17/12/2026.** Coelhos e raposas aprovados definitivamente. Validação funcional pendente. [Comparação](../relatorios/2026-12-17-atelier11c-coelhos-raposas.html#14) · [Relatório](../relatorios/2026-12-17-atelier11c-coelhos-raposas.md) · [Verificações](testes-pendentes.md#ateliê-11c)

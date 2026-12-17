@@ -1,5 +1,7 @@
 # 11G · Observações futuras sobre aves
 
+Após a implementação 11D, avaliar separadamente giro visual e direção lógica do falcão, continuidade da carga do faisão ao descarregar um bando e foco do pato na volta à superfície. Capturar fase, posição, altura e ID quando autorizado. Não prolongar invulnerabilidade para acomodar a animação.
+
 Nenhuma alteração de comportamento nesta rodada. Cada hipótese requer autorização específica. Prioridade de investigação, sem compromisso de implementação.
 
 | Prioridade | Evidência atual | Investigação futura | Risco de mudar |

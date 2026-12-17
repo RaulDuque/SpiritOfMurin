@@ -1023,3 +1023,12 @@ Referências oficiais aprovadas definitivamente em 17/12/2026. **1C · 2B · 3B 
 - Lunar B. Prata fria em planos, olho verde-água e fio curto de Ki no ar. Preservar o desenho à luz do dia.
 - Caçadora Silenciosa C. Cintura fina, peito estreito e peso visual na cauda, distinta da juba do Guardião B. Base, meio e ponta defasados. Aproximar o peito do chão na espreita, baixar orelhas e cauda na fuga, abrir apoio na freada. Na alimentação, focinho recolhido e mandíbula móvel.
 - Prateada. Extremidades frias e escuras, ponta marfim, recorte breve em baixa luz. Sem aura. Manter as proporções em relação ao Espadachim B de 48 px e o contato com o chão da Natureza C.
+
+## 11D · Aves da Planície · 17/12/2026
+
+Direção aprovada para implementação. [Comparação](../../user-docs/relatorios/2026-12-17-atelier11d-aves.html#17) aguarda avaliação estética final.
+
+- Predador Celeste C. Projetar cotovelo, punho e primárias a partir da direção de voo. Peito compacto, garras tardias e cauda corrigindo a curva. O guincho mantém a marca livre. Pouso em dois tempos. Espírito das Nuvens B usa prata azulada, olho frio e um fio de vento.
+- Sentinela do Capim C. Pescoço acima da folhagem, pés finos, coxas comprimidas no fim da corrida, batida curta e rápida. Brasas do Poente B mantém vinho, cobre e barras claras sem emissão de fogo.
+- Navegador das Águas C. Dorso baixo, bico chato, pés palmados e cabeça no dorso ao dormir. A superfície corta o corpo. Jade Polido B reserva o turquesa para cabeça, espelho e reflexo curto.
+- Conferir em 1× contra o Espadachim B de 48 px. Conservar contraste entre as duas faces das asas e a separação entre a sombra no chão e a altura do corpo.

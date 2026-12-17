@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Asas da Planície · 11D</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101a1a;color:#eee6cd;font:15px/1.5 system-ui}header,main,footer{max-width:1460px;margin:auto;padding:22px 4%}header{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}small,b,output{color:#ecc487;letter-spacing:.09em}h1,h2{margin:0;font:normal clamp(29px,4vw,50px) Georgia}h2{font-size:29px}p{color:#bbc9bc;margin:6px 0 17px}a{color:#aedacf}#desk{display:grid;grid-template-columns:210px minmax(0,1fr);gap:22px}aside{display:flex;flex-direction:column;gap:5px}button,select{cursor:pointer;font:inherit;background:#1b2c2a;color:inherit;border:1px solid #38504a;padding:6px 10px;border-radius:6px}aside button{text-align:left;border:0}button:hover,button.active{background:#edbe82;color:#14201e}label{display:inline-flex;align-items:center;gap:5px;font-size:13px}select{font-size:14px}input{accent-color:#e9b575}#options,.strip{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:11px 0;border-top:1px solid #364845}.strip{position:sticky;top:0;background:#101a1af7;z-index:2}#frame{flex:1;min-width:92px}#panels{display:flex;gap:12px;flex-wrap:wrap}figure{margin:0;flex:1 1 190px;max-width:100%;border:1px solid #344b44;background:#192825;border-radius:9px;overflow:hidden}figure.wide{flex-basis:100%}.view{background:#263735;overflow:auto;text-align:center}canvas{image-rendering:pixelated;display:block;margin:auto}figcaption{padding:9px 14px;font-size:14px}#info{margin-top:18px}footer{font-size:13px;color:#9bb5ad}.mute figcaption,.mute #info,.mute #note{display:none} @media(max-width:850px){#desk{display:block}aside{flex-direction:row;overflow:auto;margin-bottom:20px}aside button{white-space:nowrap}}
-nav,aside{max-height:93vh;overflow:auto} @media(max-width:850px){aside{max-height:145px}}.view{overflow:auto} #panels{align-items:flex-start}</style><header><div><small>SPIRIT OF MURIN　 /　 ATELIÊ 11D　 ·　 17 DEZ 2026</small><h1>Asas da Planície</h1></div><div>Aves da Planície　·　Estudo visual 01</div></header>
+nav,aside{max-height:93vh;overflow:auto} @media(max-width:850px){aside{max-height:145px}}.view{overflow:auto} #panels{align-items:flex-start}</style><header><div><small>SPIRIT OF MURIN　 /　 ATELIÊ 11D　 ·　 17 DEZ 2026</small><h1>Asas da Planície</h1></div><div>Aves da Planície　·　Implementação · aprovação estética pendente</div></header>
 <main id=desk><aside id=nav></aside><div style="min-width:0"><h2 id=title></h2><p id=note></p><div id=options></div><div class=strip><button id=play>▶ Continuar</button><button id=prev aria-label=Anterior>◀</button><input type=range id=frame min=0 max=119 value=35 aria-label=Quadro><button id=next aria-label=Próximo>▶</button><output id=count></output><select id=speed aria-label=Velocidade><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select>×</div><div id=panels></div><p id=info></p></div></main>
 <footer>Prancha autônoma · desenhos em grade nativa. Pato em matrizes originais · falcão e faisão atuais reconstruídos · A/B/C ilustrativos. Montagens ilustrativas, sem execução de IA nem captura do Godot. Em ampliações grandes, deslize dentro de cada quadro.</footer><script>
 
@@ -703,11 +703,12 @@ function landscape(g,w,h,t){
  if(hour==4){let x=w*.42;R(g,x-5,y+9,10,3,'#412e22');for(let j=-3;j<=3;j++)R(g,x+j,y+5-abs(j%2)*3,1,6,j%2?'#ef7932':'#ffdf72')}
 }
 
-const pages='O desenho atual|Dentro da asa|Falcão-de-Vento|Do aviso ao retorno|Asas-de-Nuvem|Faisão|Impulso e decolagem|Cauda-de-Fogo|Patos da margem|Terra e água|Pato-de-Jade|Três voos|Altura e sombra|Luz e paisagem|Vida selvagem|Régua de 48 px'.split('|'),
+const pages='O desenho atual|Dentro da asa|Falcão-de-Vento|Do aviso ao retorno|Asas-de-Nuvem|Faisão|Impulso e decolagem|Cauda-de-Fogo|Patos da margem|Terra e água|Pato-de-Jade|Três voos|Altura e sombra|Luz e paisagem|Vida selvagem|Régua de 48 px|C# · Comparação'.split('|'),
 species=['Falcão-de-Vento','Faisão','Pato'],rareNames=['Asas-de-Nuvem','Cauda-de-Fogo','Pato-de-Jade'],
 sets=['Caçador dos Ventos|Senhor das Encostas|Predador Celeste','Faisão da Campina|Joia da Planície|Sentinela do Capim','Pato do Riacho|Habitante dos Juncos|Navegador das Águas','Plumagem Celeste|Espírito das Nuvens|Guardião dos Céus','Plumagem de Cobre|Brasas do Poente|Cauda Espiritual','Jade Natural|Jade Polido|Espírito do Riacho'].map(x=>x.split('|')),
 states=['Planando Guinchando Mergulho Pousado Subindo Morto','Bicando Andando Sentinela Correndo Decolando Voando','Repouso Comendo Alerta Andando Nadando Mergulho Submerso Voando Dormindo'].map(x=>x.split(' ')),
 areas='Clareira|Campo aberto|Capim alto|Bosque do Orvalho|Riacho|Trilha do Riacho|Margem de lama|Encostas|Juncos|Cais da Lanterna|Lago'.split('|');
+choose('series','Série',['Seis variantes','21 estados','Falcão · 6','Faisão · 6','Pato · 9','Três voos','Ciclos completos','Carcaças','Luz e sombras'],0);
 choose('scale','Escala',['1×','2×','3×','4×'],2);
 choose('model','Forma',['A','B','C'],2);choose('ki','Acabamento',['A','B','C'],1);
 choose('dir','Rumo',['Leste','Sudeste','Sul','Sudoeste','Oeste','Noroeste','Norte','Nordeste'],1);
@@ -854,11 +855,73 @@ function scene(f,t,tm,caption,kind=0){
  frontGrass(g,w,h,t);grade(g,w,h,tm)
  },true)
 }
+function finalBird(g,X,Y,f,s,rare,q,alt=0,dir=ix('dir'),bank=0,tm=hour,back=0){
+ const hawk=f==0,phe=f==1,duck=f==2,dead=s<0||hawk&&s==5,ground=hawk&&s==3,tell=hawk&&s==1,dive=hawk&&s==2,climb=hawk&&s==4,
+ air=!dead&&(hawk?!ground:phe?s>=4:s==7),waterline=duck&&[4,5,6].includes(s),sleep=duck&&s==8,run=phe&&s==3,walk=run||phe&&s==1||duck&&s==3,
+ ghost=on('black'),rim=on('rim')&&(tm>=2||on('rain')),a=q*2*PI,vert=air?sin(dir*PI/4):0,side=(cos(dir*PI/4)<-.1?-1:1)*(on('flip')?-1:1),lat=1-.66*abs(vert);
+ if(s==6&&duck){if(!ghost)for(let i=0;i<3;i++)R(g,X-7+i*5,Y-6*((q+i*.33)%1),2,2,'#cfe9f2');return}
+ const raw=cv(112,80),b=ctx(raw),p=plumagens[2*f+Number(rare)],pins=[];b.translate(56,44);
+ const D=(x,y,k,w=1,h=1)=>R(b,x,y,w,h,p[k]||k),L=(x,y,U,V,k,w=1)=>{x=round(x);y=round(y);let dx=round(U)-x,dy=round(V)-y,n=max(1,abs(dx),abs(dy));for(let j=0;j<=n;j++)D(x+dx*j/n,y+dy*j/n,k,w,w)},
+ O=(x,y,w,h,k)=>{for(let j=-h;j<=h;j++){let z=round(w*Math.sqrt(1-(j/(h+.28))**2));D(round(x)-z,round(y)+j,k,2*z+1)}};
+ let phase=a*(run?3:2),load=run?max(0,(q-.65)/.35):0,lift=phe&&s==4?q:1,opening=ground?min(1,max(0,(1.2*q-.18)/.27)):0,
+ im=duck&&s==5?q:0,bob=sleep?-max(0,sin(a)):walk?abs(sin(phase)):waterline?.65*sin(a):0,
+ y=hawk?(dead?-3:ground?-7-2*opening:-7):phe?(dead?-4:air?-7+2*(1-lift):-10+round(bob)+(run?1+2*load:0)):(dead?-5:air?-7:-8+round(bob+(waterline?6:0)+14*im*im+13*back)),
+ rx=max(3,round((duck?9:8)*lat)),ry=(duck?5:4)+round(2*abs(vert)),beat=hawk?(climb?-cos(q*1.1*14):tell?-.4*q:.1*sin(a)):sin(a*(phe?4:3)),fold=dive?.35+.57*q:0;
+ let openingAir=tell?1-.4*q*q*(3-2*q):climb?.75+.25*sin(q*1.1*14):.97+.03*sin(a);
+ let span=hawk?(dive?15.4-11.4*q:ground?15.84*opening:dead?13.75:23*openingAir):phe?14*(.28+.72*lift):17;
+ if(!hawk||ground||dead)bank=0;
+ if(on('shadow')&&!ghost&&!waterline&&(!dead||hawk)){
+ let h=min(1.2,alt/72),k=max(.35,1-alt/60),w=round(hawk?14*(1-.3*h)*openingAir:12*k*(air?1+beat*(phe?.18:.15):1));
+ if(hawk&&air){R(g,X-2,Y-w/2-1,5,w+2,'#ede2aa44');R(g,X-1,Y-w/2,3,w,'#080a0866')}
+ R(g,X-w/2,Y-1,w,3,'rgba(8,10,8,'+(hawk?.5*(1-.25*h):.35*k)+')')}
+ if(on('height'))for(let j=0;j<alt;j+=3)R(g,X,Y-j,1,1,'#ffda94');
+ if(air&&(on('path')||hawk&&rare)&&!ghost)band(g,X-side*round(16*abs(cos(dir*PI/4))),Y-alt-6-vert*16,X-side*round((dive?32:25)*abs(cos(dir*PI/4))),Y-alt-6-vert*(dive?32:25),'#caefffaa');
+ let length=hawk?10:phe?18:5,tilt=hawk||dead?0:phe?-5+sin(a*.6)*(run?2:1)+load*2:-2-13*sin(PI*.75*im);
+ for(let j=-2;j<=2;j++){
+ let tx=-(rx+length*(1-.12*abs(j)))*lat+j*abs(vert)*2+bank*3,ty=y-vert*length*.75+j*(phe?.62:1.25)+tilt,mx=(-rx+tx)*.5,my=(y+ty)*.5+(phe?1:0);
+ L(-rx+2,y,mx,my,phe&&rare?'#7a2e48':2,2);L(mx,my,tx,ty,j==0?5:phe&&rare?'#b03a5a':j<0?4:2,2);D(tx,ty,rare?6:3,2);
+ if(phe)for(let i=1;i<=4;i++)D(mx+(tx-mx)*i/5,my+(ty-my)*i/5,i%2?1:rare?'#f0c890':3,1,2)}
+ function wing(j){
+ let reach=min(28,span*(1+j*bank*.22)),land=hawk&&(ground||dead),dx=land?j*.64:-vert*j,dy=land?-.79:j*(1-abs(vert))*.76+beat*(.48+.25*abs(vert)),root=[1,y+j*2],pt=(v,k)=>[1+reach*v*dx-(k+2*v*v)*lat,root[1]+reach*v*dy-k*vert*.7-4*sin(v*PI)*(j<0?1:-.5)],e=pt(.34,2),w=pt(.66,-1),plane=j<0?2:4;
+ const fe=(r,t,k)=>{L(...r,...t,1,3);L(...r,...t,k,2);L(...r,...t,k+1)};
+ for(let i=0;i<7;i++){let t=i/6;fe(w,pt(.69+.34*sin(t*2.7+1.1)-.035*(i%2),-2+10*t+fold*7+bank*t),plane-1+i%2)}
+ for(let i=0;i<7;i++){let v=.14+i*.077;fe(pt(v,0),pt(v+.07,7+2*sin(v*4)),plane)}
+ L(...root,...e,plane,4);L(...e,...w,plane+1,3);L(...e,...w,rim?'#abc3c9':plane+2);
+ for(let i=0;i<5;i++)D(...pt(.22+i*.09,2),plane+1,2);
+ if(rare)L(...w,...pt(1,4),6);pins.push(root,e,w,pt(1,4))}
+ let wings=air||hawk&&(opening>0||dead);if(wings)wing(-1);
+ if(!dead&&!sleep&&!waterline)for(let j of [-1,1]){
+ let grip=hawk?(dive?max(0,3*q-2):ground?1:climb?1-q:0):0,tuck=air?lift:0,x=j*2+(walk?sin(phase)*j*3:0)+tuck*(grip*7-(1-grip)*4),toe=(-1-(walk?max(0,j*cos(phase))*2:0))*(1-tuck)+(y+3+grip*4)*tuck;
+ L(j,y+2,x-2,toe-2,2,2);L(x-2,toe-2,x,toe,'#e7ac43');L(x,toe,x+(duck?3:2),toe,'#e7ac43',duck?2:1);if(duck)D(x+1,toe-1,'#ae6630',2);if(grip>.4){D(x+2,toe+1,0,1,2);D(x,toe+1,0)}}
+ O(0,y,rx,ry,2);O(1,y,rx-1,ry-1,3);O(rx*.45,y+1,max(1,Math.floor(rx/2)),ry-1,duck&&!rare?'#87422b':4);L(-rx+2,y-2,1,y-ry,rim?'#abc3c9':5);L(-3,y+ry-1,rx-2,y+ry-2,6);for(let i=0;i<5;i++)D(i*2-4,y+1+i%2,2);
+ if(wings)wing(1);else{O(-2,y-1,rx-2,3,2);for(let j=0;j<3;j++)for(let i=0;i<4-j;i++){let x=-rx+2+3*i+j,z=y-3+j*2;L(x,z,x+2,z+1,3+j%2,2);D(x,z,j?4:5,2)}L(-rx,y+1,-2,y+1,duck?(rare?'#5fe0c4':'#3a5a9a'):2,2);D(-rx,y,6,5)}
+ let x=sleep?-3:(rx+1)*.87+(phe&&(run||s==0)||duck&&(air||waterline)?2:0)+(duck&&walk?sin(phase):0);
+ x*=1-abs(vert)*.88;
+ let h=hawk?y+(ground?-2:-1)+vert*8:dead?-4:air?y-1+8*vert:sleep?y-4:s==2?y-10:phe?s==0?-6+2*max(0,sin(a))**3:run?y-3:y-7-round(bob):s==1?-6+2*max(0,sin(a)):s==0?y-4:y-7+10*im;
+ let nx=x-1,ny=(h+y)/2,cap=hawk?2:phe?'#2f5a44':rare?'#2f9a82':'#285944';
+ L(rx*.55,y,nx,ny,3,4);L(nx,ny,x-1,h,cap,3);if(!hawk&&!sleep&&!dead)L(nx,ny,nx+2,ny+1,6);
+ O(x,h,hawk?3:4,3,cap);L(x-2,h-2,x+1,h-3,rare?6:hawk?4:'#519076');
+ if(phe){O(x+2,h,2,1,'#c74235');L(x-2,h-2,x-5,h-4,cap)}
+ let tip=x+(duck?8:5),gape=tell?2:0;
+ if(abs(vert)>.5){let t=(abs(vert)-.5)*2,dy=h+1+vert*t*(duck?8:5);tip+=(x+1-tip)*t;L(x+1,h,tip,dy,'#e7ac43',2);L(x+1,h+1,tip,dy+gape,hawk?5:'#ae6630');if(hawk)D(tip,dy,0,1,2)}
+ else{L(x+3,h,tip,h+1,'#e7ac43',2);L(x+3,h+2,tip-1,h+2+gape,hawk?5:'#ae6630');if(hawk)D(tip,h+2,0,1,2)}
+ if(hawk){L(x-3,h,x-1,h+3,1,2);D(x-1,h+2,6,2);L(x,h-2,x+3,h-1,5)}
+ D(x+1,h-1,0,3);if(!sleep&&!dead)D(x+2,h-1,rare?'#acfff4':'#ffd18a');if(duck&&rare)L(x-3,h-1,x,h-2,'#8ae6cc');
+ let mask=cv(112,80),k=ctx(mask);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)k.drawImage(raw,i,j);
+ k.globalCompositeOperation='source-in';R(k,0,0,112,80,ghost?'black':'#171316');
+ g.save();g.translate(round(X),round(Y-alt));g.scale(side,1);
+ if(waterline){g.beginPath();g.rect(-56,-44,112,45);g.clip()}
+ g.drawImage(mask,-56,-44);if(!ghost)g.drawImage(raw,-56,-44);
+ if(on('pins'))for(let pt of pins)R(g,...pt,2,2,'#00ffd5');
+ if(tell&&!ghost){R(g,0,-36,2,5,'#ff6633');R(g,0,-30,2,2,'#ff6633')}
+ g.restore();
+ if(waterline&&!ghost){R(g,X-(s==5?4:6),Y,s==5?8:12,1,'#cfe9f2');if(s==4){if(rare)R(g,X+side*5-3,Y+2,6,1,'#8ae6cc77');for(let i=1;i<4;i++)R(g,X-side*(7+i*2),Y-2+i*.5,2,1,'#a8ccd480')}}
+}
 function draw(){
- u=frame/120;hour=ix('hour');soil=ix('soil');$('frame').value=frame;$('count').textContent=String(frame+1).padStart(3,'0')+' / 120';
+ $('series').parentElement.hidden=page!=16;$('series').parentElement.style.display=page==16?'inline-flex':'none';u=frame/120;hour=ix('hour');soil=ix('soil');$('frame').value=frame;$('count').textContent=String(frame+1).padStart(3,'0')+' / 120';
  document.body.classList.toggle('mute',!on('names'));$('panels').replaceChildren();$('title').textContent=pages[page];
  [...$('nav').children].forEach((e,j)=>e.classList.toggle('active',j==page));
- let rare=on('rare'),single=[ix('model')+1],note='Forma e acabamento são independentes. Desative Lado a lado para isolar sua escolha. Use o tempo para examinar o gesto.';
+ let info='',rare=on('rare'),single=[ix('model')+1],note='Forma e acabamento são independentes. Desative Lado a lado para isolar sua escolha. Use o tempo para examinar o gesto.';
  const series=(f,ss)=>ss.forEach(s=>samples(f,s,rare,0,single));
  function trio(){for(let tm of [1,2,3])panel(268,88,['','Dia','Entardecer','Noite'][tm]+' · acabamentos raros',g=>{for(let f of [0,1,2])bird(g,46+f*86,54,f,[0,2,0][f],single[0],true,u);grade(g,268,88,tm)},true)}
  switch(page){
@@ -874,15 +937,44 @@ function draw(){
  case 12:for(let f of [0,1,2])samples(f,flightStates[f],rare,[72,40,34][f],single);scene(0,soil,hour,'Sombra e altura · projeção ao chão');break;
  case 13:note='O ambiente selecionado aparece primeiro. Cenas de composição, sem garantia de ocorrência. Selecione Fogueira, Chuva ou Vento para comparar.';for(let t of [soil,...areas.map((_,i)=>i).filter(i=>i!=soil)])scene([4,6,8,9,10].includes(t)?2:t==7?0:1,t,hour,areas[t]);break;
  case 14:scene(0,0,hour,'01 · O mergulho do falcão');scene(1,2,hour,'02 · O susto no capim');scene(2,4,0,'03 · Manhã no riacho');scene(2,9,2,'04 · Anoitecer no Cais');trio();note='05 · Aves espirituais nas três faixas finais. As quatro cenas são ilustrações. O Cais e o riacho não estabelecem novos pontos de geração.';break;
+ case 16:{
+ note='Da esquerda para a direita — anterior · C com acabamento B · transcrição do C#. As duas escalas são fixas. Use Série para abrir as 21 poses, e Rara para alternar a plumagem nas séries.';
+ info='O HTML transpõe a geometria e as paletas padrão. Poses anteriores de falcão e faisão são reconstruções, patos usam matrizes. Carcaças anteriores simplificadas. As poses de morte sem proposta anterior estão sinalizadas. Relógios, distâncias, assistência, bolhas, luz, sombra, curvas e trajetória são ilustrações. O resultado no motor ainda depende de validação.';
+ function strip(f,s,rare,caption,q=u,tm=hour,alt=0,back=0){
+ for(let scale of [1,3])panel(228,88+alt,scale+'× · '+caption+'   /   Antes · '+(s<0?'sem estudo':'C+B')+' · C#',g=>{
+ let y=54+alt;
+ if(f==2&&[4,5,6].includes(s)&&!on('black'))water(g,0,y-30,228,64,2);
+ for(let i=0;i<3;i++){
+ let x=38+i*76;if(i)R(g,x-38,5,1,y+24,'#fcebc136');
+ if(i==2)finalBird(g,x,y,f,s,rare,q,alt,ix('dir'),sin(u*6)*.55,tm,back);
+ else if(s<0){if(i==0){R(g,x-9,y-6,18,6,'#201816');R(g,x-7,y-5,14,4,'#996648');if(f==1)R(g,x-12,y-4,7,2,rare?'#b03a5a':'#9a7a4a')}else R(g,x-4,y-7,8,1,'#dccbad')}
+ else bird(g,x,y,f,s,i?3:0,rare,q,alt,ix('dir'),1,sin(u*6)*.55)}
+ grade(g,228,88+alt,tm)
+ },false,'#676953',scale)}
+ let option=ix('series');
+ if(option==0)for(let f of [0,1,2])for(let r of [false,true])strip(f,[0,2,4][f],r,r?rareNames[f]:species[f]);
+ if(option>=1&&option<=4)for(let f of [0,1,2])if(option==1||option==2+f)states[f].forEach((title,s)=>strip(f,s,rare,(rare?rareNames[f]:species[f])+' · '+title));
+ if(option==5)for(let f of [0,1,2])strip(f,flightStates[f],rare,species[f]+' · voo');
+ if(option==6){
+ let t=u*4.95,s=t<1.2?0:t<1.9?1:t<2.65?2:t<3.85?3:4,q=(t-[0,1.2,1.9,2.65,3.85][s])/[1.2,.7,.75,1.2,1.1][s];
+ strip(0,s,rare,'Rasante · '+states[0][s],q,hour,round(s<2?72:s==2?72*(1-q)*(1-.3*q):s==3?0:72*q*q));
+ t=u*2.4;s=t<.7?2:t<1.15?3:t<1.36?4:5;q=s==2?t/.7:s==3?(t-.7)/.45:s==4?(t-1.15)/.21:(t-1.36)/1.04;
+ strip(1,s,rare,'Arrancada · '+states[1][s],q,hour,round(40*max(0,min(1,(t-1.15)/.35))));
+ t=u*3.6-.6;s=t<0?4:t<=.25?5:t<2.4?6:4;
+ strip(2,s,rare,'Imersão · '+states[2][s],s==5?t/.25:u,hour,0,t>=2.4?max(0,1-6*(t-2.4)):0)
+ }
+ if(option==7)for(let f of [0,1,2])for(let r of [false,true])strip(f,f?-1:5,r,(r?rareNames[f]:species[f])+' · carcaça',.5);
+ if(option==8)for(let tm of [1,2,3])for(let f of [0,1,2])strip(f,flightStates[f],rare,species[f]+' · '+$('hour').options[tm].text,u,tm,[72,40,34][f]);
+ break}
  case 15:panel(354,110,'48 px · Espadachim B / Guardião B / cervo / javali / aves',g=>{R(g,0,83,354,1,'#dad297');art.hero(g,23,83);wolfRef(g,65,83);for(let [r,s,x] of [[2,8,115],[5,15,166]])g.drawImage(make(r,3,s,u,0,.3,false,false,true).o,x-64,7);for(let f of [0,1,2])bird(g,224+f*50,83,f,[3,2,0][f],single[0],rare,.45);grade(g,286,110,hour)},true);note='Referências das pranchas 07, 11A e 11B em uma grade compartilhada. A silhueta afeta as aves.';break;
  }
- $('note').textContent=note;$('info').textContent='Estudo visual · tempos ilustrativos, sem execução de IA. Nas cenas, o avanço no cenário é editorial. Rumo altera a perspectiva aérea. Escalas maiores permitem rolagem dentro do quadro.'
+ $('note').textContent=note;$('info').textContent=page==16?info:'Estudo visual · tempos ilustrativos, sem execução de IA. Nas cenas, o avanço no cenário é editorial. Rumo altera a perspectiva aérea. Escalas maiores permitem rolagem dentro do quadro.'
 }
 let clockId;
 function stop(){clearInterval(clockId);playing=false;$('play').textContent='▶ Continuar'}
 function set(n){stop();frame=(n+120)%120;draw()}
 $('play').onclick=()=>{if(playing)return stop();playing=true;$('play').textContent='Ⅱ Pausar';clockId=setInterval(()=>{frame=(frame+1)%120;draw()},60/+$('speed').value)};
 $('prev').onclick=()=>set(frame-1);$('next').onclick=()=>set(frame+1);$('frame').oninput=e=>set(+e.target.value);$('options').onchange=draw;$('speed').onchange=()=>{if(playing){stop();$('play').click()}};
-function visit(){page=max(0,min(15,(parseInt(location.hash.slice(1))||1)-1));set(38);window.scrollTo(0,0)}
+function visit(){page=max(0,min(16,(parseInt(location.hash.slice(1))||17)-1));set(38);window.scrollTo(0,0)}
 window.onhashchange=visit;visit();
 </script></html>

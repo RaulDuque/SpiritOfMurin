@@ -1,5 +1,14 @@
 # Testes pendentes — implementado não significa testado
 
+## Ateliê 11D
+
+Implementação compilada. Aprovação estética final e validação funcional independentes, ambas pendentes.
+
+- Nos Campos das Tocas, de dia, observar bico e marca de perigo, esquiva, contato, abertura e subida. Comparar assistência ligada e desligada e sombra sobre lama.
+- Aproximar-se do bando de faisões. Observar pescoço da sentinela, pés, carga, decolagem, cauda e viradas. Conferir o raro na Galeria.
+- Na margem de lago com juncos, acompanhar raso, nado, mergulho em água profunda, bolhas e reaparecimento. Conferir o sono ao anoitecer e o Jade na Inspeção.
+- Conferir carcaças e coleta, Galeria, Inspeção, mapa opcional, laboratório vazio, recarga de jornada antiga, blocos e FPS com bandos.
+
 ## Ateliê 11C
 
 Estética aprovada definitivamente. Verificações manuais ainda não executadas.
