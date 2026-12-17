@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using Godot;
 
 namespace SpiritOfMurin.Elements;
@@ -78,6 +77,9 @@ public struct CervoPose
     /// <summary>Atelier 05: the up/down part of where it faces (−1 up the screen … +1 down): the lowered antlers tilt with
     /// it, so they point along the real charge and not only left or right.</summary>
     public float Mira;
+    public float? AlertTime;
+    public bool MotherBehind;
+    public bool Rim, Dry;
 }
 
 /// <summary>The deer's shape, in data (<c>assets/data/plains/plains_cervo.json</c> → <c>shape</c>).</summary>
@@ -114,27 +116,7 @@ public struct CervoForma
 }
 
 /// <summary>
-/// The Cervos da Planície (T08e, element standard), seen from the side like the other animals. The <b>doe</b> is slender and
-/// warm brown, with a pale belly, a white rump and a short tail that flags white on the alert; the <b>fawn</b> is small and
-/// rufous with white spots along its back and big ears; the <b>stag</b> is bigger and darker, with a thick maned neck and
-/// branching antlers; the <b>Cervo de Cristal</b>'s antlers are bone at the base with crystal growing from them and a soft Ki inside (a doe chosen as the rare
-/// one grows short crystal spikes). Each moment reads by its silhouette: head down grazing, head high and tail up on the
-/// alert, bounding in flight; the stag planted with the antlers half down (Firme), pawing with the antlers pointed at you
-/// (Aviso — the one about to charge), low and stretched in the charge, head up and steaming in the recovery.
-/// <b>Where to change it:</b>
-/// <list type="bullet">
-/// <item><b>Doe's body and proportions</b>: <c>plains_cervo.json</c> → <c>shape</c> (corpo, perna, pescoco, cabeca) or the
-/// Inspeção (F → 7); the body in <see cref="Corpo"/>, the legs in <see cref="Pernas"/>, the head and ears in <see cref="Cabeca"/>;</item>
-/// <item><b>Fawn's proportions and spots</b>: <c>shape.filhote</c> (its size) and <see cref="Manchas"/> (where the spots go, their colour <see cref="Mancha"/>);</item>
-/// <item><b>Stag's neck, legs and antlers</b>: <see cref="MachoEscala"/>, <see cref="Juba"/> (the maned neck), <see cref="Galhada"/>
-/// (the beams and tines; <c>shape.galhada</c> and <c>shape.pontas</c>);</item>
-/// <item><b>Atelier 05 — the encounter's moments</b>: the bound's three strides in <see cref="PassadaEm"/> (<see cref="SaltosPorSegundo"/>),
-/// the grazing muzzle and its grass (<see cref="Capim"/>) in <see cref="Cabeca"/>, the warning before and after the aim locks
-/// (<see cref="Travado"/>) in <see cref="Pernas"/> and <see cref="Cabeca"/>, the antlers' tilt along the real charge in <see cref="Galhada"/>;</item>
-/// <item><b>Cervo de Cristal's antlers and Ki colours</b>: <see cref="CristalSolido"/>, <see cref="CristalBorda"/>, <see cref="CristalDesde"/> (where the crystal starts), <see cref="Ki"/>,
-/// <see cref="KiNucleo"/>; the dusk threads in <see cref="FiosDeKi"/>;</item>
-/// <item>the coats: the colours at the top; the behaviour: <c>src/Creatures/DeerHerdBrain.cs</c>.</item>
-/// </list>
+/// 11B · Orvalho. Shape controls proportions, PoseOf supplies the gameplay clock.
 /// </summary>
 public static class CervoArt
 {
@@ -162,30 +144,11 @@ public static class CervoArt
     public const float MachoEscala = 1.12f;
 
     /// <summary>Where the fawn's spots sit along its back (fractions of the body length from the rump, and px below the back line).</summary>
-    public static readonly (float X, float Y)[] Manchas = { (0.18f, 1), (0.34f, 2), (0.5f, 1), (0.64f, 2), (0.8f, 1), (0.42f, 3) };
+    public static readonly (float X, float Y)[] Manchas = { (.15f,1), (.36f,2), (.6f,1), (.76f,3), (.23f,4), (.53f,4) };
 
     // ---- the painter: outlines first, then the fills, mirrored by the side the deer faces ----
 
-    private readonly struct Px { public readonly Rect2 R; public readonly Color C; public readonly bool Outline; public Px(Rect2 r, Color c, bool o) { R = r; C = c; Outline = o; } }
-    [ThreadStatic] private static List<Px>? _list;
     [ThreadStatic] private static int _side;
-    [ThreadStatic] private static float _flash;
-
-    // atelier 05: the edges are snapped (LoboArt.Encaixe), so a row keeps its pixels whichever way the deer faces
-    private static void R(float x, float y, float w, float h, Color c, bool outline = true)
-    {
-        if (w <= 0 || h <= 0) return;
-        float X = _side < 0 ? -x - w : x;
-        _list!.Add(new Px(LoboArt.Encaixe(X, y, w, h), c, outline));
-    }
-
-    // a 1-px line in steps (antler beams), outlined
-    private static void L(float x0, float y0, float x1, float y1, Color c, bool outline = true)
-    {
-        int n = Mathf.Max(1, Mathf.RoundToInt(Mathf.Max(Mathf.Abs(x1 - x0), Mathf.Abs(y1 - y0))));
-        for (int i = 0; i <= n; i++) R(Mathf.Lerp(x0, x1, (float)i / n), Mathf.Lerp(y0, y1, (float)i / n), 1, 1, c, outline);
-    }
-
     /// <summary>Atelier 05: the stride of a bound (<see cref="CervoFase.Correndo"/>, <see cref="CervoFase.Investida"/>):
     /// gathered under the body, pushing off (the weight passes from the haunch to the hooves), in the air (the ground
     /// shows under the belly).</summary>
@@ -205,292 +168,161 @@ public static class CervoArt
     /// <summary>Atelier 05: true once the stag's aim has locked in the warning (<see cref="CervoPose.Trava"/>).</summary>
     public static bool Travado(in CervoPose p) => p.Fase == CervoFase.Aviso && p.Aviso >= (p.Trava > 0 ? p.Trava : 0.6f);
 
-    private readonly record struct Medidas(float L);
-
-    // the deer as rects in _list (nothing drawn yet); top is the body's top
-    private static Medidas Montar(in CervoPose p, out float top)
+    private static FaunaPixel Montar(CervoPose p, out float top, out float width)
     {
         var k = p.Forma.OuPadrao();
-        _list ??= new List<Px>(); _list.Clear(); _side = p.Lado < 0 ? -1 : 1; _flash = p.Flash; _kiHas = false;
-        float f = p.Papel switch { CervoPapel.Filhote => k.Filhote, CervoPapel.Macho => MachoEscala, _ => 1 };
-        float L_ = Mathf.Round(k.Corpo * f), leg = Mathf.Round(k.Perna * f), neck = Mathf.Max(3, Mathf.Round(k.Pescoco * (p.Papel == CervoPapel.Filhote ? 0.75f : f)));
-        float head = Mathf.Max(3, Mathf.Round(k.Cabeca * (p.Papel == CervoPapel.Filhote ? 0.85f : 1)));
-        float bh = p.Papel == CervoPapel.Filhote ? 4 : p.Papel == CervoPapel.Macho ? 7 : 6; // body height
-        var (coat, dark) = p.Papel switch { CervoPapel.Macho => (PeloMacho, PeloMachoEscuro), CervoPapel.Filhote => (PeloFilhote, PeloFilhoteEscuro), _ => (Pelo, PeloEscuro) };
-        top = 0;
-        if (p.Fase == CervoFase.Morto) { Morto(p, k, L_, leg, bh, coat, dark, head); return new(L_); }
-        if (p.Fase == CervoFase.Deitado) { Deitado(p, k, L_, leg, bh, coat, dark, neck, head); return new(L_); }
+        bool young = p.Papel == CervoPapel.Filhote, stag = p.Papel == CervoPapel.Macho;
+        bool dead = p.Fase == CervoFase.Morto, rest = dead || p.Fase == CervoFase.Deitado;
+        bool charge = p.Fase == CervoFase.Investida, warn = p.Fase == CervoFase.Aviso;
+        bool run = charge || p.Fase == CervoFase.Correndo, trot = p.Fase == CervoFase.Trotando;
+        bool walk = trot || p.Fase == CervoFase.Andando, alert = p.Fase == CervoFase.Alerta;
+        float scale = young ? k.Filhote : stag ? MachoEscala : 1;
+        var g = FaunaPixel.Begin(young ? 1 : stag ? p.Cristal ? 3 : 2 : p.Cristal ? 4 : 0,scale,p.Lado);
+        _kiHas = false;
+        _side = p.Lado < 0 ? -1 : 1;
+        float speed = run ? SaltosPorSegundo : trot ? 2 : walk ? 1.15f : .46f;
+        float t = Mathf.PosMod(p.T * speed * (young && (walk || run) ? 1.32f : 1),1);
+        float a = MathF.Tau*t, breath = dead ? 0 : Mathf.Sin(a)*.65f;
+        float dep = rest ? 0 : 2*p.Mira, length = (1-Mathf.Abs(dep)*.17f)*k.Corpo/16;
+        float lift = run && t>.55f ? Mathf.Sin((t-.55f)*Mathf.Pi/.45f)*3 : 0;
+        float weight = warn ? Mathf.Min(1,p.Aviso/(p.Trava>0?p.Trava:.6f)) : 0;
+        float brake = p.Fase == CervoFase.Recuperando ? (1-p.Progresso)*(1-p.Progresso) : 0;
+        float bob = run ? -Mathf.Abs(Mathf.Sin(a))*1.7f : walk ? Mathf.Sin(2*a)*.7f : breath;
+        float h = -7*length-weight, f = 6*length+(charge?1:0)-weight;
+        float back = rest ? -7+breath : -8-k.Perna+bob-lift-dep;
+        float front = rest ? back-(stag?2:1) : back-(stag?2:0)+dep*1.65f+weight+brake*3;
+        float belly = rest ? -1 : back+(young?6:5), chest = rest ? -1 : front+(stag?10:8);
+        top = front*scale;
+        width = (f-h+6)*scale;
 
-        bool run = p.Fase is CervoFase.Correndo or CervoFase.Investida;
-        var passo = PassadaEm(p.T);
-        float bob = run ? passo switch { Passada.Suspensa => -3, Passada.Impulso => -1, _ => 0 }
-            : p.Fase == CervoFase.Trotando ? (Mathf.Sin(p.T * 10) > 0 ? -1 : 0) : 0;
-        float low = p.Fase switch { CervoFase.Investida => 2, CervoFase.Aviso => 1, _ => 0 };
-        top = -(leg + bh) + bob + low;
-        Pernas(p, L_, leg, top + bh, coat, dark);
-        Corpo(p, L_, top, bh, coat, dark);
-        if (p.Papel == CervoPapel.Filhote) ManchasNoDorso(L_, top);
-        Cauda(p, L_, top);
-        Cabeca(p, k, L_, top, bh, neck, head, coat, dark, f);
-        return new(L_);
+        void Pernas(bool fore,bool near)
+        {
+            float x=(fore?f:h)+(near?-1:2), y=(fore?front:back)+3;
+            float u=(t+(near?0:run?.13f:.5f)+(fore?0:run?.5f:.22f))%1;
+            float step=walk?(u<.6f?1-u/.3f:-1+(u-.6f)*5)*3:run?Mathf.Cos(MathF.Tau*u)*7:0;
+            float foot=x+(fore?1:-1)+step+(fore?brake*3:0);
+            float ground=-1-lift-(walk && u>.6f?Mathf.Sin((u-.6f)*Mathf.Pi/.4f)*2:run?Mathf.Max(0,Mathf.Sin(u*MathF.Tau))*4:0);
+            if(warn && near && fore && !Travado(p))
+            {
+                foot+=Mathf.Sin(p.Aviso*24)*2;
+                ground-=Mathf.Max(0,Mathf.Cos(p.Aviso*24))*2;
+            }
+            float knee=x+(fore?-1:2)+step*.25f, ky=y+4, ankle=(knee+foot)*.5f+(fore?.7f:-2), ay=(ky+ground)/2;
+            if(rest){foot=x+(dead?fore?6:-5:fore?3:4); ground=dead?1:-1; ky=-2; ay=-1; ankle=foot-1;}
+            g.Line(x-1,y,knee-1,ky-1,near?3:1,fore?2:3);
+            g.Line(knee,ky,ankle,ay,near?2:0);
+            g.Line(ankle,ay,foot,ground,near?4:1);
+            g.Dot(foot,ground,0,young?1:2);
+            if(near) g.Dot(knee,ky,4);
+        }
+
+        Pernas(false,false); Pernas(true,false);
+        float tail=back+(alert||run?-3:3)+breath;
+        g.Line(h-2,back+1,h-5,tail,4,2);
+        g.Line(h-3,back+2,h-5,tail+1,6);
+        g.Coat(h,f,back,front,belly,chest,false,p.Rim);
+        Pernas(false,true); Pernas(true,true);
+        g.Shoulder(f,front,chest);
+        g.Line(h-3,back+2,h-2,belly,5,2);
+        if(young)
+            foreach(var spot in Manchas) g.Dot(h+spot.X*(f-h),back+spot.Y,6,2);
+
+        bool grazing=p.Fase==CervoFase.Pastando;
+        float up=alert?Mathf.Clamp(((p.AlertTime??1)-.096f)*2.875f,0,1):1;
+        float tilt=grazing?1:alert?1-up:warn?.28f+.58f*weight:charge?.8f:p.Fase==CervoFase.Firme?.32f:brake>0?.65f*brake:run?.38f:0;
+        float neck=(young?8:stag?10:12)*k.Pescoco/7, nx=f+3+(4+tilt*5)*length;
+        float ny=front-neck+(neck+8)*tilt+dep*2+breath;
+        if(grazing) ny=-6+Mathf.Sin(2*a)*.5f;
+        if(alert) ny=Mathf.Lerp(-6,ny,up);
+        if(rest){nx=f+5;ny=dead?-3:young?front+2:front-5;}
+        float w=stag?4:young?2:2.7f;
+        g.Poly(2,[f-w,front+2,nx-2,ny-1,nx+1,ny+2,f+3,chest,f-2,front+4]);
+        g.Line(f-1,front,nx-1,ny,3,w);
+        g.Line(f+2,front+4,nx+1,ny+2,5,2);
+        g.Line(f-1,front-1,nx-1,ny-1,4);
+        float angle=grazing?.64f:alert?Mathf.Lerp(.64f,dep*.09f,up):tilt*.31f+dep*.09f, span=(young?5:7-Mathf.Abs(dep)*.7f)*k.Cabeca/5;
+        float xx=nx+span*Mathf.Cos(angle), yy=ny+span*Mathf.Sin(angle)+1;
+        float ear=alert?Mathf.Min(1,6.25f*(p.AlertTime??1)):warn||run?0:rest?.2f:young&&trot?1:.7f+.25f*Mathf.Sin(a);
+        float sweep=young && p.MotherBehind && !run && !rest ? 2 : 0;
+        g.Poly(3,[nx-1,ny,nx-6-sweep,ny-1-4*ear,nx-3-sweep,ny-1-4*ear,nx+1,ny-1]);
+        g.Line(nx-4,ny-2*ear-1,nx-2,ny-1,5);
+        g.Line(nx+1,ny-2,nx+3,ny-3-2*ear,2,2);
+        g.Poly(3,[nx-2,ny,nx,ny-3,nx+3,ny-2,xx,yy-1,xx,yy+1,nx+1,ny+3]);
+        g.Line(nx+1,ny+2,xx-1,yy+1,5);
+        g.Line(nx+2,ny-2,xx,yy-1,4);
+        g.Dot(xx,yy-1,0,2,2);
+        g.Dot(nx+2,ny-1,0,2);
+        if(!rest) g.Dot(nx+3,ny-1,p.Cristal?58:57);
+        if(grazing) g.Line(xx+1,yy,xx+3,yy-2,68);
+        if(stag||p.Cristal)
+        {
+            float ang=grazing?1.15f:alert?1.15f*(1-up):warn||charge?.93f+(charge?1:weight)*.34f+dep*.33f:dead?1.26f:p.Fase==CervoFase.Firme?.46f:tilt*.8f;
+            Galhada(g,k,nx,ny,ang,stag,p.Cristal,scale);
+        }
+        if(p.Cristal && !dead)
+        {
+            Facet(g,h+1,back); Facet(g,f-1,front); Facet(g,f+1,front+3);
+        }
+        return g;
     }
 
-    /// <summary>Draws the deer <paramref name="p"/> on <paramref name="c"/> (origin at its feet).</summary>
-    public static void Draw(CanvasItem c, CervoPose p)
+    private static void Facet(FaunaPixel g,float x,float y)
     {
-        var m = Montar(p, out float top);
-        c.DrawRect(new Rect2(-m.L / 2 - 2, -1, m.L + 4, 3), SombraCor); // the shadow on the ground
-        Flush(c);
-        if (p.Fase == CervoFase.Morto) _kiHas = false; // no halo over a carcass
-        Ki_(c, p);
-        if (p.Fase is not (CervoFase.Morto or CervoFase.Deitado)) Extras(c, p, m.L, top);
+        g.Poly(55,[x-2,y+1,x,y-2,x+2,y,x,y+3]);
+        g.Line(x,y-2,x+1,y,56);
     }
 
-    /// <summary>Atelier 05: the box the drawing of <paramref name="p"/> fills, outline included (local px) — the Galeria
-    /// spaces its columns by it.</summary>
+    private static void Galhada(FaunaPixel g,CervoForma k,float nx,float ny,float angle,bool stag,bool ice,float scale)
+    {
+        float sin=Mathf.Sin(angle), cos=Mathf.Cos(angle);
+        for(int i=1;i>=0;i--)
+        {
+            bool far=i==1;
+            float length=(stag?14*k.Galhada/9:5)*(far?.82f:1), ox=nx+1-i*2, oy=ny-2;
+            Vector2 Fork(float q,float offset)
+            {
+                float x=(far?-1:1)*offset+q*(far?-3:1);
+                return new(ox+x*cos+q*length*sin,oy+x*sin-q*length*cos);
+            }
+            Vector2 prev=new(ox,oy);
+            int segments=stag?Mathf.Clamp(Mathf.RoundToInt(k.Pontas)+1,2,8):4;
+            for(int j=1;j<=segments;j++)
+            {
+                float q=(float)j/segments;
+                Vector2 point=Fork(q,j==3?3:2);
+                bool crystal=ice && q>=(stag?CristalDesde:.25f);
+                int tone=crystal?far?50:5:far?51:52;
+                g.Line(prev.X,prev.Y,point.X,point.Y,tone,j<3&&stag?2:1);
+                if(j<segments && (stag||j==2))
+                {
+                    var v=Fork(q+.22f,j==1?-2:j==2?5:0);
+                    g.Line(point.X,point.Y,v.X,v.Y,tone);
+                    if(crystal) g.Dot(v.X,v.Y,53);
+                }
+                if(crystal&&!far) g.Dot(point.X,point.Y,54);
+                prev=point;
+            }
+            if(ice&&!far){_kiTip=new Vector2(Mathf.Round(prev.X*scale),Mathf.Round(prev.Y*scale));_kiHas=true;}
+        }
+    }
+
+    public static void Draw(CanvasItem c,CervoPose p)
+    {
+        var g=Montar(p,out float top,out float width);
+        c.DrawRect(new Rect2(-width/2-2,-1,width+4,3),SombraCor);
+        g.Paint(c,p.Flash);
+        if(p.Fase==CervoFase.Morto) _kiHas=false;
+        Ki_(c,p);
+        if(p.Fase is not (CervoFase.Morto or CervoFase.Deitado)) Extras(c,p,width,top);
+    }
+
     public static Rect2 Caixa(CervoPose p)
     {
-        var m = Montar(p, out _);
-        var box = new Rect2(-m.L / 2 - 2, -1, m.L + 4, 3);
-        foreach (var px in _list!) box = box.Merge(px.Outline ? px.R.Grow(1) : px.R);
-        _list.Clear(); _kiHas = false;
-        return box;
+        var g=Montar(p,out _,out float width);
+        _kiHas=false;
+        return g.Bounds.Merge(new Rect2(-width/2-2,-1,width+4,3));
     }
 
-    private static void Flush(CanvasItem c)
-    {
-        foreach (var px in _list!) if (px.Outline) c.DrawRect(px.R.Grow(1), Contorno);
-        foreach (var px in _list!) c.DrawRect(px.R, _flash > 0 ? px.C.Lerp(Colors.White, Mathf.Clamp(_flash * 3, 0, 0.85f)) : px.C);
-        _list.Clear();
-    }
-
-    /// <summary>The body: a long barrel, the dark back, the pale belly.</summary>
-    public static void Corpo(in CervoPose p, float L, float top, float bh, Color coat, Color dark)
-    {
-        float x = -L / 2;
-        if (p.Fase == CervoFase.Investida) { x -= 1; L += 2; }
-        R(x, top + 1, L, bh - 2, coat);
-        R(x + 2, top, L - 5, 2, coat);
-        R(x + 1, top + 2, 3, bh - 2, dark);
-        R(x + L - 5, top + 1, 4, bh, coat);
-        R(x + 2, top, L * 0.35f, 1, Barriga, false);
-        R(x + 4, top + bh - 2, L - 9, 1, Barriga, false);
-        R(x, top + 2, 2, bh - 3, Garupa, false); // the white rump
-    }
-
-    /// <summary>The legs for each pose (stride, bounds, planted, the pawing hoof).</summary>
-    public static void Pernas(in CervoPose p, float L, float leg, float bodyBottom, Color coat, Color dark)
-    {
-        float fx = L / 2 - 3, bx = -L / 2 + 2; // front and back legs' x
-        void Leg(float x, float dx, float lift, Color col)
-        {
-            float hoof = x + dx, ankle = -1 - lift;
-            float joint = x < 0 ? x - 2 : x + 1;
-            float jointY = Mathf.Lerp(bodyBottom, ankle, 0.48f);
-            CervoArt.L(x, bodyBottom, joint, jointY, col);
-            CervoArt.L(joint, jointY, hoof, ankle, col);
-            R(hoof, ankle, 2, 1, Cascos, false);
-        }
-        switch (p.Fase)
-        {
-            case CervoFase.Correndo:
-            case CervoFase.Investida:
-                switch (PassadaEm(p.T))
-                {
-                    case Passada.Recolhida:
-                        // gathered: all four hooves under the body, on the ground
-                        Leg(fx - 2, 0, 0, coat); Leg(fx - 4, 0, 1, dark); Leg(bx + 2, 0, 0, coat); Leg(bx + 4, 0, 1, dark);
-                        break;
-                    case Passada.Impulso:
-                        // pushing off: the hind hooves stay back on the ground and take the weight, the forelegs fold up
-                        Leg(bx, -3, 0, coat); Leg(bx + 1, -2, 0, dark); Leg(fx + 1, 1, 3, coat); Leg(fx - 1, 1, 2, dark);
-                        break;
-                    default:
-                    {
-                        // in the air: forelegs reaching ahead, hind legs thrown back — the ground shows under the belly
-                        float reach = leg * 0.6f;
-                        Diagonal(fx, bodyBottom, fx + 4, bodyBottom + reach, coat); Diagonal(fx - 2, bodyBottom, fx + 2, bodyBottom + reach - 1, dark);
-                        Diagonal(bx, bodyBottom, bx - 5, bodyBottom + reach, coat); Diagonal(bx + 2, bodyBottom, bx - 3, bodyBottom + reach - 1, dark);
-                        break;
-                    }
-                }
-                break;
-            case CervoFase.Firme:
-                Leg(fx + 1, 0, 0, coat); Leg(fx - 2, 0, 0, dark); Leg(bx - 1, 0, 0, coat); Leg(bx + 2, 0, 0, dark); // planted wide
-                break;
-            case CervoFase.Aviso:
-                if (Travado(p))
-                {
-                    // the aim is locked: the hooves planted wide and braced, the weight on them — the charge comes now
-                    Leg(fx + 2, 0, 0, coat); Leg(fx - 1, 0, 0, dark); Leg(bx - 2, 0, 0, coat); Leg(bx + 1, 0, 0, dark);
-                }
-                else
-                {
-                    float paw = Mathf.Sin(p.T * 12) > 0 ? 2 : 0; // still aiming: the front hoof scraping the ground
-                    Leg(fx + 1, 0, paw, coat); Leg(fx - 2, 0, 0, dark); Leg(bx - 1, 0, 0, coat); Leg(bx + 2, 0, 0, dark);
-                }
-                break;
-            case CervoFase.Pastando:
-                // grazing: the forelegs a little forward and apart, holding the lowered neck
-                Leg(fx + 1, 1, 0, coat); Leg(fx - 2, 0, 0, dark); Leg(bx, 0, 0, coat); Leg(bx + 2, 0, 0, dark);
-                break;
-            case CervoFase.Andando:
-            case CervoFase.Trotando:
-            {
-                float s = Mathf.Sin(p.T * (p.Fase == CervoFase.Trotando ? 12 : 7));
-                float a = s > 0 ? 1 : -1;
-                Leg(fx, a, s > 0.3f ? 1 : 0, coat); Leg(fx - 2, -a, s < -0.3f ? 1 : 0, dark); Leg(bx, -a, s < -0.3f ? 1 : 0, coat); Leg(bx + 2, a, s > 0.3f ? 1 : 0, dark);
-                break;
-            }
-            default:
-                Leg(fx, 0, 0, coat); Leg(fx - 2, 0, 0, dark); Leg(bx, 0, 0, coat); Leg(bx + 2, 0, 0, dark);
-                break;
-        }
-    }
-
-    // a leg in the air: a stepped line from the body to the hoof, the hoof at its end
-    private static void Diagonal(float x0, float y0, float x1, float y1, Color col)
-    {
-        L(x0, y0, x1, y1, col);
-        R(x1, y1, 2, 1, Cascos, false);
-    }
-
-    /// <summary>The fawn's white spots along its back (<see cref="Manchas"/>).</summary>
-    public static void ManchasNoDorso(float L, float top)
-    {
-        foreach (var (x, y) in Manchas) R(-L / 2 + L * x, top + y, 1, 1, Mancha, false);
-    }
-
-    /// <summary>The tail: short and dark at rest; raised, showing white, on the alert and in flight.</summary>
-    public static void Cauda(in CervoPose p, float L, float top)
-    {
-        bool flag = p.Fase is CervoFase.Alerta or CervoFase.Correndo;
-        if (flag) { R(-L / 2 - 2, top - 3, 2, 4, Garupa); R(-L / 2 - 2, top - 3, 2, 1, PeloEscuro, false); }
-        else R(-L / 2 - 1, top + 1, 2, 3, p.Papel == CervoPapel.Macho ? PeloMachoEscuro : PeloEscuro);
-    }
-
-    /// <summary>The neck, head, ears and, for the stag, the mane and the antlers — placed for each pose.</summary>
-    public static void Cabeca(in CervoPose p, in CervoForma k, float L, float top, float bh, float neck, float head, Color coat, Color dark, float f)
-    {
-        float nx = L / 2 - 3; // the neck's root at the front of the body
-        float hx, hy; // the head's top-left
-        bool macho = p.Papel == CervoPapel.Macho;
-        float nw = macho ? 4 : 3;
-        switch (p.Fase)
-        {
-            case CervoFase.Pastando:
-                // the neck down to the grass, the muzzle on the ground
-                // the neck reaches forward and down from the shoulder; the muzzle reaches the ground row ahead of the forelegs
-                hx = nx + 4; hy = -3;
-                for (float ny = top + 1; ny < hy + 1; ny += 2)
-                {
-                    float u = (ny - top - 1) / Mathf.Max(1, hy - top - 1);
-                    R(nx + 1 + u * 3, ny, nw, 2, coat); if (macho) R(nx + 1 + u * 3, ny, 1, 2, Juba, false);
-                }
-                R(hx, hy, head, 3, coat); R(hx + head - 1, hy + 1, 1, 2, Focinho, false); R(hx + 1, hy, 1, 1, Olho, false);
-                R(hx - 1, hy - 2, 1, 2, dark); // an ear
-                R(hx + head, -3, 1, 2, Capim, false); R(hx + head - 2, -2, 1, 1, Capim, false); // the grass it crops
-                if (macho || p.Cristal) Galhada(p, k, hx - 1, hy, f, 1); // the antlers lie back over the grass
-                return;
-            case CervoFase.Firme:
-            case CervoFase.Aviso:
-            case CervoFase.Investida:
-                // the head lowered forward: the antlers pointed at the player (fully in the warning and the charge)
-                // atelier 05: in the warning the head goes down as it aims and is fully down once the aim locks
-                bool aimed = p.Fase == CervoFase.Investida || Travado(p);
-                R(nx + 1, top - 1, nw, 3, coat); if (macho) R(nx + 1, top - 1, nw, 1, Juba, false);
-                hx = nx + nw; hy = p.Fase == CervoFase.Firme ? top - 2 : aimed ? top + 1 : top;
-                R(hx, hy, head, 3, coat); R(hx + head - 1, hy + 1, 1, 2, Focinho, false); R(hx + 1, hy, 1, 1, Olho, false);
-                R(hx, hy - 2, 1, 2, dark);
-                if (macho || p.Cristal) Galhada(p, k, hx, hy, f, p.Fase == CervoFase.Firme || !aimed ? 2 : 3);
-                return;
-            case CervoFase.Correndo:
-                // stretched forward
-                R(nx + 1, top - 3, nw, 4, coat); if (macho) R(nx + 1, top - 3, 1, 4, Juba, false);
-                hx = nx + nw; hy = top - 4;
-                R(hx, hy, head, 3, coat); R(hx + head - 1, hy + 1, 1, 2, Focinho, false); R(hx + 1, hy, 1, 1, Olho, false);
-                R(hx - 1, hy - 2, 1, 2, dark); R(hx, hy - 2, 1, 1, dark);
-                if (macho || p.Cristal) Galhada(p, k, hx, hy, f, 0);
-                return;
-            default:
-            {
-                // head up (looking, walking, the alert, the recovery): the neck nearly upright
-                float lift = p.Fase == CervoFase.Alerta ? 2 : 0;
-                R(nx, top - neck - lift, nw, neck + lift + 1, coat); if (macho) R(nx, top - neck + 1, 1, neck, Juba, false);
-                R(nx + nw - 1, top - neck + 2, 1, neck - 2, Barriga, false); // the pale throat
-                hx = nx + 1; hy = top - neck - lift - 2;
-                R(hx, hy, head, 3, coat); R(hx + head - 1, hy + 1, 1, 2, Focinho, false); R(hx + 1, hy, 1, 1, Olho, false);
-                // the ears: up and forward on the alert; big on a fawn
-                float eh = p.Papel == CervoPapel.Filhote ? 3 : 2;
-                // on the alert both ears up and their tips forward, toward the threat it faces
-                if (p.Fase == CervoFase.Alerta) { R(hx, hy - eh, 1, eh, dark); R(hx + 1, hy - eh, 1, eh, coat); R(hx + 2, hy - eh - 1, 1, 1, coat); }
-                else { R(hx - 1, hy - eh + 1, 1, eh, dark); R(hx - 2, hy - eh + 1, 1, 1, dark); }
-                if (p.Fase == CervoFase.Recuperando && p.Progresso < 0.75f) R(hx + head - 1, hy + 2, 1, 1, Contorno, false); // the open mouth (it closes as the opening ends)
-                if (macho || p.Cristal) Galhada(p, k, hx, hy, f, 0);
-                return;
-            }
-        }
-    }
-
-    /// <summary>
-    /// The antlers on the head at (<paramref name="hx"/>, <paramref name="hy"/>): two beams with tines (<c>shape.galhada</c>,
-    /// <c>shape.pontas</c>). <paramref name="tilt"/>: 0 upright, 1 lying back (grazing), 2 half forward (Firme, the warning
-    /// while aiming), 3 straight forward (the aim locked, the charge) — tilted up or down the screen with
-    /// <see cref="CervoPose.Mira"/>, so they point along the real charge. Atelier 05: the Cervo de Cristal's antlers are
-    /// bone at the base and the <b>crystal grows from them</b> (<see cref="CristalDesde"/>): outlined and opaque, so their
-    /// shape survives at dusk, the Ki inside brighter with the glow. A doe chosen as the rare one grows two short spikes.
-    /// </summary>
-    public static void Galhada(in CervoPose p, in CervoForma k, float hx, float hy, float f, int tilt)
-    {
-        bool macho = p.Papel == CervoPapel.Macho;
-        float H = macho ? Mathf.Round(k.Galhada * f) : 4; // a crystal doe's spikes are short
-        int tines = macho ? Mathf.Clamp(Mathf.RoundToInt(k.Pontas), 1, 5) : 1;
-        float glow = Mathf.Clamp(p.Brilho, 0, 1);
-        Color cr = CristalSolido.Lerp(Ki, 0.5f * glow), crShade = CristalBorda;
-        float from = p.Cristal ? (macho ? CristalDesde : 0.25f) : 2; // where along the beam the crystal starts
-        // the beam's direction for the tilt (x forward, y up = negative)
-        var (dx, dy) = tilt switch
-        {
-            1 => (-0.8f, -0.6f), 2 => (0.7f, -0.7f),
-            3 => p.Mira > 0.4f ? (0.8f, 0.3f) : p.Mira < -0.4f ? (0.7f, -0.6f) : (1f, -0.15f),
-            _ => (-0.25f, -1f),
-        };
-        for (int b = 0; b < 2; b++)
-        {
-            float ox = hx + 1 + b * 2, oy = hy;
-            float ex = ox + dx * H, ey = oy + dy * H;
-            int n = Mathf.Max(1, Mathf.RoundToInt(Mathf.Max(Mathf.Abs(ex - ox), Mathf.Abs(ey - oy))));
-            for (int i = 0; i <= n; i++)
-            {
-                float u = (float)i / n;
-                Color col = u < from ? (b == 0 ? GalhadaSombra : GalhadaCor) : (b == 0 ? crShade : cr);
-                R(Mathf.Lerp(ox, ex, u), Mathf.Lerp(oy, ey, u), 1, 1, col);
-            }
-            // tines: short spurs off the beam, forward of it (crystal where the beam is crystal)
-            for (int t = 1; t <= tines; t++)
-            {
-                float u = (float)t / (tines + 1);
-                float tx = Mathf.Lerp(ox, ex, u), ty = Mathf.Lerp(oy, ey, u);
-                float px = -dy, py = dx; // perpendicular, toward the front/top
-                if (px < 0) { px = -px; py = -py; }
-                L(tx, ty, tx + px * 2.5f, ty + py * 2.5f - 1, u + 0.15f >= from ? cr : GalhadaCor);
-            }
-        }
-        if (p.Cristal)
-        {
-            // the Ki inside the crystal: a soft line of light along each beam, brighter with the glow
-            float a = 0.45f + 0.55f * glow;
-            for (int b = 0; b < 2; b++)
-            {
-                float ox = hx + 1 + b * 2, oy = hy;
-                for (float u = Mathf.Max(from, 0.3f) + 0.1f; u <= 0.9f; u += 0.25f) R(ox + dx * H * u, oy + dy * H * u, 1, 1, new Color(KiNucleo.Lerp(Ki, 1 - glow), a), false);
-            }
-            _kiTip = new Vector2(hx + 2 + dx * H, hy + dy * H);
-            _kiHas = true;
-        }
-    }
-
-    /// <summary>Atelier 05: how far along the stag's beam the crystal begins (0 the head, 1 the tip): bone below, crystal above.</summary>
     public const float CristalDesde = 0.45f;
 
     /// <summary>Atelier 05: the crystal's opaque body (with <see cref="CristalBorda"/> on the far beam) — opaque so the outline
@@ -527,7 +359,7 @@ public static class CervoArt
     private static void Extras(CanvasItem c, in CervoPose p, float L, float top)
     {
         float s = _side;
-        if (p.Fase == CervoFase.Aviso)
+        if (p.Fase == CervoFase.Aviso && !Travado(p) && p.Dry)
         {
             float k = Mathf.PosMod(p.T * 3, 1);
             for (int i = 0; i < 3; i++) c.DrawRect(new Rect2(s * (L / 2 + 1 + i * 2 + k * 3) - (s < 0 ? 1 : 0), -2 - i - k * 2, 1, 1), new Color(Poeira, 1 - k));
@@ -542,31 +374,5 @@ public static class CervoArt
             float x = s * (L / 2 + 8), y = top - 2;
             c.DrawRect(new Rect2(x - 2, y, 5, 1), new Color(1, 1, 0.85f, p.Faisca * 3)); c.DrawRect(new Rect2(x, y - 2, 1, 5), new Color(1, 1, 0.85f, p.Faisca * 3));
         }
-    }
-
-    // lying down at night: the legs folded under, the neck up (a fawn curled with its head down)
-    private static void Deitado(in CervoPose p, in CervoForma k, float L, float leg, float bh, Color coat, Color dark, float neck, float head)
-    {
-        float top = -bh - 1;
-        R(-L / 2, top, L, bh, coat); R(-L / 2 + 1, top, L - 2, 1, dark, false); R(-L / 2 + 2, -2, 4, 1, dark, false); R(L / 2 - 5, -2, 3, 1, dark, false);
-        if (p.Papel == CervoPapel.Filhote) { ManchasNoDorso(L, top); R(L / 2 - 2, top + 1, head, 3, coat); R(L / 2 - 2 + head - 1, top + 2, 1, 1, Focinho, false); return; }
-        R(L / 2 - 3, top - neck + 2, 3, neck - 1, coat);
-        float hx = L / 2 - 2, hy = top - neck;
-        R(hx, hy, head, 3, coat); R(hx + head - 1, hy + 1, 1, 2, Focinho, false); R(hx + 1, hy, 1, 1, Olho, false); R(hx - 1, hy - 1, 1, 2, dark);
-        if (p.Papel == CervoPapel.Macho || p.Cristal) Galhada(p, k, hx, hy, p.Papel == CervoPapel.Macho ? MachoEscala : 1, 0);
-    }
-
-    // the carcass: on its side, the legs out
-    private static void Morto(in CervoPose p, in CervoForma k, float L, float leg, float bh, Color coat, Color dark, float head)
-    {
-        R(-L / 2, -bh, L, bh - 1, coat); R(-L / 2 + 1, -2, L - 2, 1, Barriga, false);
-        R(-L / 2 + 2, -bh - 1, 1, 1, dark); R(L / 2 - 4, -bh - 1, 1, 1, dark);
-        R(-L / 2 + 1, -bh + 1, 1, 2, Garupa, false);
-        // legs out to the side
-        R(L / 2 - 4, 0, 1, Mathf.Max(2, leg * 0.5f), coat); R(L / 2 - 2, 0, 1, Mathf.Max(2, leg * 0.5f), dark);
-        R(-L / 2 + 2, 0, 1, Mathf.Max(2, leg * 0.5f), coat); R(-L / 2 + 4, 0, 1, Mathf.Max(2, leg * 0.5f), dark);
-        R(L / 2, -bh + 1, head, 3, coat); R(L / 2 + head - 1, -bh + 2, 1, 1, Focinho, false);
-        if (p.Papel == CervoPapel.Filhote) ManchasNoDorso(L, -bh);
-        if (p.Papel == CervoPapel.Macho || p.Cristal) Galhada(p, k, L / 2, -bh + 1, p.Papel == CervoPapel.Macho ? MachoEscala : 1, 1);
     }
 }

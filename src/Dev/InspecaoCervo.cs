@@ -97,8 +97,8 @@ public partial class Inspecao
                 }
             }
             DrawKnobs(new Vector2(372, 40));
-            Text("fêmea: corpo/pernas/cabeça em src/Elements/Fauna/CervoArt.cs → Corpo, Pernas, Cabeca · filhote: shape.filhote, Manchas · macho: MachoEscala, Juba, Galhada", new Vector2(10, 318), 7);
-            Text("cristal: cores Cristal, CristalBorda, Ki, KiNucleo, FiosDeKi · manada, alerta, fuga, defesa: assets/data/plains/plains_cervo.json · comportamento: DeerHerdBrain.cs", new Vector2(10, 330), 7);
+            Text("fêmea: corpo/pernas/cabeça em src/Elements/Fauna/CervoArt.cs → Montar, Pernas · filhote: shape.filhote, Manchas · macho: MachoEscala, Galhada", new Vector2(10, 318), 7);
+            Text("cristal: FaunaPixel, Ki, KiNucleo, FiosDeKi · manada, alerta, fuga, defesa: assets/data/plains/plains_cervo.json · comportamento: DeerHerdBrain.cs", new Vector2(10, 330), 7);
             Text("bosque: plains_worldgen.json → grove; árvores com habitats.orvalho; chão e flores: src/Elements/Flora/OrvalhoArt.cs", new Vector2(10, 342), 7);
             Text(_note, new Vector2(10, 354), 7, "#ffd166");
         }

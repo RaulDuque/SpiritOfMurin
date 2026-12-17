@@ -17,6 +17,7 @@
   <ItemGroup>
     <Compile Include="../../../src/Elements/Fauna/AmeacaArt.cs" Link="Arte/AmeacaArt.cs" />
     <Compile Include="../../../src/Elements/Fauna/LoboArt.cs" Link="Arte/LoboArt.cs" />
+    <Compile Include="../../../src/Elements/Fauna/FaunaPixel.cs" Link="Arte/FaunaPixel.cs" />
     <Compile Include="../../../src/Elements/Fauna/CervoArt.cs" Link="Arte/CervoArt.cs" />
     <Compile Include="../../../src/Elements/Fauna/FalcaoArt.cs" Link="Arte/FalcaoArt.cs" />
     <None Include="modelo.html" CopyToOutputDirectory="PreserveNewest" />

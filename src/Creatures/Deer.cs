@@ -404,6 +404,7 @@ public partial class Deer : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
         Lado = facing.X < 0 ? -1 : 1, T = t, Cristal = rare, Brilho = glow, Entardecer = dusk, Flash = flash, Faisca = spark,
         Aviso = st == DeerState.Warn ? Mathf.Clamp(stateTime / Mathf.Max(0.05f, s.WarnSeconds), 0, 1) : 0,
         Trava = s.WarnTrackFraction,
+        AlertTime = st == DeerState.Alert ? stateTime : 1,
         Mira = facing.LengthSquared() > 0.01f ? facing.Normalized().Y : 0,
         Progresso = st switch
         {
@@ -414,14 +415,23 @@ public partial class Deer : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
         Forma = s.Shape.ToForma(),
     };
 
+    private int _artSide = 1;
+
     /// <inheritdoc />
     public override void _Draw()
     {
         var m = Member;
         if (SpiritOfMurin.Game.Assist.Areas && Role == DeerRole.Stag) DrawAssist(m);
-        CervoArt.Draw(this, Pose());
+        var pose = Pose();
+        if (Mathf.Abs(m.Facing.X) > .05f) _artSide = pose.Lado;
+        pose.Lado = _artSide;
+        pose.Rim = FaunaAmbiente.Rim;
+        pose.Dry = m.State == DeerState.Warn && !CervoArt.Travado(pose) && FaunaAmbiente.Dry(Herd.World?.Gen, GlobalPosition);
+        if (m.Mother >= 0 && m.Mother < Herd.Brain.Members.Count && Herd.Brain.Members[m.Mother] is { Alive: true } mother)
+            pose.MotherBehind = (mother.Pos.X - m.Pos.X) * _artSide < 0;
+        CervoArt.Draw(this, pose);
         if (m.State == DeerState.Warn && FaunaSettings.Current.ThreatMark) // T08f: the red ! over the stag about to charge
-            AmeacaArt.Draw(this, new Vector2(m.Facing.X < 0 ? -12 : 12, -30), Mathf.Clamp(m.StateTime / Mathf.Max(0.05f, Herd.Settings.WarnSeconds), 0, 1));
+            AmeacaArt.Draw(this, new Vector2(_artSide * 12, -42), Mathf.Clamp(m.StateTime / Mathf.Max(0.05f, Herd.Settings.WarnSeconds), 0, 1));
     }
 
     // the assist mode (Esc → Modo de assistência): the charge's corridor from the brain's own numbers, as for the boar
