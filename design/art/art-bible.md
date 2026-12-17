@@ -1017,7 +1017,7 @@ Direção e implementação aprovadas definitivamente pelo criador. Referência 
 
 ## 11C · Rastro de cobre · 17/12/2026
 
-Direção aprovada para implementação. A avaliação estética final da [transcrição](../../user-docs/relatorios/2026-12-17-atelier11c-coelhos-raposas.html#14) permanece aberta.
+Referências oficiais aprovadas definitivamente em 17/12/2026. **1C · 2B · 3B · 4B · 5C · 6B · 7B · 8B · 9B · 10B · 11B · 12B**. [Prancha comparativa](../../user-docs/relatorios/2026-12-17-atelier11c-coelhos-raposas.html#14). Validação funcional pendente.
 
 - Campo C. Massa na coxa redonda, focinho vivo e duas orelhas articuladas. Comprimir, impulsionar, suspender, receber nas dianteiras e recolher. A borda da toca corta o corpo progressivamente.
 - Lunar B. Prata fria em planos, olho verde-água e fio curto de Ki no ar. Preservar o desenho à luz do dia.

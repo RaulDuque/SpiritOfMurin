@@ -1,10 +1,21 @@
 # Ateliê 11C · Rastro de cobre
 
+## Encerramento definitivo · 17/12/2026
+
+O criador aprovou a implementação artística e as 12 escolhas abaixo. Revisão estática direta dos 18 arquivos dos commits 78287fb, 1c4e6c6 e 7fe6814, seguida pelo quarto commit de fechamento. Sem revisor independente.
+
+- Coelhos. A fase acumulada sobrevive a uma interrupção de movimento no mesmo estado. A transição para Dash mantém a carga até o primeiro deslocamento. A oclusão não soma respiração e o reaparecimento cancela qualquer resíduo de mergulho. Preservados os cinco tempos, as orelhas independentes e o fio de Ki na suspensão.
+- Raposas. A pata de apoio agora recua em relação ao tronco. O movimento vertical de corrida perde amplitude quando o deslocamento cessa. A orientação visual acompanha desvios reais e o farejamento usa avanço efetivo. Mantidos os 12 gestos, o arco de frenagem, a inércia em três pontos e o contraste marfim da Prateada. A seção 14 acompanha a correção das patas.
+- Referências. Captura e assistência compartilham busca por ID sem LINQ e ignoram instâncias inválidas ou em descarte. A linha de assistência deixa de seguir coelhos ocultos. O coelho verifica a validade da raposa antes de consultar a caça.
+- Integração. Revisados paletas, contornos, escala em pixels, sombras, poeira, caminhos de Galeria, Inspeção, mapa opcional, campanha e carcaças. Nenhum novo cache persistente, ajuste de IA, balanceamento, save, Atlas, PNG ou população inicial do laboratório. As oportunidades de IA ficam em 11G.
+
+Compilação única do fechamento com dotnet build --no-incremental em 9,68 s, 0 erros e os dois avisos anteriores. Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo). Sem testes, simulações, Godot, jogo ou Painel. A aprovação estética não confirma contato exato das patas, ausência de tremulação, fluidez entre blocos ou desempenho. [Verificações pendentes](../tasks/testes-pendentes.md#ateliê-11c).
+
 ## Etapa 2 · implementação em 17/12/2026
 
-**1C · 2B · 3B · 4B · 5C · 6B · 7B · 8B · 9B · 10B · 11B · 12B**. [Comparação em 1× e 3×](2026-12-17-atelier11c-coelhos-raposas.html#14). Aprovação estética final pendente na branch atelier/fauna-viva-coelhos-raposas.
+**1C · 2B · 3B · 4B · 5C · 6B · 7B · 8B · 9B · 10B · 11B · 12B**. [Comparação em 1× e 3×](2026-12-17-atelier11c-coelhos-raposas.html#14). Direção oficial do projeto.
 
-Rabbit e Fox medem o caminho após MoveAndSlide. O coelho usa ciclos de 34 px na fuga e 16 px nos saltos curtos. A passada reinicia na troca de estado ou parada. CoelhoArt articula coxa, jarrete, apoio, orelhas e focinho. O Lunar recebe reflexo, olho modulado pelo brilho e fio curto durante a suspensão. Hidden recorta a figura durante RabbitDiveSeconds (0,35 s). A até 4 px, aproxima o desenho da toca. Fora desse raio, oculta na posição atual para evitar deslocamento falso pelo limite de tempo.
+Rabbit e Fox medem o caminho após MoveAndSlide. O coelho usa ciclos de 34 px na fuga e 16 px nos saltos curtos. A fase do coelho reinicia na troca de estado. CoelhoArt articula coxa, jarrete, apoio, orelhas e focinho. O Lunar recebe reflexo, olho modulado pelo brilho e fio curto durante a suspensão. Hidden recorta a figura durante RabbitDiveSeconds (0,35 s). A até 4 px, aproxima o desenho da toca. Fora desse raio, oculta na posição atual para evitar deslocamento falso pelo limite de tempo.
 
 RaposaArt usa as 12 fases de RaposaFase. EarTurn orienta a escuta. TailFlick conduz a base e dois filtros limitados atrasam meio e ponta. O arco da cauda e o apoio dianteiro usam StateTime durante Brake (0,5 s). Sniff em trânsito conserva caminhada. Feed articula mandíbula. Sem decisão de captura no desenho. Poeira restrita por FaunaAmbiente.Dry a Grass e BushGrass sem chuva relevante. Pegadas e profundidade usam os sistemas existentes.
 
@@ -12,7 +23,7 @@ FaunaPixel reutiliza o plano de 112 × 80 por thread com quatro paletas adiciona
 
 Revisão estática direta, sem revisor independente. Conferência visual parcial da seção 14 no navegador por localhost já encerrado. A coluna final transpõe fórmulas com medidas padrão. Rasterização, luz, sinais de curva, tempos e encontros são ilustrativos. Nenhuma captura do motor. SHA-256 das três edições pessoais idênticos antes e após a compilação.
 
-Uma compilação final com dotnet build --no-incremental em 13,07 s. Zero erros. Avisos CS0108 em InventarioCheck.cs:160 e CS0219 em TechCheck.cs:143. Sem testes, simulações, Godot, jogo ou Painel.
+Antes da revisão de encerramento, uma compilação com dotnet build --no-incremental em 13,07 s. Zero erros. Avisos CS0108 em InventarioCheck.cs:160 e CS0219 em TechCheck.cs:143. Sem testes, simulações, Godot, jogo ou Painel.
 
 Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo).
 
@@ -136,7 +147,7 @@ Usar campos numéricos por indivíduo, sem listas por pata, busca de vizinhos no
 - **Farejamento curto.** Registrar tempo em trânsito e tempo com nariz no chão. O relógio compartilhado pode consumir o tempo de farejar. Alterá-lo mudaria a duração da rotina.
 - **Captura concorrente.** O cérebro entra em Feed antes da confirmação de CatchByFox. Avaliar a retirada da presa por lobo, falcão ou descarregamento no mesmo intervalo. Conferir ID, evento e carcaça antes de sugerir reserva de presa.
 - **Escuta.** A pose agora lê EarTurn. Conferir a direção percebida quando a presa vier por trás antes de cogitar mudança sensorial.
-- **Custo.** Medir GatherPrey e a varredura de predadores de Rabbit por bloco. Avaliar referências liberadas e custo de LINQ na procura por ID. Só propor índice espacial se houver gargalo medido.
+- **Custo.** Medir GatherPrey e a varredura de predadores de Rabbit por bloco. Medir o custo residual da procura por ID após a remoção do LINQ em Fox. Só propor índice espacial se houver gargalo medido.
 
 ## Limites da primeira etapa
 

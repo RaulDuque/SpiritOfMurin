@@ -45,13 +45,15 @@ public static class CoelhoArt
         bool dash = state is RabbitState.Dash1 or RabbitState.Dash2;
         float a = t * 3.1f;
         float grazing = state == RabbitState.Graze && !hop ? Mathf.Clamp(.6f + Mathf.Sin(t * 1.45f), 0, 1) : 0;
-        float up = pause ? 1 : Mathf.Min(1, alert * 3);
+        // The brain changes to Dash one tick before it supplies movement.
+        bool ready = dash && !hop && u == 0;
+        float up = pause || ready ? 1 : Mathf.Min(1, alert * 3);
         float power = dash ? 1 : .58f;
-        float load = hop ? Mathf.Max(0, 1 - Mathf.Abs(u - .1f) * 6) : pause ? .6f : Mathf.Max(0, (alert - .55f) * 2);
+        float load = hop ? Mathf.Max(0, 1 - Mathf.Abs(u - .1f) * 6) : pause || ready ? .6f : Mathf.Max(0, (alert - .55f) * 2);
         float stretch = hop ? power * Mathf.Max(0, 1 - Mathf.Abs(u - .49f) * 2.9f) : 0;
         float land = hop ? Mathf.Max(0, 1 - Mathf.Abs(u - .72f) * 6) : 0;
         float rise = hop && u > .27f && u < .69f ? Mathf.Sin((u - .27f) * Mathf.Pi / .42f) * (lunar ? 5 : 4.65f) * power : 0;
-        if (!rest && !hop) breath = .6f * Mathf.Sin(a);
+        if (!rest && !hop && !dive) breath = .6f * Mathf.Sin(a);
         float hip = -4 - stretch * (lunar ? 2.96f : 2.66f);
         float back = (dead ? -3 : rest ? -4 : -7) + 2 * load - rise + breath - land * 2;
         float shoulder = (lunar ? 4 : 3.66f) + stretch * 3;

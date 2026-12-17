@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 using SpiritOfMurin.Characters;
 using SpiritOfMurin.Elements;
@@ -34,6 +33,7 @@ public partial class Fox : CharacterBody2D, IHittable, IDirectionalHit
 
     private float _t, _flash, _tail, _middle, _tip, _stride, _support;
     private int _artSide = 1;
+    private bool _advanced;
     private readonly List<FoxPrey> _prey = new();
 
     /// <inheritdoc />
@@ -70,6 +70,14 @@ public partial class Fox : CharacterBody2D, IHittable, IDirectionalHit
         if (!FoxSettings.Current.SpareStartRabbits || World == null) return false;
         var tile = World.Gen.TileOfPixel(r.BurrowAt);
         return World.Gen.IsForced(tile) && tile != World.Gen.FoxBurrowTile;
+    }
+
+    private Rabbit? FindRabbit(string id)
+    {
+        foreach (var node in GetTree().Cached("creatures"))
+            if (node is Rabbit r && IsInstanceValid(r) && !r.IsQueuedForDeletion() && r.CreatureId == id)
+                return r;
+        return null;
     }
 
     // the real rabbits of its ground this frame
@@ -112,11 +120,14 @@ public partial class Fox : CharacterBody2D, IHittable, IDirectionalHit
         bool fast = Brain.State is FoxState.Chase or FoxState.Flee;
         float period = fast ? 44 : Brain.State == FoxState.Stalk ? 25 : 28;
         _stride = Mathf.PosMod(_stride + distance * Mathf.Tau / period, Mathf.Tau);
-        _support = Mathf.MoveToward(_support, distance > .001f ? 1 : 0, dt * 14);
-        if (Mathf.Abs(Brain.Facing.X) > .05f) _artSide = Brain.Facing.X < 0 ? -1 : 1;
+        _advanced = distance > .001f;
+        _support = Mathf.MoveToward(_support, _advanced ? 1 : 0, dt * 14);
+        float facing = _advanced ? (GlobalPosition.X - before.X) / distance
+            : fast || Brain.State is FoxState.Stalk or FoxState.Return ? 0 : Brain.Facing.X;
+        if (Mathf.Abs(facing) > .05f) _artSide = facing < 0 ? -1 : 1;
         if (step.Caught is { } id)
         {
-            var r = GetTree().Cached("creatures").OfType<Rabbit>().FirstOrDefault(x => x.CreatureId == id);
+            var r = FindRabbit(id);
             if (r != null && r.CatchByFox()) Caught?.Invoke(this, id);
         }
         // Lag the two distal anchors without introducing a spring.
@@ -189,16 +200,14 @@ public partial class Fox : CharacterBody2D, IHittable, IDirectionalHit
         if (SpiritOfMurin.Game.Assist.Areas && Brain.PreyId.Length > 0)
         {
             // the assist mode: a thin line from its nose to the rabbit it is after
-            foreach (var node in GetTree().Cached("creatures"))
-            {
-                if (node is not Rabbit r || !GodotObject.IsInstanceValid(r) || r.CreatureId != Brain.PreyId) continue;
+            if (FindRabbit(Brain.PreyId) is { } r && r.Brain.Visible)
                 SpiritOfMurin.Game.Assist.Line(this, Vector2.Zero, r.GlobalPosition - GlobalPosition,
                     new Color(SpiritOfMurin.Game.Assist.ThreatC, .6f), 1, 4);
-                break;
-            }
         }
         var pose = Pose();
         pose.Lado = _artSide;
+        if (Brain.State == FoxState.Sniff)
+            pose.Fase = _advanced ? RaposaFase.Andando : RaposaFase.Farejando;
         pose.Meio = _middle;
         pose.Ponta = _tip;
         if (pose.Fase is RaposaFase.Andando or RaposaFase.Correndo or RaposaFase.Espreitando or RaposaFase.Fugindo)

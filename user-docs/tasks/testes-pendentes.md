@@ -2,7 +2,9 @@
 
 ## Ateliê 11C
 
-Verificações manuais ainda não executadas.
+Estética aprovada definitivamente. Verificações manuais ainda não executadas.
+
+- Observar apoio em câmera normal, bloqueio breve e retomada. Conferir preparação antes da disparada, viradas junto às rochas, farejamento parado e fim da linha de assistência após ocultação ou captura.
 
 - Galeria, seção 5 e Inspeção F → 6 e 10. Conferir quatro exemplares do Atlas, coelhos, 12 poses de ambas as raposas, espelhamento e brilho dia/noite.
 - Mapa opcional, ANIMAIS e RAROS. Observar apoio dianteiro, orelhas, ponta atrasada na curva, saída da frenagem e carcaças. Conferir que o laboratório começa vazio.

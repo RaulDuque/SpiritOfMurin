@@ -114,7 +114,7 @@ public static class RaposaArt
         float a = dead ? 0 : p.Passada ?? p.T * (run ? 22 : stalk ? 5 : walk ? 9 : 2.4f);
         float power = (run || walk) ? p.Apoio ?? 1 : 0;
         float extension = run ? Mathf.Cos(a) * 2.5f * power : 0;
-        float bob = dead ? 0 : rest ? .5f * Mathf.Sin(a) : walk ? .6f * Mathf.Sin(2*a) * power : .55f * Mathf.Sin(a);
+        float bob = dead ? 0 : rest ? .5f * Mathf.Sin(a) : walk ? .6f * Mathf.Sin(2*a) * power : .55f * Mathf.Sin(a) * (run ? power : 1);
         float rise = run ? Mathf.Max(0, Mathf.Sin(a)) * 3 * power : 0;
         float hip = sit ? -4 : -k.Corpo * .5f - extension;
         float back = rest ? -4 + bob : sit ? -6 : stalk ? -8 : brake ? -12 - 2 * push : -11 - rise + bob;
@@ -140,7 +140,8 @@ public static class RaposaArt
         {
             float x = (fore ? shoulder : hip) + (near ? 0 : 2), y = fore ? front : back;
             float t = a + (near ? 0 : run ? .65f : Mathf.Pi) + (fore ? 0 : Mathf.Pi);
-            float step = brake ? (fore ? 3 + push : -3) : Mathf.Cos(t) * power * (run ? 6 : stalk ? 2 : 3);
+            // Positive sine lifts the paw. During contact it must sweep backwards.
+            float step = brake ? (fore ? 3 + push : -3) : -Mathf.Cos(t) * power * (run ? 6 : stalk ? 2 : 3);
             float foot = x + step + (fore ? 1 : -1);
             float ground = -1 - rise - power * Mathf.Max(0, Mathf.Sin(t)) * (run ? 4 : 2);
             float knee = x + (fore ? -1 : 3) + step * .3f, ky = y + (fore ? 5 : 4);

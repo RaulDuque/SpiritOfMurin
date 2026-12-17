@@ -126,7 +126,7 @@ public partial class Rabbit : CharacterBody2D, IHittable
         float best = heard > 0 ? GlobalPosition.DistanceTo(player) / heard : float.MaxValue;
         foreach (var n in GetTree().Cached("foxes"))
         {
-            if (n is not Fox f || !f.Brain.Hunting) continue;
+            if (n is not Fox f || !IsInstanceValid(f) || !f.Brain.Hunting) continue;
             float r = f.Brain.State == FoxState.Stalk ? FoxSettings.Current.RabbitHearStalk : FoxSettings.Current.RabbitHearChase;
             float k = GlobalPosition.DistanceTo(f.GlobalPosition) / Mathf.Max(1, r);
             if (k < best) { best = k; threat = f.GlobalPosition; hear = r; }
@@ -143,13 +143,14 @@ public partial class Rabbit : CharacterBody2D, IHittable
         // The actual path after contact drives the stride, including the Lunar speed bonus.
         bool dash = state is RabbitState.Dash1 or RabbitState.Dash2;
         bool advance = distance > .001f && (dash || state is RabbitState.Graze or RabbitState.ToShelter);
-        if (!Hopping || state != _strideState) HopPhase = 0;
+        // Keep the phase over a blocked frame. Only a new gait starts a new cycle.
+        if (state != _strideState) HopPhase = 0;
         if (advance) HopPhase = Mathf.PosMod(HopPhase + distance / (dash ? 34f : 16f), 1);
         Hopping = advance;
         _strideState = state;
         // into the burrow: a short dive instead of vanishing (T07)
         if (_wasVisible && !Brain.Visible && Brain.State == RabbitState.Hidden) { _dive = FaunaSettings.Current.RabbitDiveSeconds; Dived = true; }
-        if (Brain.Visible && !_wasVisible) Dived = false;
+        if (Brain.Visible && !_wasVisible) { Dived = false; _dive = 0; }
         _wasVisible = Brain.Visible;
         Visible = Brain.Visible || _dive > 0;
         this.RedrawIfOnScreen();
