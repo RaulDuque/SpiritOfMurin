@@ -32,7 +32,8 @@ public partial class Fox : CharacterBody2D, IHittable, IDirectionalHit
     /// <summary>Raised when it catches a rabbit (the rabbit's id).</summary>
     public event Action<Fox, string>? Caught;
 
-    private float _t, _flash, _tail;
+    private float _t, _flash, _tail, _middle, _tip, _stride, _support;
+    private int _artSide = 1;
     private readonly List<FoxPrey> _prey = new();
 
     /// <inheritdoc />
@@ -105,12 +106,22 @@ public partial class Fox : CharacterBody2D, IHittable, IDirectionalHit
         GatherPrey();
         var step = Brain.Update(dt, GlobalPosition, player, d, hour, _prey, Cover);
         Velocity = Steer(step.Velocity, dt);
+        Vector2 before = GlobalPosition;
         MoveAndSlide();
+        float distance = before.DistanceTo(GlobalPosition);
+        bool fast = Brain.State is FoxState.Chase or FoxState.Flee;
+        float period = fast ? 44 : Brain.State == FoxState.Stalk ? 25 : 28;
+        _stride = Mathf.PosMod(_stride + distance * Mathf.Tau / period, Mathf.Tau);
+        _support = Mathf.MoveToward(_support, distance > .001f ? 1 : 0, dt * 14);
+        if (Mathf.Abs(Brain.Facing.X) > .05f) _artSide = Brain.Facing.X < 0 ? -1 : 1;
         if (step.Caught is { } id)
         {
             var r = GetTree().Cached("creatures").OfType<Rabbit>().FirstOrDefault(x => x.CreatureId == id);
             if (r != null && r.CatchByFox()) Caught?.Invoke(this, id);
         }
+        // Lag the two distal anchors without introducing a spring.
+        _tip = Mathf.Lerp(_tip, _middle, Mathf.Min(1, dt * 8));
+        _middle = Mathf.Lerp(_middle, _tail, Mathf.Min(1, dt * 13));
         _tail = Mathf.MoveToward(_tail, Brain.TailFlick, dt * 6);
         this.RedrawIfOnScreen();
     }
@@ -168,7 +179,7 @@ public partial class Fox : CharacterBody2D, IHittable, IDirectionalHit
             FoxState.Dead => RaposaFase.Morta,
             _ => RaposaFase.Sentada,
         },
-        Lado = facing.X < 0 ? -1 : 1, T = t, Cauda = tail, Orelhas = st == FoxState.Listen ? 1 : ears, Prateada = rare, Flash = flash,
+        Lado = facing.X < 0 ? -1 : 1, T = t, Cauda = tail, Orelhas = ears, Prateada = rare, Flash = flash,
         Forma = FoxSettings.Current.Shape.ToForma(),
     };
 
@@ -178,9 +189,28 @@ public partial class Fox : CharacterBody2D, IHittable, IDirectionalHit
         if (SpiritOfMurin.Game.Assist.Areas && Brain.PreyId.Length > 0)
         {
             // the assist mode: a thin line from its nose to the rabbit it is after
-            var r = GetTree().Cached("creatures").OfType<Rabbit>().FirstOrDefault(x => x.CreatureId == Brain.PreyId);
-            if (r != null) SpiritOfMurin.Game.Assist.Line(this, Vector2.Zero, r.GlobalPosition - GlobalPosition, new Color(SpiritOfMurin.Game.Assist.ThreatC, 0.6f), 1, 4);
+            foreach (var node in GetTree().Cached("creatures"))
+            {
+                if (node is not Rabbit r || !GodotObject.IsInstanceValid(r) || r.CreatureId != Brain.PreyId) continue;
+                SpiritOfMurin.Game.Assist.Line(this, Vector2.Zero, r.GlobalPosition - GlobalPosition,
+                    new Color(SpiritOfMurin.Game.Assist.ThreatC, .6f), 1, 4);
+                break;
+            }
         }
-        RaposaArt.Draw(this, Pose());
+        var pose = Pose();
+        pose.Lado = _artSide;
+        pose.Meio = _middle;
+        pose.Ponta = _tip;
+        if (pose.Fase is RaposaFase.Andando or RaposaFase.Correndo or RaposaFase.Espreitando or RaposaFase.Fugindo)
+        {
+            pose.Passada = _stride;
+            pose.Apoio = _support;
+        }
+        if (Brain.State == FoxState.Brake)
+        {
+            pose.Freio = Mathf.Clamp(Brain.StateTime / Mathf.Max(.01f, FoxSettings.Current.BrakeSeconds), 0, 1);
+            pose.Seco = FaunaAmbiente.Dry(World?.Gen, GlobalPosition);
+        }
+        RaposaArt.Draw(this, pose);
     }
 }

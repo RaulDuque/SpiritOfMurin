@@ -63,6 +63,7 @@ public partial class Inspecao
         };
 
         // T08d: the fox — the shape (snout, ears, tail, legs) and the times, distances and speeds of the hunt and the flight
+        private static readonly RaposaFase[] FoxPoses = System.Enum.GetValues<RaposaFase>();
         private static readonly Knob[] FoxKnobs =
         {
             new("focinho", "shape.focinho", 1, 2, 8), new("orelhas", "shape.orelha", 1, 2, 7), new("cauda: comprimento", "shape.cauda", 1, 6, 18),
@@ -568,16 +569,16 @@ public partial class Inspecao
                 FoxState.Sniff => "fareja o último ponto", FoxState.Flee => "FOGE de você em zigue-zague, cauda baixa", _ => "",
             };
             Text($"agora: {now}", new Vector2(10, 238), 9, st is FoxState.Chase or FoxState.Flee ? "#ff9a7a" : "#ece5d0");
-            var poses = new[] { RaposaFase.Sentada, RaposaFase.Escutando, RaposaFase.Deitada, RaposaFase.EmPe, RaposaFase.Espreitando, RaposaFase.Correndo, RaposaFase.Freando, RaposaFase.Farejando, RaposaFase.Fugindo, RaposaFase.Comendo };
+            var poses = FoxPoses;
             for (int i = 0; i < poses.Length; i++)
             {
-                DrawSetTransform(new Vector2(22 + i * 34, 280), 0, Vector2.One);
+                DrawSetTransform(new Vector2(19 + i * 29, 280), 0, Vector2.One * .55f);
                 RaposaArt.Draw(this, new RaposaPose { Fase = poses[i], Lado = 1, T = _t, Orelhas = poses[i] == RaposaFase.Escutando ? -1 : 0, Forma = s.Shape.ToForma() });
                 DrawSetTransform(Vector2.Zero, 0, Vector2.One);
             }
-            Text("tamanho do jogo ↑ (sentada, escutando, dormindo, em pé, espreitando, correndo, freando, farejando, fugindo, comendo)", new Vector2(10, 298), 7, "#a39e8c");
+            Text("12 poses · miniaturas em ordem de RaposaFase, da sentada à carcaça", new Vector2(10, 298), 7, "#a39e8c");
             DrawKnobs(new Vector2(372, 40));
-            Text("focinho: src/Elements/Fauna/RaposaArt.cs → Cabeca · orelhas: Orelhas · cauda: Cauda · pernas: Pernas · postura: Postura · pelagem, ponta da cauda, patas: cores no topo", new Vector2(10, 318), 7);
+            Text("focinho: src/Elements/Fauna/RaposaArt.cs → Cabeca · orelhas: Cabeca · cauda: Cauda · pernas: Pata · pelagem: FaunaPixel", new Vector2(10, 318), 7);
             Text("percepção, velocidades, território, horários, desistência: assets/data/plains/plains_raposa.json · comportamento: src/Creatures/FoxBrain.cs · corpo: Fox.cs", new Vector2(10, 330), 7);
             Text("na Planície: tocas na borda dos arbustos (fox_chance, fox_spacing_tiles em plains_worldgen.json); uma garantida nos Campos das Tocas", new Vector2(10, 342), 7);
             Text(_note, new Vector2(10, 354), 7, "#ffd166");

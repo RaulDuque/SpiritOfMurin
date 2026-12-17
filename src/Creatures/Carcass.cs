@@ -96,9 +96,9 @@ public partial class Carcass : Node2D
             Elements.JavaliArt.Carcaca(this, Rare);
             return;
         }
-        if (Rare) // T08i: the Coelho Lunar, still faintly silver
+        if (Kind == "rabbit")
         {
-            R(-7, -5, 14, 6, Outline); R(-6, -4, 12, 4, Elements.CoelhoArt.LunarFur); R(-6, -2, 12, 2, Elements.CoelhoArt.LunarFurLight); R(5, -6, 2, 3, Elements.CoelhoArt.LunarFur);
+            Elements.CoelhoArt.Carcaca(this, Rare);
             return;
         }
         R(-7, -5, 14, 6, Outline); R(-6, -4, 12, 4, Fur); R(-6, -2, 12, 2, FurLight); R(5, -6, 2, 3, Fur); R(-7, -3, 2, 2, FurLight);

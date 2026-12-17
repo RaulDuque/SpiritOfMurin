@@ -26,7 +26,12 @@ internal sealed class FaunaPixel
         new("#171316"), new("#67969e"), new("#916443"), new("#e4c596"), new("#dcfff9"),
         new("#f2ffff"), new("#6da6ba"), new("#cdfdfa"), new("#ffd18a"), new("#acfff4"),
         new("#ad7661"), new("#ff653b"), new("#ffd375"), new("#21222c"), new("#434450"),
-        new("#777f87"), new("#c6cbd1"), new("#ffca83"), new("#abc3c9"), new("#7a9a4a")
+        new("#777f87"), new("#c6cbd1"), new("#ffca83"), new("#abc3c9"), new("#7a9a4a"),
+        // 11C · field, lunar, red, silver. Eight tones per coat.
+        new("#302329"), new("#563834"), new("#875541"), new("#b37c55"), new("#d39e6e"), new("#f5dab1"), new("#fff2d0"), new("#dd957f"),
+        new("#192538"), new("#364960"), new("#607593"), new("#91abc3"), new("#c9d2dc"), new("#eef3f8"), new("#ffffff"), new("#c5a7de"),
+        new("#221724"), new("#4c2325"), new("#883624"), new("#bd4f25"), new("#e67432"), new("#f4ab56"), new("#ffe7bc"), new("#49222b"),
+        new("#171725"), new("#303043"), new("#525269"), new("#78798a"), new("#a6a7b0"), new("#dcd7d2"), new("#fffff8"), new("#2c2637")
     };
     private int _base, _side, _left, _right, _top, _bottom;
     private float _scale;
@@ -39,6 +44,23 @@ internal sealed class FaunaPixel
         return p;
     }
 
+    internal static FaunaPixel Small(bool fox, bool rare, int side)
+    {
+        var p = Begin(0, 1, side);
+        p._base = 69 + (fox ? 16 : 0) + (rare ? 8 : 0);
+        return p;
+    }
+
+    internal void Oval(float x, float y, int rx, int ry, int tone)
+    {
+        for (int j = -ry; j <= ry; j++)
+        {
+            float u = j / (ry + .28f);
+            int half = Mathf.RoundToInt(rx * Mathf.Sqrt(1 - u * u));
+            Row(S(x) - half, S(y) + j, half * 2 + 1, tone);
+        }
+    }
+
     private int S(float n) => Mathf.RoundToInt(n * _scale);
     private void Row(int x, int y, int width, int color)
     {
@@ -48,7 +70,7 @@ internal sealed class FaunaPixel
         if (y < 2 || y >= H - 2 || end <= x) return;
         _left = Math.Min(_left,x); _right = Math.Max(_right,end);
         _top = Math.Min(_top,y); _bottom = Math.Max(_bottom,y);
-        _ink.AsSpan(y * W + x, end - x).Fill((byte)(1 + (color < 7 ? _base + color : color)));
+        _ink.AsSpan(y * W + x, end - x).Fill((byte)(1 + (color < 7 || (color == 7 && _base >= 69) ? _base + color : color)));
     }
 
     internal void Dot(float x,float y,int color,float w=1,float h=1)
@@ -98,10 +120,10 @@ internal sealed class FaunaPixel
         (_ink[i-1]|_ink[i+1]|_ink[i-W]|_ink[i+W]|_ink[i-W-1]|_ink[i-W+1]|_ink[i+W-1]|_ink[i+W+1])!=0 ? 49 : -1;
 
     internal Rect2 Bounds => new(_side<0 ? X-_right-1 : _left-X-1,_top-Y-1,_right-_left+2,_bottom-_top+3);
-    internal void Paint(CanvasItem canvas,float flash,float dx=0,float dy=0)
+    internal void Paint(CanvasItem canvas,float flash,float dx=0,float dy=0,int lip=H)
     {
         float white=Mathf.Clamp(flash*3,0,.85f);
-        for(int y=_top-1;y<=_bottom+1;y++)
+        for(int y=_top-1;y<=_bottom+1 && y-Y+dy<=lip;y++)
         {
             int start=_left-1, last=-1;
             for(int x=start;x<=_right+1;x++)

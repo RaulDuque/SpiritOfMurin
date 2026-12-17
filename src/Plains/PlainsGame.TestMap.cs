@@ -638,7 +638,7 @@ public partial class PlainsGame
         if (bush != null)
             foreach (var (bp, k) in new[] { (new Vector2(o.X + 200, y + 95), 0), (new Vector2(o.X + 250, y + 165), 1), (new Vector2(o.X + 130, y + 70), 2), (new Vector2(o.X + 320, y + 60), 3) })
                 World.Objects.AddChild(new WorldElement { Def = bush, PlaceId = $"mapa#arbusto_raposa#{k}", Variation = 11 + k * 29, Position = bp, Name = $"Mapa_arbusto_raposa_{k}", Movers = () => GetTree().Cached("creatures").OfType<CharacterBody2D>().Append(Player) });
-        var rabbit = new Rabbit { CreatureId = "mapa#coelho_da_raposa", Level = 1, Tuning = World.RabbitTuning, Target = Player, BurrowAt = hole, Variation = 7, Position = hole + new Vector2(-40, -10), Name = "Mapa_coelho_raposa" };
+        var rabbit = new Rabbit { ArtTerrain = Gen, CreatureId = "mapa#coelho_da_raposa", Level = 1, Tuning = World.RabbitTuning, Target = Player, BurrowAt = hole, Variation = 7, Position = hole + new Vector2(-40, -10), Name = "Mapa_coelho_raposa" };
         rabbit.Died += World.Fell;
         World.Objects.AddChild(rabbit);
         var foxNode = new Fox { CreatureId = "mapa#raposa", World = World, Target = Player, HomeAt = den, Level = 3, AlwaysActive = true, Position = den, Name = "Mapa_raposa" };
@@ -760,7 +760,7 @@ public partial class PlainsGame
             Vector2 rareHole = new(o.X + 80 + k * 160, y + 90);
             World.Objects.AddChild(new StillBurrow { Position = rareHole, ZIndex = -4, Name = $"Mapa_toca_raro_{k}" });
             var tune = defR == null ? World.RabbitTuning : CreatureLevels.Rabbit(World.RabbitTuning, defR, 2);
-            var rab = new Rabbit { CreatureId = $"mapa#coelho_raro#{k}", Level = 2, Tuning = lunar ? LunarRabbitSettings.Current.Apply(tune) : tune, Lunar = lunar, Hour = World.Hour, Target = Player, BurrowAt = rareHole, Variation = 3 + k, Position = rareHole + new Vector2(14, 6), Name = $"Mapa_coelho_raro_{k}" };
+            var rab = new Rabbit { ArtTerrain = Gen, CreatureId = $"mapa#coelho_raro#{k}", Level = 2, Tuning = lunar ? LunarRabbitSettings.Current.Apply(tune) : tune, Lunar = lunar, Hour = World.Hour, Target = Player, BurrowAt = rareHole, Variation = 3 + k, Position = rareHole + new Vector2(14, 6), Name = $"Mapa_coelho_raro_{k}" };
             rab.Died += World.Fell;
             World.Objects.AddChild(rab);
             World.Objects.AddChild(LabelAt(lunar ? "Coelho Lunar" : "coelho comum", rareHole + new Vector2(0, 12)));

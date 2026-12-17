@@ -3,155 +3,162 @@ using SpiritOfMurin.Creatures;
 
 namespace SpiritOfMurin.Elements;
 
-/// <summary>
-/// The Coelho de Campo's drawing (T07, element standard): body, head, tail and the <b>ears</b> — laid back while it
-/// grazes, raised when it hears you, always at the back of the head for the side it faces; the body <b>crouches</b>
-/// (lower, wider) in the instant before it dashes off; it stretches while running; and it <b>dives</b> into the burrow
-/// (shrinking into the hole, with a puff of dust) instead of vanishing.
-/// <b>Where to change it:</b> colours in the constants below; the ears in <see cref="Ears"/>; the crouch and the run in
-/// <see cref="Draw"/>; the dive in <see cref="Dive"/>. How long the dive takes is in
-/// <c>assets/data/plains/plains_fauna.json</c> (<c>rabbit_dive_seconds</c>); hearing and speed in
-/// <c>assets/data/plains/RabbitTuning.tres</c>; the behaviour in <c>src/Creatures/RabbitBrain.cs</c>.
-/// T08i, the <b>Coelho Lunar</b>: the colours <see cref="LunarFur"/>, <see cref="LunarFurLight"/>, <see cref="LunarBelly"/>,
-/// <see cref="LunarEarIn"/>; the moon glow in <see cref="Brilho"/> (<see cref="LunarGlow"/>); how wary and fast it is and how
-/// much it glows: <c>assets/data/plains/plains_coelho.json</c>.
-/// </summary>
+/// <summary>11C · Field and Lunar share joints. Atlas specimens keep their matrices.</summary>
 public static class CoelhoArt
 {
-    /// <summary>Colours: outline, fur, light fur, belly, inside of the ear, eye, shadow, dust.</summary>
-    public static readonly Color Outline = new("#16140f"), Fur = new("#8a7a5e"), FurLight = new("#b8a98a"), Belly = new("#d8ccb0"),
-        EarIn = new("#c99a8a"), Eye = new("#16140f"), Shadow = new(8 / 255f, 10 / 255f, 8 / 255f, 0.35f), DustC = new("#b9a77a");
-
-    /// <summary>T08i, the Coelho Lunar: silver-white fur, its light, belly, inside of the ear, and the moon glow round it.</summary>
-    public static readonly Color LunarFur = new("#c9d2dc"), LunarFurLight = new("#eef3f8"), LunarBelly = new("#ffffff"), LunarEarIn = new("#d9b8cc"), LunarGlow = new("#cfe6ff");
-
-    // the colours for this rabbit (the common or the lunar one)
-    private static (Color Fur, Color Light, Color Belly, Color EarIn) Pal(Rabbit r) => r.Lunar ? (LunarFur, LunarFurLight, LunarBelly, LunarEarIn) : (Fur, FurLight, Belly, EarIn);
-
-    /// <summary>T08i: the Coelho Lunar's moon glow — a soft halo and two glints, stronger at dusk and at night (<c>plains_coelho.json</c> → <c>glow_*</c>).</summary>
-    public static void Brilho(CanvasItem c, float glow, float t)
-    {
-        if (glow <= 0) return;
-        c.DrawCircle(new Vector2(0, -5), 10, new Color(LunarGlow, 0.18f * glow));
-        c.DrawCircle(new Vector2(0, -5), 6, new Color(LunarGlow, 0.22f * glow));
-        for (int i = 0; i < 2; i++)
-        {
-            float a = t * 1.7f + i * 3.1f, k = Mathf.Max(0, Mathf.Sin(a));
-            if (k > 0.7f) R(c, Mathf.Cos(a) * 7, -6 + Mathf.Sin(a * 1.3f) * 4, 1, 1, new Color(1, 1, 1, (k - 0.7f) / 0.3f * glow));
-        }
-    }
-
+    private static readonly Color Shadow = new(8/255f,10/255f,8/255f,.35f), DustC = new("#b9a77a"), LunarGlow = new("#cfe6ff");
     private static void R(CanvasItem c, float x, float y, float w, float h, Color col) => c.DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(y), w, h), col);
 
-    /// <summary>Draws the rabbit <paramref name="r"/> on itself (local pixels, origin at its feet).</summary>
     public static void Draw(Rabbit r)
     {
-        if (r.DiveLeft > 0) { Dive(r); return; }
-        if (!r.Brain.Visible) return;
-        int s = r.Brain.Facing.X < 0 ? -1 : 1;
-        var st = r.Brain.State;
-        if (st == RabbitState.Sleep) { Dormindo(r, s); return; } // T13
-        bool running = st is RabbitState.Dash1 or RabbitState.Dash2, crouch = st == RabbitState.Alert;
-        bool hop = r.Velocity.LengthSquared() > 1 && !running;
-        float t = r.AnimTime;
-        float lift = hop ? -Mathf.Abs(Mathf.Sin(t * 14f)) * 2 : 0;
-        float stretch = running ? 3 : 0;
-        // the crouch before the dash: lower and a little wider (the "it is about to run" frame)
-        float low = crouch ? 2 : 0, wide = crouch ? 1 : 0;
-        R(r, -6, -1, 12, 3, Shadow);
-        if (r.Lunar) Brilho(r, r.Glow, t); // T08i
-        var (fur, furLight, belly, earIn) = Pal(r);
-        float bx = -5 - stretch / 2 - wide / 2, by = -7 + lift + low;
-        float bw = 10 + stretch + wide, bh = 7 - low * 0.5f;
-        if (r is IModeloDaFauna desenho)
+        if (r is IModeloDaFauna atlas) { Atlas(r, atlas); return; }
+        bool dive = r.DiveLeft > 0;
+        if (!r.Brain.Visible && !dive) return;
+        float duration = Mathf.Max(.01f, FaunaSettings.Current.RabbitDiveSeconds);
+        float sub = dive ? Mathf.Clamp(1 - r.DiveLeft / duration, 0, 1) : 0;
+        Vector2 toHole = dive ? r.BurrowAt - r.GlobalPosition : Vector2.Zero;
+        // A timeout can hide a blocked rabbit far from its burrow. Never draw it across the gap.
+        bool mouth = dive && toHole.LengthSquared() <= 16;
+        Vector2 offset = mouth ? (toHole * sub).Round() : Vector2.Zero;
+        bool sleep = r.Brain.State == RabbitState.Sleep;
+        bool closed = sleep && SonoArt.Dormindo(r.Brain.StateTime);
+        float breath = sleep ? -SonoArt.Inspira(r.AnimTime, r.Brain.SleepRule, r.Variation * .13f) : 0;
+        float alert = r.Brain.State == RabbitState.Alert
+            ? Mathf.Clamp(r.Brain.StateTime / Mathf.Max(.01f, r.Tuning.AlertTime), 0, 1) : 0;
+        Desenhar(r, r.Brain.State, r.Lunar, r.ArtSide, r.AnimTime, r.HopPhase, r.Hopping,
+            alert, sub, offset, closed, breath, r.Glow, r.HitFlash);
+        if (closed) SonoArt.Zzz(r, new Vector2(r.ArtSide * 4, -12), r.AnimTime, r.Brain.SleepRule, r.ArtSide, r.Variation * .29f);
+        if (mouth && sub < .65f && FaunaAmbiente.Dry(r.ArtTerrain, r.GlobalPosition))
+            for (int i = -1; i <= 1; i += 2)
+                R(r, toHole.X + i * (5 + sub * 6), toHole.Y - 2 - sub * 4, 2, 1, new Color(DustC, .65f - sub));
+    }
+
+    internal static void Carcaca(CanvasItem c, bool lunar) =>
+        Desenhar(c, RabbitState.Dead, lunar, 1, 0, 0, false, 0, 0, Vector2.Zero, true, 0, 0, 0);
+
+    private static void Desenhar(CanvasItem c, RabbitState state, bool lunar, int side, float t,
+        float u, bool hop, float alert, float sub, Vector2 offset, bool closed, float breath, float glow, float flash)
+    {
+        var g = FaunaPixel.Small(false, lunar, side);
+        bool dead = state == RabbitState.Dead, rest = dead || state == RabbitState.Sleep;
+        bool pause = state == RabbitState.Pause, dive = state == RabbitState.Hidden;
+        bool dash = state is RabbitState.Dash1 or RabbitState.Dash2;
+        float a = t * 3.1f;
+        float grazing = state == RabbitState.Graze && !hop ? Mathf.Clamp(.6f + Mathf.Sin(t * 1.45f), 0, 1) : 0;
+        float up = pause ? 1 : Mathf.Min(1, alert * 3);
+        float power = dash ? 1 : .58f;
+        float load = hop ? Mathf.Max(0, 1 - Mathf.Abs(u - .1f) * 6) : pause ? .6f : Mathf.Max(0, (alert - .55f) * 2);
+        float stretch = hop ? power * Mathf.Max(0, 1 - Mathf.Abs(u - .49f) * 2.9f) : 0;
+        float land = hop ? Mathf.Max(0, 1 - Mathf.Abs(u - .72f) * 6) : 0;
+        float rise = hop && u > .27f && u < .69f ? Mathf.Sin((u - .27f) * Mathf.Pi / .42f) * (lunar ? 5 : 4.65f) * power : 0;
+        if (!rest && !hop) breath = .6f * Mathf.Sin(a);
+        float hip = -4 - stretch * (lunar ? 2.96f : 2.66f);
+        float back = (dead ? -3 : rest ? -4 : -7) + 2 * load - rise + breath - land * 2;
+        float shoulder = (lunar ? 4 : 3.66f) + stretch * 3;
+        float front = (rest ? -4 : -7) - up * 2 + load * 2 - rise + land * 2 + breath + (dive ? 2 : 0);
+        float radius = (8 - rise * .6f) * (1 - sub);
+        if (!dead && radius > 0) c.DrawRect(new Rect2(-Mathf.Round(radius), -1, 2 * Mathf.Round(radius), 3), Shadow);
+        void Patas(bool near)
         {
-            var m = desenho.Modelo;
-            float escalaX = bw / 10f, escalaY = bh / 7f;
-            m.Corpo.Pintar(r,m.Pal,s,dy:lift,sx:escalaX,sy:escalaY,flash:r.HitFlash*3);
-            var orelhas = r.Brain.EarsUp ? m.Detalhe : m.Terceira;
-            orelhas.Pintar(r,m.Pal,s,dy:lift,sx:escalaX,sy:escalaY);
+            float kick = hop ? power * Mathf.Max(0, 1 - Mathf.Abs(u - .38f) * 3.6f) : 0;
+            float reach = hop ? Mathf.Max(0, 1 - Mathf.Abs(u - .62f) * 4) : 0;
+            float knee = hip + 3 - kick * 3, heel = hip - 2 - kick * (lunar ? 6 : 5.66f);
+            float ground = -1 - rise - (near ? 0 : 1);
+            float toe = heel + 5 - kick * 7 + (near ? 0 : 2);
+            float wrist = shoulder - 1 + reach * 4 + (near ? 0 : 2);
+            float fy = ground - (hop ? Mathf.Max(0, Mathf.Sin(Mathf.Tau * (u - .06f))) * 2 : 0);
+            float hy = ground - land * 3;
+            if (rest) { toe = hip + (dead ? -5 : 4); wrist = shoulder + 2; }
+            g.Line(hip, back, knee, back + 3, near ? 3 : 1, 3);
+            g.Line(knee, back + 3, heel, hy - 2, near ? 2 : 1, 2);
+            g.Line(heel, hy - 2, toe, hy, near ? 4 : 1, 2);
+            g.Dot(toe, hy, near ? 5 : 2, 3);
+            g.Line(shoulder, front, wrist, fy - 2, near ? 4 : 1, 2);
+            g.Line(wrist, fy - 2, wrist + 2, fy, near ? 5 : 2);
+            g.Dot(wrist + 1, fy, near ? 6 : 2, 2);
+        }
+
+        Patas(false);
+        g.Oval(hip - 5, back + 1, 2, 2, 5);
+        g.Dot(hip - 6, back, 6, 2);
+        int span = Mathf.RoundToInt(shoulder - hip);
+        for (int j = 0; j <= span; j++)
+        {
+            float v = (float)j / span, y = Mathf.Lerp(back, front, v) - 1.4f * Mathf.Sin(Mathf.Pi * v);
+            g.Dot(hip + j, y - 3, 3, 1, 7);
+            g.Dot(hip + j, y - 3, FaunaAmbiente.Rim && j < 5 ? 67 : 4);
+            g.Dot(hip + j, y + 3, 5);
+        }
+        g.Oval(shoulder, front, 3, 4, 4);
+        g.Oval(shoulder + 1, front + 2, 2, 2, 5);
+        Patas(true);
+        g.Oval(hip, back, 4, rest ? 3 : 5, 2);
+        g.Oval(hip, back - 1, 4, rest ? 2 : 4, 3);
+        g.Oval(hip - 1, back - 3, 2, 1, 4);
+        g.Line(hip + 1, back - 2, hip + 3, back, 4);
+        g.Dot(hip + 1, back + 2, 5, 2);
+        float hx = shoulder + 3 - up * 2;
+        float head = rest ? -4 : Mathf.Lerp(front - 4 - up * 2 + stretch * 2, -5 + Mathf.Sin(a * 2) * .55f, grazing);
+        for (int j = 0; j < 2; j++)
+        {
+            float idle = .3f + j * .34f + .12f * Mathf.Sin(a * .61f + j * 2);
+            float lift = rest || dive ? 0 : hop ? .06f : Mathf.Lerp(idle, .97f, Mathf.Clamp(up * (1 + j * .28f), 0, 1));
+            float ex = hx - 1 + j * 2, ey = head - 2;
+            float tx = ex - (1 - lift) * 8 + (j == 1 ? 2 : -2), ty = ey - 2 - lift * 8;
+            float mx = (ex + tx) * .5f - j, my = (ey + ty) * .5f;
+            g.Line(ex, ey, mx, my, j == 1 ? 4 : 2, 3);
+            g.Line(mx, my, tx, ty, j == 1 ? 4 : 2, 3);
+            g.Line(ex, ey, mx, my, 7);
+            g.Line(mx, my, tx, ty, 7);
+            g.Dot(tx + 1, ty, j == 1 ? 5 : 3);
+        }
+        g.Oval(hx, head, 4, 3, 4);
+        g.Oval(hx - 1, head + 1, 3, 2, 5);
+        g.Oval(hx + 3, head + 1, 2, 1, 5);
+        g.Dot(hx + 5, head + 1 + (rest || hop ? 0 : Mathf.Sin(a * 3) * .65f), 0);
+        g.Dot(hx + 1, head - 1, 0, 2, closed ? 1 : 2);
+        if (!closed) g.Dot(hx + 2, head - 1, lunar ? 58 : 6);
+        if (grazing > .82f) g.Line(hx + 4, head + 2, hx + 7, head + 1 + Mathf.Sin(a), 68);
+        if (!rest) { g.Dot(hx - 2, head - 2, 5, 2); g.Dot(hip - 2, back - 3, 5, 2); }
+        if (lunar)
+        {
+            g.Line(hip - 2, back - 3, hip, back - 1, 5);
+            g.Dot(hip + 1, back - 2, 6);
+            if (!dead) g.Line(hip, back - 5, hip + 3, back - 4, 56);
+            if (hop && rise > 0)
+                R(c, side * (hip - 5) - (side < 0 ? 3 : 0), back - 5, 3, 1, new Color(LunarGlow, Mathf.Min(.8f, glow + .18f)));
+        }
+        g.Paint(c, flash, offset.X, offset.Y + Mathf.Round(sub * 20), dive ? Mathf.RoundToInt(offset.Y) : 68);
+        if (lunar && !closed && !dive && glow > 0)
+            R(c, side * Mathf.Round(hx + 2) - (side < 0 ? 1 : 0), head - 1, 1, 1,
+                new Color(LunarGlow, Mathf.Clamp(glow, 0, 1)));
+    }
+
+    private static void Atlas(Rabbit r, IModeloDaFauna atlas)
+    {
+        int s = r.Brain.Facing.X < 0 ? -1 : 1;
+        var m = atlas.Modelo;
+        var st = r.Brain.State;
+        if (r.DiveLeft > 0)
+        {
+            float scale = r.DiveLeft / Mathf.Max(.01f, FaunaSettings.Current.RabbitDiveSeconds);
+            m.Corpo.Pintar(r, m.Pal, s, sx: scale, sy: scale);
             return;
         }
-        R(r, bx - 1, by - 1, bw + 2, bh + 2, Outline);
-        R(r, bx, by, bw, bh, fur); R(r, bx, by + bh - 2, bw, 2, belly); R(r, bx + (s > 0 ? 0 : bw - 2), by + 1, 2, 2, furLight);
-        float hx = s > 0 ? bx + bw - 3 : bx - 4, hy = by - 3 + low * 0.5f;
-        R(r, hx - 1, hy - 1, 8, 7, Outline); R(r, hx, hy, 6, 5, fur);
-        R(r, hx + (s > 0 ? 4 : 1), hy + 1, 1, 1, Eye);
-        Ears(r, hx, hy, s, r.Brain.EarsUp);
-        R(r, s > 0 ? bx - 2 : bx + bw, by + 1, 2, 2, belly);
-        if (r.HitFlash > 0) R(r, bx, by, bw, bh, new Color(1, 1, 1, r.HitFlash * 3));
-    }
-
-    /// <summary>
-    /// T13, asleep at the burrow's mouth: a low round ball (lower and shorter than grazing), the head tucked in front, the
-    /// ears flat along the back, the eye a closed line, a 1 px slow breath and, now and then, a faint "z". During the first
-    /// <c>sono.settle_seconds</c> it is only lying down (eye still open).
-    /// </summary>
-    public static void Dormindo(Rabbit r, int s)
-    {
-        var rule = r.Brain.SleepRule;
-        float t = r.AnimTime, breath = SonoArt.Inspira(t, rule, r.Variation * 0.13f);
-        bool asleep = SonoArt.Dormindo(r.Brain.StateTime);
+        if (!r.Brain.Visible) return;
         R(r, -6, -1, 12, 3, Shadow);
-        if (r.Lunar) Brilho(r, r.Glow * 0.5f, t);
-        var (fur, furLight, belly, earIn) = Pal(r);
-        float bw = 9, bh = 4 + breath, bx = -5, by = -bh - 1;
-        if (r is IModeloDaFauna desenho)
+        if (st == RabbitState.Sleep)
         {
-            var m = desenho.Modelo;
-            m.Corpo.Pintar(r, m.Pal, s, dy: 2 - breath, sx: 0.9f, sy: 0.6f + breath * 0.06f, flash: r.HitFlash * 3);
-            m.Terceira.Pintar(r, m.Pal, s, dy: 2 - breath, sx: 0.9f, sy: 0.6f);
+            float breath = SonoArt.Inspira(r.AnimTime, r.Brain.SleepRule, r.Variation * .13f);
+            m.Corpo.Pintar(r, m.Pal, s, dy: 2 - breath, sx: .9f, sy: .6f + breath * .06f, flash: r.HitFlash * 3);
+            m.Terceira.Pintar(r, m.Pal, s, dy: 2 - breath, sx: .9f, sy: .6f);
+            if (SonoArt.Dormindo(r.Brain.StateTime)) SonoArt.Zzz(r, new Vector2(s > 0 ? 3 : -6, -11), r.AnimTime, r.Brain.SleepRule, s, r.Variation * .29f);
+            return;
         }
-        else
-        {
-            R(r, bx - 1, by - 1, bw + 2, bh + 2, Outline);
-            R(r, bx, by, bw, bh, fur); R(r, bx + 1, by, bw - 2, 1, furLight); R(r, bx + 1, by + bh - 1, bw - 2, 1, belly);
-            // the head tucked low against the front of the ball
-            float hx = s > 0 ? bx + bw - 3 : bx - 2, hy = by + 1;
-            R(r, hx - 1, hy - 1, 6, 5, Outline); R(r, hx, hy, 4, 3, fur);
-            if (asleep) SonoArt.OlhoFechado(r, hx + (s > 0 ? 2 : 0), hy + 1, Eye);
-            else R(r, hx + (s > 0 ? 3 : 0), hy + 1, 1, 1, Eye);
-            // the ears laid flat along the back, toward the tail
-            float ex = s > 0 ? bx + 1 : bx + bw - 6;
-            R(r, ex - 1, by - 2, 7, 3, Outline); R(r, ex, by - 1, 5, 1, fur); R(r, ex + (s > 0 ? 3 : 1), by - 1, 1, 1, earIn);
-            R(r, s > 0 ? bx - 1 : bx + bw - 1, by + 1, 2, 2, belly); // the tail
-            if (r.HitFlash > 0) R(r, bx, by, bw, bh, new Color(1, 1, 1, r.HitFlash * 3));
-        }
-        if (asleep) SonoArt.Zzz(r, new Vector2(s > 0 ? 3 : -6, -11), t, rule, s, r.Variation * 0.29f);
-    }
-
-    /// <summary>The ears: raised (the tell) at the back of the head for the side it faces, or laid back along the body.</summary>
-    public static void Ears(Rabbit r, float hx, float hy, int s, bool up)
-    {
-        if (up)
-        {
-            // facing right the head's back is its left side (hx+1, hx+3); facing left, its right side (hx+2, hx+4)
-            float e = s > 0 ? hx + 1 : hx + 2;
-            R(r, e - 1, hy - 7, 4, 7, Outline); R(r, e + 1, hy - 8, 4, 8, Outline);
-            var (fur, furLight, _, earIn) = Pal(r);
-            R(r, e, hy - 6, 2, 6, fur); R(r, e + 2, hy - 7, 2, 7, furLight); R(r, s > 0 ? e + 2 : e, hy - 6, 1, 4, earIn);
-        }
-        else
-        {
-            float ex = s > 0 ? hx - 4 : hx + 4;
-            var (fur, _, _, earIn) = Pal(r);
-            R(r, ex - 1, hy - 1, 8, 4, Outline); R(r, ex, hy, 6, 2, fur); R(r, ex + 1, hy, 3, 1, earIn);
-        }
-    }
-
-    /// <summary>The dive: the body shrinks down into the burrow's mouth, a little dust puffs out.</summary>
-    public static void Dive(Rabbit r)
-    {
-        float k = 1 - r.DiveLeft / Mathf.Max(0.01f, FaunaSettings.Current.RabbitDiveSeconds); // 0 → 1
-        Vector2 hole = r.ToLocal(r.BurrowAt);
-        float w = Mathf.Round(10 * (1 - k)), h = Mathf.Round(6 * (1 - k));
-        Vector2 at = hole * k + new Vector2(0, -3 * (1 - k));
-        R(r, hole.X - 4, hole.Y - 1, 8, 3, new Color(0.13f, 0.1f, 0.07f, 0.9f)); // the burrow's mouth
-        if (w >= 1 && h >= 1) { R(r, at.X - w / 2 - 1, at.Y - h - 1, w + 2, h + 2, Outline); R(r, at.X - w / 2, at.Y - h, w, h, r is IModeloDaFauna desenho ? desenho.Modelo.Pal[2] : Pal(r).Fur); }
-        for (int i = 0; i < 4; i++)
-        {
-            float a = i * 1.6f, d = 3 + k * 7;
-            R(r, hole.X + Mathf.Cos(a) * d, hole.Y - 2 - k * 4 + Mathf.Sin(a) * 2, 2, 2, new Color(DustC, 1 - k));
-        }
+        bool run = st is RabbitState.Dash1 or RabbitState.Dash2;
+        float lift = r.Velocity.LengthSquared() > 1 && !run ? -Mathf.Abs(Mathf.Sin(r.AnimTime * 14)) * 2 : 0;
+        float sx = run ? 1.3f : st == RabbitState.Alert ? 1.1f : 1, sy = st == RabbitState.Alert ? 6f/7 : 1;
+        m.Corpo.Pintar(r, m.Pal, s, dy: lift, sx: sx, sy: sy, flash: r.HitFlash * 3);
+        (r.Brain.EarsUp ? m.Detalhe : m.Terceira).Pintar(r, m.Pal, s, dy: lift, sx: sx, sy: sy);
     }
 }

@@ -79,6 +79,11 @@ public partial class Rabbit : CharacterBody2D, IHittable
 
     /// <summary>Seconds running (the art's animations).</summary>
     public float AnimTime => _time;
+    internal Plains.PlainsGenerator? ArtTerrain { get; init; }
+    internal float HopPhase { get; private set; }
+    internal bool Hopping { get; private set; }
+    internal int ArtSide { get; private set; } = 1;
+    private RabbitState _strideState;
     /// <summary>0-0.2: the white flash of a hit.</summary>
     public float HitFlash => _hitFlash;
     /// <summary>Seconds left of the dive into the burrow (0 = not diving).</summary>
@@ -130,7 +135,18 @@ public partial class Rabbit : CharacterBody2D, IHittable
         if (Brain.Asleep) Brain.Startle = WakeThreat(player);
         Velocity = Brain.Update(dt, GlobalPosition, threat, hear);
         if (Lunar && Brain.State is RabbitState.Dash1 or RabbitState.Dash2 && LunarRabbitSettings.Current.Night(Hour?.Invoke() ?? 12)) Velocity *= LunarRabbitSettings.Current.NightDashMult; // T08i: faster at dusk and night
+        Vector2 before = GlobalPosition;
         MoveAndSlide();
+        float distance = before.DistanceTo(GlobalPosition);
+        var state = Brain.State;
+        if (Mathf.Abs(Brain.Facing.X) > .05f) ArtSide = Brain.Facing.X < 0 ? -1 : 1;
+        // The actual path after contact drives the stride, including the Lunar speed bonus.
+        bool dash = state is RabbitState.Dash1 or RabbitState.Dash2;
+        bool advance = distance > .001f && (dash || state is RabbitState.Graze or RabbitState.ToShelter);
+        if (!Hopping || state != _strideState) HopPhase = 0;
+        if (advance) HopPhase = Mathf.PosMod(HopPhase + distance / (dash ? 34f : 16f), 1);
+        Hopping = advance;
+        _strideState = state;
         // into the burrow: a short dive instead of vanishing (T07)
         if (_wasVisible && !Brain.Visible && Brain.State == RabbitState.Hidden) { _dive = FaunaSettings.Current.RabbitDiveSeconds; Dived = true; }
         if (Brain.Visible && !_wasVisible) Dived = false;

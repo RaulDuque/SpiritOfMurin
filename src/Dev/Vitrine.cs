@@ -177,7 +177,7 @@ public partial class Vitrine : Node2D
             foreach (var f in Enum.GetValues<RaposaFase>())
                 cells.Add(($"{(silver ? "Raposa Prateada" : "Raposa Ruiva")}\n{f.ToString().ToLowerInvariant()}",
                     Paint((c, t) => RaposaArt.Draw(c, new RaposaPose { Fase = f, Lado = 1, T = t, Orelhas = f == RaposaFase.Escutando ? -1 : 0, Prateada = silver, Forma = FoxSettings.Current.Shape.ToForma() }))));
-            y = Grid(y, cells, 70, 30);
+            y = Grid(y, cells, 70, 42);
         }
         // the duck (common and Pato-de-Jade)
         foreach (var jade in new[] { false, true })
