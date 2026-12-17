@@ -8,16 +8,17 @@ namespace SpiritOfMurin.Elements;
 /// the scraping hoof and its <b>dust</b>, the red eye, the dazed dots of the recovery, and the signs of each contact —
 /// the <b>blade glancing off</b> the hide (a white streak and a spark on the tusk), the body <b>flinching</b> back when a
 /// hit lands, and the <b>charge strip</b> on the ground along the fixed direction.
-/// <b>Where to change it:</b> colours in the constants below; the body in <see cref="Body"/>; the dust in <see cref="Dust"/>;
+/// <b>Where to change it:</b> coat colours in FaunaPixel; the body in <see cref="Body"/>; the dust in <see cref="Dust"/>;
 /// the strip in <see cref="Strip"/> (on/short/off in Esc → Modo de assistência); the glance in <see cref="Glance"/>.
 /// Times and sizes of the flinch are in <c>assets/data/plains/plains_fauna.json</c>; the behaviour is
 /// <c>src/Creatures/BoarBrain.cs</c> and its numbers <c>assets/data/plains/BoarTuning.tres</c>.
-/// T08i, the <b>Javali Casca-de-Ferro</b>: the colours <c>Ferro*</c> below, the plates and bristles in <see cref="Placas"/>
-/// (where they sit: <see cref="FerroPlacas"/>), the longer tusk in the head; its size, armoured front and charge in
+/// T08i, the <b>Javali Casca-de-Ferro</b>: the colours <c>Ferro*</c> below, the plates and bristles in <see cref="Placa"/>
+/// (anchors relative to the shoulder and brow), the longer tusk in the head; its size, armoured front and charge in
 /// <c>assets/data/plains/plains_javali.json</c>.
 /// </summary>
 public static class JavaliArt
 {
+    [System.ThreadStatic] private static Vector2[]? _strip;
     /// <summary>Colours: fur, light fur, dark, snout, tusk, eye, eye when angry, dust, ground marks, the outline, the shadow, dazed dots, the strip.</summary>
     public static readonly Color Fur = new("#4a3a2c"), FurHi = new("#6b5640"), Dark = new("#2c2219"), Snout = new("#8a6a58"), Tusk = new("#e6dcc0"),
         Eye = new("#c9a14a"), EyeAngry = new("#d05030"), DustC = new("#8f7a58"), Mark = new("#33271b"), Outline = new("#16140f"),
@@ -26,9 +27,6 @@ public static class JavaliArt
     /// <summary>T08i, the Javali Casca-de-Ferro: near-black fur, its grey-metal light, the dark, the plates on the back, their shine, the needle bristles, the long tusk.</summary>
     public static readonly Color FerroFur = new("#2b2826"), FerroFurHi = new("#545860"), FerroDark = new("#151316"), FerroPlaca = new("#7e848c"),
         FerroBrilho = new("#c4cad2"), FerroCerda = new("#0e0d0f"), FerroPresa = new("#f2ead4");
-
-    /// <summary>T08i: where the Casca-de-Ferro's plates sit along the back (px from the rump, the body's local x from −12 to 12) and their width.</summary>
-    public static readonly (float X, float W)[] FerroPlacas = { (-10, 4), (-5, 5), (0, 5), (5, 4) };
 
     private static void R(CanvasItem c, float x, float y, float w, float h, Color col) => c.DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(y), w, h), col);
 
@@ -41,9 +39,10 @@ public static class JavaliArt
         // fixed direction: scuffed marks on the ground along the line it is about to run
         if (b.Brain.DirectionLocked)
             for (int i = 1; i <= 4; i++) { Vector2 m = b.Brain.Facing * (14 + i * 12); R(b, m.X - 1, m.Y - 1, 3, 2, new Color(Mark, 0.8f - i * 0.15f)); }
-        if (b.IronHide) b.DrawSetTransform(Vector2.Zero, 0, Vector2.One * IronBoarSettings.Current.Scale); // T08i: bigger (the strip above keeps the real size)
-        Body(b, st);
-        if (b.IronHide) b.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
+        if (!b.IronHide) { Body(b, st); return; }
+        b.DrawSetTransform(Vector2.Zero, 0, Vector2.One * IronBoarSettings.Current.Scale);
+        try { Body(b, st); }
+        finally { b.DrawSetTransform(Vector2.Zero, 0, Vector2.One); }
     }
 
     /// <summary>
@@ -56,7 +55,11 @@ public static class JavaliArt
         if (len < 4) return;
         Vector2 f = b.Brain.Facing, n = new(-f.Y, f.X) , start = f * 6;
         float half = b.Tuning.ChargeHitRadius;
-        var fill = new[] { start + n * half, start + f * len + n * half, start + f * len - n * half, start - n * half };
+        var fill = _strip ??= new Vector2[4];
+        fill[0] = start + n * half;
+        fill[1] = start + f * len + n * half;
+        fill[2] = start + f * len - n * half;
+        fill[3] = start - n * half;
         b.DrawColoredPolygon(fill, StripFill);
         b.DrawDashedLine(start + n * half, start + f * len + n * half, StripEdge, 1, 4);
         b.DrawDashedLine(start - n * half, start + f * len - n * half, StripEdge, 1, 4);
@@ -71,8 +74,124 @@ public static class JavaliArt
         return mode == 1 ? Mathf.Min(len, 60) : Mathf.Max(0, len);
     }
 
-    /// <summary>The body, the head, the legs; the warning's dust; the recovery's dazed dots; a hit's flash and flinch.</summary>
+    // 11B. The Atlas models still paint their own three original layers.
     private static void Body(Boar b, BoarState st)
+    {
+        if(b is IModeloDaFauna){Atlas(b,st);return;}
+        var brain=b.Brain;
+        bool sleep=st==BoarState.Sleep, asleep=sleep && SonoArt.Dormindo(brain.StateTime);
+        bool charge=st==BoarState.Charge, warn=st==BoarState.Warn;
+        int s=b.ArtSide;
+        float time=b.AnimTime;
+        float weight=warn?Mathf.Clamp(brain.StateTime/Mathf.Max(.01f,b.Tuning.WarnTime*b.Tuning.TrackFraction),0,1):0;
+        float recovery=st==BoarState.Recover?1-brain.RecoveryFraction:0;
+        float flinch=b.FlinchLeft/Mathf.Max(.01f,FaunaSettings.Current.BoarFlinchSeconds);
+        float fx=-s*Mathf.Round(FaunaSettings.Current.BoarFlinchPx*flinch), fy=Mathf.Round(flinch);
+        bool moving=b.Velocity.LengthSquared()>1;
+        float phase=Mathf.PosMod(time*(charge?3.2f:moving?1.3f:.48f),1);
+        float breath=sleep?-SonoArt.Inspira(time,brain.SleepRule,b.Variation*.17f):Mathf.Sin(Mathf.Tau*phase)*.65f;
+        R(b,-14,-2,28,5,Shadow);
+        var head=Desenhar(b,st,b.IronHide,s,brain.Facing.Y*2,phase,moving,weight,recovery*recovery,breath,asleep,b.HitFlash,fx,fy);
+        if((charge || warn && !brain.DirectionLocked) && FaunaAmbiente.Dry(b.ArtTerrain,b.GlobalPosition)) Dust(b,st,s,time);
+        if(asleep) SonoArt.Zzz(b,head+new Vector2(0,-6),time,brain.SleepRule,s,b.Variation*.31f);
+        if(st==BoarState.Recover)
+            for(int i=0;i<3;i++)
+            {
+                float a=time*6+i*Mathf.Tau/3, x=head.X+Mathf.Cos(a)*7, y=head.Y-9+Mathf.Sin(a)*2;
+                R(b,x-1,y-1,4,4,Outline); R(b,x,y,2,2,Daze);
+            }
+        if(b.Spark>0) Glance(b,head.X-2,head.Y);
+    }
+
+    internal static void Carcaca(CanvasItem c,bool iron)
+    {
+        if(iron) c.DrawSetTransform(Vector2.Zero,0,Vector2.One*IronBoarSettings.Current.Scale);
+        Desenhar(c,BoarState.Dead,iron,1,0,0,false,0,0,0,true,0,0,0);
+        if(iron) c.DrawSetTransform(Vector2.Zero,0,Vector2.One);
+    }
+
+    private static Vector2 Desenhar(CanvasItem canvas,BoarState state,bool iron,int side,float dep,float phase,
+        bool moving,float weight,float brake,float breath,bool closed,float flash,float fx,float fy)
+    {
+        var g=FaunaPixel.Begin(iron?6:5,1,side);
+        bool dead=state==BoarState.Dead, rest=dead||state==BoarState.Sleep;
+        bool warn=state==BoarState.Warn, charge=state==BoarState.Charge, root=state==BoarState.Rooting;
+        bool walk=moving && !charge && !rest && !warn && state!=BoarState.Recover;
+        if(rest) dep=0;
+        float a=Mathf.Tau*phase, length=1-Mathf.Abs(dep)*.17f;
+        float h=-9*length-weight, f=7*length+(charge?1:0)-weight;
+        float bob=charge?-Mathf.Abs(Mathf.Sin(a)):walk?Mathf.Sin(a*2)*.7f:breath;
+        float back=rest?-9+breath:-14+bob-dep;
+        float front=rest?back-(iron?2:1):back-(iron?6:4)+dep*1.65f+weight+brake*3;
+        float belly=rest?-1:back+8, chest=rest?-1:front+(iron?14:11);
+
+        void Pata(bool fore,bool near)
+        {
+            float px=(fore?f:h)+(near?-1:2), py=(fore?front:back)+6;
+            float u=(phase+(near?0:charge?.13f:.5f)+(fore?0:charge?.5f:.22f))%1;
+            float step=walk?(u<.6f?1-u/.3f:-1+(u-.6f)*5)*2:charge?Mathf.Cos(Mathf.Tau*u)*4:0;
+            float foot=px+(fore?1:-1)+step+(fore?brake*3:0);
+            float ground=-1-(walk && u>.6f?Mathf.Sin((u-.6f)*Mathf.Pi/.4f)*2:charge?Mathf.Max(0,Mathf.Sin(u*Mathf.Tau))*2:0);
+            if(warn && near && !fore && weight<1)
+            {
+                foot+=Mathf.Sin(weight*12)*2;
+                ground-=Mathf.Max(0,Mathf.Cos(weight*12))*2;
+            }
+            float knee=px+(fore?-1:2)+step*.25f, ky=py+2, ankle=(knee+foot)*.5f+(fore?.7f:-2), ay=(ky+ground)/2;
+            if(rest){foot=px+(dead?fore?6:-5:fore?3:4);ground=dead?1:-1;ky=-2;ay=-1;ankle=foot-1;}
+            g.Line(px-1,py,knee-1,ky-1,near?3:1,3);
+            g.Line(knee,ky,ankle,ay,near?2:0,2);
+            g.Line(ankle,ay,foot,ground,near?4:1,2);
+            g.Dot(foot,ground,0,3);
+            if(near) g.Dot(knee,ky,4);
+        }
+
+        Pata(false,false); Pata(true,false);
+        g.Line(h-2,back+2,h-5,back,2);
+        g.Line(h-5,back,h-6,back+3+breath,1);
+        g.Dot(h-6,back+3+breath,0,2,2);
+        g.Coat(h,f,back,front,belly,chest,true,FaunaAmbiente.Rim);
+        Pata(false,true); Pata(true,true);
+        g.Shoulder(f,front,chest);
+        float drop=root?3+Mathf.Sin(a*2):warn?2+weight:charge?3:brake*2;
+        float x=f+4+(root?Mathf.Sin(a)*1.6f:brake*2), y=rest?-6:front+5+drop+dep;
+        float n=x+(iron?9:10)*length, v=rest?-3:root?-4+Mathf.Sin(a*2):Mathf.Min(-4,y+4+dep);
+        for(int j=0;j<10;j++)
+        {
+            float bx=h+j*(f-h)/10, by=back+(front-back)*j/10;
+            g.Line(bx,by,bx-(j%3+1),by-1-j%3-weight*2-(iron?1:0),j%3!=0?1:2,2);
+        }
+        g.Poly(2,[f-3,front,f+2,front-1,x+3,y-1,n,v-2,n,v+2,x,v+3,f,chest]);
+        g.Poly(3,[f-1,front+1,f+2,front,x+4,y,n-1,v-1,x,v+1,f,front+6]);
+        g.Poly(1,[x-3,y,x-5,y-6,x-1,y-5,x,y]);
+        g.Line(x-4,y-5,x-2,y-2,4);
+        g.Line(x+1,y,n,v-2,4); g.Line(x,v+1,n,v+1,0);
+        g.Dot(n-1,v-2,59,4,4); g.Dot(n+1,v-1,0,1,2);
+        g.Line(x,y-1,x+3,y-1,1);
+        float tusk=iron?6:4;
+        g.Line(n-5,v+2,n-3,v+2,5,2);
+        g.Line(n-3,v+2,n,v,6); g.Line(n,v,n+1,v-tusk,6); g.Dot(n,v-tusk,6);
+        if(iron)
+        {
+            g.Line(n-3,v+2,n-5,v-2,5);
+            Placa(g,f-6,front+1,3,5); Placa(g,f-2,front,4,7);
+            Placa(g,f+2,front+2,3,5); Placa(g,x,y+2,3,3); Placa(g,x+1,y-3,3,2);
+        }
+        g.Dot(x+2,y,closed?0:iron?66:warn||charge?60:61,closed?2:1);
+        g.Paint(canvas,flash,fx,fy);
+        return new Vector2(side*(x+2)+fx,y+fy);
+    }
+
+    private static void Placa(FaunaPixel g,float x,float y,float w,float height)
+    {
+        g.Poly(62,[x-w,y+2,x,y-2,x+w,y,x+w-1,y+height,x,y+height+2,x-w,y+height-1]);
+        g.Poly(64,[x-w+1,y+1,x,y-1,x+w-1,y,x+1,y+height-1,x-w+1,y+height-2]);
+        g.Line(x-w+1,y+1,x,y-1,65);
+        g.Line(x,y+1,x+1,y+height-1,63);
+        g.Dot(x-1,y+height-2,65);
+    }
+
+    private static void Atlas(Boar b, BoarState st)
     {
         if (st == BoarState.Sleep) { Dormindo(b); return; } // T13
         int s = b.Brain.Facing.X < 0 ? -1 : 1;
@@ -93,29 +212,6 @@ public static class JavaliArt
             m.Corpo.Pintar(b,m.Pal,s,fx,bob+fy);
             m.Detalhe.Pintar(b,m.Pal,s,fx,headDrop+bob+shake+fy,bravo:warn||charge);
         }
-        else
-        {
-            bool iron = b.IronHide; // T08i: the Casca-de-Ferro's colours
-            Color fur = iron ? FerroFur : Fur, furHi = iron ? FerroFurHi : FurHi, dark = iron ? FerroDark : Dark;
-            R(b, fx - 9 * s - 1 + (s < 0 ? -2 : 0) - scrape * s, -5, 3, 5, dark); R(b, fx - 5 * s - 1, -5, 3, 5, dark);
-            R(b, fx + 5 * s - 1, -5 - bob, 3, 5, dark); R(b, fx + 9 * s - 1 + (s < 0 ? -2 : 0), -5, 3, 5, dark);
-            for (int pass = 0; pass < 2; pass++)
-                for (int i = 0; i < 24; i++)
-                {
-                    float x = -12 + i, h = 9 + Mathf.Min(i, 16) * 0.25f - fy;
-                    float bx = fx + (s > 0 ? x : -x - 1), top = -5 - h + bob;
-                    if (pass == 0) R(b, bx - 1, top - 1, 3, h + 2, Outline);
-                    else { R(b, bx, top, 1, h, fur); R(b, bx, top, 1, 2, i % 3 == 0 ? dark : furHi); }
-                }
-            if (iron) Placas(b, s, fx, bob, fy);
-            R(b, hx - 1, hy - 1, 10, 9, Outline); R(b, hx, hy, 8, 7, fur);
-            float sx = s > 0 ? hx + 7 : hx - 3;
-            R(b, sx - 1, hy + 2, 6, 5, Outline); R(b, sx, hy + 3, 4, 3, Snout);
-            R(b, sx + 1, hy + 1, 2, 3, Tusk);
-            if (iron) { R(b, sx + (s > 0 ? 2 : -1), hy - 1, 2, 3, FerroPresa); R(b, sx + (s > 0 ? 3 : -2), hy - 2, 1, 2, FerroPresa); } // the longer tusk
-            R(b, s > 0 ? hx + 4 : hx + 2, hy + 2, 2, 1, warn || charge ? EyeAngry : Eye);
-            R(b, s > 0 ? hx + 1 : hx + 5, hy - 2, 2, 2, dark); // ear
-        }
         Dust(b, st, s, t);
         if (dazed)
             for (int i = 0; i < 3; i++)
@@ -127,13 +223,7 @@ public static class JavaliArt
         if (b.Spark > 0) Glance(b, hx, hy);
     }
 
-    /// <summary>
-    /// T13, asleep in its wallow: lying on its belly, a long low mound (about half the standing height), the legs folded out
-    /// of sight, the head resting on the ground with the snout forward, the eye a closed line, a 1 px slow breath along the
-    /// back and, now and then, a faint "z". During the first <c>sono.settle_seconds</c> it is only lying down (eye open).
-    /// The Casca-de-Ferro keeps its plates on the back.
-    /// </summary>
-    public static void Dormindo(Boar b)
+    private static void Dormindo(Boar b)
     {
         int s = b.Brain.Facing.X < 0 ? -1 : 1;
         var rule = b.Brain.SleepRule;
@@ -147,48 +237,8 @@ public static class JavaliArt
             m.Corpo.Pintar(b, m.Pal, s, 0, 4 - breath, sy: 0.6f + breath * 0.05f, flash: b.HitFlash * 3);
             m.Detalhe.Pintar(b, m.Pal, s, 0, 7, sy: 0.8f);
         }
-        else
-        {
-            bool iron = b.IronHide;
-            Color fur = iron ? FerroFur : Fur, furHi = iron ? FerroFurHi : FurHi, dark = iron ? FerroDark : Dark;
-            for (int pass = 0; pass < 2; pass++)
-                for (int i = 0; i < 24; i++)
-                {
-                    float x = -12 + i, h = 5 + Mathf.Min(i, 14) * 0.15f + breath * (i > 3 && i < 18 ? 1 : 0);
-                    float bx = s > 0 ? x : -x - 1, top = -1 - h;
-                    if (pass == 0) R(b, bx - 1, top - 1, 3, h + 2, Outline);
-                    else { R(b, bx, top, 1, h, fur); R(b, bx, top, 1, 1, i % 3 == 0 ? dark : furHi); }
-                }
-            if (iron) Placas(b, s, 0, 0, 8 - breath); // the plates follow the lower back
-            // the head down on the ground, the snout forward, the ear laid back
-            R(b, hx - 1, hy - 1, 10, 8, Outline); R(b, hx, hy, 8, 6, fur);
-            float sx = s > 0 ? hx + 7 : hx - 3;
-            R(b, sx - 1, hy + 1, 6, 5, Outline); R(b, sx, hy + 2, 4, 3, Snout);
-            R(b, sx + 1, hy + 1, 2, 2, Tusk);
-            if (asleep) SonoArt.OlhoFechado(b, s > 0 ? hx + 3 : hx + 3, hy + 2, Outline, 2);
-            else R(b, s > 0 ? hx + 4 : hx + 2, hy + 2, 2, 1, Eye);
-            R(b, s > 0 ? hx : hx + 6, hy - 1, 2, 1, dark); // the ear laid back
-        }
         if (b.HitFlash > 0) R(b, -12, -10, 24, 9, new Color(1, 1, 1, b.HitFlash * 3));
         if (asleep) SonoArt.Zzz(b, new Vector2(hx + 2, hy - 6), t, rule, s, b.Variation * 0.31f);
-    }
-
-    /// <summary>
-    /// T08i: the Casca-de-Ferro's back — grey metal plates with a bright edge, and dark needle bristles standing between them
-    /// (<see cref="FerroPlacas"/>; the colours <c>Ferro*</c>).
-    /// </summary>
-    public static void Placas(Boar b, int s, float fx, float bob, float fy)
-    {
-        foreach (var (x, w) in FerroPlacas)
-        {
-            float px = fx + (s > 0 ? x : -x - w), top = -5 - (9 + Mathf.Min(x + 12, 16) * 0.25f - fy) + bob;
-            R(b, px - 1, top - 2, w + 2, 4, Outline); R(b, px, top - 1, w, 2, FerroPlaca); R(b, px, top - 1, w, 1, FerroBrilho);
-        }
-        for (int i = 0; i < 6; i++)
-        {
-            float x = -11 + i * 4, px = fx + (s > 0 ? x : -x - 1), top = -5 - (9 + Mathf.Min(x + 12, 16) * 0.25f - fy) + bob;
-            R(b, px, top - 4, 1, 3, FerroCerda);
-        }
     }
 
     /// <summary>The dust of the scraping hoof (warning) and behind the charge.</summary>

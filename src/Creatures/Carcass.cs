@@ -28,8 +28,7 @@ public partial class Carcass : Node2D
     /// <summary>Item ids the carcass yields, in the order they are taken.</summary>
     public List<string> Parts { get; set; } = new();
 
-    private static readonly Color Outline = new("#16140f"), Fur = new("#8a7a5e"), FurLight = new("#b8a98a"), BoarFur = new("#4a3a2c"),
-        BoarDark = new("#2c2219"), Tusk = new("#e6dcc0"), Blood = new("#7a3a32");
+    private static readonly Color Outline = new("#16140f"), Fur = new("#8a7a5e"), FurLight = new("#b8a98a"), Blood = new("#7a3a32");
 
     private void R(float x, float y, float w, float h, Color c) => DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(y), w, h), c);
 
@@ -92,26 +91,16 @@ public partial class Carcass : Node2D
             return;
         }
         R(-10, -1, 20, 3, new Color(Blood, 0.55f));
-        if (IsBoar && Rare) // T08i: the Casca-de-Ferro, its plates still on the back
+        if (IsBoar)
         {
-            R(-16, -10, 32, 11, Outline); R(-15, -9, 30, 9, Elements.JavaliArt.FerroFur); R(-15, -4, 30, 4, Elements.JavaliArt.FerroDark);
-            for (int i = 0; i < 4; i++) { R(-12 + i * 6, -10, 4, 2, Elements.JavaliArt.FerroPlaca); R(-12 + i * 6, -10, 4, 1, Elements.JavaliArt.FerroBrilho); }
-            R(14, -7, 4, 2, Elements.JavaliArt.FerroPresa);
+            Elements.JavaliArt.Carcaca(this, Rare);
             return;
         }
-        if (!IsBoar && Rare) // T08i: the Coelho Lunar, still faintly silver
+        if (Rare) // T08i: the Coelho Lunar, still faintly silver
         {
             R(-7, -5, 14, 6, Outline); R(-6, -4, 12, 4, Elements.CoelhoArt.LunarFur); R(-6, -2, 12, 2, Elements.CoelhoArt.LunarFurLight); R(5, -6, 2, 3, Elements.CoelhoArt.LunarFur);
             return;
         }
-        if (IsBoar)
-        {
-            R(-14, -9, 28, 10, Outline); R(-13, -8, 26, 8, BoarFur); R(-13, -3, 26, 3, BoarDark); R(12, -6, 3, 2, Tusk);
-            R(-8, 0, 3, 2, BoarDark); R(4, 0, 3, 2, BoarDark);
-        }
-        else
-        {
-            R(-7, -5, 14, 6, Outline); R(-6, -4, 12, 4, Fur); R(-6, -2, 12, 2, FurLight); R(5, -6, 2, 3, Fur); R(-7, -3, 2, 2, FurLight);
-        }
+        R(-7, -5, 14, 6, Outline); R(-6, -4, 12, 4, Fur); R(-6, -2, 12, 2, FurLight); R(5, -6, 2, 3, Fur); R(-7, -3, 2, 2, FurLight);
     }
 }

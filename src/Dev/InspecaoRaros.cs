@@ -111,7 +111,7 @@ public partial class Inspecao
             }
             Text("pulso de Ki (grau 3): o arco aponta o raro vivo mais perto", new Vector2(200, 352), 7, "#8ff7e4");
             DrawKnobs(new Vector2(372, 40));
-            Text("Lunar: CoelhoArt.cs → Lunar*, Brilho · plains_coelho.json · Ferro: JavaliArt.cs → Ferro*, Placas, FerroPlacas · plains_javali.json", new Vector2(10, 318), 7);
+            Text("Lunar: CoelhoArt.cs → Lunar*, Brilho · plains_coelho.json · Ferro: JavaliArt.cs → Desenhar, Placa, FaunaPixel · plains_javali.json", new Vector2(10, 318), 7);
             Text("pulso: plains_fauna.json → qi_sense · comportamento: PlainsGame.Rare.cs, Rabbit.cs, Boar.cs (frente blindada em Hit)", new Vector2(10, 330), 7);
             Text(_note, new Vector2(10, 342), 7, "#ffd166");
         }

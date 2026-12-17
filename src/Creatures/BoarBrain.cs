@@ -41,6 +41,8 @@ public sealed class BoarBrain
     public Vector2 Home { get; }
     /// <summary>Pixels already run in the current charge.</summary>
     public float Travel => _travel;
+    // Presentation only. Includes accumulated hit extensions and guard breaks.
+    internal float RecoveryFraction => Mathf.Clamp(StateTime / Mathf.Max(.01f, _t.RecoverTime + _extraRecover), 0, 1);
     /// <summary>True once the warning has fixed the charge direction.</summary>
     public bool DirectionLocked => State == BoarState.Warn && StateTime >= _t.WarnTime * _t.TrackFraction;
     /// <summary>True while hits deal damage.</summary>

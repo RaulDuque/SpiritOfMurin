@@ -19,6 +19,8 @@ public partial class Boar : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
     public Player? Target { get; set; }
     /// <summary>Home in the mud, world pixels.</summary>
     public Vector2 HomeAt { get; set; }
+    internal Plains.PlainsGenerator? ArtTerrain { get; init; }
+    internal int ArtSide { get; private set; } = 1;
     /// <summary>Seed for its rooting walk.</summary>
     public int Variation { get; set; }
     /// <summary>The behaviour.</summary>
@@ -150,10 +152,11 @@ public partial class Boar : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
     /// <inheritdoc />
     public override void _Draw()
     {
+        if (Mathf.Abs(Brain.Facing.X) > .05f) ArtSide = Brain.Facing.X < 0 ? -1 : 1;
         if (SpiritOfMurin.Game.Assist.Areas) DrawAssist(Brain.State);
         SpiritOfMurin.Elements.JavaliArt.Draw(this, SpiritOfMurin.Game.Assist.Strip); // the picture: src/Elements/Fauna/JavaliArt.cs
         if (Brain.State == BoarState.Warn && FaunaSettings.Current.ThreatMark) // T08f: the red ! during the warning
-            SpiritOfMurin.Elements.AmeacaArt.Draw(this, new Vector2(Brain.Facing.X < 0 ? -10 : 10, -24), Mathf.Clamp(Brain.StateTime / Mathf.Max(0.05f, Tuning.WarnTime), 0, 1));
+            SpiritOfMurin.Elements.AmeacaArt.Draw(this, new Vector2(ArtSide * 10, IronHide ? -34 : -29), Mathf.Clamp(Brain.StateTime / Mathf.Max(0.05f, Tuning.WarnTime), 0, 1));
     }
 
     // the assist mode (Esc → Modo de assistência): the charge's corridor from the brain's own numbers —
