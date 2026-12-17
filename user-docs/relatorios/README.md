@@ -6,6 +6,7 @@ Documentação de cada sessão de trabalho para o criador revisar: o que foi dec
 
 | Data | Arquivo | Conteúdo |
 |---|---|---|
+| 2026-12-17 | [11C · Coelhos e raposas](2026-12-17-atelier11c-coelhos-raposas.md) · [Prancha](2026-12-17-atelier11c-coelhos-raposas.html) · [Decisões](2026-12-17-atelier11c-coelhos-raposas-decisoes.md) | Rastro de cobre · auditoria e propostas aguardando aprovação |
 | 2026-12-16 | [Ateliê 11B · Cervos e javalis](2026-12-16-atelier11b-fauna-cervos-javalis.md) · [Prancha HTML](2026-12-16-atelier11b-fauna-cervos-javalis.html) | Encerrado · [C# e proposta em 1× e 3×](2026-12-16-atelier11b-fauna-cervos-javalis.html#11) · estética aprovada, validação funcional pendente |
 | 2026-12-16 | [Ateliê 11A · Lobos da Encosta Cinzenta](2026-12-16-atelier11a-fauna-lobos.md) · [Prancha HTML](2026-12-16-atelier11a-fauna-lobos.html) | Encerrado · Guardião B e Alfa Carmesim oficiais, validação funcional pendente |
 | 2026-12-15 | [Ateliê 10 · Trilha do Riacho e Juca](2026-12-15-atelier10-caminhos-e-viajantes.md) · [Prancha HTML](2026-12-15-atelier10-caminhos-e-viajantes.html) | Encerrado · estética e funcionalidades aprovadas, validação funcional pendente |
