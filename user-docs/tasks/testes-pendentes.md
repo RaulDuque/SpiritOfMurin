@@ -1,5 +1,14 @@
 # Testes pendentes — implementado não significa testado
 
+## Ateliê 11C
+
+Verificações manuais ainda não executadas.
+
+- Galeria, seção 5 e Inspeção F → 6 e 10. Conferir quatro exemplares do Atlas, coelhos, 12 poses de ambas as raposas, espelhamento e brilho dia/noite.
+- Mapa opcional, ANIMAIS e RAROS. Observar apoio dianteiro, orelhas, ponta atrasada na curva, saída da frenagem e carcaças. Conferir que o laboratório começa vazio.
+- Campanha, perto das tocas. Observar fuga próxima e distante, captura, sono, obstáculos, marcas e ausência de poeira sob chuva. Conferir capim, oclusão, colisão e assistência.
+- Jornada antiga. Atravessar blocos, voltar e conferir reaparições, preferências, consumo de memória e FPS com vários animais.
+
 ## Ateliê 11B
 
 16/12/2026 · Não executado. [Referência visual](../relatorios/2026-12-16-atelier11b-fauna-cervos-javalis.html#11). Direção e implementação aprovadas definitivamente. As verificações de execução continuam pendentes.

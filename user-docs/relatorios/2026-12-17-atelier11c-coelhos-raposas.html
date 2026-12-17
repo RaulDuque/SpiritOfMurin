@@ -768,81 +768,88 @@ const matrices=[["MeiaLua", ["#292a33", "#404051", "#666378", "#8d8793", "#b1a7a
 const posesF='Sentada Escutando Deitada EmPe Andando Espreitando Correndo Freando Farejando Fugindo Comendo Morta'.split(' '),posesR='Repouso Respiração Farejamento Alimentação Orelhas Ruído Alerta Hesitação Compressão Impulso Suspensão Aterrissagem Recolha Virada Fuga Mergulho Sono Carcaça'.split(' ');
 const palettes=['302329 563834 875541 b37c55 d39e6e f5dab1 fff2d0 dd957f','192538 364960 607593 91abc3 c9d2dc eef3f8 ffffff c5a7de','221724 4c2325 883624 bd4f25 e67432 f4ab56 ffe7bc 49222b','171725 303043 525269 78798a a6a7b0 dcd7d2 fffff8 2c2637'].map(v=>v.split(' ').map(k=>'#'+k));
 function figureAnimal(g,x,y,fox,state,m,q,rare=false,sign=1,intensity=ix('ki'),floor=true,tm=hour){
+ const cs=m==4;if(cs)m=3;const push=sin(PI*q);
  const a=q*PI*2,p=palettes[+rare+2*fox],raw=cv(100,76),b=ctx(raw),pins=[],dark=tm>=2,ghost=on('black'),rain=on('rain'),dead=state==(fox?11:17);
  b.translate(50,57);
  const col=k=>p[k]||k,D=(x,y,k,w=1,h=1)=>R(b,x,y,w,h,col(k)),L=(x,y,X,Y,k,w=1)=>band(b,x,y,X,Y,col(k),w),O=(x,y,rx,ry,k)=>{rx=max(1,round(rx));ry=max(1,round(ry));for(let j=-ry;j<=ry;j++){let z=round(rx*Math.sqrt(max(0,1-j*j/(ry+.28)**2)));D(x-z,y+j,k,2*z+1)}},joint=(...arr)=>pins.push(arr);
  let rise=0,earLight=null;
  if(!m)previous(b,fox,state,q,rare);
  else if(!fox){
- let run=state==14||state==13||state==15,stage=state>=8&&state<=12?(state-8+.48)/5:q,jump=run||state>=8&&state<=12,rest=dead||state==16,eat=state==3||state==2,dive=state==15;
- let athletic=m==2?1:m==3?(rare?.96:.66):0,up=state==5?q:state==6||state==7?1:0;
- let u=stage,load=jump?max(0,1-abs(u-.1)*6):state==7?.6:0,stretch=jump?max(0,1-abs(u-.49)*2.9):0,land=jump?max(0,1-abs(u-.72)*6):0;
+ let run=state==14||state==13||state==15&&!cs,stage=state>=8&&state<=12?(state-8+.48)/5:q,jump=run||state>=8&&state<=12,rest=dead||state==16,eat=state==3||state==2,dive=state==15;
+ let athletic=m==2?1:m==3?(rare?.96:.66):0,up=state==5?(cs?min(1,3*q):q):state==6||state==7?1:0;
+ let u=stage,load=jump?max(0,1-abs(u-.1)*6):state==7?.6:cs&&state==6?.9:cs&&state==5?max(0,2*q-1.1):0,stretch=jump?max(0,1-abs(u-.49)*2.9):0,land=jump?max(0,1-abs(u-.72)*6):0;
  rise=jump?max(0,sin((u-.27)*PI/.42))*(u>.27&&u<.69?4+athletic:0):0;
- let breath=rest&&!dead?.52*sin(a):state==1?.8*sin(a):0;
- let hip=(m==1?-3:m==2?-6:-4)-stretch*(2+athletic),back=(rest?-4:m==1?-8:m==2?-9:-7)+load*2-rise+breath-land*2,shoulder=(m==2?5:3)+athletic+stretch*3,front=(rest?-4:-7)-up*2+load-rise+land*2+breath-(dive?-2:0);
+ let breath=rest&&!dead?.52*sin(a):cs&&!jump&&!dead?.6*sin(a):state==1?.8*sin(a):0;
+ let hip=(m==1?-3:m==2?-6:-4)-stretch*(2+athletic),back=(cs&&dead?-3:rest?-4:m==1?-8:m==2?-9:-7)+load*2-rise+breath-land*2,shoulder=(m==2?5:3)+athletic+stretch*3,front=(rest?-4:-7)-up*2+load*(cs?2:1)-rise+land*2+breath-(dive?-2:0);
  function leg(near){
  let kick=jump?max(0,1-abs(u-.38)*3.6):0,reach=jump?max(0,1-abs(u-.62)*4):0;
  let knee=hip+3-kick*3,heel=hip-(m==2?4:2)-kick*(5+athletic),base=-1-rise-(near?0:1),toe=heel+5-kick*7+(near?0:2),wrist=shoulder-1+reach*4+(near?0:2);
- if(rest){toe=hip+4;wrist=shoulder+2}
+ if(rest){toe=hip+(cs&&dead?-5:4);wrist=shoulder+2}
  let fy=base-(jump?max(0,sin(PI*(u-.06)*2))*2:0),hy=base-land*3;
  L(hip,back,knee,back+3,near?3:1,3);L(knee,back+3,heel,hy-2,near?2:1,2);L(heel,hy-2,toe,hy,near?4:1,2);D(toe,hy,near?5:2,3);
  L(shoulder,front,wrist,fy-2,near?4:1,2);L(wrist,fy-2,wrist+2,fy,near?5:2);D(wrist+1,fy,near?6:2,2);
  if(near){joint([hip,back],[knee,back+3],[heel,hy-2],[toe,hy]);joint([shoulder,front],[wrist,fy-2],[wrist+2,fy])}}
  leg(false);O(hip-5,back+1,2,2,5);D(hip-6,back,6,2);
- for(let j=0;j<=round(shoulder-hip);j++){let v=j/(shoulder-hip),z=back+(front-back)*v-1.4*sin(PI*v);D(hip+j,z-3,3,1,7);D(hip+j,z-3,4);D(hip+j,z+3,5)}
+ for(let j=0;j<=round(shoulder-hip);j++){let v=j/(cs?round(shoulder-hip):shoulder-hip),z=back+(front-back)*v-1.4*sin(PI*v);D(hip+j,z-3,3,1,7);D(hip+j,z-3,4);D(hip+j,z+3,5)}
  O(shoulder,front,3,4,4);O(shoulder+1,front+2,2,2,5);leg(true);
  O(hip,back,m==1?5:4,rest?3:m==2?6:5,2);O(hip,back-1,4,rest?2:4,3);O(hip-1,back-3,2,1,4);L(hip+1,back-2,hip+3,back,4);D(hip+1,back+2,5,2);
  let hx=shoulder+3-(up*2),hy=rest?-4:eat?-5+sin(a*2)*.6:front-4-up*2+stretch*2;
  for(let j=0;j<2;j++){
  let lift=jump?.06:rest?0:up?.65+.32*up:state==4?.48+.44*sin(a+j*2):(m==1?.18:m==2?.49:.3)+j*(m==3?.34:.17),lean=state==5?1-q:0;
+ if(cs){let idle=.3+j*.34+.12*sin(a*.61+j*2);lift=rest||dive?0:jump?.06:idle+(.97-idle)*min(1,up*(1+j*.28));lean=0}
  let ex=hx-1+j*2,ey=hy-2,tx=ex-(1-lift)*8+(j?2:-2)-lean*2,ty=ey-2-lift*(m==2?9:8),mx=(ex+tx)/2-j,my=(ey+ty)/2;
  L(ex,ey,mx,my,j?4:2,3);L(mx,my,tx,ty,j?4:2,3);L(ex,ey,mx,my,7);L(mx,my,tx,ty,7);D(tx+1,ty,j?5:3);joint([ex,ey],[mx,my],[tx,ty]);if(j)earLight=[tx,ty]}
- O(hx,hy,m==1?5:4,3,4);O(hx-1,hy+1,3,2,5);O(hx+3,hy+1,2,1,5);D(hx+5,hy+1+(eat||state==2?sin(a*3)*.65:0),0);
+ O(hx,hy,m==1?5:4,3,4);O(hx-1,hy+1,3,2,5);O(hx+3,hy+1,2,1,5);D(hx+5,hy+1+((cs?!rest&&!jump:eat||state==2)?sin(a*3)*.65:0),0);
  D(hx+1,hy-1,0,2,rest?1:2);if(m==3&&!rest){D(hx-2,hy-2,5,2);D(hip-2,back-3,5,2);D(hip+1,back-2,4)}if(!rest)D(hx+2,hy-1,rare&&intensity?'#a5fffb':6);
  if(state==3){L(hx+4,hy+2,hx+7,hy+1+sin(a),'#93ae58');D(hx+6,hy+2,'#73954c')}
  joint([hip,back],[shoulder,front],[hx,hy]);
- if(rare){L(hip-2,back-3,hip,back-1,5);D(hip+1,back-2,6);D(hip+3,back-3,5);if(intensity&&!dead){L(hip,back-5,hip+3,back-4,'#d2ffff');D(hx+2,hy-1,'#91e5fa');if(intensity==2)L(shoulder,front-4,hx-2,hy-1,'#defaff')}}
+ if(cs&&rare&&rise>0)D(hip-5,back-5,"#cfe6ff99",3);if(rare){L(hip-2,back-3,hip,back-1,5);D(hip+1,back-2,6);D(hip+3,back-3,5);if(intensity&&!dead){L(hip,back-5,hip+3,back-4,'#d2ffff');D(hx+2,hy-1,'#91e5fa');if(!cs&&intensity==2)L(shoulder,front-4,hx-2,hy-1,'#defaff')}}
  }else{
  let sit=state<=1,rest=state==2||dead,run=state==6||state==9,stalk=state==5,brake=state==7,low=state==8||state==10,walk=state==4||stalk,thick=m==2?1:0,agile=m==3?1:0;
  let ext=run?cos(a)*2.5:0,bob=dead?0:rest?.5*sin(a):walk?.6*sin(2*a):.55*sin(a);
  rise=run?max(0,sin(a))*3:0;
  let hx=sit?-4:-7-ext,hy=rest?-4:sit?-6:stalk?-8:brake?-14:-11-rise+bob,fx=sit?2:6+ext,fy=rest?-4:sit?-13:stalk?-7:brake?-8:-12-rise+bob;
+ if(cs){if(rest)hy+=bob;else if(sit)fy+=bob;else if(brake){hy=-12-2*push;fy=-10+2*push}}
  let faceX=fx+(sit?2:low?5:stalk?6:4),faceY=rest?-4:low?-5+sin(a*(state==10?3:1)):fy-(state==3?6:stalk?0:2);
+ if(cs){if(state==1){faceX++;faceY-=2}if(state==9)faceY++;if(state==10)faceX-=2}
  function tail(){
  let count=15+thick*5+agile*2,X=hx,Y=hy,points=[[X,Y]];
  for(let i=1;i<=count;i++){let z=i/count,lag=a-z*2.6,arc=brake?-1.3:state==9?.34:stalk?.04:run?-.18:low?.17:.48;
  let bend=run?.25*sin(lag):walk?.12*sin(lag):brake?-.3*sin(PI*q-z):0;
  let angle=arc+bend-(state==3||low?z*z*.98:stalk?.22*z:0);
- X-=cos(angle);Y+=sin(angle);
- if(dead){X=hx-z*15;Y=-3+sin(z*PI)}else if(sit||rest){X=hx-7*sin(z*PI)+z*13;Y=hy+(-2-hy)*sin(z*PI/2)}
- let w=max(1,round((2.6+thick+agile*.45)*sin(PI*z)**.65+.5)),tone=z>.72?6:3;
- O(X,Y,w*.6,w,z>.72?5:2);D(X,Y-w,tone,2,w+1);D(X,Y-w,z>.72?6:4,2);if(i%4==0||i==count)points.push([X,Y])}
+ if(cs){let base=run?sin(a):0,mid=run?.86*sin(a-.52):0,end=run?.68*sin(a-1.14):0;
+ angle=(brake?-.62-.63*push:arc)+(run?.25*sin(lag):state==4?.12*sin(lag):stalk?-.22*z:state==3||low?-.98*z*z:0)-.28*(z<.5?base+(mid-base)*2*z:mid+(end-mid)*(2*z-1))}
+ X-=cos(angle);Y+=sin(angle);if(cs)Y=min(-3,Y);
+ if(dead){X=hx-z*(cs?17:15);Y=-3+sin(z*PI)}else if(sit||rest){X=hx-7*sin(z*PI)+z*13;Y=hy+(-2-hy)*sin(z*PI/2)}
+ let w=max(1,round((2.6+thick+agile*.45)*sin(PI*z)**.65+.5)),tone=z>.72?6:cs&&rare?2:3;
+ O(X,Y,w*.6,w,z>.72?5:cs&&rare?1:2);D(X,Y-w,tone,2,w+1);D(X,Y-w,z>.72?6:4,2);if(i%4==0||i==count)points.push([X,Y])}
  joint(...points)}
  if(!sit&&!rest||dead)tail();
  function leg(front,near){
- let x=(front?fx:hx)+(near?0:2),y=front?fy:hy,t=a+(near?0:run?.65:PI)+(front?0:PI),stride=run?cos(t)*6:walk?cos(t)*(stalk?2:3):brake?(front?4:-3):0;
+ let x=(front?fx:hx)+(near?0:2),y=front?fy:hy,t=a+(near?0:run?.65:PI)+(front?0:PI),stride=run?cos(t)*6:walk?cos(t)*(stalk?2:3):brake?(front?cs?3+push:4:-3):0;
  let foot=x+stride+(front?1:-1),base=-1-rise-((walk||run)?max(0,sin(t))*(run?4:2):0),k=x+(front?-1:3)+stride*.3,ky=y+(front?5:4),j=(foot+k)/2+(front?.5:-2),jy=(ky+base)/2;
- if(rest||sit&&!front){foot=x+5;base=-1;ky=-3;jy=-2;j=x+1}
+ if(rest||sit&&!front){foot=x+(cs&&dead&&!front?-4:5);base=-1;ky=-3;jy=-2;j=x+1}
  L(x-1,y,k-1,ky,near?3:1,front?2:3);L(k,ky,j,jy,near?2:1,2);L(j,jy,foot,base,0);D(foot,base,0,3);
  if(near)joint([x,y],[k,ky],[j,jy],[foot,base])}
  leg(false,false);leg(true,false);
- for(let i=0;i<=round(fx-hx);i++){let z=i/(fx-hx),y=hy+(fy-hy)*z-(run?1-cos(a):1)*sin(z*PI),w=rest?3:3+thick+round(z*z*2);
+ for(let i=0;i<=round(fx-hx);i++){let z=i/(cs?round(fx-hx):fx-hx),y=hy+(fy-hy)*z-(run?1-cos(a):1)*sin(z*PI),w=rest?3:3+thick+round(z*z*2);
  D(hx+i,y-w,3,1,w*2);D(hx+i,y-w,4,1,2);D(hx+i,y+w-1,z>.6?6:2)}
  leg(false,true);leg(true,true);O(hx,hy,3,3,3);L(hx-2,hy-2,hx+1,hy-3,4);
  L(fx-2,fy-1,faceX-1,faceY,3,4+thick);L(fx,fy+3,faceX+1,faceY+2,6,2);
  if((sit||rest)&&!dead)tail();
- for(let j=0;j<2;j++){let ex=faceX-3+j*5,ey=faceY-2,lean=run?-4:state==1?j?2:-3:stalk?2:rest?-3:sin(a+j)*.6,high=rest?2:5+j;
+ for(let j=0;j<2;j++){let ex=faceX-3+j*5,ey=faceY-2,lean=run?(cs?state==9?-5:-3:-4):state==1?j?2:-3:stalk?2:rest?-3:sin(a+j)*.6,high=rest?2:5+j;
  for(let i=0;i<high;i++){let u=i/high;D(ex-2+lean*u+2*u,ey-i,1,max(1,5-4*u));if(i<high-2)D(ex-1+lean*u+2*u,ey-i,4,max(1,3-4*u))}
  joint([ex,ey],[ex+lean,ey-high])}
  O(faceX,faceY,4,3+thick,3);L(faceX-4,faceY+1,faceX,faceY+3,6,2);L(faceX-5,faceY,faceX-1,faceY+1,5);
  let tip=faceX+7+agile,ty=faceY+(low?4:1)+(state==10?sin(a*3):0);
- L(faceX+1,faceY,tip,ty,4,2);L(faceX+1,faceY+2,tip,ty+1,6);D(tip,ty,0,2,2);D(faceX+1,faceY-1,0,3);if(!rest)D(faceX+2,faceY-1,'#ffd673');L(faceX-2,faceY-3,faceX+2,faceY-2,4);
- if(state==10)D(tip-3,ty,'#7d4436',3,2);
- if(brake&&floor&&!rain&&![4,6].includes(ix('soil')))for(let j=0;j<3;j++)D(fx+6+q*5+j,-1-j*q*3,'#d6b887');
+ if(cs&&low){ty=min(-2,faceY+4);if(state==8)tip+=1.5*sin(a)}
+ L(faceX+1,faceY,tip,ty,4,2);L(faceX+1,faceY+2,tip,ty+1,6);if(cs&&state==10)L(faceX+1,faceY+2,tip-1,ty+1+sin(3*a),2);D(tip,ty,0,2,2);D(faceX+1,faceY-1,0,3);if(!rest)D(faceX+2,faceY-1,'#ffd673');L(faceX-2,faceY-3,faceX+2,faceY-2,4);
+ if(!cs&&state==10)D(tip-3,ty,'#7d4436',3,2);
+ if(brake&&(!cs||q<.8)&&floor&&!rain&&![4,6].includes(ix('soil')))for(let j=0;j<3;j++)D(fx+6+q*5+j,-1-j*q*3,'#d6b887');
  joint([hx,hy],[fx,fy],[faceX,faceY],[tip,ty])
  }
  g.save();g.translate(round(x),round(y));g.scale(sign,1);
- if(on('shadow')&&floor&&!ghost){g.fillStyle='#11172160';g.beginPath();g.ellipse(0,0,(fox?12:8)-rise*.6,2,0,0,PI*2);g.fill()}
+ if(cs&&!dead&&floor&&on("shadow")&&!ghost){let radius=round((fox?state<=1?8:12:8)-rise*(fox?.7:.6));R(g,-radius,-1,2*radius,3,"#080a0859")}else if(!cs&&on("shadow")&&floor&&!ghost){g.fillStyle='#11172160';g.beginPath();g.ellipse(0,0,(fox?12:8)-rise*.6,2,0,0,PI*2);g.fill()}
  let out=cv(100,76),v=ctx(out);
  if(on('rim')&&dark&&m&&!ghost&&!dead){
  let pixels=b.getImageData(0,0,100,76).data;
@@ -852,13 +859,13 @@ function figureAnimal(g,x,y,fox,state,m,q,rare=false,sign=1,intensity=ix('ki'),f
  else v.drawImage(raw,0,0);
  v.globalCompositeOperation='source-in';R(v,0,0,100,76,ghost?'#000':'#191521');v.globalCompositeOperation='source-over';
  if(!ghost)v.drawImage(raw,0,0);
- if(!ghost&&rare&&!fox&&!dead&&intensity&&m&&earLight){let [X,Y]=earLight;g.save();g.globalAlpha=(dark?.72:.33)*intensity/2;for(let j=0;j<intensity;j++)Lumen(g,X+j*3,Y-2-((q+j*.5)%1)*5);g.restore()}
+ if(!cs&&!ghost&&rare&&!fox&&!dead&&intensity&&m&&earLight){let [X,Y]=earLight;g.save();g.globalAlpha=(dark?.72:.33)*intensity/2;for(let j=0;j<intensity;j++)Lumen(g,X+j*3,Y-2-((q+j*.5)%1)*5);g.restore()}
  g.drawImage(out,-50,-57);
  if(on('pins'))for(let group of pins)for(let j=0;j<group.length;j++){let [X,Y]=group[j];if(j)band(g,...group[j-1],X,Y,'#40daba');R(g,X-1,Y-1,3,3,'#fdcc72')}
  g.restore()
 }
 function Lumen(g,x,y){R(g,x,y,1,2,'#b9ffff')}
-const pages=['Antes & depois','Anatomia · coelho','Cinco tempos do salto','Coelho Lunar','Anatomia · raposa','A linha da cauda','Doze poses','Predador e presa','A boca da toca','Luz e terreno','Silhuetas','Régua do mundo','Acervo do Atlas'];
+const pages=['Antes & depois','Anatomia · coelho','Cinco tempos do salto','Coelho Lunar','Anatomia · raposa','A linha da cauda','Doze poses','Predador e presa','A boca da toca','Luz e terreno','Silhuetas','Régua do mundo','Acervo do Atlas','C# · Comparação'];
 const terrains=['Clareira','Campo aberto','Capim alto','Bosque do Orvalho','Margem do riacho','Trilha do Riacho','Lama','Rochas','Entrada de toca','Arredores do Cais'];
 const phases=['Alimentação','Escuta','Espreita','Orelhas ao alto','Compressão','Arrancada','Desvio','Aproximação','Mergulho','Frenagem','Farejamento','Retorno'];
 const rabbitNames=['Base T08d','A · Coelho dos Campos','B · Corredor da Planície','C · Por variante'],foxNames=['Base T08d','A · Ruiva da Planície','B · Guardiã do Bosque','C · Caçadora Silenciosa'];
@@ -871,8 +878,8 @@ for(let [id,label] of Object.entries({lunar:'Lunar',silver:'Prateada',flip:'Espe
  let e=document.createElement('label'),v=document.createElement('input');v.type='checkbox';v.id=id;v.checked=['shadow','base','names','compare','rim'].includes(id);e.append(v,label);$('options').append(e)}
 function button(parent,text,fn){let e=document.createElement('button');e.textContent=text;e.onclick=fn;parent.append(e);return e}
 pages.forEach((s,j)=>button($('nav'),String(j+1).padStart(2,'0')+'　'+s,()=>location.hash=j+1));
-function panel(w,h,title,fn,wide=false,bg='#797956'){
- let f=document.createElement('figure'),b=document.createElement('div'),cap=document.createElement('figcaption'),c=cv(w,h),g=ctx(c),k=ix('scale')+1;
+function panel(w,h,title,fn,wide=false,bg='#797956',forced=0){
+ let f=document.createElement('figure'),b=document.createElement('div'),cap=document.createElement('figcaption'),c=cv(w,h),g=ctx(c),k=forced||ix('scale')+1;
  if(wide)f.className='wide';else f.style.flexBasis=(w*k+2)+'px';b.className='view';c.style.width=w*k+'px';c.style.height=h*k+'px';g.imageSmoothingEnabled=false;
  R(g,0,0,w,h,on('black')?'#d7d5bc':bg);fn(g);b.append(c);cap.textContent=title;f.append(b,cap);$('panels').append(f)
 }
@@ -900,10 +907,10 @@ function landscape(g,w,h,t){
  if(hour==4){let x=w*.42;R(g,x-5,y+9,10,3,'#412e22');for(let j=-3;j<=3;j++)R(g,x+j,y+5-abs(j%2)*3,1,6,j%2?'#ef7932':'#ffdf72')}
 }
 function tracks(g,x,y,n,spacing,f){if(on('black'))return;for(let i=0;i<n;i++){let X=x-i*spacing,Y=y+i%2*2;for(let j=0;j<(f?4:2);j++)R(g,X+j-2,Y+(j%2),1,f?1:2,'#30291a99');if(f)R(g,X-2,Y+2,3,2,'#30291aa8')}}
-function room(t,hunt=false,focus=false){
- let w=270,h=119,y=h-33,shot=focus?7+Math.floor(frame/24):Math.floor(frame/10),q=focus?(frame%24)/24:(frame%10)/10,win=ix('end')==1,far=ix('end')==2;
+function room(t,hunt=false,focus=false,final=false,end=ix('end'),scale=0){
+ let w=270,h=119,y=h-33,shot=focus?7+Math.floor(frame/24):Math.floor(frame/10),q=focus?(frame%24)/24:(frame%10)/10,win=end==1,far=end==2;
  let title=hunt?String(shot+1).padStart(2,'0')+'  /  '+(win&&shot>=8?['Contato','Captura','Alimentação','Retorno'][shot-8]:far&&shot==9?'Sem freada · aproximação':phases[shot]):terrains[t];
- panel(w,h,title,g=>{
+ panel(w,h,final?(scale+"× · "+(win?"Captura":far?"Fuga distante":"Fuga pela toca")+" · "+title):title,g=>{
  if(on('flip')){g.translate(w,0);g.scale(-1,1)}
  landscape(g,w,h,t);
  if(hunt){
@@ -915,16 +922,16 @@ function room(t,hunt=false,focus=false){
  if(!on('black')){tracks(g,fx-15,y+3,min(7,Math.floor(fx/16)),16,true);tracks(g,rx-13,y,min(5,max(0,Math.floor((rx-140)/14))),14,false)}
  hole(g,hx,y);
  let drop=shot==8?q:0;
- if(shot<8||shot==8&&!win){g.save();g.beginPath();g.rect(0,0,w,y+2);g.clip();figureAnimal(g,rx,y+drop*24-(shot==6?sin(min(1,q/.68)*PI)*6:0),false,rs,ix('rabbit')+1,q,on('lunar'),shot>=3&&shot<5?-1:1);g.restore()}
- hole(g,hx,y,true);if(win&&shot>=8)figureAnimal(g,178,y,false,17,ix("rabbit")+1,0,on("lunar"));
- figureAnimal(g,fx,y,true,fs,ix('fox')+1,q,on('silver'),shot==11?-1:1);
+ if(shot<8||shot==8&&!win){g.save();g.beginPath();g.rect(0,0,w,y+2);g.clip();figureAnimal(g,rx,y+drop*(final?20:24)-(shot==6?sin(min(1,q/.68)*PI)*6:0),false,rs,final?4:ix('rabbit')+1,q,on('lunar'),shot>=3&&shot<5?-1:1);g.restore()}
+ hole(g,hx,y,true);if(win&&shot>=8)figureAnimal(g,178,y,false,17,final?4:ix("rabbit")+1,0,on("lunar"));
+ figureAnimal(g,fx,y,true,fs,final?4:ix('fox')+1,q,on('silver'),shot==11?-1:1);
  }else{
  let face=ix('fp'),gesture=ix('rp');tracks(g,68,y+2,4,16,true);tracks(g,145,y,3,14,false);
- figureAnimal(g,86,y,true,face,ix('fox')+1,u,on('silver'));figureAnimal(g,163,y,false,gesture,ix('rabbit')+1,u,on('lunar'));
+ figureAnimal(g,86,y,true,face,final?4:ix('fox')+1,u,on('silver'));figureAnimal(g,163,y,false,gesture,final?4:ix('rabbit')+1,u,on('lunar'));
  if(!on("black")&&(t==2||t==3))for(let j=0;j<125;j++){let x=(j*47)%w;R(g,x,y-j%8,1,9,'#445923');R(g,x-1,y-j%8,1,3,'#a7b461')}
  }
  grade(g,w,h,hour)
- },true)
+ },true,"#797956",scale)
 }
 function draw(){
  u=frame/120;hour=ix('hour');soil=ix('soil');
@@ -946,6 +953,23 @@ function draw(){
  case 9:note='Ambiente escolhido em destaque. Selecione horário, chuva e terreno. A margem do Cais é um estudo de integração, sem novo ponto de nascimento.';room(soil);for(let j=0;j<10;j++)if(j!=soil)room(j);break;
  case 10:note='Máscara preta sem halo. Desative Legendas para comparar apenas o desenho.';let saved=on('black');$('black').checked=true;row(false,rp,l);row(true,fp,v);$('black').checked=saved;break;
  case 11:note='Uma linha de chão e uma única escala. Referências procedurais das pranchas 07, 11A e 11B.';panel(294,88,'Espadachim B · coelho · raposa · Guardião B · defensor · javali',g=>{R(g,0,68,294,1,'#bcbb86');art.hero(g,22,68);figureAnimal(g,55,68,false,6,rm,u,l);figureAnimal(g,101,68,true,3,fm,u,v);wolfRef(g,149,68);for(let [role,state,x] of [[2,8,203],[5,15,261]])g.drawImage(make(role,3,state,u,0,.3,false,false,true).o,x-64,68-76)},true);break;
+ case 13:{
+ note='Em cada faixa, da esquerda para a direita — anterior · C aprovada · transcrição do C#. Use Continuar ou arraste o tempo. Caçadas ilustrativas, sem executar o jogo.';
+ info='Base histórica T08d simplificada. A terceira coluna transpõe as fórmulas com medidas padrão. Passada, sinais de curva, tempos, luz, relevo, poeira e recorte são ilustrativos. O jogo recebe os valores da IA e do deslocamento real. Lunar e Prateada alternam as variantes nas séries. Desfecho distante troca a freada por aproximação.';
+ const trio=(fox,state,rare,label,q=u)=>{
+ for(let k of [1,3])panel(210,44,k+'× · '+label+'   /   Antes   ·   C   ·   C#',g=>{
+ for(let [i,m] of [0,3,4].entries()){
+ let x=35+i*70;
+ if(i)R(g,x-35,4,1,36,'#eeeecc40');
+ g.save();if(!fox&&state==15){g.beginPath();g.rect(0,0,210,36);g.clip()}
+ figureAnimal(g,x,34+(!fox&&state==15?q*20:0),fox,state,m,q,rare,on('flip')?-1:1);g.restore()}
+ grade(g,210,44,hour)},false,'#656946',k)};
+ trio(false,14,false,'Campo · salto contínuo');trio(false,6,true,'Lunar · alerta');
+ trio(true,6,false,'Ruiva · curva');trio(true,7,true,'Prateada · frenagem');
+ for(let k of [1,3])for(let end of [ix('end')==2?2:0,1])room(soil,true,false,true,end,k);
+ for(let s of [8,9,10,11,12,15])trio(false,s,l,(l?'Lunar':'Campo')+' · '+posesR[s]);
+ for(let s=0;s<12;s++)trio(true,s,v,(v?'Prateada':'Ruiva')+' · '+posesF[s]);
+ break}
  case 12:note='Matrizes originais dos quatro coelhos. Orelhas baixas e altas em composição neutra. As pranchas A/B/C não substituem o acervo.';for(let [name,pal,parts] of matrices)for(let j of [2,1])panel(62,48,name+(j==1?' · alerta':' · repouso'),g=>{g.translate(31,35);if(on('flip'))g.scale(-1,1);for(let [x,y,rows] of [parts[0],parts[j]])rows.forEach((line,k)=>[...line].forEach((v,i)=>{if(v!='.')R(g,x+i,y+k,1,1,on('black')?'#000':pal[v.charCodeAt(0)-97])}))});break
  }
  $('note').textContent=note;$('info').textContent=info
@@ -953,8 +977,8 @@ function draw(){
 let clockId;
 function stop(){clearInterval(clockId);playing=false;$('play').textContent='▶ Continuar'}
 function set(n){stop();frame=(n+120)%120;draw()}
-$('play').onclick=()=>{if(playing)return stop();playing=true;$('play').textContent='Ⅱ Pausar';clockId=setInterval(()=>{frame=(frame+1)%120;draw()},(page==7?120:page==8?70:34)/+$('speed').value)};
+$('play').onclick=()=>{if(playing)return stop();playing=true;$('play').textContent='Ⅱ Pausar';clockId=setInterval(()=>{frame=(frame+1)%120;draw()},(page==13?90:page==7?120:page==8?70:34)/+$('speed').value)};
 $('prev').onclick=()=>set(frame-1);$('next').onclick=()=>set(frame+1);$('frame').oninput=e=>set(+e.target.value);$('options').onchange=draw;$('speed').onchange=()=>{if(playing){stop();$('play').click()}};
-function visit(){page=max(0,min(12,(parseInt(location.hash.slice(1))||1)-1));set(page==7?0:page==8?32:35)}
+function visit(){page=max(0,min(13,(parseInt(location.hash.slice(1))||14)-1));set(page==13?85:page==7?0:page==8?32:35)}
 window.onhashchange=visit;visit();
 </script></html>

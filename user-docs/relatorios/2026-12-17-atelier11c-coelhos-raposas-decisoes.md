@@ -1,4 +1,6 @@
-# Ateliê 11C · Decisões para aprovação
+# Ateliê 11C · Decisões aprovadas para implementação
+
+**1C · 2B · 3B · 4B · 5C · 6B · 7B · 8B · 9B · 10B · 11B · 12B**. Aprovação estética final pendente. A tabela preserva a comparação anterior à implementação.
 
 [Auditoria e evidências](2026-12-17-atelier11c-coelhos-raposas.md) · [Prancha local](2026-12-17-atelier11c-coelhos-raposas.html) · 17/12/2026
 

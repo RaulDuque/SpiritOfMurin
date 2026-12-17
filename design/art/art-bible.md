@@ -1014,3 +1014,12 @@ Direção e implementação aprovadas definitivamente pelo criador. Referência 
 - **Leitura comum.** Perfil e três quartos acima e abaixo, recorte estreito à noite, contato único com o chão. Comparar com o Espadachim B de 48 px e o Guardião B. Preservar as silhuetas na chuva, na lama e sob a Natureza Viva C. O Atlas mantém seus próprios desenhos.
 
 **Continuidade da investida.** O casco termina a raspagem quando a mira trava. O primeiro apoio e a freada acompanham a distância percorrida, independentemente da fase anterior de repouso. O brilho de Ki mantém seu próprio ritmo. Preservar a abertura do javali comum e a placa frontal do raro ao recuperar o equilíbrio.
+
+## 11C · Rastro de cobre · 17/12/2026
+
+Direção aprovada para implementação. A avaliação estética final da [transcrição](../../user-docs/relatorios/2026-12-17-atelier11c-coelhos-raposas.html#14) permanece aberta.
+
+- Campo C. Massa na coxa redonda, focinho vivo e duas orelhas articuladas. Comprimir, impulsionar, suspender, receber nas dianteiras e recolher. A borda da toca corta o corpo progressivamente.
+- Lunar B. Prata fria em planos, olho verde-água e fio curto de Ki no ar. Preservar o desenho à luz do dia.
+- Caçadora Silenciosa C. Cintura fina, peito estreito e peso visual na cauda, distinta da juba do Guardião B. Base, meio e ponta defasados. Aproximar o peito do chão na espreita, baixar orelhas e cauda na fuga, abrir apoio na freada. Na alimentação, focinho recolhido e mandíbula móvel.
+- Prateada. Extremidades frias e escuras, ponta marfim, recorte breve em baixa luz. Sem aura. Manter as proporções em relação ao Espadachim B de 48 px e o contato com o chão da Natureza C.
