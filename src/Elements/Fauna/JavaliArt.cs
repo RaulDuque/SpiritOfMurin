@@ -88,10 +88,13 @@ public static class JavaliArt
         float flinch=b.FlinchLeft/Mathf.Max(.01f,FaunaSettings.Current.BoarFlinchSeconds);
         float fx=-s*Mathf.Round(FaunaSettings.Current.BoarFlinchPx*flinch), fy=Mathf.Round(flinch);
         bool moving=b.Velocity.LengthSquared()>1;
-        float phase=Mathf.PosMod(time*(charge?3.2f:moving?1.3f:.48f),1);
+        float elapsed = charge ? brain.Travel / Mathf.Max(1, b.Tuning.ChargeSpeed) : time;
+        float phase = Mathf.PosMod(elapsed * (charge ? 3.2f : moving ? 1.3f : .48f), 1);
+        float stride = charge ? Mathf.Clamp(Mathf.Min(elapsed / .08f,
+            (1 - brain.Travel / Mathf.Max(1, b.Tuning.ChargeDistance)) * 8), 0, 1) : 1;
         float breath=sleep?-SonoArt.Inspira(time,brain.SleepRule,b.Variation*.17f):Mathf.Sin(Mathf.Tau*phase)*.65f;
         R(b,-14,-2,28,5,Shadow);
-        var head=Desenhar(b,st,b.IronHide,s,brain.Facing.Y*2,phase,moving,weight,recovery*recovery,breath,asleep,b.HitFlash,fx,fy);
+        var head=Desenhar(b,st,b.IronHide,s,brain.Facing.Y*2,phase,moving,weight,recovery*recovery,breath,asleep,b.HitFlash,fx,fy,stride);
         if((charge || warn && !brain.DirectionLocked) && FaunaAmbiente.Dry(b.ArtTerrain,b.GlobalPosition)) Dust(b,st,s,time);
         if(asleep) SonoArt.Zzz(b,head+new Vector2(0,-6),time,brain.SleepRule,s,b.Variation*.31f);
         if(st==BoarState.Recover)
@@ -106,12 +109,12 @@ public static class JavaliArt
     internal static void Carcaca(CanvasItem c,bool iron)
     {
         if(iron) c.DrawSetTransform(Vector2.Zero,0,Vector2.One*IronBoarSettings.Current.Scale);
-        Desenhar(c,BoarState.Dead,iron,1,0,0,false,0,0,0,true,0,0,0);
-        if(iron) c.DrawSetTransform(Vector2.Zero,0,Vector2.One);
+        try { Desenhar(c,BoarState.Dead,iron,1,0,0,false,0,0,0,true,0,0,0); }
+        finally { if(iron) c.DrawSetTransform(Vector2.Zero,0,Vector2.One); }
     }
 
     private static Vector2 Desenhar(CanvasItem canvas,BoarState state,bool iron,int side,float dep,float phase,
-        bool moving,float weight,float brake,float breath,bool closed,float flash,float fx,float fy)
+        bool moving,float weight,float brake,float breath,bool closed,float flash,float fx,float fy,float stride=1)
     {
         var g=FaunaPixel.Begin(iron?6:5,1,side);
         bool dead=state==BoarState.Dead, rest=dead||state==BoarState.Sleep;
@@ -129,13 +132,14 @@ public static class JavaliArt
         {
             float px=(fore?f:h)+(near?-1:2), py=(fore?front:back)+6;
             float u=(phase+(near?0:charge?.13f:.5f)+(fore?0:charge?.5f:.22f))%1;
-            float step=walk?(u<.6f?1-u/.3f:-1+(u-.6f)*5)*2:charge?Mathf.Cos(Mathf.Tau*u)*4:0;
+            float step=walk?(u<.6f?1-u/.3f:-1+(u-.6f)*5)*2:charge?Mathf.Cos(Mathf.Tau*u)*4*stride:0;
             float foot=px+(fore?1:-1)+step+(fore?brake*3:0);
-            float ground=-1-(walk && u>.6f?Mathf.Sin((u-.6f)*Mathf.Pi/.4f)*2:charge?Mathf.Max(0,Mathf.Sin(u*Mathf.Tau))*2:0);
+            float ground=-1-(walk && u>.6f?Mathf.Sin((u-.6f)*Mathf.Pi/.4f)*2:charge?Mathf.Max(0,Mathf.Sin(u*Mathf.Tau))*2*stride:0);
             if(warn && near && !fore && weight<1)
             {
-                foot+=Mathf.Sin(weight*12)*2;
-                ground-=Mathf.Max(0,Mathf.Cos(weight*12))*2;
+                float scrape = 2 * Mathf.Min(1, (1 - weight) * 5);
+                foot+=Mathf.Sin(weight*12)*scrape;
+                ground-=Mathf.Max(0,Mathf.Cos(weight*12))*scrape;
             }
             float knee=px+(fore?-1:2)+step*.25f, ky=py+2, ankle=(knee+foot)*.5f+(fore?.7f:-2), ay=(ky+ground)/2;
             if(rest){foot=px+(dead?fore?6:-5:fore?3:4);ground=dead?1:-1;ky=-2;ay=-1;ankle=foot-1;}

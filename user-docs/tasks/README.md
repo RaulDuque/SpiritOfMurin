@@ -1,6 +1,6 @@
 # Tarefas do SpiritOfMurin — ponto de retomada
 
-**Ateliê 11B · Implementação em 16/12/2026.** Cervos e javalis C. Aguardar aprovação estética final na branch atelier/fauna-viva-cervos-javalis. [Relatório](../relatorios/2026-12-16-atelier11b-fauna-cervos-javalis.md) · [Comparação](../relatorios/2026-12-16-atelier11b-fauna-cervos-javalis.html#11) · [Verificações](testes-pendentes.md#ateliê-11b)
+**Ateliê 11B · Encerrado em 16/12/2026.** Cervos e javalis C aprovados definitivamente. Validação funcional pendente. [Relatório](../relatorios/2026-12-16-atelier11b-fauna-cervos-javalis.md) · [Comparação](../relatorios/2026-12-16-atelier11b-fauna-cervos-javalis.html#11) · [Verificações](testes-pendentes.md#ateliê-11b)
 
 **Ateliê 11A · Encerrado em 16/12/2026.** Guardião B e Alfa Carmesim aprovados definitivamente. Validação funcional pendente. [Relatório](../relatorios/2026-12-16-atelier11a-fauna-lobos.md) · [Comparação](../relatorios/2026-12-16-atelier11a-fauna-lobos.html#5) · [Roteiro](testes-pendentes.md#ateliê-11a)
 

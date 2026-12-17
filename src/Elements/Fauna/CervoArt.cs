@@ -77,7 +77,7 @@ public struct CervoPose
     /// <summary>Atelier 05: the up/down part of where it faces (−1 up the screen … +1 down): the lowered antlers tilt with
     /// it, so they point along the real charge and not only left or right.</summary>
     public float Mira;
-    public float? AlertTime;
+    public float? AlertTime, ChargeTime;
     public bool MotherBehind;
     public bool Rim, Dry;
 }
@@ -181,10 +181,12 @@ public static class CervoArt
         _kiHas = false;
         _side = p.Lado < 0 ? -1 : 1;
         float speed = run ? SaltosPorSegundo : trot ? 2 : walk ? 1.15f : .46f;
-        float t = Mathf.PosMod(p.T * speed * (young && (walk || run) ? 1.32f : 1),1);
+        float clock = p.ChargeTime ?? p.T;
+        float t = Mathf.PosMod(clock * speed * (young && (walk || run) ? 1.32f : 1),1);
         float a = MathF.Tau*t, breath = dead ? 0 : Mathf.Sin(a)*.65f;
         float dep = rest ? 0 : 2*p.Mira, length = (1-Mathf.Abs(dep)*.17f)*k.Corpo/16;
-        float lift = run && t>.55f ? Mathf.Sin((t-.55f)*Mathf.Pi/.45f)*3 : 0;
+        float stride = charge ? Mathf.Clamp(Mathf.Min(clock / .08f, (1 - p.Progresso) * 8), 0, 1) : 1;
+        float lift = run && t>.55f ? Mathf.Sin((t-.55f)*Mathf.Pi/.45f)*3*stride : 0;
         float weight = warn ? Mathf.Min(1,p.Aviso/(p.Trava>0?p.Trava:.6f)) : 0;
         float brake = p.Fase == CervoFase.Recuperando ? (1-p.Progresso)*(1-p.Progresso) : 0;
         float bob = run ? -Mathf.Abs(Mathf.Sin(a))*1.7f : walk ? Mathf.Sin(2*a)*.7f : breath;
@@ -199,13 +201,14 @@ public static class CervoArt
         {
             float x=(fore?f:h)+(near?-1:2), y=(fore?front:back)+3;
             float u=(t+(near?0:run?.13f:.5f)+(fore?0:run?.5f:.22f))%1;
-            float step=walk?(u<.6f?1-u/.3f:-1+(u-.6f)*5)*3:run?Mathf.Cos(MathF.Tau*u)*7:0;
+            float step=walk?(u<.6f?1-u/.3f:-1+(u-.6f)*5)*3:run?Mathf.Cos(MathF.Tau*u)*7*stride:0;
             float foot=x+(fore?1:-1)+step+(fore?brake*3:0);
-            float ground=-1-lift-(walk && u>.6f?Mathf.Sin((u-.6f)*Mathf.Pi/.4f)*2:run?Mathf.Max(0,Mathf.Sin(u*MathF.Tau))*4:0);
+            float ground=-1-lift-(walk && u>.6f?Mathf.Sin((u-.6f)*Mathf.Pi/.4f)*2:run?Mathf.Max(0,Mathf.Sin(u*MathF.Tau))*4*stride:0);
             if(warn && near && fore && !Travado(p))
             {
-                foot+=Mathf.Sin(p.Aviso*24)*2;
-                ground-=Mathf.Max(0,Mathf.Cos(p.Aviso*24))*2;
+                float scrape = 2 * Mathf.Min(1, (1 - weight) * 5);
+                foot+=Mathf.Sin(p.Aviso*24)*scrape;
+                ground-=Mathf.Max(0,Mathf.Cos(p.Aviso*24))*scrape;
             }
             float knee=x+(fore?-1:2)+step*.25f, ky=y+4, ankle=(knee+foot)*.5f+(fore?.7f:-2), ay=(ky+ground)/2;
             if(rest){foot=x+(dead?fore?6:-5:fore?3:4); ground=dead?1:-1; ky=-2; ay=-1; ankle=foot-1;}

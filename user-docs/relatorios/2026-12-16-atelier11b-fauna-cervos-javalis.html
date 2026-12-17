@@ -5,7 +5,7 @@
 <header><div><small>SPIRIT OF MURIN　 /　 ATELIÊ 11B　 ·　 16 DEZ 2026</small><h1>Orvalho & Ferro</h1></div><a href="2026-12-16-atelier11b-fauna-cervos-javalis.md">Auditoria e decisões ↗</a></header>
 <nav id=tabs></nav><section id=choices></section><section id=bar><button id=play>▶ Animar</button><button id=prev>◀</button><input type=range min=0 max=100 value=55 id=frame aria-label=Quadro><button id=next>▶</button><button id=reset>↺ Início</button><output id=count></output></section>
 <section id=opts></section><section id=flags></section><div id=sheet></div>
-<footer>Etapa 2 · Estudo de pixel art em grade nativa. As sequências são desenhos ilustrativos, sem IA ou física. Atual reúne comandos originais do Ateliê 05 e reconstruções T08e/T08i. A, B e C são propostas. As cenas são montagens, sem capturas do Godot. Em telas estreitas, deslize dentro da ampliação.</footer><script>
+<footer>11B encerrado · Aprovação estética definitiva · Validação funcional pendente · Estudo de pixel art em grade nativa. As sequências são desenhos ilustrativos, sem IA ou física. Atual reúne comandos originais do Ateliê 05 e reconstruções T08e/T08i. A, B e C são propostas. As cenas são montagens, sem capturas do Godot. Em telas estreitas, deslize dentro da ampliação.</footer><script>
 'use strict';
 const T = 32;
 const C = { ground:'#4c5a3e', ground2:'#526142', tuft:'#65774c', tuftDark:'#3d4a33', bloom:'#8e9a6c', sand:'#8f8466', sand2:'#7f755a',
@@ -830,6 +830,12 @@ function original(g,r,s,t,dep,glow,dusk){
  antigoJ(g,{s:1,t,iron,moving:[10,13,16,21].includes(s),state:({9:'Warn',10:'Charge',11:'Recover',13:'Return',16:'ToShelter'})[s]||'Rooting'})
 }
 function make(r,m,s,t,d,glow,dusk,leather=false,cs=false){
+ let stride=1;
+ if(cs&&s==10){
+  const seconds=t*(r>=5?170/(240*(1+.06*ix('level'))*(r==6?1.1:1)):.6);
+  stride=max(0,min(1,seconds/.08,(1-t)*8));
+  t=(seconds*(r>=5?3.2:2.2))%1;
+ }
  const c=cv(128,96),g=ctx(c),o=cv(128,96),b=ctx(o),pins=[],p=coats[r],dep=cs?2*sin(d*PI/4):[0,1,2,1,0,-1,-2,-1][d],side=[1,1,1,-1,-1,-1,-1,1][d],a=2*PI*t;
  g.translate(64,76);let bo=r>=5,young=r==1,stag=r==2||r==3,ice=r==3||r==4,iron=r==6,heavy=m==2||m==3&&(stag||iron),z=iron?(cs?1:1.15):young?(cs?.62:.72):stag?1.12:1;
  let dead=s==14,rest=dead||s==4||s==17,run=[7,10,12].includes(s),walk=[2,3,13,16,18,21].includes(s),warn=s==9,charge=s==10,brake=s==11?(1-t)**2:0,breath=dead?0:sin(a)*.65;
@@ -844,15 +850,15 @@ function make(r,m,s,t,d,glow,dusk,leather=false,cs=false){
  }
  function poly(k,...q){let v=[];for(let i=0;i<q.length;i+=2)v.push(pt(q[i],q[i+1]));for(let y=min(...v.map(a=>a[1]));y<max(...v.map(a=>a[1]));y++){let xs=[],[x1,y1]=v.at(-1);for(let [x2,y2] of v){if((y1<=y)!=(y2<=y))xs.push(round(x1+(x2-x1)*(y-y1)/(y2-y1)));x1=x2;y1=y2}xs.sort((a,b)=>a-b);for(let i=0;i+1<xs.length;i+=2)R(g,xs[i],y,xs[i+1]-xs[i]+1,1,col(k))}}
  function chain(...args){pins.push(args.map(([x,y])=>pt(x,y)))}
- let lift=!bo&&run?(cs?(t>.55?sin((t-.55)*PI/.45)*3:0):max(0,sin(a))*3):0,weight=warn?min(1,t/(bo?.55:.6)):0,rumble=run?-abs(sin(a))*(bo?1:1.7):walk?sin(a*2)*.7:breath;
+ let lift=!bo&&run?(cs?(t>.55?sin((t-.55)*PI/.45)*3*stride:0):max(0,sin(a))*3):0,weight=warn?min(1,t/(bo?.55:.6)):0,rumble=run?-abs(sin(a))*(bo?1:1.7):walk?sin(a*2)*.7:breath;
  let h=(bo?-9:-7)*short-(cs?weight:0),f=(bo?7:6)*short+(charge?1:0)-(cs?weight:0),back=(bo?-14:-17)+rumble-lift-dep,front=back+(bo?(heavy?-6:m==3?-4:-3):heavy?-2:0)+dep*1.65+weight+brake*3;
  if(rest){back=(bo?-9:-7)+breath;front=back-(heavy?2:1)}
  let belly=rest?-1:back+(bo?8:young?6:5),chest=rest?-1:front+(bo?heavy?14:11:heavy?10:8);
  function leg(fore,near){
  let x=(fore?f:h)+(near?-1:2),y=(fore?front:back)+(bo?6:3),u=(t+(near?0:run?.13:.5)+(fore?0:run?.5:.22))%1;
- let step=walk?(u<.6?1-u/.3:-1+(u-.6)*5)*(bo?2:3):run?cos(2*PI*u)*(bo?4:7):0;
- let foot=x+(fore?1:-1)+step+(fore?brake*3:0),Y=-1-lift-(walk?(cs&&u<=.6?0:max(0,sin((u-.6)*PI/.4))*2):run?max(0,sin(u*PI*2))*(bo?2:4):0);
- if(warn&&near&&fore!=bo&&(!cs||weight<1)){let q=cs?(bo?weight*12:t*24):2*a;foot+=sin(q)*2;Y-=max(0,cos(q))*2;dust.push([foot,Y])}
+ let step=walk?(u<.6?1-u/.3:-1+(u-.6)*5)*(bo?2:3):run?cos(2*PI*u)*(bo?4:7)*stride:0;
+ let foot=x+(fore?1:-1)+step+(fore?brake*3:0),Y=-1-lift-(walk?(cs&&u<=.6?0:max(0,sin((u-.6)*PI/.4))*2):run?max(0,sin(u*PI*2))*(bo?2:4)*stride:0);
+ if(warn&&near&&fore!=bo&&(!cs||weight<1)){let q=cs?(bo?weight*12:t*24):2*a;let scrape=cs?2*min(1,(1-weight)*5):2;foot+=sin(q)*scrape;Y-=max(0,cos(q))*scrape;dust.push([foot,Y])}
  let knee=x+(fore?-1:2)+step*.25,ky=y+(bo?2:4),ankle=(knee+foot)*.5+(fore?.7:-2),ay=(ky+Y)/2;
  if(rest){foot=x+(dead?fore?6:-5:fore?3:4);Y=dead?1:-1;ky=-2;ay=-1;ankle=foot-1}
  let tone=near?3:1;
@@ -1020,7 +1026,7 @@ function draw(){
  [...$('tabs').children].forEach((b,j)=>b.classList.toggle('sel',j==tab));
  let r=ix('role'),s=+$('phase').value;
  if(tab==10){
- textBlock('11　Da aprovação ao C#','Esquerda · proposta C aprovada. Direita · transcrição das rotinas Montar e Desenhar. Mesma fase nas duas escalas. O cursor move o ciclo de cada pose. A fixação do Ferro começa em 55%. Os primeiros dez recortes preservam o estudo anterior. Esta comparação não é uma captura do motor.');
+ textBlock('11　Implementação aprovada · C#','Esquerda · proposta C aprovada. Direita · transcrição das rotinas Montar e Desenhar. Mesma fase nas duas escalas. Na investida, o cursor percorre a distância e a passada acompanha o avanço. Nas outras poses, move o ciclo. A fixação do Ferro começa em 55%. Os primeiros dez recortes preservam o estudo anterior. Esta comparação não é uma captura do motor.');
  const rows=[[2,8,0,'Defensor · firme'],[0,0,0,'Mãe · pastagem'],[1,3,0,'Filhote · trote de aproximação'],[3,8,0,'Cristal · firme'],[4,5,0,'Cristal · alerta ao entardecer'],[5,15,0,'Mata · fuçando'],[6,9,1,'Ferro · fixação em três quartos']];
  for(let [role,state,direction,label] of rows){
  textBlock(on('names')?label:'◇',role==1?'Escala juvenil da proposta 0,72 · configuração preservada em C# 0,62':role==6?'A faixa física precede a escala visual única de 1,15.':'');

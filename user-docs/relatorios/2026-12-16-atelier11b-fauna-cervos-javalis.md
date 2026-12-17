@@ -1,8 +1,25 @@
 # Ateliê 11B · Orvalho & Ferro
 
-16/12/2026 · Etapa 2 · Implementação na branch · Base bf5c934 · [Prancha interativa](2026-12-16-atelier11b-fauna-cervos-javalis.html) · [Ficha](../../promptgpt/atelier/11b-fauna-viva-cervos-e-javalis.md)
+16/12/2026 · Encerramento · Aprovação estética definitiva · Base bf5c934 · [Prancha interativa](2026-12-16-atelier11b-fauna-cervos-javalis.html) · [Ficha](../../promptgpt/atelier/11b-fauna-viva-cervos-e-javalis.md)
 
 **C para cervos e C para javalis, com 2B, 3B, 5B, 6B, 7B, 8B, 9B e 10A.** A fêmea conduz a leitura da fuga pelo pescoço e pelas orelhas. O defensor precisa de peito para sustentar a galhada abaixada. No lamaçal, a diferença mais importante aparece depois da freada. O javali comum oferece a frente. O raro ainda protege a cabeça.
+
+## Encerramento oficial
+
+O criador aprovou a direção artística e a implementação em 16/12/2026. Decisões definitivas **1C · 2B · 3B · 4C · 5B · 6B · 7B · 8B · 9B · 10A**. As alternativas e medidas históricas abaixo permanecem para consulta.
+
+| Commit revisado | Escopo e resultado |
+|---|---|
+| 7762907 | Auditoria, índice e estudos. O recorte 11 distingue o estudo e a transcrição da implementação. |
+| 2bb73ce | Pose dos cervos, formas, luz, inspeção e vínculo da ferramenta histórica. Superfície reutilizável, sem referências a nós armazenadas no desenhista. |
+| f49ebf2 | Movimento dos javalis, leitura do terreno, carcaças e exposição da recuperação. Guarda, dano e colisões permanecem no código anterior. |
+| a06bb38 | Galeria, mapa opcional, Art Bible, índices, roteiro e comparação. Os modelos do Atlas permanecem independentes. |
+
+### Correções de encerramento
+
+A passada usava o relógio geral e podia começar com patas suspensas. A apresentação agora deriva a fase da distância e velocidade da investida. A amplitude cresce nos primeiros 80 ms e diminui nos últimos 12,5% do trajeto livre. A raspagem perde amplitude antes da trava. O relógio contínuo do Ki permanece separado. O desenho da carcaça rara restaura a transformação mesmo se houver interrupção. A aba 11 incorpora a correção de passada.
+
+A revisão direta cobriu os 20 arquivos dos quatro commits. A referência de 48 px e o Guardião B seguem como régua de escala, apoio e separação de planos. A análise estática preserva 0,62 e 1,15, contorno espelhado, sombra de contato única, assistência em escala física e separação entre postura e impacto lógico. Não foram editados parâmetros, IA decisória, maestria, Trilha, Juca, Laboratório, desenhos do Atlas ou persistência. Não houve revisão independente. As hipóteses do 11G continuam sem implementação.
 
 ## Entrega de implementação
 
@@ -156,8 +173,8 @@ Boar.Hit exige origem diferente de Vector2.Zero e distância ao quadrado acima d
 2. O temporizador de imobilidade abaixo de 420 px pode acumular antes das 17h. Entre 17h e 20h30 o alvo de brilho é 0,35 + 0,65 × fração de 1,5 s, fora dessa faixa é 0,2, com aproximação de 0,8/s. PlainsGame.Wolf.cs registra descoberta única do raro vivo a até 90 px por 15 XP independentemente da hora ou imobilidade. Separar evidência de descoberta, brilho e texto da placa do mapa.
 3. Comparar no futuro o despertar por jogador e por predador em BoarBrain.cs e o efeito da origem ausente na recuperação do raro. Registrar hora, ruído, rumo, origem e fase. Alterar qualquer regra afetaria risco ou maestria e exige outra aprovação.
 
-## Estado da entrega
+## Validação funcional pendente
 
-Implementação na branch atelier/fauna-viva-cervos-javalis. Direção aprovada. Aprovação estética final e validação funcional pendentes em separado. Abertura visual do HTML local não verificada. Sem testes, simulações, jogo, Godot ou Painel. Sem integração à main.
+A aprovação estética está encerrada. [Roteiro de validação pelo criador](../tasks/testes-pendentes.md#ateliê-11b). Nenhum teste, simulação, jogo, Godot ou Painel foi executado. A comparação HTML é uma transcrição, sem verificação visual em execução. A ferramenta separada de pranchas não foi compilada.
 
-Compilado e revisado. Validação no jogo aguarda o criador ([checklist](../tasks/testes-pendentes.md#ateliê-11b)). Uma execução de `dotnet build --no-incremental` em 30,68 s, 0 erros e 2 avisos em arquivos fora da alteração. CS0108 em InventarioCheck.cs linha 160 por ocultação de Control.Size e CS0219 em TechCheck.cs linha 143 pela variável went sem uso. A ferramenta separada de pranchas não foi compilada.
+**Compilação final.** Compilado e revisado. Validação no jogo aguarda o criador. Uma execução de `dotnet build --no-incremental` em 14,11 s, 0 erros e 2 avisos anteriores. CS0108 em InventarioCheck.cs linha 160 e CS0219 em TechCheck.cs linha 143. Os arquivos apontados não foram alterados.

@@ -401,7 +401,11 @@ public partial class Deer : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
             DeerState.Dead => CervoFase.Morto,
             _ => CervoFase.Olhando,
         },
-        Lado = facing.X < 0 ? -1 : 1, T = t, Cristal = rare, Brilho = glow, Entardecer = dusk, Flash = flash, Faisca = spark,
+        Lado = facing.X < 0 ? -1 : 1,
+        // A live charge starts with planted hooves, independently of the idle clock.
+        T = t,
+        ChargeTime = st == DeerState.Charge ? (travel >= 0 ? travel / Mathf.Max(1, s.ChargeSpeed) : stateTime) : null,
+        Cristal = rare, Brilho = glow, Entardecer = dusk, Flash = flash, Faisca = spark,
         Aviso = st == DeerState.Warn ? Mathf.Clamp(stateTime / Mathf.Max(0.05f, s.WarnSeconds), 0, 1) : 0,
         Trava = s.WarnTrackFraction,
         AlertTime = st == DeerState.Alert ? stateTime : 1,

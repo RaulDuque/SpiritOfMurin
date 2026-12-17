@@ -2,7 +2,9 @@
 
 ## Ateliê 11B
 
-16/12/2026 · Não executado. [Referência visual](../relatorios/2026-12-16-atelier11b-fauna-cervos-javalis.html#11). Aprovação da direção recebida. Conferir a aparência final separadamente.
+16/12/2026 · Não executado. [Referência visual](../relatorios/2026-12-16-atelier11b-fauna-cervos-javalis.html#11). Direção e implementação aprovadas definitivamente. As verificações de execução continuam pendentes.
+
+- [ ] Iniciar investidas em momentos diferentes do repouso. Conferir que cada saída começa em apoio, sem salto de fase nem reinício dos fios de Ki. Observar freada no fim do percurso e interrupção por obstáculo. Conferir a escala após a carcaça rara.
 
 - [ ] Galeria 5 e 6 e Inspeção F → 7 e F → 10. Reconhecer os sete papéis em 1×. Conferir o Atlas e os limites das células.
 - [ ] Bosque com 7 e 13 indivíduos. Conferir cascos, orelhas, trote junto à mãe, alerta, fuga de lobo, sono e retorno. Cruzar blocos, afastar e retomar a jornada sem duplicação ou oscilação de lado. Medir FPS, tempo de quadro e alocações nas mesmas condições.

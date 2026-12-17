@@ -6,7 +6,7 @@ Documentação de cada sessão de trabalho para o criador revisar: o que foi dec
 
 | Data | Arquivo | Conteúdo |
 |---|---|---|
-| 2026-12-16 | [Ateliê 11B · Cervos e javalis](2026-12-16-atelier11b-fauna-cervos-javalis.md) · [Prancha HTML](2026-12-16-atelier11b-fauna-cervos-javalis.html) | Etapa 2 · [C# e proposta em 1× e 3×](2026-12-16-atelier11b-fauna-cervos-javalis.html#11) · aprovação final pendente |
+| 2026-12-16 | [Ateliê 11B · Cervos e javalis](2026-12-16-atelier11b-fauna-cervos-javalis.md) · [Prancha HTML](2026-12-16-atelier11b-fauna-cervos-javalis.html) | Encerrado · [C# e proposta em 1× e 3×](2026-12-16-atelier11b-fauna-cervos-javalis.html#11) · estética aprovada, validação funcional pendente |
 | 2026-12-16 | [Ateliê 11A · Lobos da Encosta Cinzenta](2026-12-16-atelier11a-fauna-lobos.md) · [Prancha HTML](2026-12-16-atelier11a-fauna-lobos.html) | Encerrado · Guardião B e Alfa Carmesim oficiais, validação funcional pendente |
 | 2026-12-15 | [Ateliê 10 · Trilha do Riacho e Juca](2026-12-15-atelier10-caminhos-e-viajantes.md) · [Prancha HTML](2026-12-15-atelier10-caminhos-e-viajantes.html) | Encerrado · estética e funcionalidades aprovadas, validação funcional pendente |
 | 2026-12-15 | [Ateliê 09 · implementação e auditoria](2026-12-14-atelier09-rochas-jazidas.md) · [Prancha HTML](2026-12-14-atelier09-rochas-jazidas.html) | Dez perfis, 36 jazidas, trabalho, jade e 24 arquivos de distribuição preservados · estética aprovada, validação funcional pendente |

@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Owned By**: art-director
-> **Last Updated** · 2026-12-16 · Ateliê 11B em revisão estética. Guardião B e Alfa Carmesim continuam oficiais.
+> **Last Updated** · 2026-12-16 · Ateliê 11B aprovado definitivamente. Guardião B e Alfa Carmesim continuam oficiais.
 > **Art Director Sign-Off (AD-ART-BIBLE)**: REVISED 2026-11-25 — CONCERNS em Seções 1, 2 e 4.6/4.8 corrigidos (ver `user-docs/relatorios/2026-11-25-ad-art-bible-revisao.md`)
 
 `/art-bible` writes these nine sections in this order and replaces each
@@ -1006,9 +1006,11 @@ Juca leva cesto trançado, vara e faixa. Pés apoiados, ombro recebe a carga e a
 
 ## Ateliê 11B · Orvalho e Ferro · 16/12/2026
 
-Direção aprovada, implementação aguardando aprovação estética final. [Referências em escala nativa e ampliada](../../user-docs/relatorios/2026-12-16-atelier11b-fauna-cervos-javalis.html#11).
+Direção e implementação aprovadas definitivamente pelo criador. Referência oficial da Planície. Validação funcional em aberto. [Referências em escala nativa e ampliada](../../user-docs/relatorios/2026-12-16-atelier11b-fauna-cervos-javalis.html#11).
 
 - **Cervos C.** A luz separa a escápula da cintura. Preservar o espaço sob o ventre e distinguir os apoios distantes pelo tom escuro. O pescoço da fêmea acompanha as orelhas ao subir. O defensor sustenta a galhada com o peito. Cria a 0,62 com focinho curto, pintas em grupos e trote mais rápido.
 - **Cristal B.** Macho firme com pontas facetadas e fêmea erguendo a cabeça com brotos curtos. Conservar osso na raiz, brilho frio quebrado em faces e poucos fios no entardecer. Não usar o brilho das jazidas.
 - **Javalis C.** Focinho varrendo o solo na procura de alimento. Na preparação o animal recolhe o peso, firma os cascos e fixa a cabeça. Casca-de-Ferro B em três quartos, escala única de 1,15. Couro escuro entre placas de bordas gastas, testa protegida mesmo ao frear.
 - **Leitura comum.** Perfil e três quartos acima e abaixo, recorte estreito à noite, contato único com o chão. Comparar com o Espadachim B de 48 px e o Guardião B. Preservar as silhuetas na chuva, na lama e sob a Natureza Viva C. O Atlas mantém seus próprios desenhos.
+
+**Continuidade da investida.** O casco termina a raspagem quando a mira trava. O primeiro apoio e a freada acompanham a distância percorrida, independentemente da fase anterior de repouso. O brilho de Ki mantém seu próprio ritmo. Preservar a abertura do javali comum e a placa frontal do raro ao recuperar o equilíbrio.
