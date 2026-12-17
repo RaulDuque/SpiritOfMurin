@@ -48,6 +48,9 @@ public struct PatoPose
     public Creatures.SpeciesSleep? Sono;
     /// <summary>T13: a seeded offset so the flock does not breathe in step.</summary>
     public float Fase0;
+    public Vector2 Rumo;
+    public float? Passo, Imersao;
+    public float Retorno;
 }
 
 /// <summary>
@@ -244,30 +247,21 @@ public static class PatoArt
     public static void Draw(CanvasItem c, in PatoPose p)
     {
         if (p.Fase == PatoFase.Submerso) return;
-        var forma = FormaDe(p.Fase, p.T);
-        if (forma == null) return;
+        bool air = p.Fase == PatoFase.Voando;
+        bool water = !air && p.Afunda > 0;
         int lado = p.Lado < 0 ? -1 : 1;
-        var pal = p.Jade ? PaletaJade : Paleta;
-        if (p.Fase == PatoFase.Dormindo && p.Afunda <= 0)
+        if (!water) Sombra(c,p.Altura,air?1+.15f*Mathf.Sin(p.T*17):1);
+        var art = new AveArt(2,p.Jade,lado,air?p.Rumo:Vector2.Zero);
+        art.Duck(p,false);
+        art.Paint(c,p.Flash,p.Altura,water);
+        if (!water)
         {
-            // T13: the slow breath (the body one pixel fuller on the in-breath) and a faint z now and then
-            Sombra(c, 0);
-            float br = SonoArt.Inspira(p.T, p.Sono, p.Fase0);
-            forma.Pintar(c, pal, lado, 0, 0, sy: 1 + 0.1f * br, flash: p.Flash);
-            SonoArt.Zzz(c, new Vector2(lado * 1, -13), p.T, p.Sono, lado, p.Fase0);
+            if (p.Fase == PatoFase.Dormindo)
+                SonoArt.Zzz(c,new Vector2(lado,-16),p.T,p.Sono,lado,p.Fase0);
             return;
         }
-        if (p.Afunda <= 0)
-        {
-            Sombra(c, p.Altura);
-            float bob = p.Fase == PatoFase.Andando ? Mathf.Round(Mathf.Abs(Mathf.Sin(p.T * 12f))) : 0;
-            forma.Pintar(c, pal, lado, 0, -Mathf.Round(p.Altura) - bob, flash: p.Flash);
-            return;
-        }
-        // in the water: the body sinks by Afunda and is cut at the surface (y = 0); the light line where it meets the water
-        float bobW = Mathf.Round(Mathf.Sin(p.T * 2.4f) * 0.6f);
-        float dy = Mathf.Round(p.Afunda) + bobW;
-        forma.Pintar(c, pal, lado, 0, dy, flash: p.Flash, corte: 0);
+        if (p.Jade && p.Afunda >= 3 && p.Fase != PatoFase.Mergulho)
+            c.DrawRect(new Rect2(lado*5-3,2,6,1),new Color(PaletaJade[2],.42f));
         float w = p.Fase == PatoFase.Mergulho ? 8 : 12;
         c.DrawRect(new Rect2(-w / 2 - (lado > 0 ? 1 : -1), 0, w, 1), new Color(LinhaDagua, 0.75f));
         if (p.Esteira)
@@ -284,10 +278,17 @@ public static class PatoArt
     }
 
     /// <summary>The shadow under the feet: full on the ground, smaller and lighter in the air.</summary>
-    public static void Sombra(CanvasItem c, float altura)
+    internal static void Carcaca(CanvasItem c,bool rare)
+    {
+        var art = new AveArt(2,rare,1,Vector2.Zero);
+        art.Duck(new PatoPose { Jade=rare },true);
+        art.Paint(c,0,0);
+    }
+
+    public static void Sombra(CanvasItem c, float altura, float spread=1)
     {
         float k = Mathf.Clamp(1 - altura / 60f, 0.35f, 1);
-        float w = Mathf.Round(12 * k);
+        float w = Mathf.Round(12 * k * spread);
         c.DrawRect(new Rect2(-w / 2, -1, w, 3), new Color(SombraCor, SombraCor.A * k));
     }
 

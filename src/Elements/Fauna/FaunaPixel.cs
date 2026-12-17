@@ -31,7 +31,16 @@ internal sealed class FaunaPixel
         new("#302329"), new("#563834"), new("#875541"), new("#b37c55"), new("#d39e6e"), new("#f5dab1"), new("#fff2d0"), new("#dd957f"),
         new("#192538"), new("#364960"), new("#607593"), new("#91abc3"), new("#c9d2dc"), new("#eef3f8"), new("#ffffff"), new("#c5a7de"),
         new("#221724"), new("#4c2325"), new("#883624"), new("#bd4f25"), new("#e67432"), new("#f4ab56"), new("#ffe7bc"), new("#49222b"),
-        new("#171725"), new("#303043"), new("#525269"), new("#78798a"), new("#a6a7b0"), new("#dcd7d2"), new("#fffff8"), new("#2c2637")
+        new("#171725"), new("#303043"), new("#525269"), new("#78798a"), new("#a6a7b0"), new("#dcd7d2"), new("#fffff8"), new("#2c2637"),
+        // 11D · Vento, Nuvem, Campina, Fogo, Pato, Jade, detalhes.
+        new("#201820"), new("#382936"), new("#533b39"), new("#845436"), new("#b27c48"), new("#deb776"), new("#f2dfb2"), new("#fff5d8"),
+        new("#201a32"), new("#354866"), new("#587798"), new("#809fc0"), new("#a4c8dd"), new("#c5e4f6"), new("#e6f8ff"), new("#ffffff"),
+        new("#211625"), new("#462837"), new("#69332b"), new("#974c2b"), new("#c77138"), new("#e3a650"), new("#f1d184"), new("#fff2d9"),
+        new("#301528"), new("#531932"), new("#80253d"), new("#af3740"), new("#d8642a"), new("#f18b37"), new("#f5c768"), new("#fff3ba"),
+        new("#191a23"), new("#393337"), new("#58483d"), new("#856551"), new("#948a77"), new("#b5af96"), new("#ddd6b8"), new("#fff3d9"),
+        new("#10252e"), new("#183d47"), new("#255956"), new("#337668"), new("#5ba88b"), new("#82c9a8"), new("#b5e6ce"), new("#efffe4"),
+        new("#2f5a44"), new("#c74235"), new("#285944"), new("#2f9a82"), new("#8ae6cc"), new("#5fe0c4"), new("#3a5a9a"), new("#e7ac43"),
+        new("#ae6630"), new("#87422b"), new("#519076"), new("#d8642a"), new("#9a3a1e"), new("#f0c890"), new("#b03a5a"), new("#7a2e48"),
     };
     private int _base, _side, _left, _right, _top, _bottom;
     private float _scale;
@@ -48,6 +57,13 @@ internal sealed class FaunaPixel
     {
         var p = Begin(0, 1, side);
         p._base = 69 + (fox ? 16 : 0) + (rare ? 8 : 0);
+        return p;
+    }
+
+    internal static FaunaPixel Bird(int species, bool rare, int side)
+    {
+        var p = Begin(0, 1, side);
+        p._base = 101 + 16 * species + (rare ? 8 : 0);
         return p;
     }
 

@@ -51,15 +51,15 @@ public partial class Inspecao
             var s = HawkSettings.Current;
             Text("FAUNA — Falcão-de-Vento (T08g) e o Falcão Asas-de-Nuvem (raro)", new Vector2(10, 16), 11, "#ffd166");
             var (st, k, stT) = HawkLoop(s, _t);
-            // the loop at half its real height (×2): the bird and its shadow on the ground line
-            float alt = st switch { HawkState.Soar or HawkState.Spot => s.Altitude * 0.5f, HawkState.Dive => s.Altitude * 0.5f * (1 - k) * (1 - k), HawkState.Climb => s.Altitude * 0.5f * k * k, _ => 0 };
+            // the loop at half its real height: the bird and its shadow on the ground line
+            float alt = st switch { HawkState.Soar or HawkState.Spot => s.Altitude * 0.5f, HawkState.Dive => s.Altitude * 0.5f * (1 - k) * (1 - .3f*k), HawkState.Climb => s.Altitude * 0.5f * k * k, _ => 0 };
             float x = st switch { HawkState.Dive => 40 * k, HawkState.Ground => 40, HawkState.Climb => 40 + 20 * k, _ => 10 * Mathf.Sin(_t) };
             for (int row = 0; row < 2; row++)
             {
                 var ground = new Vector2(70 + x * 2, 150 + row * 110);
                 DrawLine(new Vector2(10, ground.Y + 2), new Vector2(360, ground.Y + 2), new Color(0, 0, 0, 0.2f));
-                DrawSetTransform(ground, 0, Vector2.One * 2);
-                FalcaoArt.Draw(this, Hawk.PoseOf(st, Vector2.Right, _t, alt, row == 1, 0, stT) with { Altura = alt });
+                DrawSetTransform(ground, 0, Vector2.One * 1.22f);
+                FalcaoArt.Draw(this, Hawk.PoseOf(st, Vector2.Right, _t, alt, row == 1, 0, stT, k) with { Altura = alt });
                 DrawSetTransform(Vector2.Zero, 0, Vector2.One);
                 Text(row == 0 ? "Falcão-de-Vento" : "Falcão Asas-de-Nuvem (1% por território)", new Vector2(10, ground.Y - 100), 9, row == 1 ? "#bfe6ff" : "#a6f2e2");
             }
@@ -73,13 +73,13 @@ public partial class Inspecao
             for (int i = 0; i < poses.Length; i++)
                 for (int r = 0; r < 2; r++)
                 {
-                    DrawSetTransform(new Vector2(214 + i * 30, 70 + r * 44), 0, Vector2.One);
-                    FalcaoArt.Draw(this, new FalcaoPose { Fase = poses[i].F, Lado = 1, T = _t, Altura = poses[i].H, AsasDeNuvem = r == 1, Marca = true, Aviso = Mathf.PosMod(_t, 1), Forma = s.Shape.ToForma() });
+                    DrawSetTransform(new Vector2(214 + i * 30, 70 + r * 44), 0, Vector2.One * .54f);
+                    FalcaoArt.Draw(this, new FalcaoPose { Fase = poses[i].F, Lado = 1, T = _t, Altura = poses[i].H, AsasDeNuvem = r == 1, NaFase = Mathf.PosMod(_t,1.2f), Progresso = Mathf.PosMod(_t,1), Marca = true, Aviso = Mathf.PosMod(_t, 1), Forma = s.Shape.ToForma() });
                     DrawSetTransform(Vector2.Zero, 0, Vector2.One);
                 }
             Text("tamanho do jogo: planando, guincho, rasante, no chão, subindo", new Vector2(200, 30), 7, "#a39e8c");
             DrawKnobs(new Vector2(372, 40));
-            Text("corpo, asas (planando e no mergulho), cauda, bico, garras, sombra: src/Elements/Fauna/FalcaoArt.cs → Voo, Mergulho, Pousado, Sombra · cores: Vento, Nuvem · rastro: Rastro, RastroCor", new Vector2(10, 318), 7);
+            Text("corpo, asas (planando e no mergulho), cauda, bico, garras, sombra: src/Elements/Fauna/AveArt.cs → Hawk · sombra: FalcaoArt · cores: FaunaPixel · rastro: Rastro, RastroCor", new Vector2(10, 318), 7);
             Text("altura, círculo, aviso, rasante, janela no chão, alvos: assets/data/plains/plains_falcao.json · comportamento: src/Creatures/HawkBrain.cs · corpo: Hawk.cs", new Vector2(10, 330), 7);
             Text("na Planície: hawk_chance, hawk_spacing_tiles em plains_worldgen.json; um garantido sobre os Campos das Tocas", new Vector2(10, 342), 7);
             Text(_note, new Vector2(10, 354), 7, "#ffd166");

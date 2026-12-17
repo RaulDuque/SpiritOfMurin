@@ -189,7 +189,7 @@ public partial class Vitrine : Node2D
                 cells.Add(($"{(jade ? "Pato-de-Jade" : "Pato")}\n{f.ToString().ToLowerInvariant()}",
                     Paint((c, t) => PatoArt.Draw(c, new PatoPose { Fase = f, Lado = 1, T = t, Afunda = sink, Altura = f == PatoFase.Voando ? 14 : 0, Esteira = f == PatoFase.Nadando, Jade = jade }))));
             }
-            y = Grid(y, cells, 70, 30);
+            y = Grid(y, cells, 76, 58);
         }
         // the pheasant (common and Cauda-de-Fogo)
         var fases = new[] { FaisaoFase.Bicando, FaisaoFase.Andando, FaisaoFase.Sentinela, FaisaoFase.Correndo, FaisaoFase.Decolando, FaisaoFase.Voando };
@@ -199,7 +199,7 @@ public partial class Vitrine : Node2D
             foreach (var f in fases)
                 cells.Add(($"{(fire ? "Cauda-de-Fogo" : "Faisão")}\n{f.ToString().ToLowerInvariant()}",
                     new PlainsGame.StillPheasant { Pose = new FaisaoPose { Fase = f, Lado = 1, Altura = f == FaisaoFase.Voando ? 14 : f == FaisaoFase.Decolando ? 5 : 0, CaudaDeFogo = fire } }));
-            y = Grid(y, cells, 70, 30);
+            y = Grid(y, cells, 76, 58);
         }
         // the viper (common and Jade) and the turtle (common and Musgo-Antigo)
         var vfases = new[] { ViboraFase.Aquecendo, ViboraFase.Alerta, ViboraFase.Enrolada, ViboraFase.Bote, ViboraFase.Voltando };
@@ -256,7 +256,7 @@ public partial class Vitrine : Node2D
         foreach (var (rare, name) in new[] { (false, "Falcão-de-Vento"), (true, "Asas-de-Nuvem") })
         {
             var cells = hawkPoses.Select(p => ($"{name}\n{p.Name}", (Node2D)new PlainsGame.StillHawk { Pose = new FalcaoPose { Fase = p.F, Altura = p.H, AsasDeNuvem = rare, Lado = 1, Progresso = 0.5f } })).ToList();
-            y = Grid(y, cells, 100, 70);
+            y = Grid(y, cells, 100, 102);
         }
         return y;
     }

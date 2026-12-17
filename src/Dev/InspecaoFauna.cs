@@ -326,13 +326,13 @@ public partial class Inspecao
                 for (int i = 0; i < fases.Length; i++)
                 {
                     var at = new Vector2(55 + i * 100, 120 + row * 110);
-                    DrawSetTransform(at, 0, Vector2.One * 3);
+                    DrawSetTransform(at, 0, Vector2.One * 1.45f);
                     FaisaoArt.Draw(this, new FaisaoPose { Fase = fases[i].F, Lado = 1, T = _t, Altura = fases[i].H, CaudaDeFogo = row == 1 });
                     DrawSetTransform(Vector2.Zero, 0, Vector2.One);
                     Text(fases[i].Name, at + new Vector2(-18, 18), 8);
                 }
             Text("comum", new Vector2(10, 70), 9, "#a6f2e2"); Text("Cauda-de-Fogo (raro)", new Vector2(10, 180), 9, "#a6f2e2");
-            Text("penacho e cabeça: src/Elements/Fauna/FaisaoArt.cs → Cabeca · asas: Asas · sombra: Sombra · cores: no topo", new Vector2(10, 300), 8);
+            Text("penacho e cabeça: src/Elements/Fauna/AveArt.cs → Head · asas: Wing · sombra: FaisaoArt · cores: FaunaPixel", new Vector2(10, 300), 8);
             Text("tempo de fuga (sinal, corrida, voo), distância de alerta, tamanho do bando, chance do raro: assets/data/plains/plains_faisao.json", new Vector2(10, 314), 8);
             Text("comportamento: src/Creatures/PheasantFlockBrain.cs · bando e ave: src/Creatures/Pheasant.cs · onde nasce: pheasant_flock_chance em plains_worldgen.json", new Vector2(10, 328), 8);
             Text("na Planície: o raro é sorteado por BANDO (lugar + semente) — mapa de testes ou Inspeção para vê-lo sem procurar", new Vector2(10, 342), 8);

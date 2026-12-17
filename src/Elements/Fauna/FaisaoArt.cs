@@ -1,5 +1,4 @@
 using Godot;
-using SpiritOfMurin.Characters;
 
 namespace SpiritOfMurin.Elements;
 
@@ -23,6 +22,9 @@ public struct FaisaoPose
     public float Flash;
     /// <summary>Board only (the creator's choice of the Cauda-de-Fogo's colour): the orange-fire palette instead of the wine-ember one.</summary>
     public bool FogoLaranja;
+    public Vector2 Rumo;
+    public float? Passo, Impulso;
+    public float Carga;
 }
 
 /// <summary>
@@ -32,8 +34,8 @@ public struct FaisaoPose
 /// and <b>fly</b> to the trees. The rare <b>Cauda-de-Fogo</b> has the tail and the back in ember red.
 /// <b>Where to change it:</b>
 /// <list type="bullet">
-/// <item>the <b>crest</b> (penacho) and the head: <see cref="Cabeca"/>; the neck's height for the sentinel: <c>pescoco</c> in <see cref="Draw"/>;</item>
-/// <item>the <b>wings</b>: <see cref="Asas"/> (span, flap);</item>
+/// <item>the <b>crest</b> (penacho) and the head: AveArt.Head; the neck's height for the sentinel: <c>pescoco</c> in <see cref="Draw"/>;</item>
+/// <item>the <b>wings</b>: AveArt.Wing (span, flap);</item>
 /// <item>the <b>shadow</b>: <see cref="Sombra"/> (size, how it shrinks with the height);</item>
 /// <item>the colours: the constants (the Cauda-de-Fogo's in <see cref="FogoCauda"/>, <see cref="FogoDorso"/>);</item>
 /// <item>how long the run and the flight last, the alert distance, the flock's size: <c>assets/data/plains/plains_faisao.json</c>;
@@ -56,91 +58,26 @@ public static class FaisaoArt
     /// <summary>The ground shadow (the same as the other animals).</summary>
     public static readonly Color SombraCor = new(8 / 255f, 10 / 255f, 8 / 255f, 0.35f);
 
-    [System.ThreadStatic] private static PixelPainter? _paint;
-
-    /// <summary>Draws the pheasant on <paramref name="c"/> in <paramref name="p"/>.</summary>
     public static void Draw(CanvasItem c, in FaisaoPose p)
     {
-        var pp = _paint ??= new PixelPainter();
-        int s = p.Lado < 0 ? -1 : 1;
-        Sombra(c, p.Altura);
-        float y0 = -Mathf.Round(p.Altura);
-        bool ar = p.Fase is FaisaoFase.Decolando or FaisaoFase.Voando || p.Altura > 0.5f;
-        bool corre = p.Fase == FaisaoFase.Correndo;
-        // body: leaning forward when running, level otherwise
-        float lean = corre ? 1 : 0;
-        float bob = p.Fase == FaisaoFase.Andando ? Mathf.Round(Mathf.Abs(Mathf.Sin(p.T * 9f))) : 0;
-        float bx = -6, by = -8 + y0 - bob + lean;
-        // the long tail behind (flat when running and flying, raised a little when standing)
-        Color cauda = p.CaudaDeFogo ? (p.FogoLaranja ? LaranjaCauda : FogoCauda) : Cauda, barra = p.CaudaDeFogo ? FogoBarra : CaudaBarra;
-        float tailRise = corre || ar ? 0 : 3;
-        pp.Line(X(s, bx + 1), by + 3, X(s, bx - 8), by + 3 - tailRise, cauda, 2);
-        pp.Rect(X(s, bx - 4) - (s < 0 ? 0 : 0), by + 3 - tailRise * 0.5f - 1, 1, 1, barra);
-        pp.Rect(X(s, bx - 7), by + 3 - tailRise * 0.9f - 1, 1, 1, barra);
-        // legs (on the ground only)
-        if (!ar)
-        {
-            float step = corre ? Mathf.Sin(p.T * 22f) * 2 : p.Fase == FaisaoFase.Andando ? Mathf.Sin(p.T * 9f) : 0;
-            pp.Line(X(s, -1 + step), y0 - 3, X(s, -1 + step), y0, Pernas, 1);
-            pp.Line(X(s, 2 - step), y0 - 3, X(s, 2 - step), y0, Pernas, 1);
-        }
-        // body, back and belly light
-        pp.Rect(X(s, bx, 11), by, 11, 5, Corpo);
-        pp.Rect(X(s, bx + 1, 7), by, 7, 2, p.CaudaDeFogo ? (p.FogoLaranja ? LaranjaDorso : FogoDorso) : Dorso);
-        pp.Rect(X(s, bx + 2, 6), by + 3, 6, 1, CorpoLuz);
-        pp.Rect(X(s, bx + 3, 1), by + 1, 1, 1, CorpoLuz); pp.Rect(X(s, bx + 6, 1), by, 1, 1, CorpoLuz); // speckles
-        // neck and head: down to the ground when pecking, straight up for the sentinel, forward when running
-        float pescoco = p.Fase switch { FaisaoFase.Sentinela => 7, FaisaoFase.Bicando => -3, FaisaoFase.Correndo => 2, _ => 4 };
-        float peck = p.Fase == FaisaoFase.Bicando && Mathf.Sin(p.T * 5f) > 0.3f ? 2 : 0;
-        float nx = bx + 9 + (corre ? 2 : 0), ny = by + 1;
-        float hx = nx + (p.Fase == FaisaoFase.Bicando ? 2 : corre ? 2 : 0), hy = ny - pescoco + peck;
-        pp.Line(X(s, nx), ny, X(s, hx), hy + 1, Cabeca_, 2);
-        pp.Rect(X(s, nx - 1, 2), ny, 2, 1, Colar);
-        Cabeca(pp, s, hx, hy, p.Fase == FaisaoFase.Sentinela);
-        // wings: open while taking off and flying, folded on the body otherwise
-        if (ar) Asas(pp, s, bx, by, p.T);
-        pp.Flush(c, Contorno);
-        if (p.Flash > 0) c.DrawRect(new Rect2(bx, by, 11, 5), new Color(1, 1, 1, Mathf.Min(1, p.Flash * 3)));
+        bool air = p.Fase is FaisaoFase.Decolando or FaisaoFase.Voando;
+        Sombra(c,p.Altura,air ? 1+.18f*Mathf.Sin(p.T*26) : 1);
+        var art = new AveArt(1,p.CaudaDeFogo,p.Lado,air?p.Rumo:Vector2.Zero);
+        art.Pheasant(p,false);
+        art.Paint(c,p.Flash,p.Altura);
     }
 
-    // x of a shape for the side the bird faces (mirrors around the feet); w = the shape's width
-    private static float X(int s, float x, float w = 0) => s > 0 ? x : -x - w;
-
-    /// <summary>The head with the beak, the eye, the red wattle and the crest (penacho; taller on the alert sentinel).</summary>
-    private static void Cabeca(PixelPainter pp, int s, float hx, float hy, bool alerta)
+    internal static void Carcaca(CanvasItem c,bool rare)
     {
-        pp.Rect(X(s, hx - 1, 3), hy - 1, 3, 3, Cabeca_);
-        pp.Rect(X(s, hx + 2, 2), hy, 2, 1, Bico);
-        pp.Rect(X(s, hx, 1), hy + 1, 1, 1, Barbela);
-        pp.Rect(X(s, hx - 1, 2), hy - (alerta ? 3 : 2), 2, alerta ? 2 : 1, Penacho);
+        var art = new AveArt(1,rare,1,Vector2.Zero);
+        art.Pheasant(new FaisaoPose { CaudaDeFogo=rare },true);
+        art.Paint(c,0,0);
     }
 
-    /// <summary>The wings, open: a broad span above and below the body by the flap.</summary>
-    private static void Asas(PixelPainter pp, int s, float bx, float by, float t)
-    {
-        bool up = Mathf.Sin(t * 18f) > 0;
-        if (up)
-        {
-            // raised: a broad wedge above the back, the tips higher and further out
-            pp.Rect(X(s, bx + 2, 8), by - 2, 8, 2, Dorso);
-            pp.Rect(X(s, bx, 9), by - 4, 9, 2, Dorso);
-            pp.Rect(X(s, bx - 2, 6), by - 6, 6, 2, Dorso);
-            pp.Rect(X(s, bx + 1, 7), by - 3, 7, 1, CorpoLuz);
-        }
-        else
-        {
-            // lowered: the wing under the body, the tips hanging below the belly
-            pp.Rect(X(s, bx + 2, 9), by + 4, 9, 2, Dorso);
-            pp.Rect(X(s, bx + 1, 6), by + 6, 6, 2, Dorso);
-            pp.Rect(X(s, bx + 3, 6), by + 4, 6, 1, CorpoLuz);
-        }
-    }
-
-    /// <summary>The shadow under the feet: full on the ground, smaller and lighter the higher the bird goes.</summary>
-    public static void Sombra(CanvasItem c, float altura)
+    public static void Sombra(CanvasItem c, float altura, float spread=1)
     {
         float k = Mathf.Clamp(1 - altura / 60f, 0.35f, 1);
-        float w = Mathf.Round(12 * k);
+        float w = Mathf.Round(12 * k * spread);
         c.DrawRect(new Rect2(-w / 2, -1, w, 3), new Color(SombraCor, SombraCor.A * k));
     }
 }

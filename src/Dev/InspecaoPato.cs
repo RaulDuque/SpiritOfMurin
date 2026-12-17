@@ -67,7 +67,7 @@ public partial class Inspecao
             Text("o instante em que ele ouve você (1× e 4×):", new Vector2(10, 34), 8, up ? "#ffd166" : "#a39e8c");
             DuckAt(new Vector2(30, 70), 1, f, false, 0);
             DuckAt(new Vector2(60, 70), 1, PatoFase.Comendo, false, 0);
-            DuckAt(new Vector2(130, 110), 4, f, false, 0);
+            DuckAt(new Vector2(130, 110), 2, f, false, 0);
             Text(up ? "ERGUE A CABEÇA" : "comendo / descansando", new Vector2(10, 126), 8, up ? "#ffd166" : "#ece5d0");
             // every pose, common and jade, ×2
             var poses = new (PatoFase F, float Sink, float Alt, bool Wake, string Name)[]
@@ -81,12 +81,12 @@ public partial class Inspecao
                 {
                     var p = poses[i];
                     var at = new Vector2(24 + i * 42, 176 + r * 62);
-                    DuckAt(at, 2, p.F, r == 1, p.Sink, p.Alt, p.Wake);
+                    DuckAt(at, 1.15f, p.F, r == 1, p.Sink, p.Alt, p.Wake);
                     if (r == 0) Text(p.Name, new Vector2(at.X - 18, at.Y + 22), 7, "#a39e8c");
                 }
             Text("comum", new Vector2(342, 176), 7, "#a6f2e2"); Text("Pato-de-Jade", new Vector2(342, 238), 7, "#8ae6cc");
             DrawKnobs(new Vector2(372, 40));
-            Text("bico (letras d), asas (j dobradas; Voo1/Voo2 abertas), cabeça que sobe (Alerta), cores (Paleta, PaletaJade, LinhaDagua): src/Elements/Fauna/PatoArt.cs", new Vector2(10, 306), 7);
+            Text("AveArt.cs → Duck, Head, Wing · FaunaPixel → cores · PatoArt → água e matrizes originais", new Vector2(10, 306), 7);
             Text("linha d'água (shallow/deep_sink_px), distâncias de alerta (hear_*, alarm_*), tempo submerso (dive_seconds): assets/data/plains/plains_pato.json", new Vector2(10, 318), 7);
             Text("comportamento: src/Creatures/DuckFlockBrain.cs (bando) e Duck.cs · no jogo: src/Plains/PlainsGame.Ducks.cs · prancha: tools/pranchas/prancha_pato.py", new Vector2(10, 330), 7);
             Text("na Planície: um bando em cada lago com flock_chance; sempre um no lago do Mapa de testes", new Vector2(10, 342), 7);

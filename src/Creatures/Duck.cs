@@ -312,6 +312,7 @@ public partial class Duck : Node2D, IHittable
     public int Dives { get; private set; }
 
     private readonly Queue<Vector2> _way = new();
+    private float _sink = -1, _stride, _surface;
     private float _t, _flash, _health = -1, _wait, _dive, _cool, _bubbleT, _flyT, _idleT, _sleepT;
     private bool _fast, _wantFly, _moving;
     private Vector2 _flyDir = Vector2.Up, _last;
@@ -450,8 +451,14 @@ public partial class Duck : Node2D, IHittable
         // the alarm before it moves: the head up, facing you (the one that heard you shows it first)
         bool spotting = Flock.Spotter == this && brain.Phase is DuckPhase.Wary or DuckPhase.Alarm && Act == DuckAct.Idle;
         if (spotting && Mathf.Abs(player.X - GlobalPosition.X) > 2) Lado = player.X < GlobalPosition.X ? -1 : 1;
+        float distance = GlobalPosition.DistanceTo(_last);
         _moving = GlobalPosition.DistanceSquaredTo(_last) > 0.01f;
+        if (_moving) _stride = Mathf.PosMod(_stride + distance*Mathf.Tau/12,Mathf.Tau);
+        float depth = _depth == WaterDepth.Deep ? s.DeepSinkPx : _depth == WaterDepth.Shallow ? s.ShallowSinkPx : 0;
+        _sink = _sink < 0 || Submerged ? depth : Mathf.MoveToward(_sink, depth, dt*28);
         _last = GlobalPosition;
+        // Surface on the existing return to Floating. This does not delay focus or movement.
+        _surface = Fase == PatoFase.Submerso && !Submerged ? 1 : Mathf.MoveToward(_surface,0,dt*6);
         Fase = PoseNow(brain, spotting);
         _sleepT = Fase == PatoFase.Repouso && Flock.Sleeping ? _sleepT + dt : 0; // T13: lying, then asleep
         if (_sleepT > 0 && SonoArt.Dormindo(_sleepT)) Fase = PatoFase.Dormindo;
@@ -488,7 +495,8 @@ public partial class Duck : Node2D, IHittable
     public PatoPose Pose() => new()
     {
         Fase = Fase, Lado = Lado, T = _t, Altura = Height, Jade = Rare, Flash = _flash,
-        Afunda = Act == DuckAct.Flying && Height > 0.5f ? 0 : _depth == WaterDepth.Deep ? Settings.DeepSinkPx : _depth == WaterDepth.Shallow ? Settings.ShallowSinkPx : 0,
+        Afunda = Fase == PatoFase.Voando ? 0 : Mathf.Max(0,_sink),
+        Rumo = _flyDir.Normalized(), Passo = _stride, Imersao = Mathf.Clamp(_dive/.25f,0,1), Retorno = _surface,
         Esteira = _depth == WaterDepth.Deep && _moving,
         Sono = Flock?.SleepRule, Fase0 = Phase0,
     };

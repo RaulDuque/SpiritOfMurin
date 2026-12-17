@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using Godot;
 
 namespace SpiritOfMurin.Elements;
@@ -52,6 +51,7 @@ public struct FalcaoPose
     public float NaFase;
     /// <summary>Atelier 05: its circling height (<c>altitude</c>; 0 = 72): the shadow's size and darkness are read against it.</summary>
     public float Teto;
+    public float Inclinacao;
 }
 
 /// <summary>The hawk's shape, in data (<c>assets/data/plains/plains_falcao.json</c> → <c>shape</c>).</summary>
@@ -108,8 +108,8 @@ public struct FalcaoForma
 /// <b>Where to change it:</b>
 /// <list type="bullet">
 /// <item>body, wingspan soaring and in the dive, tail, beak, talons, the shadow's width: <c>plains_falcao.json</c> →
-/// <c>shape</c> (or Inspeção F → 9); the flight and the warning in <see cref="Voo"/>, the dive in <see cref="Mergulho"/>,
-/// the ground pose in <see cref="Pousado"/>, the shadow in <see cref="Sombra"/> (<see cref="SombraCor"/>,
+/// <c>shape</c> (or Inspeção F → 9); the flight, warning and dive in AveArt.Hawk,
+/// the ground pose in AveArt.Hawk, the shadow in <see cref="Sombra"/> (<see cref="SombraCor"/>,
 /// <see cref="SombraBorda"/>, <see cref="SombraMinima"/>);</item>
 /// <item>the colours: <see cref="Vento"/> (the common one) and <see cref="Nuvem"/> (the rare one); the wind trail in
 /// <see cref="Rastro"/> (<see cref="RastroCor"/>);</item>
@@ -142,8 +142,6 @@ public static class FalcaoArt
     /// <summary>Atelier 05: seconds the wings take to open after the feet touch.</summary>
     public const float PousoAbrir = 0.27f;
 
-    private readonly struct Px { public readonly Rect2 R; public readonly Color C; public readonly bool O; public Px(Rect2 r, Color c, bool o) { R = r; C = c; O = o; } }
-    [ThreadStatic] private static List<Px>? _list;
     [ThreadStatic] private static int _side, _axis;
     [ThreadStatic] private static float _dy;
 
@@ -158,22 +156,8 @@ public static class FalcaoArt
         : _axis > 0 ? LoboArt.Encaixe(-(y + h), x + dy, h, w)
         : LoboArt.Encaixe(y, -(x + w) + dy, h, w);
 
-    private static void R(float x, float y, float w, float h, Color c, bool outline = true)
-    {
-        if (w <= 0 || h <= 0) return;
-        _list!.Add(new Px(Tela(x, y, w, h, _dy), c, outline));
-    }
-
-    private static void Flush(CanvasItem c, float flash)
-    {
-        foreach (var px in _list!) if (px.O) c.DrawRect(px.R.Grow(1), Contorno);
-        foreach (var px in _list!) c.DrawRect(px.R, flash > 0 ? px.C.Lerp(Colors.White, Mathf.Clamp(flash * 3, 0, 0.85f)) : px.C);
-        _list.Clear();
-    }
-
     private static void Frame(in FalcaoPose p, float dy)
     {
-        _list ??= new List<Px>(); _list.Clear();
         bool side = p.Fase is FalcaoFase.Pousado or FalcaoFase.Morto; // seen from the side on the ground
         _axis = side ? 0 : Eixo(p.Rumo);
         _side = _axis == 0 && !side && p.Rumo.LengthSquared() >= 0.01f ? (p.Rumo.X < 0 ? -1 : 1) : p.Lado < 0 ? -1 : 1;
@@ -187,48 +171,35 @@ public static class FalcaoArt
         Ave(c, p);
     }
 
-    // the bird as rects in _list
-    private static void Montar(in FalcaoPose p, in FalcaoForma k, Paleta pal)
+    private static AveArt Montar(in FalcaoPose p, in FalcaoForma k)
     {
-        switch (p.Fase)
-        {
-            case FalcaoFase.Mergulho: Mergulho(p, k, pal); break;
-            case FalcaoFase.Pousado: Pousado(p, k, pal, false); break;
-            case FalcaoFase.Morto: Pousado(p, k, pal, true); break;
-            default: Voo(p, k, pal); break;
-        }
+        bool ground = p.Fase is FalcaoFase.Pousado or FalcaoFase.Morto;
+        var rumo = ground ? Vector2.Zero : p.Rumo.Normalized();
+        int side = Mathf.Abs(rumo.X) > .08f ? (rumo.X < 0 ? -1 : 1) : p.Lado;
+        var art = new AveArt(0, p.AsasDeNuvem, side, rumo);
+        art.Hawk(p,k);
+        return art;
     }
 
-    /// <summary>The bird only (the node draws the shadow on the ground layer and the bird above everything).</summary>
     public static void Ave(CanvasItem c, FalcaoPose p)
     {
         var k = p.Forma.OuPadrao();
-        var pal = p.AsasDeNuvem ? Nuvem : Vento;
         Frame(p, -Mathf.Round(p.Altura));
-        if (p.AsasDeNuvem && p.Fase is FalcaoFase.Planando or FalcaoFase.Guinchando or FalcaoFase.Mergulho or FalcaoFase.Subindo) Rastro(c, p, k);
-        Montar(p, k, pal);
-        Flush(c, p.Flash);
+        if (p.AsasDeNuvem && p.Fase is not (FalcaoFase.Pousado or FalcaoFase.Morto)) Rastro(c,p,k);
+        var art = Montar(p,k);
+        art.Paint(c,p.Flash,p.Altura);
         if (p.Marca && p.Fase == FalcaoFase.Guinchando)
-        {
-            float mx = _axis == 0 ? _side * (k.Corpo / 2 + 1) - (_side < 0 ? 1 : 0) : k.Asa * 0.6f + 2;
-            AmeacaArt.Draw(c, new Vector2(mx, _dy - k.Asa * 0.6f - 2), p.Aviso);
-        }
+            AmeacaArt.Draw(c, new Vector2(0, art.Bounds(p.Altura).Position.Y-8), p.Aviso);
     }
 
-    /// <summary>Atelier 05: the box the bird and its shadow fill, outline included (local px) — the Galeria spaces its columns by it.</summary>
     public static Rect2 Caixa(FalcaoPose p)
     {
         var k = p.Forma.OuPadrao();
-        Frame(p, -Mathf.Round(p.Altura));
-        Montar(p, k, p.AsasDeNuvem ? Nuvem : Vento);
-        var box = new Rect2(-k.Sombra / 2 - 1, -k.Sombra / 2 - 1, k.Sombra + 2, k.Sombra + 2);
-        foreach (var px in _list!) box = box.Merge(px.O ? px.R.Grow(1) : px.R);
-        _list.Clear();
-        return box;
+        var box = Montar(p,k).Bounds(p.Altura);
+        float radius = Mathf.Max(k.Sombra/2+2, k.Asa*2+9);
+        return box.Merge(new Rect2(-radius,-p.Altura-radius-10,2*radius,p.Altura+radius*2+10));
     }
 
-    /// <summary>How open the wings are in flight, 0 … 1 of the wingspan: full when circling, drawn in through the warning,
-    /// beating when climbing.</summary>
     public static float Envergadura(in FalcaoPose p) => p.Fase switch
     {
         FalcaoFase.Guinchando => Mathf.Lerp(1, 0.6f, Mathf.SmoothStep(0, 1, p.Aviso)),
@@ -236,122 +207,6 @@ public static class FalcaoArt
         _ => 0.97f + 0.03f * Mathf.Sin(p.T * 2),
     };
 
-    /// <summary>
-    /// The flight, seen from above: the body along the heading, the head and beak in front, the wings spread across, the
-    /// barred tail fanned behind. Circling, the full span with the light leading edge; in the warning the wings go rigid
-    /// and straight, drawing in, and the beak opens (the screech); climbing, the wings beat.
-    /// </summary>
-    public static void Voo(in FalcaoPose p, in FalcaoForma k, Paleta pal)
-    {
-        float L = k.Corpo, half = L / 2;
-        bool rigid = p.Fase == FalcaoFase.Guinchando;
-        float open = Envergadura(p);
-        float far = Mathf.Round(k.Asa * open), near = p.Fase == FalcaoFase.Subindo ? Mathf.Round(k.Asa * (1.5f - open)) : far;
-        // the tail, fanned and barred (closed narrower when rigid)
-        float tw = rigid ? 3 : 4;
-        R(-half - k.Cauda, -tw / 2, k.Cauda, tw, pal.Cauda); R(-half - k.Cauda + 1, -tw / 2, 1, tw, pal.Barras, false); R(-half - k.Cauda + 3, -tw / 2, 1, tw, pal.Barras, false);
-        for (int side = -1; side <= 1; side += 2)
-        {
-            float reach = Mathf.Max(2, side < 0 ? far : near);
-            for (int row = 1; row <= reach; row++)
-            {
-                float t = row / reach;
-                // soaring: swept and tapering, the dark tips spread like fingers; rigid: a straight, stiff blade
-                float edge = rigid ? 1 - 2 * t : 2 - 6 * t * t;
-                float chord = rigid ? 4 - 2 * t : 2 + 4 * (1 - t);
-                R(edge - chord, side * row, chord, 1, t > .76f ? pal.Pontas : pal.Asa);
-                if (t < .68f) R(edge - 1, side * row, 1, 1, pal.Barras, false); // the light leading edge
-            }
-        }
-        // the body and the head
-        R(-half, -2, L, 4, pal.Dorso); R(-half + 1, -1, L - 3, 2, pal.Ventre, false); R(-half + 2, 0, 1, 1, pal.Estrias, false); R(-half + 4, -1, 1, 1, pal.Estrias, false);
-        R(half - 1, -2, 3, 4, pal.Dorso); R(half + 1, -1, 1, 1, Olho, false);
-        R(half + 2, -1, k.Bico, 2, pal.Bico); if (rigid) R(half + 2, 0, k.Bico, 1, Contorno, false);
-    }
-
-    /// <summary>The dive: the wrists tucked, the wings folded back into a narrow arrow; in the last stretch
-    /// (<see cref="GarrasDesde"/>) the feet thrown forward, talons open.</summary>
-    public static void Mergulho(in FalcaoPose p, in FalcaoForma k, Paleta pal)
-    {
-        float L = k.Corpo + 2, half = L / 2, w = k.AsaMergulho;
-        int rows = Mathf.Max(1, Mathf.RoundToInt(w));
-        R(-half - k.Cauda + 2, -1, k.Cauda - 1, 2, pal.Cauda);
-        for (int row = 1; row <= rows; row++)
-        {
-            float fold = row / w;
-            float front = half - 1 - fold * L;
-            float back = -half - 1 - fold * k.Cauda;
-            Color feather = row == rows ? pal.Pontas : pal.Asa;
-            R(back, -row, front - back, 1, feather);
-            R(back, row, front - back, 1, feather);
-        }
-        // the wrists: the folded wing's foremost knuckle, a pixel out at the shoulder
-        int wr = Mathf.Max(1, rows / 2);
-        R(half - 1 - wr / w * L, -wr - 1, 2, 1, pal.Asa); R(half - 1 - wr / w * L, wr + 1, 2, 1, pal.Asa);
-        R(-half, -2, L, 4, pal.Dorso); R(-half + 1, -1, L - 2, 2, pal.Ventre, false);
-        R(half, -1, 2, 3, pal.Dorso); R(half + 1, -1, 1, 1, Olho, false); R(half + 2, -1, k.Bico, 2, pal.Bico);
-        if (p.Progresso >= GarrasDesde)
-        {
-            // the feet forward and open: a talon each side of the head, spread
-            float g = k.Garra + 1;
-            R(half + 1, -3, g, 1, pal.Bico); R(half + 1, 2, g, 1, pal.Bico);
-            R(half + g, -4, 1, 1, pal.Bico); R(half + g, 3, 1, 1, pal.Bico);
-        }
-        else R(half - 2, -1, 1, 2, pal.Bico, false); // the feet tucked under the body
-    }
-
-    /// <summary>
-    /// On the ground (side view), the opening: in the first <see cref="PousoContato"/> s the feet touch, talons spread, the
-    /// wings still folded down; over <see cref="PousoAbrir"/> s the wings open and rise to catch its balance, then stay
-    /// raised, beating a little. Dead: on its side, wings flat.
-    /// </summary>
-    public static void Pousado(in FalcaoPose p, in FalcaoForma k, Paleta pal, bool morto)
-    {
-        if (morto)
-        {
-            R(-k.Asa, -2, k.Asa * 2, 2, pal.Asa); R(-k.Asa, -2, 2, 2, pal.Pontas, false); R(k.Asa - 2, -2, 2, 2, pal.Pontas, false);
-            R(-k.Corpo / 2, -4, k.Corpo, 3, pal.Dorso); R(-k.Corpo / 2 - k.Cauda + 1, -3, k.Cauda, 2, pal.Cauda);
-            R(k.Corpo / 2, -4, 2, 2, pal.Dorso); R(k.Corpo / 2 + 2, -3, k.Bico, 1, pal.Bico);
-            return;
-        }
-        float open = Mathf.Clamp((p.NaFase - PousoContato) / PousoAbrir, 0, 1); // 0 just landed … 1 wings up
-        bool contact = p.NaFase < PousoContato;
-        float flap = open >= 1 && Mathf.Sin(p.T * 9) > 0 ? 1 : 0;
-        float bodyTop = contact ? -10 : -9; // on landing the legs are still straight under it
-        if (open <= 0)
-        {
-            // just landed: the wings folded down along the body, tips past the tail
-            R(-6, bodyTop + 1, 8, 3, pal.Asa); R(-8, bodyTop + 3, 3, 2, pal.Pontas);
-        }
-        else
-        {
-            // the wings open level out to the sides first (catching its balance), then rise behind the body, the dark tips up
-            for (int row = 0; row < 7; row++)
-            {
-                float spread = row * k.Asa / 14 * (0.7f + 0.3f * open);
-                float chord = 4 - row / 3;
-                float yy = bodyTop - row * open + 3 * (1 - open);
-                R(-3 - spread, yy + flap, chord, 2, row > 4 ? pal.Pontas : pal.Asa);
-                R(2 + spread, yy - flap, chord, 2, row > 4 ? pal.Pontas : pal.Asa);
-            }
-        }
-        // the body, upright, the streaked belly, the tail down behind
-        R(-3, bodyTop, 6, 7, pal.Dorso); R(-1, bodyTop + 2, 3, 5, pal.Ventre, false); R(0, bodyTop + 3, 1, 1, pal.Estrias, false); R(1, bodyTop + 5, 1, 1, pal.Estrias, false);
-        R(-4, bodyTop + 6, 2, k.Cauda - 1, pal.Cauda); R(-4, bodyTop + 7, 2, 1, pal.Barras, false);
-        R(1, bodyTop - 3, 4, 3, pal.Dorso); R(3, bodyTop - 2, 1, 1, Olho, false); R(5, bodyTop - 2, k.Bico, 2, pal.Bico);
-        // the legs and talons on the ground: wide open at the touch, gripping after
-        float legH = -(bodyTop + 7);
-        R(-1, bodyTop + 7, 1, legH, pal.Bico, false); R(1, bodyTop + 7, 1, legH, pal.Bico, false);
-        if (contact) { R(-3, -1, 3, 1, pal.Bico); R(1, -1, k.Garra + 2, 1, pal.Bico); }
-        else { R(-2, -1, k.Garra + 1, 1, pal.Bico, false); R(1, -1, k.Garra + 1, 1, pal.Bico, false); }
-    }
-
-    /// <summary>
-    /// The shadow on the ground, at the origin: the bird's silhouette (the wings as open as the bird's, an arrow in the dive,
-    /// a spot under it on the ground), always crisp, <b>smaller and fainter the higher it flies</b> — at the circling height
-    /// <see cref="SombraMinima"/> of its size and <see cref="SombraFraca"/> of its darkness; the gap between bird and shadow
-    /// is the height. A faint light rim (<see cref="SombraBorda"/>) keeps it readable on mud and dark ground.
-    /// </summary>
     public static void Sombra(CanvasItem c, FalcaoPose p)
     {
         var k = p.Forma.OuPadrao();
@@ -360,32 +215,35 @@ public static class FalcaoArt
         float h = Mathf.Clamp(p.Altura / teto, 0, 1.2f);
         float s = Mathf.Lerp(1, SombraMinima, h), a = SombraCor.A * Mathf.Lerp(1, SombraFraca, h);
         var col = new Color(SombraCor, a);
-        var marks = new List<Rect2>(3);
-        if (p.Fase is FalcaoFase.Pousado or FalcaoFase.Morto) marks.Add(Tela(-k.Sombra / 2, -1, k.Sombra, 3, 0));
+        Span<Rect2> marks = stackalloc Rect2[2];
+        int count = 0;
+        if (p.Fase is FalcaoFase.Pousado or FalcaoFase.Morto) marks[count++] = Tela(-k.Sombra / 2, -1, k.Sombra, 3, 0);
         else
         {
             float body = Mathf.Round((k.Corpo + k.Cauda) * s);
-            marks.Add(Tela(-body / 2, -1, body, 2, 0));
-            if (p.Fase == FalcaoFase.Mergulho) marks.Add(Tela(-2, -2, 3, 4, 0));
+            marks[count++] = Tela(-body / 2, -1, body, 2, 0);
+            if (p.Fase == FalcaoFase.Mergulho)
+            {
+                float span = Mathf.Round(Mathf.Lerp(k.Sombra*s,4,p.Progresso));
+                marks[count++] = Tela(-2,-span/2,3,span,0);
+            }
             else
             {
                 float span = Mathf.Max(3, Mathf.Round(k.Sombra * s * Envergadura(p)));
-                marks.Add(Tela(-1, -span / 2, 3, span, 0)); // the wings across the heading
+                marks[count++] = Tela(-1, -span / 2, 3, span, 0); // the wings across the heading
             }
         }
-        foreach (var r in marks) c.DrawRect(r.Grow(1), SombraBorda);
-        foreach (var r in marks) c.DrawRect(r, col);
+        foreach (var r in marks[..count]) c.DrawRect(r.Grow(1), SombraBorda);
+        foreach (var r in marks[..count]) c.DrawRect(r, col);
     }
 
-    /// <summary>The Asas-de-Nuvem's wind trail: three faint streaks behind it, longer in the dive.</summary>
+    /// <summary>The Asas-de-Nuvem's wind trail: a single faint streak behind it, longer in the dive.</summary>
     public static void Rastro(CanvasItem c, in FalcaoPose p, in FalcaoForma k)
     {
         float len = p.Fase == FalcaoFase.Mergulho ? 16 : 9;
-        for (int i = 0; i < 3; i++)
-        {
-            float y = (i - 1) * 3 + Mathf.Sin(p.T * 3 + i) * 0.6f;
-            float x0 = -k.Corpo / 2 - k.Cauda - 2 - i * 2, a = 0.5f - i * 0.12f;
-            c.DrawRect(Tela(x0 - len, y, len, 1, _dy), new Color(RastroCor, RastroCor.A * a * 2));
-        }
+        var forward = p.Rumo.LengthSquared() > .01f ? p.Rumo.Normalized() : new Vector2(_side,0);
+        var root = new Vector2(0,_dy-6) - forward * (k.Corpo + k.Cauda + 3);
+        root += forward.Orthogonal() * Mathf.Sin(p.T*3+1)*.6f;
+        c.DrawLine(root.Round(),(root-forward*len).Round(),new Color(RastroCor,RastroCor.A*.76f),1);
     }
 }

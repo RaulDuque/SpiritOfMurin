@@ -133,6 +133,15 @@ public partial class Hawk : Node2D, IHittable, IDirectionalHit, IGuarded
         bool canHit = Target != null && Target.Health > 0 && !Target.Invulnerable;
         var step = Brain.Update(dt, GlobalPosition, hour, _prey, canHit);
         GlobalPosition += step.Velocity * dt;
+        var direction = Brain.Facing.Normalized();
+        float turn = 0;
+        if (direction != Vector2.Zero)
+        {
+            turn = Mathf.Clamp(_heading.Cross(direction)/Mathf.Max(.001f,dt),-1,1);
+            _heading = direction;
+            if (Mathf.Abs(direction.X) > .08f) _side = direction.X < 0 ? -1 : 1;
+        }
+        _bank = Mathf.Lerp(_bank,turn,Mathf.Min(1,dt*6));
         Visible = Brain.State != HawkState.Roost;
         ZIndex = Brain.Altitude > 4 ? 20 : 0; // in the air it passes over everything; the shadow stays on the ground
         if (step.Caught is { } id) Take(id);
@@ -187,7 +196,12 @@ public partial class Hawk : Node2D, IHittable, IDirectionalHit, IGuarded
     }
 
     /// <summary>The drawing's pose now.</summary>
-    public FalcaoPose Pose() => PoseOf(Brain.State, Brain.Facing, _t, Brain.Altitude, Rare, _flash, Brain.StateTime, Brain.Progress);
+    private Vector2 _heading;
+    private int _side = 1;
+    private float _bank;
+
+    public FalcaoPose Pose() => PoseOf(Brain.State, _heading == Vector2.Zero ? Brain.Facing : _heading,
+        _t, Brain.Altitude, Rare, _flash, Brain.StateTime, Brain.Progress) with { Lado = _side, Inclinacao = _bank };
 
     /// <summary>The drawing's pose for a state (also the Inspeção's and the test map's). Atelier 05: seen from above the body
     /// lies along <paramref name="facing"/> (in the warning that is the dive's line); the dive's and the climb's

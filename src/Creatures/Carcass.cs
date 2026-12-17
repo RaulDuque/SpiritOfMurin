@@ -81,13 +81,11 @@ public partial class Carcass : Node2D
             Elements.LouvaDeusArt.Draw(this, new Elements.LouvaPose { Fase = Elements.LouvaFase.Morto, Lado = 1, Forma = GrasshopperSettings.Current.MantisShape.ToForma() });
             return;
         }
-        if (Kind == "pheasant")
+        if (Kind is "pheasant" or "duck")
         {
-            // a pheasant on its side, wings loose, a few feathers around (T08a)
-            R(-6, -1, 12, 2, new Color(Blood, 0.45f));
-            var tail = Rare ? Elements.FaisaoArt.FogoCauda : Elements.FaisaoArt.Cauda;
-            R(-12, -5, 22, 6, Outline); R(-5, -4, 10, 4, Elements.FaisaoArt.Corpo); R(-11, -3, 7, 2, tail); R(5, -3, 3, 2, Elements.FaisaoArt.Cabeca_);
-            R(-2, -5, 5, 1, Elements.FaisaoArt.Dorso); R(7, 0, 2, 1, tail); R(-9, 1, 2, 1, Elements.FaisaoArt.CorpoLuz);
+            R(-6, -1, 12, 2, new Color(Blood, .45f));
+            if (Kind == "duck") Elements.PatoArt.Carcaca(this,Rare);
+            else Elements.FaisaoArt.Carcaca(this,Rare);
             return;
         }
         R(-10, -1, 20, 3, new Color(Blood, 0.55f));

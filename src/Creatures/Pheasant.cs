@@ -188,11 +188,14 @@ public partial class Pheasant : Node2D, IHittable
         return HitResult.Killed;
     }
 
+    private float _stride, _load, _lift;
+
     /// <summary>Moves and poses the bird for the flock's phase (the sentinel raises its neck during the alert).</summary>
     public void Drive(float dt, PheasantFlockBrain brain, bool sentinel)
     {
         _t += dt; _flash = Mathf.Max(0, _flash - dt);
         var s = Settings;
+        var before = Position;
         switch (brain.Phase)
         {
             case FlockPhase.Feeding:
@@ -218,9 +221,15 @@ public partial class Pheasant : Node2D, IHittable
                 break;
         }
         ZIndex = Height > 1 ? 5 : 0; // in the air it passes over the grass and the bushes
+        bool running = Fase == FaisaoFase.Correndo;
+        _load = running ? Mathf.SmoothStep(.65f,1,brain.T / Mathf.Max(.01f,s.RunSeconds)) : 0;
+        _lift = Mathf.Clamp(Height / Mathf.Max(1,s.FlightHeight*.6f),0,1);
+        if (running || Fase == FaisaoFase.Andando)
+            _stride = Mathf.PosMod(_stride + before.DistanceTo(Position)*Mathf.Tau/(running?18:12),Mathf.Tau);
         this.RedrawIfOnScreen();
     }
 
     /// <inheritdoc />
-    public override void _Draw() => FaisaoArt.Draw(this, new FaisaoPose { Fase = Fase, Lado = Lado, T = _t, Altura = Height, CaudaDeFogo = Rare, Flash = _flash });
+    public override void _Draw() => FaisaoArt.Draw(this, new FaisaoPose { Fase = Fase, Lado = Lado, T = _t, Altura = Height, CaudaDeFogo = Rare, Flash = _flash,
+        Passo = _stride, Carga = _load, Impulso = _lift, Rumo = FlyTo.Normalized() });
 }
