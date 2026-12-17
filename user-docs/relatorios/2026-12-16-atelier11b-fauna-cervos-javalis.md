@@ -1,14 +1,39 @@
 # Ateliê 11B · Orvalho & Ferro
 
-16/12/2026 · Etapa 1 · Base bf5c934 · [Prancha interativa](2026-12-16-atelier11b-fauna-cervos-javalis.html) · [Ficha](../../promptgpt/atelier/11b-fauna-viva-cervos-e-javalis.md)
+16/12/2026 · Etapa 2 · Implementação na branch · Base bf5c934 · [Prancha interativa](2026-12-16-atelier11b-fauna-cervos-javalis.html) · [Ficha](../../promptgpt/atelier/11b-fauna-viva-cervos-e-javalis.md)
 
-**Recomendo C para os cervos e C para os javalis.** A fêmea conduz a leitura da fuga pelo pescoço e pelas orelhas. O defensor precisa de peito para sustentar a galhada abaixada. No lamaçal, a diferença mais importante aparece depois da freada. O javali comum oferece a frente. O raro ainda protege a cabeça.
+**C para cervos e C para javalis, com 2B, 3B, 5B, 6B, 7B, 8B, 9B e 10A.** A fêmea conduz a leitura da fuga pelo pescoço e pelas orelhas. O defensor precisa de peito para sustentar a galhada abaixada. No lamaçal, a diferença mais importante aparece depois da freada. O javali comum oferece a frente. O raro ainda protege a cabeça.
+
+## Entrega de implementação
+
+[Comparar proposta e transcrição do C# em 1× e 3×](2026-12-16-atelier11b-fauna-cervos-javalis.html#11) · [Roteiro funcional](../tasks/testes-pendentes.md#ateliê-11b) · [Art Bible](../../design/art/art-bible.md)
+
+A aba 11 apresenta as poses de referência e uma comparação livre. A esquerda conserva o estudo. A direita usa as mesmas fórmulas de construção da pelagem, com ajustes de escala, apoio e tempo para aproximar as rotinas do jogo. Não são capturas do Godot. A composição do canvas, o arredondamento, o Ki, as pistas de combate e o vínculo com a mãe não reproduzem integralmente o motor. Os recortes 1–10 e as medidas da auditoria abaixo documentam a base pré-11B. “Atual” nesses recortes identifica essa base.
+
+| Onde observar | Leitura esperada na implementação |
+|---|---|
+| Galeria → 6 → Fêmea e Filhote | Pescoço inclinado, quatro apoios separados, ventre alto. O estudo desenhava a cria a 0,72. A rotina usa shape.filhote de 0,62, manchas agrupadas e cabeça relativamente grande. Na manada a orelha recua se a mãe viva está atrás. |
+| Galeria → 6 → Macho → defesa e aviso | Ombro sustentando pescoço mais largo, galhada girando em torno da testa. O casco firma quando trava. Na campanha os 0,90 s continuam sob controle do cérebro. |
+| Galeria → 6 → Cervo de Cristal → defesa | Hastes longas com facetas claras, feixe distante mais escuro e fios de Ki. |
+| Galeria → 6 → Fêmea de Cristal → alerta | Brotos curtos, elevação do focinho ao entardecer em ciclo de exposição. A demonstração não concede descoberta. Na campanha observar entre 17h e 20h30. |
+| Galeria → 5 → Javali da Mata e Casca-de-Ferro | Focinho móvel e cerdas. Para ver a fixação em três quartos, Inspeção → F → 10 ou dupla do mapa opcional, em diagonal. A placa continua na recuperação. |
+| Inspeção → F → 7 e mapa opcional → CERVOS | Comparar o ciclo dos papéis e o macho raro. O mostruário do mapa inclui os dois sexos. Na manada viva o raro depende da semente quanto ao sexo. |
+
+### Revisão estática direta
+
+- Deer.PoseOf continua convertendo a fase real. Deer._Draw acrescenta horário relativo do alerta por meio da pose, lado visual, luz e posição da mãe por índice. CervoArt.Montar determina as mesmas caixas para desenho e exposição. A morte não emite Ki.
+- BoarBrain expõe uma razão somente de leitura, com a extensão da recuperação. Boar e JavaliArt mantêm a direção da assistência separada do espelhamento visual. A faixa vem antes da escala única 1,15 e a transformação volta à identidade antes do sinal de ameaça. Carcass usa pose lateral sem olho aceso. O caminho IModeloDaFauna continua com as matrizes originais.
+- FaunaPixel usa uma superfície de índices de 112 × 80, 8.960 bytes de pixels por thread, reutilizada entre animais. Polígonos usam espaço temporário na pilha. Cada sequência horizontal de cor vira um retângulo. Não há cache por criatura, textura gerada a cada quadro nem emissor de partículas. A ferramenta de pranchas do 05 recebe o vínculo da nova fonte, sem execução.
+- FaunaAmbiente lê SceneLight. A poeira exige chão de grama ou grama arbustiva e ausência de chuva significativa. Sem informação de terreno o desenho omite poeira. A sombra de contato permanece única. A luz projetada continua sob responsabilidade do ambiente.
+- Nenhuma alteração de parâmetros, salvamento, decisão da IA, colisão, raridade ou recompensa. O 11G fica limitado às hipóteses abaixo. Sem revisão independente. Sem medição de FPS, memória ou alocações em execução.
+
+### Como ler os recortes históricos
 
 Abra o HTML localmente. Comece a 1× sem legendas, passe para silhueta e só então amplie. Compare o espaço entre as patas e o ventre, o ponto de apoio da galhada e o degrau das placas. Na aba 7 escolha antes de revelar a resposta. Os recortes ilustram situações, sem executar a IA.
 
-## Decisões independentes
+## Decisões aprovadas em 16/12/2026
 
-Custos relativos da futura implementação em C#. Baixo reaproveita a pose, médio requer articulações ou camadas, alto multiplica vistas ou combinações a revisar. A coluna em negrito indica a escolha recomendada em cada linha.
+Estimativas relativas da rodada de decisão. Baixo reaproveita a pose, médio requer articulações ou camadas, alto multiplica vistas ou combinações a revisar. A coluna em negrito indica a escolha recomendada em cada linha.
 
 | Decisão e recorte | A | B | C |
 |---|---|---|---|
@@ -30,7 +55,7 @@ Arte comum 6B · 7B · 8B · 9B
 IA         10A
 ```
 
-## Procedência e dimensões
+## Procedência e dimensões da base anterior
 
 A referência “Atual” combina comandos preservados do Ateliê 05, estudos T08e e T08i adaptados e aproximações para estados sem amostra. Não é uma captura da campanha. Há 46 amostras de comandos de cervos. A prancha separa as três matrizes do Atlas. Os estudos A/B/C são novos e usam como régua o Espadachim Negro B de 48 px, a Natureza Viva C, as rochas 09, os caminhos 10 e o Guardião B da prancha 11A. A aprovação dos lobos orienta a articulação e o peso, sem transplantar sua anatomia.
 
@@ -55,7 +80,7 @@ Caixas em pixels dos comandos opacos recuperados, sem sombra, em um quadro por g
 
 A exclamação atual tem deslocamento horizontal de 12 e vertical de −30 no cervo, 10 e −24 no javali. Conferir folga sobre as pontas antes de adotar a âncora proposta. Manter faixa, origem, alvo e contato em coordenadas físicas.
 
-## Cervos · da clareira à defesa
+## Auditoria da base · cervos da clareira à defesa
 
 PlainsGenerator.Grove.cs cria DeerHerd. PlainsWorld identifica a manada por HerdId e DeerHerd._Ready usa DeerHerdBrain. A semente fixa 7–13 animais com 2–3 defensores. Do restante, 35% arredondados, entre um e metade, são filhotes. Exemplos de mães/crias/machos são 3/2/2 e 6/4/3. A chance de cristal é 1% por manada e a seleção recai em um adulto.
 
@@ -86,7 +111,7 @@ Em ambas as tabelas, “livre” indica ausência de guarda comum e dano de inve
 
 Percepção por ruído em px 70/110/190/250, reduzida a 55% pastando. O alerta se propaga até 90 px com atraso 0,18 × (0,5 + distância/90 + (sal módulo 97)/97). A fuga é de 120 px/s, 112 na cria. Recuo 300, reunião 60, segurança 280, espera 1,2 s e calma 8 s. Um investidor por vez, intervalo 1,6 s. Pode atacar a até 92 px do defensor ou do grupo, neste último caso limitado a 147,2 px do defensor. Em aviso e avanço, sem passagem, desvia com vetor quase nulo ou produto escalar acima de 0,2. Reaproveitar do 05 o eixo da mira, a sequência seguir/fixar e a distinção entre impulso e abertura.
 
-## Javalis · da lama à placa
+## Auditoria da base · javalis da lama à placa
 
 Plains.tscn → PlainsGame.cs → World.BoarTuning usa assets/data/plains/BoarTuning.tres ou valores padrão. PlainsGenerator.cs garante o comum na lama da pá antiga. PlainsWorld.Creature exclui o forçado da seleção rara de 2% por identidade elegível, sal 92. CreatureLevels.cs aplica plains_progression.json antes de RareVariants.cs aplicar plains_javali.json. Não acumular novamente porte ou velocidade.
 
@@ -131,6 +156,8 @@ Boar.Hit exige origem diferente de Vector2.Zero e distância ao quadrado acima d
 2. O temporizador de imobilidade abaixo de 420 px pode acumular antes das 17h. Entre 17h e 20h30 o alvo de brilho é 0,35 + 0,65 × fração de 1,5 s, fora dessa faixa é 0,2, com aproximação de 0,8/s. PlainsGame.Wolf.cs registra descoberta única do raro vivo a até 90 px por 15 XP independentemente da hora ou imobilidade. Separar evidência de descoberta, brilho e texto da placa do mapa.
 3. Comparar no futuro o despertar por jogador e por predador em BoarBrain.cs e o efeito da origem ausente na recuperação do raro. Registrar hora, ruído, rumo, origem e fase. Alterar qualquer regra afetaria risco ou maestria e exige outra aprovação.
 
-## Limites da revisão
+## Estado da entrega
 
-Revisão estática direta, sem revisor independente. A prancha é um estudo procedural. A política do navegador impediu a abertura local via file://. Ficam pendentes a conferência visual das abas, controles, legibilidade a 1× e continuidade de movimento. Sem compilação, testes, simulação, jogo, Godot ou Painel. Nenhuma alteração de produção ou integração na main. Aguardando escolhas do criador.
+Implementação na branch atelier/fauna-viva-cervos-javalis. Direção aprovada. Aprovação estética final e validação funcional pendentes em separado. Abertura visual do HTML local não verificada. Sem testes, simulações, jogo, Godot ou Painel. Sem integração à main.
+
+Compilado e revisado. Validação no jogo aguarda o criador ([checklist](../tasks/testes-pendentes.md#ateliê-11b)). Uma execução de `dotnet build --no-incremental` em 30,68 s, 0 erros e 2 avisos em arquivos fora da alteração. CS0108 em InventarioCheck.cs linha 160 por ocultação de Control.Size e CS0219 em TechCheck.cs linha 143 pela variável went sem uso. A ferramenta separada de pranchas não foi compilada.

@@ -159,7 +159,7 @@ public partial class Vitrine : Node2D
         }
         cells.Add(("Coelho Lunar\n(raro)", Frozen(new Rabbit { Lunar = true })));
         cells.Add(("Javali Casca-de-Ferro\n(raro)", Frozen(new Boar { IronHide = true })));
-        y = Grid(y, cells, 80, 30);
+        y = Grid(y, cells, 80, 38);
 
         cells = new List<(string, Node2D)>();
         foreach (var k in typeof(LoboDoAtlas).Assembly.GetTypes().Where(t => !t.IsAbstract && typeof(LoboDoAtlas).IsAssignableFrom(t)).OrderBy(t => t.Name))
@@ -233,13 +233,13 @@ public partial class Vitrine : Node2D
     private float BigFauna(float y)
     {
         y = Section(y, "6 · CERVOS, LOBOS E FALCÕES — as formas em plains_cervo.json, plains_lobo.json, plains_falcao.json (redesenham ao salvar)");
-        var deerLooks = new (CervoPapel P, bool Cristal, string Name)[] { (CervoPapel.Femea, false, "Fêmea"), (CervoPapel.Filhote, false, "Filhote"), (CervoPapel.Macho, false, "Macho"), (CervoPapel.Macho, true, "Cervo de Cristal") };
+        var deerLooks = new (CervoPapel P, bool Cristal, string Name)[] { (CervoPapel.Femea, false, "Fêmea"), (CervoPapel.Filhote, false, "Filhote"), (CervoPapel.Macho, false, "Macho"), (CervoPapel.Macho, true, "Cervo de Cristal"), (CervoPapel.Femea, true, "Fêmea de Cristal") };
         var deerPoses = new (CervoFase F, string Name)[] { (CervoFase.Pastando, "pasta"), (CervoFase.Alerta, "alerta"), (CervoFase.Correndo, "foge"), (CervoFase.Firme, "defesa"), (CervoFase.Aviso, "aviso"), (CervoFase.Investida, "investida"), (CervoFase.Deitado, "deitado") };
         foreach (var look in deerLooks)
         {
             var cells = deerPoses.Where(p => look.P == CervoPapel.Macho || p.F is not (CervoFase.Firme or CervoFase.Aviso or CervoFase.Investida))
-                .Select(p => ($"{look.Name}\n{p.Name}", (Node2D)new PlainsGame.StillDeer { Pose = new CervoPose { Fase = p.F, Papel = look.P, Cristal = look.Cristal, Lado = 1 } })).ToList();
-            y = Grid(y, cells, 86, 50);
+                .Select(p => ($"{look.Name}\n{p.Name}", (Node2D)new PlainsGame.StillDeer { Pose = new CervoPose { Fase = p.F, Papel = look.P, Cristal = look.Cristal, Entardecer = look.Cristal && (p.F == CervoFase.Firme || p.F == CervoFase.Alerta), Lado = 1 } })).ToList();
+            y = Grid(y, cells, 86, 74);
         }
         var wolfLooks = new (LoboPapel P, LoboPelagem C, bool Rare, string Name)[] { (LoboPapel.Comum, LoboPelagem.Negro, false, "Lobo Negro"), (LoboPapel.Comum, LoboPelagem.Cinza, false, "Lobo Cinzento"), (LoboPapel.Alfa, LoboPelagem.Negro, false, "Lobo Alfa"), (LoboPapel.Alfa, LoboPelagem.Negro, true, "Alfa Carmesim") };
         var wolfPoses = new (LoboFase F, string Name)[] { (LoboFase.Alerta, "alerta"), (LoboFase.Deitado, "descanso"), (LoboFase.Farejando, "fareja"), (LoboFase.Uivando, "uivo"), (LoboFase.Cercando, "cerco"), (LoboFase.Agachado, "! aviso"), (LoboFase.Bote, "bote"), (LoboFase.Recuando, "recuo") };

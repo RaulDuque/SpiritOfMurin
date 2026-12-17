@@ -1,5 +1,15 @@
 # Testes pendentes — implementado não significa testado
 
+## Ateliê 11B
+
+16/12/2026 · Não executado. [Referência visual](../relatorios/2026-12-16-atelier11b-fauna-cervos-javalis.html#11). Aprovação da direção recebida. Conferir a aparência final separadamente.
+
+- [ ] Galeria 5 e 6 e Inspeção F → 7 e F → 10. Reconhecer os sete papéis em 1×. Conferir o Atlas e os limites das células.
+- [ ] Bosque com 7 e 13 indivíduos. Conferir cascos, orelhas, trote junto à mãe, alerta, fuga de lobo, sono e retorno. Cruzar blocos, afastar e retomar a jornada sem duplicação ou oscilação de lado. Medir FPS, tempo de quadro e alocações nas mesmas condições.
+- [ ] Comparar ambos os sexos do Cristal na exposição e a contemplação na campanha entre 17h e 20h30. Confirmar registro único a até 90 px. A manada opcional de dia não valida o entardecer.
+- [ ] Com assistência em cada modo, conferir diagonais, vertical, casco plantado, trava, corredor, contato único e freada de defensor e javalis. Conferir recuperação após bloqueio e acertos, guarda frontal do raro a ±55°, flanco, costas e Passo Lateral.
+- [ ] Comparar lama, seco, chuva e noite, repouso, despertar, reação de Juca e carcaças antes e depois da coleta. Sem poeira na lama, sombra duplicada ou Ki após morte.
+
 ## Ateliê 11A
 
 Aprovação estética definitiva em 16/12/2026. Verificações funcionais ainda não executadas. [Prancha](../relatorios/2026-12-16-atelier11a-fauna-lobos.html#5) · [Relatório](../relatorios/2026-12-16-atelier11a-fauna-lobos.md)

@@ -5,7 +5,7 @@
 <header><div><small>SPIRIT OF MURIN　 /　 ATELIÊ 11B　 ·　 16 DEZ 2026</small><h1>Orvalho & Ferro</h1></div><a href="2026-12-16-atelier11b-fauna-cervos-javalis.md">Auditoria e decisões ↗</a></header>
 <nav id=tabs></nav><section id=choices></section><section id=bar><button id=play>▶ Animar</button><button id=prev>◀</button><input type=range min=0 max=100 value=55 id=frame aria-label=Quadro><button id=next>▶</button><button id=reset>↺ Início</button><output id=count></output></section>
 <section id=opts></section><section id=flags></section><div id=sheet></div>
-<footer>Etapa 1 · Estudo de pixel art em grade nativa. As sequências são desenhos ilustrativos, sem IA ou física. Atual reúne comandos originais do Ateliê 05 e reconstruções T08e/T08i. A, B e C são propostas. As cenas são montagens, sem capturas do Godot. Em telas estreitas, deslize dentro da ampliação.</footer><script>
+<footer>Etapa 2 · Estudo de pixel art em grade nativa. As sequências são desenhos ilustrativos, sem IA ou física. Atual reúne comandos originais do Ateliê 05 e reconstruções T08e/T08i. A, B e C são propostas. As cenas são montagens, sem capturas do Godot. Em telas estreitas, deslize dentro da ampliação.</footer><script>
 'use strict';
 const T = 32;
 const C = { ground:'#4c5a3e', ground2:'#526142', tuft:'#65774c', tuftDark:'#3d4a33', bloom:'#8e9a6c', sand:'#8f8466', sand2:'#7f755a',
@@ -829,25 +829,30 @@ function original(g,r,s,t,dep,glow,dusk){
  box(10,-7,8,6,'#4a3a2c');box(17,-4,4,3,'#8a6a58');if(iron)for(let j=0;j<4;j++)box(-10+j*5,-9,4,2,'#82878c');return}
  antigoJ(g,{s:1,t,iron,moving:[10,13,16,21].includes(s),state:({9:'Warn',10:'Charge',11:'Recover',13:'Return',16:'ToShelter'})[s]||'Rooting'})
 }
-function make(r,m,s,t,d,glow,dusk,leather=false){
- const c=cv(128,96),g=ctx(c),o=cv(128,96),b=ctx(o),pins=[],p=coats[r],dep=[0,1,2,1,0,-1,-2,-1][d],side=[1,1,1,-1,-1,-1,-1,1][d],a=2*PI*t;
- g.translate(64,76);let bo=r>=5,young=r==1,stag=r==2||r==3,ice=r==3||r==4,iron=r==6,heavy=m==2||m==3&&(stag||iron),z=iron?1.15:young?.72:stag?1.12:1;
+function make(r,m,s,t,d,glow,dusk,leather=false,cs=false){
+ const c=cv(128,96),g=ctx(c),o=cv(128,96),b=ctx(o),pins=[],p=coats[r],dep=cs?2*sin(d*PI/4):[0,1,2,1,0,-1,-2,-1][d],side=[1,1,1,-1,-1,-1,-1,1][d],a=2*PI*t;
+ g.translate(64,76);let bo=r>=5,young=r==1,stag=r==2||r==3,ice=r==3||r==4,iron=r==6,heavy=m==2||m==3&&(stag||iron),z=iron?(cs?1:1.15):young?(cs?.62:.72):stag?1.12:1;
  let dead=s==14,rest=dead||s==4||s==17,run=[7,10,12].includes(s),walk=[2,3,13,16,18,21].includes(s),warn=s==9,charge=s==10,brake=s==11?(1-t)**2:0,breath=dead?0:sin(a)*.65;
  let toe=young?1:2,short=1-abs(dep)*.17,tip=[0,0],meta='',dust=[],threads=[];
  const pt=(x,y)=>[round(x*z),round(y*z)],col=k=>p[k]||k;
  function dot(x,y,k,w=1,h=1){R(g,...pt(x,y),max(1,round(w*z)),max(1,round(h*z)),col(k))}
- function l(x,y,X,Y,k,w=1){band(g,...pt(x,y),...pt(X,Y),col(k),max(1,round(w*z)))}
+ function l(x,y,X,Y,k,w=1){
+ let [i,j]=pt(x,y),[a,b]=pt(X,Y),size=max(1,round(w*z));
+ if(!cs)return band(g,i,j,a,b,col(k),size);
+ let n=max(1,abs(a-i),abs(b-j));
+ for(let u=0;u<=n;u++)R(g,i+(a-i)*u/n,j+(b-j)*u/n,size,size,col(k))
+ }
  function poly(k,...q){let v=[];for(let i=0;i<q.length;i+=2)v.push(pt(q[i],q[i+1]));for(let y=min(...v.map(a=>a[1]));y<max(...v.map(a=>a[1]));y++){let xs=[],[x1,y1]=v.at(-1);for(let [x2,y2] of v){if((y1<=y)!=(y2<=y))xs.push(round(x1+(x2-x1)*(y-y1)/(y2-y1)));x1=x2;y1=y2}xs.sort((a,b)=>a-b);for(let i=0;i+1<xs.length;i+=2)R(g,xs[i],y,xs[i+1]-xs[i]+1,1,col(k))}}
  function chain(...args){pins.push(args.map(([x,y])=>pt(x,y)))}
- let lift=!bo&&run?max(0,sin(a))*3:0,weight=warn?min(1,t/(bo?.55:.6)):0,rumble=run?-abs(sin(a))*(bo?1:1.7):walk?sin(a*2)*.7:breath;
- let h=(bo?-9:-7)*short,f=(bo?7:6)*short+(charge?1:0),back=(bo?-14:-17)+rumble-lift-dep,front=back+(bo?(heavy?-6:m==3?-4:-3):heavy?-2:0)+dep*1.65+weight+brake*3;
+ let lift=!bo&&run?(cs?(t>.55?sin((t-.55)*PI/.45)*3:0):max(0,sin(a))*3):0,weight=warn?min(1,t/(bo?.55:.6)):0,rumble=run?-abs(sin(a))*(bo?1:1.7):walk?sin(a*2)*.7:breath;
+ let h=(bo?-9:-7)*short-(cs?weight:0),f=(bo?7:6)*short+(charge?1:0)-(cs?weight:0),back=(bo?-14:-17)+rumble-lift-dep,front=back+(bo?(heavy?-6:m==3?-4:-3):heavy?-2:0)+dep*1.65+weight+brake*3;
  if(rest){back=(bo?-9:-7)+breath;front=back-(heavy?2:1)}
  let belly=rest?-1:back+(bo?8:young?6:5),chest=rest?-1:front+(bo?heavy?14:11:heavy?10:8);
  function leg(fore,near){
  let x=(fore?f:h)+(near?-1:2),y=(fore?front:back)+(bo?6:3),u=(t+(near?0:run?.13:.5)+(fore?0:run?.5:.22))%1;
  let step=walk?(u<.6?1-u/.3:-1+(u-.6)*5)*(bo?2:3):run?cos(2*PI*u)*(bo?4:7):0;
- let foot=x+(fore?1:-1)+step+(fore?brake*3:0),Y=-1-lift-(walk?max(0,sin((u-.6)*PI/.4))*2:run?max(0,sin(u*PI*2))*(bo?2:4):0);
- if(warn&&near&&fore!=bo){foot+=sin(2*a)*2;Y-=max(0,cos(a*2))*2;dust.push([foot,Y])}
+ let foot=x+(fore?1:-1)+step+(fore?brake*3:0),Y=-1-lift-(walk?(cs&&u<=.6?0:max(0,sin((u-.6)*PI/.4))*2):run?max(0,sin(u*PI*2))*(bo?2:4):0);
+ if(warn&&near&&fore!=bo&&(!cs||weight<1)){let q=cs?(bo?weight*12:t*24):2*a;foot+=sin(q)*2;Y-=max(0,cos(q))*2;dust.push([foot,Y])}
  let knee=x+(fore?-1:2)+step*.25,ky=y+(bo?2:4),ankle=(knee+foot)*.5+(fore?.7:-2),ay=(ky+Y)/2;
  if(rest){foot=x+(dead?fore?6:-5:fore?3:4);Y=dead?1:-1;ky=-2;ay=-1;ankle=foot-1}
  let tone=near?3:1;
@@ -862,30 +867,30 @@ function make(r,m,s,t,d,glow,dusk,leather=false){
  poly(2,h-3,back+2,h,back-1,0,back,f,front-1,f+4,front+3,f+3,chest-1,f,chest,0,belly+1,h+2,belly+2,h-2,belly+1);
  poly(3,h-3,back+2,h,back-1,0,back,f,front-1,f+2,front+3,f-2,chest-2,0,belly,h+1,belly,h-2,belly+1);
  poly(4,h-2,back+1,h,back-1,0,back,f,front-1,1,back+2,h+1,back+3);
- l(h,back-1,h+3,back,5);l(h+1,belly,0,belly,bo?2:5);l(0,belly,f,chest-1,bo?1:5);
+ if(cs&&on("rim")&&(hour==4||on("rain")))l(h+3,back,0,back,"#abc3c9");l(h,back-1,h+3,back,5);l(h+1,belly,0,belly,bo?2:5);l(0,belly,f,chest-1,bo?1:5);
  leg(false,true);leg(true,true);
  poly(3,f-3,front+2,f,front,f+3,front+2,f+1,chest-1,f-2,chest-3);
  l(f-2,front+2,f-3,chest-4,2);l(f-1,front+1,f+1,front+2,4);
  chain([h,back],[0,back],[f,front]);
  if(!bo){
  l(h-3,back+2,h-2,belly,5,2);
- if(young)for(let [x,y] of [[-5,1],[-2,2],[1,1],[3,3],[-4,4],[0,4]])dot(x,back+y,6,m==1?1:2);
+ if(cs&&young){for(let [x,y] of [[.15,1],[.36,2],[.6,1],[.76,3],[.23,4],[.53,4]])dot(h+x*(f-h),back+y,6,2)}else if(young)for(let [x,y] of [[-5,1],[-2,2],[1,1],[3,3],[-4,4],[0,4]])dot(x,back+y,6,m==1?1:2);
  let grazing=s==0,up=s==5?min(1,max(0,(t-.12)*2.3)):1,tilt=grazing?1:s==5?1-up:warn?.28+.58*weight:charge?.8:s==8?.32:s==11?.65*brake:run?.38:0;
  let neck=young?8:heavy?10:12,nx=f+3+(4+tilt*5)*short,ny=front-neck+(neck+8)*tilt+dep*2+breath;
- if(grazing)ny=-6+sin(2*a)*.5;if(rest){nx=f+5;ny=dead?-3:front-5}
+ if(grazing)ny=-6+sin(2*a)*.5;if(cs&&s==5)ny=-6+(ny+6)*up;if(rest){nx=f+5;ny=dead?-3:front-5}
  let w=heavy?4:young?2:2.7;
  poly(2,f-w,front+2,nx-2,ny-1,nx+1,ny+2,f+3,chest,f-2,front+4);
  l(f-1,front,nx-1,ny,3,w);l(f+2,front+4,nx+1,ny+2,5,2);l(f-1,front-1,nx-1,ny-1,4);
  chain([f,front],[nx,ny]);
- let angle=grazing?.64:tilt*.31+dep*.09,span=young?5:7-abs(dep)*.7,xx=nx+span*cos(angle),yy=ny+span*sin(angle)+1;
+ let angle=grazing?.64:cs&&s==5?.64+(dep*.09-.64)*up:tilt*.31+dep*.09,span=young?5:7-abs(dep)*.7,xx=nx+span*cos(angle),yy=ny+span*sin(angle)+1;
  let ear=s==5?min(1,5*t):warn||run?0:rest?.2:.7+.25*sin(a);
  poly(3,nx-1,ny,nx-6,ny-1-4*ear,nx-3,ny-1-4*ear,nx+1,ny-1);l(nx-4,ny-2*ear-1,nx-2,ny-1,5);
  l(nx+1,ny-2,nx+3,ny-3-2*ear,2,2);
  poly(3,nx-2,ny,nx,ny-3,nx+3,ny-2,xx,yy-1,xx,yy+1,nx+1,ny+3);
  l(nx+1,ny+2,xx-1,yy+1,5);l(nx+2,ny-2,xx,yy-1,4);dot(xx,yy-1,0,2,2);dot(nx+2,ny-1,0,2);if(!rest)dot(nx+3,ny-1,ice?'#acfff4':'#ffd18a');
  chain([nx,ny],[xx,yy]);tip=pt(xx,yy);
- if(stag||ice){
- let ang=grazing?1.15:warn||charge?(.93+weight*.34+(charge?.34:0)+dep*.33):dead?1.26:s==8?.46:tilt*.8;
+ if(cs&&grazing)l(xx+1,yy,xx+3,yy-2,"#7a9a4a");if(stag||ice){
+ let ang=grazing?1.15:cs&&s==5?1.15*(1-up):warn||charge?(.93+weight*.34+(charge?.34:0)+dep*.33):dead?1.26:s==8?.46:tilt*.8;
  for(let far of [1,0]){
  let length=(stag?(heavy?14:11):5)*(far?.82:1),ox=nx+1-far*2,oy=ny-2,prev=[ox,oy];
  function fork(q,j){let x=(far?-1:1)*j+q*(far?-3:1);return [ox+x*cos(ang)+q*length*sin(ang),oy+x*sin(ang)-q*length*cos(ang)]}
@@ -894,7 +899,7 @@ function make(r,m,s,t,d,glow,dusk,leather=false){
  l(...prev,...point,color,j<3&&heavy?2:1);
  if(j<4&&(stag||j==2)){let v=fork(j/4+.22,j==1?-2:j==2?5:0);l(...point,...v,color);if(cr)dot(...v,'#dcfff9')}
  if(cr&&!far)dot(...point,'#f2ffff');prev=point}
- if(ice&&!dead)threads.push(pt(...prev))
+ if(ice&&!dead&&(!cs||!far))threads.push(pt(...prev))
  }}
  if(ice&&!dead){for(let [x,y] of [[h+1,back],[f-1,front],[f+1,front+3]]){poly('#6da6ba',x-2,y+1,x,y-2,x+2,y,x,y+3);l(x,y-2,x+1,y,'#cdfdfa')}}
  meta='tronco '+round((f-h+6)*z)+' · pescoço '+round(Math.hypot(nx-f,ny-front)*z);
@@ -915,7 +920,7 @@ function make(r,m,s,t,d,glow,dusk,leather=false){
  function plate(X,Y,w,H){poly(metal[0],X-w,Y+2,X,Y-2,X+w,Y,X+w-1,Y+H,X,Y+H+2,X-w,Y+H-1);poly(metal[2],X-w+1,Y+1,X,Y-1,X+w-1,Y,X+1,Y+H-1,X-w+1,Y+H-2);l(X-w+1,Y+1,X,Y-1,metal[3]);l(X,Y+1,X+1,Y+H-1,metal[1]);dot(X-1,Y+H-2,metal[3])}
  plate(f-6,front+1,3,5);plate(f-2,front,4,7);plate(f+2,front+2,3,5);plate(x,y+2,3,3);plate(x+1,y-3,3,2);dot(x+2,y,'#ffca83')
  }
- if(!dead&&s==11)for(let j=0;j<3;j++)dot(x+3*cos(a+j*2),front-6+sin(a+j*2),6);
+ if(cs&&rest)dot(x+2,y,0,2);if(!dead&&s==11)for(let j=0;j<3;j++)dot(x+3*cos(a+j*2),front-6+sin(a+j*2),6);
  tip=pt(n,v);chain([f,front],[x,y],[n,v]);
  meta='tronco '+round((f-h+6)*z)+' · presa x '+pt(n+1,v)[0]+(iron?' · placa '+round(z*8)+'×'+round(z*11):'')
  }
@@ -939,7 +944,7 @@ function make(r,m,s,t,d,glow,dusk,leather=false){
  return {c,o,side,pins,tip,meta,top:top-76,threads,dust,z,box:m?width+'×'+height+' / '+(width+2)+'×'+(height+2):width+'×'+height+' total'}
 }
 let tab=0,u=.55,dir=0,md=3,mj=3,hour=2,soil=0,timer=null,reveal=false,answer=false,guess='',sheetRoot;
-const hours=[12,16+59/60,18+2/3,20.5,22],clockNames=['Meio-dia','16h59','18h40','20h30','22h'],dirs=['→','↘','↓','↙','←','↖','↑','↗'],tabs=['Quem está ali?','Estrutura','Mãe e filhote','O defensor','Cristal','O peso do javali','A placa protege?','Duas investidas','Ambiente','Continuidade'];
+const hours=[12,16+59/60,18+2/3,20.5,22],clockNames=['Meio-dia','16h59','18h40','20h30','22h'],dirs=['→','↘','↓','↙','←','↖','↑','↗'],tabs=['Quem está ali?','Estrutura','Mãe e filhote','O defensor','Cristal','O peso do javali','A placa protege?','Duas investidas','Ambiente','Continuidade','Implementação C#'];
 function field(id,title,values,k=0,where='opts'){$(where).insertAdjacentHTML('beforeend','<label>'+title+' <select id="'+id+'">'+values.map((v,j)=>'<option '+(j==k?'selected':'')+'>'+v+'</option>').join('')+'</select></label>')}
 function button(place,name,fn){let b=document.createElement('button');b.textContent=name;b.onclick=fn;place.append(b);return b}
 tabs.forEach((t,j)=>button($('tabs'),(j+1)+' '+t,()=>{pause();location.hash=j+1;tab=j;draw()}));
@@ -957,10 +962,10 @@ function ring(g,x,y,r,color){g.beginPath();g.strokeStyle=color;g.arc(x,y,r,0,2*P
 const model=r=>r<5?md:mj,zoom=r=>ix(r<5?'zd':'zj')+1,nameOf=(r,m)=>on('names')?labels[r]+' · '+(r<5?namesD:namesJ)[m]:'',shine=()=>+$('glow').value/100;
 function animal(g,x,y,r,s,t=u,d=dir,m=model(r),opt={}){
  x=round(x);y=round(y);let glow=opt.glow??shine(),dusk=(opt.hr??hour)==2,black=opt.black||ix('color')==2,bo=r>=5;
- let {c,o,side,pins,tip,meta,top,threads,dust,z,box}=make(r,m,s,t,d,glow,dusk,opt.leather??ix('mat')==1);
+ let {c,o,side,pins,tip,meta,top,threads,dust,z,box}=make(r,m,s,t,d,glow,dusk,opt.leather??ix('mat')==1,opt.cs);
  let phi=d*PI/4,len=bo?170:120,rad=bo?15:13;
  if(!opt.clean&&on('assist')&&[9,10].includes(s)){g.save();g.translate(x,y);g.rotate(phi);g.fillStyle='#ff864844';g.fillRect(0,-rad,len*(s==9?1:1-t),2*rad);g.strokeStyle='#ffde96';g.strokeRect(0,-rad,len*(s==9?1:1-t),2*rad);g.restore()}
- g.save();g.translate(x,y);g.scale(side,1);
+ g.save();g.translate(x,y);g.scale(side,1);if(opt.cs&&r==6)g.scale(1.15,1.15);
  let img=on('ink')||!m?o:c;if(black){let q=ctx(img);q.save();q.resetTransform();q.globalCompositeOperation='source-in';R(q,0,0,128,96,'#000');q.restore()}
  if(!opt.clean&&!black)R(g,bo?-14:-11,-1,bo?28:22,3,'#0d111363');
  g.drawImage(img,-64,-76);
@@ -1014,6 +1019,22 @@ function draw(){
  $('count').textContent=tab==7&&!on('prop')?(3.4*u).toFixed(3)+' s':round(u*100)+'% · quadro '+$('frame').value;
  [...$('tabs').children].forEach((b,j)=>b.classList.toggle('sel',j==tab));
  let r=ix('role'),s=+$('phase').value;
+ if(tab==10){
+ textBlock('11　Da aprovação ao C#','Esquerda · proposta C aprovada. Direita · transcrição das rotinas Montar e Desenhar. Mesma fase nas duas escalas. O cursor move o ciclo de cada pose. A fixação do Ferro começa em 55%. Os primeiros dez recortes preservam o estudo anterior. Esta comparação não é uma captura do motor.');
+ const rows=[[2,8,0,'Defensor · firme'],[0,0,0,'Mãe · pastagem'],[1,3,0,'Filhote · trote de aproximação'],[3,8,0,'Cristal · firme'],[4,5,0,'Cristal · alerta ao entardecer'],[5,15,0,'Mata · fuçando'],[6,9,1,'Ferro · fixação em três quartos']];
+ for(let [role,state,direction,label] of rows){
+ textBlock(on('names')?label:'◇',role==1?'Escala juvenil da proposta 0,72 · configuração preservada em C# 0,62':role==6?'A faixa física precede a escala visual única de 1,15.':'');
+ for(let scale of [1,3])tile(190,88,scale,scale+'×　 Proposta C　　 /　　 C#',g=>{
+ R(g,0,73,190,1,'#726751');R(g,94,6,1,76,'#95856e');
+ for(let cs of [false,true])animal(g,cs?133:39,73,role,state,u,direction,3,{cs,clean:true,leather:false,hr:2})
+ },role==3||role==4?'#55505e':'#afa182')
+ }
+ textBlock('Comparação livre','Selecione papel, fase e direção acima. Desenho sem sobreposições de combate. O relógio, a projeção de luz, os arredondamentos de pixel e os efeitos de contato podem diferir no Godot.');
+ for(let scale of [1,3])tile(200,88,scale,scale+'×　 Proposta C　　 /　　 C#',g=>{
+ for(let cs of [false,true])animal(g,cs?142:42,73,r,s,u,dir,3,{cs,clean:true,leather:false})
+ });
+ return
+ }
  if(!tab){
  heroScenes();
  let block=textBlock('01　Leitura à distância','Escolha as famílias separadamente. Cada fileira mantém a ordem secreta e a fase. Reconhece a idade, as defesas e os dois adultos de cristal? Os estudos de silhueta ocultam brilho e assistência.');
@@ -1072,6 +1093,6 @@ function jump(n){pause();$('frame').value=n;draw()}
 $('prev').onclick=()=>jump((+$('frame').value+100)%101);$('next').onclick=()=>jump((+$('frame').value+1)%101);$('reset').onclick=()=>jump(0);
 $('play').onclick=()=>{if(timer)return pause();let duration=tab==7?3400:tab==4?1500:1400,start=performance.now()-duration*u;timer=setInterval(()=>{$('frame').value=round(((performance.now()-start)/duration%1)*100);draw()},55);$('play').textContent='Ⅱ Pausar'};
 document.oninput=e=>{pause();if(e.target.id=='role')update();draw()};
-function navigate(){pause();tab=min(9,max(0,(parseInt(location.hash.slice(1))||1)-1));draw()}
+function navigate(){pause();tab=min(10,max(0,(parseInt(location.hash.slice(1))||11)-1));draw()}
 window.onhashchange=navigate;navigate()
 </script></html>

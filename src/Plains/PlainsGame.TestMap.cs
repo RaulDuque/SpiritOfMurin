@@ -192,8 +192,8 @@ public partial class PlainsGame
     }
 
     /// <summary>
-    /// T08e: a deer frozen in a pose (the test map's showcase of the four looks), animated in place and redrawn from
-    /// <c>plains_cervo.json</c> as soon as the file changes — edit the shape (or the colours in <c>CervoArt.cs</c>, after a build)
+    /// T08e: a deer frozen in a pose (the test map's showcase of the five looks), animated in place and redrawn from
+    /// <c>plains_cervo.json</c> as soon as the file changes — edit the shape (or the colours in <c>FaunaPixel.cs</c>, after a build)
     /// and look here. The Cervo de Cristal's glow breathes so the Ki inside the antlers shows.
     /// </summary>
     public sealed partial class StillDeer : Node2D
@@ -223,6 +223,13 @@ public partial class PlainsGame
             var p = Pose; p.Forma = DeerSettings.Current.Shape.ToForma(); p.Trava = DeerSettings.Current.WarnTrackFraction;
             if (!Fixo) p.T = _t;
             if (p.Cristal) p.Brilho = p.Entardecer ? 0.6f + 0.4f * Mathf.Sin(_t * 1.2f) : 0.25f;
+            if (p.Fase == CervoFase.Alerta && p.Cristal && p.Papel == CervoPapel.Femea && !Fixo)
+            {
+                // Presentation loop only. Ease back to pasture before the next lift.
+                float cycle = Mathf.PosMod(_t, 4);
+                p.AlertTime = Mathf.Min(cycle, 4 - cycle);
+                p.Entardecer = true;
+            }
             if (p.Fase == CervoFase.Aviso && !Fixo) p.Aviso = Mathf.PosMod(_t, 1);
             CervoArt.Draw(this, p);
         }
@@ -641,8 +648,8 @@ public partial class PlainsGame
         World.Objects.AddChild(LabelAt("toca do coelho", hole + new Vector2(0, 10)));
         y += 230;
 
-        // T08e: the four deer looks, frozen in their poses (the Cervo de Cristal to edit its look: plains_cervo.json → shape
-        // redraws at once; the colours at the top of CervoArt.cs after a build), then a live herd in a small grove
+        // T08e: the five deer looks, frozen in their poses (the Cervo de Cristal to edit its look: plains_cervo.json → shape
+        // redraws at once; the colours in FaunaPixel.cs after a build), then a live herd in a small grove
         y += 40;
         Title("CERVOS — fêmea, filhote, macho e o Cervo de Cristal · desenho: src/Elements/Fauna/CervoArt.cs · forma: plains_cervo.json → shape (redesenha ao salvar)", new Vector2(o.X + 240, y - 10));
         // atelier 05: the encounter's instants side by side — the bound's push-off and its moment in the air, the warning
@@ -762,7 +769,7 @@ public partial class PlainsGame
         {
             Vector2 rareMud = new(o.X + 520 + k * 260, y + 130);
             var tune = defB == null ? World.BoarTuning : CreatureLevels.Boar(World.BoarTuning, defB, 4);
-            var boarNode = new Boar { CreatureId = $"mapa#javali_raro#{k}", Level = 4, Tuning = iron ? IronBoarSettings.Current.Apply(tune) : tune, IronHide = iron, Target = Player, HomeAt = rareMud, Variation = 9 + k, Position = rareMud, Name = $"Mapa_javali_raro_{k}" };
+            var boarNode = new Boar { ArtTerrain = Gen, CreatureId = $"mapa#javali_raro#{k}", Level = 4, Tuning = iron ? IronBoarSettings.Current.Apply(tune) : tune, IronHide = iron, Target = Player, HomeAt = rareMud, Variation = 9 + k, Position = rareMud, Name = $"Mapa_javali_raro_{k}" };
             boarNode.Died += World.Fell;
             World.Objects.AddChild(boarNode);
             World.Objects.AddChild(LabelAt(iron ? "Javali Casca-de-Ferro (frente blindada: acerte pelos flancos)" : "javali comum", rareMud + new Vector2(0, 16)));

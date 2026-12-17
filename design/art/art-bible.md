@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Owned By**: art-director
-> **Last Updated** · 2026-12-16 · Ateliê 11A, Guardião da Alcateia B e Alfa Carmesim oficiais.
+> **Last Updated** · 2026-12-16 · Ateliê 11B em revisão estética. Guardião B e Alfa Carmesim continuam oficiais.
 > **Art Director Sign-Off (AD-ART-BIBLE)**: REVISED 2026-11-25 — CONCERNS em Seções 1, 2 e 4.6/4.8 corrigidos (ver `user-docs/relatorios/2026-11-25-ad-art-bible-revisao.md`)
 
 `/art-bible` writes these nine sections in this order and replaces each
@@ -1003,3 +1003,12 @@ Juca leva cesto trançado, vara e faixa. Pés apoiados, ombro recebe a carga e a
 - No Negro, grafite frio, nuca recortada e olho âmbar. No Cinzento, manto irregular e garganta clara. No Alfa, peito dominante e pigmento de esforço. No Carmesim, conservar a crista quebrada e o desenho da cabeça de Alerta em todos os gestos. Base #0c0809, #140f13, #2a1f26 e #4a3640, transição #804049, pontas #e2463a e olho #ff653e. Brasa limitada à juba e à cauda, sem cicatriz, cristais ou partículas. Filhote de forma 0,60 com cabeça proporcionalmente maior, focinho curto, patas pequenas e pelagem juvenil própria.
 - Perfil e três quartos superior e inferior na grade nativa. Orelhas antecipam o movimento, a cauda acompanha com atraso e a garganta sustenta o uivo. Distinguir a finta reversível, o passo lateral e a cobertura. Reservar a exclamação ao aviso real. Aterrissagem aos 75% do bote, peito baixo na abertura, inclusive prolongada. A marca não sinaliza guarda.
 - Conservar sombra de contato atenuada em voo e recorte curto sob pouca luz ou chuva. Avaliar a silhueta contra lama, margem, mata e rocha. Usar LoboArt para campanha, Galeria, Inspeção, mapa opcional e carcaças. As cinco matrizes do Atlas continuam independentes.
+
+## Ateliê 11B · Orvalho e Ferro · 16/12/2026
+
+Direção aprovada, implementação aguardando aprovação estética final. [Referências em escala nativa e ampliada](../../user-docs/relatorios/2026-12-16-atelier11b-fauna-cervos-javalis.html#11).
+
+- **Cervos C.** A luz separa a escápula da cintura. Preservar o espaço sob o ventre e distinguir os apoios distantes pelo tom escuro. O pescoço da fêmea acompanha as orelhas ao subir. O defensor sustenta a galhada com o peito. Cria a 0,62 com focinho curto, pintas em grupos e trote mais rápido.
+- **Cristal B.** Macho firme com pontas facetadas e fêmea erguendo a cabeça com brotos curtos. Conservar osso na raiz, brilho frio quebrado em faces e poucos fios no entardecer. Não usar o brilho das jazidas.
+- **Javalis C.** Focinho varrendo o solo na procura de alimento. Na preparação o animal recolhe o peso, firma os cascos e fixa a cabeça. Casca-de-Ferro B em três quartos, escala única de 1,15. Couro escuro entre placas de bordas gastas, testa protegida mesmo ao frear.
+- **Leitura comum.** Perfil e três quartos acima e abaixo, recorte estreito à noite, contato único com o chão. Comparar com o Espadachim B de 48 px e o Guardião B. Preservar as silhuetas na chuva, na lama e sob a Natureza Viva C. O Atlas mantém seus próprios desenhos.
