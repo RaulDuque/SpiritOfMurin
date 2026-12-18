@@ -1,6 +1,6 @@
 # Tarefas do SpiritOfMurin — ponto de retomada
 
-**11E · Víboras e Tartarugas** · Fase documental. [Prancha](../relatorios/2026-12-18-atelier11e-repteis.html) · [15 decisões](../relatorios/2026-12-18-atelier11e-repteis-decisoes.md) · [Auditoria](../relatorios/2026-12-18-atelier11e-repteis.md). Aguardando aprovação antes de alterar C#.
+**11E · Víboras e Tartarugas** · Fase documental. [Prancha](../relatorios/2026-12-18-atelier11e-repteis.html) · [Atlas A–T](../relatorios/2026-12-18-atelier11e-repteis-atlas.html) · [29 decisões](../relatorios/2026-12-18-atelier11e-repteis-decisoes.md) · [Auditoria](../relatorios/2026-12-18-atelier11e-repteis.md). Aguardando aprovação antes de alterar C#.
 
 **Ateliê 11D · 17/12/2026.** Aves da Planície encerrado com aprovação estética definitiva. Validação funcional pendente. [Verificações](testes-pendentes.md#ateliê-11d) · [Prancha](../relatorios/2026-12-17-atelier11d-aves.html#17) · [Decisões](../relatorios/2026-12-17-atelier11d-aves-decisoes.md) · [Auditoria](../relatorios/2026-12-17-atelier11d-aves.md)
 

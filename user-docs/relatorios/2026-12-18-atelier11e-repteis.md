@@ -69,3 +69,14 @@ Campanha usa relógio e posição. Galeria usa StillCreek com cinco poses da ví
 Preservar curve (22, 2, 1,5 onda, altura S 5, elevação 6, alcance 16, grossura 3) e shell (14 × 8, três placas). Reusar FaunaPixel sequencialmente, sem guardar referência ao buffer entre desenhos. Não limpar uma superfície grande por segmento. Comparar custo de uma composição por animal com o PixelPainter atual antes de migrar. Manter redesenho visível, sombra de contato única e recorte discreto sem emissor permanente. Não duplicar efeitos de Assistência. Não há medição nesta fase.
 
 Para a futura validação autorizada reservar viradas verticais, borda de 70°, bloqueio de passo, troca de bloco, esconderijo à noite, coleta antes e depois de recarregar, carcaça após coleta em vida e custo com várias criaturas. Nenhum teste executado.
+
+## Complemento · 11E.2A a 11E.2F
+
+[Atlas ampliado](2026-12-18-atelier11e-repteis-atlas.html) · [29 decisões em lote](2026-12-18-atelier11e-repteis-decisoes.md)
+
+- 2A–C · [Catálogo e riscos de gigantes](../../design/gdd/bestiario-criaturas-naturais.md). V13–36 e T11–30 seguem o complemento. Não foram localizadas as listas anteriores V01–12 e T01–10 nem a identificação da tartaruga preferida. As posições provisórias não substituem a fonte. Conciliar nomes e desenhos antes de oficializar.
+- 2D · [Espirituais e tigres](../../design/gdd/bestiario-criaturas-espirituais.md), [mitologia e fontes](../../design/gdd/bestiario-criaturas-mitologicas.md), [Imugi](../../design/gdd/evolucao-espiritual-das-criaturas.md) e [guardiões](../../design/gdd/quatro-guardioes-sagrados.md).
+- 2E · [Classificação e compatibilidade](../../design/gdd/classificacao-universal-da-fauna.md) e [15 biomas](../../design/gdd/fauna-futuros-biomas.md).
+- 2F · A–E cascos, F–J serpentes, K criaturas espirituais e tigres, L–Q mitologia, R panorama, S provador e T seleção. Os 18 estudos originais permanecem na prancha anterior. Manter ambas na mesma pasta para navegar sem rede.
+
+A medida das serpentes é a polilinha reescalada mais a cabeça nominal. A espessura exclui capuz e ornamentos. Caixa projetada e diâmetro enrolado são estimativas, não máscaras ou alcance. Filtros são hipóteses editoriais. Os estudos usam anatomias compartilhadas por família. Cenas, iluminação, movimento e rotação são ilustrações. Ainda faltam seleção estética, conciliação dos 22 códigos iniciais e revisão individual de cada combinação. Conferência visual parcial pelo navegador incluiu najas, marinhas, guardiões, provador e seleção de Xuanwu entre abas. Exportação não exercitada. Sem compilação, teste do jogo ou revisão independente.

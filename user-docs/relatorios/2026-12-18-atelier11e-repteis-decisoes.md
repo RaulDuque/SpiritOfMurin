@@ -20,9 +20,40 @@
 | 14 · PixelPainter e pilha local | Manter desenho direto | Curvas locais e composição única com FaunaPixel | Cache de poses pré-geradas | **B** · médio. Reutiliza contorno e paletas. Medir limpeza do buffer. C cresce com rumos, ajustes e fases. |
 | 15 · Expositores com fases parciais | Manter seleção existente | Mesmo desenho na campanha, Galeria, Inspeção, carcaças e mapa opcional | B com novos cenários de demonstração | **B** · médio. Comparação coerente sem ampliar escopo nem povoar o laboratório. |
 
-## Resposta sugerida
+## Recomendações da primeira rodada
 
     Víbora          01C · 02B · 03B · 04B · 05B
     Veneno e HUD    06B
     Tartaruga       07C · 08B · 09B · 10B · 11B · 12B
     Integração      13B · 14B · 15B
+
+## 11E.2F · Complemento em lote
+
+[Atlas dos rios e cumes](2026-12-18-atelier11e-repteis-atlas.html) · As decisões 01–15 continuam independentes. As escolhas abaixo orientam estudos futuros. Não autorizam distribuição nem implementação.
+
+| Nº e tema | A | B | C | Recomendação, esforço e consequência |
+|---|---|---|---|---|
+| 16 · Referências sem lista anterior verificável | Fixar nomes provisórios | Conciliar V01–12 e T01–10 com a lista de origem antes de oficializar | Descartar séries | **B**, baixo. Preserva a referência preferida sem inventar aprovação. |
+| 17 · Rare binário | Só rótulos | Oito eixos independentes e adaptadores | Substituir sorteios | **B**, médio. O Livro pode crescer sem alterar resultados antigos. |
+| 18 · Poder | Escalar com idade | Reino opcional por ID | Derivar do porte | **B**, baixo. Permite natural perigoso e espiritual pacífico. |
+| 19 · Anatomias | Mesmo molde | Famílias com crânio, locomoção e perfil próprios | Desenho exclusivo por indivíduo | **B**, médio. Leitura de capuz, constrição e nadadeiras antes da cor. |
+| 20 · Paletas | Fixas | Combinações autorais por família | Qualquer combinação na campanha | **B**, médio. Provador permanece livre sem destruir sinais raros. |
+| 21 · Gigantes | Apenas panoramas | Estudar um encontro isolado antes do mundo contínuo | Tentar todos os biomas | **B**, alto. Prova futura de visibilidade e saída segura. |
+| 22 · Imugi | Forma única | I01–05 como narrativa opcional | Progressão obrigatória | **B**, alto. Mantém a possibilidade de ficar serpente. |
+| 23 · Eclipse | Solar | Caos | Senhora do Eclipse | **C**, médio. A íris em anel mantém contraste sobre céu escuro. |
+| 24 · Tartaruga-Dragão | Guardiã | Dragão de Casco Ancestral | Soberana | **B**, médio. Chifres e barbilhões distinguem o único pescoço de Xuanwu. |
+| 25 · Kappa | Habitante | Travesso | Guardião | **B**, médio. A mão elevada e o prato nivelado comunicam personalidade. |
+| 26 · Direções | Quatro e centro apenas em estudo | Cinco fixos | Sem centro | **A**, baixo. Huanglong permanece opcional. |
+| 27 · Primeiro território futuro | Oceano | Montanhas por altitude | Celestial | **B**, médio. Sopé e escarpa permitem comparar presa, cobertura e passagem. |
+| 28 · Tigre branco | Baihu automático | Identidades separadas | Excluir o branco | **B**, baixo. A cor natural não concede título sagrado. |
+| 29 · Livro | Página pelo nome | Chave estável com aliases e projeção do legado | Reiniciar descobertas | **B**, médio. Mantém XP, títulos e históricos sem duplicar recompensas. |
+
+## Resposta consolidada sugerida
+
+    Víbora e veneno      01C 02B 03B 04B 05B 06B
+    Tartaruga            07C 08B 09B 10B 11B 12B
+    Integração           13B 14B 15B
+    Catálogo             16B 17B 18B 19B 20B 21B
+    Entidades e regiões  22B 23C 24B 25B 26A 27B 28B 29B
+    Preferências         anexar seleção TXT ou JSON da aba T, se desejado
+    Originais            indicar a referência de tartaruga e as listas ausentes, se disponíveis
