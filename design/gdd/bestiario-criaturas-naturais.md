@@ -29,3 +29,32 @@ A ponta indica o rumo. A cauda amostra posições mais antigas. A largura varia 
 | V18 · Víbora do Deserto | víbora | 54 | corpo enterrado em curvas rasas |
 | V19 · Víbora Cornuda | víbora | 46 | duas pontas supraoculares |
 | V20 · Víbora Azul | víbora | 64 | mandíbula clara e pescoço comprimido |
+
+## 11E.2B · Capuzes e constrição
+
+O [San Diego Zoo](https://animals.sandiegozoo.org/animals/cobra) descreve a abertura do pescoço por costelas especializadas. Abrir o leque abaixo da cabeça, sem alargar o crânio. No estudo da [jiboia](https://animals.sandiegozoo.org/animals/boa), experimentar avanço ventral lento com pouco deslocamento lateral. A píton reticulada precisa de área contínua para ler a rede. Para V32 a pá terminal substitui o guizo.
+
+### Gigantes · riscos antes de pensar em combate
+
+Uma entidade por ID mesmo atravessando muitas salas. Separar trilha mundial, segmentos visíveis e zonas vulneráveis. Atribuir a cada bloco interseções com a polilinha, nunca uma criatura nova. Persistir versão, âncoras, ordem, distâncias e orientação. Se faltar trecho, preservar o registro sem recriar corpo ou recompensa. Não puxar todos os blocos para desenhar uma cauda.
+
+No futuro, avaliar cápsulas simplificadas por trecho, com IDs de golpe e vítima para evitar acertos repetidos. Separar contato corporal, mordida e ponto fraco. Nunca herdar automaticamente os 36 px da víbora. Testar corredor pela largura e raio de curva antes de guiar a cabeça. Para salas sem passagem, preferir encenação fixa. Recortar por caixa expandida, conservando o vizinho de cada extremidade. Ordenar por altura de ponte, tronco, água e dobra. Fora de câmera manter apenas fase lógica e âncoras. Medir custo por segmento visível, memória por ID e latência ao cruzar limites. Exigir aviso local para golpe iniciado fora da câmera e saída segura. Nada disso está em produção.
+
+| Estudo | Família | Arco em px | Sinal de leitura |
+|---|---|---:|---|
+| V21 · Naja Indiana | naja | 96 | capuz arredondado com ocelos unidos |
+| V22 · Naja Real | naja | 160 | capuz estreito e coluna alta |
+| V23 · Naja Albina | naja | 128 | garganta creme e olhos rosados |
+| V24 · Naja Imperial | naja | 384 | capuz negro aberto em leque dourado |
+| V25 · Píton Real | píton | 96 | rolo compacto e placas castanhas |
+| V26 · Píton Reticulada | píton | 256 | corpo longo com rede contínua |
+| V27 · Píton Albina | píton | 192 | lombo cheio e manchas de mel |
+| V28 · Píton Negra | píton | 160 | dorso alto com flancos violetas |
+| V29 · Jiboia | jiboia | 128 | selas dorsais e ponta cobre |
+| V30 · Sucuri | sucuri | 256 | olhos altos e cintura muito larga |
+| V31 · Serpente Gigante da Floresta | jiboia | 512 | curvas abertas sob as copas |
+| V32 · Serpente Marinha | aquática | 128 | cauda em remo e anéis escuros |
+| V33 · Serpente dos Mil Anos | ancestral | 768 | escamas gastas e pequenas cristas |
+| V34 · Imugi | ancestral | 1024 | bigodes finos e chifres em botão |
+| V35 · Serpente Devoradora do Sol | eclipse | 2048 | olho solar e suturas de ouro |
+| V36 · Serpente Celestial do Dao | ancestral | 1536 | galhos cranianos e fita de Ki |
