@@ -58,3 +58,40 @@ No futuro, avaliar cápsulas simplificadas por trecho, com IDs de golpe e vítim
 | V34 · Imugi | ancestral | 1024 | bigodes finos e chifres em botão |
 | V35 · Serpente Devoradora do Sol | eclipse | 2048 | olho solar e suturas de ouro |
 | V36 · Serpente Celestial do Dao | ancestral | 1536 | galhos cranianos e fita de Ki |
+
+## 11E.2C · Cascos
+
+A [síntese do San Diego Zoo](https://animals.sandiegozoo.org/animals/turtle-and-tortoise) orienta o contraste entre pé de terra e natação. A [NOAA](https://www.fisheries.noaa.gov/species/leatherback-turtle) documenta a forma da tartaruga-de-couro. Apoio alternado e pesado nos jabutis, dedos espalmados e extensão cervical nos cágados, propulsão pelo par dianteiro e direção pelo posterior nas marinhas. Para a de couro, retirar o mosaico e alongar as nadadeiras. A retração integral de T08b e a guarda de 140° ficam exclusivas da referência existente até revisão por espécie. Escala de casco é largura externa, não diâmetro de colisão.
+
+| Estudo | Família | Casco em px | Sinal de leitura |
+|---|---|---:|---|
+| T01 · Tartaruga de Riacho | margem | 14 | casco de três placas |
+| T02 · Musgo-Antigo | margem | 20 | ilhas de musgo e erva |
+| T03 · Tartaruga da Margem | margem | 20 | arco baixo e respiração |
+| T04 · Guardiã do Riacho | margem | 28 | peito forte e borda espessa |
+| T05 · Peregrina das Águas | margem | 28 | apoio diagonal e pescoço livre |
+| T06 · Casco Verde | margem | 20 | musgo curto |
+| T07 · Jardim Ancestral | margem | 36 | raízes e folhas em camadas |
+| T08 · Guardiã Milenar | margem | 48 | líquens sobre placas antigas |
+| T09 · Casco de Pedra | margem | 36 | quilha espessa |
+| T10 · Tartaruga do Orvalho | margem | 28 | escudos perolados |
+| T11 · Jabuti Piranga | jabuti | 28 | pés colunares e manchas rubras |
+| T12 · Jabuti Tinga | jabuti | 36 | escudos altos e pés amarelos |
+| T13 · Jabuti da Floresta | jabuti | 48 | cúpula de folhas |
+| T14 · Jabuti Gigante | jabuti | 96 | massa baixa sobre pernas largas |
+| T15 · Jabuti das Galápagos | jabuti | 128 | sela anterior e pescoço erguido |
+| T16 · Cágado do Riacho | cágado | 28 | dedos abertos |
+| T17 · Cágado do Pântano | cágado | 36 | placas achatadas na lama |
+| T18 · Cágado de Pescoço Longo | cágado | 48 | pescoço em arco duplo |
+| T19 · Tartaruga de Casco Mole | cágado | 48 | disco liso e nariz tubular |
+| T20 · Tartaruga Mordedora | mordedora | 64 | mandíbula em gancho e cauda longa |
+| T21 · Tartaruga Aligátor | mordedora | 96 | três serrilhas e crânio maciço |
+| T22 · Tartaruga Marinha Verde | marinha | 64 | nadadeiras longas e cabeça curta |
+| T23 · Tartaruga Cabeçuda | marinha | 80 | crânio largo |
+| T24 · Tartaruga-de-Couro | marinha | 128 | sete cristas e nadadeiras extensas |
+| T25 · Tartaruga-de-Pente | marinha | 48 | bico recurvado e placas imbricadas |
+| T26 · Tartaruga Marinha Gigante | marinha | 256 | hidrodinâmica de grande amplitude |
+| T27 · Tartaruga de Cristal | cristal | 64 | prismas na linha vertebral |
+| T28 · Tartaruga Ilha Viva | ilha | 768 | jardim, altares e terraços |
+| T29 · Tartaruga-Dragão | dragão | 192 | focinho, chifres e garras |
+| T30 · Xuanwu | guardião | 384 | serpente independente entrelaçada |
