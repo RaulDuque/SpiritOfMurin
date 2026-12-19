@@ -88,6 +88,9 @@ internal static class ArbustoVolume
         foreach (int i in Ordem) // the top lobe behind, the two lower ones in front of it
         {
             var (lx, ly, _) = Lobos[i];
+            int profile = hv % 5;
+            if (i == 2) { lx += profile == 2 ? 3 : -1; ly += profile == 0 ? 4 : profile == 1 ? -3 : 0; }
+            else { lx += (i==0?-1:1)*(profile==0?3:profile==1?-2:0); ly -= (hv+i*3)%4; }
             float push = i == 0 ? -part : i == 1 ? part : 0;
             float x = lx + (i == 2 ? hv % 7 - 3 : 0) + push + Mathf.Round(lean * (i == 2 ? 1f : 0.6f)) + (i == 2 ? sway : 0), y = ly - (hv >> (i * 2) & 3) + (i == 2 ? dip : dip * 0.5f);
             VolumeKit.Pintar(c, Lobo(hv, i, side), x, y);
@@ -152,14 +155,14 @@ internal static class ArbustoVolume
     // one lobe: a sphere of leaves lit from the upper left, leaf clumps, a lighter bumpy edge and the ink ring
     private static PixelBuffer Assar(int hv, int idx, int side)
     {
-        int r = Lobos[idx].R, size = r * 2 + 6;
+        int r = Lobos[idx].R + (hv+idx*5)%3-1, size = r * 2 + 6;
         var b = new PixelBuffer(size, size, size / 2, size / 2);
-        var ramp = Folha[hv / 3 % 3];
+        var ramp = Folha[(hv / 3 + (idx==2 && hv%2==0?1:0)) % 3];
         float lx = side * 0.5f, ly = -0.62f, lz = 0.6f;
         for (int y = -r - 1; y <= r; y++)
             for (int x = -r - 1; x <= r; x++)
             {
-                float fx = x + 0.5f, fy = y + 0.5f, d = Mathf.Sqrt(fx * fx + fy * fy);
+                float fx = (x + .5f)*(hv%5==1?1.22f:1), fy = (y + .5f)*(hv%5==0?1.32f:1), d = Mathf.Sqrt(fx * fx + fy * fy);
                 int bin = (int)((Mathf.Atan2(fy, fx) + Mathf.Pi) * 3f);
                 float edge = r + (VolumeKit.N(bin, idx, hv) - 0.5f) * 3.2f + (VolumeKit.N(x, y, hv) - 0.5f) * 1.1f; // a leafy, uneven rim
                 if (d > edge) continue;

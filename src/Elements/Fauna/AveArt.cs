@@ -17,7 +17,7 @@ internal readonly struct AveArt
         rim = FaunaAmbiente.Rim;
         g = FaunaPixel.Bird(species, special, side);
         vertical = Mathf.Clamp(direction.Y, -1, 1);
-        lateral = 1 - .66f * Mathf.Abs(vertical);
+        lateral = species==0 && direction!=Vector2.Zero ? .16f+.84f*Mathf.Abs(direction.X) : 1 - .66f * Mathf.Abs(vertical);
     }
 
     internal void Paint(CanvasItem c, float flash, float height, bool water = false) =>
@@ -49,7 +49,7 @@ internal readonly struct AveArt
         return values;
     }
 
-    private void Wing(int side, float y, float span, float beat, float bank, float fold, bool landing = false)
+    private void Wing(int side, float y, float span, float beat, float bank, float fold, bool landing = false, float? lag = null)
     {
         float reach = Mathf.Min(28,span * (1 + side * bank * .22f));
         float depth = Mathf.Abs(vertical);
@@ -57,12 +57,13 @@ internal readonly struct AveArt
         float dx = landing ? side * .64f : -vertical * side;
         float dy = landing ? -.79f : side*(1-depth)*.76f + beat*(.48f+.25f*depth);
         float across = lateral, forward = vertical;
+        float flex = (lag ?? beat)-beat;
         Vector2 shoulder = new(1,y+side*2);
         Vector2 Joint(float v, float back) => shoulder + new Vector2(
             reach*v*dx - (back+2*v*v)*across,
-            reach*v*dy - back*forward*.7f - 4*Mathf.Sin(v*Mathf.Pi)*(side<0?1:-.5f));
-        var elbow = Joint(.34f,2);
-        var wrist = Joint(.66f,-1);
+            reach*v*(dy + .32f*flex*v*v) - back*forward*.7f - 4*Mathf.Sin(v*Mathf.Pi)*(side<0?1:-.5f));
+        var elbow = Joint(.34f,2+(lag.HasValue ? beat*1.8f : 0));
+        var wrist = Joint(.66f,-1+flex*2);
         int plane = side<0 ? 2 : 4;
         for (int i=0; i<7; i++)
         {
@@ -193,20 +194,24 @@ internal readonly struct AveArt
         bool climb=p.Fase==FalcaoFase.Subindo;
         float t=Mathf.Clamp(p.Progresso,0,1);
         float open=Mathf.Clamp((p.NaFase-FalcaoArt.PousoContato)/FalcaoArt.PousoAbrir,0,1);
-        float fold=dive?.35f+.57f*t:0;
+        float fold=dive?.35f+.57f*Mathf.SmoothStep(0,.82f,t):tell?.35f*p.Aviso:0;
         float span=dive?Mathf.Lerp(k.Asa*1.4f,k.AsaMergulho,t):land?k.Asa*1.44f*open:
             dead?k.Asa*1.25f:(k.Asa*2+1)*FalcaoArt.Envergadura(p);
         float bank=land||dead?0:p.Inclinacao;
-        float beat=dead||land?0:climb?-Mathf.Cos(p.NaFase*14):tell?-.4f*p.Aviso:.1f*Mathf.Sin(p.T*2);
+        float cycle=climb?p.NaFase*14:p.T*11;
+        float burst=climb?1:Mathf.SmoothStep(.22f,.84f,Mathf.Sin(p.T*1.74f));
+        float beat=dead||land||dive?0:tell?-.4f*p.Aviso:-.84f*burst*Mathf.Cos(cycle);
+        float lag=dead||land||dive||tell?beat:-.84f*burst*Mathf.Cos(cycle-.82f);
+        span *= 1-.13f*Mathf.Abs(beat);
         float y=dead?-3:land?-7-open*2:-7;
         int rx=Mathf.Max(3,Mathf.RoundToInt(k.Corpo*lateral));
-        Tail(y,rx,k.Cauda*2,bank,0);
+        Tail(y,rx,k.Cauda*2,bank,bank*2+beat);
         bool wings=!land||open>0;
-        if(wings) Wing(-1,y,span,beat,bank,fold,land||dead);
-        if(!dead) Feet(y,0,false,false,land?0:1,dive?Mathf.Clamp(3*t-2,0,1):land?1:climb?1-t:0,k.Garra);
+        if(wings) Wing(-1,y,span,beat,bank,fold,land||dead,lag);
+        if(!dead) Feet(y,0,false,false,land?0:1,dive?Mathf.SmoothStep(FalcaoArt.GarrasDesde,1,t):land?1:climb?1-t:0,k.Garra);
         Breast(y,rx,4+Mathf.RoundToInt(2*Mathf.Abs(vertical)));
-        if(wings) Wing(1,y,span,beat,bank,fold,land||dead);
-        Head((rx+1)*.87f,y+(land?-2:-1)+vertical*8,y,rx,2,k.Bico+1,dead,true,false,tell?2:0);
+        if(wings) Wing(1,y,span,beat,bank,fold,land||dead,lag);
+        Head((rx+1)*.87f,y+(land?-2:-1)+vertical*8+bank*1.3f,y,rx,2,k.Bico+1,dead,true,false,tell?2:0);
     }
 
     internal void Pheasant(in FaisaoPose p,bool dead)

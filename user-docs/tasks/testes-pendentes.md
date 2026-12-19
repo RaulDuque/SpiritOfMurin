@@ -1,5 +1,14 @@
 # Testes pendentes — implementado não significa testado
 
+## Ateliê 08R.2 · [Campanha e fauna](../relatorios/2026-12-19-atelier08r2.md)
+
+- [ ] No limite do bosque, atrair lobos para uma curva e um obstáculo. Observar contato, parada, bote e recuperação sem alterar o dano.
+- [ ] Acompanhar o falcão em diagonal até o mergulho. Conferir sombra, aviso, garras, impacto e recuperação.
+- [ ] De dia, assustar faisões e acompanhar por mais de 2,4 s de voo. Afastar-se para liberar o pouso, seguir entre blocos, conferir foco por altura e retomada. Repetir perto de água e árvores, com Cauda-de-Fogo e após uma baixa. Continuar jornada e conferir identidade e saque único.
+- [ ] Passar pela manada junto à lama e às árvores. Observar separação, filhotes, fuga e defesa.
+- [ ] Cruzar bosque, encosta, lama e vau com câmera em movimento. Comparar margens com o lago, conferir pesca, Ki, nado, vento, corte, arbustos e FPS com vários grupos.
+- [ ] Continuar jornada antiga e visitar o Cais entre 19h e 21h. Conferir rosto e avental de Brasa, luz das lanternas, acesso às casas e jardins.
+
 ## Ateliê 08R
 
 13 decisões autorizadas. Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo). [Roteiro](../relatorios/2026-12-19-atelier08r-implementacao.md).
@@ -174,7 +183,7 @@ grupo novo para o Painel quando você pedir: `T15`)
 - [ ] [auto] Dentro da cerca: corte, Reforço e Disparo não gastam Ki, Vigor nem durabilidade e mostram "Aqui não"; passo,
   bolsa, fala e consumo funcionam; um Disparo de fora pela abertura para na cerca; nenhum animal entra.
 - [ ] [auto] Horários: 18h30 acende, 6h apaga; Lumi fecha às 19h ("A balança dorme. Volte de manhã."); Brasa até 21h, depois
-  só brasa. Continuar às 20h: lanterna acesa, toldo baixado, oficina atendendo, bigorna em silhueta.
+  só brasa. Continuar às 20h: lanterna acesa, toldo baixado, oficina atendendo, bigorna em silhueta e Brasa em contraluz com materiais legíveis.
 - [ ] [auto] Barraca: 0 Moedas + 1 Pele Fina → vender → 8 → comprar 1 erva → 2; Pele de Cobra rende 5; "Falta 1 Moeda" e
   "Faltam 8 Moedas" sem mudar nada; estoque reposto ao amanhecer; Bolsa Simples no 3º amanhecer; venda não abastece.
 - [ ] [auto] Oficina: Machado de Jade 38/150 → 113/135 (1 Jade, 6 Moedas); peça inteira recusada sem cobrar; aviso e

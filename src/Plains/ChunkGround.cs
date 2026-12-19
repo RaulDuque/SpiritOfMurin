@@ -268,10 +268,12 @@ public partial class ChunkGround : Node2D
                     {
                         float n = FractalNoise(worldX + sx + 2, worldY + sy + 2, 36, 940);
                         Color mCol = n < 0.5f ? Mud2.Lerp(Mud, n * 2f) : Mud.Lerp(MudWet, (n - 0.5f) * 2f);
-                        float hollow = WorldNoise(worldX + sx, worldY + sy, 20, 1809);
+                        float hollow = FractalNoise(worldX + sx + (n-.5f)*19, worldY + sy + 2, 26, 1809);
                         mCol = mCol.Lerp(Deep, .43f * Mathf.SmoothStep(.63f,.85f,hollow));
                         R(X + sx, Y + sy, step, step, mCol);
-                        if (hollow > .76f && n > .54f) R(X + sx, Y + sy, 3, 1, mCol.Lerp(WaterHi,.32f));
+                        uint fleck = PlainsGenerator.Hash(Gen.Seed,worldX+sx,worldY+sy,1814);
+                        if (hollow > .64f && n > .48f && fleck%5 == 0)
+                            R(X+sx+(fleck>>5)%2,Y+sy+(fleck>>7)%4,1+(fleck>>10)%3,1,mCol.Lerp(WaterHi,.24f));
                     }
                 return;
             }

@@ -78,6 +78,14 @@ internal static class CaisGarden
                     c.DrawRect(new Rect2(edge+(i%2==0?-2:2),bottom-3*i,3,2),i%2==0?Moss:Leaf);
                 }
                 ValeFlora.Sprig(c,edge-3,bottom,8,Colors.White);
+                // Legacy yards may have no district planters. Keep the garden inside the facade.
+                if (c.Size.X >= 72 && c.Facing != 2)
+                {
+                    bool pink = ((int)c.Position.X / 17 & 1) == 0;
+                    Tree(c,x+16,bottom-4,pink);
+                    ValeFlora.Sprig(c,x+22,bottom,3,Colors.White);
+                    ValeFlora.Sprig(c,x+15,bottom,9,Colors.White);
+                }
                 if (c.Facing!=2) Pot(c,x+7,bottom,c.Tiled);
                 break;
             case VillagePiece.PieceKind.Well:

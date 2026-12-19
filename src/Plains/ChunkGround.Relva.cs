@@ -8,21 +8,7 @@ public partial class ChunkGround
     {
         uint h = PlainsGenerator.Hash(Gen.Seed, tx, ty, 900);
         int worldX = tx * ts, worldY = ty * ts;
-        if (Gen.InDen(tx, ty))
-        {
-            float denEdge = Mathf.Clamp((Gen.Settings.WolfDen.Radius - Gen.DenDistance(tx, ty)) / 1.5f, 0f, 1f);
-            R(X, Y, ts, ts, GrassWarm.Lerp(GrassBase, denEdge));
-            SpiritOfMurin.Elements.EncostaArt.Chao(this, h, X, Y, ts, Gen.DenDistance(tx, ty) > Gen.Settings.WolfDen.Radius - 1 ? 1 : 0);
-            return;
-        }
-        if (Gen.InGrove(tx, ty))
-        {
-            float groveEdge = Mathf.Clamp((Gen.Settings.Grove.Radius - Gen.GroveDistance(tx, ty)) / 1.5f, 0f, 1f);
-            R(X, Y, ts, ts, GrassCool.Lerp(GrassBase, groveEdge));
-            SpiritOfMurin.Elements.OrvalhoArt.Chao(this, h, X, Y, ts, Gen.GroveDistance(tx, ty) > Gen.Settings.Grove.Radius - 1 ? 1 : 0);
-            return;
-        }
-
+        bool den = Gen.InDen(tx,ty), grove = Gen.InGrove(tx,ty);
         float moisture = TileField(Near.Moist, tx, ty); // the tile's own value: tufts and blooms, as before
         bool edge = k == TileKind.Grass && BushEdge(tx, ty);
 
@@ -32,6 +18,8 @@ public partial class ChunkGround
             for (int sx = 0; sx < ts; sx += step)
                 R(X + sx, Y + sy, step, step, GroundCell(worldX + sx + 2, worldY + sy + 2, false, edge));
 
+        if (den) { Elements.EncostaArt.Chao(this,h,X,Y,ts,1); return; }
+        if (grove) { Elements.OrvalhoArt.Chao(this,h,X,Y,ts,1); return; }
         Tufts(tx, ty, X, Y, moisture > 0.3f ? 4 : 3, moisture > 0.35f);
 
         if (!Gen.IsCreekTrail(new Vector2I(tx, ty)) && h % (moisture > 0.3f ? 9 : 14) == 0)
@@ -70,7 +58,22 @@ public partial class ChunkGround
                    + village * 0.14f;
 
         const int step = 4;
-        return SampleGrassGradient(temp, Mathf.FloorToInt((wx - 2) / step), Mathf.FloorToInt((wy - 2) / step), village > 0.5f && moisture < 0.2f);
+        Color ground = SampleGrassGradient(temp, Mathf.FloorToInt((wx - 2) / step), Mathf.FloorToInt((wy - 2) / step), village > 0.5f && moisture < 0.2f);
+        var pos = new Vector2(wx,wy)/Gen.Settings.TileSize - Vector2.One*.5f;
+        float irregular = (solar-.5f)*1.45f+(micro-.5f)*.57f;
+        if (Gen.GroveAnchor is { } grove)
+        {
+            float depth = Gen.Settings.Grove.Radius-pos.DistanceTo(grove)+irregular;
+            ground = ground.Lerp(Elements.OrvalhoArt.Relva.Lerp(Elements.OrvalhoArt.Relva2,micro),
+                .74f*Mathf.SmoothStep(-1,2,depth));
+        }
+        if (Gen.DenAnchor is { } den)
+        {
+            float depth = Gen.Settings.WolfDen.Radius-pos.DistanceTo(den)+irregular;
+            ground = ground.Lerp(Elements.EncostaArt.Terra.Lerp(Elements.EncostaArt.Terra2,solar),
+                .79f*Mathf.SmoothStep(-1,2,depth));
+        }
+        return ground;
     }
 
     private Color BushCell(float wx, float wy) => BushGround2.Lerp(BushGround, FractalNoise(wx, wy, 48, 950));

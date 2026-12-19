@@ -199,6 +199,46 @@ internal static class FloraCodigo
         => BosqueComum(c, def, p, hv, BosqueModelos.Todas[9], ArvoreDoBosqueArt.Paletas[9],
             ArvoreDoBosqueArt.Alturas[9], false, false);
 
+    // Original matrices remain available in the gallery. Transform once per source layer set.
+    private static readonly System.Collections.Generic.Dictionary<BosqueCamada[],BosqueCamada[]> Agulhas = new();
+    private static BosqueCamada[] Refine(BosqueCamada[] source)
+    {
+        if (Agulhas.TryGetValue(source,out var ready)) return ready;
+        var output = (BosqueCamada[])source.Clone();
+        const string ink = "obwcrdmhlfeg";
+        for (int layer=0; layer<source.Length; layer++)
+        {
+            var part = source[layer];
+            if (part.Movimento != 2 || part.Faixas.Length == 0) continue;
+            int left=999, right=-999;
+            foreach (var f in part.Faixas) { left=System.Math.Min(left,f.X); right=System.Math.Max(right,f.X+f.Largura); }
+            int width=right-left;
+            if (width<9) continue;
+            var rows = new char[part.Altura+6][];
+            for (int i=0;i<rows.Length;i++) rows[i]=new string('.',width+6).ToCharArray();
+            foreach (var f in part.Faixas)
+                for (int x=f.X;x<f.X+f.Largura;x++)
+                {
+                    int u=x-left, side=u*2<width?-1:1;
+                    int shaft = (int)(VolumeKit.H(u/3,layer,width)%3)-1;
+                    int y=f.Y-part.Topo+2+shaft;
+                    int xx=u+3;
+                    uint n=VolumeKit.H(x,f.Y,layer+11);
+                    if (f.Cor < 0) continue;
+                    if (f.Cor>=5 && n%4==0)
+                    {
+                        rows[y+1][xx+side]='d';
+                        rows[y+2][xx+2*side]=n%8==0?'m':'d';
+                        if (n%12==0) rows[y+3][xx+2*side]='m';
+                    }
+                    rows[y][xx]=f.Cor>=5 && n%7==0 ? 'h' : ink[f.Cor];
+                    if (y>0 && n%6==0) rows[y-1][xx]='m';
+                }
+            output[layer]=new BosqueCamada(left-3,part.Topo-2,2,System.Array.ConvertAll(rows,row=>new string(row)));
+        }
+        return Agulhas[source]=output;
+    }
+
     private static void BosqueComum(CanvasItem c, ElementDef? def, in ElementPose p, int hv, BosqueCamada[] camadas, Color[] pal, int altura, bool salgueiro, bool toco = true)
     {
         int pe = -3;
@@ -223,6 +263,7 @@ internal static class FloraCodigo
         int extra = salgueiro ? 0 : Mathf.Clamp((int)((hv % 5) * (def?.LookF("trunk_extra", 0) ?? 0) / 4), 0, 8);
         float inclinacao = salgueiro ? 0 : (hv / 7 % 3 - 1) * (def?.LookF("lean", 0) ?? 0);
         float comprimento = salgueiro ? Mathf.Clamp((def?.LookF("strand_length", 18) ?? 18) / 18f, 0.5f, 1.6f) : 1;
+        if (!salgueiro && c is WorldElement tree && (tree.Silhueta == 1 || camadas == BosqueModelos.Todas[8] || camadas == BosqueModelos.Todas[9])) camadas = Refine(camadas);
         BosqueDesenho.Desenhar(c, camadas, pal, escuro, mid, claro, extra, comprimento, altura, inclinacao, pe, hv, p.Time, p.Wind,
             def?.LookF("sway", BosqueDesenho.BalancoPadrao) ?? BosqueDesenho.BalancoPadrao, def?.LookF("flutter", BosqueDesenho.TremorPadrao) ?? BosqueDesenho.TremorPadrao);
         if (caindo) { c.DrawSetTransform(Vector2.Zero); return; }

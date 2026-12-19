@@ -22,6 +22,22 @@ public partial class ChunkGround
         // Distância assinada à outra classe de água, incluindo diagonais.
         System.Span<Vector2> edges = stackalloc Vector2[24];
         int count = 0;
+        bool channel = inCreek;
+        System.Span<Vector2> shoals = stackalloc Vector2[25];
+        int stonesNear = 0;
+        if (channel)
+            for (int row=-2; row<=2; row++)
+                for (int col=-2; col<=2; col++)
+                    if (Gen.HasCreekRock(tx+col,ty+row) && !Gen.IsFordRow(ty+row))
+                    {
+                        uint rockSeed = PlainsGenerator.Hash(Gen.Seed,(tx+col)*3,ty+row,901);
+                        shoals[stonesNear++] = new Vector2(col*ts+9+rockSeed%20,row*ts+6+(rockSeed>>8)%20);
+                    }
+        float axis0 = channel ? Gen.CreekOffsetAt(tx,ty) : 0;
+        float axisN = channel ? Gen.CreekOffsetAt(tx,ty-1) : 0;
+        float axisS = channel ? Gen.CreekOffsetAt(tx,ty+1) : 0;
+        float widthN = channel ? Gen.CreekReachAt(ty-1).HalfWidth : 0;
+        float widthS = channel ? Gen.CreekReachAt(ty+1).HalfWidth : 0;
         for (int dy = -2; dy <= 2; dy++)
             for (int dx = -2; dx <= 2; dx++)
                 if ((dx != 0 || dy != 0) && T(tx + dx, ty + dy) == (ford ? TileKind.Water : TileKind.Ford))
@@ -72,6 +88,26 @@ public partial class ChunkGround
                 }
                 float signed = (ford ? 1 : -1) * Mathf.Sqrt(dist2);
                 float blend = Mathf.SmoothStep(-32, 14, signed + wobble * .65f);
+                if (channel)
+                {
+                    // Rocks also count as Ford for movement. Keep their visual shoal local.
+                    float row = py/ts-.5f;
+                    float axis = Mathf.Lerp(axis0,row<0?axisN:axisS,Mathf.Abs(row))+px/ts-.5f;
+                    float width = Mathf.Lerp(reach.HalfWidth,row<0?widthN:widthS,Mathf.Abs(row));
+                    float shelf = 1-Mathf.SmoothStep(.15f,1.65f,width-Mathf.Abs(axis)+wobble/ts);
+                    float meander = FractalNoise(wx,wy,45,1820);
+                    float visual = Mathf.SmoothStep(-32,14,signed+(meander-.5f)*27);
+                    float stoneLight = 0;
+                    for (int i=0;i<stonesNear;i++)
+                    {
+                        float d = shoals[i].DistanceSquaredTo(new Vector2(px,py));
+                        stoneLight = Mathf.Max(stoneLight,1-Mathf.SmoothStep(25,900,d));
+                    }
+                    float bankDepth = Mathf.Max(shelf,1-Mathf.SmoothStep(5,48,shoreDist+wobble));
+                    float crossingTone = Mathf.Lerp(visual,stoneLight,stoneLight*.65f);
+                    blend = Mathf.Clamp(.48f*crossingTone + .18f*blend + .34f*bankDepth,0,1);
+                    wCol = wCol.Lerp(Water2,.08f+.17f*meander);
+                }
                 wCol = wCol.Lerp(Water.Lerp(Shallow, .52f + n * .48f), blend);
                 if (cais)
                     wCol = CaisWaterTone(wCol, wx, wy, shoreDist, pool, blend);

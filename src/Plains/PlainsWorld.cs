@@ -559,6 +559,8 @@ public partial class PlainsWorld : Node2D
             case FeatureKind.MeditationMat:
                 return new MeditationMat { Position = f.Position, Name = "MeditationMat", ZIndex = -4 };
             case FeatureKind.PheasantFlock: // T08a: a flock of pheasants on the open ground
+                foreach (var node in GetTree().GetNodesInGroup("pheasant_flocks"))
+                    if (node is PheasantFlock flock && flock.World == this && flock.FlockId == f.Id && !flock.IsQueuedForDeletion()) return null;
                 return new PheasantFlock { FlockId = f.Id, World = this, Target = Player, Position = f.Position, Name = Safe(f.Id) };
             case FeatureKind.ViperStone: // T08b: a hot stone by the creek with its viper
                 return new ViperNest { PlaceId = f.Id, World = this, Target = Player, Position = f.Position, Name = Safe(f.Id) };

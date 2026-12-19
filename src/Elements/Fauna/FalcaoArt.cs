@@ -215,6 +215,17 @@ public static class FalcaoArt
         float h = Mathf.Clamp(p.Altura / teto, 0, 1.2f);
         float s = Mathf.Lerp(1, SombraMinima, h), a = SombraCor.A * Mathf.Lerp(1, SombraFraca, h);
         var col = new Color(SombraCor, a);
+        if (p.Fase is not (FalcaoFase.Pousado or FalcaoFase.Morto) && p.Rumo.LengthSquared() > .01f)
+        {
+            Vector2 spine = p.Rumo.Normalized() * ((k.Corpo+k.Cauda)*s*.5f);
+            Vector2 wing = p.Rumo.Normalized().Orthogonal() * (p.Fase==FalcaoFase.Mergulho
+                ? Mathf.Lerp(k.Sombra*s,4,p.Progresso) : k.Sombra*s*Envergadura(p)) * .5f;
+            c.DrawLine(-spine,spine,SombraBorda,4);
+            c.DrawLine(-wing,wing,SombraBorda,5);
+            c.DrawLine(-spine,spine,col,2);
+            c.DrawLine(-wing,wing,col,3);
+            return;
+        }
         Span<Rect2> marks = stackalloc Rect2[2];
         int count = 0;
         if (p.Fase is FalcaoFase.Pousado or FalcaoFase.Morto) marks[count++] = Tela(-k.Sombra / 2, -1, k.Sombra, 3, 0);
