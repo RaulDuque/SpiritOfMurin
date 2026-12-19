@@ -335,12 +335,17 @@ public static class LoboArt
             double x = (dianteira ? _ombro : _quadril)+(perto ? -1 : 2);
             double y = (dianteira ? _frente : _tras)+3;
             float speed = _p.Passada.HasValue ? _p.Ritmo : _corre ? 118 : 34;
-            bool gallop = _corre && speed >= 76;
-            bool trot = !gallop && speed >= 44;
-            double start = gallop ? (dianteira ? .05 : .55)+(perto ? .105 : 0)
-                : trot ? (dianteira == perto ? .5 : 0) : (perto ? 0 : .5)+(dianteira ? .25 : 0);
+            // Blend the contact windows instead of switching all four feet in one frame.
+            double trot = Mathf.SmoothStep(36,52,speed);
+            double gallop = _corre ? Mathf.SmoothStep(66,86,speed) : 0;
+            double start = (perto ? 0 : .5)+(dianteira ? .25 : 0);
+            double diagonal = dianteira == perto ? .5 : 0;
+            double run = (dianteira ? .05 : .55)+(perto ? .105 : 0);
+            if (start > diagonal+.5) start -= 1;
+            if (run > diagonal+.5) run -= 1;
+            start = (start+(diagonal-start)*trot)*(1-gallop)+run*gallop;
             double phase = (_u+1-start)%1;
-            double stance = gallop ? .27 : trot ? .42 : .58;
+            double stance = .58-.16*trot-.15*gallop;
             double swing = Math.Max(0,(phase-stance)/(1-stance));
             double range = Ciclo(speed)*stance*.5;
             double passo = !_anda && !_corre ? 0 : range*(phase<stance ? 1-2*phase/stance : -Math.Cos(Math.PI*swing));
@@ -352,7 +357,7 @@ public static class LoboArt
                 pe += baseX - (dianteira ? _ombro : _quadril);
             }
             double sola = -1-(_voo ? _salto*(dianteira ? 6 : 5) : (_anda||_corre) ?
-                Math.Sin(Math.PI*swing)*(gallop ? 4.6 : trot ? 3.2 : 2) : 0);
+                Math.Sin(Math.PI*swing)*(2+1.2*trot+1.4*gallop) : 0);
             double joelho = x+(dianteira ? -2 : 2)+passo*0.22, jy = y+(_repouso ? 1 : 3);
             double jarrete = (joelho+pe)/2+(dianteira ? 0.4 : -2), ay = (jy+sola)/2;
             if (_p.Fase == LoboFase.Recuperando && dianteira)

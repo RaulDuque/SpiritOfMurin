@@ -31,7 +31,8 @@ const topics=[
 ['Lama','Reflexos em série','Umidade irregular','Faixas quebradas de brilho acompanham as manchas úmidas. A máscara de movimento permanece independente da pintura.'],
 ['Vau','Degraus de cor','Canal e seixos','O traçado do canal varia entre linhas vizinhas. A influência rasa se concentra nas pedras. O lago permanece intacto.'],
 ['Pinheiros','Matrizes de origem','Agulhas deslocadas','Serra Alta · Escada da Serra · Dois Cumes. Matrizes da prancha 08R com deslocamento por feixe e pontas oblíquas. Paleta de referência, sem vento.'],
-['Oficina','Silhueta plana','Contraluz','O ferreiro mantém face, avental e ferramenta legíveis. A luz quente do Cais é a mesma nos dois estudos.']];
+['Oficina','Silhueta plana','Contraluz','O ferreiro mantém face, avental e ferramenta legíveis. A luz quente do Cais é a mesma nos dois estudos.'],
+['Porte das árvores','Referência 08R','Proposta · porte misto','Estudo para aprovação, ainda fora do jogo. Mesmas matrizes em ambos os lados. À direita, pinheiros a 100%, 145% e 120% e salgueiro a 130%. A régua clara mede 48 px. Selecione escala 2 para ver o conjunto.']];
 function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(round(x),round(y),round(w),round(h))}
 function oval(x,y,a,b,c){for(let j=-b;j<=b;j++){let w=round(a*Math.sqrt(1-j*j/(b*b)));box(x-w,y+j,2*w+1,1,c)}}
 function line(x,y,X,Y,c,w=1){let n=Math.ceil(Math.max(1,abs(x-X),abs(y-Y)));for(let i=0;i<=n;i++)box(x+(X-x)*i/n-w/2,y+(Y-y)*i/n-w/2,w,w,c)}
@@ -67,6 +68,15 @@ box(90,96,51,11,'#62352b');box(109,104,34,6,ink);box(118,109,15,14,ink);
 for(let s of [0,1]){let c=v?'#514043':ink;line(151,106,147+s*14,125,c,7)}
 oval(153,94,12,16,v?'#773e2f':ink);oval(152,75,9,10,v?'#be7851':ink);oval(154,69,10,6,ink);box(145,79,13,7,ink);box(147,75,2,2,ink);
 box(143,89,15,18,v?'#473039':ink);line(159,89,139,98,v?'#d79051':ink,5);line(140,101,132,79,v?'#b57546':ink,3);box(123,78,17,9,v?'#88817a':ink);if(v){box(123,78,17,2,gold);line(144,72,143,79,gold,2);line(142,90,143,105,'#ee9b47')}}
+if(k==8){
+for(let [j,i] of [8,11,9,2].entries()){
+let x=[31,102,185,254][j],scale=v?[1,1.45,1.2,1.3][j]:1;
+oval(x,140,round(22*scale),5,'#304738');
+let target=g,tree=document.createElement('canvas');tree.width=128;tree.height=100;
+g=tree.getContext('2d');pine(i,64,99,true);g=target;g.imageSmoothingEnabled=false;
+g.drawImage(tree,x-round(64*scale),140-round(99*scale),round(128*scale),round(100*scale))}
+box(144,92,2,48,'#fff5cd');for(let y of [92,116,139])box(141,y,8,1,'#fff5cd');
+}
 saved[cache]=g.getImageData(0,0,288,156)}
 function wolf(v,u,bend,brake){
 let a=u*T,e=v?1.65*cos(a+.55)*(1-brake):0,y=-14+(v?-.9+.86*sin(2*a+.4):sin(a*2)*2)+brake*2;
@@ -120,5 +130,5 @@ function pause(on){go=on;$('play').textContent=go?'Ⅱ Pausar':'▶ Retomar'}
 $('play').onclick=()=>pause(!go);$('seek').oninput=e=>{pause(false);t=+e.target.value;draw()};$('step').onclick=()=>{pause(false);t=(Math.floor(t)+1)%240;draw()};
 document.querySelectorAll('select').forEach(e=>e.onchange=draw);
 let last=performance.now();function frame(now){if(go&&k<3){t=(t+Math.min(80,now-last)*.024*$('speed').value)%240;draw()}last=now;requestAnimationFrame(frame)}
-pick(0);requestAnimationFrame(frame);window.ready08=true;
+pick(location.hash=="#porte"?8:0);requestAnimationFrame(frame);window.ready08=true;
 </script></html>

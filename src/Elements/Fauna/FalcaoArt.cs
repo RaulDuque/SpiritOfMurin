@@ -173,8 +173,16 @@ public static class FalcaoArt
 
     private static AveArt Montar(in FalcaoPose p, in FalcaoForma k)
     {
-        bool ground = p.Fase is FalcaoFase.Pousado or FalcaoFase.Morto;
-        var rumo = ground ? Vector2.Zero : p.Rumo.Normalized();
+        var rumo = p.Fase == FalcaoFase.Morto ? Vector2.Zero : p.Rumo.Normalized();
+        // Retain the dive projection through contact, then settle into the perched profile.
+        float flight = p.Fase switch
+        {
+            FalcaoFase.Pousado => 1 - Mathf.SmoothStep(0,PousoContato,p.NaFase),
+            FalcaoFase.Subindo => Mathf.SmoothStep(0,PousoContato,p.NaFase),
+            _ => 1
+        };
+        if (flight < 1 && rumo != Vector2.Zero)
+            rumo = new Vector2(Mathf.Lerp(p.Lado < 0 ? -1 : 1, rumo.X, flight), rumo.Y * flight);
         int side = Mathf.Abs(rumo.X) > .08f ? (rumo.X < 0 ? -1 : 1) : p.Lado;
         var art = new AveArt(0, p.AsasDeNuvem, side, rumo);
         art.Hawk(p,k);

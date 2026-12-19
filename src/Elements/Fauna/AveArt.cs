@@ -49,13 +49,15 @@ internal readonly struct AveArt
         return values;
     }
 
-    private void Wing(int side, float y, float span, float beat, float bank, float fold, bool landing = false, float? lag = null)
+    private void Wing(int side, float y, float span, float beat, float bank, float fold, bool landing = false, float? lag = null, float perched = 0)
     {
         float reach = Mathf.Min(28,span * (1 + side * bank * .22f));
         float depth = Mathf.Abs(vertical);
         // Keep both wing tips in the shared 112 × 80 scratch even at maximum editor span.
         float dx = landing ? side * .64f : -vertical * side;
         float dy = landing ? -.79f : side*(1-depth)*.76f + beat*(.48f+.25f*depth);
+        dx = Mathf.Lerp(dx,side*.64f,perched);
+        dy = Mathf.Lerp(dy,-.79f,perched);
         float across = lateral, forward = vertical;
         float flex = (lag ?? beat)-beat;
         Vector2 shoulder = new(1,y+side*2);
@@ -195,22 +197,30 @@ internal readonly struct AveArt
         float t=Mathf.Clamp(p.Progresso,0,1);
         float open=Mathf.Clamp((p.NaFase-FalcaoArt.PousoContato)/FalcaoArt.PousoAbrir,0,1);
         float fold=dive?.35f+.57f*Mathf.SmoothStep(0,.82f,t):tell?.35f*p.Aviso:0;
-        float span=dive?Mathf.Lerp(k.Asa*1.4f,k.AsaMergulho,t):land?k.Asa*1.44f*open:
+        float entry=Mathf.SmoothStep(0,.16f,t);
+        float span=dive?Mathf.Lerp((k.Asa*2+1)*.6f,k.AsaMergulho,t):land?k.Asa*1.44f*open:
             dead?k.Asa*1.25f:(k.Asa*2+1)*FalcaoArt.Envergadura(p);
         float bank=land||dead?0:p.Inclinacao;
         float cycle=climb?p.NaFase*14:p.T*11;
         float burst=climb?1:Mathf.SmoothStep(.22f,.84f,Mathf.Sin(p.T*1.74f));
-        float beat=dead||land||dive?0:tell?-.4f*p.Aviso:-.84f*burst*Mathf.Cos(cycle);
+        float beat=dead||land?0:dive?-.4f*(1-entry):tell?-.4f*p.Aviso:-.84f*burst*Mathf.Cos(cycle);
         float lag=dead||land||dive||tell?beat:-.84f*burst*Mathf.Cos(cycle-.82f);
+        float lift = climb ? Mathf.SmoothStep(0,FalcaoArt.PousoContato,p.NaFase) : 1;
+        if (climb)
+        {
+            span = Mathf.Lerp(k.Asa*1.44f,span,lift);
+            beat *= lift;
+            lag *= lift;
+        }
         span *= 1-.13f*Mathf.Abs(beat);
-        float y=dead?-3:land?-7-open*2:-7;
+        float y=dead?-3:land?-7-open*2:-7-2*(1-lift);
         int rx=Mathf.Max(3,Mathf.RoundToInt(k.Corpo*lateral));
         Tail(y,rx,k.Cauda*2,bank,bank*2+beat);
         bool wings=!land||open>0;
-        if(wings) Wing(-1,y,span,beat,bank,fold,land||dead,lag);
+        if(wings) Wing(-1,y,span,beat,bank,fold,land||dead,lag,1-lift);
         if(!dead) Feet(y,0,false,false,land?0:1,dive?Mathf.SmoothStep(FalcaoArt.GarrasDesde,1,t):land?1:climb?1-t:0,k.Garra);
         Breast(y,rx,4+Mathf.RoundToInt(2*Mathf.Abs(vertical)));
-        if(wings) Wing(1,y,span,beat,bank,fold,land||dead,lag);
+        if(wings) Wing(1,y,span,beat,bank,fold,land||dead,lag,1-lift);
         Head((rx+1)*.87f,y+(land?-2:-1)+vertical*8+bank*1.3f,y,rx,2,k.Bico+1,dead,true,false,tell?2:0);
     }
 

@@ -339,8 +339,16 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
         float percurso = deltaVisual.Length();
         float velocidade = percurso / Mathf.Max(.001f,dt);
         _avancou = velocidade > 2;
-        _freio = Mathf.Max(_freio-dt*5, Mathf.Clamp((_ritmo-velocidade)/85,0,1));
-        _ritmo = Mathf.MoveToward(_ritmo,velocidade,dt*540);
+        if (m.State is WolfState.Lunge or WolfState.Recover or WolfState.Tell or WolfState.Feint)
+        {
+            // Attack travel and parry push are not running strides.
+            _freio = _ritmo = 0;
+        }
+        else
+        {
+            _freio = Mathf.Max(_freio-dt*5, Mathf.Clamp((_ritmo-velocidade)/85,0,1));
+            _ritmo = Mathf.MoveToward(_ritmo,velocidade,dt*540);
+        }
         bool livre = m.State is WolfState.Patrol or WolfState.Chase or WolfState.Return or WolfState.Feed or WolfState.Sniff;
         Vector2 alvo = livre && _avancou ? deltaVisual.Normalized() : m.Facing;
         if (_curso == Vector2.Zero || !livre) _curso = alvo;
@@ -349,7 +357,7 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
         _curso = _curso.Rotated(Mathf.Clamp(giro,-10*dt,10*dt));
         if (_avancou && (livre || m.State is WolfState.Circle or WolfState.Retreat))
         {
-            var forma = Pack.Settings.Shape;
+            var forma = Pack.Settings.Shape.ToForma().OuPadrao();
             float escala = Alpha ? forma.Alfa : Pup ? forma.Filhote : 1;
             _passada = Mathf.PosMod(_passada + percurso / Mathf.Max(1, LoboArt.Ciclo(_ritmo)*escala),1);
         }

@@ -122,7 +122,14 @@ public sealed class PheasantFlockBrain
     /// <summary>A bird was hit: no signal, the flock runs at once (and then flies).</summary>
     public void Startle() { if (Phase is FlockPhase.Feeding or FlockPhase.Alert) Go(FlockPhase.Run); }
 
-    internal void Approach() => Go(FlockPhase.Approach);
+    private float _approachSeconds = 1;
+    internal float ApproachProgress => Mathf.Clamp(T / _approachSeconds, 0, 1);
+
+    internal void Approach(float seconds)
+    {
+        _approachSeconds = Mathf.Max(.65f, seconds);
+        Go(FlockPhase.Approach); // Reset the one clock shared by all birds, including retries.
+    }
     internal void Land() => Go(FlockPhase.Landing);
     internal void Recover() => Go(FlockPhase.Recover);
     internal void Retry() => Go(FlockPhase.Search);

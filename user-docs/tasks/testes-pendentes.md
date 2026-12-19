@@ -2,6 +2,9 @@
 
 ## Ateliê 08R.2 · [Campanha e fauna](../relatorios/2026-12-19-atelier08r2.md)
 
+- [ ] Provocar três fugas do mesmo bando, interromper a segunda descida e depois liberar a clareira. Conferir ausência de salto, duplicação e reaparecimento de mortos entre blocos.
+- [ ] Observar os dois sentidos das diagonais do falcão no contato e na subida. Conferir apoios de lobo adulto, alfa e filhote ao acelerar, frear e aparar o bote.
+
 - [ ] No limite do bosque, atrair lobos para uma curva e um obstáculo. Observar contato, parada, bote e recuperação sem alterar o dano.
 - [ ] Acompanhar o falcão em diagonal até o mergulho. Conferir sombra, aviso, garras, impacto e recuperação.
 - [ ] De dia, assustar faisões e acompanhar por mais de 2,4 s de voo. Afastar-se para liberar o pouso, seguir entre blocos, conferir foco por altura e retomada. Repetir perto de água e árvores, com Cauda-de-Fogo e após uma baixa. Continuar jornada e conferir identidade e saque único.

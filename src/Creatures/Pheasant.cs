@@ -153,7 +153,7 @@ public partial class PheasantFlock : Node2D, IRoamingGroup
     {
         Shape = new CircleShape2D { Radius = 10 }, CollisionMask = 1 | PlainsWorld.WaterLayer
     };
-    private float _retry, _duration, _verify;
+    private float _retry, _verify;
     private int _attempt;
     private FlockPhase _lastPhase;
 
@@ -179,7 +179,7 @@ public partial class PheasantFlock : Node2D, IRoamingGroup
         var phase = Brain.Phase;
         if (phase == FlockPhase.Search)
         {
-            if ((_retry -= dt) > 0 || Birds[0].Height < Settings.FlightHeight*.9f) return;
+            if ((_retry -= dt) > 0 || Birds[0].Height < Settings.FlightHeight) return;
             _retry = .28f;
             Vector2 center = Center;
             for (int j=0; j<4; j++)
@@ -195,9 +195,9 @@ public partial class PheasantFlock : Node2D, IRoamingGroup
                     far = Mathf.Max(far,bird.GlobalPosition.DistanceTo(bird.Goal));
                 }
                 if (!ClearLanding()) continue;
-                _duration = Mathf.Max(.65f,1.5f*far/Mathf.Max(1,Settings.FlightSpeed));
+                _verify = .15f;
                 foreach (var b in Birds) b.From = b.GlobalPosition;
-                Brain.Approach();
+                Brain.Approach(1.5f*far/Mathf.Max(1,Settings.FlightSpeed));
                 return;
             }
             // Arc back towards loaded ground when no clear formation fits.
@@ -208,7 +208,7 @@ public partial class PheasantFlock : Node2D, IRoamingGroup
             return;
         }
         if (phase is not (FlockPhase.Approach or FlockPhase.Landing)) return;
-        float progress = phase == FlockPhase.Approach ? Brain.T/_duration : 1;
+        float progress = phase == FlockPhase.Approach ? Brain.ApproachProgress : 1;
         if ((_verify -= dt) <= 0 || progress >= 1 && phase == FlockPhase.Approach || phase == FlockPhase.Landing && Brain.T >= .42f)
         {
             _verify = .15f;
@@ -223,7 +223,6 @@ public partial class PheasantFlock : Node2D, IRoamingGroup
         }
         if (phase == FlockPhase.Approach)
         {
-            foreach (var b in Birds) b.Progress = Mathf.Clamp(progress,0,1);
             if (progress >= 1) Brain.Land();
         }
         else if (Brain.T >= .42f) Brain.Recover();
@@ -307,7 +306,6 @@ public partial class Pheasant : Node2D, IHittable
     }
 
     internal Vector2 Goal, From;
-    internal float Progress;
     private float _probe, _stride, _load, _lift;
 
     /// <summary>Moves and poses the bird for the flock's phase (the sentinel raises its neck during the alert).</summary>
@@ -342,7 +340,7 @@ public partial class Pheasant : Node2D, IHittable
                 break;
             case FlockPhase.Approach:
             case FlockPhase.Landing:
-                float t = brain.Phase == FlockPhase.Landing ? 1 : Progress;
+                float t = brain.Phase == FlockPhase.Landing ? 1 : brain.ApproachProgress;
                 GlobalPosition = From.Lerp(Goal, 1.5f*t-.5f*t*t*t);
                 if (Mathf.Abs(Goal.X-From.X)>2) Lado = Goal.X<From.X ? -1 : 1;
                 FlyTo = (Goal-From).Normalized();
