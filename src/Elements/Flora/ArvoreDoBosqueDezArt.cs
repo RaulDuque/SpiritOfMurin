@@ -35,6 +35,20 @@ public abstract class ArvoreDoBosqueDezArt : ElementArt
         ["SalgueiroVeuDeJadeArt"] = ("tree1", "tree2"),
     };
 
+    // A silhueta de neve recebe luz de jade na planície. Galeria mantém a paleta de origem.
+    private Color[]? _planicie;
+    private Color[] PaletaPlanicie()
+    {
+        if (_planicie != null) return _planicie;
+        _planicie = (Color[])Cores.Clone();
+        for (int i=5; i<=8; i++) _planicie[i] = _planicie[i].Lerp(ArvoreDoBosqueArt.Paletas[Salgueiro ? 1 : 7][i], .42f);
+        if (this is PinheiroToucaDeNeveArt) _planicie[10] = new Color("#b4bf76");
+        return _planicie;
+    }
+
+    internal void DesenharMatriz(CanvasItem c, ElementDef def, in ElementPose p)
+        => FloraCodigo.BosqueDez(c, def, p, Camadas, PaletaPlanicie(), Altura, Salgueiro, toco: false);
+
     public override void Draw(CanvasItem c, ElementDef? def, in ElementPose p)
     {
         if (EstiloNatureza.Codigo) { FloraCodigo.BosqueDez(c, def, p, Camadas, Cores, Altura, Salgueiro); return; } // style "Código": the old drawing in code

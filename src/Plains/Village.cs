@@ -91,6 +91,7 @@ public partial class VillagePiece : Node2D
         {
             if (Kind == PieceKind.FenceH) CaisRasterPreviewArt.DrawFence(this, texture);
             else CaisRasterPreviewArt.Draw(this, texture);
+            CaisGarden.Facade(this);
             return;
         }
 
@@ -107,6 +108,7 @@ public partial class VillagePiece : Node2D
             case PieceKind.Forge: ForjaArt.Forja(this, x, y, Look.Forge); break;
             case PieceKind.Anvil: BigornaArt.Bigorna(this, x, y, Look.Evening && Look.Forge >= 2); break;
         }
+        CaisGarden.Facade(this);
     }
 }
 
@@ -141,7 +143,12 @@ public partial class VillageGround : Node2D
     public override void _Draw()
     {
         if (WorkshopYard.HasArea()) EspacoPublicoArt.WorkshopYard(this, WorkshopYard);
-        foreach (var yard in PenYards) CurralChaoArt.Draw(this, yard);
+        foreach (var yard in PenYards)
+        {
+            CurralChaoArt.Draw(this, yard);
+            for (int i=9; i<yard.Size.X-10; i+=19)
+                ValeFlora.Sprig(this,yard.Position.X+i,yard.Position.Y+10,7,Colors.White);
+        }
         if (Plaza.HasArea()) PedrasDaPracaArt.PedrasDaPraca(this, Plaza);
         if (Avenues.Count > 0) CaminhoArt.RamaisDaVila(this, Paths);
         else CaminhoArt.RedeCaminhos(this, Paths, RoadCorner.HasArea() ? RoadCorner : null);
@@ -152,6 +159,7 @@ public partial class VillageGround : Node2D
         foreach (var f in SideFences)
             if (!RasterFences || !CaisRasterPreviewArt.DrawSideFence(this, f.X, f.Y, f.Z))
                 CercaArt.CercaV(this, f.X, f.Y, f.Z - f.Y);
+        if (Dock.Size.X > 0) ValeFlora.Sprig(this,Dock.Position.X,Dock.Position.Y-2,4,Colors.White);
         if (Dock.Size.X > 0) CaisArt.Cais(this, Dock.Position.X, Dock.Position.Y, Dock.Size.X, Dock.Size.Y);
         if (DockPlanks is { } planks && Dock.HasArea())
         {

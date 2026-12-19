@@ -52,21 +52,14 @@ public static class EstiloPersonagens
 
 /// <summary>
 /// The global style of the nature (trees, bushes, rocks and ore veins): "PNG" (the pictures) or "Código" (the drawing
-/// made in code that the game had before the pictures). Saved in the preferences (<c>NatureStyleCode</c>).
+/// made in code that the game had before the pictures). Comparison lasts for this journey only.
 /// Shift+F4 (or Esc → Estilo da natureza) switches it.
 /// </summary>
 public static class EstiloNatureza
 {
-    private static bool? _code;
+    private static bool _code = true;
 
-    // Starting a journey sets the initial look without overwriting the player's saved comparison style.
-    internal static void IniciarJornada(bool nova)
-    {
-        bool codigo = nova || Prefs.Load().NatureStyleCode;
-        if (_code == codigo) return;
-        _code = codigo;
-        Mudou?.Invoke();
-    }
+    internal static void IniciarJornada() => Codigo = true;
 
     /// <summary>Raised when the style changes: still scenery (rocks, veins, boulders) is not redrawn every frame, so it listens and redraws once.</summary>
     public static event System.Action? Mudou;
@@ -74,12 +67,12 @@ public static class EstiloNatureza
     /// <summary>True for the "Código" style.</summary>
     public static bool Codigo
     {
-        get => _code ??= Prefs.Load().NatureStyleCode;
-        set { if (_code == value) return; _code = value; var p = Prefs.Load(); p.NatureStyleCode = value; p.Save(); Mudou?.Invoke(); }
+        get => _code;
+        set { if (_code == value) return; _code = value; Mudou?.Invoke(); }
     }
 
     /// <summary>The style in words, for the menu.</summary>
-    public static string Nome => Codigo ? "Código" : "PNG";
+    public static string Nome => Codigo ? "Natureza Viva · Código" : "PNG · nesta sessão";
 }
 
 /// <summary>The keys of the two styles: F4 switches the characters, Shift+F4 the nature. One instance, kept under the first node that asks.</summary>

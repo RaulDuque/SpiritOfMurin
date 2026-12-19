@@ -50,6 +50,7 @@ public partial class WorldElement : StaticBody2D
     private float _proximaLuz;
     private int _ultimaLuz;
     internal VisibilidadeCopa? Copa;
+    internal int Silhueta = -1;
 
     private float _sinceDraw;
     private Vector2 _bend, _bendVel, _rustleDir = Vector2.Right;

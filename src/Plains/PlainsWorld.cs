@@ -407,7 +407,7 @@ public partial class PlainsWorld : Node2D
         if (Elements == null || (Gen.IsForced(f.Tile) && f.Kind != FeatureKind.Bush))
         {
             var kind = f.Kind switch { FeatureKind.Pine => Obstacle.Kind.Pine, FeatureKind.Boulder => Obstacle.Kind.Boulder, FeatureKind.Bamboo => Obstacle.Kind.Bamboo, _ => Obstacle.Kind.Bush };
-            return new Obstacle { Type = kind, Variation = f.Variation, Position = f.Position, Name = Safe(f.Id) };
+            return new Obstacle { Type = kind, Copa = kind == Obstacle.Kind.Pine ? new SpiritOfMurin.Elements.VisibilidadeCopa(Player) : null, Variation = f.Variation, Position = f.Position, Name = Safe(f.Id) };
         }
         string habitat = Gen.InGrove(f.Tile.X, f.Tile.Y) ? "orvalho" : Gen.InDen(f.Tile.X, f.Tile.Y) ? "encosta" : Gen.HabitatAt(f.Tile.X, f.Tile.Y).ToString().ToLowerInvariant(); // T08e grove, T08f the wolves' slope
         var def = (f.Kind == FeatureKind.AncientTree ? Elements.Get(Gen.Settings.Grove.AncientTree) : null)
@@ -439,6 +439,13 @@ public partial class PlainsWorld : Node2D
             if (!Gen.IsCreekTrail(t) && Gen.Village?.Footprint.Grow(2).HasPoint(t) != true)
             {
                 var solo = Gen.TileAt(t.X, t.Y);
+                // Canal visual independente. Não altera definição, colisão ou trabalho.
+                if (def.Id is "pinheiro" or "salgueiro")
+                {
+                    int v = (int)(PlainsGenerator.Hash(Gen.Seed, t.X, t.Y, 1808) % 18);
+                    if (v < 5 || (v == 5 && def.Id == "pinheiro" && solo == TileKind.BushGrass))
+                        e.Silhueta = v;
+                }
                 if (solo is not (TileKind.Bank or TileKind.Mud))
                 {
                     e.Densidade = interior > 2 || Gen.InDen(t.X, t.Y) ? 2 : interior > 0 ? 1 : 0;

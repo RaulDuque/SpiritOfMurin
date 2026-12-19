@@ -30,7 +30,7 @@ public sealed class Prefs
     public int ChargeStrip { get; set; }
     /// <summary>Characters default to Código (01 B in the campaign). F4 and the pause menu also offer Atual.</summary>
     public bool CharStyleCode { get; set; } = true;
-    /// <summary>Style of the trees, bushes and rocks: false = the pictures (PNG), true = the drawing made in code ("Código"). Shift+F4 or the pause menu.</summary>
+    /// <summary>Legacy profile value preserved on disk. The nature comparison is now session-only.</summary>
     public bool NatureStyleCode { get; set; } = true;
     /// <summary>Controls: action → [main input, second input] ("k:physical keycode", "m:mouse button" or "").</summary>
     public System.Collections.Generic.Dictionary<string, string[]> Bindings { get; set; } = new();

@@ -301,6 +301,14 @@ public partial class ValeTall : Node2D
         if (t == VTile.Pine)
         {
             float cx0 = X + 16, by = Y + TS - 3;
+            int variant = ElementArt.Hv((int)(hv % 1000));
+            if (NaturezaRaster.Arvore(NaturezaRaster.Conifera, variant / 2) is { } sprite)
+            {
+                var rasterPose = new ElementPose { Time = _t, Wind = Wind.Sample(GlobalPosition, _t) * Wind.Dir.X };
+                R(cx0 - 10, by - 2, 20, 3, new Color(.08f,.13f,.11f,.28f));
+                NaturezaRaster.Arvore(this, sprite, rasterPose, variant, by, visibilidade: _copa);
+                return;
+            }
             var sh = new Color(8 / 255f, 10 / 255f, 8 / 255f, 0.32f);
             R(cx0 - 15, by - 3, 30, 6, sh); R(cx0 - 11, by - 5, 22, 9, sh);
             R(cx0 - 3, by - 12, 6, 13, ValeTerrain.Outline); R(cx0 - 2, by - 12, 4, 12, new Color("#5a3e28")); R(cx0 + 1, by - 12, 1, 12, new Color("#3e2a1a"));

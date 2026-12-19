@@ -192,15 +192,19 @@ internal static class FloraCodigo
     }
 
     /// <summary>The Dez-Árvores pack: each tree brings its own layers and palette.</summary>
-    public static void BosqueDez(CanvasItem c, ElementDef? def, in ElementPose p, BosqueCamada[] camadas, Color[] cores, int altura, bool salgueiro)
-        => BosqueComum(c, def, p, Hv(p.Variation) & int.MaxValue, camadas, cores, altura, salgueiro);
+    public static void BosqueDez(CanvasItem c, ElementDef? def, in ElementPose p, BosqueCamada[] camadas, Color[] cores, int altura, bool salgueiro, bool toco = true)
+        => BosqueComum(c, def, p, Hv(p.Variation) & int.MaxValue, camadas, cores, altura, salgueiro, toco);
 
-    private static void BosqueComum(CanvasItem c, ElementDef? def, in ElementPose p, int hv, BosqueCamada[] camadas, Color[] pal, int altura, bool salgueiro)
+    internal static void DoisCumes(CanvasItem c, ElementDef def, in ElementPose p, int hv)
+        => BosqueComum(c, def, p, hv, BosqueModelos.Todas[9], ArvoreDoBosqueArt.Paletas[9],
+            ArvoreDoBosqueArt.Alturas[9], false, false);
+
+    private static void BosqueComum(CanvasItem c, ElementDef? def, in ElementPose p, int hv, BosqueCamada[] camadas, Color[] pal, int altura, bool salgueiro, bool toco = true)
     {
         int pe = -3;
         if (p.State == ElementState.Depleted || p.State == ElementState.Falling)
         {
-            TocoBosque(c, pe, pal, altura);
+            if (toco) TocoBosque(c, pe, pal, altura);
             if (p.State == ElementState.Depleted) return;
         }
         bool caindo = p.State == ElementState.Falling;
@@ -210,7 +214,7 @@ internal static class FloraCodigo
             pe = 0;
         }
         Color mid = pal[6], claro = pal[7], escuro = pal[5];
-        if (salgueiro && def != null)
+        if (toco && salgueiro && def != null)
         {
             mid = def.LookC("crown", mid.ToHtml(false).Insert(0, "#"));
             claro = def.LookC("crown_light", claro.ToHtml(false).Insert(0, "#"));
@@ -222,6 +226,7 @@ internal static class FloraCodigo
         BosqueDesenho.Desenhar(c, camadas, pal, escuro, mid, claro, extra, comprimento, altura, inclinacao, pe, hv, p.Time, p.Wind,
             def?.LookF("sway", BosqueDesenho.BalancoPadrao) ?? BosqueDesenho.BalancoPadrao, def?.LookF("flutter", BosqueDesenho.TremorPadrao) ?? BosqueDesenho.TremorPadrao);
         if (caindo) { c.DrawSetTransform(Vector2.Zero); return; }
+        if (!toco) return; // O desenho comum já aplica os cortes do machado.
         int cortes = Mathf.Clamp(Mathf.CeilToInt(p.Progress * 4), 0, 4);
         for (int i = 0; i < cortes; i++)
         {

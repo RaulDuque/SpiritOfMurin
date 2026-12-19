@@ -22,6 +22,7 @@ public partial class Obstacle : StaticBody2D
     [Export] public int Variation { get; set; }
 
     private float _time;
+    internal VisibilidadeCopa? Copa;
 
     // base collision boxes (half width, height), the HTML prototype's BASE values
     private static readonly (float HalfWidth, float Height) PineBase = (7, 11), BoulderBase = (12, 13), BambooBase = (16, 7), BushBase = (9, 6);
@@ -46,6 +47,7 @@ public partial class Obstacle : StaticBody2D
     public override void _Process(double delta)
     {
         _time += (float)delta;
+        Copa?.Atualizar((float)delta);
         if (Type != Kind.Boulder) this.RedrawIfOnScreen(); // pines and bamboo sway
     }
 
@@ -54,8 +56,11 @@ public partial class Obstacle : StaticBody2D
     {
         // the pictures live in src/Elements (one class per look); with no data they draw the original look
         string art = Type switch { Kind.Pine => "pinheiro", Kind.Boulder => "rocha", Kind.Bush => "arbusto", _ => "bambu" };
-        float wind = Type is Kind.Pine or Kind.Bush ? Plains.Wind.At(GlobalPosition) * Plains.Wind.Dir.X : 0;
+        float wind = Type is Kind.Pine or Kind.Bush or Kind.Bamboo ? Plains.Wind.At(GlobalPosition) * Plains.Wind.Dir.X : 0;
         var pose = new ElementPose { Variation = Variation, Time = _time, Wind = wind, SinceHit = 99 };
-        ElementArts.Get(art).Draw(this, null, pose);
+        if (Copa != null) Copa.Cobertura = 0;
+        if (Type == Kind.Pine && Copa != null && Characters.Visual.EstiloNatureza.Codigo)
+            NaturezaViva.Desenhar(this, pose, ElementArt.Hv(Variation), false, Copa);
+        else ElementArts.Get(art).Draw(this, null, pose);
     }
 }

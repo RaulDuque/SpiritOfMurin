@@ -101,7 +101,11 @@ public static class Wind
     internal static float Sample(Vector2 p, float time)
     {
         float phase = p.Dot(Dir) / Mathf.Max(30, Def.Wavelength) * Mathf.Tau;
-        return Strength * (Def.Base * Mathf.Sin(time * 1.3f - phase * 0.5f) + Def.Gust * Envelope(time) * (0.6f + 0.4f * Mathf.Sin(time * 2.2f - phase)));
+        float along = phase / Mathf.Tau;
+        float across = p.Dot(Dir.Orthogonal()) / Mathf.Max(30, Def.Wavelength);
+        float front = Envelope(time - along * 1.25f + .32f * Mathf.Sin(across * 2));
+        float breath = Mathf.SmoothStep(-.65f,.5f,Mathf.Sin(time * .73f - along + across));
+        return Strength * (Def.Base * breath * Mathf.Sin(time * 1.3f - phase * 0.5f) + Def.Gust * front * (0.6f + 0.4f * Mathf.Sin(time * 2.2f - phase)));
     }
 }
 
@@ -186,7 +190,7 @@ public partial class GrassSway : Node2D
     private readonly List<Tuft> _tufts = new();
     private readonly HashSet<int> _swingsSeen = new();
     private float _redraw, _acc;
-    private static readonly Color Blade = new("#6f8a4c"), BladeHi = new("#8ea660"), BladeDark = new("#3d4a33"),
+    private static readonly Color Blade = new("#628047"), BladeHi = new("#a2b664"), BladeDark = new("#375940"),
         Reed = new("#7a8a4a"), ReedDark = new("#4a5532"), ReedHead = new("#6a4a2c");
 
     /// <summary>The largest bend now (checks).</summary>
@@ -276,6 +280,7 @@ public partial class GrassSway : Node2D
                 continue;
             }
             float h = t.Cut > 0 ? Mathf.Max(2, t.H * (0.3f + 0.7f * (1 - t.Cut / Mathf.Max(1, VegetationTouch.Settings.CutRegrowSeconds)))) : t.H;
+            if (t.V % 13 == 3 && h >= 5) Mix(Mathf.Round(t.Bend));
             for (int b = -1; b <= 1; b++)
             {
                 float bh = h - Mathf.Abs(b) * 2;
@@ -320,7 +325,7 @@ public partial class GrassSway : Node2D
         {
             if (t.Cut > 0) t.Cut = Mathf.Max(0, t.Cut - dt);
             Vector2 world = GlobalPosition + t.P;
-            float wind = Wind.At(world) * 2.2f * Wind.Dir.X * (t.Reed ? 1.3f : 1f);
+            float wind = Wind.At(world, (t.V % 9) * .017f) * 2.2f * Wind.Dir.X * (t.Reed ? 1.3f : 1f);
             float touch = touched ? VegetationTouch.Lean(world, t.Reed ? 1.2f : 1f).X : 0;
             float target = wind + touch;
             // pushed: it gives way at once; let go: it comes back over return_seconds
@@ -338,6 +343,12 @@ public partial class GrassSway : Node2D
         {
             if (t.Reed) { DrawReed(t); continue; }
             float h = t.Cut > 0 ? Mathf.Max(2, t.H * (0.3f + 0.7f * (1 - t.Cut / Mathf.Max(1, VegetationTouch.Settings.CutRegrowSeconds)))) : t.H;
+            if (t.V % 13 == 3 && h >= 5)
+            {
+                float x = t.P.X + Mathf.Round(t.Bend), y = t.P.Y - h;
+                DrawRect(new Rect2(x-1,y-1,3,2),t.V%2==0 ? new Color(.96f,.85f,.58f) : new Color(.83f,.87f,.98f));
+                DrawRect(new Rect2(x,y-2,1,1), Colors.White);
+            }
             for (int b = -1; b <= 1; b++)
             {
                 float bh = h - Mathf.Abs(b) * 2, bx = t.P.X + b * 2;

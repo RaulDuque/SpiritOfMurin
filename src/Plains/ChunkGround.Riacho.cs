@@ -13,14 +13,19 @@ public partial class ChunkGround
         bool crossing = inCreek && Gen.IsFordRow(ty);
         bool rocky = inCreek && Gen.HasCreekRock(tx, ty);
         var reach = inCreek ? Gen.CreekReachAt(ty) : default;
+        float poolN = inCreek ? Gen.CreekReachAt(ty - 1).Pool : 0;
+        float poolS = inCreek ? Gen.CreekReachAt(ty + 1).Pool : 0;
         bool cais = inCreek && HasCaisShoreDetail(tx, ty);
         var banks = ShoreNeighbors(tx, ty, ts, water: false);
         R(X, Y, ts, ts, ford ? Shallow : Deep);
 
-        bool fordN1 = T(tx, ty - 1) == TileKind.Ford;
-        bool fordS1 = T(tx, ty + 1) == TileKind.Ford;
-        bool fordN2 = T(tx, ty - 2) == TileKind.Ford;
-        bool fordS2 = T(tx, ty + 2) == TileKind.Ford;
+        // Distância assinada à outra classe de água, incluindo diagonais.
+        System.Span<Vector2> edges = stackalloc Vector2[24];
+        int count = 0;
+        for (int dy = -2; dy <= 2; dy++)
+            for (int dx = -2; dx <= 2; dx++)
+                if ((dx != 0 || dy != 0) && T(tx + dx, ty + dy) == (ford ? TileKind.Water : TileKind.Ford))
+                    edges[count++] = new Vector2(dx * ts, dy * ts);
 
         const int step = 4;
         for (int sy = 0; sy < ts; sy += step)
@@ -36,34 +41,16 @@ public partial class ChunkGround
                 float n = FractalNoise(wx, wy, 56, 920);
                 float wobble = (WorldNoise(wx, wy, 26, 923) - 0.5f) * 14f;
 
-                if (ford)
-                {
-                    float edgeDeepen = 0f;
-                    if (!fordN1 && py + wobble < 16f)
-                        edgeDeepen = Mathf.Max(edgeDeepen, 1f - Mathf.Clamp((py + wobble) / 16f, 0f, 1f));
-                    if (!fordS1 && (ts - py) + wobble < 16f)
-                        edgeDeepen = Mathf.Max(edgeDeepen, 1f - Mathf.Clamp(((ts - py) + wobble) / 16f, 0f, 1f));
-
-                    Color fCol = Water.Lerp(Shallow, 0.52f + n * 0.48f);
-                    if (rocky) fCol = fCol.Lerp(WaterHi, 0.12f);
-                    if (edgeDeepen > 0f)
-                        fCol = fCol.Lerp(Deep, edgeDeepen * 0.48f);
-
-                    if (cais)
-                        fCol = CaisWaterTone(fCol, wx, wy, shoreDist, reach, shallow: true);
-                    R(X + sx, Y + sy, step, step, fCol);
-                    continue;
-                }
-
                 // Canal profundo -> leito médio
                 Color wCol = n < 0.42f
                     ? DeepDark.Lerp(Deep, n / 0.42f)
                     : Deep.Lerp(Water, (n - 0.42f) / 0.58f);
 
-                if (inCreek && reach.Pool > 0)
+                float pool = Mathf.Lerp(reach.Pool, py < ts*.5f ? poolN : poolS, Mathf.Abs(py/ts - .5f));
+                if (inCreek && pool > 0)
                 {
                     float deepCore = Mathf.Clamp(shoreDist / (ts * 1.35f), 0f, 1f);
-                    wCol = wCol.Lerp(DeepDark, reach.Pool * deepCore * 0.64f);
+                    wCol = wCol.Lerp(DeepDark, pool * deepCore * 0.64f);
                 }
 
                 // Degradê suave de profundidade até a margem rasa (até 24 px da borda)
@@ -75,26 +62,34 @@ public partial class ChunkGround
                     wCol = wCol.Lerp(Shallow, rimT * 0.88f);
                 }
 
-                // Transição contínua entre água profunda e vau raso (Ford)
-                float fordBlend = 0f;
-                if (fordN1)
-                    fordBlend = Mathf.Max(fordBlend, 1f - Mathf.Clamp((py + wobble) / 36f, 0f, 1f));
-                else if (fordN2)
-                    fordBlend = Mathf.Max(fordBlend, 0.35f * (1f - Mathf.Clamp((py + wobble) / 28f, 0f, 1f)));
-
-                if (fordS1)
-                    fordBlend = Mathf.Max(fordBlend, 1f - Mathf.Clamp(((ts - py) + wobble) / 36f, 0f, 1f));
-                else if (fordS2)
-                    fordBlend = Mathf.Max(fordBlend, 0.35f * (1f - Mathf.Clamp(((ts - py) + wobble) / 28f, 0f, 1f)));
-
-                if (fordBlend > 0f)
-                    wCol = wCol.Lerp(Shallow, fordBlend * 0.85f);
-
+                float dist2 = 48 * 48;
+                for (int j = 0; j < count; j++)
+                {
+                    var o = edges[j];
+                    float ax = px - Mathf.Clamp(px, o.X, o.X + ts);
+                    float ay = py - Mathf.Clamp(py, o.Y, o.Y + ts);
+                    dist2 = Mathf.Min(dist2, ax * ax + ay * ay);
+                }
+                float signed = (ford ? 1 : -1) * Mathf.Sqrt(dist2);
+                float blend = Mathf.SmoothStep(-32, 14, signed + wobble * .65f);
+                wCol = wCol.Lerp(Water.Lerp(Shallow, .52f + n * .48f), blend);
                 if (cais)
-                    wCol = CaisWaterTone(wCol, wx, wy, shoreDist, reach, shallow: false);
+                    wCol = CaisWaterTone(wCol, wx, wy, shoreDist, pool, blend);
                 R(X + sx, Y + sy, step, step, wCol);
             }
 
+        if (!ford && !crossing && banks.Count > 0 && h % 5 == 0)
+        {
+            float u = 8 + (h >> 8) % 16, v = 9 + (h >> 16) % 15;
+            if (DistanceToShorePx(banks, u, v, ts) < 17)
+            {
+                R(X+u-4,Y+v,9,2,Deep);
+                R(X+u-3,Y+v-2,6,2,PebbleDark);
+                R(X+u-2,Y+v-3,3,1,Pebble);
+                R(X+u-5,Y+v,6,1,WaterHi);
+                R(X+u+2,Y+v+3,5,1,Water2);
+            }
+        }
         if (crossing || rocky)
         {
             int stones = rocky ? 2 : 3;
@@ -145,6 +140,7 @@ public partial class ChunkGround
                 float dryFactor = Mathf.Clamp(distFactor * 0.78f + n * 0.34f - 0.06f, 0f, 1f);
 
                 Color sand = SampleBankGradient(dryFactor, (worldX + sx) / step, (worldY + sy) / step);
+                sand = sand.Lerp(Water2, .28f * (1 - Mathf.SmoothStep(0, 9, minDist + (n - .5f) * 6)));
                 if (cais)
                 {
                     float sediment = WorldNoise(worldX + px, (worldY + py) * 2.4f, 36, 1253);
@@ -173,16 +169,16 @@ public partial class ChunkGround
     private static readonly Color CaisBlueGreen = new("#67a294");
 
     private Color CaisWaterTone(Color water, float x, float y, float shoreDist,
-        PlainsGenerator.CreekReach reach, bool shallow)
+        float pool, float blend)
     {
         // A wide blue-green band at the shore, with thinner sandbars inside the shallows.
         float coast = 1f - Mathf.SmoothStep(3f, 38f, shoreDist);
         float dune = FractalNoise(x * 0.7f, y * 1.65f, 68, 1245);
         float shoal = coast * Mathf.SmoothStep(0.35f, 0.68f, dune);
-        water = water.Lerp(CaisBlueGreen, shoal * (shallow ? 0.62f : 0.49f));
+        water = water.Lerp(CaisBlueGreen, shoal * (.49f + .13f * blend));
         float cloud = WorldNoise(x * 0.74f, y * 1.3f, 96, 1246);
         float openWater = 1f - coast;
-        return water.Lerp(Water2, openWater * (0.15f + cloud * 0.26f) * (1f - reach.Pool * 0.54f));
+        return water.Lerp(Water2, openWater * (0.15f + cloud * 0.26f) * (1f - pool * 0.54f));
     }
 
     private void DrawCaisWaterMarks(float x, float y, int worldX, int worldY, int size,

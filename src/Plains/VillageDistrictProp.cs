@@ -24,5 +24,6 @@ public partial class VillageDistrictProp : Node2D
             CaisRasterPreviewArt.DrawProp(this, prop, ArtworkExtent);
         else
             DetalhesCaisArt.Draw(this, Kind, Variant);
+        CaisGarden.District(this);
     }
 }

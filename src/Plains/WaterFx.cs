@@ -218,14 +218,18 @@ public partial class WaterSurface : Node2D
         for (int row = 0; row < ts; row += 8)
         {
             float wy = ty * ts + row;
-            // a band whose brightness travels along the flow; drawn as a row segment shifted by a slow sine
-            float phase = (tx * ts * dir.X + wy * dir.Y) * 0.045f - _t * speed * 0.09f;
-            float k = Mathf.Sin(phase);
-            if (k < 0.55f) continue;
-            float off = Mathf.Sin(_t * 0.8f + wy * 0.07f + tx) * 4;
-            float w = 10 + 8 * (k - 0.55f) / 0.45f;
-            float x = tx * ts + Mathf.PosMod(row * 5 + tx * 11 + off, ts - w);
-            DrawRect(new Rect2(Mathf.Round(x), Mathf.Round(wy + 3), w, 2), new Color(Trough, a * (k - 0.55f) / 0.45f));
+            // Cristas curtas, fase mundial e variação transversal em vez de faixas alinhadas.
+            uint h = PlainsGenerator.Hash(Gen.Seed, tx, ty * 4 + row / 8, 1812);
+            float x = tx * ts + 1 + h % 18;
+            wy += 1 + (h >> 8) % 5;
+            float phase = (x * dir.X + wy * dir.Y) * .045f - _t * speed * .09f;
+            float k = Mathf.Sin(phase + .65f * Mathf.Sin(wy * .073f + x * .041f));
+            if (k < .45f) continue;
+            float alpha = a * (k - .45f) * 1.14f;
+            float width = 4 + (h >> 13) % 6;
+            float y = Mathf.Round(wy + Mathf.Sin(phase * 1.6f));
+            DrawRect(new Rect2(x, y, width, 1), new Color(Trough, alpha));
+            DrawRect(new Rect2(x+width-1, y+1, 3, 1), new Color(Swell, alpha*.75f));
         }
     }
 }

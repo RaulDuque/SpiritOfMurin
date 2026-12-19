@@ -13,8 +13,29 @@ internal static class NaturezaViva
         new("#28493c"), new("#497344"), new("#769843"), new("#b4bf62"), new("#ffd1af"), new("#89974d"), new("#193b37") };
     private static readonly Dictionary<(bool, int, int, int), BosqueCamada[]> Modelos = new();
 
+    private static readonly string[] Acervo =
+    {
+        "pinheiro_agulha_de_aco", "pinheiro_escada_da_serra", "pinheiro_irmaos_da_geada",
+        "pinheiro_leque_do_penhasco", "pinheiro_touca_de_neve",
+        "salgueiro_broto_da_fonte", "salgueiro_guardiao_oco", "salgueiro_lanterna_de_primavera",
+        "salgueiro_ponte_do_rio", "salgueiro_veu_de_jade"
+    };
+
     internal static void Desenhar(CanvasItem c, in ElementPose p, int hv, bool rio, VisibilidadeCopa? copa = null, int perfil = 0)
     {
+        if (c is WorldElement { Silhueta: >= 0 } arvore)
+        {
+            if (arvore.Silhueta == 5)
+            {
+                FloraCodigo.DoisCumes(c, arvore.Def, p, hv);
+                return;
+            }
+            if (ElementArts.Get(Acervo[arvore.Silhueta + (rio ? 5 : 0)]) is ArvoreDoBosqueDezArt arte)
+            {
+                arte.DesenharMatriz(c, arvore.Def, p);
+                return;
+            }
+        }
         int d = c is WorldElement e ? e.Densidade : perfil;
         int v = hv % 6, lado = VolumeKit.Luz(c).Side < 0 ? -1 : 1;
         int altura = rio ? 59 + 3 * d + v : 76 + 7 * d + v;
