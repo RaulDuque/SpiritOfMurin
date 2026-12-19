@@ -1,6 +1,6 @@
 # 08R · Aprovação em lote
 
-**Todas as escolhas estão pendentes.** Recomendação para avaliação na [prancha](2026-12-19-atelier08r.html) em 1× antes do zoom. Compare PNG e Código na cena 03, depois Código e proposta nas cenas 02, 05, 08 e 16. Mantenha hora e enquadramento ao alternar paletas. O seletor de arquivo permite usar uma referência privada local. Favoritos e exportação pertencem à prancha.
+**13 escolhas aprovadas e implementadas na branch. Aceite visual do resultado pendente.** Recomendação para avaliação na [prancha](2026-12-19-atelier08r.html) em 1× antes do zoom. Compare PNG e Código na cena 03, depois Código e proposta nas cenas 02, 05, 08 e 16. Mantenha hora e enquadramento ao alternar paletas. O seletor de arquivo permite usar uma referência privada local. Favoritos e exportação pertencem à prancha.
 
 |Nº e pergunta|Opções|Recomendação, custo e consequência|
 |---|---|---|
@@ -18,8 +18,8 @@
 |12 Onde usar ornamentais?|A só modelos existentes. B marcos raros e quintais. C espalhar pela planície.|**B**, médio. Preserva identidade regional. Flores e cristais não devem sugerir recursos falsos.|
 |13 Como controlar custo?|A nós individuais. B chão consolidado, atlas e lotes seletivos. C converter toda flora para MultiMesh.|**B**, médio. Preserva ordenação individual onde importa. [Estimativas](2026-12-19-atelier08r-desempenho.md)|
 
-Sugestão de resposta em lote **01B · 02B · 03B · 04F · 05B · 06B · 07B · 08B · 09B · 10B · 11B · 12B · 13B**.
+Lote aprovado **01B · 02B · 03B · 04F · 05B · 06B · 07B · 08B · 09B · 10B · 11B · 12B · 13B**.
 
-Sequência proposta após autorização específica de implementação: preferência e legibilidade, paletas e cache, terreno e água, flora e vila, luz e movimento. [Direção por ambiente](2026-12-19-atelier08r-harmonizacao.md). Manter IA, colisões, navegação, economia, saves, distribuição, laboratório e Ateliê 11E fora da intervenção.
+[Implementação e roteiro](2026-12-19-atelier08r-implementacao.md) · [Direção por ambiente](2026-12-19-atelier08r-harmonizacao.md). As alternativas acima documentam a rodada original.
 
 [Prancha](2026-12-19-atelier08r.html) · [Auditoria](2026-12-19-atelier08r-flora.md) · [Decisões](2026-12-19-atelier08r-decisoes.md)

@@ -1,5 +1,15 @@
 # Testes pendentes — implementado não significa testado
 
+## Ateliê 08R
+
+13 decisões autorizadas. Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo). [Roteiro](../relatorios/2026-12-19-atelier08r-implementacao.md).
+
+- [ ] Continuar uma jornada antiga com preferência PNG, comparar por Shift+F4 e pausa, atravessar blocos e interior, voltar ao menu e continuar em Código. Conferir independência de F4 e do perfil.
+- [ ] Passar atrás de pinheiros fixos, salgueiros e matrizes recuperadas nos dois estilos. Conferir escala, tronco, recorte, vento, corte e queda.
+- [ ] Verificar lama, água, travessias, reação à chuva, sombras e ausência de costuras com câmera em movimento. Conferir pesca e Ki.
+- [ ] Revisar Cais, rota de Juca, portas, poço, NPCs, bancas, santuário, horta e curral. Conferir a lanterna ao cair da tarde.
+- [ ] Comparar coleta, Galeria, laboratório vazio, FPS, memória e descarregamento após visitas repetidas.
+
 ## Ateliê 11D
 
 Aprovação estética definitiva das 14 decisões. Implementação compilada. Todas as verificações funcionais do 11D continuam pendentes.
@@ -79,7 +89,7 @@ Aprovação estética registrada em 15/12/2026. Validação funcional manual pen
 
 14/12/2026 · Aprovação estética final da direção C concluída. Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo). Nenhum teste autorizado ou executado.
 
-- [ ] Continuar com preferência antiga PNG deve manter PNG. Sem preferência, esperar Código. Após escolher o estilo alternativo, Continuar deve respeitá-lo. Em nova jornada, esperar Código no Vale desde o início. Conferir pinheiros, bambus, passagem atrás da copa, ponte e transição para a Planície, sem apagar a jornada atual.
+- [ ] Regra de preferência do 08 substituída pela 01B do 08R. Continuar sempre inicia em Código. Em nova jornada, esperar Código no Vale desde o início. Conferir pinheiros, bambus, passagem atrás da copa, ponte e transição para a Planície, sem apagar a jornada atual.
 - [ ] Na Planície, alternar Código e PNG com Shift+F4, retomar jornada antiga e conferir preferência, escala do herói, clareira, margem, Cais e Anciãos.
 - [ ] Cruzar duas copas em chuva e junto à fogueira. Só as camadas sobre o herói devem clarear e voltar. Conferir raízes imóveis, pontas atrasadas e projeção única.
 - [ ] Deixar pinheiro entalhado e bambu incompleto, meditar, sair do bloco e voltar. Conferir progresso, marcas, queda e tocos ao terminar. Verificar contato do arbusto e retorno de recursos colhidos conforme suas regras. Arbusto comum sem coleta própria.

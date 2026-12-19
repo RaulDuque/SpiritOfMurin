@@ -1,5 +1,7 @@
 # 08R · Inventário de recuperação
 
+> **Atualização 08R** · As definições e pesos abaixo continuam intactos. Na campanha as dez silhuetas de teste entram por empréstimo apenas nos pinheiros e salgueiros comuns. A seleção usa o hash visual 1808 módulo 18, índices 0–4 em cada família. O índice 5 reserva Dois Cumes inteiro para pinheiro comum em BushGrass. A trilha e o entorno da vila ficam excluídos. As paletas são adaptadas em cópias compartilhadas. O atlas ValeFlora traz dez motivos e CaisGarden acrescenta a matriz ornamental de 23 linhas. [Relatório da implementação](2026-12-19-atelier08r-implementacao.md).
+
 A prancha reúne matrizes do bosque, catálogo de PNGs com caminhos do repositório e estudos inéditos. Arquivos em user-docs/assets são referências. Os caminhos em src e assets/data determinam disponibilidade. As linhas abaixo separam origem de uso.
 
 |Origem e marco|Material e arquivo|Campanha, Galeria e reaproveitamento|

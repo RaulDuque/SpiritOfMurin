@@ -1,5 +1,7 @@
 # 08R · Qual natureza aparece ao jogar?
 
+> **Atualização 08R** · Registro histórico anterior à implementação. A decisão 01B já substituiu a restauração de PNG por Código em Nova jornada e Continuar. Shift+F4 e pausa atuam só na sessão. A chave no disco é mantida. [Relatório da implementação](2026-12-19-atelier08r-implementacao.md).
+
 **Diagnóstico de alta confiança para PNG nas capturas com os pinheiros identificáveis.** Em 19/12/2026, a leitura do perfil padrão em user://preferencias.json (modificado às 09h58) mostrou `nature_style_code=false` e `char_style_code=true`. O protagonista em Código pode conviver com árvores e rochas em PNG. Não há registro da sequência de teclas, parâmetros de inicialização ou modo de entrada usado em cada vídeo.
 
 |Entrada|Fonte e fluxo|Efeito|

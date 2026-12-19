@@ -6,7 +6,7 @@ Documentação de cada sessão de trabalho para o criador revisar: o que foi dec
 
 | Data | Arquivo | Conteúdo |
 |---|---|---|
-| 2026-12-19 | [08R · A Alma da Planície](2026-12-19-atelier08r-flora.md) · [Prancha](2026-12-19-atelier08r.html) · [Decisões](2026-12-19-atelier08r-decisoes.md) | Auditoria ambiental e estudos A–F · aguardando aprovação |
+| 2026-12-19 | [08R · A Alma da Planície](2026-12-19-atelier08r-flora.md) · [Prancha](2026-12-19-atelier08r.html) · [Decisões](2026-12-19-atelier08r-decisoes.md) | [Implementação e roteiro](2026-12-19-atelier08r-implementacao.md) · validação pendente |
 | 2026-12-17 | [11D · Aves da Planície](2026-12-17-atelier11d-aves.md) · [Prancha](2026-12-17-atelier11d-aves.html#17) · [Decisões](2026-12-17-atelier11d-aves-decisoes.md) · [Inventário](2026-12-17-atelier11d-aves-inventario.md) · [11G](2026-12-17-atelier11d-aves-11g.md) | 11D encerrado · arte aprovada · validação funcional pendente |
 | 2026-12-17 | [11C · Coelhos e raposas](2026-12-17-atelier11c-coelhos-raposas.md) · [Prancha](2026-12-17-atelier11c-coelhos-raposas.html#14) · [Decisões](2026-12-17-atelier11c-coelhos-raposas-decisoes.md) | Encerrado · estética aprovada · validação funcional pendente |
 | 2026-12-16 | [Ateliê 11B · Cervos e javalis](2026-12-16-atelier11b-fauna-cervos-javalis.md) · [Prancha HTML](2026-12-16-atelier11b-fauna-cervos-javalis.html) | Encerrado · [C# e proposta em 1× e 3×](2026-12-16-atelier11b-fauna-cervos-javalis.html#11) · estética aprovada, validação funcional pendente |

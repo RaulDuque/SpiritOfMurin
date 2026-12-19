@@ -1,5 +1,7 @@
 # Ateliê 08R · A Alma da Planície
 
+> **Atualização 08R** · O diagnóstico abaixo retrata a base 8184d4c. A etapa seguinte implementou as 13 decisões. A revisão em jogo ainda está pendente. [Relatório da implementação](2026-12-19-atelier08r-implementacao.md).
+
 19 de dezembro de 2026 · Diagnóstico e proposta para aprovação · base main 8184d4c · répteis preservados separadamente em e2f6c98.
 
 **O acervo sobreviveu. A campanha mostra uma seleção dele.** O perfil antigo pode esconder a Natureza Viva C e parte do acabamento das rochas. Mesmo em Código há modelos excluídos, espaços deliberadamente limpos, sinais de coleta muito contrastados e transições de terreno que pedem tratamento próprio.
