@@ -1,5 +1,6 @@
 # Tarefas do SpiritOfMurin — ponto de retomada
 
+**11E.4** · [Forma e movimento](../relatorios/2026-12-18-atelier11e-repteis-refinamento.html) · [Relatório e escolhas](../relatorios/2026-12-18-atelier11e-repteis-refinamento.md) · Aguardando avaliação individual. Implementação pendente.
 **11E.3** · [12 estudos de alta fidelidade](../relatorios/2026-12-18-atelier11e-repteis-alta-fidelidade.html) · [Parecer artístico](../relatorios/2026-12-18-atelier11e-repteis-alta-fidelidade.md) · Aguardando aprovação visual.
 **11E · Víboras e Tartarugas** · Fase documental. [Prancha](../relatorios/2026-12-18-atelier11e-repteis.html) · [Atlas A–T](../relatorios/2026-12-18-atelier11e-repteis-atlas.html) · [29 decisões](../relatorios/2026-12-18-atelier11e-repteis-decisoes.md) · [Auditoria](../relatorios/2026-12-18-atelier11e-repteis.md). Aguardando aprovação antes de alterar C#.
 

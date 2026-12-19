@@ -6,6 +6,7 @@ Documentação de cada sessão de trabalho para o criador revisar: o que foi dec
 
 | Data | Arquivo | Conteúdo |
 |---|---|---|
+| 18/12/2026 | [11E.4](2026-12-18-atelier11e-repteis-refinamento.md) · [Prancha](2026-12-18-atelier11e-repteis-refinamento.html) | Forma e movimento dos 12 répteis, com estudo exclusivo do Imugi. |
 | 18/12/2026 | [11E.3](2026-12-18-atelier11e-repteis-alta-fidelidade.md) · [Prancha](2026-12-18-atelier11e-repteis-alta-fidelidade.html) | Doze estudos de alta fidelidade e 22 referências recuperadas. |
 | 2026-12-18 | [Atlas 11E.2](2026-12-18-atelier11e-repteis-atlas.html) · [11E · Répteis](2026-12-18-atelier11e-repteis.md) · [Prancha](2026-12-18-atelier11e-repteis.html) · [Decisões](2026-12-18-atelier11e-repteis-decisoes.md) · [Inventário](2026-12-18-atelier11e-repteis-inventario.md) · [11G](2026-12-18-atelier11e-repteis-11g.md) | Estudos para aprovação |
 | 2026-12-17 | [11D · Aves da Planície](2026-12-17-atelier11d-aves.md) · [Prancha](2026-12-17-atelier11d-aves.html#17) · [Decisões](2026-12-17-atelier11d-aves-decisoes.md) · [Inventário](2026-12-17-atelier11d-aves-inventario.md) · [11G](2026-12-17-atelier11d-aves-11g.md) | 11D encerrado · arte aprovada · validação funcional pendente |
