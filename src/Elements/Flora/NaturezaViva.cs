@@ -11,7 +11,7 @@ internal static class NaturezaViva
         new("#163b38"), new("#245844"), new("#427a50"), new("#82ac61"), new("#efcf9b"), new("#778741"), new("#102f32") };
     private static readonly Color[] Rio = { new("#25262b"), new("#463839"), new("#715346"), new("#ba905f"), new("#937456"),
         new("#28493c"), new("#497344"), new("#769843"), new("#b4bf62"), new("#ffd1af"), new("#89974d"), new("#193b37") };
-    private static readonly Dictionary<(bool, int, int, int), BosqueCamada[]> Modelos = new();
+    private static readonly Dictionary<(bool, int, int, int, int), BosqueCamada[]> Modelos = new();
 
     private static readonly string[] Acervo =
     {
@@ -38,39 +38,50 @@ internal static class NaturezaViva
         }
         int d = c is WorldElement e ? e.Densidade : perfil;
         int v = hv % 6, lado = VolumeKit.Luz(c).Side < 0 ? -1 : 1;
-        int altura = rio ? 59 + 3 * d + v : 76 + 7 * d + v;
-        var chave = (rio, d, v, lado);
+        int porte = (c as WorldElement)?.Porte ?? 100;
+        float escala = porte * .01f;
+        // Normal keeps 3 densities × 6 silhouettes. Additional sizes share four profiles each.
+        if (porte != 100)
+        {
+            d = porte < 100 ? 0 : porte == 120 ? 1 : 2;
+            v = c is WorldElement exemplar
+                ? (hv + exemplar.PerfilCopa) & 3
+                : hv % 4;
+        }
+        int altura = Mathf.RoundToInt((rio ? 59 + 3 * d + v : 76 + 7 * d + v)*escala);
+        var chave = (rio, d, v, lado, porte);
         if (!Modelos.TryGetValue(chave, out var camadas))
         {
             if (!VolumeKit.Pagar(rio ? 3 : 2))
             {
                 VolumeKit.Retomar(c);
-                if (!Modelos.TryGetValue((rio, d, v, -lado), out camadas))
+                if (!Modelos.TryGetValue((rio, d, v, -lado, porte), out camadas))
                 {
                     if (rio) FloraCodigo.Salgueiro(c, null, p);
                     else FloraCodigo.Pinheiro(c, null, p);
                     return;
                 }
             }
-            else Modelos[chave] = camadas = Criar(rio, d, v, lado, altura);
+            else Modelos[chave] = camadas = Criar(rio, d, v, lado, altura, porte);
         }
         bool queda = p.State == ElementState.Falling;
         // Contato difuso apenas junto às raízes. A cena projeta a sombra longa.
         if (!queda)
         {
-            c.DrawRect(new Rect2(-11, -5, 22, 3), new Color(0.08f, 0.11f, 0.08f, 0.21f));
-            c.DrawRect(new Rect2(-7, -3, 14, 2), new Color(0.08f, 0.11f, 0.08f, 0.28f));
+            int raio = Mathf.RoundToInt(11*Mathf.Sqrt(escala));
+            c.DrawRect(new Rect2(-raio, -5, 2*raio, 3), new Color(0.08f, 0.11f, 0.08f, 0.21f));
+            c.DrawRect(new Rect2(3-raio, -3, 2*raio-6, 2), new Color(0.08f, 0.11f, 0.08f, 0.28f));
         }
         if (queda) c.DrawSetTransform(new Vector2(0, -3), p.FallSide * Mathf.Min(1, p.FallT * p.FallT) * 1.5f);
         var pal = rio ? Rio : Pinho;
         BosqueDesenho.Desenhar(c, camadas, pal, pal[5], pal[6], pal[7], 0, 1, altura, 0,
-            queda ? 0 : -3, hv, p.Time, p.Wind, 1, 0.55f, copa);
+            queda ? 0 : -3, hv, p.Time, p.Wind, Mathf.Sqrt(escala), 0.55f, copa);
         if (queda) c.DrawSetTransform(Vector2.Zero);
         else if (p.Flash > 0) VolumeKit.Pixel(c, -3, -12, 0xFFFFFFFF, p.Flash * 0.5f, 6, 9);
     }
 
     // y positivo para cima. Recorta linhas vazias para ancorar a flexão na primeira folha.
-    private static BosqueCamada[] Criar(bool rio, int d, int v, int lado, int altura)
+    private static BosqueCamada[] Criar(bool rio, int d, int v, int lado, int altura, int porte)
     {
         var planos = new BosqueCamada[rio ? 3 : 2];
         var linhas = new char[altura + 5][];
@@ -112,8 +123,10 @@ internal static class NaturezaViva
             }
         }
         Limpar();
-        int baseR = (rio ? 5 : 3) + d;
-        for (int j = -2; j <= 2; j++) Galho(j, 6, j * (5 + d) + v - 3, Ruido(j, 3) % 4 - 1, 2);
+        bool jovem = porte < 100, velho = porte >= 130;
+        int baseR = (rio ? 5 : 3) + d - (porte == 75 ? 1 : 0);
+        int raizes = jovem ? 1 : velho ? 3 : 2;
+        for (int j = -raizes; j <= raizes; j++) Galho(j, velho ? 9 : 6, j * (5 + d) + v - 3, Ruido(j, 3) % 4 - 1, jovem ? 1 : 2);
         int alto = rio ? altura - 12 : altura - 4;
         for (int y = 0; y <= alto; y++)
         {
@@ -124,27 +137,43 @@ internal static class NaturezaViva
                 int sulco = Ruido(i + y / 9, y / 6);
                 char cor = Mathf.Abs(i) == r ? 'o' : luz == r - 1 ? 'c' : luz < 0 || sulco < 5 ? 'b' : sulco > 20 ? 'r' : 'w';
                 if ((rio || d > 0) && y < 12 && sulco > 21 && luz < 0) cor = 'e';
-                if (v == 4 && y >= 14 && y < 18 && Mathf.Abs(i) <= 1) cor = y == 14 ? 'c' : 'o';
+                if (velho && y < 20 && luz < 0 && sulco >= 18 && Mathf.Abs(i)<r) cor = 'e';
+                if ((v == 4 || velho && v == 1) && y >= 14 && y < 18 && Mathf.Abs(i) <= 1) cor = y == 14 ? 'c' : 'o';
                 P(Curva(y) + i, y, cor);
             }
         }
-        if (v % 2 == 0) Galho(0, 15, -baseR - 4, 21, 2);
+        if (!jovem && v % 2 == 0) Galho(0, 15, -baseR - 4, 21, 2);
         for (int plano = 0; plano < (rio ? 3 : 2); plano++)
         {
             if (plano != 0) Limpar();
-            int total = rio ? 8 + d * 2 : 10 + d * 2;
+            // A second, shaded fan grows inward from older boughs, behind the sunlit tips.
+            if (plano == 1 && velho && !rio)
+                for (int z = 29; z < altura - 10; z++)
+                {
+                    int centro = Curva(z);
+                    int raioInterno = 3 + (altura-z)/12;
+                    for (int i = -raioInterno; i <= raioInterno; i++)
+                    {
+                        int q = Ruido(i,z/3);
+                        if (Mathf.Abs(i) + q%4 > raioInterno || (z+q/6)%17 < 2) continue;
+                        P(centro+i,z, q < 8 ? 'g' : i*lado > 2 && q > 19 ? 'm' : 'd');
+                    }
+                }
+            int total = (rio ? 8 : 10) + d * 2 + (porte == 75 ? -3 : porte == 90 ? -1 : porte == 145 ? 6 : velho ? 4 : porte == 120 ? 2 : 0);
             for (int j = 0; j < total; j++)
             {
                 int s = j % 2 == 0 ? -1 : 1;
                 int q = Ruido(j, 11);
                 float t = (float)j / (total - 1);
-                int y = altura - 7 - Mathf.RoundToInt((1 - t) * (rio ? 19 : altura - 33)) + q % 4 - 2;
+                int y = altura - 7 - Mathf.RoundToInt((1 - t) * (rio ? Mathf.RoundToInt(19*porte*.01f) : altura - (jovem ? 24 : 33))) + q % 4 - 2;
                 int alcance = Mathf.RoundToInt((1 - t) * (rio ? 24 : 15 + d * 2)) + q % 5;
-                int x = Curva(y) + s * alcance;
+                if (jovem) alcance = alcance*porte/100;
+                if (velho && (s == 1) == (v%2 == 0)) alcance += q%6;
+                int x = Mathf.Clamp(Curva(y) + s * alcance,-35,35);
                 int raiz = y - (rio ? 14 : 5);
                 if (plano == 0)
                 {
-                    Galho(Curva(raiz), raiz, x, y, rio ? 3 : 2);
+                    Galho(Curva(raiz), raiz, x, y, jovem ? 1 : rio ? 3 : 2);
                     continue;
                 }
                 if (plano == 2)
@@ -153,7 +182,7 @@ internal static class NaturezaViva
                     {
                         int a = x + f;
                         if (Mathf.Abs(a) < 8 || Ruido(a, j) < 8 - d) continue;
-                        int len = Mathf.Min(y - 9, 12 + Ruido(j, f));
+                        int len = Mathf.Min(y - 9, (12 + Ruido(j, f))*porte/100);
                         for (int k = 0; k < len; k++)
                         {
                             int u = a + Mathf.RoundToInt(1.7f * Mathf.Sin(k * 0.17f + j));
@@ -165,6 +194,7 @@ internal static class NaturezaViva
                 }
                 // Ilhas de agulhas em leque ou almofadas de folhas sobre o arco.
                 int raio = rio ? 8 + d : 5 + Mathf.RoundToInt(5 * (1 - t)) + d;
+                raio += porte == 75 ? -2 : jovem ? -1 : velho ? 2 : 0;
                 for (int i = -raio; i <= raio; i++)
                 {
                     float u = (float)i / raio;
@@ -177,6 +207,7 @@ internal static class NaturezaViva
                         int z = y + k - (rio ? 0 : Mathf.RoundToInt(i * s * 0.29f));
                         int mancha = Ruido((i + 25) / 3, (k + 12) / 2 + j);
                         float luz = k + u * lado * 3 + mancha * 0.12f - 2;
+                        if (jovem) luz += 1.15f;
                         if (k == crista && borda == 2) luz += 2;
                         if (!rio && (i + k * s) % 4 == 0) luz -= 1.6f;
                         P(x + i, z, luz < -4 ? 'g' : luz < -1 ? 'd' : luz < 2 ? 'm' : luz < 5 ? 'h' : 'l');
@@ -191,6 +222,7 @@ internal static class NaturezaViva
                     if (k > 1) P(x - lado, altura - k, 'm');
                     if (k > 3) P(x + lado, altura - k, 'l');
                 }
+            if (topo < fundo) P(0,altura-7,'d');
             Salvar(plano, plano == 1 ? 2 : plano == 2 ? 1 : 0);
         }
         return planos;

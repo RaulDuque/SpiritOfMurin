@@ -2,6 +2,10 @@
 
 ## Ateliê 08R.2 · [Campanha e fauna](../relatorios/2026-12-19-atelier08r2.md)
 
+- [ ] Assustar os patos entrando na água e também com um golpe. Seguir o voo além de 2,6 s e atravessar blocos. Conferir saída da última ave sem corte, mergulho, foco, Jade, lago de destino, Continuar e retorno na manhã seguinte.
+- [ ] Comparar pinheiros e salgueiros entre clareiras, margens, trilha e mata fechada. Voltar ao mesmo local em outra sessão e conferir porte estável, visibilidade de entradas e ausência de duplicação.
+- [ ] Passar atrás de copas e mover a câmera até o pé sair da tela. Conferir transparência, vento, sombras de dia e à noite, cortes, queda, toco, colisão, Shift+F4 e FPS na primeira travessia e na volta.
+
 - [ ] Provocar três fugas do mesmo bando, interromper a segunda descida e depois liberar a clareira. Conferir ausência de salto, duplicação e reaparecimento de mortos entre blocos.
 - [ ] Observar os dois sentidos das diagonais do falcão no contato e na subida. Conferir apoios de lobo adulto, alfa e filhote ao acelerar, frear e aparar o bote.
 

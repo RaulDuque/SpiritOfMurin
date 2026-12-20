@@ -22,7 +22,7 @@ internal sealed class VisibilidadeCopa
         if (_ator == null || !GodotObject.IsInstanceValid(_ator) || !_ator.IsInsideTree()
             || _ator.GetParent() != arvore.GetParent() || !_ator.IsVisibleInTree()) return false;
         local = arvore.ToLocal(_ator.GlobalPosition);
-        return local.Y <= 0 && local.Y > -150 && Mathf.Abs(local.X) < 90;
+        return local.Y <= 0 && local.Y > -190 && Mathf.Abs(local.X) < 90;
     }
 }
 
@@ -89,6 +89,8 @@ internal static class BosqueDesenho
         Vector2 heroi = default;
         if (elemento?.State == ElementState.Standing) copa = elemento.Copa;
         bool perto = copa != null && c is Node2D arvore && copa.SobreHeroi(arvore, out heroi);
+        if (perto && elemento is { Silhueta: >= 0 })
+            heroi = (heroi + new Vector2(0,3)) / new Vector2(elemento.LarguraTronco,elemento.EscalaArvore) - new Vector2(0,3);
         float atraso = 0.32f + hv % 9 * 0.02f;
         float tardio = ventoClima;
         float fase = hv % 37;
@@ -102,7 +104,7 @@ internal static class BosqueDesenho
                 continue;
             }
             float brisa = Mathf.Sin(tempo * VelocidadeBalanco + fase + camada * 0.8f) * balanco * 0.28f;
-            float impulso = brisa + Flexao(ventoClima, 2.45f);
+            float impulso = brisa + Flexao(ventoClima, 2.45f) * Mathf.Sqrt(elemento?.EscalaArvore ?? 1);
             if (pr.Movimento == 1 && elemento != null)
                 tardio = Plains.Wind.At(elemento.GlobalPosition, atraso) * Plains.Wind.Dir.X;
             float ponta = brisa * 0.5f + Flexao(tardio, 2.95f);

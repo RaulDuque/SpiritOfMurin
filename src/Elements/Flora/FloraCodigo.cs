@@ -248,9 +248,10 @@ internal static class FloraCodigo
             if (p.State == ElementState.Depleted) return;
         }
         bool caindo = p.State == ElementState.Falling;
-        if (caindo)
+        var escala = !toco && c is WorldElement exemplar ? new Vector2(exemplar.LarguraTronco,exemplar.EscalaArvore) : Vector2.One;
+        if (caindo || escala != Vector2.One)
         {
-            c.DrawSetTransform(new Vector2(0, pe), p.FallSide * Mathf.Min(1, p.FallT * p.FallT) * 1.5f);
+            c.DrawSetTransform(new Vector2(0, pe), caindo ? p.FallSide * Mathf.Min(1, p.FallT * p.FallT) * 1.5f : 0, escala);
             pe = 0;
         }
         Color mid = pal[6], claro = pal[7], escuro = pal[5];
@@ -266,7 +267,7 @@ internal static class FloraCodigo
         if (!salgueiro && c is WorldElement tree && (tree.Silhueta == 1 || camadas == BosqueModelos.Todas[8] || camadas == BosqueModelos.Todas[9])) camadas = Refine(camadas);
         BosqueDesenho.Desenhar(c, camadas, pal, escuro, mid, claro, extra, comprimento, altura, inclinacao, pe, hv, p.Time, p.Wind,
             def?.LookF("sway", BosqueDesenho.BalancoPadrao) ?? BosqueDesenho.BalancoPadrao, def?.LookF("flutter", BosqueDesenho.TremorPadrao) ?? BosqueDesenho.TremorPadrao);
-        if (caindo) { c.DrawSetTransform(Vector2.Zero); return; }
+        if (caindo || escala != Vector2.One) { c.DrawSetTransform(Vector2.Zero); return; }
         if (!toco) return; // O desenho comum já aplica os cortes do machado.
         int cortes = Mathf.Clamp(Mathf.CeilToInt(p.Progress * 4), 0, 4);
         for (int i = 0; i < cortes; i++)

@@ -69,7 +69,7 @@ public partial class PlainsShadows : Node2D
     {
         if (Game.InCave || !IsInstanceValid(Game.Player) || Game.Sky == null) return;
         var visible = GetViewportRect() * GetCanvasTransform();
-        visible = visible.Grow(80);
+        visible = visible.Grow(112);
 
         void Cast(Node2D body, float height, float width, float baseWidth = 0)
         {
@@ -80,12 +80,15 @@ public partial class PlainsShadows : Node2D
             Vector2 foot = body.GlobalPosition;
             if (!visible.HasPoint(foot) || !body.IsVisibleInTree()) return;
             bool treeShadow = body is WorldElement treeBody && treeBody.Def.Family == "arvore";
+            float size = treeShadow ? ((WorldElement)body).EscalaArvore : 1;
+            float breadth = Mathf.Sqrt(size);
             if (treeShadow)
             {
+                height *= size;
                 foot.Y -= 3;
                 if (!Characters.Visual.EstiloNatureza.Codigo || body is WorldElement { Silhueta: >= 0 }
                     || body is WorldElement other && other.Def.Id is not ("pinheiro" or "salgueiro"))
-                    DrawRect(new Rect2(foot.X - 7, foot.Y - 1, 14, 4), new Color(.07f,.13f,.12f,.22f));
+                    DrawRect(new Rect2(foot.X - 7*breadth, foot.Y - 1, 14*breadth, 4), new Color(.07f,.13f,.12f,.22f));
             }
             var (unit, strength) = SceneLight.Shadow(foot);
             if (strength < .04f) return;
@@ -97,14 +100,15 @@ public partial class PlainsShadows : Node2D
             {
                 var ink = SceneLight.ShadowColor;
                 float alpha = ink.A * strength;
-                DrawLine(foot, foot + offset * .72f, new Color(ink, alpha * .82f), 4);
+                DrawLine(foot, foot + offset * .72f, new Color(ink, alpha * .82f), 4*breadth);
                 // Massas interrompidas ao longo do eixo solar, sem polígono contínuo até a raiz.
                 var stamp = Foliage();
                 for (int i = 0; i < 3; i++)
                 {
                     Vector2 center = (foot + offset * (.54f + i * .23f)
                         + across * (i == 0 ? -5 : i == 1 ? 6 : 0)).Round();
-                    DrawTexture(stamp, center - new Vector2(16,12), new Color(ink, alpha));
+                    var half = (new Vector2(16,12)*breadth).Round();
+                    DrawTextureRect(stamp, new Rect2(center-half,half*2), false, new Color(ink, alpha));
                 }
                 return;
             }

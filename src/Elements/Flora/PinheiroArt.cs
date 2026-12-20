@@ -34,7 +34,12 @@ public sealed class PinheiroArt : ElementArt
             NaturezaRaster.Arvore(c, sprite, p, hv, by);
         }
         if (p.State == ElementState.Falling) return;
-        if (p.Progress > 0) Notches(c, by, p.Progress);
+        if (p.Progress > 0)
+        {
+            c.DrawSetTransform(Vector2.Zero,0,new Vector2((c as WorldElement)?.LarguraTronco ?? 1,1));
+            Notches(c, by, p.Progress);
+            c.DrawSetTransform(Vector2.Zero);
+        }
     }
 
     /// <summary>The axe's notches: up to four light chips in the trunk, more with the work done.</summary>
@@ -52,8 +57,11 @@ public sealed class PinheiroArt : ElementArt
     /// <summary>What an axe leaves: a short trunk with the cut wood on top.</summary>
     private static void Stump(CanvasItem c, float by)
     {
+        float width = (c as WorldElement)?.LarguraTronco ?? 1;
+        c.DrawSetTransform(Vector2.Zero,0,new Vector2(width,1));
         Fill(c, -4, by - 6, 8, 7, Outline); Fill(c, -3, by - 5, 6, 5, Bark); Fill(c, 1, by - 5, 2, 5, BarkShade);
         Fill(c, -3, by - 6, 6, 1, CutWood); Fill(c, -1, by - 6, 2, 1, CutRing);
+        c.DrawSetTransform(Vector2.Zero);
     }
 }
 

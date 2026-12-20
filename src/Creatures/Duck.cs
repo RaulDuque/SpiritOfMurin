@@ -56,7 +56,20 @@ public partial class DuckFlock : Node2D
     private readonly List<(Vector2I T, bool Deep, bool Dive)> _water = new();
     private readonly List<Vector2I> _bank = new();
     private Node2D _bubbleLayer = null!;
-    private bool _gone;
+    private bool _gone, _launched;
+
+    // Migration is recorded on schedule, but the visible birds must finish leaving the view.
+    internal bool LeavingView
+    {
+        get
+        {
+            if (Brain.Phase is not (DuckPhase.Flight or DuckPhase.Gone)) return false;
+            foreach (var bird in Ducks)
+                if (IsInstanceValid(bird) && !bird.Dead && !bird.IsQueuedForDeletion()
+                    && bird.RectOnScreen(new Rect2(-32, -bird.Height-32, 64, bird.Height+64), 48)) return true;
+            return false;
+        }
+    }
 
     /// <summary>A carcass of one of its ducks: it goes with the flock when the flock leaves.</summary>
     public void Own(Node n) => _owned.Add(n);
@@ -160,7 +173,12 @@ public partial class DuckFlock : Node2D
         Ducks.RemoveAll(b => !IsInstanceValid(b) || b.Dead);
         bool day = Day;
         foreach (var b in Ducks) b.Visible = day || Brain.Phase != DuckPhase.Rest || SleepRule != null; // T13: asleep on the bank, not gone
-        if (Ducks.Count == 0 || Target == null || _gone) return;
+        if (Ducks.Count == 0 || Target == null || !IsInstanceValid(Target)) return;
+        if (_gone)
+        {
+            foreach (var bird in Ducks) bird.Drive(dt, Brain, Target.GlobalPosition, false);
+            return;
+        }
         Vector2 me = Target.GlobalPosition;
         var nearest = Ducks.OrderBy(b => b.GlobalPosition.DistanceSquaredTo(me)).First();
         float dist = nearest.GlobalPosition.DistanceTo(me);
@@ -177,13 +195,12 @@ public partial class DuckFlock : Node2D
                 if (n is Wolf w && IsInstanceValid(w) && w.CanBeHit && nearest.GlobalPosition.DistanceTo(w.GlobalPosition) <= SleepRule!.WakePredator) { Brain.Rouse(); break; }
         var before = Brain.Phase;
         Brain.Tick(dt, dist, d, day, Insisting, allOnWater, allOnBank);
-        if (before != Brain.Phase) Enter(Brain.Phase, nearest);
+        if (before != Brain.Phase || (!_launched && Brain.Phase == DuckPhase.Flight)) Enter(Brain.Phase, nearest);
         foreach (var b in Ducks) b.Drive(dt, Brain, me, meInWater);
         if (Brain.Phase == DuckPhase.Gone && !_gone)
         {
             _gone = true;
-            foreach (var b in Ducks) b.QueueFree();
-            Ducks.Clear();
+
             FlewAway?.Invoke(this);
         }
     }
@@ -217,6 +234,7 @@ public partial class DuckFlock : Node2D
                 break;
             case DuckPhase.Flight:
             {
+                _launched = true;
                 Vector2 away = (Px(Home) - Target!.GlobalPosition);
                 Vector2 dir = away.LengthSquared() > 1 ? away.Normalized() : Vector2.Up;
                 Play?.Invoke("quack");
