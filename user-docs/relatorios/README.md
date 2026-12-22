@@ -6,6 +6,7 @@ Documentação de cada sessão de trabalho para o criador revisar: o que foi dec
 
 | Data | Arquivo | Conteúdo |
 |---|---|---|
+| 2026-12-22 | [Águas do Murim · Hidrografia v3](2026-12-22-hidrografia-v3.html) | [Novas jornadas, estimativas e litoral experimental](2026-12-22-hidrografia-v3.md) |
 | 2026-12-22 | [11E.7 + 08R.3 · Atlas das bacias](2026-12-22-atelier11e7-bacias.html) | [Implementação C# e planejamento hidrográfico](2026-12-22-atelier11e7-bacias.md) |
 | 2026-12-22 | [11E.7 + 08R.3 · Da relva ao mar](2026-12-22-atelier11e7-08r3.html) | [Percurso WASD, répteis e cinco decisões](2026-12-22-atelier11e7-08r3.md) · somente HTML |
 | 2026-12-22 | [11E.6 · Escamas entre Rios e Bosques](2026-12-22-atelier11e6-escamas.html) | [16 cenas e decisões consolidadas](2026-12-22-atelier11e6-escamas.md) · aprovação artística pendente |

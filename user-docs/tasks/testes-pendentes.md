@@ -1,5 +1,13 @@
 # Testes pendentes — implementado não significa testado
 
+## Hidrografia v3 · validação funcional pendente
+
+- [ ] Comparar saves antigos do Vale e da Planície, explorados e inéditos, com a versão anterior. Conferir principal e cópia anterior.
+- [ ] Nova jornada pelo prólogo e entrada direta. Verificar marcador 3, travessia de células negativas e positivas, ordem de visita, descarte e recarga.
+- [ ] Comparar distribuição por porte, área molhada, distância entre margens e conectividade real após obstáculos. Conferir ilhas, arquipélagos, abrigo animal e desembarque.
+- [ ] Conferir recursos iniciais, Cais, portões, Juca, vaus, Trilha, acessos de maestria, cavernas, Sulco e missões, inclusive posições de reserva.
+- [ ] Conferir mapa e minimapa, peixes sem atravessar terra, pousos e migração dos patos, tartarugas e Ki. Medir tempo por bloco, memória e quedas de FPS.
+
 ## 11E.7 e 08R.3 · campanha após Da relva ao mar
 
 Aprovação artística das referências recebida. Conferência HTML e compilação não validam a campanha.

@@ -1,5 +1,9 @@
 # Clima, água e vegetação reativa (T09)
 
+## Hidrografia v3 · 1B, 2B, 3A e 4B
+
+Vigora para jornadas novas. A geração anterior permanece nas demais, inclusive em áreas não visitadas. Lagoas e cinco larguras de referência coexistem em regiões de 6, 12 e 24 blocos. Pesos de candidatura iniciais de 45%, 28%, 17%, 7%, 2,5% e 0,5%. Proteger acessos terrestres antes da densidade. Na v3, o mapa revela apenas os blocos descobertos. O litoral permanece exclusivo do [protótipo independente](../../user-docs/relatorios/2026-12-22-hidrografia-v3.html). [Contrato, cálculos e verificações](../../user-docs/relatorios/2026-12-22-hidrografia-v3.md). A seção seguinte descreve a etapa anterior.
+
 ## 08R.3 · apresentação da geografia existente
 
 A Planície usa a rampa do Imugi modulada pelo leito, vaus, sombra e identidade do Cais. Reflexos e ondulação aproveitam WaterFx e o clima vigente. O Rio Nublado usa a mesma família cromática com seu bloqueio original. A distância visual nunca decide se o jogador nada, anda, gasta Ki ou atravessa. A apresentação também vale para jornadas antigas quando o chão é redesenhado.
