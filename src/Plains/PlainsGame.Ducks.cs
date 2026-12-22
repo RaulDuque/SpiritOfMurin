@@ -41,8 +41,9 @@ public partial class PlainsGame
         var here = Gen.TileOfPixel(Player.GlobalPosition);
         foreach (var lake in Gen.LakesNear(here, near / ts))
         {
-            if (lake.CentrePixel(ts).DistanceTo(Player.GlobalPosition) > near + lake.Radius * ts) continue;
+            if (lake.CentrePixel(ts).DistanceTo(Player.GlobalPosition) > near + (lake.Generation == 3 ? lake.Reach : lake.Radius) * ts) continue;
             var bank = lake.BankTiles().ToList();
+            if (lake.Generation == 3 && bank.Count == 0) continue;
             // its own flock, unless it is away
             if (DuckFlockBrain.LakeHasFlock(ds, SeedInUse, lake))
             {

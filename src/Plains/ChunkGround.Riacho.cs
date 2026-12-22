@@ -185,6 +185,7 @@ public partial class ChunkGround
 
         var water = ShoreNeighbors(tx, ty, ts, water: true);
         bool cais = HasCaisShoreDetail(tx, ty) && Gen.NearCreek(tx, ty, 0.5f);
+        bool outcrop = Gen.HasBasins && Gen.LakeAt(tx,ty)?.RockyShore(tx,ty)==true;
         const int step = 4;
         for (int sy = 0; sy < ts; sy += step)
             for (int sx = 0; sx < ts; sx += step)
@@ -212,9 +213,18 @@ public partial class ChunkGround
                     float wetLine = 1f - Mathf.SmoothStep(2f, 12f, minDist + (n - 0.5f) * 7f);
                     sand = sand.Lerp(SandWet, 0.35f * wetLine).Lerp(SandLight, 0.3f * sediment);
                 }
+                if (outcrop) sand = sand.Lerp(PebbleDark,.14f+.32f*n);
                 R(X + sx, Y + sy, step, step, sand);
             }
 
+        if (outcrop)
+            for (int i=0;i<5;i++)
+            {
+                uint chip = PlainsGenerator.Hash(Gen.Seed,tx,ty,8510+i);
+                float u = X+4+chip%23, v = Y+3+(chip>>8)%25;
+                R(u-1,v,3+chip%4,2,PebbleDark);
+                R(u,v-1,2+chip%3,1,Pebble);
+            }
         if (cais)
             DrawCaisBankMarks(X, Y, ts, water, h);
         else if ((h % 2) == 0)

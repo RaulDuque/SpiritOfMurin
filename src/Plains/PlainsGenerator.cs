@@ -532,7 +532,7 @@ public sealed partial class PlainsGenerator
         // T08g: a hawk's territory is added on top of whatever the tile has (it lives in the air)
         if (IsHawkTerritory(tx, ty)) yield return new Feature($"hawk@{tx},{ty}", FeatureKind.Hawk, new Vector2I(tx, ty), origin + new Vector2(16, 16), variation);
         var tile = TileAt(tx, ty);
-        if (!IsWalkableGround(tile) || tile == TileKind.Ford || InStartMeadow(tx, ty)) yield break;
+        if (!IsWalkableGround(tile) || tile == TileKind.Ford || InStartMeadow(tx, ty) || IslandLanding(tx,ty)) yield break;
         // T09: a lake's reed patches and its clearing with a view of the deep water stay free of objects
         if (tile == TileKind.Bank && LakeAt(tx, ty) is { } lake && (lake.ReedAt(tx, ty) || lake.ViewAt(tx, ty))) yield break;
         var ch = Settings.For(HabitatOf(tile));
@@ -595,7 +595,7 @@ public sealed partial class PlainsGenerator
         if (_animalRolls.TryGetValue(key, out var known)) return known;
         FeatureKind? kind = null;
         var tile = TileAt(tx, ty);
-        if (!_forced.ContainsKey(key) && !InGrove(tx, ty) && !InDen(tx, ty) && IsWalkableGround(tile) && tile != TileKind.Ford
+        if (!_forced.ContainsKey(key) && !InGrove(tx, ty) && !InDen(tx, ty) && IsWalkableGround(tile) && tile != TileKind.Ford && !IslandLanding(tx,ty)
             && !InStartMeadow(tx, ty) && !(tile == TileKind.Bank && LakeAt(tx, ty) is { } lake && (lake.ReedAt(tx, ty) || lake.ViewAt(tx, ty))))
         {
             var ch = Settings.For(HabitatOf(tile));

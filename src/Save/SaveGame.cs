@@ -181,7 +181,7 @@ public sealed class SaveData
     public int[]? WolfDen { get; set; }
     /// <summary>T09: the chunks where no lake may appear ([x, y]): an older journey's explored and touched chunks, fixed at its first load with lakes. Null in journeys from before the lakes.</summary>
     public List<int[]>? LakeBlocked { get; set; }
-    /// <summary>T13: the generation of the lake rules the journey was written with (0 = before the size classes; 2 = now).</summary>
+    /// <summary>T13: the generation of the lake rules the journey was written with (0 = before the size classes, 2 = T13, 3 = hierarchical basins).</summary>
     public int LakeGeneration { get; set; }
     /// <summary>T13: the cells of lakes ([cx, cy]) that keep the first generation's lake (what an older journey saw keeps its outline). Null before the T13.</summary>
     public List<int[]>? LakeLegacyCells { get; set; }

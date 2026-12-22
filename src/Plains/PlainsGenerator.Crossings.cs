@@ -56,7 +56,7 @@ public sealed partial class PlainsGenerator
                 if (StartDistance(x, y) < Settings.ClearingRadius + 3) return false;
                 if (_forced.ContainsKey(t) || _stampTiles.ContainsKey(t)) return false;
                 if (occupied != null && occupied(t)) return false;
-                if (TileAt(x, y) != TileKind.Grass || IsLake(x, y)) return false;
+                if (TileAt(x, y) != TileKind.Grass || IsLake(x, y) || BasinEnvelope(x,y)) return false;
                 if (InGrove(x, y) || InDen(x, y) || CaveAt(x, y) != null) return false;
                 if (GroveDistance(x, y) < Settings.Grove.Radius + 3 || DenDistance(x, y) < Settings.WolfDen.Radius + 3) return false;
             }

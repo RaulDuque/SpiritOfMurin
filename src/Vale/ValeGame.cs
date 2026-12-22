@@ -165,6 +165,7 @@ public partial class ValeGame : Node2D, IValeHost, IMapSource
     public SeniorFinale? Finale { get; private set; }
     /// <summary>Raised when the ending is over: the journey to carry into the Planície.</summary>
     public event Action<SaveData>? PrologueEnded;
+    private int _lakeVersion;
 
     private Node2D _world = null!, _ground = null!, _bodies = null!;
     private ValeDecals _decals = null!;
@@ -257,6 +258,7 @@ public partial class ValeGame : Node2D, IValeHost, IMapSource
     /// <summary>Starts the prologue: a new journey (null) or the saved one (region "vale").</summary>
     public void Begin(SaveData? d)
     {
+        _lakeVersion = d?.LakeGeneration ?? SpiritOfMurin.Plains.PlainsGenerator.BasinGeneration;
         Story = d?.Vale ?? new ValeState { Book = ValeState.StartingBook() };
         if (Story.Book.Count == 0) Story.Book = ValeState.StartingBook();
         _decals.Story = Story; _built.Ground.State = Story;
@@ -862,7 +864,7 @@ public partial class ValeGame : Node2D, IValeHost, IMapSource
         Story.Markers = MapMarkers.Select(m => new[] { m.X, m.Y }).ToList();
         return new SaveData
         {
-            Region = "vale", Phase = phase, Seed = 0,
+            Region = "vale", Phase = phase, Seed = 0, LakeGeneration = _lakeVersion,
             Spot = new[] { ValeMap.Meditate.X, ValeMap.Meditate.Y + 10 },
             Vale = Story, ValeInventory = Inventory.Entries.Select(e => new SavedItem { Id = e.Id, Count = e.Count }).ToList(),
             Book = Story.Book, Equipped = "sword", Health = Player.Health, Ki = Player.Ki, Level = 1,

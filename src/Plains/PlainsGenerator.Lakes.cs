@@ -49,14 +49,30 @@ public sealed class Lake
     internal float[] Inlets = Array.Empty<float>();
     internal float[] Reeds = Array.Empty<float>();
     internal float View;
+    internal Vector2I Owner;
+    internal int RegionCells = 1;
+    internal Vector3[] Islands = Array.Empty<Vector3>();
+
+    // Positive values are water. The island contour is another signed shoreline.
+    private float Shore(Vector2 v, float outer)
+    {
+        foreach (var island in Islands)
+        {
+            var local = v - new Vector2(island.X,island.Y);
+            float r = island.Z*(1+.13f*Mathf.Sin(3*local.Angle()+P2));
+            outer = Mathf.Min(outer,local.Length()-r);
+        }
+        return outer;
+    }
 
     /// <summary>The largest reach of the lake and its bank from the centre (tiles).</summary>
-    public float Reach => Radius * (1 + Math.Abs(A1) + Math.Abs(A2) + Math.Abs(A3)) + InletExtra + Bank + 1;
+    public float Reach => Radius * (1 + Math.Abs(A1) + Math.Abs(A2) + Math.Abs(A3) + (Generation == 3 ? .06f : 0)) + InletExtra + Bank + 1;
 
     private static float AngleGap(float a, float b) => Mathf.Abs(Mathf.Wrap(a - b, -Mathf.Pi, Mathf.Pi));
 
     /// <summary>The water's edge (tiles from the centre) in a direction.</summary>
-    public float EdgeAt(float angle) => Radius * (1 + A1 * Mathf.Sin(2 * angle + P1) + A2 * Mathf.Sin(3 * angle + P2) + A3 * Mathf.Sin(5 * angle + P3));
+    public float EdgeAt(float angle) => Radius * (1 + A1 * Mathf.Sin(2 * angle + P1) + A2 * Mathf.Sin(3 * angle + P2) + A3 * Mathf.Sin(5 * angle + P3)) +
+        (Generation == 3 ? Radius*(.04f*Mathf.Sin(7*angle+P1+P2)+.02f*Mathf.Cos(13*angle+P3)) : 0);
 
     /// <summary>The shallow band's width (tiles) in a direction: wider in the inlets.</summary>
     public float ShallowAt(float angle)
@@ -71,6 +87,12 @@ public sealed class Lake
     {
         var v = new Vector2(tx + 0.5f, ty + 0.5f) - Centre;
         float d = v.Length(), a = v.Angle(), e = EdgeAt(a);
+        if (Generation == 3)
+        {
+            float depth = Shore(v,e-d);
+            return depth > ShallowAt(a) ? WaterDepth.Deep : depth > 0 ? WaterDepth.Shallow :
+                depth > -Bank ? WaterDepth.Bank : WaterDepth.Land;
+        }
         if (d < e - ShallowAt(a)) return WaterDepth.Deep;
         if (d < e) return WaterDepth.Shallow;
         if (d < e + Bank) return WaterDepth.Bank;
@@ -81,7 +103,7 @@ public sealed class Lake
     public float InsideBy(int tx, int ty)
     {
         var v = new Vector2(tx + 0.5f, ty + 0.5f) - Centre;
-        return EdgeAt(v.Angle()) - v.Length();
+        return Shore(v,EdgeAt(v.Angle()) - v.Length());
     }
 
     /// <summary>True where a diver can go under: deep water at least <see cref="DiveMargin"/> past the shallow band.</summary>
@@ -89,7 +111,8 @@ public sealed class Lake
     {
         var v = new Vector2(tx + 0.5f, ty + 0.5f) - Centre;
         float a = v.Angle();
-        return EdgeAt(a) - ShallowAt(a) - v.Length() >= DiveMargin;
+        return Generation == 3 ? Shore(v,EdgeAt(a)-v.Length()) >= DiveMargin+ShallowAt(a)
+            : EdgeAt(a) - ShallowAt(a) - v.Length() >= DiveMargin;
     }
 
     /// <summary>True on the bank tiles of a reed patch (and the shallow water in front of them).</summary>
@@ -107,6 +130,19 @@ public sealed class Lake
     /// <summary>The bank tiles a walker can stand on (for the ducks: where the group rests), clockwise from the east.</summary>
     public IEnumerable<Vector2I> BankTiles()
     {
+        if (Generation == 3)
+        {
+            // Fixed angular probes for duck habitats. No full-lake raster or sort.
+            var seen = new HashSet<Vector2I>();
+            for (int i=0;i<96;i++)
+            {
+                float a = -Mathf.Pi+i*Mathf.Tau/96;
+                Vector2 p = Centre + Vector2.Right.Rotated(a)*(EdgeAt(a)+Bank*.5f);
+                Vector2I t = new(Mathf.FloorToInt(p.X),Mathf.FloorToInt(p.Y));
+                if (DepthAt(t.X,t.Y)==WaterDepth.Bank && seen.Add(t)) yield return t;
+            }
+            yield break;
+        }
         int r = Mathf.CeilToInt(Reach);
         int cx = Mathf.FloorToInt(Centre.X), cy = Mathf.FloorToInt(Centre.Y);
         var list = new List<(float A, Vector2I T)>();
@@ -129,6 +165,12 @@ public sealed class Lake
     }
 
     /// <summary>The centre in world pixels.</summary>
+    public bool RockyShore(int x,int y)
+    {
+        float a = new Vector2(x+.5f-Centre.X,y+.5f-Centre.Y).Angle();
+        return Generation==3 && Mathf.Sin(3*a+P1)+.4f*Mathf.Sin(7*a+P2) > .74f;
+    }
+
     public Vector2 CentrePixel(int tileSize) => Centre * tileSize;
 }
 
@@ -163,6 +205,7 @@ public sealed class LakeSizeClass
 /// <summary>T09: the lakes' rules, read from <c>plains_worldgen.json</c> → <c>lakes</c>. Distances in tiles.</summary>
 public sealed class LakeSettings
 {
+    public HydrographySettings Hydrography { get; set; } = new();
     /// <summary>False: no lakes.</summary>
     public bool Enabled { get; set; } = true;
     /// <summary>The side of the square of chunks that holds at most one lake (6 → about one lake every 6×6 chunks).</summary>
@@ -255,7 +298,9 @@ public sealed partial class PlainsGenerator
         {
             if (_pinned.TryGetValue(cell, out var pin)) return pin;
             if (_lakes.TryGetValue(cell, out var l)) return l;
-            l = MakeLake(cell);
+            if (HasBasins && _lakes.Count >= Math.Max(64,Settings.Lakes.Hydrography.CacheCells)-1)
+                _lakes.Clear();
+            l = HasBasins ? BasinFor(cell) : MakeLake(cell);
             _lakes[cell] = l;
             return l;
         }
@@ -291,11 +336,11 @@ public sealed partial class PlainsGenerator
     public IEnumerable<Lake> LakesNear(Vector2I tile, float radiusTiles)
     {
         if (!Settings.Lakes.Enabled) yield break;
-        int cs = LakeCellTiles, r = Mathf.CeilToInt(radiusTiles / cs) + 1;
+        int cs = LakeCellTiles, r = Mathf.CeilToInt(radiusTiles / cs) + (HasBasins ? 4 : 1);
         var c0 = new Vector2I(Mathf.FloorToInt((float)tile.X / cs), Mathf.FloorToInt((float)tile.Y / cs));
         for (int dy = -r; dy <= r; dy++)
             for (int dx = -r; dx <= r; dx++)
-                if (LakeOfCell(new Vector2I(c0.X + dx, c0.Y + dy)) is { } l && l.Centre.DistanceTo(new Vector2(tile.X + 0.5f, tile.Y + 0.5f)) <= radiusTiles + l.Reach)
+                if (LakeOfCell(new Vector2I(c0.X + dx, c0.Y + dy)) is { } l && (l.Generation != 3 || l.Owner == new Vector2I(c0.X+dx,c0.Y+dy)) && l.Centre.DistanceTo(new Vector2(tile.X + 0.5f, tile.Y + 0.5f)) <= radiusTiles + l.Reach)
                     yield return l;
     }
 
@@ -458,12 +503,15 @@ public sealed partial class PlainsGenerator
             if (dy > reach) continue;
             float half = Mathf.Sqrt(reach * reach - dy * dy);
             float gap = Mathf.Abs(creek - l.Centre.X) - half;
-            if (gap < CreekReachAt(ty).HalfWidth + Settings.BankWidth + s.CreekGap) return false;
+            if (l.Generation == 3 && gap >= Settings.BankWidth + Math.Max(s.CreekGap,s.Hydrography.CreekReserve)
+                + Settings.CreekHalfWidth*Math.Max(1,Settings.CreekWidthMultiplier) + Math.Abs(Settings.CreekWidthVariation) + 1) continue;
+            if (gap < CreekReachAt(ty).HalfWidth + Settings.BankWidth + (l.Generation == 3 ? Math.Max(s.CreekGap,s.Hydrography.CreekReserve) : s.CreekGap)) return false;
         }
         // clear of the grove and of the wolves' slope (when they are placed)
         if (GroveAnchor is { } g && new Vector2(g.X + 0.5f, g.Y + 0.5f).DistanceTo(l.Centre) < reach + Settings.Grove.Radius + Settings.Grove.ClearMargin + s.PlaceGap) return false;
         if (DenAnchor is { } d && new Vector2(d.X + 0.5f, d.Y + 0.5f).DistanceTo(l.Centre) < reach + Settings.WolfDen.Radius + Settings.WolfDen.ClearMargin + s.PlaceGap) return false;
         // clear of fixed places, stamped ground (the test map) and the chunks an older journey already knows
+        if (l.Generation == 3) return BasinClear(l);
         int r = Mathf.CeilToInt(reach);
         int cx = Mathf.FloorToInt(l.Centre.X), cy = Mathf.FloorToInt(l.Centre.Y);
         for (int dy = -r; dy <= r; dy++)

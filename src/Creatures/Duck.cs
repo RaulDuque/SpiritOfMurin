@@ -91,6 +91,13 @@ public partial class DuckFlock : Node2D
         // the lake's water and bank, read once from the generator (pure: the same on every load and across block borders)
         int r = Mathf.CeilToInt(Lake.Reach);
         int cx = Mathf.FloorToInt(Lake.Centre.X), cy = Mathf.FloorToInt(Lake.Centre.Y);
+        // One bounded feeding sector per home, including visitors on the opposite bank.
+        if (Lake.Generation == PlainsGenerator.BasinGeneration)
+        {
+            r = Mathf.Min(r,16);
+            cx = Home.X;
+            cy = Home.Y;
+        }
         for (int dy = -r; dy <= r; dy++)
             for (int dx = -r; dx <= r; dx++)
             {

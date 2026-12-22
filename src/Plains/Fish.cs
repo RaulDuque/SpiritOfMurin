@@ -76,6 +76,13 @@ public partial class FishShoal : Node2D
             Vector2 p = Lake.Centre + Vector2.Right.Rotated(a) * r;
             if (Lake.InsideBy(Mathf.FloorToInt(p.X), Mathf.FloorToInt(p.Y)) > 0.7f) return p * ts;
         }
+        // A v3 centre can be dry. Probe the clear outer belt beyond the archipelago.
+        if (Lake.Generation == PlainsGenerator.BasinGeneration)
+            for (int i=0;i<24;i++)
+            {
+                var q = Lake.Centre + Vector2.Right.Rotated(i*Mathf.Tau/24)*Lake.Radius*.66f;
+                if (Lake.InsideBy(Mathf.FloorToInt(q.X),Mathf.FloorToInt(q.Y)) > 0) return q*ts;
+            }
         return Lake.Centre * ts;
     }
 
@@ -83,7 +90,7 @@ public partial class FishShoal : Node2D
     public override void _Process(double delta)
     {
         float dt = (float)delta;
-        bool near = Player != null && IsInstanceValid(Player) && PlayerInWater && Player.GlobalPosition.DistanceTo(Lake.CentrePixel(Gen.Settings.TileSize)) < Lake.Radius * Gen.Settings.TileSize + Settings.ScatterRadius;
+        bool near = Player != null && IsInstanceValid(Player) && PlayerInWater && Player.GlobalPosition.DistanceTo(Lake.CentrePixel(Gen.Settings.TileSize)) < (Lake.Generation == 3 ? Lake.Reach : Lake.Radius) * Gen.Settings.TileSize + Settings.ScatterRadius;
         if (near) { _calm = 0; Scattered = true; }
         else { _calm += dt; if (_calm >= Settings.ReturnSeconds) Scattered = false; }
         int ts = Gen.Settings.TileSize;
@@ -106,7 +113,13 @@ public partial class FishShoal : Node2D
                 f.Fade = Mathf.Min(1, f.Fade + dt * 0.5f);
                 Vector2 to = f.Target - f.P;
                 if (to.Length() < 4) f.Target = WaterPoint();
-                else f.P += to.Normalized() * f.Speed * dt;
+                else
+                {
+                    Vector2 next = f.P + to.Normalized()*f.Speed*dt;
+                    if (Lake.Generation == 3 && Lake.InsideBy(Mathf.FloorToInt(next.X/ts),Mathf.FloorToInt(next.Y/ts)) <= .4f)
+                        f.Target = WaterPoint();
+                    else f.P = next;
+                }
             }
         }
         _redraw -= dt;

@@ -108,7 +108,9 @@ public partial class PlainsGame
                         if (k is TileKind.Water or TileKind.Ford && Gen.LakeAt(c.X * n + lx, c.Y * n + ly) is { } seen)
                         {
                             col = new Color(k == TileKind.Water ? Gen.Settings.Lakes.MapDeep : Gen.Settings.Lakes.MapShallow);
-                            _mapLakes.Add(seen.Id); // T13: a lake whose water you have seen shows whole on the map
+                            if (seen.Generation==3)
+                                _basinLabels.TryAdd(seen.Id,(new Vector2((c.X*n+lx+.5f)*ts,(c.Y*n+ly+.5f)*ts),seen.MapLabel));
+                            else _mapLakes.Add(seen.Id); // T13: a lake whose water you have seen shows whole on the map
                         }
                         img.SetPixel(lx, ly, col);
                     }
@@ -138,6 +140,7 @@ public partial class PlainsGame
         v.WorldLabel(Gen.StartPixel + new Vector2(0, -40), Laboratory ? "origem" : "clareira", MapView.Ink);
         // T09: the lakes get their name; T13: once any of their water is on the map (a vast lake's middle is rarely walked),
         // over the north shore, with the size class's name ("lago grande", "lago vasto")
+        foreach (var label in _basinLabels.Values) v.WorldLabel(label.Point,label.Text,MapView.Ink);
         foreach (var id in _mapLakes)
             if (Gen.LakeById(id) is { } lake)
                 v.WorldLabel(lake.CentrePixel(ts) + new Vector2(0, -lake.EdgeAt(-Mathf.Pi / 2) * ts - 20), lake.MapLabel, MapView.Ink);
@@ -145,15 +148,19 @@ public partial class PlainsGame
 
     // T13: the lakes seen, in the chunks you never walked: only their water (the land stays blank), so a big lake you saw
     // from one shore shows its whole outline; built once per chunk, from the lake's own shape (no chunk is generated)
+    private readonly Dictionary<string,(Vector2 Point,string Text)> _basinLabels = new();
     private readonly HashSet<string> _mapLakes = new();
     private readonly Dictionary<Vector2I, ImageTexture?> _mapLakeTex = new();
     private void DrawSeenLakes(MapView v, int n, int ts)
     {
+        if (Gen.HasBasins) return;
         var deep = new Color(Gen.Settings.Lakes.MapDeep);
         var shallow = new Color(Gen.Settings.Lakes.MapShallow);
         foreach (var id in _mapLakes)
         {
             if (Gen.LakeById(id) is not { } lake) continue;
+            // V3 uses only the actual explored-chunk textures, including its islands.
+            if (lake.Generation == PlainsGenerator.BasinGeneration) continue;
             float r = lake.Reach;
             var c0 = Gen.ChunkOfTile(Mathf.FloorToInt(lake.Centre.X - r), Mathf.FloorToInt(lake.Centre.Y - r));
             var c1 = Gen.ChunkOfTile(Mathf.FloorToInt(lake.Centre.X + r), Mathf.FloorToInt(lake.Centre.Y + r));

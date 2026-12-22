@@ -323,6 +323,7 @@ public sealed partial class PlainsGenerator
     private bool CaveFits(Vector2I a, Vector2I? ownCell, bool ignoreBlocked = false)
     {
         var p = Caves.Placement;
+        if (BasinEnvelope(a.X,a.Y)) return false;
         if (StartDistance(a.X, a.Y) < Settings.ClearingRadius + 6) return false;
         int hw = p.HalfWidth, gap = Mathf.CeilToInt(p.Gap);
         if (NearCreek(a.X, a.Y, hw + p.Gap)) return false;

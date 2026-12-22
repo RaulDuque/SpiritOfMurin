@@ -376,6 +376,9 @@ public partial class PlainsGame : Node2D, IMapSource
         RestoreUnits(d); // T18b: each piece's unit and wear (journeys from before: every piece full)
         RestoreRealm(d); // T13: the realm (journeys from before: the first realm, their level kept)
         RestorePockets(d); // T06b: which pockets the journey was told about
+        // Old prologue saves must not silently start the new generator on awakening.
+        Gen.SelectHydrography(!TestMap && !Gallery &&
+            ((d ?? awaken)?.LakeGeneration ?? PlainsGenerator.BasinGeneration) == PlainsGenerator.BasinGeneration);
         PlaceLakes(d); // T09: where the lakes may go (an older journey keeps what it saw), before the grove looks for its place
         if (!Laboratory) PlaceGrove(d); // T08e: the Bosque do Orvalho, before the first block is made
         if (!Laboratory) PlaceWolfDen(d); // T08f: the Encosta Cinzenta, after the grove

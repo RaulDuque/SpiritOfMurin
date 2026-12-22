@@ -174,7 +174,7 @@ public partial class PlainsGame
         _shoalCheck -= dt;
         if (_shoalCheck <= 0) { _shoalCheck = 0.5f; UpdateShoals(); UpdateDucks(); } // T08h: the ducks of the lakes near
         bool inLake = PlayerDepth is WaterDepth.Shallow or WaterDepth.Deep;
-        foreach (var s in _shoals.Values) s.PlayerInWater = inLake && Gen.LakeAt(Gen.TileOfPixel(Player.GlobalPosition).X, Gen.TileOfPixel(Player.GlobalPosition).Y) == s.Lake;
+        foreach (var s in _shoals.Values) s.PlayerInWater = inLake && Gen.LakeAt(Gen.TileOfPixel(Player.GlobalPosition).X, Gen.TileOfPixel(Player.GlobalPosition).Y)?.Id == s.Lake.Id;
     }
 
     // the animals that wade near the view: a ring each step in shallow water (a deer crossing leaves a line of them); the hawk
@@ -262,7 +262,7 @@ public partial class PlainsGame
         var keep = new HashSet<string>();
         foreach (var lake in Gen.LakesNear(here, fs.NearPx / ts))
         {
-            if (lake.CentrePixel(ts).DistanceTo(Player.GlobalPosition) > fs.NearPx + lake.Radius * ts) continue;
+            if (lake.CentrePixel(ts).DistanceTo(Player.GlobalPosition) > fs.NearPx + (lake.Generation == 3 ? lake.Reach : lake.Radius) * ts) continue;
             keep.Add(lake.Id);
             if (_shoals.ContainsKey(lake.Id)) continue;
             var s = new FishShoal { Lake = lake, Gen = Gen, Settings = fs, Player = Player, ZIndex = -9, Name = "Peixes_" + lake.Id.Replace('@', '_').Replace(',', '_') };
@@ -275,7 +275,7 @@ public partial class PlainsGame
     private void SnapshotLakes(SaveData d)
     {
         d.LakeBlocked = Gen.LakeBlocked.OrderBy(c => c.X).ThenBy(c => c.Y).Select(c => new[] { c.X, c.Y }).ToList();
-        d.LakeGeneration = PlainsGenerator.LakeGenerationCurrent; // T13
+        d.LakeGeneration = Gen.HasBasins ? PlainsGenerator.BasinGeneration : PlainsGenerator.LakeGenerationCurrent;
         d.LakeLegacyCells = Gen.LakeLegacyCells.OrderBy(c => c.X).ThenBy(c => c.Y).Select(c => new[] { c.X, c.Y }).ToList();
     }
 }

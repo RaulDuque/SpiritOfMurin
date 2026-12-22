@@ -125,6 +125,17 @@
     "dive_margin": 1,
     "cell_margin": 2,
     "fallback_smaller": true,
+    "hydrography": {
+      "protected_radius": 144, "corridor": 12, "creek_reserve": 22, "cache_cells": 512,
+      "basins": [
+        {"id":"lagoa","map_label":"lagoa","weight":45,"cells":1,"radius_min":4,"radius_max":10,"islands":0},
+        {"id":"referencia","map_label":"lago","weight":28,"cells":1,"radius_min":10,"radius_max":17,"radius_power":3,"islands":0},
+        {"id":"grande","map_label":"lago grande","weight":17,"cells":1,"radius_min":20,"radius_max":27,"islands":1},
+        {"id":"vasto","map_label":"lago vasto","weight":7,"cells":2,"radius_min":44.53125,"radius_max":49.21875,"islands":3},
+        {"id":"colossal","map_label":"lago colossal","weight":2.5,"cells":4,"radius_min":89.0625,"radius_max":98.4375,"islands":6},
+        {"id":"ancestral","map_label":"lago ancestral","weight":0.5,"cells":4,"radius_min":111.328125,"radius_max":123.046875,"islands":8}
+      ]
+    },
     "size_classes": [
       { "id": "pequeno", "map_label": "lago",        "weight": 30, "radius_min": 4,  "radius_max": 6,  "inlets": 1, "inlet_extra": 1.6, "reed_patches": 2 },
       { "id": "medio",   "map_label": "lago",        "weight": 30, "radius_min": 7,  "radius_max": 10 },
