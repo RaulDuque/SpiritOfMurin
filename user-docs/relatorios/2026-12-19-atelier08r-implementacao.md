@@ -4,7 +4,7 @@ Continuação em [08R.2 · Campanha e fauna](2026-12-19-atelier08r2.md). Avalia�
 
 19/12/2026 · atelier/08r-harmonizacao-ambiental · auditoria 1e4bff6 sobre main 8184d4c.
 
-**Direção autorizada** · 01B · 02B · 03B · 04F · 05B · 06B · 07B · 08B · 09B · 10B · 11B · 12B · 13B. A aprovação da proposta permitiu implementar. O resultado visual e o funcionamento em campanha aguardam avaliação do criador.
+**Direção autorizada** · 01B · 02B · 03B · 04F · 05B · 06B · 07B · 08B · 09B · 10B · 11B · 12B · 13B. Resultado estético aprovado em 22/12/2026. [Fechamento e pendências funcionais](2026-12-22-atelier08r-final.md).
 
 ## O que mudou
 

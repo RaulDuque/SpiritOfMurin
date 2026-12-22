@@ -2,6 +2,8 @@
 
 ## Ateliê 08R.2 · [Campanha e fauna](../relatorios/2026-12-19-atelier08r2.md)
 
+**08R e 08R.2 encerrados com aprovação estética em 22/12/2026.** Todos os itens funcionais abaixo continuam abertos. [Relatório definitivo](../relatorios/2026-12-22-atelier08r-final.md).
+
 - [ ] Assustar os patos entrando na água e também com um golpe. Seguir o voo além de 2,6 s e atravessar blocos. Conferir saída da última ave sem corte, mergulho, foco, Jade, lago de destino, Continuar e retorno na manhã seguinte.
 - [ ] Comparar pinheiros e salgueiros entre clareiras, margens, trilha e mata fechada. Voltar ao mesmo local em outra sessão e conferir porte estável, visibilidade de entradas e ausência de duplicação.
 - [ ] Passar atrás de copas e mover a câmera até o pé sair da tela. Conferir transparência, vento, sombras de dia e à noite, cortes, queda, toco, colisão, Shift+F4 e FPS na primeira travessia e na volta.
@@ -18,7 +20,7 @@
 
 ## Ateliê 08R
 
-13 decisões autorizadas. Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo). [Roteiro](../relatorios/2026-12-19-atelier08r-implementacao.md).
+13 decisões e acabamento aprovados. Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo). [Roteiro](../relatorios/2026-12-19-atelier08r-implementacao.md).
 
 - [ ] Continuar uma jornada antiga com preferência PNG, comparar por Shift+F4 e pausa, atravessar blocos e interior, voltar ao menu e continuar em Código. Conferir independência de F4 e do perfil.
 - [ ] Passar atrás de pinheiros fixos, salgueiros e matrizes recuperadas nos dois estilos. Conferir escala, tronco, recorte, vento, corte e queda.

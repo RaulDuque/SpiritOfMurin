@@ -983,7 +983,11 @@ Direção C aprovada em definitivo pelo criador. Bosque Aberto e Bosque Antigo s
 
 ### Ateliê 08R · Vale do Riacho
 
-Direção F aprovada para implementação. Aceite estético final e conferência no motor pendentes. [Prancha](../../user-docs/relatorios/2026-12-19-atelier08r.html).
+Direção F oficial · aprovação estética definitiva do 08R e 08R.2 em 22/12/2026. [Prancha ambiental](../../user-docs/relatorios/2026-12-19-atelier08r.html) · [portes e fauna](../../user-docs/relatorios/2026-12-19-atelier08r2.html#porte) · [validações funcionais pendentes](../../user-docs/tasks/testes-pendentes.md).
+
+- Preservar as 11 silhuetas recuperadas, cinco pinheiros, cinco salgueiros e Dois Cumes. Os portes são jovem 75%, pequeno 90%, normal 100%, médio 120%, grande 130% e dominante 145%. Afinar tronco e clarear folhas nos jovens. Aprofundar copas, expor raízes e variar musgo e galhos nos maiores. Conservar pivô, colisão e legibilidade dos acessos.
+- Variar o sub-bosque por umidade, sombra e uso do chão. Preservar o lago azul com margens turquesa, o vau com baixios junto às pedras e a lama com reflexos interrompidos. No contraluz da oficina, manter Brasa legível.
+- Na fauna, conservar apoios pelo deslocamento e peso na frenagem dos lobos, espaço individual dos cervos, projeção diagonal das asas dos falcões, descida progressiva dos faisões e saída visível dos patos. Manter as anatomias dos Ateliês 11A a 11D.
 
 - Sombra de mata #203b37, umidade #375940, relva #628047 e luz agrupada #c7bc69. Água #295e6c a #67a69a e areia exposta #bc955f. Aquecer lavoura e acentos de madeira, preservar ervas rubras e identidade mineral. Evitar correção global de cor.
 - Manter escala do Espadachim B de 48 px, tronco opaco e copa seletiva a 43%. Iluminar por massas, com penumbra descontínua e raízes fixas. Variar silhuetas do acervo sem inventar recursos. Dois Cumes inteiro é uma variação gráfica sobre uma base.

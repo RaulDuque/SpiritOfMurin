@@ -1,6 +1,6 @@
 # 08R · Aprovação em lote
 
-**13 escolhas aprovadas e implementadas na branch. Aceite visual do resultado pendente.** Recomendação para avaliação na [prancha](2026-12-19-atelier08r.html) em 1× antes do zoom. Compare PNG e Código na cena 03, depois Código e proposta nas cenas 02, 05, 08 e 16. Mantenha hora e enquadramento ao alternar paletas. O seletor de arquivo permite usar uma referência privada local. Favoritos e exportação pertencem à prancha.
+**13 escolhas implementadas. Aceite estético definitivo em 22/12/2026, incluindo o 08R.2. Validação funcional pendente.** Recomendação para avaliação na [prancha](2026-12-19-atelier08r.html) em 1× antes do zoom. Compare PNG e Código na cena 03, depois Código e proposta nas cenas 02, 05, 08 e 16. Mantenha hora e enquadramento ao alternar paletas. O seletor de arquivo permite usar uma referência privada local. Favoritos e exportação pertencem à prancha.
 
 |Nº e pergunta|Opções|Recomendação, custo e consequência|
 |---|---|---|

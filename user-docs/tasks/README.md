@@ -1,8 +1,8 @@
 # Tarefas do SpiritOfMurin — ponto de retomada
 
-**08R.2 em avaliação.** [Correções e roteiro](../relatorios/2026-12-19-atelier08r2.md) · [Prancha](../relatorios/2026-12-19-atelier08r2.html). 08R continua aberto.
+**[08R e 08R.2 encerrados em 22/12/2026](../relatorios/2026-12-22-atelier08r-final.md).** [Correções e roteiro](../relatorios/2026-12-19-atelier08r2.md) · [Prancha](../relatorios/2026-12-19-atelier08r2.html). Aprovação estética definitiva. Verificações funcionais pendentes.
 
-**Ateliê 08R · 19/12/2026.** [Auditoria](../relatorios/2026-12-19-atelier08r-flora.md) · [Prancha](../relatorios/2026-12-19-atelier08r.html) · [13 decisões aprovadas](../relatorios/2026-12-19-atelier08r-decisoes.md). [Implementação e roteiro](../relatorios/2026-12-19-atelier08r-implementacao.md). Aguardar aceite estético e validação em jogo. 11E.5 suspenso na branch de répteis.
+**Ateliê 08R · 19/12/2026.** [Auditoria](../relatorios/2026-12-19-atelier08r-flora.md) · [Prancha](../relatorios/2026-12-19-atelier08r.html) · [13 decisões aprovadas](../relatorios/2026-12-19-atelier08r-decisoes.md). [Implementação e roteiro](../relatorios/2026-12-19-atelier08r-implementacao.md). Validação em jogo pendente. 11E.5 suspenso na branch de répteis.
 
 **Ateliê 11D · 17/12/2026.** Aves da Planície encerrado com aprovação estética definitiva. Validação funcional pendente. [Verificações](testes-pendentes.md#ateliê-11d) · [Prancha](../relatorios/2026-12-17-atelier11d-aves.html#17) · [Decisões](../relatorios/2026-12-17-atelier11d-aves-decisoes.md) · [Auditoria](../relatorios/2026-12-17-atelier11d-aves.md)
 
