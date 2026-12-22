@@ -1,5 +1,7 @@
 # Tarefas do SpiritOfMurin — ponto de retomada
 
+**11E.7 e 08R.3 · Em avaliação.** [Percorrer Da relva ao mar](../relatorios/2026-12-22-atelier11e7-08r3.html) · [Cinco decisões independentes](../relatorios/2026-12-22-atelier11e7-08r3.md). Víbora da Grama entre gramíneas aprovada como referência. Nenhuma implementação em C# liberada nesta rodada. 11F em espera.
+
 **11E.6 · Escamas entre Rios e Bosques.** [Prancha ambiental](../relatorios/2026-12-22-atelier11e6-escamas.html) · [Decisões consolidadas](../relatorios/2026-12-22-atelier11e6-escamas.md). Aguardar aprovação artística. Sem implementação no jogo.
 
 **11E.5** · [Corpo e percurso](../relatorios/2026-12-18-atelier11e-repteis-movimento.html) · [Relatório e decisões](../relatorios/2026-12-18-atelier11e-repteis-movimento.md) · Avaliação artística pendente. Implementação separada.
