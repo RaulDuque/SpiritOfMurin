@@ -223,7 +223,12 @@ public partial class ValeWater : Node2D
                 if (t is not (VTile.Water or VTile.Bridge)) continue;
                 float X = tx * TS, Y = ty * TS; uint hv = ValeTerrain.H(tx, ty);
                 if (t == VTile.Bridge) continue; // the planks are the ground's (this layer used to paint water over them)
-                DrawRect(new Rect2(X, Y, TS, TS), ((tx + ty) & 1) == 1 ? ValeTerrain.Water : ValeTerrain.Water2);
+                for (int v=0; v<TS; v+=4)
+                {
+                    float y = Y+v+2;
+                    float d = Mathf.Min(y-16*TS,21*TS-y);
+                    DrawRect(new Rect2(X,Y+v,TS,4),SpiritOfMurin.Plains.MeadowLight.Water(X+16,y,d,.5f).Lerp(ValeTerrain.Water,.25f));
+                }
                 int ph = Mathf.FloorToInt(_t * 2 + hv % 5);
                 if (ph % 3 == 0) DrawRect(new Rect2(X + hv % 20, Y + 8 + (hv >> 4) % 16, 7, 1), ValeTerrain.WaterHi);
                 if (ph % 4 == 1) DrawRect(new Rect2(X + (hv >> 3) % 22, Y + 4 + (hv >> 9) % 20, 5, 1), ValeTerrain.WaterHi);

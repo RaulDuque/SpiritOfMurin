@@ -52,7 +52,7 @@ public partial class ChunkGround
                 float wx = worldX + px;
                 float wy = worldY + py;
 
-                // Distância contínua em pixels até terra seca (raio de 2 tiles para degradê sem costura)
+                // Distância contínua em pixels até terra seca (raio de 4 tiles para degradê sem costura)
                 float shoreDist = DistanceToShorePx(banks, px, py, ts);
                 float n = FractalNoise(wx, wy, 56, 920);
                 float wobble = (WorldNoise(wx, wy, 26, 923) - 0.5f) * 14f;
@@ -109,11 +109,25 @@ public partial class ChunkGround
                     wCol = wCol.Lerp(Water2,.08f+.17f*meander);
                 }
                 wCol = wCol.Lerp(Water.Lerp(Shallow, .52f + n * .48f), blend);
+                float depth = Mathf.Lerp(shoreDist, Mathf.Min(shoreDist,32),blend);
+                Color imugi = MeadowLight.Water(wx,wy,depth,n);
+                wCol = imugi.Lerp(wCol,channel ? .42f : .09f);
                 if (cais)
                     wCol = CaisWaterTone(wCol, wx, wy, shoreDist, pool, blend);
                 R(X + sx, Y + sy, step, step, wCol);
             }
 
+        if (!channel && h%3==0)
+        {
+            int u = 4+(int)(h>>6)%16, v = 5+(int)(h>>14)%22;
+            float distance = DistanceToShorePx(banks,u,v,ts);
+            if (distance < 23 && !crossing)
+            {
+                R(X+u-3,Y+v,8,2,new Color(.14f,.37f,.28f,.66f));
+                R(X+u-2,Y+v-1,5,1,new Color(.56f,.68f,.38f));
+            }
+            R(X+u,Y+v+2,3+h%9,1,new Color(.73f,.93f,.83f,.26f));
+        }
         if (!ford && !crossing && banks.Count > 0 && h % 5 == 0)
         {
             float u = 8 + (h >> 8) % 16, v = 9 + (h >> 16) % 15;
@@ -271,8 +285,9 @@ public partial class ChunkGround
     private System.Collections.Generic.List<Rect2> ShoreNeighbors(int tx, int ty, int size, bool water)
     {
         var neighbors = new System.Collections.Generic.List<Rect2>();
-        for (int dy = -2; dy <= 2; dy++)
-            for (int dx = -2; dx <= 2; dx++)
+        int radius = water ? 2 : 4;
+        for (int dy = -radius; dy <= radius; dy++)
+            for (int dx = -radius; dx <= radius; dx++)
             {
                 if ((dx == 0 && dy == 0) || IsWater(tx + dx, ty + dy) != water) continue;
                 neighbors.Add(new Rect2(dx * size, dy * size, size, size));
@@ -282,7 +297,7 @@ public partial class ChunkGround
 
     private static float DistanceToShorePx(System.Collections.Generic.List<Rect2> neighbors, float px, float py, int size)
     {
-        float minSquared = size * size * 9f;
+        float minSquared = size * size * 16f;
         foreach (var tile in neighbors)
         {
             float dx = px - Mathf.Clamp(px, tile.Position.X, tile.End.X);
