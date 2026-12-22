@@ -112,6 +112,12 @@ public partial class ChunkGround
                 float depth = Mathf.Lerp(shoreDist, Mathf.Min(shoreDist,32),blend);
                 Color imugi = MeadowLight.Water(wx,wy,depth,n);
                 wCol = imugi.Lerp(wCol,channel ? .42f : .09f);
+                if (!channel && shoreDist<28)
+                {
+                    float shade = Field(Near.Shade,wx,wy);
+                    float reflection = Mathf.SmoothStep(.21f,.76f,shade+n*.26f) * (1-shoreDist/28);
+                    wCol = wCol.Lerp(BankReflection,reflection*(.36f+.13f*Mathf.Sin(wy*.8f+wx*.022f)));
+                }
                 if (cais)
                     wCol = CaisWaterTone(wCol, wx, wy, shoreDist, pool, blend);
                 R(X + sx, Y + sy, step, step, wCol);
@@ -169,6 +175,9 @@ public partial class ChunkGround
         }
     }
 
+    private static readonly Color BankReflection = new("#204733");
+    private static readonly Color BankDark = new("#473d32"), BankClay = new("#624d39"), BankDry = new("#806344");
+
     private void DrawBankTile(TileKind k, int tx, int ty, float X, float Y, int ts)
     {
         uint h = PlainsGenerator.Hash(Gen.Seed, tx, ty, 900);
@@ -191,6 +200,12 @@ public partial class ChunkGround
 
                 Color sand = SampleBankGradient(dryFactor, (worldX + sx) / step, (worldY + sy) / step);
                 sand = sand.Lerp(Water2, .28f * (1 - Mathf.SmoothStep(0, 9, minDist + (n - .5f) * 6)));
+                if (!cais)
+                {
+                    float z = MeadowLight.Wave(worldX+px,worldY+py)+8*Mathf.Sin((worldX+px)*.012f+(worldY+py)*.021f);
+                    Color earth = BankDark.Lerp(BankClay,Mathf.SmoothStep(-8,6,z)).Lerp(BankDry,Mathf.SmoothStep(6,14,z));
+                    sand = sand.Lerp(earth,.71f*(1-Mathf.SmoothStep(20,56,minDist-z*.6f)));
+                }
                 if (cais)
                 {
                     float sediment = WorldNoise(worldX + px, (worldY + py) * 2.4f, 36, 1253);
@@ -290,6 +305,10 @@ public partial class ChunkGround
             for (int dx = -radius; dx <= radius; dx++)
             {
                 if ((dx == 0 && dy == 0) || IsWater(tx + dx, ty + dy) != water) continue;
+                // A rectangle behind one of the same class on its shortest route
+                // cannot be closer to any point of the source tile.
+                if (!water && (Mathf.Abs(dx)>1 || Mathf.Abs(dy)>1)
+                    && !IsWater(tx+dx-System.Math.Sign(dx),ty+dy-System.Math.Sign(dy))) continue;
                 neighbors.Add(new Rect2(dx * size, dy * size, size, size));
             }
         return neighbors;
