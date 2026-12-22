@@ -117,9 +117,9 @@ public partial class CampaignRoot : Node
     /// <summary>Novo jogo: the prologue in the Vale.</summary>
     public void NewGame()
     {
-        // A new journey starts with 01 B and Natureza Viva even after comparing styles. Continue keeps the saved choice.
+        // A new journey starts with 01 B and Natureza Viva even after comparing styles. Continue also resets the nature comparison.
         if (!EstiloPersonagens.Codigo) EstiloPersonagens.Codigo = true;
-        EstiloNatureza.IniciarJornada(nova: true);
+        EstiloNatureza.IniciarJornada();
         TitleHud.ShowTitle(null); TitleHud.Visible = false;
         StartVale(null);
     }
@@ -127,7 +127,7 @@ public partial class CampaignRoot : Node
     /// <summary>Continuar: the region and phase the journey was written in.</summary>
     public void Continue()
     {
-        EstiloNatureza.IniciarJornada(nova: false);
+        EstiloNatureza.IniciarJornada();
         TitleHud.ShowTitle(null); TitleHud.Visible = false;
         var d = Saved!;
         if (d.Region == "vale" && d.Phase == "senior_won") Awaken(d); // the safe point of the ending

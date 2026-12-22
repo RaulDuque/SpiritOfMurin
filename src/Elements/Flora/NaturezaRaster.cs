@@ -16,7 +16,25 @@ internal sealed class NaturezaSprite
     internal int AncoraX;
     internal byte[] Alfa = System.Array.Empty<byte>();
     internal Image? Recorte;
-    private Texture2D? _clarao;
+    private Texture2D? _clarao, _tronco;
+
+    // Máscara compartilhada pelo recorte. Mantém a raiz e a madeira da parte baixa.
+    internal Texture2D Tronco()
+    {
+        if (_tronco != null) return _tronco;
+        using var img = Image.CreateEmpty(L, A, false, Image.Format.Rgba8);
+        img.Fill(Colors.Transparent);
+        if (Recorte != null)
+            for (int y = A / 2; y < A; y++)
+                for (int x = 0; x < L; x++)
+                {
+                    if (!Opaco(x, y)) continue;
+                    Color cor = Recorte.GetPixel(x, y);
+                    if (y >= A - 5 || (Mathf.Abs(x - AncoraX) <= L / 6 && cor.R > cor.G * 1.06f))
+                        img.SetPixel(x, y, cor);
+                }
+        return _tronco = ImageTexture.CreateFromImage(img);
+    }
 
     internal bool Opaco(int x, int y) => x >= 0 && x < L && y >= 0 && y < A && Alfa[y * L + x] > 0;
 
@@ -122,7 +140,7 @@ internal static class NaturezaRaster
     /// A árvore em pé balança com o vento (a copa anda de 0 a 2 px, em passos inteiros, como as árvores de antes);
     /// caindo, gira em volta do pé cada vez mais rápido até a copa bater no chão.
     /// </summary>
-    internal static void Arvore(CanvasItem c, NaturezaSprite s, in ElementPose p, int hv, float pe, float balanco = 1)
+    internal static void Arvore(CanvasItem c, NaturezaSprite s, in ElementPose p, int hv, float pe, float balanco = 1, VisibilidadeCopa? visibilidade = null)
     {
         if (p.State == ElementState.Falling)
         {
@@ -130,6 +148,28 @@ internal static class NaturezaRaster
             return;
         }
         float desloca = Mathf.Round((Mathf.Sin(p.Time * 1.2f + hv) * 0.6f + Mathf.Clamp(p.Wind, -1.5f, 2.5f)) * balanco);
+        var copa = visibilidade ?? (c as WorldElement)?.Copa ?? (c as SpiritOfMurin.World.Obstacle)?.Copa;
+        if (copa != null && c is Node2D arvore)
+        {
+            if (copa.SobreHeroi(arvore, out var local))
+            {
+                int x = Mathf.RoundToInt(local.X - desloca) + s.AncoraX;
+                int y = Mathf.RoundToInt(local.Y - pe) + s.A;
+                for (int j = 8; j <= 48 && copa.Cobertura == 0; j += 4)
+                    if (s.Opaco(x, y - j) || s.Opaco(x - 6, y - j) || s.Opaco(x + 6, y - j))
+                        copa.Cobertura = 2;
+            }
+            if (copa.AlfaCopa < 1)
+            {
+                var area = new Rect2(-s.AncoraX, -s.A, s.L, s.A);
+                c.DrawSetTransform(new Vector2(0, pe), desloca / s.A);
+                c.DrawTextureRect(s.Tronco(), area, false);
+                c.DrawTextureRect(s.Textura, area, false, new Color(1, 1, 1, copa.AlfaCopa));
+                if (p.Flash > 0) c.DrawTextureRect(s.Clarao(), area, false, new Color(1, 1, 1, p.Flash * .3f));
+                c.DrawSetTransform(Vector2.Zero);
+                return;
+            }
+        }
         Desenhar(c, s, 0, pe, desloca / s.A, clarao: p.Flash);
     }
 

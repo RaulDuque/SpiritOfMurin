@@ -32,7 +32,7 @@ public partial class PlainsGame
         float near = Ambient.Fish.NearPx;
         // the ones whose night away is over go home
         foreach (var (id, away) in DucksAway.ToList())
-            if (WeatherTime >= away.ReturnAt && !(_duckFlocks.TryGetValue(id, out var f) && f.Brain.Phase is not (DuckPhase.Rest or DuckPhase.Gone)))
+            if (WeatherTime >= away.ReturnAt && !(_duckFlocks.TryGetValue(id, out var f) && (f.LeavingView || f.Brain.Phase is not (DuckPhase.Rest or DuckPhase.Gone))))
             {
                 DucksAway.Remove(id);
                 if (_duckFlocks.Remove(id, out var visitor)) visitor.QueueFree();
@@ -58,13 +58,13 @@ public partial class PlainsGame
                     SpawnFlock(id, lake, VisitorTile(lake, bank));
                 }
         }
-        foreach (var id in _duckFlocks.Keys.Where(k => !keep.Contains(k)).ToList()) { _duckFlocks[id].QueueFree(); _duckFlocks.Remove(id); }
+        foreach (var id in _duckFlocks.Keys.Where(k => !keep.Contains(k) && !_duckFlocks[k].LeavingView).ToList()) { _duckFlocks[id].QueueFree(); _duckFlocks.Remove(id); }
         CheckJadeDiscovery();
     }
 
     private void SpawnFlock(string id, Lake lake, Vector2I home)
     {
-        if (_duckFlocks.TryGetValue(id, out var f) && IsInstanceValid(f) && f.Lake.Id == lake.Id) return;
+        if (_duckFlocks.TryGetValue(id, out var f) && IsInstanceValid(f) && (f.LeavingView || (f.Lake.Id == lake.Id && f.Brain.Phase != DuckPhase.Gone))) return;
         if (f != null && IsInstanceValid(f)) f.QueueFree();
         var flock = new DuckFlock
         {
@@ -96,9 +96,8 @@ public partial class PlainsGame
         float hoursToMorning = Mathf.PosMod(ds.DayFrom - hour, 24);
         if (hoursToMorning < 1) hoursToMorning += 24;
         DucksAway[f.FlockId] = new DuckAway { Lake = to?.Id ?? "", ReturnAt = WeatherTime + hoursToMorning / 24f * Mathf.Max(10, Ambient.DaySeconds) };
-        _duckFlocks.Remove(f.FlockId);
-        f.QueueFree();
-        Hud.Toast(to != null ? "Os patos levantam voo e somem rumo a outro lago." : "Os patos levantam voo e somem no horizonte.");
+        // UpdateDucks releases the old group once the last visible bird has left.
+        Hud.Toast(to != null ? "Os patos levantam voo rumo a outro lago." : "Os patos voam em direção ao horizonte.");
     }
 
     // the Pato-de-Jade seen close for the first time: a page in the Livro and a little XP (once per journey)

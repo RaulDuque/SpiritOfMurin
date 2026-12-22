@@ -407,7 +407,7 @@ public partial class PlainsWorld : Node2D
         if (Elements == null || (Gen.IsForced(f.Tile) && f.Kind != FeatureKind.Bush))
         {
             var kind = f.Kind switch { FeatureKind.Pine => Obstacle.Kind.Pine, FeatureKind.Boulder => Obstacle.Kind.Boulder, FeatureKind.Bamboo => Obstacle.Kind.Bamboo, _ => Obstacle.Kind.Bush };
-            return new Obstacle { Type = kind, Variation = f.Variation, Position = f.Position, Name = Safe(f.Id) };
+            return new Obstacle { Type = kind, Copa = kind == Obstacle.Kind.Pine ? new SpiritOfMurin.Elements.VisibilidadeCopa(Player) : null, Variation = f.Variation, Position = f.Position, Name = Safe(f.Id) };
         }
         string habitat = Gen.InGrove(f.Tile.X, f.Tile.Y) ? "orvalho" : Gen.InDen(f.Tile.X, f.Tile.Y) ? "encosta" : Gen.HabitatAt(f.Tile.X, f.Tile.Y).ToString().ToLowerInvariant(); // T08e grove, T08f the wolves' slope
         var def = (f.Kind == FeatureKind.AncientTree ? Elements.Get(Gen.Settings.Grove.AncientTree) : null)
@@ -439,6 +439,13 @@ public partial class PlainsWorld : Node2D
             if (!Gen.IsCreekTrail(t) && Gen.Village?.Footprint.Grow(2).HasPoint(t) != true)
             {
                 var solo = Gen.TileAt(t.X, t.Y);
+                // Canal visual independente. Não altera definição, colisão ou trabalho.
+                if (def.Id is "pinheiro" or "salgueiro")
+                {
+                    int v = (int)(PlainsGenerator.Hash(Gen.Seed, t.X, t.Y, 1808) % 18);
+                    if (v < 5 || (v == 5 && def.Id == "pinheiro" && solo == TileKind.BushGrass))
+                        e.Silhueta = v;
+                }
                 if (solo is not (TileKind.Bank or TileKind.Mud))
                 {
                     e.Densidade = interior > 2 || Gen.InDen(t.X, t.Y) ? 2 : interior > 0 ? 1 : 0;
@@ -449,6 +456,23 @@ public partial class PlainsWorld : Node2D
                         e.Densidade = Mathf.Max(e.Densidade, fechado ? 2 : 1);
                     }
                 }
+            }
+            if (def.Id is "pinheiro" or "salgueiro")
+            {
+                bool acesso = Gen.Village?.Footprint.Grow(2).HasPoint(t) == true
+                    || Gen.IsCreekTrail(t) || Gen.IsCreekTrail(t+Vector2I.Up) || Gen.IsCreekTrail(t+Vector2I.Down)
+                    || Gen.IsCreekTrail(t+Vector2I.Left) || Gen.IsCreekTrail(t+Vector2I.Right)
+                    || Gen.CavesNear(t,3).Any();
+                // Two-by-two neighbours share a seeded bias, but sample different parts of the distribution.
+                e.PerfilCopa = (t.X + 2*t.Y) & 3;
+                int bias = (int)(PlainsGenerator.Hash(Gen.Seed,t.X>>1,t.Y>>1,1817)%100);
+                int jitter = (int)(PlainsGenerator.Hash(Gen.Seed,t.X,t.Y,1818)%13);
+                int roll = (bias + 39*(t.X&1) + 62*(t.Y&1) + 20*(t.X&t.Y&1) + jitter)%100;
+                e.Porte = acesso ? (roll < 25 ? 75 : roll < 70 ? 90 : 100)
+                    : def.Id == "salgueiro" ? (roll < 12 ? 75 : roll < 27 ? 90 : roll < 55 ? 100 : roll < 86 ? 120 : 130)
+                    : e.Densidade == 2 ? (roll < 6 ? 75 : roll < 15 ? 90 : roll < 30 ? 100 : roll < 55 ? 120 : roll < 80 ? 130 : 145)
+                    : e.Densidade == 1 ? (roll < 14 ? 75 : roll < 30 ? 90 : roll < 54 ? 100 : roll < 83 ? 120 : 130)
+                    : roll < 25 ? 75 : roll < 57 ? 90 : roll < 90 ? 100 : 120;
             }
         }
         if (def.Workable) ElementSpawned?.Invoke(e);
@@ -552,6 +576,8 @@ public partial class PlainsWorld : Node2D
             case FeatureKind.MeditationMat:
                 return new MeditationMat { Position = f.Position, Name = "MeditationMat", ZIndex = -4 };
             case FeatureKind.PheasantFlock: // T08a: a flock of pheasants on the open ground
+                foreach (var node in GetTree().GetNodesInGroup("pheasant_flocks"))
+                    if (node is PheasantFlock flock && flock.World == this && flock.FlockId == f.Id && !flock.IsQueuedForDeletion()) return null;
                 return new PheasantFlock { FlockId = f.Id, World = this, Target = Player, Position = f.Position, Name = Safe(f.Id) };
             case FeatureKind.ViperStone: // T08b: a hot stone by the creek with its viper
                 return new ViperNest { PlaceId = f.Id, World = this, Target = Player, Position = f.Position, Name = Safe(f.Id) };

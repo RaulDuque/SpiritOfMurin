@@ -33,14 +33,19 @@ public sealed class SalgueiroArt : ElementArt
         if (p.State == ElementState.Falling) return;
         if (p.Progress > 0)
         {
+            c.DrawSetTransform(Vector2.Zero,0,new Vector2((c as WorldElement)?.LarguraTronco ?? 1,1));
             int n = Mathf.CeilToInt(p.Progress * 4);
             for (int i = 0; i < n; i++) { Fill(c, -4, by - 4 - i * 2, 3, 2, BarkShade); Fill(c, -3, by - 4 - i * 2, 2, 1, CutWood); }
+            c.DrawSetTransform(Vector2.Zero);
         }
     }
 
     private static void Stump(CanvasItem c, float by)
     {
+        float width = (c as WorldElement)?.LarguraTronco ?? 1;
+        c.DrawSetTransform(Vector2.Zero,0,new Vector2(width,1));
         Fill(c, -5, by - 6, 10, 7, Outline); Fill(c, -4, by - 5, 8, 5, Bark); Fill(c, 1, by - 5, 3, 5, BarkShade);
         Fill(c, -4, by - 6, 8, 1, CutWood);
+        c.DrawSetTransform(Vector2.Zero);
     }
 }

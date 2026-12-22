@@ -303,7 +303,23 @@ public partial class Deer : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
         }
         else
         {
-            Velocity = Steer(step.Velocity);
+            Vector2 wish = step.Velocity;
+            if (!Threatening && !Holding && m.State is not (DeerState.Rest or DeerState.Dead))
+            {
+                Vector2 repel = Vector2.Zero;
+                foreach (var deer in Herd.Bodies)
+                {
+                    if (deer == null || deer == this || !IsInstanceValid(deer) || deer.IsQueuedForDeletion() || !deer.CanBeHit) continue;
+                    var gap = GlobalPosition - deer.GlobalPosition;
+                    float space = BodyRadius + deer.BodyRadius + 10;
+                    if (gap.LengthSquared() >= space*space) continue;
+                    var away = gap.LengthSquared() < .01f ? (Index < deer.Index ? Vector2.Left : Vector2.Right) : gap.Normalized();
+                    repel += away * (space-gap.Length());
+                }
+                if (repel.LengthSquared() > 1)
+                    wish = (wish+repel*3).LimitLength(Mathf.Max(16,wish.Length()));
+            }
+            Velocity = Steer(wish);
             MoveAndSlide();
         }
         _lastVel = Velocity;
@@ -376,7 +392,7 @@ public partial class Deer : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
     public bool BreakGuard(float seconds) { bool b = Herd.Brain.Break(Index, seconds); if (b) _spark = 0.3f; return b; }
 
     /// <summary>The drawing's pose now (also the Inspeção's and the test map's).</summary>
-    public CervoPose Pose() => PoseOf(Role, Member.State, Member.Facing, _t, Velocity.LengthSquared() > 4, Rare, KiGlow, Dusk, _flash, _spark, Member.StateTime, Herd.Settings, Member.Travel, Member.ExtraRecover);
+    public CervoPose Pose() => PoseOf(Role, Velocity.LengthSquared()>4 && Member.State is DeerState.Graze or DeerState.Look or DeerState.Gather ? DeerState.Step : Member.State, Member.Facing, _t, Velocity.LengthSquared() > 4, Rare, KiGlow, Dusk, _flash, _spark, Member.StateTime, Herd.Settings, Member.Travel, Member.ExtraRecover);
 
     /// <summary>The drawing's pose for a role and a state.</summary>
     /// <remarks>Atelier 05: the warning's head and hooves follow the aim's lock (<c>warn_track_fraction</c>), the antlers tilt

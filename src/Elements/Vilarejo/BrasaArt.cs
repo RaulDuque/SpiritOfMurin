@@ -10,10 +10,14 @@ public static class BrasaArt
         float tempo = 0f)
     {
         var o = new Roupa { Manto = new("#5a4a40"), Sombra = new("#3e322a"), Avental = new("#4a2e1e"), BracosNus = true, Pele = new("#b9805a"), Cabelo = new("#1a1410"), Calca = new("#2a221a") };
-        if (escuro) { var d = VilarejoArt.Silhueta; o.Manto = o.Sombra = o.Pele = o.Calca = d; o.Avental = d; o.Cabelo = d; }
+        if (escuro)
+        {
+            o.Manto = new("#664437"); o.Sombra = new("#352733"); o.Pele = new("#ce8050");
+            o.Calca = new("#322936"); o.Avental = new("#84462a"); o.Cabelo = new("#30222a");
+        }
         Pessoa(c, x, y, o, atividade, tempo);
-        var cabo = escuro ? VilarejoArt.Silhueta : VilarejoArt.MadeiraEscura;
-        var cabeca = escuro ? VilarejoArt.Silhueta : VilarejoArt.Pedra;
+        var cabo = escuro ? new Color("#965329") : VilarejoArt.MadeiraEscura;
+        var cabeca = escuro ? new Color("#a3836e") : VilarejoArt.Pedra;
         int fase = atividade == GenteAtividade.Forge ? GentePoseArt.FaseMarreta(tempo) : martelo ? 0 : 3;
         switch (fase)
         {

@@ -14,45 +14,45 @@ public partial class ChunkGround : Node2D
 
     // Paradas da rampa contínua da grama (0.0 = frio/sombreado -> 0.5 = temperado -> 1.0 = quente/seco)
     private static readonly Color
-        GrassShade    = new("#364726"), // 0.00 - Sombra densa de copa
-        GrassCoolDark = new("#3e5835"), // 0.18 - Úmido profundo (beira de rio/lago)
-        GrassCool     = new("#4d6a3c"), // 0.34 - Úmido fresco
-        GrassBase     = new("#5e733c"), // 0.50 - Campina temperada
-        GrassWarm     = new("#738443"), // 0.70 - Ensolarado (oliva quente)
-        GrassDry      = new("#8a934a"), // 0.88 - Seco / dourado de sol pleno
+        GrassShade    = new("#203b37"), // 0.00 - Sombra densa de copa
+        GrassCoolDark = new("#375940"), // 0.18 - Úmido profundo (beira de rio/lago)
+        GrassCool     = new("#48734e"), // 0.34 - Úmido fresco
+        GrassBase     = new("#628047"), // 0.50 - Campina temperada
+        GrassWarm     = new("#82954e"), // 0.70 - Ensolarado (oliva quente)
+        GrassDry      = new("#a5ad5a"), // 0.88 - Seco / dourado de sol pleno
         SoilWear      = new("#7f6a49"), // 1.00 - Desgaste de solo batido
 
-        Tuft          = new("#7b924e"),
-        TuftLight     = new("#96ab60"),
-        TuftDark      = new("#364522"),
-        TuftCool      = new("#5b7d48"),
+        Tuft          = new("#91ac60"),
+        TuftLight     = new("#c7bc69"),
+        TuftDark      = new("#284439"),
+        TuftCool      = new("#519065"),
         BloomWhite    = new("#ede8d5"),
         BloomYellow   = new("#e6c35c"),
         BloomBlue     = new("#8cb3c9"),
 
         // Rampa contínua do barranco/margem (molhado -> úmido -> seco -> areia clara)
-        SandWet       = new("#634a2e"),
+        SandWet       = new("#63503c"),
         Sand2         = new("#82633e"),
-        Sand          = new("#9c7b52"),
-        SandLight     = new("#b8966a"),
+        Sand          = new("#a58353"),
+        SandLight     = new("#bc955f"),
         Pebble        = new("#8a8679"),
         PebbleDark    = new("#5c594f"),
 
         // Rampa contínua da água (profundo -> canal -> médio -> raso -> espuma)
-        DeepDark      = new("#1a3845"),
-        Deep          = new("#264d5c"),
-        Water         = new("#356678"),
-        Water2        = new("#4b8294"),
+        DeepDark      = new("#1b3e4c"),
+        Deep          = new("#224e5c"),
+        Water         = new("#295e6c"),
+        Water2        = new("#468782"),
         WaterHi       = new("#a6cfd4"),
         WaterFoam     = new("#cce3e4"),
-        Shallow       = new("#558996"),
+        Shallow       = new("#67a69a"),
         Stone         = new("#8a877a"),
 
-        BushGround    = new("#445630"),
-        BushGround2   = new("#364526"),
-        Mud           = new("#594631"),
-        Mud2          = new("#483725"),
-        MudWet        = new("#6d573e"),
+        BushGround    = new("#3b6347"),
+        BushGround2   = new("#284439"),
+        Mud           = new("#624d39"),
+        Mud2          = new("#473d32"),
+        MudWet        = new("#806344"),
         Rooted        = new("#5e4630"),
         RootedDark    = new("#33271b"),
         Hole          = new("#16140f"),
@@ -112,7 +112,11 @@ public partial class ChunkGround : Node2D
             // 2. Transições suaves e contínuas entre biomas
             for (int ly = (part - bands) * BandRows, end = Mathf.Min(n, ly + BandRows); ly < end; ly++)
                 for (int lx = 0; lx < n; lx++)
-                    Fringe(Data[lx, ly], Data.Coord.X * n + lx, Data.Coord.Y * n + ly, lx * ts, ly * ts, ts);
+                {
+                    int tx = Data.Coord.X * n + lx, ty = Data.Coord.Y * n + ly;
+                    Fringe(Data[lx, ly], tx, ty, lx * ts, ly * ts, ts);
+                    Understory(Data[lx, ly], tx, ty, lx * ts, ly * ts, ts);
+                }
             return;
         }
 
@@ -133,6 +137,10 @@ public partial class ChunkGround : Node2D
         foreach (var f in Data.Features)
         {
             Vector2 p = f.Position - origin;
+            if (f.Kind is FeatureKind.Pine or FeatureKind.AncientTree or FeatureKind.Boulder or FeatureKind.Bamboo
+                && !Gen.IsCreekTrail(f.Tile) && !Gen.InVillageFootprint(f.Tile.X, f.Tile.Y)
+                && p.X > 13 && p.Y > 10 && p.X < n * ts - 13 && p.Y < n * ts - 4)
+                ValeFlora.Roots(this, p, f.Variation, f.Kind == FeatureKind.Boulder);
             if (f.Kind == FeatureKind.Burrow) DrawBurrow(p);
             else if (f.Kind == FeatureKind.Rooted) DrawRooted(p, f.Variation);
             else if (f.Kind == FeatureKind.Boar) DrawHoofPrints(p, f.Variation);
@@ -260,7 +268,12 @@ public partial class ChunkGround : Node2D
                     {
                         float n = FractalNoise(worldX + sx + 2, worldY + sy + 2, 36, 940);
                         Color mCol = n < 0.5f ? Mud2.Lerp(Mud, n * 2f) : Mud.Lerp(MudWet, (n - 0.5f) * 2f);
+                        float hollow = FractalNoise(worldX + sx + (n-.5f)*19, worldY + sy + 2, 26, 1809);
+                        mCol = mCol.Lerp(Deep, .43f * Mathf.SmoothStep(.63f,.85f,hollow));
                         R(X + sx, Y + sy, step, step, mCol);
+                        uint fleck = PlainsGenerator.Hash(Gen.Seed,worldX+sx,worldY+sy,1814);
+                        if (hollow > .64f && n > .48f && fleck%5 == 0)
+                            R(X+sx+(fleck>>5)%2,Y+sy+(fleck>>7)%4,1+(fleck>>10)%3,1,mCol.Lerp(WaterHi,.24f));
                     }
                 return;
             }

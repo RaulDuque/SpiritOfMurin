@@ -173,8 +173,16 @@ public static class FalcaoArt
 
     private static AveArt Montar(in FalcaoPose p, in FalcaoForma k)
     {
-        bool ground = p.Fase is FalcaoFase.Pousado or FalcaoFase.Morto;
-        var rumo = ground ? Vector2.Zero : p.Rumo.Normalized();
+        var rumo = p.Fase == FalcaoFase.Morto ? Vector2.Zero : p.Rumo.Normalized();
+        // Retain the dive projection through contact, then settle into the perched profile.
+        float flight = p.Fase switch
+        {
+            FalcaoFase.Pousado => 1 - Mathf.SmoothStep(0,PousoContato,p.NaFase),
+            FalcaoFase.Subindo => Mathf.SmoothStep(0,PousoContato,p.NaFase),
+            _ => 1
+        };
+        if (flight < 1 && rumo != Vector2.Zero)
+            rumo = new Vector2(Mathf.Lerp(p.Lado < 0 ? -1 : 1, rumo.X, flight), rumo.Y * flight);
         int side = Mathf.Abs(rumo.X) > .08f ? (rumo.X < 0 ? -1 : 1) : p.Lado;
         var art = new AveArt(0, p.AsasDeNuvem, side, rumo);
         art.Hawk(p,k);
@@ -215,6 +223,17 @@ public static class FalcaoArt
         float h = Mathf.Clamp(p.Altura / teto, 0, 1.2f);
         float s = Mathf.Lerp(1, SombraMinima, h), a = SombraCor.A * Mathf.Lerp(1, SombraFraca, h);
         var col = new Color(SombraCor, a);
+        if (p.Fase is not (FalcaoFase.Pousado or FalcaoFase.Morto) && p.Rumo.LengthSquared() > .01f)
+        {
+            Vector2 spine = p.Rumo.Normalized() * ((k.Corpo+k.Cauda)*s*.5f);
+            Vector2 wing = p.Rumo.Normalized().Orthogonal() * (p.Fase==FalcaoFase.Mergulho
+                ? Mathf.Lerp(k.Sombra*s,4,p.Progresso) : k.Sombra*s*Envergadura(p)) * .5f;
+            c.DrawLine(-spine,spine,SombraBorda,4);
+            c.DrawLine(-wing,wing,SombraBorda,5);
+            c.DrawLine(-spine,spine,col,2);
+            c.DrawLine(-wing,wing,col,3);
+            return;
+        }
         Span<Rect2> marks = stackalloc Rect2[2];
         int count = 0;
         if (p.Fase is FalcaoFase.Pousado or FalcaoFase.Morto) marks[count++] = Tela(-k.Sombra / 2, -1, k.Sombra, 3, 0);

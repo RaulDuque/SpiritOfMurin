@@ -46,10 +46,14 @@ public partial class WorldElement : StaticBody2D
     // desempenho (P2): o que a vista já viu, quando se redesenhou pela última vez e se há desenho por fazer
     private bool _seen, _seenKnown, _dirty = true, _barShown, _wasMoving, _animated, _asleep;
     internal int Densidade;
+    internal int Porte = 100, PerfilCopa;
+    internal float EscalaArvore => Characters.Visual.EstiloNatureza.Codigo ? Porte * .01f : 1f;
+    internal float LarguraTronco => 1 + (EscalaArvore - 1) * .55f;
     internal int PerfilPedra = -1;
     private float _proximaLuz;
     private int _ultimaLuz;
     internal VisibilidadeCopa? Copa;
+    internal int Silhueta = -1;
 
     private float _sinceDraw;
     private Vector2 _bend, _bendVel, _rustleDir = Vector2.Right;
@@ -186,7 +190,9 @@ public partial class WorldElement : StaticBody2D
         // a vista é conferida de 4 em 4 quadros (cada elemento no seu, pela Variation): as margens de 96 a 140 px cobrem o passo
         if (!_seenKnown || (Engine.GetProcessFrames() + (uint)Variation) % SeenEvery == 0)
         {
-            bool now = this.OnScreen();
+            bool now = Copa != null
+                ? this.RectOnScreen(new Rect2(-185,-190,370,230), 32)
+                : this.OnScreen();
             if (now && !_seen) _dirty = true; // entrou na vista: um desenho novo
             _seen = now; _seenKnown = true;
         }

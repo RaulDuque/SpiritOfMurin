@@ -39,7 +39,7 @@ public sealed class PheasantSettings
     public float FlightHeight { get; set; } = 40;
     /// <summary>Flight speed (px/s).</summary>
     public float FlightSpeed { get; set; } = 95;
-    /// <summary>Seconds in the air before landing in the trees (gone).</summary>
+    /// <summary>Minimum flight before looking for a clear landing.</summary>
     public float FlightSeconds { get; set; } = 2.4f;
     /// <summary>Above this height the bird leaves the focus.</summary>
     public float FocusMaxHeight { get; set; } = 4;
@@ -65,7 +65,7 @@ public sealed class PheasantSettings
 }
 
 /// <summary>What the whole flock is doing.</summary>
-public enum FlockPhase { Feeding, Alert, Run, Flight, Gone }
+public enum FlockPhase { Feeding, Alert, Run, Flight, Gone, Search, Approach, Landing, Recover }
 
 /// <summary>How the player moves, for the sentinel's hearing and sight.</summary>
 public enum Disturbance { Still, Sneak, Walk, Loud }
@@ -111,7 +111,10 @@ public sealed class PheasantFlockBrain
                 if (T >= _s.RunSeconds) Go(FlockPhase.Flight);
                 break;
             case FlockPhase.Flight:
-                if (T >= _s.FlightSeconds) Go(FlockPhase.Gone);
+                if (T >= _s.FlightSeconds) Go(FlockPhase.Search);
+                break;
+            case FlockPhase.Recover:
+                if (T >= .85f) Go(FlockPhase.Feeding);
                 break;
         }
     }
@@ -119,9 +122,22 @@ public sealed class PheasantFlockBrain
     /// <summary>A bird was hit: no signal, the flock runs at once (and then flies).</summary>
     public void Startle() { if (Phase is FlockPhase.Feeding or FlockPhase.Alert) Go(FlockPhase.Run); }
 
+    private float _approachSeconds = 1;
+    internal float ApproachProgress => Mathf.Clamp(T / _approachSeconds, 0, 1);
+
+    internal void Approach(float seconds)
+    {
+        _approachSeconds = Mathf.Max(.65f, seconds);
+        Go(FlockPhase.Approach); // Reset the one clock shared by all birds, including retries.
+    }
+    internal void Land() => Go(FlockPhase.Landing);
+    internal void Recover() => Go(FlockPhase.Recover);
+    internal void Retry() => Go(FlockPhase.Search);
+
     private void Go(FlockPhase p)
     {
         if (p != FlockPhase.Feeding && SinceAlert < 0) SinceAlert = 0;
+        if (p == FlockPhase.Feeding) SinceAlert = -1;
         Phase = p; T = 0;
     }
 

@@ -49,10 +49,12 @@ public partial class Pickup : Node2D
             Game.ItemIcons.Draw(this, IconItem, new Vector2(0, -9), 1);
             return;
         }
+        R(-6,-1,13,2,new Color(.08f,.13f,.09f,.32f));
+        R(-4,1,7,1,new Color(.13f,.2f,.12f,.24f));
         switch (Kind)
         {
             case FeatureKind.Flint:
-                O(-5, -4, 10, 4); O(-2, -6, 5, 2);
+                R(-6,-3,12,3,FlintDark); R(-3,-6,7,4,FlintDark);
                 R(-5, -4, 10, 4, FlintMid); R(-2, -6, 5, 2, FlintLight); R(-4, -2, 4, 1, FlintDark); R(2, -3, 3, 1, FlintLight);
                 if (Mathf.PosMod(_time + Variation * 0.37f, 2.4f) < 0.15f) R(0, -6, 1, 1, Glint);
                 break;
@@ -76,20 +78,29 @@ public partial class Pickup : Node2D
                 if (Mathf.PosMod(_time + Variation * 0.23f, 2.6f) < 0.15f) R(9, -6, 1, 1, Glint);
                 break;
             case FeatureKind.Branch:
-                O(-9, -3, 18, 2); O(3, -6, 2, 3);
-                R(-9, -3, 18, 2, Wood); R(-9, -2, 18, 1, WoodDark); R(3, -6, 2, 3, Wood); R(-6, -4, 2, 1, Wood);
+                for (int j=0; j<6; j++)
+                {
+                    int y = -2 - j/2;
+                    R(-9+3*j,y,4,2,WoodDark);
+                    R(-9+3*j,y,3,1,Wood);
+                }
+                R(2,-6,2,3,WoodDark); R(3,-7,3,1,Wood);
+                R(-6,-4,2,2,Wood); R(-8,-5,3,1,LeafHi);
                 break;
             case FeatureKind.Herb:
             {
-                int sway = Mathf.RoundToInt(Mathf.Sin(_time * 2f + Variation) * 0.7f);
-                for (int pass = 0; pass < 2; pass++)
-                    for (int i = -2; i <= 2; i++)
+                int sway = Mathf.RoundToInt(Wind.At(GlobalPosition) * Wind.Dir.X);
+                for (int i = -2; i <= 2; i++)
+                {
+                    int h = 10 - Mathf.Abs(i) * 2 + ((Variation+i)&1);
+                    for(int j=0; j<h; j++)
                     {
-                        float x = i * 2.5f + (i == 0 ? sway : 0), h = 7 - Mathf.Abs(i) * 1.5f;
-                        if (pass == 0) { O(x, -h, 2, h); continue; }
-                        R(x, -h, 2, h, i % 2 == 0 ? Leaf : LeafHi);
-                        R(x, -h + 1, 1, h - 2, Vein); // the red veins that give it the name
+                        float u = j/(float)h;
+                        float x = Mathf.Round(i*(1+2*u*u)+sway*u);
+                        R(x-1,-j-1,j==h-1?1:3,1,i<0?Leaf:LeafHi);
+                        if(j>1 && j<h-1) R(x,-j-1,1,1,Vein);
                     }
+                }
                 break;
             }
             case FeatureKind.Root:

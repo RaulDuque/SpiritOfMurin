@@ -133,13 +133,17 @@ public partial class Hawk : Node2D, IHittable, IDirectionalHit, IGuarded
         bool canHit = Target != null && Target.Health > 0 && !Target.Invulnerable;
         var step = Brain.Update(dt, GlobalPosition, hour, _prey, canHit);
         GlobalPosition += step.Velocity * dt;
-        var direction = Brain.Facing.Normalized();
+        var direction = Brain.State == HawkState.Soar && step.Velocity.LengthSquared() > 1
+            ? step.Velocity.Normalized() : Brain.Facing.Normalized();
         float turn = 0;
         if (direction != Vector2.Zero)
         {
-            turn = Mathf.Clamp(_heading.Cross(direction)/Mathf.Max(.001f,dt),-1,1);
-            _heading = direction;
-            if (Mathf.Abs(direction.X) > .08f) _side = direction.X < 0 ? -1 : 1;
+            if (_heading == Vector2.Zero || Brain.State == HawkState.Dive) _heading = direction;
+            float arc = _heading.AngleTo(direction);
+            float rate = Brain.State == HawkState.Spot ? 10 : 5;
+            _heading = _heading.Rotated(Mathf.Clamp(arc,-rate*dt,rate*dt));
+            turn = Mathf.Clamp(arc*3,-1,1);
+            if (Mathf.Abs(_heading.X) > .04f) _side = _heading.X < 0 ? -1 : 1;
         }
         _bank = Mathf.Lerp(_bank,turn,Mathf.Min(1,dt*6));
         Visible = Brain.State != HawkState.Roost;

@@ -30,7 +30,7 @@ public static class PheasantTests
         Assert.Equal(FlockPhase.Flight, b.Phase, "then the flight");
         Assert.True(b.HeightAt(0) == 0 && System.Math.Abs(b.HeightAt(0.35f) - 40) < 0.01f, "it rises to 40 px over the take-off");
         t = 0; while (b.Phase == FlockPhase.Flight) { b.Tick(dt, 90, Disturbance.Walk, true); t += dt; }
-        Assert.Equal(FlockPhase.Gone, b.Phase, "then gone to the trees");
+        Assert.Equal(FlockPhase.Search, b.Phase, "flight time opens the landing search");
     }
 
     /// <summary>How you move sets how close you get: sneaking 38 px, still 22, fighting 130; at night nothing notices; a hit skips the signal.</summary>

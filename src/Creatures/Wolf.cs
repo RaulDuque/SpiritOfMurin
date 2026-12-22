@@ -297,6 +297,7 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
         AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = Pup ? 3 : Alpha ? 5 : 4 } });
         AddToGroup("creatures"); AddToGroup("wolves");
         _t = Index * 0.41f;
+        _passada = Mathf.PosMod(Index * .382f, 1);
     }
 
     /// <summary>Moves it for its pack's step this frame; a bite that reaches the player hurts unless parried.</summary>
@@ -334,14 +335,31 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
                 if (target.TakeDamage(dmg, GlobalPosition - m.Facing * 10)) BitPlayer?.Invoke(this);
             }
         }
-        if (m.State is WolfState.Patrol or WolfState.Chase or WolfState.Circle or WolfState.Return or WolfState.Retreat or WolfState.Feed or WolfState.Sniff)
+        var deltaVisual = GlobalPosition - inicioVisual;
+        float percurso = deltaVisual.Length();
+        float velocidade = percurso / Mathf.Max(.001f,dt);
+        _avancou = velocidade > 2;
+        if (m.State is WolfState.Lunge or WolfState.Recover or WolfState.Tell or WolfState.Feint)
         {
-            bool corrida = m.State is WolfState.Chase or WolfState.Retreat or WolfState.Feed
-                || (Pup && m.State == WolfState.Patrol);
-            float ciclo = corrida ? 38 : m.State == WolfState.Circle ? 24 : 10;
-            var forma = Pack.Settings.Shape;
+            // Attack travel and parry push are not running strides.
+            _freio = _ritmo = 0;
+        }
+        else
+        {
+            _freio = Mathf.Max(_freio-dt*5, Mathf.Clamp((_ritmo-velocidade)/85,0,1));
+            _ritmo = Mathf.MoveToward(_ritmo,velocidade,dt*540);
+        }
+        bool livre = m.State is WolfState.Patrol or WolfState.Chase or WolfState.Return or WolfState.Feed or WolfState.Sniff;
+        Vector2 alvo = livre && _avancou ? deltaVisual.Normalized() : m.Facing;
+        if (_curso == Vector2.Zero || !livre) _curso = alvo;
+        float giro = _curso.AngleTo(alvo);
+        _curva = Mathf.Lerp(_curva,Mathf.Clamp(giro*2,-1,1),Mathf.Min(1,dt*7));
+        _curso = _curso.Rotated(Mathf.Clamp(giro,-10*dt,10*dt));
+        if (_avancou && (livre || m.State is WolfState.Circle or WolfState.Retreat))
+        {
+            var forma = Pack.Settings.Shape.ToForma().OuPadrao();
             float escala = Alpha ? forma.Alfa : Pup ? forma.Filhote : 1;
-            _passada = Mathf.PosMod(_passada + GlobalPosition.DistanceTo(inicioVisual) / Mathf.Max(1, ciclo * escala), 1);
+            _passada = Mathf.PosMod(_passada + percurso / Mathf.Max(1, LoboArt.Ciclo(_ritmo)*escala),1);
         }
         this.RedrawIfOnScreen();
     }
@@ -374,6 +392,9 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
         return r;
     }
 
+    private Vector2 _curso;
+    private float _ritmo, _curva, _freio;
+    private bool _avancou;
     private int _ladoVisual = 1;
     private WolfState? _estadoVisual;
     private float _levantou = -1, _passada;
@@ -381,11 +402,16 @@ public partial class Wolf : CharacterBody2D, IHittable, IDirectionalHit, IGuarde
     public LoboPose Pose()
     {
         var m = Member;
-        if (Mathf.Abs(m.Facing.X) > .05f) _ladoVisual = m.Facing.X < 0 ? -1 : 1;
-        var pose = PoseOf(Alpha, Coat, Rare, m.State, m.Facing, _t, Velocity.LengthSquared() > 4,
+        var vista = _curso == Vector2.Zero ? m.Facing : _curso;
+        if (Mathf.Abs(vista.X) > .14f) _ladoVisual = vista.X < 0 ? -1 : 1;
+        var pose = PoseOf(Alpha, Coat, Rare, m.State, vista, _t, _avancou,
             _flash, m.StateTime, Pack.Settings, Pup, m.Travel, m.ExtraRecover);
         pose.Lado = _ladoVisual;
         pose.Passada = _passada;
+        pose.Ritmo = _ritmo;
+        pose.Curva = _curva;
+        pose.Freio = _freio;
+        if (!_avancou && pose.Fase is LoboFase.Correndo or LoboFase.Andando) pose.Fase = LoboFase.Alerta;
         if (m.State is WolfState.Patrol or WolfState.Sniff or WolfState.Alert or WolfState.Return)
             pose.Despertar = Mathf.Clamp(1 - (_t - _levantou) / .22f, 0, 1);
         pose.Recorte = SceneLight.Live && (SceneLight.Daylight < .6f || SceneLight.Rain > .45f);

@@ -111,11 +111,11 @@ public partial class FaisaoCheck
         await WalkUntil(sentinel.GlobalPosition, () => { if (f.Brain.Phase != FlockPhase.Feeding && alertAt < 0) alertAt = P.GlobalPosition.DistanceTo(sentinel.GlobalPosition); return alertAt >= 0; });
         Check($"walking, the sentinel notices you at about {s.AlertWalk} px ({alertAt:0} px)", alertAt > 0 && alertAt <= s.AlertWalk + 4 && alertAt >= s.AlertWalk - 12, $"{alertAt:0}");
         // the timeline, frame by frame: the sentinel's neck, the others pecking, the run, the flight
-        float dt = 1f / Engine.PhysicsTicksPerSecond, t = 0, runAt = -1, flyAt = -1, goneAt = -1;
+        float dt = 1f / Engine.PhysicsTicksPerSecond, t = 0, runAt = -1, flyAt = -1, searchAt = -1;
         bool othersStill = true, neckUp = false, rose = false;
         await Shot("02-sentinela-alerta");
         bool shotRun = false, shotFly = false;
-        for (int i = 0; i < 600 && goneAt < 0; i++)
+        for (int i = 0; i < 600 && searchAt < 0; i++)
         {
             await Phys(1); t += dt;
             var ph = f.Brain.Phase;
@@ -128,13 +128,13 @@ public partial class FaisaoCheck
             if (ph == FlockPhase.Run && !shotRun && f.Brain.T > 0.15f) { shotRun = true; await Shot("03-correm"); }
             if (ph == FlockPhase.Flight && flyAt < 0) flyAt = f.Brain.SinceAlert;
             if (ph == FlockPhase.Flight) { rose |= f.Birds.Any(b => b.Height > s.FlightHeight * 0.5f); if (!shotFly && f.Brain.T > 0.4f) { shotFly = true; await Shot("04-voam"); } }
-            if (ph == FlockPhase.Gone || f.Birds.Count == 0) goneAt = f.Brain.SinceAlert;
+            if (ph is FlockPhase.Search or FlockPhase.Approach) searchAt = f.Brain.SinceAlert;
         }
         Check("the sentinel raises its neck (the tell)", neckUp);
         Check("…while the others keep pecking (no one runs during the signal)", othersStill);
         Check($"the run starts after the signal ({s.SignalSeconds:0.00} s): {runAt:0.00} s", runAt >= s.SignalSeconds - 2 * dt && runAt <= s.SignalSeconds + 3 * dt, $"{runAt:0.000}");
         Check($"the take-off follows the run ({s.RunSeconds:0.00} s later): {flyAt - runAt:0.00} s", flyAt > runAt && Mathf.Abs(flyAt - runAt - s.RunSeconds) <= 3 * dt, $"{flyAt - runAt:0.000}");
-        Check($"they rise and fly off, gone to the trees after {s.FlightSeconds:0.0} s of flight", rose && goneAt > flyAt && Mathf.Abs(goneAt - flyAt - s.FlightSeconds) <= 4 * dt, $"{goneAt - flyAt:0.00}");
+        Check($"they rise and fly off, still present and seeking ground after {s.FlightSeconds:0.0} s of flight", f.Birds.Contains(sentinel) && rose && searchAt > flyAt && Mathf.Abs(searchAt - flyAt - s.FlightSeconds) <= 4 * dt, $"{searchAt - flyAt:0.00}");
     }
 
     private async Task FocusPhase()
@@ -186,7 +186,7 @@ public partial class FaisaoCheck
         var carcass = _g.World.Objects.GetChildren().OfType<Carcass>().FirstOrDefault(c => c.Kind == "pheasant");
         Check("one sabre cut (2 damage) fells a pheasant on the ground", carcass != null && _g.World.State.CarcassAt(carcass.CreatureId) != null, carcass == null ? "não caiu: " + info + "; " + LastCut : carcass.CreatureId);
         if (carcass == null) return;
-        Check("…and the flock flies off", f.Brain.Phase is FlockPhase.Run or FlockPhase.Flight or FlockPhase.Gone, f.Brain.Phase.ToString());
+        Check("…and the flock flies off", f.Brain.Phase is FlockPhase.Run or FlockPhase.Flight or FlockPhase.Search or FlockPhase.Approach, f.Brain.Phase.ToString());
         await Shot("06-carcaca");
         await Teleport(carcass.GlobalPosition + new Vector2(-8, 4));
         while (_g.Interactables().FirstOrDefault() is not Carcass && _g.Interactables().Count > 1) await Tap(Key.E);
@@ -302,8 +302,14 @@ public partial class FaisaoCheck
         await Teleport(f.Sentinel!.GlobalPosition + new Vector2(-170, 6));
         await Phys(150); // watching the flock feed
         await WalkUntil(f.Sentinel.GlobalPosition, () => f.Brain.Phase != FlockPhase.Feeding, 400);
-        for (int i = 0; i < 260 && f.Birds.Count > 0; i++) await Phys(1); // the whole flight
+        var birds = f.Birds.ToArray();
+        bool flew = false;
+        for (int i = 0; i < 260 && f.Birds.Count > 0; i++)
+        {
+            await Phys(1);
+            flew |= f.Brain.Phase == FlockPhase.Flight;
+        }
         await Phys(30);
-        Check("the take went through (the flock seen, then the whole flight)", f.Brain.Phase == FlockPhase.Gone || f.Birds.Count == 0);
+        Check("the take went through (the flock seen, then the whole flight)", flew && f.Birds.SequenceEqual(birds));
     }
 }

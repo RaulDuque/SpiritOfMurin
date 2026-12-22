@@ -88,6 +88,7 @@ public struct LoboPose
     public bool Finta, Cobertura, Farejo, Recorte;
     public float Despertar;
     public float? Passada;
+    public float Ritmo, Curva, Freio;
 }
 
 /// <summary>The wolf's shape, in data (<c>assets/data/plains/plains_lobo.json</c> → <c>shape</c>).</summary>
@@ -135,6 +136,7 @@ public struct LoboForma
 public static class LoboArt
 {
     public const float FilhoteFocinho = 0.5f, FilhotePerna = 0.85f;
+    internal static float Ciclo(float speed) => Mathf.Lerp(16,42,Mathf.SmoothStep(25,119,speed));
     public const float AterrissagemBote = 0.75f;
     public static float ProgressoBote(float seconds, float distance, float speed) =>
         Mathf.Clamp(seconds * Mathf.Max(1, speed) / Mathf.Max(1, distance), 0, 1);
@@ -274,14 +276,20 @@ public static class LoboArt
             double uivo = fase == LoboFase.Uivando ? Math.Min(1, 1.7*Math.Sin(Math.PI*_u)) : 0;
             double peso = fase == LoboFase.Agachado ? 0.6+0.4*_u : fase == LoboFase.Recuperando ? Math.Min(1, (1-_u)/0.3) : 0;
             double respiro = _morto ? 0 : 0.6*Math.Sin(_theta);
-            double oscila = _corre ? -2*Math.Abs(Math.Sin(_theta)) : _anda ? -0.8*Math.Abs(Math.Sin(_theta)) : respiro;
-            double extensao = _voo ? 3*_salto : _corre ? Math.Cos(_theta)*1.4 : 0;
+            double oscila = _corre ? -.9+.86*Math.Sin(2*_theta+.4) : _anda ? -0.8*Math.Abs(Math.Sin(_theta)) : respiro;
+            double extensao = _voo ? 3*_salto : _corre ? Math.Cos(_theta+.55)*1.65 : 0;
             double curto = (1-Math.Abs(p.Vista)*0.19)*_forma.Corpo/16;
             _quadril = (-6-extensao)*curto; _ombro = (5+extensao)*curto-_finta;
             double y = _repouso ? -6+respiro : -6-_forma.Perna+oscila+peso*2-_salto*4+(_voo ? Math.Max(0, (_u-0.75)*4) : 0);
             bool come = fase is LoboFase.Farejando or LoboFase.Comendo;
             _frente = y-2-uivo*2+peso*2+_finta*2+(come ? 2 : 0)+p.Vista*1.4;
             _tras = y-p.Vista*1.3+(_repouso ? 1 : 0);
+            if (_corre)
+            {
+                _frente += .85*Math.Sin(_theta+.5);
+                _tras -= 1.05*Math.Sin(_theta-.18);
+            }
+            _frente += p.Freio*1.65;
             if (_repouso) _frente = y;
             if (p.Cobertura) { _frente -= 2; _ombro++; }
             if (fase == LoboFase.Cercando && !p.Finta) { _frente += 2; _tras++; }
@@ -299,6 +307,7 @@ public static class LoboArt
             Pata(false, true); Pata(true, true);
             _hx = _ombro+(_morto ? 6 : _repouso ? 4 : 5)-uivo*2-peso*2;
             _hy = _morto ? -3 : _repouso ? _frente+2 : _frente-1-uivo*4+(come ? 8+Math.Sin(_theta) : p.Farejo ? 5 : _finta*2)+p.Vista;
+            if (_corre) _hy -= .62*oscila + .45*Math.Sin(_theta+.5);
             Juba();
             Cabeca(uivo, come, peso);
         }
@@ -313,7 +322,7 @@ public static class LoboArt
                 double y = _tras+1+(_repouso ? 2 : _voo ? 1 : _p.Fase == LoboFase.Recuando ? 10 : _cinza ? 5 : 8)*Math.Sin(a*1.65)
                     +a*(_morto ? 0 : Math.Sin(_theta-a*2)*(_corre ? 3 : 1.5))-(_raro ? 3*a*a : 0);
                 int w = 1+Ar(2.6*Math.Sin(a*Math.PI));
-                P ponta = new(x, y);
+                P ponta = new(x, y + _p.Curva*a*a*4);
                 Linha(anterior, ponta, 1, w);
                 Ponto(x, y-1, _raro && a>0.7 ? 5 : 3, 1, w*0.66);
                 if (j<9) Ponto(x, y-1, 4);
@@ -325,11 +334,30 @@ public static class LoboArt
         {
             double x = (dianteira ? _ombro : _quadril)+(perto ? -1 : 2);
             double y = (dianteira ? _frente : _tras)+3;
-            double fase = (_u+(perto ? 0 : _corre ? 0.14 : 0.5)+(dianteira ? 0 : _corre ? 0.5 : 0.25))%1;
-            double passo = _anda ? (fase<0.6 ? 1-2*fase/0.6 : -1+2*(fase-0.6)/0.4)*3 : _corre ? Math.Cos(fase*Math.Tau)*6 : 0;
+            float speed = _p.Passada.HasValue ? _p.Ritmo : _corre ? 118 : 34;
+            // Blend the contact windows instead of switching all four feet in one frame.
+            double trot = Mathf.SmoothStep(36,52,speed);
+            double gallop = _corre ? Mathf.SmoothStep(66,86,speed) : 0;
+            double start = (perto ? 0 : .5)+(dianteira ? .25 : 0);
+            double diagonal = dianteira == perto ? .5 : 0;
+            double run = (dianteira ? .05 : .55)+(perto ? .105 : 0);
+            if (start > diagonal+.5) start -= 1;
+            if (run > diagonal+.5) run -= 1;
+            start = (start+(diagonal-start)*trot)*(1-gallop)+run*gallop;
+            double phase = (_u+1-start)%1;
+            double stance = .58-.16*trot-.15*gallop;
+            double swing = Math.Max(0,(phase-stance)/(1-stance));
+            double range = Ciclo(speed)*stance*.5;
+            double passo = !_anda && !_corre ? 0 : range*(phase<stance ? 1-2*phase/stance : -Math.Cos(Math.PI*swing));
             double pe = x+(dianteira ? 1 : -1)+passo+(dianteira ? 6 : -6)*_salto+(dianteira ? _finta*(perto ? 3 : -1) : 0);
-            double sola = -1-(_voo ? _salto*(dianteira ? 6 : 5) : _anda ? Math.Max(0, Math.Sin((fase-0.6)*Math.PI/0.4))*2 :
-                _corre ? Math.Max(0, Math.Sin(fase*Math.Tau))*4 : 0);
+            if (_anda || _corre)
+            {
+                // Cancel shoulder excursion while planted. Return only above the ground.
+                double baseX = (dianteira ? 5 : -6)*(1-Math.Abs(_p.Vista)*.19)*_forma.Corpo/16;
+                pe += baseX - (dianteira ? _ombro : _quadril);
+            }
+            double sola = -1-(_voo ? _salto*(dianteira ? 6 : 5) : (_anda||_corre) ?
+                Math.Sin(Math.PI*swing)*(2+1.2*trot+1.4*gallop) : 0);
             double joelho = x+(dianteira ? -2 : 2)+passo*0.22, jy = y+(_repouso ? 1 : 3);
             double jarrete = (joelho+pe)/2+(dianteira ? 0.4 : -2), ay = (jy+sola)/2;
             if (_p.Fase == LoboFase.Recuperando && dianteira)
@@ -380,7 +408,7 @@ public static class LoboArt
             int tufos = _cria ? 3 : 5;
             for (int j = 0;j<tufos;j++)
             {
-                double x = f+1-j*0.36, y = t-5+j*2;
+                double x = f+1-j*0.36, y = t-5+j*2+(_corre?.75*Math.Sin(_theta-.35*j):0);
                 bool par = j%2 == 0;
                 double w = (_cria ? 3 : 6)+(par ? 1 : 0)+(_raro && par ? 2 : 0)+(!_cria && !_alfa && !_cinza && j == 0 ? 1 : 0);
                 P ponta = new(x-w, y+(_raro ? -2 : j>0 ? 2 : 0));

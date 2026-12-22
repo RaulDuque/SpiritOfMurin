@@ -15,7 +15,7 @@ namespace SpiritOfMurin.Creatures;
 /// same: same size, same rare bird, the dead ones as carcasses. At night the flock sleeps in the trees (nothing shows).
 /// The drawing is <c>src/Elements/Fauna/FaisaoArt.cs</c>; the numbers <c>assets/data/plains/plains_faisao.json</c>.
 /// </summary>
-public partial class PheasantFlock : Node2D
+public partial class PheasantFlock : Node2D, IRoamingGroup
 {
     /// <summary>The flock's place id (the generator's feature id, <c>pheasantflock@x,y</c>): the unit of the rare draw.</summary>
     public string FlockId { get; set; } = "";
@@ -47,6 +47,7 @@ public partial class PheasantFlock : Node2D
     /// <inheritdoc />
     public override void _Ready()
     {
+        AddToGroup("pheasant_flocks");
         Brain = new PheasantFlockBrain(Settings);
         int seed = World.Gen.Seed;
         Size = PheasantFlockBrain.Size(Settings, seed, FlockId);
@@ -62,7 +63,10 @@ public partial class PheasantFlock : Node2D
                 if (parts.Count > 0) { var c = new Carcass { CreatureId = id, Kind = "pheasant", Rare = i == RareIndex, Parts = parts, Position = dead, Name = $"{Safe(id)}_carcass" }; Own(c); World.Objects.CallDeferred(Node.MethodName.AddChild, c); }
                 continue;
             }
-            var b = new Pheasant { CreatureId = id, Flock = this, Index = i, Rare = i == RareIndex, Level = World.LevelOf("pheasant", id), Position = at, Name = Safe(id), Lado = Roll(i, 3) < 0.5f ? -1 : 1, Phase0 = Roll(i, 4) * 3 };
+            // Keep seeded identities but distribute coincident starting points.
+            for (int j=0; j<12 && !Spaced(at,null); j++)
+                at = GlobalPosition + Vector2.Right.Rotated(a+j*2.4f)*(Settings.Spread+j*2);
+            var b = new Pheasant { Visible = Day, SelfModulate = new Color(1,1,1,Day ? 1 : 0), CreatureId = id, Flock = this, Index = i, Rare = i == RareIndex, Level = World.LevelOf("pheasant", id), Position = at, Name = Safe(id), Lado = Roll(i, 3) < 0.5f ? -1 : 1, Phase0 = Roll(i, 4) * 3 };
             b.Died += World.Fell; // the carcass, the world state and the hunt's XP, as for the rabbit and the boar
             Birds.Add(b); Own(b);
             World.Objects.CallDeferred(Node.MethodName.AddChild, b);
@@ -83,7 +87,15 @@ public partial class PheasantFlock : Node2D
     public bool Day => PheasantFlockBrain.IsDay(Settings, World.Hour?.Invoke() ?? -1);
 
     /// <summary>The bird that watches: the first one still on the ground.</summary>
-    public Pheasant? Sentinel => Birds.FirstOrDefault(b => IsInstanceValid(b) && !b.Dead);
+    public Pheasant? Sentinel
+    {
+        get
+        {
+            foreach (var bird in Birds)
+                if (IsInstanceValid(bird) && !bird.IsQueuedForDeletion() && !bird.Dead) return bird;
+            return null;
+        }
+    }
 
     /// <summary>A bird was hit: the flock runs at once.</summary>
     public void Startle() => Brain.Startle();
@@ -92,32 +104,137 @@ public partial class PheasantFlock : Node2D
     public override void _PhysicsProcess(double delta)
     {
         float dt = (float)delta;
-        Birds.RemoveAll(b => !IsInstanceValid(b) || b.Dead);
+        Birds.RemoveAll(b => !IsInstanceValid(b) || b.IsQueuedForDeletion() || b.Dead);
         bool day = Day;
-        foreach (var b in Birds) b.Visible = day || Brain.Phase != FlockPhase.Feeding;
-        if (Birds.Count == 0 || Target == null) return;
-        var sentinel = Sentinel!;
+        foreach (var b in Birds)
+        {
+            float alpha = Mathf.MoveToward(b.SelfModulate.A, day || Brain.Phase != FlockPhase.Feeding ? 1 : 0, dt*2);
+            b.SelfModulate = new Color(1,1,1,alpha);
+            b.Visible = alpha > 0;
+        }
+        if (Birds.Count == 0 || !IsInstanceValid(Target) || Target == null) return;
+        if (Sentinel is not { } sentinel) return;
         float dist = sentinel.GlobalPosition.DistanceTo(Target.GlobalPosition);
+        if (Brain.Phase == FlockPhase.Run && _lastPhase != FlockPhase.Run) Enter(FlockPhase.Run);
         var d = Target.Noise switch { Player.NoiseLevel.Still => Disturbance.Still, Player.NoiseLevel.Sneak => Disturbance.Sneak, Player.NoiseLevel.Loud => Disturbance.Loud, _ => Disturbance.Walk };
         var before = Brain.Phase;
         Brain.Tick(dt, dist, d, day);
         if (before != Brain.Phase) Enter(Brain.Phase);
+        _lastPhase = Brain.Phase;
+        ManageLanding(dt);
         foreach (var b in Birds) b.Drive(dt, Brain, b == sentinel);
-        if (Brain.Phase == FlockPhase.Gone) { foreach (var b in Birds) b.QueueFree(); Birds.Clear(); }
     }
 
-    // a new phase: which way to run (away from the player) and where to fly (the nearest tree, else away)
+    public Vector2 Center
+    {
+        get
+        {
+            Vector2 total = default;
+            int count = 0;
+            foreach (var b in Birds)
+                if (IsInstanceValid(b) && !b.Dead && !b.IsQueuedForDeletion())
+                { total += b.GlobalPosition; count++; }
+            return count == 0 ? GlobalPosition : total/count;
+        }
+    }
+
+    internal bool WalkStep(Pheasant bird, Vector2 at) => Spaced(at,bird) && SafeGround(at);
+
+    internal bool Spaced(Vector2 at, Pheasant? self)
+    {
+        foreach (var b in Birds)
+            if (b != self && IsInstanceValid(b) && !b.Dead && at.DistanceSquaredTo(b.Position) < 18*18
+                && (self == null || at.DistanceSquaredTo(b.Position) <= self.Position.DistanceSquaredTo(b.Position)))
+                return false;
+        return true;
+    }
+
+    private readonly PhysicsShapeQueryParameters2D _clearance = new()
+    {
+        Shape = new CircleShape2D { Radius = 10 }, CollisionMask = 1 | PlainsWorld.WaterLayer
+    };
+    private float _retry, _verify;
+    private int _attempt;
+    private FlockPhase _lastPhase;
+
+    private bool SafeGround(Vector2 p)
+    {
+        var gen = World.Gen;
+        var t = gen.TileOfPixel(p);
+        if (World.ChunkAt(gen.ChunkOfPixel(p)) == null || gen.InVillageFootprint(t.X,t.Y)
+            || gen.TileAt(t.X,t.Y) is not (TileKind.Grass or TileKind.BushGrass)) return false;
+        _clearance.Transform = new Transform2D(0,p);
+        return GetWorld2D().DirectSpaceState.IntersectShape(_clearance,1).Count == 0;
+    }
+
+    private bool ClearLanding()
+    {
+        foreach (var b in Birds)
+            if (b.Goal.DistanceTo(Target!.GlobalPosition) < Settings.AlertLoud+24 || !SafeGround(b.Goal)) return false;
+        return true;
+    }
+
+    private void ManageLanding(float dt)
+    {
+        var phase = Brain.Phase;
+        if (phase == FlockPhase.Search)
+        {
+            if ((_retry -= dt) > 0 || Birds[0].Height < Settings.FlightHeight) return;
+            _retry = .28f;
+            Vector2 center = Center;
+            for (int j=0; j<4; j++)
+            {
+                int n = _attempt;
+                _attempt = (n+1)%16;
+                var aim = center + _to.Rotated((n%2==0?1:-1)*(n/2)*.42f)*(62+12*(n%3));
+                float far = 0;
+                for (int i=0; i<Birds.Count; i++)
+                {
+                    var bird = Birds[i];
+                    bird.Goal = aim + _to.Orthogonal() * ((i-(Birds.Count-1)*.5f)*23) - _to*(i%2)*12;
+                    far = Mathf.Max(far,bird.GlobalPosition.DistanceTo(bird.Goal));
+                }
+                if (!ClearLanding()) continue;
+                _verify = .15f;
+                foreach (var b in Birds) b.From = b.GlobalPosition;
+                Brain.Approach(1.5f*far/Mathf.Max(1,Settings.FlightSpeed));
+                return;
+            }
+            // Arc back towards loaded ground when no clear formation fits.
+            var away = (center-Target!.GlobalPosition).Normalized();
+            _to = center.DistanceTo(Target.GlobalPosition)<Settings.AlertLoud+50 && away != Vector2.Zero
+                ? away : _to.Rotated(.52f);
+            foreach (var b in Birds) b.FlyTo = _to;
+            return;
+        }
+        if (phase is not (FlockPhase.Approach or FlockPhase.Landing)) return;
+        float progress = phase == FlockPhase.Approach ? Brain.ApproachProgress : 1;
+        if ((_verify -= dt) <= 0 || progress >= 1 && phase == FlockPhase.Approach || phase == FlockPhase.Landing && Brain.T >= .42f)
+        {
+            _verify = .15f;
+            if (!ClearLanding())
+            {
+                _to = (Center-Target!.GlobalPosition).Normalized();
+                if (_to == Vector2.Zero) _to = Vector2.Right;
+                foreach (var b in Birds) b.FlyTo = _to;
+                Brain.Retry(); _retry = .25f;
+                return;
+            }
+        }
+        if (phase == FlockPhase.Approach)
+        {
+            if (progress >= 1) Brain.Land();
+        }
+        else if (Brain.T >= .42f) Brain.Recover();
+    }
+
     private void Enter(FlockPhase p)
     {
-        if (Target == null) return;
-        Vector2 away = GlobalPosition - Target.GlobalPosition;
-        _flee = away.LengthSquared() > 1 ? away.Normalized() : Vector2.Right;
-        if (p == FlockPhase.Flight)
-        {
-            var tree = GetTree().Cached("elements").OfType<WorldElement>().Where(e => e.Def.Family == "arvore" && e.State == ElementState.Standing)
-                .OrderBy(e => e.GlobalPosition.DistanceTo(GlobalPosition + _flee * 60)).FirstOrDefault();
-            _to = tree != null && tree.GlobalPosition.DistanceTo(Target.GlobalPosition) > GlobalPosition.DistanceTo(Target.GlobalPosition) ? (tree.GlobalPosition - GlobalPosition).Normalized() : _flee;
-        }
+        if (Target == null || p is not (FlockPhase.Run or FlockPhase.Flight)) return;
+        Vector2 away = Center - Target.GlobalPosition;
+        _to = _flee = away.LengthSquared() > 1 ? away.Normalized() : Vector2.Right;
+        _attempt = 0;
+        _retry = 0;
         foreach (var b in Birds) { b.Flee = _flee; b.FlyTo = _to; }
     }
 }
@@ -188,7 +305,8 @@ public partial class Pheasant : Node2D, IHittable
         return HitResult.Killed;
     }
 
-    private float _stride, _load, _lift;
+    internal Vector2 Goal, From;
+    private float _probe, _stride, _load, _lift;
 
     /// <summary>Moves and poses the bird for the flock's phase (the sentinel raises its neck during the alert).</summary>
     public void Drive(float dt, PheasantFlockBrain brain, bool sentinel)
@@ -204,6 +322,8 @@ public partial class Pheasant : Node2D, IHittable
                 _wanderLeft -= dt;
                 if (_wanderLeft <= 0) { float a = Mathf.PosMod(_t * 2.3f + Index, Mathf.Tau); _wander = new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.5f) * 8; _wanderLeft = 1.5f + Mathf.PosMod(Index * 0.7f, 1.5f); }
                 bool walking = _wanderLeft > 1.0f;
+                if (walking && Flock != null && (!Flock.Spaced(Position + _wander*dt,this) || (_probe -= dt)<=0 && !Flock.WalkStep(this,Position+_wander*.18f))) { walking=false; _wanderLeft=.6f; }
+                if (_probe<=0) _probe=.16f;
                 if (walking) { Position += _wander * dt; if (Mathf.Abs(_wander.X) > 0.1f) Lado = _wander.X < 0 ? -1 : 1; }
                 Fase = walking ? FaisaoFase.Andando : FaisaoFase.Bicando;
                 break;
@@ -214,8 +334,23 @@ public partial class Pheasant : Node2D, IHittable
                 Position += Flee * s.RunSpeed * dt; if (Mathf.Abs(Flee.X) > 0.1f) Lado = Flee.X < 0 ? -1 : 1;
                 Fase = FaisaoFase.Correndo;
                 break;
+            case FlockPhase.Recover:
+                Height = 0;
+                Fase = FaisaoFase.Sentinela;
+                break;
+            case FlockPhase.Approach:
+            case FlockPhase.Landing:
+                float t = brain.Phase == FlockPhase.Landing ? 1 : brain.ApproachProgress;
+                GlobalPosition = From.Lerp(Goal, 1.5f*t-.5f*t*t*t);
+                if (Mathf.Abs(Goal.X-From.X)>2) Lado = Goal.X<From.X ? -1 : 1;
+                FlyTo = (Goal-From).Normalized();
+                Height = brain.Phase == FlockPhase.Landing ? s.FlightHeight*.35f*(1-Mathf.SmoothStep(0,.42f,brain.T))
+                    : s.FlightHeight*(1-.65f*Mathf.SmoothStep(.35f,1,t));
+                Fase = Height > s.FlightHeight*.4f ? FaisaoFase.Voando : FaisaoFase.Decolando;
+                break;
+            case FlockPhase.Search:
             case FlockPhase.Flight:
-                Height = brain.HeightAt(brain.T);
+                Height = brain.Phase == FlockPhase.Search ? Mathf.MoveToward(Height,s.FlightHeight,dt*100) : brain.HeightAt(brain.T);
                 Position += FlyTo * s.FlightSpeed * dt; if (Mathf.Abs(FlyTo.X) > 0.1f) Lado = FlyTo.X < 0 ? -1 : 1;
                 Fase = Height < s.FlightHeight * 0.6f ? FaisaoFase.Decolando : FaisaoFase.Voando;
                 break;

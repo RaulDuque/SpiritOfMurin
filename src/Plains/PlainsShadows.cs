@@ -15,6 +15,24 @@ public partial class PlainsShadows : Node2D
 {
     public PlainsGame Game { get; set; } = null!;
     private readonly List<Vector2> _fires = new();
+    // Uma máscara de penumbra por cena. Alfa vazado, sem gerar geometria por folha.
+    private ImageTexture? _foliage;
+    private ImageTexture Foliage()
+    {
+        if (_foliage != null) return _foliage;
+        using var mask = Image.CreateEmpty(32, 24, false, Image.Format.Rgba8);
+        for (int y=0; y<24; y++)
+            for (int x=0; x<32; x++)
+            {
+                uint h = PlainsGenerator.Hash(81,x/2,y/2,1813);
+                float dx = (x-15.5f)/15, dy = (y-11.5f)/11;
+                float d = dx*dx + dy*dy + (h%10)*.033f;
+                float a = d>.98f || h%13==0 ? 0 : d>.74f ? .18f : h%5==0 ? .36f : .62f;
+                mask.SetPixel(x,y,new Color(1,1,1,a));
+            }
+        return _foliage = ImageTexture.CreateFromImage(mask);
+    }
+
     private readonly Vector2[] _outline = new Vector2[6];
     private float _elapsed;
 
@@ -51,7 +69,7 @@ public partial class PlainsShadows : Node2D
     {
         if (Game.InCave || !IsInstanceValid(Game.Player) || Game.Sky == null) return;
         var visible = GetViewportRect() * GetCanvasTransform();
-        visible = visible.Grow(80);
+        visible = visible.Grow(112);
 
         void Cast(Node2D body, float height, float width, float baseWidth = 0)
         {
@@ -61,12 +79,39 @@ public partial class PlainsShadows : Node2D
             if (!IsInstanceValid(body) || !body.IsInsideTree()) return;
             Vector2 foot = body.GlobalPosition;
             if (!visible.HasPoint(foot) || !body.IsVisibleInTree()) return;
+            bool treeShadow = body is WorldElement treeBody && treeBody.Def.Family == "arvore";
+            float size = treeShadow ? ((WorldElement)body).EscalaArvore : 1;
+            float breadth = Mathf.Sqrt(size);
+            if (treeShadow)
+            {
+                height *= size;
+                foot.Y -= 3;
+                if (!Characters.Visual.EstiloNatureza.Codigo || body is WorldElement { Silhueta: >= 0 }
+                    || body is WorldElement other && other.Def.Id is not ("pinheiro" or "salgueiro"))
+                    DrawRect(new Rect2(foot.X - 7*breadth, foot.Y - 1, 14*breadth, 4), new Color(.07f,.13f,.12f,.22f));
+            }
             var (unit, strength) = SceneLight.Shadow(foot);
             if (strength < .04f) return;
             Vector2 offset = unit * height;
             if (offset.LengthSquared() <= 1) return;
             Vector2 across = offset.Normalized().Orthogonal(); // calculado uma vez (antes, duas vezes por rocha)
             Vector2 tip = foot + offset, side = across * width;
+            if (treeShadow)
+            {
+                var ink = SceneLight.ShadowColor;
+                float alpha = ink.A * strength;
+                DrawLine(foot, foot + offset * .72f, new Color(ink, alpha * .82f), 4*breadth);
+                // Massas interrompidas ao longo do eixo solar, sem polígono contínuo até a raiz.
+                var stamp = Foliage();
+                for (int i = 0; i < 3; i++)
+                {
+                    Vector2 center = (foot + offset * (.54f + i * .23f)
+                        + across * (i == 0 ? -5 : i == 1 ? 6 : 0)).Round();
+                    var half = (new Vector2(16,12)*breadth).Round();
+                    DrawTextureRect(stamp, new Rect2(center-half,half*2), false, new Color(ink, alpha));
+                }
+                return;
+            }
             Vector2 foot2 = baseWidth > 0 ? across * baseWidth : side * .5f;
             _outline[0] = foot - foot2;
             _outline[1] = foot + foot2;

@@ -19,12 +19,14 @@ public partial class VillagePublicProp : Node2D
             if (ArtworkExtent != Vector2.Zero)
             {
                 CaisRasterPreviewArt.DrawProp(this, art, ArtworkExtent);
+                if (Kind == PropKind.Shrine) CaisGarden.Shrine(this);
                 return;
             }
             var size = art.GetSize() * 0.5f;
             DrawTextureRect(art, new Rect2(new Vector2(-size.X / 2f, -size.Y), size), false);
         }
         else EspacoPublicoArt.Prop(this, Kind);
+        if (Kind == PropKind.Shrine) CaisGarden.Shrine(this);
     }
 }
 

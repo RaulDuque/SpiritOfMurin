@@ -1,5 +1,33 @@
 # Testes pendentes — implementado não significa testado
 
+## Ateliê 08R.2 · [Campanha e fauna](../relatorios/2026-12-19-atelier08r2.md)
+
+**08R e 08R.2 encerrados com aprovação estética em 22/12/2026.** Todos os itens funcionais abaixo continuam abertos. [Relatório definitivo](../relatorios/2026-12-22-atelier08r-final.md).
+
+- [ ] Assustar os patos entrando na água e também com um golpe. Seguir o voo além de 2,6 s e atravessar blocos. Conferir saída da última ave sem corte, mergulho, foco, Jade, lago de destino, Continuar e retorno na manhã seguinte.
+- [ ] Comparar pinheiros e salgueiros entre clareiras, margens, trilha e mata fechada. Voltar ao mesmo local em outra sessão e conferir porte estável, visibilidade de entradas e ausência de duplicação.
+- [ ] Passar atrás de copas e mover a câmera até o pé sair da tela. Conferir transparência, vento, sombras de dia e à noite, cortes, queda, toco, colisão, Shift+F4 e FPS na primeira travessia e na volta.
+
+- [ ] Provocar três fugas do mesmo bando, interromper a segunda descida e depois liberar a clareira. Conferir ausência de salto, duplicação e reaparecimento de mortos entre blocos.
+- [ ] Observar os dois sentidos das diagonais do falcão no contato e na subida. Conferir apoios de lobo adulto, alfa e filhote ao acelerar, frear e aparar o bote.
+
+- [ ] No limite do bosque, atrair lobos para uma curva e um obstáculo. Observar contato, parada, bote e recuperação sem alterar o dano.
+- [ ] Acompanhar o falcão em diagonal até o mergulho. Conferir sombra, aviso, garras, impacto e recuperação.
+- [ ] De dia, assustar faisões e acompanhar por mais de 2,4 s de voo. Afastar-se para liberar o pouso, seguir entre blocos, conferir foco por altura e retomada. Repetir perto de água e árvores, com Cauda-de-Fogo e após uma baixa. Continuar jornada e conferir identidade e saque único.
+- [ ] Passar pela manada junto à lama e às árvores. Observar separação, filhotes, fuga e defesa.
+- [ ] Cruzar bosque, encosta, lama e vau com câmera em movimento. Comparar margens com o lago, conferir pesca, Ki, nado, vento, corte, arbustos e FPS com vários grupos.
+- [ ] Continuar jornada antiga e visitar o Cais entre 19h e 21h. Conferir rosto e avental de Brasa, luz das lanternas, acesso às casas e jardins.
+
+## Ateliê 08R
+
+13 decisões e acabamento aprovados. Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo). [Roteiro](../relatorios/2026-12-19-atelier08r-implementacao.md).
+
+- [ ] Continuar uma jornada antiga com preferência PNG, comparar por Shift+F4 e pausa, atravessar blocos e interior, voltar ao menu e continuar em Código. Conferir independência de F4 e do perfil.
+- [ ] Passar atrás de pinheiros fixos, salgueiros e matrizes recuperadas nos dois estilos. Conferir escala, tronco, recorte, vento, corte e queda.
+- [ ] Verificar lama, água, travessias, reação à chuva, sombras e ausência de costuras com câmera em movimento. Conferir pesca e Ki.
+- [ ] Revisar Cais, rota de Juca, portas, poço, NPCs, bancas, santuário, horta e curral. Conferir a lanterna ao cair da tarde.
+- [ ] Comparar coleta, Galeria, laboratório vazio, FPS, memória e descarregamento após visitas repetidas.
+
 ## Ateliê 11D
 
 Aprovação estética definitiva das 14 decisões. Implementação compilada. Todas as verificações funcionais do 11D continuam pendentes.
@@ -79,7 +107,7 @@ Aprovação estética registrada em 15/12/2026. Validação funcional manual pen
 
 14/12/2026 · Aprovação estética final da direção C concluída. Compilado e revisado. Validação no jogo aguarda o criador (checklist abaixo). Nenhum teste autorizado ou executado.
 
-- [ ] Continuar com preferência antiga PNG deve manter PNG. Sem preferência, esperar Código. Após escolher o estilo alternativo, Continuar deve respeitá-lo. Em nova jornada, esperar Código no Vale desde o início. Conferir pinheiros, bambus, passagem atrás da copa, ponte e transição para a Planície, sem apagar a jornada atual.
+- [ ] Regra de preferência do 08 substituída pela 01B do 08R. Continuar sempre inicia em Código. Em nova jornada, esperar Código no Vale desde o início. Conferir pinheiros, bambus, passagem atrás da copa, ponte e transição para a Planície, sem apagar a jornada atual.
 - [ ] Na Planície, alternar Código e PNG com Shift+F4, retomar jornada antiga e conferir preferência, escala do herói, clareira, margem, Cais e Anciãos.
 - [ ] Cruzar duas copas em chuva e junto à fogueira. Só as camadas sobre o herói devem clarear e voltar. Conferir raízes imóveis, pontas atrasadas e projeção única.
 - [ ] Deixar pinheiro entalhado e bambu incompleto, meditar, sair do bloco e voltar. Conferir progresso, marcas, queda e tocos ao terminar. Verificar contato do arbusto e retorno de recursos colhidos conforme suas regras. Arbusto comum sem coleta própria.
@@ -164,7 +192,7 @@ grupo novo para o Painel quando você pedir: `T15`)
 - [ ] [auto] Dentro da cerca: corte, Reforço e Disparo não gastam Ki, Vigor nem durabilidade e mostram "Aqui não"; passo,
   bolsa, fala e consumo funcionam; um Disparo de fora pela abertura para na cerca; nenhum animal entra.
 - [ ] [auto] Horários: 18h30 acende, 6h apaga; Lumi fecha às 19h ("A balança dorme. Volte de manhã."); Brasa até 21h, depois
-  só brasa. Continuar às 20h: lanterna acesa, toldo baixado, oficina atendendo, bigorna em silhueta.
+  só brasa. Continuar às 20h: lanterna acesa, toldo baixado, oficina atendendo, bigorna em silhueta e Brasa em contraluz com materiais legíveis.
 - [ ] [auto] Barraca: 0 Moedas + 1 Pele Fina → vender → 8 → comprar 1 erva → 2; Pele de Cobra rende 5; "Falta 1 Moeda" e
   "Faltam 8 Moedas" sem mudar nada; estoque reposto ao amanhecer; Bolsa Simples no 3º amanhecer; venda não abastece.
 - [ ] [auto] Oficina: Machado de Jade 38/150 → 113/135 (1 Jade, 6 Moedas); peça inteira recusada sem cobrar; aviso e
