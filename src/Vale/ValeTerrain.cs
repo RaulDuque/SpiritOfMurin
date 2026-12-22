@@ -134,8 +134,10 @@ public partial class ValeGround : Node2D
                 switch (t)
                 {
                     case VTile.Grass:
-                        R(X, Y, TS, TS, ValeTerrain.Ground);
-                        if (hv % 3 == 0) R(X + hv % 18, Y + (hv >> 6) % 20, 10 + hv % 8, 6 + (hv >> 3) % 6, ValeTerrain.Ground2);
+                        for (int v = 0; v < TS; v += 8)
+                            for (int u = 0; u < TS; u += 8)
+                                R(X+u,Y+v,8,8,ValeTerrain.Ground.Lerp(
+                                    SpiritOfMurin.Plains.MeadowLight.Grass(X+u+4,Y+v+4,.2f,(hv%5)*.25f),.61f));
                         for (int i = 0; i < 5; i++)
                         {
                             uint h2 = ValeTerrain.H(tx * 7 + i, ty * 13 - i); if (h2 % 3 == 2) continue;

@@ -91,6 +91,12 @@ public partial class ChunkGround
                     R(px-3+i*4,py-5-i%2*3,1,2,Mud2);
                 }
         }
+        if (shade && !mud && !bank && patch > .57f)
+        {
+            // Pequenas moitas no mesmo atlas, com o centro livre para a leitura dos objetos.
+            for (int j = 0; j < 3; j++)
+                ValeFlora.Sprig(this,x+8+j*8,y+13+((h>>(j*4))%13),j==1?3:8,tint);
+        }
         if (patch > .51f)
             ValeFlora.Sprig(this,x+(px-x>16?8:24),py-2,bank ? 6 : shade ? 8 : 0,tint);
         ValeFlora.Sprig(this,px,py,motif,tint);

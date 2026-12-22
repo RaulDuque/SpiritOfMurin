@@ -20,7 +20,7 @@ public partial class ChunkGround
 
         if (den) { Elements.EncostaArt.Chao(this,h,X,Y,ts,1); return; }
         if (grove) { Elements.OrvalhoArt.Chao(this,h,X,Y,ts,1); return; }
-        Tufts(tx, ty, X, Y, moisture > 0.3f ? 4 : 3, moisture > 0.35f);
+        Tufts(tx, ty, X, Y, moisture > 0.3f ? 6 : 5, moisture > 0.35f);
 
         if (!Gen.IsCreekTrail(new Vector2I(tx, ty)) && h % (moisture > 0.3f ? 9 : 14) == 0)
         {
@@ -60,6 +60,7 @@ public partial class ChunkGround
         const int step = 4;
         Color ground = SampleGrassGradient(temp, Mathf.FloorToInt((wx - 2) / step), Mathf.FloorToInt((wy - 2) / step), village > 0.5f && moisture < 0.2f);
         var pos = new Vector2(wx,wy)/Gen.Settings.TileSize - Vector2.One*.5f;
+        ground = ground.Lerp(MeadowLight.Grass(wx, wy, shade + moisture*.24f, micro), .69f - .43f*village);
         float irregular = (solar-.5f)*1.45f+(micro-.5f)*.57f;
         if (Gen.GroveAnchor is { } grove)
         {
@@ -228,7 +229,8 @@ public partial class ChunkGround
                 }
                 continue;
             }
-            int h = passagem ? 2 : 2 + (int)((g >> 16) % 6);
+            int h = passagem ? 2 : 3 + (int)((g >> 16) % 8);
+            h = Mathf.Min(y,h);
             float gx = X + x, gy = Y + y;
             Color blade = coolBiome ? TuftCool : Tuft;
             R(gx - 2, gy, 5, 1, TuftDark);
@@ -236,6 +238,12 @@ public partial class ChunkGround
             R(gx + 1, gy - h, 1, 1, TuftLight);
             R(gx - 1, gy - h / 2, 1, h / 2, blade);
             R(gx - 2, gy - h / 2 - 1, 1, 2, TuftLight);
+            if (!passagem && campo > .48f)
+            {
+                R(gx+2,gy-h+2,1,h-2,blade);
+                R(gx+3,gy-h+1,1,2,TuftLight);
+                if (g%23==1) R(gx-1,gy-h,3,1,coolBiome ? BloomBlue : BloomYellow);
+            }
             if (campo > 0.55f) R(gx + 2, gy - h / 2, 1, h / 2, blade);
         }
     }
