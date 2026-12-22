@@ -98,7 +98,7 @@ public static class TartarugaArt
         var pp = _paint ??= new PixelPainter();
         var k = p.Casco.OuPadrao();
         int s = p.Lado < 0 ? -1 : 1;
-        float w = p.MusgoAntigo ? 42 : 36, h = p.MusgoAntigo ? 16 : 12;
+        float w = Mathf.Max(22,k.Largura+(p.MusgoAntigo ? 28 : 22)), h = Mathf.Max(10,k.Altura+(p.MusgoAntigo ? 8 : 4));
         bool dentro = p.Fase == TartarugaFase.Recolhida;
         float lift = dentro || p.Fase == TartarugaFase.Morta ? 0 : 5; // on its legs the shell sits a pixel higher
         float bob = p.Fase == TartarugaFase.Andando && Mathf.Sin(p.T * 4f) > 0 ? 1 : 0;
@@ -108,7 +108,7 @@ public static class TartarugaArt
         if (!dentro) Pernas(pp, s, w, p);
         float neck = p.Fase switch { TartarugaFase.Recolhida => 0, TartarugaFase.Espiando => Mathf.Clamp(p.Pescoco, 0, 1), _ => 1 };
         if (neck > 0) Cabeca(pp, s, w, top + h * 0.55f, neck, p);
-        Casco(pp, w, h, top, Mathf.Max(5,k.Placas));
+        Casco(pp, w, h, top, Mathf.Max(3,k.Placas+2));
         if (p.MusgoAntigo) Musgo(pp, c, w, top, p);
         pp.Flush(c, Contorno);
         if (p.MusgoAntigo && !p.ErvaColhida)
@@ -138,7 +138,7 @@ public static class TartarugaArt
             float f=(j+1)/h;
             int radius=Mathf.RoundToInt(mid*Mathf.Sqrt(f*(2-f)));
             if(j>=h-2) radius--;
-            pp.Rect(-radius,top+j,2*radius,1,j>=h-2?Borda:CascoLuz.Lerp(Placa,f*.86f));
+            pp.Rect(-radius,top+j,2*radius,1,j>=h-2?Borda:Ventre.Lerp(CascoCor,Mathf.Sqrt(f)));
             if(j>=h-2) continue;
             float row = j<h*.48f ? 0 : .5f;
             for(int i=0;i<placas;i++)
@@ -146,12 +146,13 @@ public static class TartarugaArt
                 int x=Mathf.RoundToInt((i+row-placas*.5f)*w/placas + 1.4f*Mathf.Sin(j*.9f));
                 if(Mathf.Abs(x)>radius-3) continue;
                 pp.Rect(x,top+j,1,1,Placa);
-                pp.Rect(x+1,top+j,1,1,j%3==0?Borda:CascoLuz);
+                pp.Rect(x+1,top+j,1,1,j%3==0?CascoLuz:Ventre);
             }
             if(j==(int)(h*.48f)) pp.Rect(-radius+1,top+j,2*radius-2,1,Placa);
         }
         pp.Rect(-mid+3,top+h-2,w-6,1,Ventre);
         pp.Rect(-5,top,10,1,Ventre);
+        for (int j=-mid+4;j<mid-2;j+=5) pp.Rect(j,top+h-2,1,1,Placa);
     }
 
     /// <summary>The four legs, stubby, stepping in turn when walking.</summary>
@@ -186,7 +187,8 @@ public static class TartarugaArt
         pp.Rect(X(s,hx-2,5),hy-3,5,1,PeleLuz);
         pp.Rect(X(s,hx,4),hy+1,4,1,Placa);
         pp.Rect(X(s, hx, 1), hy - 1, 1, 1, PeleLuz);
-        pp.Rect(X(s, hx + 1, 1), hy, 1, 1, Olho);
+        pp.Rect(X(s, hx, 2), hy-1, 2, 2, Olho);
+        pp.Rect(X(s, hx, 1), hy-1, 1, 1, Ventre);
     }
 
     /// <summary>The Musgo-Antigo's moss along the shell and the spirit herb on top (gone once picked).</summary>

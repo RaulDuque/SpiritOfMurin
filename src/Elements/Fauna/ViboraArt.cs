@@ -137,15 +137,16 @@ public static class ViboraArt
         {
             float u = i/(float)(Pontos-1);
             int radius = Mathf.RoundToInt((p.Jade ? 3.6f : 2.35f) *
-                Mathf.SmoothStep(0,.28f,u)*(1-.38f*Mathf.SmoothStep(.81f,1,u)));
+                (k.Grossura/3f)*Mathf.SmoothStep(0,.28f,u)*(1-.38f*Mathf.SmoothStep(.81f,1,u)));
             var q = pts[i];
             float x = s*q.X, y = q.Y;
             pp.Rect(x-radius,y-radius,2*radius+1,2*radius+1,colors[1]);
             if (radius == 0) continue;
             int mark = i % 11;
-            pp.Rect(x-radius,y-radius,2*radius+1,radius*2,colors[mark<4?2:3]);
-            pp.Rect(x,y-radius,1,1,colors[mark<4?4:5]);
-            if (mark==4 || mark==10) pp.Rect(x,y,1,radius,colors[5]);
+            pp.Rect(x-radius,y-radius,2*radius+1,radius*2,colors[mark<3?3:5]);
+            pp.Rect(x,y-radius,1,1,colors[mark<3?4:6]);
+            if (mark==4 || mark==10) pp.Rect(x,y,1,radius,colors[2]);
+            pp.Rect(x,y+radius-1,1,1,colors[4]);
             if (p.Jade && i%9==0) pp.Rect(x,y-radius-1,1,2,Jade[8]);
         }
         Cabeca(pp, s, pts[Pontos - 1], pts[Pontos - 2], p);
@@ -175,9 +176,9 @@ public static class ViboraArt
         for (int i=0;i<=128;i++)
         {
             float u=i/128f;
-            float a=u*4.32f*Mathf.Pi-phase;
-            Vector2 open = new(length*u*(p.Jade?.51f:.78f), Mathf.Sin(a)*(dead?6:length*.105f));
-            Vector2 folded = new(length*(.19f*u+.14f*Mathf.Sin(u*Mathf.Tau*1.7f)),length*.116f*Mathf.Cos(u*Mathf.Tau*1.7f)-k.Cabeca*Mathf.SmoothStep(.68f,1,u));
+            float a=u*k.Ondas*1.56f*Mathf.Pi-phase;
+            Vector2 open = new(length*u*(p.Jade ? .65f : .96f), Mathf.Sin(a)*(dead ? 6 : length*.047f*k.Onda));
+            Vector2 folded = new(length*(.19f*u+.14f*Mathf.Sin(u*Mathf.Tau*1.7f)),length*.0232f*k.AlturaS*Mathf.Cos(u*Mathf.Tau*1.7f)-k.Cabeca*Mathf.SmoothStep(.68f,1,u));
             curve[i]=open.Lerp(folded,coil);
             if (i>0) arc[i]=arc[i-1]+curve[i].DistanceTo(curve[i-1]);
         }
