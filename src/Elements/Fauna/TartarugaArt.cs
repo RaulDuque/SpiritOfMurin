@@ -98,9 +98,9 @@ public static class TartarugaArt
         var pp = _paint ??= new PixelPainter();
         var k = p.Casco.OuPadrao();
         int s = p.Lado < 0 ? -1 : 1;
-        float w = k.Largura, h = k.Altura;
+        float w = p.MusgoAntigo ? 42 : 36, h = p.MusgoAntigo ? 16 : 12;
         bool dentro = p.Fase == TartarugaFase.Recolhida;
-        float lift = dentro || p.Fase == TartarugaFase.Morta ? 0 : 1; // on its legs the shell sits a pixel higher
+        float lift = dentro || p.Fase == TartarugaFase.Morta ? 0 : 5; // on its legs the shell sits a pixel higher
         float bob = p.Fase == TartarugaFase.Andando && Mathf.Sin(p.T * 4f) > 0 ? 1 : 0;
         c.DrawRect(new Rect2(-w / 2 - 1, -1, w + 2, 3), SombraCor);
         if (p.Fase == TartarugaFase.Morta) { Virada(pp, c, w, h); return; }
@@ -108,7 +108,7 @@ public static class TartarugaArt
         if (!dentro) Pernas(pp, s, w, p);
         float neck = p.Fase switch { TartarugaFase.Recolhida => 0, TartarugaFase.Espiando => Mathf.Clamp(p.Pescoco, 0, 1), _ => 1 };
         if (neck > 0) Cabeca(pp, s, w, top + h * 0.55f, neck, p);
-        Casco(pp, w, h, top, k.Placas);
+        Casco(pp, w, h, top, Mathf.Max(5,k.Placas));
         if (p.MusgoAntigo) Musgo(pp, c, w, top, p);
         pp.Flush(c, Contorno);
         if (p.MusgoAntigo && !p.ErvaColhida)
@@ -132,38 +132,59 @@ public static class TartarugaArt
     /// <summary>The shell: a dome (wider at the rim), the light on top, the scutes' seams and the rim's band.</summary>
     private static void Casco(PixelPainter pp, float w, float h, float top, int placas)
     {
-        float x0 = Mathf.Round(-w / 2), y0 = Mathf.Round(top);
-        pp.Rect(x0 + 2, y0, w - 4, 2, CascoCor);
-        pp.Rect(x0 + 1, y0 + 1, w - 2, h - 3, CascoCor);
-        pp.Rect(x0, y0 + 2, w, h - 3, CascoCor);
-        pp.Rect(x0 + 3, y0 + 1, w - 7, 1, CascoLuz); // the light on the dome's top
-        pp.Rect(x0, y0 + h - 2, w, 1, Borda); // the rim
-        // the scutes: vertical seams on the top row and a band across
-        float step = (w - 4) / placas;
-        for (int i = 1; i < placas; i++) pp.Rect(Mathf.Round(x0 + 2 + i * step), y0 + 1, 1, h - 4, Placa);
-        pp.Rect(x0 + 2, Mathf.Round(y0 + (h - 2) * 0.55f), w - 4, 1, Placa);
+        int mid = (int)w/2;
+        for (int j=0;j<h;j++)
+        {
+            float f=(j+1)/h;
+            int radius=Mathf.RoundToInt(mid*Mathf.Sqrt(f*(2-f)));
+            if(j>=h-2) radius--;
+            pp.Rect(-radius,top+j,2*radius,1,j>=h-2?Borda:CascoLuz.Lerp(Placa,f*.86f));
+            if(j>=h-2) continue;
+            float row = j<h*.48f ? 0 : .5f;
+            for(int i=0;i<placas;i++)
+            {
+                int x=Mathf.RoundToInt((i+row-placas*.5f)*w/placas + 1.4f*Mathf.Sin(j*.9f));
+                if(Mathf.Abs(x)>radius-3) continue;
+                pp.Rect(x,top+j,1,1,Placa);
+                pp.Rect(x+1,top+j,1,1,j%3==0?Borda:CascoLuz);
+            }
+            if(j==(int)(h*.48f)) pp.Rect(-radius+1,top+j,2*radius-2,1,Placa);
+        }
+        pp.Rect(-mid+3,top+h-2,w-6,1,Ventre);
+        pp.Rect(-5,top,10,1,Ventre);
     }
 
     /// <summary>The four legs, stubby, stepping in turn when walking.</summary>
     private static void Pernas(PixelPainter pp, int s, float w, in TartarugaPose p)
     {
-        float step = p.Fase == TartarugaFase.Andando ? (Mathf.Sin(p.T * 4f) > 0 ? 1 : -1) : 0;
-        float a = Mathf.Round(w / 2 - 3), b = Mathf.Round(-w / 2 + 1);
-        pp.Rect(X(s, a + step, 2), -2, 2, 2, Pele);
-        pp.Rect(X(s, b - step, 2), -2, 2, 2, Pele);
-        pp.Rect(X(s, a - 2 - step, 2), -1, 2, 1, PeleLuz);
-        pp.Rect(X(s, b + 2 + step, 2), -1, 2, 1, PeleLuz);
+        float wave = p.Fase == TartarugaFase.Andando ? Mathf.Sin(p.T*4f) : 0;
+        for(int i=0;i<4;i++)
+        {
+            int side=i%2==0?1:-1;
+            float stride=(i<2?1:-1)*side*wave;
+            float hip=side*(w*.31f)+(i<2?-3:0), foot=hip+stride*3;
+            float y=i<2?-3:-1-Mathf.Max(0,stride)*2;
+            pp.Line(s*hip,-7,s*foot,y,Pele,3);
+            pp.Rect(X(s,foot-1,4),y,4,1,PeleLuz);
+            pp.Rect(X(s,foot+2,1),y,1,1,Ventre);
+        }
     }
 
     /// <summary>The head on its neck: out in front when walking; only part of the way when peeking.</summary>
     private static void Cabeca(PixelPainter pp, int s, float w, float y, float neck, in TartarugaPose p)
     {
-        float baseX = w / 2 - 1, len = Mathf.Round(4 * neck);
+        float baseX = w / 2 - 1, len = Mathf.Round(9 * neck);
         float bob = p.Fase == TartarugaFase.Parada && Mathf.Sin(p.T * 1.5f) > 0.6f ? 1 : 0;
         float hy = Mathf.Round(y + bob);
-        if (len >= 1) pp.Rect(X(s, baseX, len), hy, len, 2, Pele);
+        if (len >= 1)
+        {
+            pp.Rect(X(s, baseX, len), hy-1, len, 4, Pele);
+            pp.Rect(X(s, baseX, len), hy, len, 1, Ventre);
+        }
         float hx = baseX + len;
-        pp.Rect(X(s, hx - 1, 3), hy - 1, 3, 3, Pele);
+        pp.Rect(X(s, hx - 3, 7), hy - 2, 7, 5, Pele);
+        pp.Rect(X(s,hx-2,5),hy-3,5,1,PeleLuz);
+        pp.Rect(X(s,hx,4),hy+1,4,1,Placa);
         pp.Rect(X(s, hx, 1), hy - 1, 1, 1, PeleLuz);
         pp.Rect(X(s, hx + 1, 1), hy, 1, 1, Olho);
     }
@@ -172,12 +193,15 @@ public static class TartarugaArt
     private static void Musgo(PixelPainter pp, CanvasItem c, float w, float top, in TartarugaPose p)
     {
         float x0 = Mathf.Round(-w / 2), y0 = Mathf.Round(top);
-        pp.Rect(x0 + 1, y0 + 1, 3, 2, MusgoCor);
-        pp.Rect(x0 + w - 5, y0 + 2, 4, 2, MusgoCor);
-        pp.Rect(x0 + 5, y0, 3, 1, MusgoLuz);
-        pp.Rect(x0 + 2, y0 + 3, 1, 1, MusgoLuz);
+        pp.Rect(x0 + 8, y0 + 3, 5, 3, MusgoCor);
+        pp.Rect(x0 + w - 11, y0 + 3, 4, 2, MusgoCor);
+        pp.Rect(x0 + 11, y0 + 2, 3, 1, MusgoLuz);
+        pp.Rect(x0 + 9, y0 + 4, 1, 1, MusgoLuz);
+        pp.Rect(-6,y0-1,5,2,MusgoLuz);
+        pp.Rect(3,y0-2,6,3,MusgoCor);
         if (p.ErvaColhida) return;
-        // the herb: a stem and three pale leaves
+        pp.Rect(-4,y0-7,3,2,ErvaCaule);
+        pp.Rect(-3,y0-6,3,1,Erva);
         pp.Rect(0, y0 - 4, 1, 4, ErvaCaule);
         pp.Rect(-2, y0 - 4, 2, 1, Erva);
         pp.Rect(1, y0 - 5, 2, 1, Erva);
@@ -192,6 +216,7 @@ public static class TartarugaArt
         pp.Rect(x0, y0 + 1, w, h - 5, Ventre);
         pp.Rect(x0 + 2, y0 + h - 4, w - 4, 1, Borda);
         pp.Rect(0, y0 + 1, 1, h - 5, Placa);
+        for(int j=3;j<h-4;j+=4) pp.Rect(x0+3,y0+j,w-6,1,Borda);
         pp.Rect(x0 + 1, y0 - 1, 2, 1, Pele); pp.Rect(x0 + w - 3, y0 - 1, 2, 1, Pele);
         pp.Flush(c, Contorno);
     }

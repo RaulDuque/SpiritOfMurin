@@ -34,6 +34,8 @@ public struct ViboraPose
     public float T;
     /// <summary>0–1 how far the strike has gone (0 coiled, 1 fully out).</summary>
     public float Bote;
+    /// <summary>Distance in world pixels, independent of frame rate and idle time.</summary>
+    public float Travel;
     /// <summary>True for the rare Víbora Jade.</summary>
     public bool Jade;
     /// <summary>0–1: a white flash right after a hit.</summary>
@@ -112,7 +114,7 @@ public static class ViboraArt
     /// <summary>The ground shadow (the same as the other animals).</summary>
     public static readonly Color SombraCor = new(8 / 255f, 10 / 255f, 8 / 255f, 0.35f);
 
-    private const int Pontos = 16;
+    private const int Pontos = 81;
     [System.ThreadStatic] private static PixelPainter? _paint;
 
     /// <summary>Draws the viper on <paramref name="c"/> in <paramref name="p"/>.</summary>
@@ -124,29 +126,30 @@ public static class ViboraArt
         Span<Vector2> pts = stackalloc Vector2[Pontos];
         Espinha(p, k, pts);
         // the shadow: a thin band under the body
-        for (int i = 0; i < Pontos; i += 2)
+        for (int i = 0; i < Pontos; i += 3)
         {
             var q = pts[i];
             c.DrawRect(new Rect2(s * q.X - 1, Mathf.Max(q.Y, 0) + 1, 2, 1), SombraCor);
         }
-        Color corpo = p.Jade ? JadeCorpo : Corpo, luz = p.Jade ? JadeLuz : CorpoLuz, losango = p.Jade ? JadeLosango : Losango;
-        // the body from the tail (0) to the neck, thin at both ends
-        for (int i = 0; i < Pontos - 1; i++)
+        Color[] colors = p.Jade ? Jade : Grass;
+        // Paint tail to neck. Later sections cover earlier ones at intersections.
+        for (int i = 0; i < Pontos; i++)
         {
-            float t = i / (float)(Pontos - 1);
-            int w = t < 0.2f ? 1 : t > 0.88f ? Mathf.Max(1, (int)k.Grossura - 1) : (int)k.Grossura;
-            pp.Line(s * pts[i].X, pts[i].Y, s * pts[i + 1].X, pts[i + 1].Y, corpo, w);
-        }
-        // the light along the top and the dark diamonds on the back
-        for (int i = 3; i < Pontos - 2; i++)
-        {
+            float u = i/(float)(Pontos-1);
+            int radius = Mathf.RoundToInt((p.Jade ? 3.6f : 2.35f) *
+                Mathf.SmoothStep(0,.28f,u)*(1-.38f*Mathf.SmoothStep(.81f,1,u)));
             var q = pts[i];
-            if (i % 3 == 0) pp.Rect(Mathf.Round(s * q.X) - 1, Mathf.Round(q.Y) - 1, 2, 2, losango);
-            else if (i % 3 == 1) pp.Rect(Mathf.Round(s * q.X), Mathf.Round(q.Y) - 1, 1, 1, luz);
+            float x = s*q.X, y = q.Y;
+            pp.Rect(x-radius,y-radius,2*radius+1,2*radius+1,colors[1]);
+            if (radius == 0) continue;
+            int mark = i % 11;
+            pp.Rect(x-radius,y-radius,2*radius+1,radius*2,colors[mark<4?2:3]);
+            pp.Rect(x,y-radius,1,1,colors[mark<4?4:5]);
+            if (mark==4 || mark==10) pp.Rect(x,y,1,radius,colors[5]);
+            if (p.Jade && i%9==0) pp.Rect(x,y-radius-1,1,2,Jade[8]);
         }
-        if (p.Fase != ViboraFase.Morta) pp.Rect(Mathf.Round(s * pts[6].X), Mathf.Round(pts[6].Y) + 1, 1, 1, Ventre);
         Cabeca(pp, s, pts[Pontos - 1], pts[Pontos - 2], p);
-        pp.Flush(c, Contorno);
+        pp.Flush(c, colors[0]);
         if (p.Flash > 0)
             for (int i = 0; i < Pontos; i += 2) c.DrawRect(new Rect2(s * pts[i].X - 1, pts[i].Y - 1, 3, 3), new Color(1, 1, 1, Mathf.Min(1, p.Flash * 3)));
     }
@@ -159,42 +162,65 @@ public static class ViboraArt
     public static void Espinha(in ViboraPose p, in ViboraCurva k, Span<Vector2> pts)
     {
         int n = pts.Length;
-        float L = k.Comprimento;
-        for (int i = 0; i < n; i++)
+        // Resample the spine by arc distance. Anchor the neck at the old visual strike point.
+        Span<Vector2> curve = stackalloc Vector2[129];
+        Span<float> arc = stackalloc float[129];
+        arc[0] = 0;
+        float strike = p.Fase == ViboraFase.Bote ? Mathf.Clamp(p.Bote,0,1) : 0;
+        float coil = p.Fase switch { ViboraFase.Enrolada => 1, ViboraFase.Alerta => .54f,
+            ViboraFase.Bote => 1-strike, _ => 0 };
+        float length = p.Jade ? 116 : 70;
+        float phase = p.Travel*Mathf.Tau/32;
+        bool dead = p.Fase == ViboraFase.Morta;
+        for (int i=0;i<=128;i++)
         {
-            float t = i / (float)(n - 1);
-            Vector2 solta = new(-L / 2 + t * L, k.Onda * Mathf.Sin(Mathf.Tau * k.Ondas * t + Fase(p) ));
-            // the S: the body bunched into a third of its length, the front third rising to hold the head up
-            float rise = Mathf.SmoothStep(0.62f, 1f, t) * k.Cabeca;
-            // one full S (two bends) over two thirds of the length, the head end lifted and pulled back over the body
-            Vector2 s = new(-L * 0.36f + t * L * 0.62f - Mathf.SmoothStep(0.75f, 1f, t) * 3, k.AlturaS * Mathf.Sin(Mathf.Tau * t + Mathf.Pi) * (1 - 0.5f * Mathf.SmoothStep(0.75f, 1f, t)) - rise);
-            Vector2 bote = new(-L * 0.36f + t * (L * 0.62f + k.Alcance), 0.8f * Mathf.Sin(Mathf.Tau * t) * (1 - t) - Mathf.SmoothStep(0.8f, 1f, t) * 2);
-            pts[i] = p.Fase switch
-            {
-                ViboraFase.Enrolada => s,
-                ViboraFase.Alerta => solta.Lerp(s, 0.45f),
-                ViboraFase.Bote => s.Lerp(bote, Mathf.Clamp(p.Bote, 0, 1)),
-                ViboraFase.Morta => new Vector2(-L / 2 + t * L, 1.2f * Mathf.Sin(Mathf.Tau * 0.8f * t)),
-                _ => solta,
-            };
-            pts[i] = pts[i].Round();
+            float u=i/128f;
+            float a=u*4.32f*Mathf.Pi-phase;
+            Vector2 open = new(length*u*(p.Jade?.51f:.78f), Mathf.Sin(a)*(dead?6:length*.105f));
+            Vector2 folded = new(length*(.19f*u+.14f*Mathf.Sin(u*Mathf.Tau*1.7f)),length*.116f*Mathf.Cos(u*Mathf.Tau*1.7f)-k.Cabeca*Mathf.SmoothStep(.68f,1,u));
+            curve[i]=open.Lerp(folded,coil);
+            if (i>0) arc[i]=arc[i-1]+curve[i].DistanceTo(curve[i-1]);
+        }
+        float scale = length/Mathf.Max(arc[128],.01f);
+        float reach = Mathf.Lerp(k.Comprimento*.5f,k.Comprimento*.26f-3,coil);
+        if (p.Fase==ViboraFase.Bote) reach=Mathf.Lerp(k.Comprimento*.26f-3,k.Comprimento*.26f+k.Alcance,strike);
+        Vector2 anchor = new(reach-2,-2-k.Cabeca*coil);
+        if (dead) anchor.X = length*.42f;
+        int j=1;
+        for(int i=0;i<n;i++)
+        {
+            float target=arc[128]*i/(n-1);
+            while(j<128 && arc[j]<target) j++;
+            float f=(target-arc[j-1])/Mathf.Max(.001f,arc[j]-arc[j-1]);
+            pts[i]=(anchor+(curve[j-1].Lerp(curve[j],f)-curve[128])*scale).Round();
         }
     }
 
-    // the slither's wave travels along the body while moving; still on the stone
-    private static float Fase(in ViboraPose p) => p.Fase is ViboraFase.Rastejando or ViboraFase.Voltando ? -p.T * 9f : 0.6f;
+    private static readonly Color[] Grass = { new("#14191a"),new("#24291e"),new("#404529"),new("#626735"),new("#858347"),new("#afa459"),new("#d7c479"),new("#f5e7ac"),new("#b74634") };
+    private static readonly Color[] Jade = { new("#0b1923"),new("#0d3038"),new("#11494a"),new("#15655a"),new("#218e70"),new("#49bd8a"),new("#99e7b0"),new("#d9fff0"),new("#66ffe7") };
+    private static readonly string[] Wedge = "..000000../.04565320./0365544320/02431016420/01320a03310/.0122111100/..03456650/...000000".Split('/');
+    private static readonly string[] Crown = "...0000000../.0035786530/025676554320/0134210184320/0122080134210/.011111111110/..0356776650/...00000000".Split('/');
 
     /// <summary>The head: a wedge wider than the neck, the yellow eye, and the tongue flicking when it is alert or coiled.</summary>
     private static void Cabeca(PixelPainter pp, int s, Vector2 head, Vector2 neck, in ViboraPose p)
     {
-        Color cor = p.Jade ? JadeCabeca : CabecaCor;
-        float hx = Mathf.Round(s * head.X), hy = Mathf.Round(head.Y);
-        float x0 = s > 0 ? hx - 1 : hx - 3;
-        pp.Rect(x0, hy - 1, 4, 3, cor);
-        pp.Rect(s > 0 ? hx + 3 : hx - 4, hy, 1, 1, cor); // the snout
-        if (p.Fase != ViboraFase.Morta) pp.Rect(s > 0 ? hx + 1 : hx - 2, hy - 1, 1, 1, Olho);
+        var colors = p.Jade ? Jade : Grass;
+        var rows = p.Jade ? Crown : Wedge;
+        float hx = s*head.X, hy = head.Y;
+        int gape = p.Fase==ViboraFase.Bote ? Mathf.RoundToInt(3*p.Bote) : 0;
+        for (int y=0;y<rows.Length;y++)
+            for (int x=0;x<rows[y].Length;x++)
+            {
+                char code=rows[y][x];
+                if (code=='.') continue;
+                Color tone=code=='a' ? (p.Fase==ViboraFase.Morta ? colors[1] : p.Jade ? Jade[8] : Olho)
+                    : code=='9' ? Lingua : colors[code-'0'];
+                int drop=y>=rows.Length-2 ? gape : 0;
+                pp.Rect(hx+s*(x-3),hy+y-4+drop,1,1,tone);
+            }
+        if (gape>0) pp.Rect(hx+s*4,hy+2,1,gape,colors[7]);
         bool lingua = p.Fase is ViboraFase.Alerta or ViboraFase.Enrolada && Mathf.Sin(p.T * 14f) > 0;
-        if (lingua) pp.Rect(s > 0 ? hx + 4 : hx - 6, hy, 2, 1, Lingua);
+        if (lingua) pp.Rect(s > 0 ? hx + 8 : hx - 10, hy, 2, 1, Lingua);
     }
 
     /// <summary>

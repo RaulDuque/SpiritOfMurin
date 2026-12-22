@@ -136,6 +136,8 @@ public partial class Viper : Node2D, IHittable
         var d = Target?.Noise switch { Player.NoiseLevel.Still => Disturbance.Still, Player.NoiseLevel.Sneak => Disturbance.Sneak, Player.NoiseLevel.Loud => Disturbance.Loud, _ => Disturbance.Walk };
         bool canBite = Target != null && Target.Health > 0 && !Target.Invulnerable;
         var step = Brain.Update(dt, player, d, hour, canBite);
+        if (Brain.State != ViperState.Hidden)
+            _travel = (_travel + GlobalPosition.DistanceTo(step.Position)) % 32f;
         GlobalPosition = step.Position;
         Visible = Brain.State != ViperState.Hidden;
         if (step.Bit && Target != null && Target.TakeDamage(ViperSettings.Current.BiteDamage, Brain.Position)) Bit?.Invoke(this);
@@ -152,7 +154,14 @@ public partial class Viper : Node2D, IHittable
     }
 
     /// <summary>The drawing's pose now (also the Inspeção's and the board's).</summary>
-    public ViboraPose Pose() => PoseOf(Brain.State, Brain.Facing, _t, Brain.StrikeOut, Rare, _flash);
+    public ViboraPose Pose()
+    {
+        var pose = PoseOf(Brain.State, Brain.Facing, _t, Brain.StrikeOut, Rare, _flash);
+        pose.Travel = _travel;
+        return pose;
+    }
+
+    private float _travel;
 
     /// <summary>The drawing's pose for a state.</summary>
     public static ViboraPose PoseOf(ViperState st, Vector2 facing, float t, float strikeOut, bool rare, float flash = 0) => new()

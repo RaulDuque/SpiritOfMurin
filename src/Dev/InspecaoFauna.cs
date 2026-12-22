@@ -358,14 +358,16 @@ public partial class Inspecao
             // the loop, big, on its stone with its grass
             for (int row = 0; row < 2; row++)
             {
-                var at = new Vector2(120, 105 + row * 85);
-                DrawSetTransform(at + new Vector2(-12, 6), 0, Vector2.One * 3);
+                var at = new Vector2(164, 105 + row * 85);
+                DrawSetTransform(at + new Vector2(-12, 6), 0, Vector2.One * 2);
                 ViboraArt.PedraQuente(this, _t, true);
-                DrawSetTransform(at + new Vector2(0, 18), 0, Vector2.One * 3);
+                DrawSetTransform(at + new Vector2(0, 18), 0, Vector2.One * 2);
                 ViboraArt.Capim(this, _t, st is ViperState.Stir or ViperState.Coiled);
                 float back = st == ViperState.Return ? (1 - k) * 8 : 0;
-                DrawSetTransform(at + new Vector2(back * 3, 0), 0, Vector2.One * 3);
-                ViboraArt.Draw(this, Viper.PoseOf(st, st == ViperState.Return ? Vector2.Left : Vector2.Right, _t, strike, row == 1));
+                DrawSetTransform(at + new Vector2(back * 2, 0), 0, Vector2.One * 2);
+                var pose = Viper.PoseOf(st, st == ViperState.Return ? Vector2.Left : Vector2.Right, _t, strike, row == 1);
+                pose.Travel = st == ViperState.Return ? k * 8 : 0;
+                ViboraArt.Draw(this, pose);
                 DrawSetTransform(Vector2.Zero, 0, Vector2.One);
                 Text(row == 0 ? "comum" : "Víbora Jade (raro)", at + new Vector2(-100, -36), 9, "#a6f2e2");
             }
@@ -374,7 +376,7 @@ public partial class Inspecao
             // the same at the game's size
             for (int i = 0; i < 5; i++)
             {
-                var at = new Vector2(30 + i * 46, 292);
+                var at = new Vector2(65 + i * 82, 292);
                 ViperState fs = (ViperState)(i switch { 0 => 0, 1 => 1, 2 => 2, 3 => 3, _ => 4 });
                 DrawSetTransform(at, 0, Vector2.One);
                 ViboraArt.Draw(this, Viper.PoseOf(fs, Vector2.Right, _t, fs == ViperState.Strike ? 1 : 0, false));
@@ -405,10 +407,10 @@ public partial class Inspecao
             for (int row = 0; row < 2; row++)
             {
                 var at = new Vector2(130, 110 + row * 85);
-                DrawSetTransform(at, 0, Vector2.One * 4);
+                DrawSetTransform(at, 0, Vector2.One * 2);
                 TartarugaArt.Draw(this, Turtle.PoseOf(st, Vector2.Right, _t, st == TurtleState.Peek ? k : 1, st == TurtleState.Walk, row == 1, false));
                 DrawSetTransform(Vector2.Zero, 0, Vector2.One);
-                Text(row == 0 ? "comum" : "Musgo-Antigo (raro)", at + new Vector2(-110, -40), 9, "#a6f2e2");
+                Text(row == 0 ? "comum" : "Musgo-Antigo (raro)", at + new Vector2(-110, -56), 9, "#a6f2e2");
             }
             string now = st switch { TurtleState.Withdrawn => $"recolhida: o casco fechado segura {s.FrontReduction:P0} de frente", TurtleState.Peek => "espiando: casco aberto (a abertura)", _ => "andando" };
             Text($"agora: {now}", new Vector2(10, 262), 9);
