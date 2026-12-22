@@ -1,5 +1,9 @@
 # Fauna — Víbora da Grama e Tartaruga de Riacho (T08b)
 
+## 11E.7 · revisão visual
+
+Espinha agora reamostra por comprimento de arco e usa distância acumulada para a onda, mantendo o bote vinculado à fase do cérebro. As medidas do JSON alimentam o perfil visual ampliado. Casco e pernas usam duas linhas de placas, quatro apoios e uma extensão progressiva ao espiar. Preservar os 70° para cada lado da frente, redução de 90% apenas com casco fechado, colheita, veneno e espólios. Validar em movimento antes do aceite final.
+
 *Criado em 2026-11-28 com a T08b. É a fonte única das decisões das duas espécies; a T08
 (`user-docs/tasks/T08-fauna-expandida-chefes.md`) aponta para cá. Prancha aprovada:
 `user-docs/relatorios/2026-11-28-t08b-prancha-vibora-tartaruga.html`. Valores em `assets/data/plains/plains_vibora.json` e

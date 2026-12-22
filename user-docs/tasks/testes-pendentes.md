@@ -1,5 +1,15 @@
 # Testes pendentes — implementado não significa testado
 
+## 11E.7 e 08R.3 · campanha após Da relva ao mar
+
+Aprovação artística das referências recebida. Conferência HTML e compilação não validam a campanha.
+
+- [ ] Comparar Vale e Planície a 1×, jornada antiga e nova, sem mudar zoom. Cruzar limites de blocos e voltar de dia e sob chuva.
+- [ ] Conferir margens, lago, Cais iluminado, lama, caminho, rochas, ervas, transparência, vento e custo de movimento com Ki.
+- [ ] Galeria e Inspeção, Grama e Jade em repouso, alerta, bote vertical e lateral, volta, morte e veneno. Conferir cabeça contra área de assistência e possíveis cortes da cauda.
+- [ ] Riacho e Musgo-Antigo em caminhada, recolhimento, defesa frontal, abertura lateral, colheita única e carcaças.
+- [ ] Medir picos de tempo por bloco, memória após ida e volta, quadros com répteis, cache, mapa e migração dos patos. Nenhuma validação funcional marcada como concluída.
+
 ## Ateliê 08R.2 · [Campanha e fauna](../relatorios/2026-12-19-atelier08r2.md)
 
 **08R e 08R.2 encerrados com aprovação estética em 22/12/2026.** Todos os itens funcionais abaixo continuam abertos. [Relatório definitivo](../relatorios/2026-12-22-atelier08r-final.md).

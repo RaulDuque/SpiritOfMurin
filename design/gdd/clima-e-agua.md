@@ -1,5 +1,11 @@
 # Clima, água e vegetação reativa (T09)
 
+## 08R.3 · apresentação da geografia existente
+
+A Planície usa a rampa do Imugi modulada pelo leito, vaus, sombra e identidade do Cais. Reflexos e ondulação aproveitam WaterFx e o clima vigente. O Rio Nublado usa a mesma família cromática com seu bloqueio original. A distância visual nunca decide se o jogador nada, anda, gasta Ki ou atravessa. A apresentação também vale para jornadas antigas quando o chão é redesenhado.
+
+Preservar lagoas pequenas. Larguras nominais de 750, 1.500, 3.000, 6.000 e 7.500 px e direção costeira aprovadas como estudos. Geração separada depende das [decisões hidrográficas](../../user-docs/relatorios/2026-12-22-atelier11e7-bacias.md).
+
 *Status: implementado em 2026-11-30 (entregas A, B e C da T09). Testes aguardam solicitação do criador.*
 *Tarefa: `user-docs/tasks/T09-clima-e-agua.md`. Relatório: `user-docs/relatorios/2026-11-30-t09-clima-e-agua.md`.*
 

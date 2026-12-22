@@ -1,5 +1,11 @@
 # Fauna dos futuros biomas
 
+## 11E.7 · regiões lacustres e costa
+
+A costa tem direção aprovada e geração pendente. Planejar areia seca ocre, faixa úmida escurecida, espuma direcional, água costeira clara, recifes esverdeados, faixa intermediária, mar profundo e abismo com contraste mínimo. Acompanhar a normal da costa com ondas, calcular deriva pela tangente, modular cristas por vento e tempestades. Na foz, interpolar salinidade e turbidez sem mudar silenciosamente as regras de pesca. Reservar águas navegáveis, rotas de embarcações e regresso à terra antes de posicionar ilhas e criaturas espirituais.
+
+Manter a Marinha A/B/C no futuro litoral, sem três raridades. Cascavel +15% aguarda terreno seco compatível. Nas bacias ancestrais, avaliar tartarugas gigantes separadamente do Musgo-Antigo. Imugi continua mitológico. Ver [arquitetura e escolhas](../../user-docs/relatorios/2026-12-22-atelier11e7-bacias.md).
+
 **Proposta pendente de aprovação · 11E. Sem efeito no jogo.**
 
 

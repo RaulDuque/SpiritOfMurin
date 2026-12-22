@@ -1,5 +1,13 @@
 # Art Bible: SpiritOfMurin
 
+## 11E.7 e 08R.3 · Da relva ao mar — direção oficial
+
+Aprovação artística de Jabuti, Bosque, Margem, Imugi, Lago 2×, Lago 4×, Praia, Recifes e Mar aberto. As pranchas 11E.6 e 11E.7 são o gabarito. Manter leitura em 1× com Espadachim Negro B de 48 px, Natureza Viva C, seis portes, onze silhuetas, espaços livres e paleta F no Vale. Usar manchas finas em coordenadas mundiais, brotos claros, flores esparsas, sombra fria, barranco de terra e reflexos curtos. Não redesenhar a distribuição para compor uma captura.
+
+Da margem à maior profundidade diurna, usar #87B69A → #67A69A → #52968D → #468782 → #397A80 → #306D76 → #295E6C → #245569 → #224E5C → #1B3E4C. Preservar a iluminação local e as pistas de travessia. Areia seca e úmida, espuma, recifes e águas oceânicas ficam como linguagem de bioma futuro.
+
+Anatomia individual é um eixo independente, regido pelo [contrato da fauna](../gdd/classificacao-universal-da-fauna.md). Víbora da Grama de 80 px em arco, Jade com reflexos minerais, Riacho de quilha baixa e Musgo-Antigo com jardim sobre o casco são referências da campanha. Cascavel de 112 px com cabeça +15% e três anatomias marinhas de 64 px ficam reservadas. A aprovação das referências precede a avaliação do resultado em jogo.
+
 > **Status**: Draft
 > **Owned By**: art-director
 > **Last Updated** · 2026-12-16 · Ateliê 11B aprovado definitivamente. Guardião B e Alfa Carmesim continuam oficiais.

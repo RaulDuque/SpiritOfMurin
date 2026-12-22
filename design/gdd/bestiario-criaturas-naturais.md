@@ -1,5 +1,9 @@
 # Bestiário natural · proposta pendente de aprovação
 
+## Decisões parciais ratificadas em 11E.7
+
+Víbora da Grama e Tartaruga do Riacho usam a nova apresentação de campanha. A Cascavel preserva guizo e padrão de Pedra quente com cabeça +15%. A Tartaruga Marinha inclui simultaneamente A oval ampla, B hidrodinâmica e C de cabeça robusta, em 64 px. São anatomias individuais da mesma espécie. Cascavel, Marinha, Naja, Píton, Sucuri e Jabuti permanecem estudos para outros habitats. Os demais candidatos deste catálogo continuam sujeitos a decisão própria.
+
 Caderno morfológico. As medidas são direções de arte em pixels. Não inferir escala física, raridade, poder ou alcance. A numeração inicial V01–V12 e T01–T10 não consta na base 915f999 nem no primeiro anexo disponível. São ensaios provisórios de ocupação desses lugares. A [prancha anterior](../../user-docs/relatorios/2026-12-18-atelier11e-repteis.html) continua íntegra, inclusive as alternativas A/B/C de tartaruga. Os códigos são editoriais. O catálogo inclui remissões a formas sobrenaturais para manter a sequência.
 
 ## 11E.2A · Corpo flexível

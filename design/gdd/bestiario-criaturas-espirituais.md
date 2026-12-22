@@ -1,5 +1,9 @@
 # Bestiário espiritual · sinais e fronteiras
 
+## 11E.7 · referências de campanha
+
+Víbora de Jade e Musgo-Antigo compartilham o desenho das poses com os parentes naturais. Diferenciar a primeira pela cunha fria, escamas e brilho jade, e o segundo por placas mais altas, líquen e erva destacada enquanto disponível. O jardim não concede outra coleta. A aprovação não amplia a lista de encontros.
+
 **Proposta pendente de aprovação · 11E. Sem efeito no jogo.**
 
 

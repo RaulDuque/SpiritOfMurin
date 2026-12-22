@@ -1,5 +1,13 @@
 # Classificação universal da fauna
 
+## Diretriz permanente · indivíduo e espécie (11E.7)
+
+Registrar separadamente espécie, anatomia individual, sexo quando aplicável, idade, porte, pelagem ou pigmentação, raridade, natureza espiritual, reino de cultivo e poder de combate. Uma alteração visual jamais recalcula dano, colisão, sexo ou chance de encontro.
+
+O contrato IndividualAnatomy.Sample usa o ID persistente e um canal numérico estável. O canal 1 seleciona a forma marinha A/B/C dentro da mesma espécie. É uma API preparada, sem geração de indivíduos marinhos. Reservar canais distintos para comprimento e largura, proporção da cabeça, musculatura, pigmentação, placas, marcas, idade aparente e assimetrias leves. Manter limites por espécie. A idade aparente deve respeitar a fase de vida real.
+
+Para lobos, cervos, javalis, tigres e cabras, validar silhueta, juntas, leitura de sexo e juventude em cada perfil antes de ativá-lo. Reusar o mesmo identificador ao carregar o indivíduo, desenhar a carcaça ou retornar ao bloco. Nunca usar índice do nó, hora ou ordem de geração. Congelar a versão da tabela por jornada se mudar o conjunto de formas. Na falta de ID durável, manter o modelo legado até existir migração explícita. Nenhuma espécie existente recebeu sorteio novo.
+
 **Proposta pendente de aprovação · 11E. Sem efeito no jogo.**
 
 
