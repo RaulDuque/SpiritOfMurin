@@ -1,5 +1,7 @@
 # Tarefas do SpiritOfMurin — ponto de retomada
 
+**11E.6 · Escamas entre Rios e Bosques.** [Prancha ambiental](../relatorios/2026-12-22-atelier11e6-escamas.html) · [Decisões consolidadas](../relatorios/2026-12-22-atelier11e6-escamas.md). Aguardar aprovação artística. Sem implementação no jogo.
+
 **11E.5** · [Corpo e percurso](../relatorios/2026-12-18-atelier11e-repteis-movimento.html) · [Relatório e decisões](../relatorios/2026-12-18-atelier11e-repteis-movimento.md) · Avaliação artística pendente. Implementação separada.
 **11E.4** · [Forma e movimento](../relatorios/2026-12-18-atelier11e-repteis-refinamento.html) · [Relatório e escolhas](../relatorios/2026-12-18-atelier11e-repteis-refinamento.md) · Aguardando avaliação individual. Implementação pendente.
 **11E.3** · [12 estudos de alta fidelidade](../relatorios/2026-12-18-atelier11e-repteis-alta-fidelidade.html) · [Parecer artístico](../relatorios/2026-12-18-atelier11e-repteis-alta-fidelidade.md) · Aguardando aprovação visual.

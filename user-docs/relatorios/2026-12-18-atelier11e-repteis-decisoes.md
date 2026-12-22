@@ -1,5 +1,7 @@
 # 11E · Votação em lote
 
+**Histórico das rodadas 11E e 11E.2.** A votação atual está reunida em [11E.6 · Escamas entre Rios e Bosques](2026-12-22-atelier11e6-escamas.md). Os códigos a seguir pertencem às rodadas originais.
+
 [Prancha](2026-12-18-atelier11e-repteis.html) · [Fundamentação](2026-12-18-atelier11e-repteis.md). Nenhum item aprovado por antecipação. Custos relativos estimados para C#. A escolha 06 é independente e só autoriza HUD se indicada explicitamente.
 
 | Nº e situação atual | A | B | C | Parecer, custo e efeito |

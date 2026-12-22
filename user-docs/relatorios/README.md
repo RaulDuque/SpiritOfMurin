@@ -6,6 +6,7 @@ Documentação de cada sessão de trabalho para o criador revisar: o que foi dec
 
 | Data | Arquivo | Conteúdo |
 |---|---|---|
+| 2026-12-22 | [11E.6 · Escamas entre Rios e Bosques](2026-12-22-atelier11e6-escamas.html) | [16 cenas e decisões consolidadas](2026-12-22-atelier11e6-escamas.md) · aprovação artística pendente |
 | 18/12/2026 | [11E.5](2026-12-18-atelier11e-repteis-movimento.md) · [Prancha](2026-12-18-atelier11e-repteis-movimento.html) | Proporções, percurso livre e comparações de sucuri e naja. |
 | 18/12/2026 | [11E.4](2026-12-18-atelier11e-repteis-refinamento.md) · [Prancha](2026-12-18-atelier11e-repteis-refinamento.html) | Forma e movimento dos 12 répteis, com estudo exclusivo do Imugi. |
 | 18/12/2026 | [11E.3](2026-12-18-atelier11e-repteis-alta-fidelidade.md) · [Prancha](2026-12-18-atelier11e-repteis-alta-fidelidade.html) | Doze estudos de alta fidelidade e 22 referências recuperadas. |
