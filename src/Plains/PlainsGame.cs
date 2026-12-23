@@ -216,7 +216,14 @@ public partial class PlainsGame : Node2D, IMapSource
     /// <inheritdoc />
     public override void _Ready()
     {
-        foreach (string a in Args())
+        if (InspectingWater)
+        {
+            Start = StartMode.New;
+            ShowIntro = TestMap = Gallery = false;
+            Preloaded = AwakenFrom = null;
+            SavePath = ""; // No file-backed journey in this scene.
+        }
+        else foreach (string a in Args())
         {
             if (a == "--new") Start = StartMode.New;
             else if (a == "--continue") Start = StartMode.Continue;
@@ -251,7 +258,8 @@ public partial class PlainsGame : Node2D, IMapSource
         Tech = new TechniqueSet(TechniqueData.Load());
         Player.Tech = Tech;
         Player.LockTarget = () => Focused as Node2D;
-        if (Preloaded != null) (_saveStatus, _saved) = (SaveStatus.Ok, Preloaded);
+        if (InspectingWater) (_saveStatus, _saved) = (SaveStatus.None, null);
+        else if (Preloaded != null) (_saveStatus, _saved) = (SaveStatus.Ok, Preloaded);
         else { var loaded = SaveGame.Load(SavePath); (_saveStatus, _saved, _loadMessage) = (loaded.Status, loaded.Data, loaded.Message); } // Atelier 06: main, else the previous copy
         Inventory.Changed += (id, _) => OnInventoryChanged(id); // T18b: the units follow the bag (before the rows are drawn)
         Inventory.Changed += (_, _) => { if (Started) RefreshRows(); };
@@ -279,6 +287,7 @@ public partial class PlainsGame : Node2D, IMapSource
 
     private void TitleChoose()
     {
+        if (InspectingWater) return;
         var id = Hud.TitleRows[Hud.TitleSelected].Id;
         switch (id)
         {
@@ -299,7 +308,7 @@ public partial class PlainsGame : Node2D, IMapSource
     {
         if (Started) return;
         Started = true;
-        SeedInUse = d?.Seed ?? ResolveSeed(Seed);
+        SeedInUse = InspectingWater ? InspectionSeed : d?.Seed ?? ResolveSeed(Seed);
         Gen = new PlainsGenerator(SeedInUse, PlainsGenSettings.Load(), empty: Laboratory);
         if (Laboratory && Exercise is { } subject)
             Gen.AddStamp(new Vector2I(5, 0), TileKind.Grass, new[] { (subject, new Vector2(16, 16)) });
@@ -437,6 +446,7 @@ public partial class PlainsGame : Node2D, IMapSource
             Player.Vigor = Mathf.Clamp(d.Vigor, 0, Player.MaxVigor);
             Ki = Mathf.Clamp(d.Ki, 0, Stats.MaxKi);
         }
+        if (InspectingWater) PrepareInspectionBank();
         Player.GlobalPosition = Spot;
         Player.InputLocked = false;
         Player.Visible = true;

@@ -12,9 +12,9 @@ public partial class Inspecao
         private static readonly string[] Families = { "Javali", "Víbora", "Faisão", "Pato", "Falcão" };
         private static readonly string[] RestNames = { "Volta", "Assimétrica", "Sol", "Pedras", "Observação", "Alerta", "Preparo", "Bote", "Deslocamento", "Acomodação" };
         private static readonly string[] FlightNames = { "L", "SE", "S", "SO", "O", "NO", "N", "NE", "Curva", "Decolagem / pouso" };
-        private static readonly float[] Masses = { 0,.15f,.25f,.35f };
+        private static readonly float[] Masses = { 0,.15f,.25f,JavaliArt.ApprovedMass };
         private static readonly BoarState[] BoarPoses = System.Enum.GetValues<BoarState>();
-        private int _family, _poseIndex, _massIndex=2, _zoomArt=2;
+        private int _family, _poseIndex, _massIndex=3, _zoomArt=2;
         private bool _freezeAnatomy, _specialArt, _pairArt=true, _groupArt, _bonesArt, _shadeArt=true;
         private float _artTime, _rate=1;
 
@@ -74,12 +74,7 @@ public partial class Inspecao
             {
                 var st=BoarPoses[_poseIndex];
                 float u=t%1, r=1-u;
-                if(_shadeArt)
-                    for(int j=-2;j<=2;j++)
-                    {
-                        float w=16+8*mass-j*j;
-                        DrawRect(new Rect2(-w,j,w*2,1),ViboraArt.SombraCor);
-                    }
+                if(_shadeArt) JavaliArt.Contact(this,mass);
                 JavaliArt.Desenhar(this,st,rare,1,0,t*(st==BoarState.Charge?3:1.4f)%1,
                     st is BoarState.Charge or BoarState.Return or BoarState.ToShelter,
                     st==BoarState.Warn?u:0,st==BoarState.Recover?r*r:0,

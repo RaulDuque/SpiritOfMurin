@@ -720,7 +720,7 @@ function layout(){
  $('gallery').className=page==0?(zoom==2?'pairs mid':'pairs'):''
  $('gallery').replaceChildren()
  function tile(i,label,pick=false,old=false){let e=document.createElement('figure'),c=cv(160,108),d=document.createElement('figcaption');c.dataset.version=old?'old':'new';c.style.width=160*zoom+'px';e.classList.toggle('pick',pick);d.textContent=label;e.append(c,d);$('gallery').append(e);tiles.push([c,i,ground(i)])}
- if(!page)['A   ·   Atual','B   ·   +15%','C   ·   +25%  /  sugerida','D   ·   +35%'].forEach((a,i)=>tile(i,a,i==2))
+ if(!page)['A   ·   Original','B   ·   +15%','C   ·   +25%','D   ·   +35%  /  aprovada'].forEach((a,i)=>tile(i,a,i==3))
  else if(page==1){tile(-1,'Antes · onda parada');tile(n,'Agora · '+rests[n],true);rests.forEach((a,i)=>{if(i!=n)tile(i,a)})}
  else if(page==5){tile(0,'Antes · folhagem');tile(1,'Agora · bifurcação',true)}
  else {tile(n,'Antes · '+dirs[n],false,true);tile(n,'Agora · '+dirs[n],true);dirs.slice(0,8).forEach((a,i)=>tile(i,a))}
@@ -732,7 +732,7 @@ function openPage(j){
  $('pose').replaceChildren(...list.map((n,i)=>new Option(n,i)));if(page>=2&&page<=4)$('pose').value=2
  $('rare').parentElement.hidden=page==5
  $('title').textContent=['01　/　Massa do tronco','02　/　A coluna em repouso','03　/　Cauda longa','04　/　Bico espatulado','05　/　Asas de caça','06　/　Madeira sob as folhas'][page]
- $('desc').textContent=page==0?'A segue na campanha. Compare o vão entre quadril e ombro, a altura da cernelha e o apoio das patas. A escala da cabeça permanece independente.':page==1?'O pescoço ancora a curva. Em Acomodação, observe a cauda parar e o corpo se abrir novamente.':page==5?'A base permanece no chão. Os ramos acompanham a inclinação da copa.':'Observe o eixo do bico, os dois ombros e a cauda. Escolha Curva para ver os ângulos intermediários.'
+ $('desc').textContent=page==0?'D é o padrão da campanha. Compare o vão entre quadril e ombro, a altura da cernelha e o apoio das patas. A escala da cabeça permanece independente.':page==1?'O pescoço ancora a curva. Em Acomodação, observe a cauda parar e o corpo se abrir novamente.':page==5?'A base permanece no chão. Os ramos acompanham a inclinação da copa.':'Observe o eixo do bico, os dois ombros e a cauda. Escolha Curva para ver os ângulos intermediários.'
  layout()
 }
 modes.forEach((m,i)=>{let b=document.createElement('button');b.textContent=m;b.onclick=()=>openPage(i);$('tabs').append(b)})

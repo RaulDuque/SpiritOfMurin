@@ -88,7 +88,8 @@ public partial class Carcass : Node2D
             else Elements.FaisaoArt.Carcaca(this,Rare);
             return;
         }
-        R(-10, -1, 20, 3, new Color(Blood, 0.55f));
+        int pool=IsBoar ? (Rare ? 15 : 13) : 10;
+        R(-pool, -1, pool*2, 3, new Color(Blood, 0.55f));
         if (IsBoar)
         {
             Elements.JavaliArt.Carcaca(this, Rare);

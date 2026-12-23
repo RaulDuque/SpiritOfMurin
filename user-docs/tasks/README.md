@@ -1,6 +1,6 @@
 # Tarefas do SpiritOfMurin — ponto de retomada
 
-**11E.8 · Em avaliação.** [Prancha](../relatorios/2026-12-22-atelier11e8-peso-repouso-voo.html) · [Relatório e decisão](../relatorios/2026-12-23-atelier11e8.md). Inspeção → F → B. O javali A permanece na campanha. C está pré-selecionado para comparação. Hidrografia v3 preservada. Sem integração à main.
+**11E.8 · Javali D aprovado.** [Prancha](../relatorios/2026-12-22-atelier11e8-peso-repouso-voo.html) · [Relatório, alcance e acessos](../relatorios/2026-12-23-atelier11e8-hidrografia.md). Inspeção → F → B para A–D. Inspeção → H para os dez ambientes reais da v3. Validação funcional pendente. Sem integração à main.
 
 **Hidrografia v3 · Aguardando avaliação final.** Decisões 1B, 2B, 3A e 4B aprovadas. Bacias para novas jornadas e costa experimental somente no navegador. [Panorama](../relatorios/2026-12-22-hidrografia-v3.html) · [Relatório e riscos](../relatorios/2026-12-22-hidrografia-v3.md). Sem integração à main. Entradas anteriores mantidas como histórico.
 

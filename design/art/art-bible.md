@@ -1,5 +1,9 @@
 # Art Bible: SpiritOfMurin
 
+## 11E.8 · Javali D aprovado em 23/12/2026
+
+Javali da Mata e Casca-de-Ferro (Couro de Ferro) usam D em todas as poses e na carcaça. A distância neutra entre quadril e ombro passa de 16 a 21,6 px. Preservar a cernelha alta, a traseira afilada, a barriga baixa, o pescoço espesso, as patas reforçadas e as presas curvas. Aplicar 1,15× uma vez no raro. O Atlas histórico conserva seu próprio desenho. A Inspeção mantém A–D. A aprovação visual não altera a área de dano.
+
 ## 11E.7 e 08R.3 · Da relva ao mar — direção oficial
 
 Aprovação artística de Jabuti, Bosque, Margem, Imugi, Lago 2×, Lago 4×, Praia, Recifes e Mar aberto. As pranchas 11E.6 e 11E.7 são o gabarito. Manter leitura em 1× com Espadachim Negro B de 48 px, Natureza Viva C, seis portes, onze silhuetas, espaços livres e paleta F no Vale. Usar manchas finas em coordenadas mundiais, brotos claros, flores esparsas, sombra fria, barranco de terra e reflexos curtos. Não redesenhar a distribuição para compor uma captura.

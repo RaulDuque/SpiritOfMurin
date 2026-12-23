@@ -18,6 +18,16 @@ namespace SpiritOfMurin.Elements;
 /// </summary>
 public static class JavaliArt
 {
+    internal const float ApprovedMass = .35f;
+
+    internal static void Contact(CanvasItem c,float mass)
+    {
+        for(int y=-2;y<=2;y++)
+        {
+            float w=Mathf.Round(16+8*mass-y*y);
+            R(c,-w,y,w*2,1,Shadow);
+        }
+    }
     [System.ThreadStatic] private static Vector2[]? _strip;
     /// <summary>Colours: fur, light fur, dark, snout, tusk, eye, eye when angry, dust, ground marks, the outline, the shadow, dazed dots, the strip.</summary>
     public static readonly Color Fur = new("#4a3a2c"), FurHi = new("#6b5640"), Dark = new("#2c2219"), Snout = new("#8a6a58"), Tusk = new("#e6dcc0"),
@@ -93,7 +103,7 @@ public static class JavaliArt
         float stride = charge ? Mathf.Clamp(Mathf.Min(elapsed / .08f,
             (1 - brain.Travel / Mathf.Max(1, b.Tuning.ChargeDistance)) * 8), 0, 1) : 1;
         float breath=sleep?-SonoArt.Inspira(time,brain.SleepRule,b.Variation*.17f):Mathf.Sin(Mathf.Tau*phase)*.65f;
-        R(b,-14,-2,28,5,Shadow);
+        Contact(b,ApprovedMass);
         var head=Desenhar(b,st,b.IronHide,s,brain.Facing.Y*2,phase,moving,weight,recovery*recovery,breath,asleep,b.HitFlash,fx,fy,stride);
         if((charge || warn && !brain.DirectionLocked) && FaunaAmbiente.Dry(b.ArtTerrain,b.GlobalPosition)) Dust(b,st,s,time);
         if(asleep) SonoArt.Zzz(b,head+new Vector2(0,-6),time,brain.SleepRule,s,b.Variation*.31f);
@@ -103,18 +113,21 @@ public static class JavaliArt
                 float a=time*6+i*Mathf.Tau/3, x=head.X+Mathf.Cos(a)*7, y=head.Y-9+Mathf.Sin(a)*2;
                 R(b,x-1,y-1,4,4,Outline); R(b,x,y,2,2,Daze);
             }
-        if(b.Spark>0) Glance(b,head.X-2,head.Y);
     }
 
     internal static void Carcaca(CanvasItem c,bool iron)
     {
         if(iron) c.DrawSetTransform(Vector2.Zero,0,Vector2.One*IronBoarSettings.Current.Scale);
-        try { Desenhar(c,BoarState.Dead,iron,1,0,0,false,0,0,0,true,0,0,0); }
+        try
+        {
+            Contact(c,ApprovedMass);
+            Desenhar(c,BoarState.Dead,iron,1,0,0,false,0,0,0,true,0,0,0);
+        }
         finally { if(iron) c.DrawSetTransform(Vector2.Zero,0,Vector2.One); }
     }
 
     internal static Vector2 Desenhar(CanvasItem canvas,BoarState state,bool iron,int side,float dep,float phase,
-        bool moving,float weight,float brake,float breath,bool closed,float flash,float fx,float fy,float stride=1,float mass=0,bool guides=false)
+        bool moving,float weight,float brake,float breath,bool closed,float flash,float fx,float fy,float stride=1,float mass=ApprovedMass,bool guides=false)
     {
         var g=FaunaPixel.Begin(iron?6:5,1,side);
         bool dead=state==BoarState.Dead, rest=dead||state==BoarState.Sleep;
@@ -210,6 +223,8 @@ public static class JavaliArt
             Pata(true,true,true);
         }
         g.Paint(canvas,flash,fx,fy);
+        if(canvas is Boar { Spark: >0 } b)
+            Glance(b,side*(n+1)+fx-2,v-tusk+fy+2);
         return new Vector2(side*(x+2)+fx,y+fy);
     }
 
@@ -276,7 +291,7 @@ public static class JavaliArt
     public static void Dust(Boar b, BoarState st, int s, float t)
     {
         if (st == BoarState.Warn)
-            for (int i = 0; i < 3; i++) { float k = Mathf.PosMod(t * 3 + i * 0.33f, 1f); R(b, -12 * s - s * k * 10, -3 - k * 6, 2, 2, new Color(DustC, 1 - k)); }
+            for (int i = 0; i < 3; i++) { float k = Mathf.PosMod(t * 3 + i * 0.33f, 1f); R(b, (b is IModeloDaFauna ? -12 : -14) * s - s * k * 10, -3 - k * 6, 2, 2, new Color(DustC, 1 - k)); }
         if (st == BoarState.Charge)
             for (int i = 0; i < 4; i++) { Vector2 d = -b.Brain.Facing * (14 + i * 6); R(b, d.X, d.Y - 3 - i, 3, 2, new Color(DustC, 0.7f - i * 0.15f)); }
     }

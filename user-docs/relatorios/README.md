@@ -6,6 +6,7 @@ Documentação de cada sessão de trabalho para o criador revisar: o que foi dec
 
 | Data | Arquivo | Conteúdo |
 |---|---|---|
+| 2026-12-23 | [11E.8 · Javali D e Inspeção Hidrográfica](2026-12-23-atelier11e8-hidrografia.md) | Dez acessos v3, isolamento das jornadas, revisão de rotas e alcance visual |
 | 2026-12-23 | [11E.8 · Peso, Repouso e Voo](2026-12-22-atelier11e8-peso-repouso-voo.html) | [Campanha, anatomia na Inspeção e escolha do javali](2026-12-23-atelier11e8.md) |
 | 2026-12-22 | [Águas do Murim · Hidrografia v3](2026-12-22-hidrografia-v3.html) | [Novas jornadas, estimativas e litoral experimental](2026-12-22-hidrografia-v3.md) |
 | 2026-12-22 | [11E.7 + 08R.3 · Atlas das bacias](2026-12-22-atelier11e7-bacias.html) | [Implementação C# e planejamento hidrográfico](2026-12-22-atelier11e7-bacias.md) |

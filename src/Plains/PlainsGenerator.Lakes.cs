@@ -287,6 +287,7 @@ public sealed partial class PlainsGenerator
     public void SetLakeBlocked(IEnumerable<Vector2I> chunks) { _lakeBlocked = new HashSet<Vector2I>(chunks); InvalidateLakes(); }
 
     private void InvalidateLakes() { lock (_lakeLock) _lakes.Clear(); }
+    internal int CachedLakeCells { get { lock (_lakeLock) return _lakes.Count; } }
 
     private int LakeCellTiles => Math.Max(1, Settings.Lakes.CellChunks) * Settings.ChunkTiles;
 

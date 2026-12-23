@@ -1,6 +1,11 @@
 # Testes pendentes — implementado não significa testado
 
-## 11E.8 · Revisão visual e funcional pendente
+## 11E.8 · Javali D aprovado esteticamente, validação funcional pendente
+
+- [ ] Conferir D por padrão em campanha, raros, carcaças e F → B. Verificar a centelha nas duas orientações e a diferença entre ponta da presa e raio de dano de 15 px.
+- [ ] Abrir H → 1 a 9 e 0. Confirmar classe e margem segura nos dez destinos. Em 07 e 08 alcançar as ilhas e voltar. Em 09 e 10 verificar enseadas e afloramentos.
+- [ ] Conferir caminhada, natação, Shift, Ki, Home, F6, F7 e F9. Comparar memória e blocos em viagens longas. Conferir gravação principal e cópia anterior antes e depois da sessão isolada.
+- [ ] Conferir entrada e saída de cavernas, caminho entre primeiro vau e Cais, portão, escavações e travessias em jornadas antigas e novas. Manter os casos pendentes abaixo.
 
 - [ ] Inspeção → F → B. Comparar A–D no javali comum e no de ferro, conferir apoio, investida, frenagem, sono e carcaça em 1× e 3×.
 - [ ] Comparar Grama e Jade na pedra e no capim. Observar um ciclo de repouso, aproximação, desistência, bote e volta. Conferir coluna, contato da sombra e assistência.

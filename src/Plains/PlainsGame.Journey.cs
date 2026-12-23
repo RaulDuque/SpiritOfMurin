@@ -37,6 +37,11 @@ public partial class PlainsGame
 
     private bool Meditate(MeditationMat m)
     {
+        if (InspectingWater)
+        {
+            Hud.Toast("Hidrografia · sessão sem gravação. Home retorna à margem.");
+            return false;
+        }
         var near = GetTree().Cached("creatures").OfType<IHittable>().FirstOrDefault(b => b is IGuarded { Guarding: true } && b.GlobalPosition.DistanceTo(Player.GlobalPosition) < 200);
         if (near != null) { Hud.Toast(near is Deer ? "Não dá para meditar com um cervo investindo." : "Não dá para meditar com um javali investindo."); return false; }
         Spot = m.GlobalPosition + new Vector2(0, 12);

@@ -121,6 +121,7 @@ public partial class Inspecao : Node2D
             if (a.StartsWith("--dir=") && int.TryParse(a["--dir=".Length..], out int dd)) _dir = Mathf.PosMod(dd, 8);
         }
         ShowSelection();
+        SetupHydroMenu();
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--fauna=")) _faunaPage = Mathf.Max(0, System.Array.IndexOf(FaunaView.Pages, a["--fauna=".Length..]));
         if (OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--fauna"))) ToggleFauna();
@@ -200,6 +201,7 @@ public partial class Inspecao : Node2D
             _cam.Zoom = _cam.Zoom.Clamp(Vector2.One, Vector2.One * 6);
         }
         if (ev is not InputEventKey { Pressed: true } k) return;
+        if (HydroMenuKey(k)) return;
         if (_fauna != null && _fauna.Key(k.PhysicalKeycode, k.Echo)) { _faunaPage = _fauna.Page; return; } // T08b: the fauna view's own keys
         if (k.Echo) return;
         switch (k.PhysicalKeycode)

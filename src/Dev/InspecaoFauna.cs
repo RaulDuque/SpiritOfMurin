@@ -303,7 +303,7 @@ public partial class Inspecao
         public override void _Draw()
         {
             DrawRect(new Rect2(0, 0, 640, 360), new Color(Page == 2 ? "#4c6440" : Page >= 3 ? "#4c5a3e" : "#56703f"));
-            Text("1 faisão · 2 víbora · 3 tartaruga · 4 gafanhoto · 5 louva · 6 raposa · 7 cervo · 8 lobo · 9 falcão · 0 raros · − pato · B anatomia · F volta", new Vector2(10, 16), 8, "#a39e8c");
+            Text("1 faisão · 2 víbora · 3 tartaruga · 4 gafanhoto · 5 louva · 6 raposa · 7 cervo · 8 lobo · 9 falcão · 0 raros · − pato · B anatomia · F volta", new Vector2(10, 27), 7, "#ddd8c6");
             switch (Page)
             {
                 case 1: DrawViper(); break;
@@ -371,6 +371,8 @@ public partial class Inspecao
                 DrawSetTransform(at + new Vector2(back * 2, 0), 0, Vector2.One * 2);
                 var pose = Viper.PoseOf(st, st == ViperState.Return ? Vector2.Left : Vector2.Right, _t, strike, row == 1);
                 pose.Travel = st == ViperState.Return ? k * 8 : 0;
+                pose.QuietClock = _t;
+                pose.RestShape = row == 0 ? 2 : 3;
                 ViboraArt.Draw(this, pose);
                 DrawSetTransform(Vector2.Zero, 0, Vector2.One);
                 Text(row == 0 ? "comum" : "Víbora Jade (raro)", at + new Vector2(-100, -36), 9, "#a6f2e2");
@@ -414,7 +416,7 @@ public partial class Inspecao
                 DrawSetTransform(at, 0, Vector2.One * 2);
                 TartarugaArt.Draw(this, Turtle.PoseOf(st, Vector2.Right, _t, st == TurtleState.Peek ? k : 1, st == TurtleState.Walk, row == 1, false));
                 DrawSetTransform(Vector2.Zero, 0, Vector2.One);
-                Text(row == 0 ? "comum" : "Musgo-Antigo (raro)", at + new Vector2(-110, -56), 9, "#a6f2e2");
+                Text(row == 0 ? "comum" : "Musgo-Antigo (raro)", at + new Vector2(72, -38), 9, "#a6f2e2");
             }
             string now = st switch { TurtleState.Withdrawn => $"recolhida: o casco fechado segura {s.FrontReduction:P0} de frente", TurtleState.Peek => "espiando: casco aberto (a abertura)", _ => "andando" };
             Text($"agora: {now}", new Vector2(10, 262), 9);
