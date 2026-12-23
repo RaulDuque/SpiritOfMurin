@@ -23,6 +23,7 @@ public struct FaisaoPose
     /// <summary>Board only (the creator's choice of the Cauda-de-Fogo's colour): the orange-fire palette instead of the wine-ember one.</summary>
     public bool FogoLaranja;
     public Vector2 Rumo;
+    internal float Bank;
     public float? Passo, Impulso;
     public float Carga;
 }

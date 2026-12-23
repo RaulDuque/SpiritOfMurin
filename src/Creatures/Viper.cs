@@ -122,6 +122,9 @@ public partial class Viper : Node2D, IHittable
     public override void _Ready()
     {
         Brain = new ViperBrain(ViperSettings.Current, GlobalPosition);
+        uint pattern = IndividualAnatomy.Sample(CreatureId,11);
+        _shape = (int)(pattern%5);
+        _clock = (pattern>>8)%137*.1f;
         AddToGroup("creatures");
     }
 
@@ -138,6 +141,16 @@ public partial class Viper : Node2D, IHittable
         var step = Brain.Update(dt, player, d, hour, canBite);
         if (Brain.State != ViperState.Hidden)
             _travel = (_travel + GlobalPosition.DistanceTo(step.Position)) % 32f;
+        bool bask = Brain.State == ViperState.Basking;
+        _settle = Mathf.MoveToward(_settle,bask ? 1 : 0,dt*(bask ? 1.55f : 4.5f));
+        _coil = Brain.State switch
+        {
+            ViperState.Basking => Mathf.MoveToward(_coil,0,dt*1.55f),
+            ViperState.Stir => Mathf.MoveToward(_coil,.54f,dt*3),
+            ViperState.Coiled => 1,
+            _ => 0
+        };
+        _clock += dt;
         GlobalPosition = step.Position;
         Visible = Brain.State != ViperState.Hidden;
         if (step.Bit && Target != null && Target.TakeDamage(ViperSettings.Current.BiteDamage, Brain.Position)) Bit?.Invoke(this);
@@ -158,10 +171,15 @@ public partial class Viper : Node2D, IHittable
     {
         var pose = PoseOf(Brain.State, Brain.Facing, _t, Brain.StrikeOut, Rare, _flash);
         pose.Travel = _travel;
+        pose.Settle = Brain.State is ViperState.Coiled or ViperState.Strike or ViperState.Dead ? 0 : _settle;
+        pose.QuietClock = _clock;
+        pose.RestShape = _shape;
+        if (Brain.State is ViperState.Basking or ViperState.Stir) pose.CoilBlend = _coil;
         return pose;
     }
 
-    private float _travel;
+    private float _travel, _clock, _coil, _settle = 1;
+    private int _shape;
 
     /// <summary>The drawing's pose for a state.</summary>
     public static ViboraPose PoseOf(ViperState st, Vector2 facing, float t, float strikeOut, bool rare, float flash = 0) => new()

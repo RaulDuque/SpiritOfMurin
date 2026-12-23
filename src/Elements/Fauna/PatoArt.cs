@@ -49,6 +49,7 @@ public struct PatoPose
     /// <summary>T13: a seeded offset so the flock does not breathe in step.</summary>
     public float Fase0;
     public Vector2 Rumo;
+    internal float Bank;
     public float? Passo, Imersao;
     public float Retorno;
 }

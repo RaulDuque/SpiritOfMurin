@@ -1,5 +1,13 @@
 # Testes pendentes — implementado não significa testado
 
+## 11E.8 · Revisão visual e funcional pendente
+
+- [ ] Inspeção → F → B. Comparar A–D no javali comum e no de ferro, conferir apoio, investida, frenagem, sono e carcaça em 1× e 3×.
+- [ ] Comparar Grama e Jade na pedra e no capim. Observar um ciclo de repouso, aproximação, desistência, bote e volta. Conferir coluna, contato da sombra e assistência.
+- [ ] Avaliar as seis aves em oito rumos, curvas, pouso e nova fuga. Conferir bico, simetria, sobreposição em bando, travessia de blocos e mergulho do falcão.
+- [ ] Verificar arbustos no vento e ao atravessá-los, antes e após carregar o volume. Conferir base, bagas, flores e alternância PNG. Medir custo em áreas densas.
+- [ ] Conferir pausa, passo, velocidades, variantes e guias na Inspeção. Confirmar laboratório vazio.
+
 ## Hidrografia v3 · validação funcional pendente
 
 - [ ] Comparar saves antigos do Vale e da Planície, explorados e inéditos, com a versão anterior. Conferir principal e cópia anterior.

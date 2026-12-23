@@ -314,8 +314,28 @@ internal static class FloraCodigo
                     if (w > 3 && (yy + hv) % 3 == 0)
                         Fill(c, lx - w / 2, ly + yy, 2, 1, yy <= 0 ? Leaf[2] : Leaf[1]);
                 }
+        // The roots stay at the interaction pivot; only the outer twigs bend.
         float bx = Mathf.Round(lean * 0.6f);
+        Ramos(c,hv,lean,dip,part);
         if (hv % 3 == 0) { Fill(c, -3 + bx, -10, 2, 2, Leaf[3]); Fill(c, 4 + bx, -13, 2, 2, Leaf[3]); }
         else if (hv % 4 == 1) { Fill(c, -5 + bx, -12, 1, 1, Leaf[4]); Fill(c, 2 + bx, -16, 1, 1, Leaf[4]); Fill(c, 6 + bx, -8, 1, 1, Leaf[4]); }
+    }
+
+    // Both the volume and fallback drawings share the same rooted, pixel-snapped fork.
+    internal static void Ramos(CanvasItem c,int hv,float lean,float dip,float part)
+    {
+        Vector2 fork=new(Mathf.Round(lean*.24f),-3);
+        Fill(c,-2,-1,5,2,Outline);
+        c.DrawLine(Vector2.Zero,fork,PinheiroArt.BarkShade,3);
+        c.DrawLine(Vector2.Zero,fork,PinheiroArt.Bark);
+        for(int side=-1;side<=1;side+=2)
+        {
+            int length=4+((hv>>(side+2))&1);
+            Vector2 end=new(Mathf.Round(lean*.6f+side*(length+part)),-3-length+Mathf.Round(dip*.45f));
+            var twig=fork.Lerp(end,.6f).Round();
+            c.DrawLine(fork,end,PinheiroArt.BarkShade,2);
+            c.DrawLine(twig,twig+Vector2.Up*2,PinheiroArt.BarkShade);
+            c.DrawLine(fork,end,PinheiroArt.Bark);
+        }
     }
 }

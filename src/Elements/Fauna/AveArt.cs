@@ -2,21 +2,41 @@ using Godot;
 
 namespace SpiritOfMurin.Elements;
 
+// Render-only steering. Keep the flock's velocity and landing target untouched.
+internal struct FlightProjection
+{
+    internal Vector2 Direction;
+    internal float Bank;
+    internal readonly int Side(int fallback) => Mathf.Abs(Direction.X)<.01f ? fallback : Direction.X<0 ? -1 : 1;
+
+    internal void Update(bool flying,Vector2 velocity,float dt)
+    {
+        if(!flying || velocity.IsZeroApprox()) { this=default; return; }
+        Vector2 goal=velocity.Normalized();
+        if(Direction==Vector2.Zero) Direction=goal;
+        float turn=Direction.AngleTo(goal);
+        Direction=Direction.Rotated(Mathf.Clamp(turn,-10*dt,10*dt)).Normalized();
+        Bank=Mathf.MoveToward(Bank,Mathf.Clamp(turn,-.65f,.65f),dt*5);
+    }
+}
+
 // Local coordinates run forward (+x) and down (+y). Project joints before rounding.
 // Leave 32 rows below the origin for the near wing. Altitude never enters the buffer.
 internal readonly struct AveArt
 {
     private readonly FaunaPixel g;
-    private readonly float vertical, lateral;
-    private readonly bool rare, rim;
+    private readonly float vertical, lateral, forwardX;
+    private readonly bool rare, rim, guides;
     private const int Lift = 24;
 
-    internal AveArt(int species, bool special, int side, Vector2 direction)
+    internal AveArt(int species, bool special, int side, Vector2 direction, bool skeleton=false)
     {
+        guides = skeleton;
         rare = special;
         rim = FaunaAmbiente.Rim;
         g = FaunaPixel.Bird(species, special, side);
         vertical = Mathf.Clamp(direction.Y, -1, 1);
+        forwardX = Mathf.Sqrt(Mathf.Max(0,1-vertical*vertical));
         lateral = species==0 && direction!=Vector2.Zero ? .16f+.84f*Mathf.Abs(direction.X) : 1 - .66f * Mathf.Abs(vertical);
     }
 
@@ -58,15 +78,17 @@ internal readonly struct AveArt
         float dy = landing ? -.79f : side*(1-depth)*.76f + beat*(.48f+.25f*depth);
         dx = Mathf.Lerp(dx,side*.64f,perched);
         dy = Mathf.Lerp(dy,-.79f,perched);
-        float across = lateral, forward = vertical;
+        float across = forwardX, forward = vertical;
+        float roll = side*bank*depth;
+        dy += roll*.25f;
         float flex = (lag ?? beat)-beat;
-        Vector2 shoulder = new(1,y+side*2);
+        Vector2 shoulder = new(across-side*vertical*2,y+side*2*across);
         Vector2 Joint(float v, float back) => shoulder + new Vector2(
             reach*v*dx - (back+2*v*v)*across,
-            reach*v*(dy + .32f*flex*v*v) - back*forward*.7f - 4*Mathf.Sin(v*Mathf.Pi)*(side<0?1:-.5f));
+            reach*v*(dy + .32f*flex*v*v) - back*forward*.7f - 4*Mathf.Sin(v*Mathf.Pi)*Mathf.Lerp(side<0?1:-.5f,.9f,depth));
         var elbow = Joint(.34f,2+(lag.HasValue ? beat*1.8f : 0));
         var wrist = Joint(.66f,-1+flex*2);
-        int plane = side<0 ? 2 : 4;
+        int plane = depth>.85f ? 3 : side<0 ? 2 : 4;
         for (int i=0; i<7; i++)
         {
             float t = i/6f;
@@ -87,12 +109,29 @@ internal readonly struct AveArt
             D(pt.X,pt.Y,plane+1,2);
         }
         if (rare) Stroke(wrist,Joint(1,4),6,1);
+        if (guides)
+        {
+            Stroke(shoulder,elbow,6,1);
+            Stroke(elbow,wrist,6,1);
+            Stroke(wrist,Joint(1,0),6,1);
+            D(elbow.X,elbow.Y,6,2,2);
+            D(wrist.X,wrist.Y,6,2,2);
+        }
     }
 
     private void Breast(float y, int rx, int ry, bool duck=false)
     {
         O(0,y,rx,ry,2);
-        O(1,y,rx-1,ry-1,3);
+        O(forwardX,y,rx-1,ry-1,3);
+        if (Mathf.Abs(vertical)>.7f)
+        {
+            O(0,y+vertical,rx-2,ry-2,vertical<0?2:duck&&!rare?158:4);
+            L(-rx+1,y-2,0,y-ry,rim?67:5);
+            L(0,y-ry,rx-1,y-2,rim?67:5);
+            if(vertical<0) L(0,y-ry+1,0,y+ry-2,4);
+            else L(-2,y+3,2,y+3,6);
+            return;
+        }
         O(rx*.45f,y+1,Mathf.Max(1,rx/2),ry-1,duck&&!rare?158:4);
         L(-rx+2,y-2,1,y-ry,rim?67:5);
         L(-3,y+ry-1,rx-2,y+ry-2,6);
@@ -117,10 +156,12 @@ internal readonly struct AveArt
     {
         for(int j=-2;j<=2;j++)
         {
-            float tx=-(rx+length*(1-.12f*Mathf.Abs(j)))*lateral+j*Mathf.Abs(vertical)*2+bank*3;
-            float ty=y-vertical*length*.75f+j*(barred?.62f:1.25f)+tilt;
-            float mx=(-rx+tx)*.5f, my=(y+ty)*.5f+(barred?1:0);
-            L(-rx+2,y,mx,my,barred&&rare?(orange?161:164):2,2);
+            float spread = 1-.12f*Mathf.Abs(j);
+            float root = (-rx+2)*forwardX;
+            float tx=-(rx+length*spread)*forwardX+j*vertical*2+bank*3;
+            float ty=y-vertical*(rx*.64f+length*.75f*spread)+(j*(barred?.62f:1.25f)+tilt)*forwardX;
+            float mx=(root+tx)*.5f, my=(y+ty)*.5f+(barred?1:0);
+            L(root,y,mx,my,barred&&rare?(orange?161:164):2,2);
             L(mx,my,tx,ty,j==0?5:barred&&rare?(orange?160:163):j<0?4:2,2);
             D(tx,ty,rare?6:3,2);
             if(!barred) continue;
@@ -138,6 +179,7 @@ internal readonly struct AveArt
         {
             float step=walk?Mathf.Sin(phase)*j:0;
             float x=j*2+step*3+tuck*(grip*7-(1-grip)*4);
+            x=Mathf.Lerp(x,j*2,Mathf.Abs(vertical)*tuck);
             float toe=Mathf.Lerp(-1-(walk?Mathf.Max(0,j*Mathf.Cos(phase))*2:0),y+3+grip*4,tuck);
             L(j,y+2,x-2,toe-2,2,2);
             L(x-2,toe-2,x,toe,156);
@@ -150,7 +192,38 @@ internal readonly struct AveArt
     private void Head(float x,float y,float chest,int rx,int cap,float bill,bool shut,
         bool hawk=false,bool duck=false,float gape=0)
     {
-        if (!shut) x *= 1-Mathf.Abs(vertical)*.88f;
+        if (!shut && Mathf.Abs(vertical)>.01f)
+        {
+            float depth=Mathf.Abs(vertical);
+            x=(hawk?8:duck?11:9)*forwardX;
+            float baseX=rx*.42f*forwardX;
+            L(baseX,chest,x,y,3,4);
+            L(baseX-1,chest,x-1,y,vertical<0?2:5,2);
+            float endX=x+(bill+2)*forwardX,endY=y+1+vertical*(bill+2);
+            if(vertical<0) L(x,y,endX,endY,156,duck?3:2);
+            O(x,y,hawk?3:4,3,cap);
+            if(vertical>=0 || depth<.92f)
+            {
+                L(x+forwardX,y+1,endX,endY+gape,hawk?5:157,2);
+                L(x+forwardX,y,endX,endY,156,duck?3:2);
+                if(hawk) D(endX,endY,0,1,2);
+            }
+            if(vertical>-.91f)
+            {
+                for(int side=-1;side<=1;side+=2)
+                {
+                    if(side<0 && depth<.79f) continue;
+                    float eye=x+side*2;
+                    if(!hawk&&!duck) D(eye,y,150,2,2);
+                    D(eye,y-1,0,2);
+                    D(eye,y-1,rare?58:57);
+                }
+            }
+            if(!hawk&&!duck) L(x,y-2,x-4*forwardX,y-4-vertical,cap,2);
+            L(x-2,y-2,x+1,y-3,rare?6:hawk?4:159);
+            if(vertical<-.65f) L(x-2,y+2,x+2,y+2,duck&&rare?153:3,2);
+            return;
+        }
         float nx=x-1, ny=(y+chest)*.5f;
         L(rx*.55f,chest,nx,ny,3,4);
         L(nx,ny,x-1,y,cap,3);
@@ -163,16 +236,6 @@ internal readonly struct AveArt
             L(x-2,y-2,x-5,y-4,cap);
         }
         float tip=x+bill+2;
-        if (!shut && Mathf.Abs(vertical)>.5f)
-        {
-            float blend=(Mathf.Abs(vertical)-.5f)*2;
-            tip=Mathf.Lerp(tip,x+1,blend);
-            float endY=y+1+vertical*blend*(bill+2);
-            L(x+1,y,tip,endY,156,2);
-            L(x+1,y+1,tip,endY+gape,hawk?5:157);
-            if(hawk) D(tip,endY,0,1,2);
-        }
-        else
         {
             L(x+3,y,tip,y+1,156,2);
             L(x+3,y+2,tip-1,y+2+gape,hawk?5:157);
@@ -219,8 +282,9 @@ internal readonly struct AveArt
         bool wings=!land||open>0;
         if(wings) Wing(-1,y,span,beat,bank,fold,land||dead,lag,1-lift);
         if(!dead) Feet(y,0,false,false,land?0:1,dive?Mathf.SmoothStep(FalcaoArt.GarrasDesde,1,t):land?1:climb?1-t:0,k.Garra);
-        Breast(y,rx,4+Mathf.RoundToInt(2*Mathf.Abs(vertical)));
-        if(wings) Wing(1,y,span,beat,bank,fold,land||dead,lag,1-lift);
+        if(wings && Mathf.Abs(vertical)>.44f) Wing(1,y,span,beat,bank,fold,land||dead,lag,1-lift);
+        Breast(y,Mathf.Max(rx,5),4+Mathf.RoundToInt(2*Mathf.Abs(vertical)));
+        if(wings && Mathf.Abs(vertical)<=.44f) Wing(1,y,span,beat,bank,fold,land||dead,lag,1-lift);
         Head((rx+1)*.87f,y+(land?-2:-1)+vertical*8+bank*1.3f,y,rx,2,k.Bico+1,dead,true,false,tell?2:0);
     }
 
@@ -235,10 +299,12 @@ internal readonly struct AveArt
         int rx=Mathf.Max(3,Mathf.RoundToInt(8*lateral));
         Tail(y,rx,18,0,dead?0:-5+Mathf.Sin(a*.6f)*(run?2:1)+p.Carga*2,true,p.FogoLaranja);
         float span=14*(.28f+.72f*lift), beat=Mathf.Sin(p.T*26);
-        if(air) Wing(-1,y,span,beat,0,0);
+        if(air) Wing(-1,y,span,beat,p.Bank,0);
         if(!dead) Feet(y,phase,walk,false,air?lift:0);
-        Breast(y,rx,4+Mathf.RoundToInt(2*Mathf.Abs(vertical)));
-        if(air) Wing(1,y,span,beat,0,0); else Folded(y,rx,false);
+        if(air && Mathf.Abs(vertical)>.44f) Wing(1,y,span,beat,p.Bank,0);
+        Breast(y,Mathf.Max(rx,5),4+Mathf.RoundToInt(2*Mathf.Abs(vertical)));
+        if(!air) Folded(y,rx,false);
+        else if(Mathf.Abs(vertical)<=.44f) Wing(1,y,span,beat,p.Bank,0);
         float hy=dead?-4:air?y-1+8*vertical:p.Fase switch
         {
             FaisaoFase.Bicando => -6+2*Mathf.Pow(Mathf.Max(0,Mathf.Sin(a)),3),
@@ -262,10 +328,12 @@ internal readonly struct AveArt
         int rx=Mathf.Max(3,Mathf.RoundToInt(9*lateral));
         Tail(y,rx,5,0,dead?0:-2-13*Mathf.Sin(Mathf.Pi*.75f*dive));
         float beat=Mathf.Sin(p.T*17);
-        if(air) Wing(-1,y,17,beat,0,0);
+        if(air) Wing(-1,y,17,beat,p.Bank,0);
         if(!dead&&!sleep&&p.Afunda<5) Feet(y,phase,walk,true,air?1:0);
-        Breast(y,rx,5+Mathf.RoundToInt(2*Mathf.Abs(vertical)),true);
-        if(air) Wing(1,y,17,beat,0,0); else Folded(y,rx,true);
+        if(air && Mathf.Abs(vertical)>.44f) Wing(1,y,17,beat,p.Bank,0);
+        Breast(y,Mathf.Max(rx,6),5+Mathf.RoundToInt(2*Mathf.Abs(vertical)),true);
+        if(!air) Folded(y,rx,true);
+        else if(Mathf.Abs(vertical)<=.44f) Wing(1,y,17,beat,p.Bank,0);
         float hx=sleep?-3:(rx+1)*.87f+(air||swim?2:0)+(walk?Mathf.Sin(phase):0);
         float hy=dead?-4:air?y-1+8*vertical:sleep?y-4:p.Fase switch
         {

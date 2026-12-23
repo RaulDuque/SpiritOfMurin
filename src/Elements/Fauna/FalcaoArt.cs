@@ -44,6 +44,7 @@ public struct FalcaoPose
     /// <summary>Atelier 05: where it heads on the ground (seen from above the body lies along it: right, left, up or down
     /// the screen, whichever is nearest). Zero = <see cref="Lado"/>, left or right.</summary>
     public Vector2 Rumo;
+    internal bool Guides;
     /// <summary>Atelier 05: 0 … 1 through the dive (the descent done) or the climb.</summary>
     public float Progresso;
     /// <summary>Atelier 05: seconds in the moment — on the ground, the feet touch first and the wings open after
@@ -184,7 +185,7 @@ public static class FalcaoArt
         if (flight < 1 && rumo != Vector2.Zero)
             rumo = new Vector2(Mathf.Lerp(p.Lado < 0 ? -1 : 1, rumo.X, flight), rumo.Y * flight);
         int side = Mathf.Abs(rumo.X) > .08f ? (rumo.X < 0 ? -1 : 1) : p.Lado;
-        var art = new AveArt(0, p.AsasDeNuvem, side, rumo);
+        var art = new AveArt(0, p.AsasDeNuvem, side, rumo,p.Guides);
         art.Hawk(p,k);
         return art;
     }

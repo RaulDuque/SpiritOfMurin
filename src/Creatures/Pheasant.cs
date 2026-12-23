@@ -258,6 +258,7 @@ public partial class Pheasant : Node2D, IHittable
     public float Phase0 { get; set; }
     /// <summary>The way it runs and the way it flies (set by the flock).</summary>
     public Vector2 Flee = Vector2.Right, FlyTo = Vector2.Up;
+    private FlightProjection _projection;
     /// <summary>Height above the ground (px).</summary>
     public float Height { get; private set; }
     /// <summary>What it is drawn doing.</summary>
@@ -355,6 +356,7 @@ public partial class Pheasant : Node2D, IHittable
                 Fase = Height < s.FlightHeight * 0.6f ? FaisaoFase.Decolando : FaisaoFase.Voando;
                 break;
         }
+        _projection.Update(Fase is FaisaoFase.Voando or FaisaoFase.Decolando, FlyTo,dt);
         ZIndex = Height > 1 ? 5 : 0; // in the air it passes over the grass and the bushes
         bool running = Fase == FaisaoFase.Correndo;
         _load = running ? Mathf.SmoothStep(.65f,1,brain.T / Mathf.Max(.01f,s.RunSeconds)) : 0;
@@ -365,6 +367,6 @@ public partial class Pheasant : Node2D, IHittable
     }
 
     /// <inheritdoc />
-    public override void _Draw() => FaisaoArt.Draw(this, new FaisaoPose { Fase = Fase, Lado = Lado, T = _t, Altura = Height, CaudaDeFogo = Rare, Flash = _flash,
-        Passo = _stride, Carga = _load, Impulso = _lift, Rumo = FlyTo.Normalized() });
+    public override void _Draw() => FaisaoArt.Draw(this, new FaisaoPose { Fase = Fase, Lado = _projection.Side(Lado), T = _t, Altura = Height, CaudaDeFogo = Rare, Flash = _flash,
+        Passo = _stride, Carga = _load, Impulso = _lift, Rumo = _projection.Direction, Bank = _projection.Bank });
 }

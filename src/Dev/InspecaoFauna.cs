@@ -20,7 +20,7 @@ public partial class Inspecao
     public sealed partial class FaunaView : Node2D
     {
         /// <summary>The pages, by name (<c>--fauna=vibora</c>, <c>--fauna=gafanhoto</c>, <c>--fauna=louva</c>).</summary>
-        public static readonly string[] Pages = { "faisao", "vibora", "tartaruga", "gafanhoto", "louva", "raposa", "cervo", "lobo", "falcao", "raros", "pato" };
+        public static readonly string[] Pages = { "faisao", "vibora", "tartaruga", "gafanhoto", "louva", "raposa", "cervo", "lobo", "falcao", "raros", "pato", "anatomia" };
         /// <summary>The page shown.</summary>
         public int Page;
 
@@ -125,6 +125,7 @@ public partial class Inspecao
         /// <inheritdoc />
         public override void _Process(double delta)
         {
+            if (Page == 11 && !_freezeAnatomy) _artTime += (float)delta * _rate;
             _t += (float)delta; _watch += (float)delta;
             if (_watch > 0.5f)
             {
@@ -164,8 +165,10 @@ public partial class Inspecao
                 case Godot.Key.Key8 when !echo: Page = 7; _sel = 0; return true;
                 case Godot.Key.Key9 when !echo: Page = 8; _sel = 0; return true;
                 case Godot.Key.Key0 when !echo: Page = 9; _sel = 0; return true;
+                case Godot.Key.B when !echo: Page = 11; _sel = 0; return true;
                 case Godot.Key.Minus when !echo: Page = 10; _sel = 0; return true; // T08h: the duck
             }
+            if (Page == 11) return AnatomyKey(k,echo);
             if (Page == 0) return k is not (Godot.Key.F or Godot.Key.Escape);
             switch (k)
             {
@@ -300,7 +303,7 @@ public partial class Inspecao
         public override void _Draw()
         {
             DrawRect(new Rect2(0, 0, 640, 360), new Color(Page == 2 ? "#4c6440" : Page >= 3 ? "#4c5a3e" : "#56703f"));
-            Text("1 faisão · 2 víbora · 3 tartaruga · 4 gafanhoto · 5 louva · 6 raposa · 7 cervo · 8 lobo · 9 falcão · 0 raros · − pato · F volta", new Vector2(330, 16), 8, "#a39e8c");
+            Text("1 faisão · 2 víbora · 3 tartaruga · 4 gafanhoto · 5 louva · 6 raposa · 7 cervo · 8 lobo · 9 falcão · 0 raros · − pato · B anatomia · F volta", new Vector2(10, 16), 8, "#a39e8c");
             switch (Page)
             {
                 case 1: DrawViper(); break;
@@ -312,6 +315,7 @@ public partial class Inspecao
                 case 7: DrawWolf(); break;
                 case 8: DrawHawk(); break;
                 case 9: DrawRares(); break;
+                case 11: DrawAnatomy(); break;
                 case 10: DrawDuck(); break;
                 default: DrawPheasant(); break;
             }

@@ -113,8 +113,8 @@ public static class JavaliArt
         finally { if(iron) c.DrawSetTransform(Vector2.Zero,0,Vector2.One); }
     }
 
-    private static Vector2 Desenhar(CanvasItem canvas,BoarState state,bool iron,int side,float dep,float phase,
-        bool moving,float weight,float brake,float breath,bool closed,float flash,float fx,float fy,float stride=1)
+    internal static Vector2 Desenhar(CanvasItem canvas,BoarState state,bool iron,int side,float dep,float phase,
+        bool moving,float weight,float brake,float breath,bool closed,float flash,float fx,float fy,float stride=1,float mass=0,bool guides=false)
     {
         var g=FaunaPixel.Begin(iron?6:5,1,side);
         bool dead=state==BoarState.Dead, rest=dead||state==BoarState.Sleep;
@@ -123,12 +123,18 @@ public static class JavaliArt
         if(rest) dep=0;
         float a=Mathf.Tau*phase, length=1-Mathf.Abs(dep)*.17f;
         float h=-9*length-weight, f=7*length+(charge?1:0)-weight;
+        h-=mass*6*length;
+        f+=mass*10*length;
         float bob=charge?-Mathf.Abs(Mathf.Sin(a)):walk?Mathf.Sin(a*2)*.7f:breath;
         float back=rest?-9+breath:-14+bob-dep;
         float front=rest?back-(iron?2:1):back-(iron?6:4)+dep*1.65f+weight+brake*3;
         float belly=rest?-1:back+8, chest=rest?-1:front+(iron?14:11);
 
-        void Pata(bool fore,bool near)
+        back-=mass*3;
+        front-=mass*9;
+        if(!rest){ belly+=mass*2; chest+=mass*3; }
+
+        void Pata(bool fore,bool near,bool overlay=false)
         {
             float px=(fore?f:h)+(near?-1:2), py=(fore?front:back)+6;
             float u=(phase+(near?0:charge?.13f:.5f)+(fore?0:charge?.5f:.22f))%1;
@@ -143,10 +149,17 @@ public static class JavaliArt
             }
             float knee=px+(fore?-1:2)+step*.25f, ky=py+2, ankle=(knee+foot)*.5f+(fore?.7f:-2), ay=(ky+ground)/2;
             if(rest){foot=px+(dead?fore?6:-5:fore?3:4);ground=dead?1:-1;ky=-2;ay=-1;ankle=foot-1;}
-            g.Line(px-1,py,knee-1,ky-1,near?3:1,3);
+            if(overlay)
+            {
+                g.Line(px,py,knee,ky,6);
+                g.Line(knee,ky,ankle,ay,6);
+                g.Line(ankle,ay,foot,ground,6);
+                return;
+            }
+            g.Line(px-1,py,knee-1,ky-1,near?3:1,3+Mathf.RoundToInt(mass*6));
             g.Line(knee,ky,ankle,ay,near?2:0,2);
             g.Line(ankle,ay,foot,ground,near?4:1,2);
-            g.Dot(foot,ground,0,3);
+            g.Dot(foot,ground,0,3+Mathf.RoundToInt(mass*4));
             if(near) g.Dot(knee,ky,4);
         }
 
@@ -157,6 +170,12 @@ public static class JavaliArt
         g.Coat(h,f,back,front,belly,chest,true,FaunaAmbiente.Rim);
         Pata(false,true); Pata(true,true);
         g.Shoulder(f,front,chest);
+        if (mass>0)
+        {
+            g.Oval(f-2,(front+chest)*.5f,5+Mathf.RoundToInt(8*mass),Mathf.Max(3,Mathf.RoundToInt((chest-front)*.48f)),3);
+            g.Line(f-5,front+4,f+2,front+2,4,2);
+            g.Line(f+1,front+5,f+6,front+8,2,4+Mathf.RoundToInt(mass*7));
+        }
         float drop=root?3+Mathf.Sin(a*2):warn?2+weight:charge?3:brake*2;
         float x=f+4+(root?Mathf.Sin(a)*1.6f:brake*2), y=rest?-6:front+5+drop+dep;
         float n=x+(iron?9:10)*length, v=rest?-3:root?-4+Mathf.Sin(a*2):Mathf.Min(-4,y+4+dep);
@@ -172,7 +191,7 @@ public static class JavaliArt
         g.Line(x+1,y,n,v-2,4); g.Line(x,v+1,n,v+1,0);
         g.Dot(n-1,v-2,59,4,4); g.Dot(n+1,v-1,0,1,2);
         g.Line(x,y-1,x+3,y-1,1);
-        float tusk=iron?6:4;
+        float tusk=(iron?6:4)+mass*3;
         g.Line(n-5,v+2,n-3,v+2,5,2);
         g.Line(n-3,v+2,n,v,6); g.Line(n,v,n+1,v-tusk,6); g.Dot(n,v-tusk,6);
         if(iron)
@@ -182,6 +201,14 @@ public static class JavaliArt
             Placa(g,f+2,front+2,3,5); Placa(g,x,y+2,3,3); Placa(g,x+1,y-3,3,2);
         }
         g.Dot(x+2,y,closed?0:iron?66:warn||charge?60:61,closed?2:1);
+        if(guides)
+        {
+            g.Line(h,back+6,f,front+6,6);
+            g.Line(f,front+6,x,y,6);
+            g.Line(x,y,n,v,6);
+            Pata(false,true,true);
+            Pata(true,true,true);
+        }
         g.Paint(canvas,flash,fx,fy);
         return new Vector2(side*(x+2)+fx,y+fy);
     }

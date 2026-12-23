@@ -36,6 +36,11 @@ public struct ViboraPose
     public float Bote;
     /// <summary>Distance in world pixels, independent of frame rate and idle time.</summary>
     public float Travel;
+    public float? Settle;
+    public int RestShape;
+    public float QuietClock;
+    internal bool HideShadow;
+    internal float? CoilBlend;
     /// <summary>True for the rare Víbora Jade.</summary>
     public bool Jade;
     /// <summary>0–1: a white flash right after a hit.</summary>
@@ -126,10 +131,10 @@ public static class ViboraArt
         Span<Vector2> pts = stackalloc Vector2[Pontos];
         Espinha(p, k, pts);
         // the shadow: a thin band under the body
-        for (int i = 0; i < Pontos; i += 3)
+        for (int i = 0; !p.HideShadow && i < Pontos; i += 3)
         {
             var q = pts[i];
-            c.DrawRect(new Rect2(s * q.X - 1, Mathf.Max(q.Y, 0) + 1, 2, 1), SombraCor);
+            c.DrawRect(new Rect2(s * q.X - 1, q.Y + 2 + (i>63 && p.Fase is ViboraFase.Enrolada or ViboraFase.Alerta ? 3 : 0), 2, 1), SombraCor);
         }
         Color[] colors = p.Jade ? Jade : Grass;
         // Paint tail to neck. Later sections cover earlier ones at intersections.
@@ -170,7 +175,14 @@ public static class ViboraArt
         float strike = p.Fase == ViboraFase.Bote ? Mathf.Clamp(p.Bote,0,1) : 0;
         float coil = p.Fase switch { ViboraFase.Enrolada => 1, ViboraFase.Alerta => .54f,
             ViboraFase.Bote => 1-strike, _ => 0 };
+        coil = p.CoilBlend ?? coil;
+        float settle = p.Settle ?? (p.Fase == ViboraFase.Aquecendo ? 1 : 0);
         float length = p.Jade ? 116 : 70;
+        float clock = p.QuietClock;
+        float adjust = settle * (Pulse(clock,2.3f,1.2f) - Pulse(clock,8.7f,1.55f));
+        float breath = settle * Pulse(clock,5.2f,1.9f);
+        Span<Vector2> resting = stackalloc Vector2[7];
+        if (settle > 0) RestCurve(resting,p.RestShape,adjust);
         float phase = p.Travel*Mathf.Tau/32;
         bool dead = p.Fase == ViboraFase.Morta;
         for (int i=0;i<=128;i++)
@@ -179,6 +191,15 @@ public static class ViboraArt
             float a=u*k.Ondas*1.56f*Mathf.Pi-phase;
             Vector2 open = new(length*u*(p.Jade ? .65f : .96f), Mathf.Sin(a)*(dead ? 6 : length*.047f*k.Onda));
             Vector2 folded = new(length*(.19f*u+.14f*Mathf.Sin(u*Mathf.Tau*1.7f)),length*.0232f*k.AlturaS*Mathf.Cos(u*Mathf.Tau*1.7f)-k.Cabeca*Mathf.SmoothStep(.68f,1,u));
+            if (settle > 0)
+            {
+                float t = u*6;
+                int j0 = Math.Min(5,(int)t);
+                Vector2 rest = resting[j0].CubicInterpolate(resting[j0+1],resting[Math.Max(0,j0-1)],
+                    resting[Math.Min(6,j0+2)],t-j0)*length;
+                rest.Y -= breath*.75f*Mathf.Sin(u*Mathf.Pi);
+                open = open.Lerp(rest,Mathf.SmoothStep(0,1,settle));
+            }
             curve[i]=open.Lerp(folded,coil);
             if (i>0) arc[i]=arc[i-1]+curve[i].DistanceTo(curve[i-1]);
         }
@@ -186,6 +207,7 @@ public static class ViboraArt
         float reach = Mathf.Lerp(k.Comprimento*.5f,k.Comprimento*.26f-3,coil);
         if (p.Fase==ViboraFase.Bote) reach=Mathf.Lerp(k.Comprimento*.26f-3,k.Comprimento*.26f+k.Alcance,strike);
         Vector2 anchor = new(reach-2,-2-k.Cabeca*coil);
+        anchor.Y -= (p.RestShape==4 ? 4 : 1)*settle + adjust;
         if (dead) anchor.X = length*.42f;
         int j=1;
         for(int i=0;i<n;i++)
@@ -195,6 +217,25 @@ public static class ViboraArt
             float f=(target-arc[j-1])/Mathf.Max(.001f,arc[j]-arc[j-1]);
             pts[i]=(anchor+(curve[j-1].Lerp(curve[j],f)-curve[128])*scale).Round();
         }
+    }
+
+    // Quiet intervals are truly still. No travel phase enters the resting spline.
+    private static float Pulse(float time,float start,float duration)
+    {
+        float u=(Mathf.PosMod(time,13.7f)-start)/duration;
+        return u<=0 || u>=1 ? 0 : Mathf.Sin(u*Mathf.Pi);
+    }
+
+    private static void RestCurve(Span<Vector2> q,int shape,float adjust)
+    {
+        bool loose = shape is 1 or 2;
+        q[0] = new(loose ? -.76f : -.43f,.06f);
+        q[1] = new(loose ? -.58f : -.54f,-.055f);
+        q[2] = new(-.31f,shape==2 ? -.015f : -.095f);
+        q[3] = new(loose ? -.24f : -.19f,.045f+adjust*.012f);
+        q[4] = new(loose ? -.15f : -.41f,shape==3 ? .035f : .105f);
+        q[5] = new(-.155f,shape==4 ? .12f : -.015f);
+        q[6] = new(0,0);
     }
 
     private static readonly Color[] Grass = { new("#14191a"),new("#24291e"),new("#404529"),new("#626735"),new("#858347"),new("#afa459"),new("#d7c479"),new("#f5e7ac"),new("#b74634") };
@@ -221,6 +262,7 @@ public static class ViboraArt
             }
         if (gape>0) pp.Rect(hx+s*4,hy+2,1,gape,colors[7]);
         bool lingua = p.Fase is ViboraFase.Alerta or ViboraFase.Enrolada && Mathf.Sin(p.T * 14f) > 0;
+        lingua |= p.Fase==ViboraFase.Aquecendo && Pulse(p.QuietClock,10.8f,.23f)>.2f;
         if (lingua) pp.Rect(s > 0 ? hx + 8 : hx - 10, hy, 2, 1, Lingua);
     }
 

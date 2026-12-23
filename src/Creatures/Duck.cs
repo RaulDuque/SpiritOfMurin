@@ -327,6 +327,7 @@ public partial class Duck : Node2D, IHittable
     public bool Flying => Act == DuckAct.Flying;
     /// <summary>True when its feet are in the lake's water (shallow or deep).</summary>
     public bool OnWater => Flock != null && Flock.Depth(GlobalPosition) is WaterDepth.Shallow or WaterDepth.Deep;
+    private FlightProjection _projection;
     /// <summary>Height in the air (px).</summary>
     public float Height { get; private set; }
     /// <summary>What it is drawn doing.</summary>
@@ -487,6 +488,7 @@ public partial class Duck : Node2D, IHittable
         Fase = PoseNow(brain, spotting);
         _sleepT = Fase == PatoFase.Repouso && Flock.Sleeping ? _sleepT + dt : 0; // T13: lying, then asleep
         if (_sleepT > 0 && SonoArt.Dormindo(_sleepT)) Fase = PatoFase.Dormindo;
+        _projection.Update(Act == DuckAct.Flying, _flyDir,dt);
         ZIndex = Height > 1 ? 5 : 0;
         this.RedrawIfOnScreen();
     }
@@ -519,9 +521,9 @@ public partial class Duck : Node2D, IHittable
     /// <summary>The pose to draw now (the board, the Inspeção and the checks read it).</summary>
     public PatoPose Pose() => new()
     {
-        Fase = Fase, Lado = Lado, T = _t, Altura = Height, Jade = Rare, Flash = _flash,
+        Fase = Fase, Lado = _projection.Side(Lado), T = _t, Altura = Height, Jade = Rare, Flash = _flash,
         Afunda = Fase == PatoFase.Voando ? 0 : Mathf.Max(0,_sink),
-        Rumo = _flyDir.Normalized(), Passo = _stride, Imersao = Mathf.Clamp(_dive/.25f,0,1), Retorno = _surface,
+        Rumo = _projection.Direction, Bank = _projection.Bank, Passo = _stride, Imersao = Mathf.Clamp(_dive/.25f,0,1), Retorno = _surface,
         Esteira = _depth == WaterDepth.Deep && _moving,
         Sono = Flock?.SleepRule, Fase0 = Phase0,
     };

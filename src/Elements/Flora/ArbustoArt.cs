@@ -95,6 +95,7 @@ internal static class ArbustoVolume
             float x = lx + (i == 2 ? hv % 7 - 3 : 0) + push + Mathf.Round(lean * (i == 2 ? 1f : 0.6f)) + (i == 2 ? sway : 0), y = ly - (hv >> (i * 2) & 3) + (i == 2 ? dip : dip * 0.5f);
             VolumeKit.Pintar(c, Lobo(hv, i, side), x, y);
         }
+        FloraCodigo.Ramos(c,hv,lean,dip,part);
         float bx = Mathf.Round(lean * 0.6f);
         if (hv % 3 == 0) { Baga(c, -3 + bx, -10, side); Baga(c, 4 + bx, -13, side); }
         else if (hv % 4 == 1)
