@@ -6,6 +6,7 @@ Documentação de cada sessão de trabalho para o criador revisar: o que foi dec
 
 | Data | Arquivo | Conteúdo |
 |---|---|---|
+| 2026-12-23 | [11E.9 · Escamas, Olhares e Perspectiva](2026-12-23-atelier11e9-escamas-olhares.html) | [Auditoria e cinco escolhas artísticas](2026-12-23-atelier11e9-decisoes.md) · somente estudo visual |
 | 2026-12-23 | [11E.8 · Javali D e Inspeção Hidrográfica](2026-12-23-atelier11e8-hidrografia.md) | Dez acessos v3, isolamento das jornadas, revisão de rotas e alcance visual |
 | 2026-12-23 | [11E.8 · Peso, Repouso e Voo](2026-12-22-atelier11e8-peso-repouso-voo.html) | [Campanha, anatomia na Inspeção e escolha do javali](2026-12-23-atelier11e8.md) |
 | 2026-12-22 | [Águas do Murim · Hidrografia v3](2026-12-22-hidrografia-v3.html) | [Novas jornadas, estimativas e litoral experimental](2026-12-22-hidrografia-v3.md) |
